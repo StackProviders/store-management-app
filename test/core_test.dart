@@ -1,0 +1,198 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/catalog.dart';
+import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/network/api_exception.dart';
+import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/json.dart';
+import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/core/widgets/common.dart';
+import 'package:store_management_app/features/finance/loan_screens.dart';
+import 'package:store_management_app/features/notifications/notifications_screen.dart';
+import 'package:store_management_app/features/sales/pos_screen.dart';
+
+Item _item(String id, String name, {String? code, int price = 100, String type = 'product', int stock = 5, int? rate, Unit? secondary, Json? custom}) =>
+    Item(
+      id: id,
+      name: name,
+      itemCode: code,
+      salePrice: price,
+      type: type,
+      currentStock: stock,
+      minStockAlert: 2,
+      conversionRate: rate,
+      unit: const Unit(id: 'u1', fullName: 'Box', shortName: 'box'),
+      secondaryUnit: secondary,
+      customFields: custom,
+    );
+
+void main() {
+  group('money', () {
+    test('formats taka with South-Asian grouping and no decimals', () {
+      expect(formatMoney(125000), '৳1,25,000');
+      expect(formatNumber(1250), '1,250');
+    });
+
+    test('parses user input into whole taka', () {
+      expect(parseMoney('৳ 1,250'), 1250);
+      expect(parseMoney(''), 0);
+      expect(parseMoney('abc'), 0);
+    });
+  });
+
+  group('dates', () {
+    test('date range query uses yyyy-MM-dd', () {
+      final range = DateRangeValue(from: DateTime(2026, 10, 1), to: DateTime(2026, 10, 12), customLabel: 'x');
+      expect(range.toQuery(), {'from': '2026-10-01', 'to': '2026-10-12'});
+      expect(DateRangeValue.all().toQuery(), isEmpty);
+    });
+  });
+
+  group('json helpers', () {
+    test('are lenient about types', () {
+      final json = <String, dynamic>{'a': '12', 'b': 3.7, 'c': null, 'd': 'true', 'list': ['x', 1]};
+      expect(json.integer('a'), 12);
+      expect(json.integer('b'), 4);
+      expect(json.str('c', 'fallback'), 'fallback');
+      expect(json.boolean('d'), isTrue);
+      expect(json.strList('list'), ['x', '1']);
+    });
+  });
+
+  group('catalog search', () {
+    final state = CatalogState(
+      loaded: true,
+      items: [
+        _item('1', 'Redmi Note 13', code: '8901'),
+        _item('2', 'Samsung A15', code: '8902'),
+        _item('3', 'Screen guard Redmi', code: 'SG-1'),
+        _item('4', 'Repair service', type: 'service'),
+      ],
+    );
+
+    test('matches every token, ranks exact code first', () {
+      expect(state.search('redmi').map((i) => i.id), containsAll(['1', '3']));
+      expect(state.search('8902').first.id, '2');
+      expect(state.search('redmi guard').single.id, '3');
+    });
+
+    test('filters by type and finds barcodes exactly', () {
+      expect(state.search('', type: 'service').single.id, '4');
+      expect(state.byCode('sg-1')?.id, '3');
+      expect(state.byCode('89'), isNull);
+    });
+  });
+
+  group('POS cart line', () {
+    test('payload carries units, serials and warranty like the web form', () {
+      final line = CartLine(
+        item: _item('1', 'Charger', price: 650, rate: 10, secondary: const Unit(id: 'u2', fullName: 'Piece', shortName: 'pcs')),
+        quantity: 2,
+        unitPrice: 650,
+        serials: ['A1', 'A2'],
+        warrantyLabel: '1 Year',
+        warrantyDays: 365,
+      );
+      final payload = line.toPayload();
+      expect(payload['quantity'], 2);
+      expect(payload['unitPrice'], 650);
+      expect(payload['serialNo'], 'A1,A2');
+      expect(payload['unit'], 'box');
+      expect(payload['secondaryUnit'], 'pcs');
+      expect(payload['secondaryUnitPrice'], 65);
+      expect(payload['warrantyDays'], 365);
+      expect(line.total, 1300);
+      // Primary unit consumes stock in base (secondary) units.
+      expect(line.baseQuantity, 20);
+    });
+
+    test('custom secondary price wins over the conversion', () {
+      final line = CartLine(
+        item: _item('1', 'Tile', price: 1000, rate: 4, secondary: const Unit(id: 'u2', fullName: 'Piece', shortName: 'pc'), custom: {'secondarySalePrice': 300}),
+        unitPrice: 1000,
+      );
+      expect(line.secondaryPrice, 300);
+    });
+  });
+
+  group('loan schedule preview (mirrors web buildSchedule)', () {
+    test('splits the amount so it sums exactly', () {
+      final schedule = buildLoanSchedule(type: 'installment', totalAmount: 1000, count: 3, frequency: 'monthly', start: DateTime(2026, 1, 31));
+      expect(schedule.map((e) => e.amount), [334, 333, 333]);
+      expect(schedule.fold<int>(0, (s, e) => s + e.amount), 1000);
+    });
+
+    test('interest-only loans charge per-period interest', () {
+      final schedule = buildLoanSchedule(type: 'bank', totalAmount: 100000, count: 2, frequency: 'monthly', start: DateTime(2026), interestType: 'percent', interestValue: 2);
+      expect(schedule.map((e) => e.amount), [2000, 2000]);
+    });
+  });
+
+  group('notification deep links', () {
+    test('map web paths to app routes', () {
+      expect(appRouteForWebLink('/sales/0123456789abcdef01234567'), '/sales/0123456789abcdef01234567');
+      expect(appRouteForWebLink('/items/products/edit/0123456789abcdef01234567'), '/items/0123456789abcdef01234567');
+      expect(appRouteForWebLink('/expenses/loans/0123456789abcdef01234567'), '/loans/0123456789abcdef01234567');
+      expect(appRouteForWebLink(null), isNull);
+    });
+  });
+
+  group('api errors', () {
+    test('parse the server envelope including field errors', () {
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: '/items'),
+        statusCode: 422,
+        data: {
+          'error': {
+            'code': 'VALIDATION_FAILED',
+            'message': 'Some fields are invalid',
+            'details': {
+              'fieldErrors': {
+                'name': ['Item name is required'],
+              },
+            },
+          },
+        },
+      );
+      final error = ApiException.fromResponse(response);
+      expect(error.code, 'VALIDATION_FAILED');
+      expect(error.isValidation, isTrue);
+      expect(error.fieldError('name'), 'Item name is required');
+    });
+
+    test('connection problems are network errors', () {
+      final error = ApiException.from(DioException(requestOptions: RequestOptions(path: '/x'), type: DioExceptionType.connectionError));
+      expect(error.isNetwork, isTrue);
+    });
+  });
+
+  group('store context', () {
+    test('can() follows the permission matrix', () {
+      final store = StoreContext.fromJson({
+        'store': {'id': 's1', 'name': 'Shop'},
+        'role': 'seller',
+        'memberId': 'm1',
+        'permissions': {
+          'sales': ['create', 'read'],
+          'purchase': <String>[],
+        },
+        'criteria': {'viewPurchasePrice': false},
+        'itemSettings': <String, dynamic>{},
+      });
+      expect(store.can('sales', 'create'), isTrue);
+      expect(store.can('purchase', 'read'), isFalse);
+      expect(store.viewPurchasePrice, isFalse);
+    });
+  });
+
+  testWidgets('status chips show text, not just color', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: const Scaffold(body: Row(children: [StatusChip('partial'), MoneyText(1500)])),
+    ));
+    expect(find.text('Partial'), findsOneWidget);
+    expect(find.text('৳1,500'), findsOneWidget);
+  });
+}

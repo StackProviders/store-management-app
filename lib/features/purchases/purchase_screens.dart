@@ -1,0 +1,590 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/theme.dart';
+import '../../core/catalog.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/providers.dart';
+import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/filters.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/paged_list.dart';
+import '../../core/widgets/pickers.dart';
+import '../../core/widgets/scanner.dart';
+import '../../l10n/l10n.dart';
+import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
+
+// ── List ───────────────────────────────────────────────────────────────────
+
+class PurchasesListScreen extends ConsumerStatefulWidget {
+  const PurchasesListScreen({super.key});
+
+  @override
+  ConsumerState<PurchasesListScreen> createState() => _PurchasesListScreenState();
+}
+
+class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
+  String _search = '';
+  DateRangeValue _range = DateRangeValue.all();
+  String? _paymentStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final api = ref.read(apiClientProvider);
+    final store = ref.watch(storeProvider);
+    final reload = Object.hash(_search, _range.key, _paymentStatus, ref.changes(['purchases', 'returns', 'payments']));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.l10n.purchases),
+        actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(Icons.assignment_return_outlined), onPressed: () => context.push('/purchase-returns'))],
+      ),
+      floatingActionButton: (store?.can('purchase', 'create') ?? false)
+          ? FloatingActionButton.extended(
+              heroTag: 'new-purchase',
+              onPressed: () => context.push('/purchases/new'),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(context.l10n.qaNewPurchase),
+            )
+          : null,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+            child: SearchField(hint: context.l10n.referenceOrSupplier, onChanged: (v) => setState(() => _search = v)),
+          ),
+          FilterBar(children: [
+            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+            OptionFilterChip<String>(
+              label: context.l10n.payment,
+              value: _paymentStatus,
+              options: const ['paid', 'partial', 'unpaid'],
+              optionLabel: statusLabel,
+              onChanged: (v) => setState(() => _paymentStatus = v),
+            ),
+          ]),
+          Expanded(
+            child: PagedListView<Purchase>(
+              reloadKey: reload,
+              header: _PurchaseSummary(query: _range.toQuery(), reloadKey: reload),
+              fetch: (offset, limit) => api.getPage('/purchases', Purchase.fromJson, query: {
+                'search': _search,
+                'paymentStatus': _paymentStatus,
+                ..._range.toQuery(),
+                'offset': offset,
+                'limit': limit,
+              }),
+              empty: EmptyState(icon: Icons.local_shipping_outlined, title: context.l10n.noPurchasesYet),
+              itemBuilder: (context, p, _) => ListTile(
+                tileColor: p.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
+                leading: AppAvatar(label: p.partyName, size: 42),
+                title: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${p.referenceNumber ?? '—'} · ${formatDate(p.date)} · ${context.l10n.itemCount(p.itemCount)}'),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    MoneyText(p.total, style: context.text.bodyLarge),
+                    p.isDraft ? const StatusChip('draft', dense: true) : StatusChip(p.paymentStatus, dense: true),
+                  ],
+                ),
+                onTap: () => context.push('/purchases/${p.id}'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final _purchaseSummaryProvider = FutureProvider.autoDispose.family<Json, String>((ref, key) {
+  return ref.read(apiClientProvider).getJson('/purchases/summary', query: Uri.splitQueryString(key.split('|').first));
+});
+
+class _PurchaseSummary extends ConsumerWidget {
+  const _PurchaseSummary({required this.query, required this.reloadKey});
+  final Map<String, String> query;
+  final Object reloadKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summary = ref.watch(_purchaseSummaryProvider('${Uri(queryParameters: query).query}|$reloadKey'));
+    return summary.maybeWhen(
+      orElse: () => const SizedBox(height: Insets.sm),
+      data: (d) => SizedBox(
+        height: 104,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
+          children: [
+            KpiCard(width: 150, label: context.l10n.purchased, value: Text(formatMoneyCompact(d.integer('totalAmount'))), caption: context.l10n.billsCount(d.integer('totalCount'))),
+            const SizedBox(width: Insets.sm),
+            KpiCard(width: 150, label: context.l10n.statusPaid, tone: Tone.success, value: Text(formatMoneyCompact(d.integer('paidAmount')))),
+            const SizedBox(width: Insets.sm),
+            KpiCard(width: 150, label: context.l10n.payable, tone: Tone.warning, value: Text(formatMoneyCompact(d.integer('balance')))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Detail ─────────────────────────────────────────────────────────────────
+
+final purchaseDetailProvider = FutureProvider.autoDispose.family<Purchase, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => (c['purchases'] ?? 0) + (c['payments'] ?? 0)));
+  return Purchase.fromJson(await ref.read(apiClientProvider).getJson('/purchases/$id'));
+});
+
+class PurchaseDetailScreen extends ConsumerWidget {
+  const PurchaseDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final purchase = ref.watch(purchaseDetailProvider(id));
+    final store = ref.watch(storeProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(purchase.value?.referenceNumber ?? context.l10n.purchase),
+        actions: [
+          if (purchase.hasValue)
+            PopupMenuButton<String>(
+              onSelected: (action) async {
+                switch (action) {
+                  case 'edit':
+                    await context.push('/purchases/$id/edit');
+                  case 'return':
+                    await context.push('/purchase-returns/new?q=${Uri.encodeComponent(purchase.value!.referenceNumber ?? id)}');
+                  case 'print':
+                    await shareOrPrintInvoice(context, ref, '/purchases/$id/invoice', print: true);
+                  case 'delete':
+                    final ok = await confirmAction(
+                      context,
+                      title: context.l10n.deletePurchaseTitle,
+                      message: context.l10n.deletePurchaseBody,
+                      confirmLabel: context.l10n.delete,
+                      destructive: true,
+                    );
+                    if (!ok || !context.mounted) return;
+                    final done = await runTask(context, () => ref.read(apiClientProvider).delete('/purchases/$id'), success: context.l10n.purchaseDeleted);
+                    if (done) {
+                      ref.notifyChanged(['purchases', 'items', 'parties']);
+                      if (context.mounted) context.pop();
+                    }
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(Icons.print_outlined), title: Text(context.l10n.print))),
+                if (store?.can('purchase', 'update') ?? false) PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(context.l10n.edit))),
+                if ((store?.can('purchase', 'create') ?? false) && !purchase.value!.isDraft)
+                  PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(Icons.assignment_return_outlined), title: Text(context.l10n.returnItems))),
+                if (store?.can('purchase', 'delete') ?? false) PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline_rounded), title: Text(context.l10n.delete))),
+              ],
+            ),
+        ],
+      ),
+      body: AsyncValueView<Purchase>(
+        value: purchase,
+        onRetry: () => ref.invalidate(purchaseDetailProvider(id)),
+        data: (p) => ListView(
+          padding: const EdgeInsets.all(Insets.lg),
+          children: [
+            SectionCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(p.partyName, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                  p.isDraft ? const StatusChip('draft') : StatusChip(p.paymentStatus),
+                ]),
+                const SizedBox(height: Insets.md),
+                MoneyText(p.total, style: context.text.headlineMedium, weight: FontWeight.w800),
+                Text(formatDate(p.date), style: context.text.bodySmall),
+              ]),
+            ),
+            const SizedBox(height: Insets.md),
+            SectionCard(
+              title: context.l10n.itemCount(p.lines.length),
+              child: Column(children: [
+                for (final line in p.lines)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: AppAvatar(imageUrl: line.image, label: line.itemName, size: 40, square: true),
+                    title: Text(line.itemName),
+                    subtitle: Text([
+                      '${line.quantity}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
+                      if (line.serials.isNotEmpty) 'S/N: ${line.serials.join(', ')}',
+                    ].join('\n')),
+                    trailing: MoneyText(line.total, style: context.text.bodyLarge),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: Insets.md),
+            SectionCard(
+              title: context.l10n.payment,
+              child: Column(children: [
+                KeyValueRow(context.l10n.subtotal, formatMoney(p.subtotal)),
+                if (p.discount > 0) KeyValueRow(context.l10n.discount, '- ${formatMoney(p.discount)}'),
+                KeyValueRow(context.l10n.total, formatMoney(p.total), emphasize: true),
+                KeyValueRow(context.l10n.statusPaid, formatMoney(p.paidAmount)),
+                if (p.due > 0) KeyValueRow(context.l10n.payable, formatMoney(p.due)),
+              ]),
+            ),
+            if (p.notes != null) ...[const SizedBox(height: Insets.md), SectionCard(title: context.l10n.notes, child: Text(p.notes!))],
+          ],
+        ),
+      ),
+      bottomNavigationBar: purchase.hasValue
+          ? BottomActionBar(
+              child: Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => shareOrPrintInvoice(context, ref, '/purchases/$id/invoice', print: false),
+                    icon: const Icon(Icons.share_outlined),
+                    label: Text(context.l10n.share),
+                  ),
+                ),
+                if (purchase.value!.due > 0 && purchase.value!.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
+                  const SizedBox(width: Insets.sm),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => context.push('/payments/new?type=OUT&partyId=${purchase.value!.partyId}'),
+                      icon: const Icon(Icons.north_east_rounded),
+                      label: Text(context.l10n.payAmount(formatMoney(purchase.value!.due))),
+                    ),
+                  ),
+                ],
+              ]),
+            )
+          : null,
+    );
+  }
+}
+
+// ── Form ───────────────────────────────────────────────────────────────────
+
+class _PurchaseLine {
+  _PurchaseLine({required this.item, required this.costPrice, this.quantity = 1, this.useSecondaryUnit = false, List<String>? serials}) : serials = serials ?? [];
+  final Item item;
+  int costPrice;
+  int quantity;
+  bool useSecondaryUnit;
+  final List<String> serials;
+  late final costController = TextEditingController(text: '$costPrice');
+  late final qtyController = TextEditingController(text: '$quantity');
+
+  bool get hasSecondary => item.secondaryUnit != null && (item.conversionRate ?? 0) > 0;
+  String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
+  int get total => quantity * costPrice;
+}
+
+class PurchaseFormScreen extends ConsumerStatefulWidget {
+  const PurchaseFormScreen({super.key, this.editId});
+  final String? editId;
+
+  @override
+  ConsumerState<PurchaseFormScreen> createState() => _PurchaseFormScreenState();
+}
+
+class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with UnsavedChangesGuard {
+  final _lines = <_PurchaseLine>[];
+  Party? _supplier;
+  final _reference = TextEditingController();
+  final _notes = TextEditingController();
+  final _paid = TextEditingController(text: '0');
+  final _discountController = TextEditingController();
+  int _discount = 0;
+  DateTime _date = DateTime.now();
+  bool _loading = false;
+  final _key = IdempotencyKey();
+
+  bool get _isEdit => widget.editId != null;
+  int get _subtotal => _lines.fold(0, (s, l) => s + l.total);
+  int get _total => (_subtotal - _discount).clamp(0, 1 << 52);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _load();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
+    }
+  }
+
+  @override
+  Object? formFingerprint() => [
+        _supplier?.id,
+        _reference.text,
+        _date.toIso8601String(),
+        for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials],
+        _discount,
+        _paid.text,
+        _notes.text,
+      ];
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final p = Purchase.fromJson(await ref.read(apiClientProvider).getJson('/purchases/${widget.editId}'));
+      final catalog = ref.read(catalogProvider);
+      _lines
+        ..clear()
+        ..addAll(p.lines.map((l) => _PurchaseLine(
+              item: catalog.byId(l.itemId) ?? Item(id: l.itemId, name: l.itemName, unit: l.unit, secondaryUnit: l.secondaryUnit, conversionRate: l.conversionRate),
+              costPrice: l.costPrice,
+              quantity: l.quantity,
+              useSecondaryUnit: l.useSecondaryUnit,
+              serials: l.serials,
+            )));
+      if (p.partyId != null) _supplier = Party(id: p.partyId!, type: 'supplier', name: p.partyName);
+      _reference.text = p.referenceNumber ?? '';
+      _notes.text = p.notes ?? '';
+      _paid.text = '${p.paidAmount}';
+      _discount = p.discount;
+      _discountController.text = p.discount == 0 ? '' : '${p.discount}';
+      _date = p.invoiceDate ?? p.createdAt ?? DateTime.now();
+      rememberPristine();
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  void _add(Item item) {
+    final existing = _lines.where((l) => l.item.id == item.id).firstOrNull;
+    setState(() {
+      if (existing != null) {
+        if (!item.serialNoTracking) {
+          existing.quantity++;
+          existing.qtyController.text = '${existing.quantity}';
+        }
+      } else {
+        _lines.add(_PurchaseLine(item: item, costPrice: item.purchasePrice ?? 0, quantity: item.serialNoTracking ? 0 : 1));
+      }
+    });
+    final line = _lines.firstWhere((l) => l.item.id == item.id);
+    if (item.serialNoTracking) _receiveSerials(line);
+  }
+
+  /// Continuous scan of new serial numbers (bulk receive).
+  Future<void> _receiveSerials(_PurchaseLine line) async {
+    final api = ref.read(apiClientProvider);
+    await scanContinuous(context, title: context.l10n.receiveSerialsFor(line.item.name), hint: context.l10n.scanEachUnitSerial, onScan: (code) async {
+      if (line.serials.any((s) => s.toLowerCase() == code.toLowerCase())) return false;
+      try {
+        final check = await api.getJson('/serials/check', query: {'serialNo': code});
+        if (check['available'] != true) {
+          if (mounted) showInfo(context, check['message']?.toString() ?? context.l10n.serialAlreadyExists(code));
+          return false;
+        }
+      } catch (_) {}
+      setState(() {
+        line.serials.add(code);
+        line.quantity = line.serials.length;
+      });
+      return true;
+    });
+  }
+
+  Future<void> _typeSerial(_PurchaseLine line) async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.addSerialNumber),
+        content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(labelText: dialogContext.l10n.serialImei)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(dialogContext.l10n.add)),
+        ],
+      ),
+    );
+    if (value == null || value.isEmpty) return;
+    setState(() {
+      if (!line.serials.contains(value)) line.serials.add(value);
+      line.quantity = line.serials.length;
+    });
+  }
+
+  Future<void> _save({required bool draft}) async {
+    if (_lines.isEmpty || _lines.any((l) => l.quantity <= 0)) {
+      showInfo(context, context.l10n.addItemsWithQuantity);
+      return;
+    }
+    final body = {
+      if (_reference.text.trim().isNotEmpty) 'invoiceNumber': _reference.text.trim(),
+      'invoiceDate': _date.toUtc().toIso8601String(),
+      if (_supplier != null) ...{'partyId': _supplier!.id, 'partyName': _supplier!.name},
+      'items': [
+        for (final l in _lines)
+          {
+            'itemId': l.item.id,
+            'quantity': l.quantity,
+            'unitPrice': l.costPrice,
+            if (l.serials.isNotEmpty) 'serialNo': l.serials.join(','),
+            if (l.hasSecondary) 'conversionRate': l.item.conversionRate,
+            'useSecondaryUnit': l.useSecondaryUnit,
+          },
+      ],
+      'discount': _discount,
+      'paidAmount': parseMoney(_paid.text),
+      if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
+      'status': draft ? 'draft' : 'received',
+    };
+    final api = ref.read(apiClientProvider);
+    final ok = await runTask(context, () async {
+      if (_isEdit) {
+        await api.patch('/purchases/${widget.editId}', body: body);
+      } else {
+        await api.create('/purchases', body, idempotencyKey: _key.forBody(body));
+      }
+    }, success: _isEdit ? context.l10n.purchaseUpdated : (draft ? context.l10n.draftSaved : context.l10n.purchaseSaved));
+    if (!ok || !mounted) return;
+    markSaved();
+    ref.notifyChanged(['purchases', 'items', 'parties']);
+    await ref.read(catalogProvider.notifier).sync();
+    if (mounted) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => guardPop(child: _buildForm(context));
+
+  Widget _buildForm(BuildContext context) {
+    if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_isEdit ? context.l10n.editPurchase : context.l10n.qaNewPurchase),
+        actions: [if (!_isEdit) TextButton(onPressed: () => _save(draft: true), child: Text(context.l10n.saveDraft))],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
+        children: [
+          Card(
+            child: ListTile(
+              leading: AppAvatar(label: _supplier?.name ?? context.l10n.supplier, icon: _supplier == null ? Icons.local_shipping_outlined : null, size: 40),
+              title: Text(_supplier?.name ?? context.l10n.chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: _supplier?.phone == null ? null : Text(_supplier!.phone!),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () async {
+                final party = await pickParty(context, type: 'supplier', title: context.l10n.supplier);
+                if (party != null) setState(() => _supplier = party);
+              },
+            ),
+          ),
+          const SizedBox(height: Insets.md),
+          Row(children: [
+            Expanded(child: AppTextField(controller: _reference, label: context.l10n.billReferenceNo)),
+            const SizedBox(width: Insets.sm),
+            Expanded(child: DateField(label: context.l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date))),
+          ]),
+          const SizedBox(height: Insets.md),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final item = await pickItem(context, type: 'product', activeOnly: false);
+              if (item != null) _add(item);
+            },
+            icon: const Icon(Icons.add_rounded),
+            label: Text(context.l10n.addItem),
+          ),
+          const SizedBox(height: Insets.md),
+          for (final line in _lines)
+            Card(
+              margin: const EdgeInsets.only(bottom: Insets.sm),
+              child: Padding(
+                padding: const EdgeInsets.all(Insets.md),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(line.item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    IconButton(onPressed: () => setState(() => _lines.remove(line)), icon: const Icon(Icons.close_rounded)),
+                  ]),
+                  Row(children: [
+                    Expanded(
+                      child: MoneyField(
+                        controller: line.costController,
+                        label: context.l10n.costPer(line.unitName ?? context.l10n.unit),
+                        onChanged: (v) => setState(() => line.costPrice = v),
+                      ),
+                    ),
+                    const SizedBox(width: Insets.sm),
+                    if (!line.item.serialNoTracking)
+                      Expanded(
+                        child: IntField(
+                          controller: line.qtyController,
+                          label: context.l10n.quantity,
+                          onChanged: (v) => setState(() => line.quantity = v),
+                        ),
+                      ),
+                  ]),
+                  if (line.hasSecondary)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Insets.sm),
+                      child: ActionChip(
+                        avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                        label: Text(context.l10n.unitLabel(line.unitName ?? '')),
+                        onPressed: () => setState(() => line.useSecondaryUnit = !line.useSecondaryUnit),
+                      ),
+                    ),
+                  if (line.item.serialNoTracking) ...[
+                    const SizedBox(height: Insets.sm),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (final serial in line.serials)
+                        InputChip(label: Text(serial), onDeleted: () => setState(() {
+                              line.serials.remove(serial);
+                              line.quantity = line.serials.length;
+                            })),
+                      ActionChip(avatar: const Icon(Icons.qr_code_scanner_rounded, size: 18), label: Text(context.l10n.scan), onPressed: () => _receiveSerials(line)),
+                      ActionChip(avatar: const Icon(Icons.keyboard_rounded, size: 18), label: Text(context.l10n.typeIn), onPressed: () => _typeSerial(line)),
+                    ]),
+                  ],
+                  Align(alignment: Alignment.centerRight, child: Text(context.l10n.lineTotal(formatMoney(line.total)), style: context.text.bodySmall)),
+                ]),
+              ),
+            ),
+          if (_lines.isNotEmpty) ...[
+            SectionCard(
+              child: Column(children: [
+                KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
+                const SizedBox(height: Insets.sm),
+                MoneyField(
+                  controller: _discountController,
+                  label: context.l10n.discount,
+                  onChanged: (v) => setState(() => _discount = v.clamp(0, _subtotal)),
+                ),
+                const SizedBox(height: Insets.sm),
+                MoneyField(controller: _paid, label: context.l10n.paidNow, onChanged: (_) => setState(() {})),
+                const SizedBox(height: Insets.xs),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(spacing: Insets.sm, children: [
+                    ActionChip(label: Text(context.l10n.paidInFull), onPressed: () => setState(() => _paid.text = '$_total')),
+                    ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _paid.text = '0')),
+                  ]),
+                ),
+              ]),
+            ),
+            const SizedBox(height: Insets.md),
+            AppTextField(controller: _notes, label: context.l10n.notes, maxLines: 2),
+          ],
+        ],
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: Row(children: [
+          Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.l10n.total, style: context.text.labelMedium),
+              MoneyText(_total, style: context.text.headlineSmall, weight: FontWeight.w800),
+            ]),
+          ),
+          FilledButton(onPressed: _lines.isEmpty ? null : () => _save(draft: false), child: Text(_isEdit ? context.l10n.save : context.l10n.receiveStock)),
+        ]),
+      ),
+    );
+  }
+}

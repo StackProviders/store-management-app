@@ -1,0 +1,326 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../l10n/l10n.dart';
+import '../auth/device_profile.dart';
+import '../auth/token_store.dart';
+import '../config/env.dart';
+import '../models/models.dart';
+import '../utils/json.dart';
+import 'api_exception.dart';
+
+/// Single HTTP client for /api/mobile/v1.
+///
+/// * Adds `Authorization`, `X-Store-Id`, `X-App-Version`, `X-Platform`.
+/// * Refreshes the 24h access token before it expires and, on a 401, refreshes
+///   once (single-flight across concurrent requests) and replays the request.
+/// * Retries GETs once on network errors.
+/// * Converts every failure into an [ApiException].
+class ApiClient {
+  ApiClient({required this.tokens, required this.device}) {
+    final options = BaseOptions(
+      baseUrl: Env.apiBaseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 60),
+      responseType: ResponseType.json,
+    );
+    _dio = Dio(options);
+    _refreshDio = Dio(options);
+    _dio.interceptors.add(InterceptorsWrapper(onRequest: _onRequest, onError: _onError));
+  }
+
+  final TokenStore tokens;
+  final DeviceProfile device;
+  late final Dio _dio;
+  late final Dio _refreshDio;
+
+  /// Called when the server says this device's session is over (revoked,
+  /// reused refresh token, banned). The session controller signs out locally.
+  void Function(ApiException reason)? onSessionEnded;
+
+  /// Called after a successful token refresh with the server's AuthResult.
+  void Function(Json result)? onAuthResult;
+
+  /// Called for errors that block the whole app: UPGRADE_REQUIRED,
+  /// MAINTENANCE and ACCOUNT_BANNED (the app gate shows a full-screen notice).
+  void Function(ApiException error)? onBlocked;
+
+  /// `en` or `bn`; follows the app language setting.
+  String language = 'en';
+
+  Future<void>? _refreshing;
+  static const _uuid = Uuid();
+
+  Map<String, String> get _clientHeaders => {
+        'X-App-Version': device.appVersion,
+        'X-Platform': device.platform,
+        'Accept-Language': language,
+      };
+
+  bool get _accessExpiringSoon {
+    final expires = tokens.accessTokenExpiresAt;
+    if (tokens.accessToken == null || expires == null) return true;
+    return expires.isBefore(DateTime.now().add(const Duration(minutes: 5)));
+  }
+
+  Future<void> _onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    options.headers.addAll(_clientHeaders);
+    final isPublic = options.extra['public'] == true;
+    if (!isPublic) {
+      if (tokens.hasSession && _accessExpiringSoon) {
+        try {
+          await refreshTokens();
+        } catch (error) {
+          handler.reject(DioException(requestOptions: options, error: ApiException.from(error)));
+          return;
+        }
+      }
+      final token = tokens.accessToken;
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+      final storeId = options.extra['noStore'] == true ? null : tokens.activeStoreId;
+      if (storeId != null) options.headers['X-Store-Id'] = storeId;
+    }
+    handler.next(options);
+  }
+
+  Future<void> _onError(DioException error, ErrorInterceptorHandler handler) async {
+    final options = error.requestOptions;
+    final response = error.response;
+    final apiError = error.error is ApiException ? error.error as ApiException : ApiException.from(error);
+
+    // Expired / unknown access token → refresh once and replay.
+    if (response?.statusCode == 401 &&
+        options.extra['public'] != true &&
+        options.extra['retried'] != true &&
+        (apiError.code == 'TOKEN_EXPIRED' || apiError.code == 'UNAUTHENTICATED')) {
+      final sent = (options.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
+      try {
+        // Another request may already have rotated the token.
+        if (sent == null || sent == tokens.accessToken) await refreshTokens();
+        final retry = options.copyWith(extra: {...options.extra, 'retried': true});
+        retry.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+        final replayed = await _dio.fetch<dynamic>(retry);
+        handler.resolve(replayed);
+        return;
+      } catch (refreshError) {
+        handler.reject(DioException(requestOptions: options, response: response, error: ApiException.from(refreshError)));
+        return;
+      }
+    }
+
+    if (apiError.isBlocking || apiError.code == 'ACCOUNT_BANNED') onBlocked?.call(apiError);
+    if (_endsSession(apiError)) onSessionEnded?.call(apiError);
+
+    // One quiet retry for reads on flaky networks.
+    if (apiError.isNetwork && options.method == 'GET' && options.extra['netRetried'] != true) {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      try {
+        final replayed = await _dio.fetch<dynamic>(options.copyWith(extra: {...options.extra, 'netRetried': true}));
+        handler.resolve(replayed);
+        return;
+      } catch (_) {}
+    }
+
+    handler.reject(DioException(
+      requestOptions: options,
+      response: response,
+      type: error.type,
+      error: apiError,
+    ));
+  }
+
+  bool _endsSession(ApiException error) => const {
+        'DEVICE_REVOKED',
+        'REFRESH_TOKEN_REUSED',
+        'INVALID_REFRESH_TOKEN',
+        'ACCOUNT_BANNED',
+      }.contains(error.code);
+
+  /// Rotates the refresh token. Concurrent callers share one network call.
+  Future<void> refreshTokens() => _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+
+  Future<void> _doRefresh() async {
+    final refresh = tokens.refreshToken;
+    if (refresh == null) {
+      throw ApiException(code: 'UNAUTHENTICATED', message: currentL10n.errSignInAgain, status: 401);
+    }
+    try {
+      final response = await _refreshDio.post<dynamic>(
+        '/auth/refresh',
+        data: {'refreshToken': refresh, 'installationId': tokens.installationId},
+        options: Options(headers: _clientHeaders),
+      );
+      final data = Map<String, dynamic>.from((response.data as Map)['data'] as Map);
+      await tokens.saveAuthResult(data);
+      onAuthResult?.call(data);
+    } on DioException catch (error) {
+      final apiError = ApiException.from(error);
+      if (apiError.isBlocking || apiError.code == 'ACCOUNT_BANNED') onBlocked?.call(apiError);
+      if (apiError.status == 401 || apiError.code == 'ACCOUNT_BANNED') {
+        onSessionEnded?.call(apiError);
+      }
+      throw apiError;
+    }
+  }
+
+  // ── Request helpers (unwrap `{ data }`) ────────────────────────────────
+
+  Future<dynamic> _send(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    bool public = false,
+    bool noStore = false,
+    String? idempotencyKey,
+    Duration? receiveTimeout,
+  }) async {
+    try {
+      final response = await _dio.request<dynamic>(
+        path,
+        data: body,
+        queryParameters: query == null ? null : _cleanQuery(query),
+        options: Options(
+          method: method,
+          extra: {'public': public, 'noStore': noStore},
+          headers: {'Idempotency-Key': ?idempotencyKey},
+          receiveTimeout: receiveTimeout,
+        ),
+      );
+      if (response.statusCode == 204 || response.data == null || response.data == '') return null;
+      final data = response.data;
+      if (data is Map && data.containsKey('data')) return data['data'];
+      return data;
+    } catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
+  Map<String, dynamic> _cleanQuery(Map<String, dynamic> query) {
+    final out = <String, dynamic>{};
+    query.forEach((key, value) {
+      if (value == null) return;
+      if (value is String && value.isEmpty) return;
+      if (value is List) {
+        if (value.isEmpty) return;
+        out[key] = value.join(',');
+        return;
+      }
+      out[key] = value.toString();
+    });
+    return out;
+  }
+
+  Future<Json> getJson(String path, {Map<String, dynamic>? query, bool public = false, bool noStore = false}) async {
+    final data = await _send('GET', path, query: query, public: public, noStore: noStore);
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  Future<List<Json>> getList(String path, {Map<String, dynamic>? query, bool noStore = false}) async {
+    final data = await _send('GET', path, query: query, noStore: noStore);
+    if (data is List) {
+      return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    return const [];
+  }
+
+  /// List endpoints keep `meta`, so read the raw envelope.
+  Future<PageResult<T>> getPage<T>(
+    String path,
+    T Function(Json) parse, {
+    Map<String, dynamic>? query,
+  }) async {
+    try {
+      final response = await _dio.get<dynamic>(path, queryParameters: query == null ? null : _cleanQuery(query));
+      return PageResult.fromJson(Map<String, dynamic>.from(response.data as Map), parse);
+    } catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
+  Future<dynamic> post(
+    String path, {
+    Object? body,
+    bool public = false,
+    bool noStore = false,
+    String? idempotencyKey,
+    Duration? receiveTimeout,
+  }) =>
+      _send('POST', path,
+          body: body ?? const <String, dynamic>{},
+          public: public,
+          noStore: noStore,
+          idempotencyKey: idempotencyKey,
+          receiveTimeout: receiveTimeout);
+
+  /// POST create with an idempotency key (generated if not provided).
+  Future<dynamic> create(String path, Object body, {String? idempotencyKey, bool noStore = false}) =>
+      post(path, body: body, idempotencyKey: idempotencyKey ?? newIdempotencyKey(), noStore: noStore);
+
+  Future<dynamic> patch(String path, {Object? body, bool noStore = false}) =>
+      _send('PATCH', path, body: body ?? const <String, dynamic>{}, noStore: noStore);
+
+  Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body ?? const <String, dynamic>{});
+
+  Future<dynamic> delete(String path, {bool noStore = false}) => _send('DELETE', path, noStore: noStore);
+
+  static String newIdempotencyKey() => _uuid.v4();
+
+  /// Public app configuration (minimum version, maintenance, store links).
+  Future<Json> getConfig() => getJson('/config', public: true);
+
+  /// Multipart upload to /uploads (purpose decides the server folder).
+  Future<String> uploadFile(File file, {required String purpose}) async {
+    final name = file.path.split(Platform.pathSeparator).last;
+    final form = FormData.fromMap({
+      'purpose': purpose,
+      'file': await MultipartFile.fromFile(file.path, filename: name),
+    });
+    final data = await _send('POST', '/uploads', body: form, receiveTimeout: const Duration(seconds: 90));
+    final json = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+    final url = json.strOrNull('url');
+    if (url == null) throw ApiException(code: 'UPLOAD_FAILED', message: currentL10n.errUploadFailed);
+    return url;
+  }
+
+  /// Photo search (multipart `image`). Returns `[{ item: ItemSummary, score }]`.
+  Future<List<Json>> visualSearch(File image) async {
+    final form = FormData.fromMap({
+      'image': await MultipartFile.fromFile(image.path, filename: 'search.jpg'),
+    });
+    final data = await _send('POST', '/items/visual-search', body: form, receiveTimeout: const Duration(seconds: 90));
+    if (data is List) return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return const [];
+  }
+}
+
+/// The `Idempotency-Key` for one user action (docs/ARCHITECTURE.md §8).
+///
+/// Retrying the same body reuses the key, so a save that reached the server
+/// but lost its response is replayed instead of creating a duplicate. Editing
+/// the form changes the body, which starts a new key (the server would reject
+/// the old key with `409 IDEMPOTENCY_MISMATCH`).
+class IdempotencyKey {
+  String? _key;
+  String? _fingerprint;
+
+  String forBody(Object? body) {
+    final fingerprint = jsonEncode(body);
+    if (_key == null || fingerprint != _fingerprint) {
+      _key = ApiClient.newIdempotencyKey();
+      _fingerprint = fingerprint;
+    }
+    return _key!;
+  }
+
+  /// Forget the key after a successful save (the next save is a new action).
+  void reset() {
+    _key = null;
+    _fingerprint = null;
+  }
+}

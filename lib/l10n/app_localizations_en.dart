@@ -1,0 +1,3117 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Store Management';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get print => 'Print';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get any => 'Any';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get sell => 'Sell';
+
+  @override
+  String get errorCantConnect => 'Can\'t connect';
+
+  @override
+  String get errorNoAccess => 'No access';
+
+  @override
+  String get errorNotFound => 'Not found';
+
+  @override
+  String get errorGeneric => 'Something went wrong';
+
+  @override
+  String get nothingHereYet => 'Nothing here yet';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesMessage => 'Your changes haven\'t been saved.';
+
+  @override
+  String get offlineBanner => 'You\'re offline · showing saved data';
+
+  @override
+  String get findByPhoto => 'Find by photo';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get similarItems => 'Similar items';
+
+  @override
+  String get noSimilarItems =>
+      'No similar items found. Try another angle or better light.';
+
+  @override
+  String percentMatch(int percent) {
+    return '$percent% match';
+  }
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get customRange => 'Custom range…';
+
+  @override
+  String get rangeAllTime => 'All time';
+
+  @override
+  String get rangeToday => 'Today';
+
+  @override
+  String get rangeLast7Days => 'Last 7 days';
+
+  @override
+  String get rangeLast30Days => 'Last 30 days';
+
+  @override
+  String get rangeThisMonth => 'This month';
+
+  @override
+  String get rangeLastMonth => 'Last month';
+
+  @override
+  String get rangeThisYear => 'This year';
+
+  @override
+  String get statusPaid => 'Paid';
+
+  @override
+  String get statusPartial => 'Partial';
+
+  @override
+  String get statusUnpaid => 'Unpaid';
+
+  @override
+  String get statusDraft => 'Draft';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusConfirmed => 'Confirmed';
+
+  @override
+  String get statusProcessing => 'Processing';
+
+  @override
+  String get statusShipped => 'Shipped';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusInactive => 'Inactive';
+
+  @override
+  String get statusApproved => 'Approved';
+
+  @override
+  String get statusRejected => 'Rejected';
+
+  @override
+  String get statusReceived => 'Received';
+
+  @override
+  String get statusOverdue => 'Overdue';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get statusExpiringSoon => 'Expiring soon';
+
+  @override
+  String get statusResellable => 'Resellable';
+
+  @override
+  String get statusDamaged => 'Damaged';
+
+  @override
+  String get statusDefective => 'Defective';
+
+  @override
+  String get statusLow => 'Low';
+
+  @override
+  String get statusOut => 'Out';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodBkash => 'bKash';
+
+  @override
+  String get methodNagad => 'Nagad';
+
+  @override
+  String get methodCard => 'Card';
+
+  @override
+  String get methodBank => 'Bank';
+
+  @override
+  String get methodOther => 'Other';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSales => 'Sales';
+
+  @override
+  String get navItems => 'Items';
+
+  @override
+  String get navParties => 'Parties';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get qaNewSale => 'New sale';
+
+  @override
+  String get qaScanSell => 'Scan & sell';
+
+  @override
+  String get qaPaymentIn => 'Payment in';
+
+  @override
+  String get qaPaymentOut => 'Payment out';
+
+  @override
+  String get qaAddExpense => 'Add expense';
+
+  @override
+  String get qaNewPurchase => 'New purchase';
+
+  @override
+  String get qaAddItem => 'Add item';
+
+  @override
+  String get qaAddParty => 'Add party';
+
+  @override
+  String get qaPriceCheck => 'Price check';
+
+  @override
+  String get groupTransactions => 'Transactions';
+
+  @override
+  String get groupTools => 'Tools';
+
+  @override
+  String get groupOnlineStore => 'Online store';
+
+  @override
+  String get groupWorkspace => 'Workspace';
+
+  @override
+  String get groupStore => 'Store';
+
+  @override
+  String get groupYou => 'You';
+
+  @override
+  String get purchases => 'Purchases';
+
+  @override
+  String get salesReturns => 'Sales returns';
+
+  @override
+  String get purchaseReturns => 'Purchase returns';
+
+  @override
+  String get paymentsIn => 'Payments in';
+
+  @override
+  String get paymentsOut => 'Payments out';
+
+  @override
+  String get expenses => 'Expenses';
+
+  @override
+  String get loans => 'Loans';
+
+  @override
+  String get priceChecker => 'Price checker';
+
+  @override
+  String get warrantyChecker => 'Warranty checker';
+
+  @override
+  String get onlineOrders => 'Online orders';
+
+  @override
+  String get staff => 'Staff';
+
+  @override
+  String get leaves => 'Leaves';
+
+  @override
+  String get reports => 'Reports';
+
+  @override
+  String get storeSettings => 'Store settings';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get units => 'Units';
+
+  @override
+  String get itemSettings => 'Item settings';
+
+  @override
+  String get signedInDevices => 'Signed-in devices';
+
+  @override
+  String get appSettings => 'App settings';
+
+  @override
+  String get switchStore => 'Switch';
+
+  @override
+  String get welcomeTitle => 'Welcome to\nStore Management';
+
+  @override
+  String get welcomeSubtitle =>
+      'Sell, stock and track your shop from your phone. Sign in once and stay signed in.';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get enterYourEmail => 'Enter your email';
+
+  @override
+  String get invalidEmail => 'Enter a valid email';
+
+  @override
+  String get sendSignInCode => 'Email me a sign-in code';
+
+  @override
+  String get or => 'or';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get termsNote =>
+      'By continuing you agree to the store owner’s terms of use.';
+
+  @override
+  String get checkYourEmail => 'Check your email';
+
+  @override
+  String get codeSentTo => 'We sent a 6-digit code to ';
+
+  @override
+  String get enterSixDigitCode => 'Enter the 6-digit code';
+
+  @override
+  String get verifyAndSignIn => 'Verify and sign in';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get newCodeSent => 'New code sent';
+
+  @override
+  String get appLocked => 'Store Management is locked';
+
+  @override
+  String get wrongPin => 'Wrong PIN';
+
+  @override
+  String get forgotPinSignOut => 'Forgot PIN? Sign out';
+
+  @override
+  String get signOutQuestion => 'Sign out?';
+
+  @override
+  String get tooManyPinAttempts =>
+      'Too many wrong attempts. Sign out and sign in again with your email.';
+
+  @override
+  String get signInAgainNote =>
+      'You will need to sign in again with your email.';
+
+  @override
+  String get setAppPin => 'Set an app PIN';
+
+  @override
+  String get setAppPinHelp =>
+      'Used when fingerprint or face unlock is unavailable.';
+
+  @override
+  String get fourDigitPin => '4-digit PIN';
+
+  @override
+  String get repeatPin => 'Repeat PIN';
+
+  @override
+  String get enterFourDigits => 'Enter 4 digits';
+
+  @override
+  String get pinsDontMatch => 'PINs don\'t match';
+
+  @override
+  String get savePin => 'Save PIN';
+
+  @override
+  String get unlockReason => 'Unlock Store Management';
+
+  @override
+  String get chooseStore => 'Choose a store';
+
+  @override
+  String get switchStoreTitle => 'Switch store';
+
+  @override
+  String signedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get noStoresTitle => 'No stores yet';
+
+  @override
+  String get noStoresMessage =>
+      'Create your first store, or ask a store owner to invite your email.';
+
+  @override
+  String get createNewStore => 'Create a new store';
+
+  @override
+  String get invitations => 'Invitations';
+
+  @override
+  String invitationFrom(String role, String name) {
+    return '$role · from $name';
+  }
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String joinedStore(String store) {
+    return 'Joined $store';
+  }
+
+  @override
+  String get invitationDeclined => 'Invitation declined';
+
+  @override
+  String get invitation => 'Invitation';
+
+  @override
+  String get invitedToJoin => 'You\'ve been invited to join a store.';
+
+  @override
+  String get invitationNotFound => 'Invitation not found';
+
+  @override
+  String get invitationNotFoundMessage =>
+      'It may have been accepted, declined, cancelled or sent to another email.';
+
+  @override
+  String get yourStores => 'Your stores';
+
+  @override
+  String get newStore => 'New store';
+
+  @override
+  String get storeName => 'Store name';
+
+  @override
+  String get storeUrlName => 'Store URL name';
+
+  @override
+  String get storeUrlHelp => 'Lowercase letters, numbers and dashes';
+
+  @override
+  String get atLeastTwoChars => 'Enter at least 2 characters';
+
+  @override
+  String get createStore => 'Create store';
+
+  @override
+  String get storeCreated => 'Store created';
+
+  @override
+  String get updateRequired => 'Update required';
+
+  @override
+  String get updateRequiredBody =>
+      'This version of Store Management is no longer supported. Update to keep selling — your data is safe on the server.';
+
+  @override
+  String get backSoon => 'Back soon';
+
+  @override
+  String get maintenanceBody =>
+      'We are doing some maintenance. Please try again in a few minutes.';
+
+  @override
+  String get accountSuspended => 'Account suspended';
+
+  @override
+  String get accountSuspendedBody =>
+      'This account has been suspended. Contact support if you think this is a mistake.';
+
+  @override
+  String installedVersion(String installed) {
+    return 'Installed $installed';
+  }
+
+  @override
+  String needsVersion(String version) {
+    return 'needs $version';
+  }
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateFromStore => 'Update from your app store';
+
+  @override
+  String get updateAvailable => 'Update available';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'Version $version has fixes and improvements.';
+  }
+
+  @override
+  String get goodMorning => 'Good morning';
+
+  @override
+  String get goodAfternoon => 'Good afternoon';
+
+  @override
+  String get goodEvening => 'Good evening';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get kpiToday => 'Today';
+
+  @override
+  String get kpiThisMonth => 'This month';
+
+  @override
+  String profitAmount(String amount) {
+    return 'Profit $amount';
+  }
+
+  @override
+  String vsLastMonth(String percent) {
+    return '$percent vs last month';
+  }
+
+  @override
+  String get cashInHand => 'Cash in hand';
+
+  @override
+  String get customersOwe => 'Customers owe';
+
+  @override
+  String get expensesMonth => 'Expenses (month)';
+
+  @override
+  String get purchasesMonth => 'Purchases (month)';
+
+  @override
+  String get profitMonth => 'Profit (month)';
+
+  @override
+  String get stockValue => 'Stock value';
+
+  @override
+  String get salesLast30Days => 'Sales — last 30 days';
+
+  @override
+  String get salesPurchasesExpenses => 'Sales · purchases · expenses';
+
+  @override
+  String get revenueByPaymentStatus => 'Revenue by payment status';
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String get allItems => 'All items';
+
+  @override
+  String get stockLooksGood => 'Stock levels look good';
+
+  @override
+  String get recentSales => 'Recent sales';
+
+  @override
+  String get allSales => 'All sales';
+
+  @override
+  String get noSalesYet => 'No sales yet';
+
+  @override
+  String get noSalesLast30Days => 'No sales in the last 30 days';
+
+  @override
+  String dueAmount(String amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String leftInStock(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get mySalesToday => 'My sales today';
+
+  @override
+  String invoicesReceived(int count, String amount) {
+    return '$count invoices · $amount received';
+  }
+
+  @override
+  String get myRecentSales => 'My recent sales';
+
+  @override
+  String get noSalesToday => 'No sales yet today';
+
+  @override
+  String get legendSales => 'Sales';
+
+  @override
+  String get legendPurchases => 'Purchases';
+
+  @override
+  String get legendExpenses => 'Expenses';
+
+  @override
+  String get searchHint => 'Items, customers, invoices, serials…';
+
+  @override
+  String get searchEverything => 'Search everything';
+
+  @override
+  String get searchEverythingHelp =>
+      'Find items by name or barcode, customers and suppliers, and sales by invoice, customer, item or serial number.';
+
+  @override
+  String nothingMatches(String query) {
+    return 'Nothing matches \"$query\"';
+  }
+
+  @override
+  String get scanToSearch => 'Scan to search';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get appLock => 'App lock';
+
+  @override
+  String get appLockBiometric =>
+      'Fingerprint / face or PIN when opening the app';
+
+  @override
+  String get appLockPin => 'PIN when opening the app';
+
+  @override
+  String get lockAfter => 'Lock after';
+
+  @override
+  String get lockImmediately => 'Immediately';
+
+  @override
+  String lockAfterMinutes(int minutes) {
+    return '$minutes minutes in the background';
+  }
+
+  @override
+  String minutesCount(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get pinChanged => 'PIN changed';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'Use system setting';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get usePhoneLanguage => 'Use phone language';
+
+  @override
+  String get invoicesAndScanning => 'Invoices and scanning';
+
+  @override
+  String get invoiceFormat => 'Invoice format';
+
+  @override
+  String get invoiceFormatTitle => 'Share and print invoices as';
+
+  @override
+  String get askEveryTime => 'Ask every time';
+
+  @override
+  String get a4Invoice => 'A4 invoice';
+
+  @override
+  String get receipt80mm => '80 mm receipt';
+
+  @override
+  String get receipt80mmPrinter => '80 mm receipt (thermal printer)';
+
+  @override
+  String get beepOnScan => 'Beep on scan';
+
+  @override
+  String get vibrateOnScan => 'Vibrate on scan';
+
+  @override
+  String get data => 'Data';
+
+  @override
+  String get syncCatalogNow => 'Sync catalog now';
+
+  @override
+  String itemsSavedOnDevice(int count) {
+    return '$count items saved on this device';
+  }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get server => 'Server';
+
+  @override
+  String get newSale => 'New sale';
+
+  @override
+  String editSaleTitle(String invoice) {
+    return 'Edit $invoice';
+  }
+
+  @override
+  String get saveDraft => 'Save draft';
+
+  @override
+  String get searchOrAddItem => 'Search or add item';
+
+  @override
+  String get cartEmpty => 'Cart is empty';
+
+  @override
+  String get cartEmptyHelp =>
+      'Search, scan a barcode, or take a photo to add items.';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get collect => 'Collect';
+
+  @override
+  String get walkInCustomer => 'Walk-in customer';
+
+  @override
+  String get tapToChooseCustomer => 'Tap to choose a customer';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get customerName => 'Customer name';
+
+  @override
+  String get phone => 'Phone';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get removeCustomer => 'Remove customer';
+
+  @override
+  String get walkInDetails => 'Walk-in details';
+
+  @override
+  String get pickSerial => 'Pick serial';
+
+  @override
+  String serialCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serials',
+      one: '1 serial',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onlyInStock(int count) {
+    return 'Only $count in stock';
+  }
+
+  @override
+  String warrantyWithLabel(String label) {
+    return 'Warranty $label';
+  }
+
+  @override
+  String pricePer(String unit) {
+    return 'Price per $unit';
+  }
+
+  @override
+  String maxPrice(String amount) {
+    return 'Max $amount';
+  }
+
+  @override
+  String priceAboveMax(String amount) {
+    return 'Price can’t be above $amount';
+  }
+
+  @override
+  String get warranty => 'Warranty';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get unit => 'unit';
+
+  @override
+  String get collectPayment => 'Collect payment';
+
+  @override
+  String get amountReceived => 'Amount received';
+
+  @override
+  String get exact => 'Exact';
+
+  @override
+  String giveChange(String amount) {
+    return 'Give change $amount';
+  }
+
+  @override
+  String willBeDue(String amount) {
+    return '$amount will be due';
+  }
+
+  @override
+  String addCustomerToTrackDue(String amount) {
+    return '$amount will be due (add a customer to track it)';
+  }
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get attachPhotoOptional => 'Attach photo (optional)';
+
+  @override
+  String get completeSale => 'Complete sale';
+
+  @override
+  String get saleCompleted => 'Sale completed';
+
+  @override
+  String get draftSaved => 'Draft saved';
+
+  @override
+  String get shareInvoice => 'Share invoice';
+
+  @override
+  String get viewSale => 'View sale';
+
+  @override
+  String get restoredCart => 'Restored your unsaved cart';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get leaveSaleTitle => 'Leave this sale?';
+
+  @override
+  String get leaveSaleBody =>
+      'The cart is saved on this phone. Open New sale again to continue.';
+
+  @override
+  String get keepCartForLater => 'Keep cart for later';
+
+  @override
+  String get discardSale => 'Discard sale';
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String noItemForCode(String code) {
+    return 'No item found for $code';
+  }
+
+  @override
+  String get createItem => 'Create item';
+
+  @override
+  String get addAtLeastOneItem => 'Add at least one item';
+
+  @override
+  String pickSerialsFor(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pick $count serial numbers for $name',
+      one: 'Pick 1 serial number for $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String serialAlreadySold(String serial) {
+    return 'Serial $serial is already sold';
+  }
+
+  @override
+  String get roundDown => 'Round down';
+
+  @override
+  String get discountAmount => 'Discount amount';
+
+  @override
+  String removedItem(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get saleUpdated => 'Sale updated';
+
+  @override
+  String get noAccessSales => 'Your role can\'t create sales.';
+
+  @override
+  String get editSale => 'Edit sale';
+
+  @override
+  String get discardSaleChanges => 'Your changes to this sale won\'t be saved.';
+
+  @override
+  String serialNumbersFor(String name) {
+    return 'Serial numbers · $name';
+  }
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get noSerialsInStock => 'No serials in stock';
+
+  @override
+  String get receiveSerialsFirst => 'Receive stock with serial numbers first.';
+
+  @override
+  String useSerials(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Use $count serials',
+      one: 'Use 1 serial',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanItems => 'Scan items';
+
+  @override
+  String get scanItemsHint => 'Scan barcodes or serial numbers';
+
+  @override
+  String get scanSerials => 'Scan serials';
+
+  @override
+  String get removeLine => 'Remove';
+
+  @override
+  String get sales => 'Sales';
+
+  @override
+  String get searchSalesHint => 'Invoice, customer, item or serial';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get totalSales => 'Total sales';
+
+  @override
+  String get received => 'Received';
+
+  @override
+  String get due => 'Due';
+
+  @override
+  String get profit => 'Profit';
+
+  @override
+  String invoicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invoices',
+      one: '1 invoice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noSalesMatch => 'No sales match';
+
+  @override
+  String get firstSaleHint => 'Tap + to make your first sale.';
+
+  @override
+  String collectAmount(String amount) {
+    return 'Collect $amount';
+  }
+
+  @override
+  String get returnItems => 'Return items';
+
+  @override
+  String get callCustomer => 'Call customer';
+
+  @override
+  String deleteSaleTitle(String invoice) {
+    return 'Delete $invoice?';
+  }
+
+  @override
+  String get deleteSaleBody =>
+      'Stock and serial numbers are restored and the customer balance is adjusted. This cannot be undone.';
+
+  @override
+  String get deleteSale => 'Delete sale';
+
+  @override
+  String get saleDeleted => 'Sale deleted';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get attachment => 'Attachment';
+
+  @override
+  String addressLine(String address) {
+    return 'Address: $address';
+  }
+
+  @override
+  String get printAs => 'Print as';
+
+  @override
+  String get shareAs => 'Share as';
+
+  @override
+  String get sale => 'Sale';
+
+  @override
+  String noItemWithCode(String code) {
+    return 'No item with code $code';
+  }
+
+  @override
+  String get products => 'Products';
+
+  @override
+  String get services => 'Services';
+
+  @override
+  String get searchNameOrCode => 'Search name or code';
+
+  @override
+  String get findItem => 'Find item';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get inStock => 'In stock';
+
+  @override
+  String showingSavedItems(String error) {
+    return 'Showing saved items. $error';
+  }
+
+  @override
+  String get noProductsYet => 'No products yet';
+
+  @override
+  String get noServicesYet => 'No services yet';
+
+  @override
+  String get noMatch => 'No match';
+
+  @override
+  String get addFirstProduct => 'Tap + to add your first product.';
+
+  @override
+  String get addFirstService => 'Tap + to add your first service.';
+
+  @override
+  String productsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String servicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count services',
+      one: '1 service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncedAgo(String ago) {
+    return 'synced $ago';
+  }
+
+  @override
+  String quantityInStock(String quantity) {
+    return '$quantity in stock';
+  }
+
+  @override
+  String costAmount(String amount) {
+    return 'Cost $amount';
+  }
+
+  @override
+  String get item => 'Item';
+
+  @override
+  String deleteItemTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteItemBody =>
+      'Items used in sales or purchases can\'t be deleted — set them inactive instead.';
+
+  @override
+  String get itemDeleted => 'Item deleted';
+
+  @override
+  String get adjustStock => 'Adjust stock';
+
+  @override
+  String codeLabel(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get salePrice => 'Sale price';
+
+  @override
+  String perUnit(String unit) {
+    return 'per $unit';
+  }
+
+  @override
+  String alertAt(int count) {
+    return 'Alert at $count';
+  }
+
+  @override
+  String get pricing => 'Pricing';
+
+  @override
+  String get purchasePrice => 'Purchase price';
+
+  @override
+  String get mrp => 'MRP';
+
+  @override
+  String get wholesale => 'Wholesale';
+
+  @override
+  String wholesaleWithMin(String price, int count) {
+    return '$price (min $count)';
+  }
+
+  @override
+  String get maxSalePrice => 'Max sale price';
+
+  @override
+  String get tax => 'Tax';
+
+  @override
+  String get showInOnlineStore => 'Show in online store';
+
+  @override
+  String get publishesToStorefront =>
+      'Publishes this item to your storefront API';
+
+  @override
+  String get publishedOnline => 'Published online';
+
+  @override
+  String get removedFromOnlineStore => 'Removed from online store';
+
+  @override
+  String serialNumbersInStock(int count) {
+    return 'Serial numbers ($count in stock)';
+  }
+
+  @override
+  String get noSerialNumbersYet => 'No serial numbers yet';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get stockHistory => 'Stock history';
+
+  @override
+  String get noMovementsYet => 'No movements yet';
+
+  @override
+  String nowInStock(String name, int count) {
+    return '$name · now $count';
+  }
+
+  @override
+  String get addStock => 'Add';
+
+  @override
+  String get reduceStock => 'Reduce';
+
+  @override
+  String get scanNewSerials => 'Scan new serials';
+
+  @override
+  String get scanSerialsToRemove => 'Scan serials to remove';
+
+  @override
+  String serialsEqualQuantity(int count) {
+    return '$count serial(s) = quantity';
+  }
+
+  @override
+  String get costPerUnit => 'Cost per unit';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get addStockReasonHint => 'e.g. Opening stock, found';
+
+  @override
+  String get reduceStockReasonHint => 'e.g. Damaged, lost';
+
+  @override
+  String get enterQuantity => 'Enter a quantity';
+
+  @override
+  String get stockUpdated => 'Stock updated';
+
+  @override
+  String get addStockAction => 'Add stock';
+
+  @override
+  String get reduceStockAction => 'Reduce stock';
+
+  @override
+  String get flash => 'Flash';
+
+  @override
+  String get switchCamera => 'Switch camera';
+
+  @override
+  String get pointCameraHint => 'Point the camera at a barcode or QR code';
+
+  @override
+  String get scannedItemsAppearHere => 'Scanned items appear here';
+
+  @override
+  String lastScanned(String code) {
+    return 'Last: $code';
+  }
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get cover => 'Cover';
+
+  @override
+  String get customers => 'Customers';
+
+  @override
+  String get suppliers => 'Suppliers';
+
+  @override
+  String get supplier => 'Supplier';
+
+  @override
+  String get party => 'Party';
+
+  @override
+  String get searchByName => 'Search by name';
+
+  @override
+  String get noCustomersYet => 'No customers yet';
+
+  @override
+  String get noSuppliersYet => 'No suppliers yet';
+
+  @override
+  String get addCustomer => 'Add customer';
+
+  @override
+  String get addSupplier => 'Add supplier';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String callNumber(String phone) {
+    return 'Call $phone';
+  }
+
+  @override
+  String get makePayment => 'Make payment';
+
+  @override
+  String get pay => 'Pay';
+
+  @override
+  String get toCollect => 'to collect';
+
+  @override
+  String get toPay => 'to pay';
+
+  @override
+  String get advance => 'advance';
+
+  @override
+  String get shareStatement => 'Share statement';
+
+  @override
+  String get deletePartyBody =>
+      'Parties with sales, purchases or payments can\'t be deleted.';
+
+  @override
+  String get partyDeleted => 'Party deleted';
+
+  @override
+  String get allSettled => 'All settled';
+
+  @override
+  String get youWillCollect => 'You will collect';
+
+  @override
+  String get youWillPay => 'You will pay';
+
+  @override
+  String get advanceBalance => 'Advance balance';
+
+  @override
+  String dueReminder(String name, String amount) {
+    return 'Hello $name, your due balance is $amount. Thank you!';
+  }
+
+  @override
+  String get contact => 'Contact';
+
+  @override
+  String get activity => 'Activity';
+
+  @override
+  String get noTransactionsYet => 'No transactions yet';
+
+  @override
+  String get purchase => 'Purchase';
+
+  @override
+  String get expense => 'Expense';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String partyAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String get editParty => 'Edit party';
+
+  @override
+  String get newParty => 'New party';
+
+  @override
+  String get photo => 'Photo';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get nameRequired => 'Name is required';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get openingBalance => 'Opening balance';
+
+  @override
+  String get customerBalanceHelp => 'Positive = customer owes you';
+
+  @override
+  String get supplierBalanceHelp => 'Positive = you owe the supplier';
+
+  @override
+  String get wholeNumber => 'Whole number';
+
+  @override
+  String get addParty => 'Add party';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get paidOut => 'Paid';
+
+  @override
+  String get noPaymentsYet => 'No payments yet';
+
+  @override
+  String get totalReceived => 'Total received';
+
+  @override
+  String get totalPaid => 'Total paid';
+
+  @override
+  String paymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareReceipt => 'Share receipt';
+
+  @override
+  String get deletePaymentTitle => 'Delete this payment?';
+
+  @override
+  String get deletePaymentBody => 'The party balance is restored.';
+
+  @override
+  String get paymentDeleted => 'Payment deleted';
+
+  @override
+  String receivedFrom(String name) {
+    return 'Received from $name';
+  }
+
+  @override
+  String paidTo(String name) {
+    return 'Paid to $name';
+  }
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get receiptNo => 'Receipt no.';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get openParty => 'Open party';
+
+  @override
+  String get chooseParty => 'Choose a party';
+
+  @override
+  String get enterAmount => 'Enter an amount';
+
+  @override
+  String get paymentReceived => 'Payment received';
+
+  @override
+  String get paymentRecorded => 'Payment recorded';
+
+  @override
+  String get editPayment => 'Edit payment';
+
+  @override
+  String get chooseCustomer => 'Choose customer';
+
+  @override
+  String get chooseSupplier => 'Choose supplier';
+
+  @override
+  String get noBalance => 'No balance';
+
+  @override
+  String balanceAmount(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String fullBalance(String amount) {
+    return 'Full balance $amount';
+  }
+
+  @override
+  String get applyToInvoices => 'Apply to invoices';
+
+  @override
+  String get auto => 'Auto';
+
+  @override
+  String invoiceDue(String invoice, String amount) {
+    return '$invoice · due $amount';
+  }
+
+  @override
+  String applying(String amount) {
+    return 'applying $amount';
+  }
+
+  @override
+  String get allocatedTooMuch => 'Allocated more than the amount';
+
+  @override
+  String get detailsSection => 'Details';
+
+  @override
+  String get referenceTrxId => 'Reference / TrxID';
+
+  @override
+  String get receiptPhoto => 'Receipt photo';
+
+  @override
+  String saveAmount(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String get savePayment => 'Save payment';
+
+  @override
+  String get catRent => 'Rent';
+
+  @override
+  String get catUtilities => 'Utilities';
+
+  @override
+  String get catSalaries => 'Salaries';
+
+  @override
+  String get catTransportation => 'Transportation';
+
+  @override
+  String get catSupplies => 'Supplies';
+
+  @override
+  String get catMarketing => 'Marketing';
+
+  @override
+  String get catMaintenance => 'Maintenance';
+
+  @override
+  String get catInsurance => 'Insurance';
+
+  @override
+  String get catTaxes => 'Taxes';
+
+  @override
+  String get catTeaCigarette => 'Tea & cigarette';
+
+  @override
+  String get catInstallment => 'Installment';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get noExpensesInPeriod => 'No expenses in this period';
+
+  @override
+  String get firstPageTotal => 'First page total';
+
+  @override
+  String totalForRange(String range) {
+    return 'Total ($range)';
+  }
+
+  @override
+  String get deleteExpenseTitle => 'Delete this expense?';
+
+  @override
+  String get expenseDeleted => 'Expense deleted';
+
+  @override
+  String get paidToLabel => 'Paid to';
+
+  @override
+  String get expenseSaved => 'Expense saved';
+
+  @override
+  String get editExpense => 'Edit expense';
+
+  @override
+  String get whatWasItFor => 'What was it for?';
+
+  @override
+  String get paidWith => 'Paid with';
+
+  @override
+  String get paidToOptional => 'Paid to (optional)';
+
+  @override
+  String get linkPartyOptional => 'Link a party (optional)';
+
+  @override
+  String get referenceBillOptional => 'Reference / bill no. (optional)';
+
+  @override
+  String get receipts => 'Receipts';
+
+  @override
+  String get saveExpense => 'Save expense';
+
+  @override
+  String get newLoan => 'New loan';
+
+  @override
+  String get noLoans => 'No loans';
+
+  @override
+  String get noLoansMessage =>
+      'Track installment, cot and bank loans and never miss a payment.';
+
+  @override
+  String get outstanding => 'Outstanding';
+
+  @override
+  String get activeLoans => 'Active loans';
+
+  @override
+  String get loanInstallment => 'Installment';
+
+  @override
+  String get loanCot => 'Cot';
+
+  @override
+  String get loanBank => 'Bank';
+
+  @override
+  String get freqDaily => 'Daily';
+
+  @override
+  String get freqWeekly => 'Weekly';
+
+  @override
+  String get freqMonthly => 'Monthly';
+
+  @override
+  String get freqYearly => 'Yearly';
+
+  @override
+  String paidOfTotal(int paid, int total) {
+    return '$paid/$total paid';
+  }
+
+  @override
+  String nextDue(String amount, String date) {
+    return 'Next $amount · $date';
+  }
+
+  @override
+  String overdueDue(String amount, String date) {
+    return 'Overdue $amount · $date';
+  }
+
+  @override
+  String get installmentPaid => 'Installment paid — added to expenses';
+
+  @override
+  String get deleteLoanTitle => 'Delete this loan?';
+
+  @override
+  String get deleteLoanBody =>
+      'Its installments and the expenses they created are removed.';
+
+  @override
+  String get loanDeleted => 'Loan deleted';
+
+  @override
+  String get principal => 'Principal';
+
+  @override
+  String get interestPaid => 'Interest paid';
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String get principalRepaid => 'Principal repaid';
+
+  @override
+  String get principalOutstanding => 'Principal outstanding';
+
+  @override
+  String repaidOn(String date) {
+    return 'Repaid $date';
+  }
+
+  @override
+  String get repayingClosesLoan => 'Repaying the principal closes the loan';
+
+  @override
+  String get undoPrincipalTitle => 'Undo principal repayment?';
+
+  @override
+  String repayPrincipalTitle(String amount) {
+    return 'Repay $amount principal?';
+  }
+
+  @override
+  String get repayPrincipalBody =>
+      'An expense is recorded and the loan is closed.';
+
+  @override
+  String get repay => 'Repay';
+
+  @override
+  String get schedule => 'Schedule';
+
+  @override
+  String paidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String dueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get loanFormMissing => 'Enter a title, amount and number of payments';
+
+  @override
+  String get loanAdded => 'Loan added';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get loanTitleHint => 'e.g. Bank loan — DBBL';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get interestOnlyHelp =>
+      'Interest-only: pay interest each period, repay the principal to close.';
+
+  @override
+  String get scheduledHelp => 'Repay the amount in scheduled payments.';
+
+  @override
+  String get loanAmount => 'Loan amount';
+
+  @override
+  String get numberOfPayments => 'Number of payments';
+
+  @override
+  String get every => 'Every';
+
+  @override
+  String get interestPerPeriod => 'Interest per period';
+
+  @override
+  String get fixedPaymentOptional => 'Fixed payment per period (optional)';
+
+  @override
+  String get splitEquallyHelp => 'Leave empty to split the amount equally';
+
+  @override
+  String get firstPaymentDate => 'First payment date';
+
+  @override
+  String schedulePreview(String amount) {
+    return 'Schedule preview · $amount total';
+  }
+
+  @override
+  String andMore(int count) {
+    return '…and $count more';
+  }
+
+  @override
+  String get addLoan => 'Add loan';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get allCaughtUp => 'You\'re all caught up';
+
+  @override
+  String get notificationsEmptyHelp =>
+      'Alerts about stock, loans and orders show up here.';
+
+  @override
+  String get priceCheck => 'Price check';
+
+  @override
+  String get scanBarcodeOrSerial => 'Scan a barcode or serial';
+
+  @override
+  String noExactMatch(String code) {
+    return 'No exact match for $code';
+  }
+
+  @override
+  String get searchItem => 'Search item';
+
+  @override
+  String get scanToCheckPrice => 'Scan to check a price';
+
+  @override
+  String get worksOffline => 'Works offline from your saved catalog.';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get warrantySearchHint => 'Serial, invoice, phone or name';
+
+  @override
+  String get scanSerialImei => 'Scan serial / IMEI';
+
+  @override
+  String get noWarrantyFound => 'No warranty found';
+
+  @override
+  String get checkSerialOrInvoice => 'Check the serial or invoice number.';
+
+  @override
+  String serialNo(String serial) {
+    return 'S/N $serial';
+  }
+
+  @override
+  String get invoice => 'Invoice';
+
+  @override
+  String get sold => 'Sold';
+
+  @override
+  String get expires => 'Expires';
+
+  @override
+  String daysCount(int count) {
+    return '$count days';
+  }
+
+  @override
+  String daysLeft(String date, int count) {
+    return '$date ($count days left)';
+  }
+
+  @override
+  String get openInvoice => 'Open invoice';
+
+  @override
+  String get orderSearchHint => 'Order no., name or phone';
+
+  @override
+  String get noOrdersHere => 'No orders here';
+
+  @override
+  String get ordersEmptyHelp => 'Orders from your storefront appear here.';
+
+  @override
+  String get orderUpdated => 'Order updated';
+
+  @override
+  String get deleteOrderTitle => 'Delete this order?';
+
+  @override
+  String get orderDeleted => 'Order deleted';
+
+  @override
+  String noteLine(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String orderWhatsapp(String name, String order) {
+    return 'Hello $name, about your order $order…';
+  }
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get delivery => 'Delivery';
+
+  @override
+  String get updateStatus => 'Update status';
+
+  @override
+  String get markedAsPaid => 'Marked as paid';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get referenceOrSupplier => 'Reference or supplier';
+
+  @override
+  String get noPurchasesYet => 'No purchases yet';
+
+  @override
+  String get purchased => 'Purchased';
+
+  @override
+  String billsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get payable => 'Payable';
+
+  @override
+  String get deletePurchaseTitle => 'Delete this purchase?';
+
+  @override
+  String get deletePurchaseBody =>
+      'Received stock is removed and the supplier balance adjusted.';
+
+  @override
+  String get purchaseDeleted => 'Purchase deleted';
+
+  @override
+  String payAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String receiveSerialsFor(String name) {
+    return 'Receive serials · $name';
+  }
+
+  @override
+  String get scanEachUnitSerial => 'Scan each unit’s serial / IMEI';
+
+  @override
+  String serialAlreadyExists(String serial) {
+    return 'Serial $serial already exists';
+  }
+
+  @override
+  String get addSerialNumber => 'Add serial number';
+
+  @override
+  String get serialImei => 'Serial / IMEI';
+
+  @override
+  String get addItemsWithQuantity =>
+      'Add items with a quantity (scan serials for tracked items)';
+
+  @override
+  String get purchaseUpdated => 'Purchase updated';
+
+  @override
+  String get purchaseSaved => 'Purchase saved';
+
+  @override
+  String get editPurchase => 'Edit purchase';
+
+  @override
+  String get billReferenceNo => 'Bill / reference no.';
+
+  @override
+  String get addItem => 'Add item';
+
+  @override
+  String costPer(String unit) {
+    return 'Cost / $unit';
+  }
+
+  @override
+  String unitLabel(String unit) {
+    return 'Unit: $unit';
+  }
+
+  @override
+  String get typeIn => 'Type';
+
+  @override
+  String lineTotal(String amount) {
+    return 'Line total $amount';
+  }
+
+  @override
+  String get paidNow => 'Paid now';
+
+  @override
+  String get paidInFull => 'Paid in full';
+
+  @override
+  String get receiveStock => 'Receive stock';
+
+  @override
+  String get newReturn => 'New return';
+
+  @override
+  String get invoiceOrCustomer => 'Invoice or customer';
+
+  @override
+  String get noReturnsYet => 'No returns yet';
+
+  @override
+  String get refunded => 'Refunded';
+
+  @override
+  String get returnsLabel => 'Returns';
+
+  @override
+  String get returnTitle => 'Return';
+
+  @override
+  String get deleteReturnTitle => 'Delete this return?';
+
+  @override
+  String get deleteReturnBody =>
+      'Stock and balances changed by this return are reversed.';
+
+  @override
+  String get returnDeleted => 'Return deleted';
+
+  @override
+  String get refundedLower => 'refunded';
+
+  @override
+  String reasonLine(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get chooseItemToReturn => 'Choose at least one item to return';
+
+  @override
+  String get returnRecorded => 'Return recorded';
+
+  @override
+  String get newSalesReturn => 'New sales return';
+
+  @override
+  String get newPurchaseReturn => 'New purchase return';
+
+  @override
+  String get invoiceNumberOrSerial => 'Invoice number or serial';
+
+  @override
+  String get referenceNumberOrSerial => 'Reference number or serial';
+
+  @override
+  String get scanInvoiceOrSerial => 'Scan invoice or serial';
+
+  @override
+  String get find => 'Find';
+
+  @override
+  String get itemsToReturn => 'Items to return';
+
+  @override
+  String get reasonOptional => 'Reason (optional)';
+
+  @override
+  String get refund => 'Refund';
+
+  @override
+  String get recordReturn => 'Record return';
+
+  @override
+  String get alreadyFullyReturned => 'Already fully returned';
+
+  @override
+  String canReturnOf(String quantity, int total) {
+    return 'Can return $quantity of $total';
+  }
+
+  @override
+  String get addStaff => 'Add staff';
+
+  @override
+  String get activeStaff => 'Active staff';
+
+  @override
+  String get monthlySalary => 'Monthly salary';
+
+  @override
+  String get paidThisMonth => 'Paid this month';
+
+  @override
+  String get onLeaveToday => 'On leave today';
+
+  @override
+  String get pendingLeaves => 'Pending leaves';
+
+  @override
+  String get noStaffYet => 'No staff yet';
+
+  @override
+  String get noStaffHelp =>
+      'Invite members to the store first, then add them as staff.';
+
+  @override
+  String get removeStaffTitle => 'Remove staff record?';
+
+  @override
+  String get removeStaffBody =>
+      'Salary history and leaves for this person are deleted. Their store membership is kept.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get staffRemoved => 'Staff removed';
+
+  @override
+  String get salary => 'Salary';
+
+  @override
+  String get joined => 'Joined';
+
+  @override
+  String get salaryPayments => 'Salary payments';
+
+  @override
+  String get paySalary => 'Pay salary';
+
+  @override
+  String get noSalaryPaymentsYet => 'No salary payments yet';
+
+  @override
+  String get deleteSalaryPaymentBody => 'The linked expense is removed too.';
+
+  @override
+  String get addLeave => 'Add leave';
+
+  @override
+  String get noLeavesRecorded => 'No leaves recorded';
+
+  @override
+  String paySalaryFor(String name) {
+    return 'Pay salary · $name';
+  }
+
+  @override
+  String get forPeriod => 'For period';
+
+  @override
+  String get salaryPaid => 'Salary paid — added to expenses';
+
+  @override
+  String get recordPayment => 'Record payment';
+
+  @override
+  String leaveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get paidLower => 'paid';
+
+  @override
+  String get unpaidLower => 'unpaid';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get deleteLeaveTitle => 'Delete this leave?';
+
+  @override
+  String get leaveApproved => 'Leave approved';
+
+  @override
+  String get leaveRejected => 'Leave rejected';
+
+  @override
+  String get staffMember => 'Staff member';
+
+  @override
+  String get leaveCasual => 'Casual';
+
+  @override
+  String get leaveSick => 'Sick';
+
+  @override
+  String get leaveAnnual => 'Annual';
+
+  @override
+  String get leaveUnpaid => 'Unpaid';
+
+  @override
+  String get leaveOther => 'Other';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get paidLeave => 'Paid leave';
+
+  @override
+  String get leaveAdded => 'Leave added';
+
+  @override
+  String get saveLeave => 'Save leave';
+
+  @override
+  String get noLeaves => 'No leaves';
+
+  @override
+  String get chooseStoreMember => 'Choose a store member';
+
+  @override
+  String editName(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get everyMemberHasStaff =>
+      'Every store member already has a staff record. Invite new members from Store settings → Members.';
+
+  @override
+  String get storeMember => 'Store member';
+
+  @override
+  String get designation => 'Designation';
+
+  @override
+  String get designationHint => 'Cashier, Manager…';
+
+  @override
+  String get per => 'Per';
+
+  @override
+  String get joinDate => 'Join date';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get group => 'Group';
+
+  @override
+  String get byDay => 'By day';
+
+  @override
+  String get byWeek => 'By week';
+
+  @override
+  String get byMonth => 'By month';
+
+  @override
+  String vsPrevious(String percent) {
+    return '$percent vs previous';
+  }
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String marginPercent(String percent) {
+    return '$percent% margin';
+  }
+
+  @override
+  String get orders => 'Orders';
+
+  @override
+  String get avgOrder => 'Avg order';
+
+  @override
+  String get itemsSold => 'Items sold';
+
+  @override
+  String returnsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get netRevenue => 'Net revenue';
+
+  @override
+  String get trend => 'Trend';
+
+  @override
+  String get byCategory => 'By category';
+
+  @override
+  String get byPaymentMethod => 'By payment method';
+
+  @override
+  String get topProducts => 'Top products';
+
+  @override
+  String get topCustomers => 'Top customers';
+
+  @override
+  String productStats(int quantity, int orders) {
+    return '$quantity sold · $orders orders';
+  }
+
+  @override
+  String ordersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleSeller => 'Seller';
+
+  @override
+  String get roleViewer => 'Viewer';
+
+  @override
+  String get roleOwnerHelp => 'Everything, including deleting the store';
+
+  @override
+  String get roleManagerHelp => 'Everything except deleting the store';
+
+  @override
+  String get roleSellerHelp =>
+      'Sales, items and customers; sees own sales only';
+
+  @override
+  String get roleViewerHelp => 'Read-only access';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get storeUpdated => 'Store updated';
+
+  @override
+  String get membersAndInvitations => 'Members & invitations';
+
+  @override
+  String get apiKeys => 'API keys';
+
+  @override
+  String get forOnlineStorefront => 'For your online storefront';
+
+  @override
+  String get dangerZone => 'Danger zone';
+
+  @override
+  String get leaveThisStore => 'Leave this store';
+
+  @override
+  String leaveStoreTitle(String store) {
+    return 'Leave $store?';
+  }
+
+  @override
+  String get leaveStoreBody =>
+      'You\'ll lose access until you\'re invited again.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get deleteThisStore => 'Delete this store';
+
+  @override
+  String get deleteStoreHelp =>
+      'All sales, items and records are deleted permanently';
+
+  @override
+  String get deleteStoreBody =>
+      'This permanently deletes the store and all of its data. Type the store name to confirm.';
+
+  @override
+  String get storeDeleted => 'Store deleted';
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String you(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get pendingInvitations => 'Pending invitations';
+
+  @override
+  String roleExpires(String role, String date) {
+    return '$role · expires $date';
+  }
+
+  @override
+  String get cancelInvitation => 'Cancel invitation';
+
+  @override
+  String get invitationCancelled => 'Invitation cancelled';
+
+  @override
+  String get removeFromStore => 'Remove from store';
+
+  @override
+  String makeRole(String role) {
+    return 'Make $role';
+  }
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get memberRemoved => 'Member removed';
+
+  @override
+  String get roleUpdated => 'Role updated';
+
+  @override
+  String inviteTo(String store) {
+    return 'Invite to $store';
+  }
+
+  @override
+  String get invitationSent => 'Invitation sent';
+
+  @override
+  String get sendInvitation => 'Send invitation';
+
+  @override
+  String get newKey => 'New key';
+
+  @override
+  String get noApiKeys => 'No API keys';
+
+  @override
+  String get noApiKeysHelp => 'Create a key to connect your online storefront.';
+
+  @override
+  String get neverExpires => 'never expires';
+
+  @override
+  String expiresOn(String date) {
+    return 'expires $date';
+  }
+
+  @override
+  String get deleteKeyTitle => 'Delete this key?';
+
+  @override
+  String get deleteKeyBody => 'Apps using it stop working immediately.';
+
+  @override
+  String get newApiKey => 'New API key';
+
+  @override
+  String get copyKeyNow => 'Copy your key now';
+
+  @override
+  String get copyKeyBody =>
+      'This is the only time the full key is shown. Store it somewhere safe.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changeEmailHelp =>
+      'We will email a confirmation link to your current address.';
+
+  @override
+  String get newEmail => 'New email';
+
+  @override
+  String get sendLink => 'Send link';
+
+  @override
+  String get checkEmailToConfirm => 'Check your email to confirm';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'We will email you a link. Your account is deleted only after you open it. Stores you own should be transferred or deleted first.';
+
+  @override
+  String get emailMeTheLink => 'Email me the link';
+
+  @override
+  String get confirmationEmailSent => 'Confirmation email sent';
+
+  @override
+  String get profilePhoto => 'Profile photo';
+
+  @override
+  String get usePhoto => 'Use photo';
+
+  @override
+  String get signInMethods => 'Sign-in methods';
+
+  @override
+  String get signOutThisDevice => 'Sign out of this device?';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get emailAndPassword => 'Email and password';
+
+  @override
+  String get emailSignInCode => 'Email sign-in code';
+
+  @override
+  String get emailCodeAlwaysAvailable =>
+      'Always available for your account email';
+
+  @override
+  String linkedOn(String date) {
+    return 'Linked $date';
+  }
+
+  @override
+  String unlinkTitle(String provider) {
+    return 'Unlink $provider?';
+  }
+
+  @override
+  String get unlinkBody =>
+      'You can still sign in with a code sent to your email.';
+
+  @override
+  String get unlink => 'Unlink';
+
+  @override
+  String unlinked(String provider) {
+    return '$provider unlinked';
+  }
+
+  @override
+  String get devicesHelp =>
+      'Phones and computers signed in to the app stay signed in until you sign them out here or from the web dashboard.';
+
+  @override
+  String thisDevice(String name) {
+    return '$name (this device)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'app $version';
+  }
+
+  @override
+  String activeAgo(String ago) {
+    return 'active $ago';
+  }
+
+  @override
+  String signOutDeviceTitle(String name) {
+    return 'Sign out $name?';
+  }
+
+  @override
+  String get thisDeviceLower => 'this device';
+
+  @override
+  String get deviceSignedOut => 'Device signed out';
+
+  @override
+  String get noCategoriesYet => 'No categories yet';
+
+  @override
+  String itemsCountPlain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showItems => 'Show items';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get noItemsInCategory => 'No items in this category';
+
+  @override
+  String get deleteCategoryBody =>
+      'Categories still used by items can\'t be deleted.';
+
+  @override
+  String get categoryDeleted => 'Category deleted';
+
+  @override
+  String get newCategory => 'New category';
+
+  @override
+  String get renameCategory => 'Rename category';
+
+  @override
+  String get noUnitsYet => 'No units yet';
+
+  @override
+  String get noUnitsHelp => 'Add units like Pieces (pcs), Box, Kilogram (kg).';
+
+  @override
+  String unitUsage(String short, int count) {
+    return '$short · used by $count items';
+  }
+
+  @override
+  String get unitDeleted => 'Unit deleted';
+
+  @override
+  String get newUnit => 'New unit';
+
+  @override
+  String get editUnit => 'Edit unit';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get unitFullHint => 'Pieces';
+
+  @override
+  String get shortName => 'Short name';
+
+  @override
+  String get max10Chars => 'Max 10 characters';
+
+  @override
+  String get itemFormFields => 'Item form fields';
+
+  @override
+  String get serialNumberTracking => 'Serial number tracking';
+
+  @override
+  String get wholesalePrice => 'Wholesale price';
+
+  @override
+  String get taxRate => 'Tax rate';
+
+  @override
+  String get enableWarranty => 'Enable warranty';
+
+  @override
+  String get printWarrantyOnInvoice => 'Print warranty on invoice';
+
+  @override
+  String get customPeriod => 'Custom period';
+
+  @override
+  String customFieldsCount(int count) {
+    return 'Custom fields ($count/8)';
+  }
+
+  @override
+  String get newCustomField => 'New custom field';
+
+  @override
+  String get fieldName => 'Field name';
+
+  @override
+  String get fieldNameHint => 'e.g. Color, Model';
+
+  @override
+  String get fieldNamesUnique => 'Field names must be unique';
+
+  @override
+  String get printedOnInvoice => 'Printed on invoice';
+
+  @override
+  String get notPrinted => 'Not printed';
+
+  @override
+  String get max3Printed => 'At most 3 fields can be printed on invoices';
+
+  @override
+  String get settingsSaved => 'Settings saved';
+
+  @override
+  String get saveSettings => 'Save settings';
+
+  @override
+  String get customWarranty => 'Custom warranty';
+
+  @override
+  String get label => 'Label';
+
+  @override
+  String get customWarrantyHint => '18 Months';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get customFields => 'Custom fields';
+
+  @override
+  String get codeInUse => 'Code already in use';
+
+  @override
+  String get scanSerialNumbers => 'Scan serial numbers';
+
+  @override
+  String get serialExists => 'Serial already exists';
+
+  @override
+  String get enterConversion =>
+      'Enter how many secondary units make one primary unit';
+
+  @override
+  String get itemUpdated => 'Item updated';
+
+  @override
+  String get itemCreated => 'Item created';
+
+  @override
+  String get editItem => 'Edit item';
+
+  @override
+  String get newProduct => 'New product';
+
+  @override
+  String get newService => 'New service';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get service => 'Service';
+
+  @override
+  String get itemNameRequired => 'Item name is required';
+
+  @override
+  String get itemCodeBarcode => 'Item code / barcode';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get minQty => 'Min qty';
+
+  @override
+  String get unitField => 'Unit';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get secondaryUnit => 'Secondary unit';
+
+  @override
+  String conversionQuestion(String primary, String secondary) {
+    return '1 $primary = how many $secondary?';
+  }
+
+  @override
+  String get manageUnits => 'Manage units';
+
+  @override
+  String get newLabel => 'New';
+
+  @override
+  String get trackStock => 'Track stock';
+
+  @override
+  String get trackSerialNumbers => 'Track serial numbers';
+
+  @override
+  String get trackSerialHelp =>
+      'IMEI / serial per unit; stock = serials in hand';
+
+  @override
+  String get openingStock => 'Opening stock';
+
+  @override
+  String get openingStockHelp => 'Changing this shifts current stock';
+
+  @override
+  String get lowStockAlertAt => 'Low stock alert at';
+
+  @override
+  String serialsInStockCount(int count) {
+    return 'Serial numbers in stock ($count)';
+  }
+
+  @override
+  String get scanOrTypeSerials => 'Scan or type each unit’s serial number.';
+
+  @override
+  String soldSerialsKept(int count) {
+    return '$count sold serial(s) are kept automatically.';
+  }
+
+  @override
+  String get defaultWarranty => 'Default warranty';
+
+  @override
+  String get visibility => 'Visibility';
+
+  @override
+  String get errTimeout =>
+      'The server took too long to respond. Check your connection and try again.';
+
+  @override
+  String get errOffline => 'You\'re offline or the server can\'t be reached.';
+
+  @override
+  String get errCancelled => 'Request cancelled';
+
+  @override
+  String get errSecureConnection => 'Secure connection failed.';
+
+  @override
+  String get errServer => 'Server error. Please try again.';
+
+  @override
+  String get errSignInAgain => 'Please sign in again.';
+
+  @override
+  String get errUploadFailed => 'Upload failed. Try again.';
+
+  @override
+  String get selectParty => 'Select party';
+
+  @override
+  String get selectItem => 'Select item';
+
+  @override
+  String get noPartiesFound => 'No parties found';
+
+  @override
+  String get scanItem => 'Scan item';
+
+  @override
+  String get nameOrCode => 'Name or code';
+
+  @override
+  String get noItemsYet => 'No items yet';
+
+  @override
+  String noMatchFor(String query) {
+    return 'No match for \"$query\"';
+  }
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'Stock $quantity';
+  }
+
+  @override
+  String get pageNotFound => 'Page not found';
+}

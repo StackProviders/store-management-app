@@ -1,0 +1,3036 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Bengali Bangla (`bn`).
+class AppLocalizationsBn extends AppLocalizations {
+  AppLocalizationsBn([String locale = 'bn']) : super(locale);
+
+  @override
+  String get appTitle => 'স্টোর ম্যানেজমেন্ট';
+
+  @override
+  String get ok => 'ঠিক আছে';
+
+  @override
+  String get cancel => 'বাতিল';
+
+  @override
+  String get confirm => 'নিশ্চিত করুন';
+
+  @override
+  String get save => 'সেভ করুন';
+
+  @override
+  String get saveChanges => 'পরিবর্তন সেভ করুন';
+
+  @override
+  String get delete => 'মুছুন';
+
+  @override
+  String get edit => 'এডিট';
+
+  @override
+  String get retry => 'আবার চেষ্টা';
+
+  @override
+  String get tryAgain => 'আবার চেষ্টা করুন';
+
+  @override
+  String get discard => 'বাদ দিন';
+
+  @override
+  String get done => 'সম্পন্ন';
+
+  @override
+  String get add => 'যোগ করুন';
+
+  @override
+  String get apply => 'প্রয়োগ করুন';
+
+  @override
+  String get search => 'খুঁজুন';
+
+  @override
+  String get clear => 'মুছে ফেলুন';
+
+  @override
+  String get scan => 'স্ক্যান';
+
+  @override
+  String get share => 'শেয়ার';
+
+  @override
+  String get print => 'প্রিন্ট';
+
+  @override
+  String get call => 'কল';
+
+  @override
+  String get later => 'পরে';
+
+  @override
+  String get update => 'আপডেট';
+
+  @override
+  String get signOut => 'সাইন আউট';
+
+  @override
+  String get any => 'যেকোনো';
+
+  @override
+  String get all => 'সব';
+
+  @override
+  String get view => 'দেখুন';
+
+  @override
+  String get details => 'বিস্তারিত';
+
+  @override
+  String get sell => 'বিক্রি করুন';
+
+  @override
+  String get errorCantConnect => 'সংযোগ করা যাচ্ছে না';
+
+  @override
+  String get errorNoAccess => 'অনুমতি নেই';
+
+  @override
+  String get errorNotFound => 'পাওয়া যায়নি';
+
+  @override
+  String get errorGeneric => 'কিছু একটা সমস্যা হয়েছে';
+
+  @override
+  String get nothingHereYet => 'এখানে এখনো কিছু নেই';
+
+  @override
+  String get discardChangesTitle => 'পরিবর্তন বাদ দেবেন?';
+
+  @override
+  String get discardChangesMessage => 'আপনার পরিবর্তনগুলো সেভ করা হয়নি।';
+
+  @override
+  String get offlineBanner => 'আপনি অফলাইনে আছেন · সেভ করা তথ্য দেখানো হচ্ছে';
+
+  @override
+  String get findByPhoto => 'ছবি দিয়ে খুঁজুন';
+
+  @override
+  String get takePhoto => 'ছবি তুলুন';
+
+  @override
+  String get chooseFromGallery => 'গ্যালারি থেকে বেছে নিন';
+
+  @override
+  String get similarItems => 'একই রকম পণ্য';
+
+  @override
+  String get noSimilarItems =>
+      'একই রকম কোনো পণ্য পাওয়া যায়নি। অন্য দিক থেকে বা ভালো আলোতে চেষ্টা করুন।';
+
+  @override
+  String percentMatch(int percent) {
+    return '$percent% মিল';
+  }
+
+  @override
+  String get dateRange => 'তারিখের সীমা';
+
+  @override
+  String get customRange => 'নিজে বেছে নিন…';
+
+  @override
+  String get rangeAllTime => 'সব সময়';
+
+  @override
+  String get rangeToday => 'আজ';
+
+  @override
+  String get rangeLast7Days => 'গত ৭ দিন';
+
+  @override
+  String get rangeLast30Days => 'গত ৩০ দিন';
+
+  @override
+  String get rangeThisMonth => 'এই মাস';
+
+  @override
+  String get rangeLastMonth => 'গত মাস';
+
+  @override
+  String get rangeThisYear => 'এই বছর';
+
+  @override
+  String get statusPaid => 'পরিশোধিত';
+
+  @override
+  String get statusPartial => 'আংশিক';
+
+  @override
+  String get statusUnpaid => 'অপরিশোধিত';
+
+  @override
+  String get statusDraft => 'খসড়া';
+
+  @override
+  String get statusCompleted => 'সম্পন্ন';
+
+  @override
+  String get statusCancelled => 'বাতিল';
+
+  @override
+  String get statusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get statusConfirmed => 'নিশ্চিত';
+
+  @override
+  String get statusProcessing => 'প্রক্রিয়াধীন';
+
+  @override
+  String get statusShipped => 'পাঠানো হয়েছে';
+
+  @override
+  String get statusDelivered => 'ডেলিভারি হয়েছে';
+
+  @override
+  String get statusActive => 'সক্রিয়';
+
+  @override
+  String get statusInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get statusApproved => 'অনুমোদিত';
+
+  @override
+  String get statusRejected => 'প্রত্যাখ্যাত';
+
+  @override
+  String get statusReceived => 'গৃহীত';
+
+  @override
+  String get statusOverdue => 'মেয়াদোত্তীর্ণ';
+
+  @override
+  String get statusExpired => 'মেয়াদ শেষ';
+
+  @override
+  String get statusExpiringSoon => 'শীঘ্রই মেয়াদ শেষ';
+
+  @override
+  String get statusResellable => 'আবার বিক্রয়যোগ্য';
+
+  @override
+  String get statusDamaged => 'ক্ষতিগ্রস্ত';
+
+  @override
+  String get statusDefective => 'ত্রুটিপূর্ণ';
+
+  @override
+  String get statusLow => 'কম';
+
+  @override
+  String get statusOut => 'শেষ';
+
+  @override
+  String get outOfStock => 'স্টক শেষ';
+
+  @override
+  String get methodCash => 'নগদ';
+
+  @override
+  String get methodBkash => 'বিকাশ';
+
+  @override
+  String get methodNagad => 'নগদ (মোবাইল)';
+
+  @override
+  String get methodCard => 'কার্ড';
+
+  @override
+  String get methodBank => 'ব্যাংক';
+
+  @override
+  String get methodOther => 'অন্যান্য';
+
+  @override
+  String get navHome => 'হোম';
+
+  @override
+  String get navSales => 'বিক্রয়';
+
+  @override
+  String get navItems => 'পণ্য';
+
+  @override
+  String get navParties => 'পার্টি';
+
+  @override
+  String get navMore => 'আরও';
+
+  @override
+  String get create => 'নতুন তৈরি';
+
+  @override
+  String get notifications => 'নোটিফিকেশন';
+
+  @override
+  String get account => 'অ্যাকাউন্ট';
+
+  @override
+  String get qaNewSale => 'নতুন বিক্রয়';
+
+  @override
+  String get qaScanSell => 'স্ক্যান করে বিক্রি';
+
+  @override
+  String get qaPaymentIn => 'টাকা গ্রহণ';
+
+  @override
+  String get qaPaymentOut => 'টাকা প্রদান';
+
+  @override
+  String get qaAddExpense => 'খরচ যোগ';
+
+  @override
+  String get qaNewPurchase => 'নতুন ক্রয়';
+
+  @override
+  String get qaAddItem => 'পণ্য যোগ';
+
+  @override
+  String get qaAddParty => 'পার্টি যোগ';
+
+  @override
+  String get qaPriceCheck => 'দাম যাচাই';
+
+  @override
+  String get groupTransactions => 'লেনদেন';
+
+  @override
+  String get groupTools => 'টুলস';
+
+  @override
+  String get groupOnlineStore => 'অনলাইন স্টোর';
+
+  @override
+  String get groupWorkspace => 'কর্মক্ষেত্র';
+
+  @override
+  String get groupStore => 'স্টোর';
+
+  @override
+  String get groupYou => 'আপনি';
+
+  @override
+  String get purchases => 'ক্রয়';
+
+  @override
+  String get salesReturns => 'বিক্রয় ফেরত';
+
+  @override
+  String get purchaseReturns => 'ক্রয় ফেরত';
+
+  @override
+  String get paymentsIn => 'টাকা গ্রহণ';
+
+  @override
+  String get paymentsOut => 'টাকা প্রদান';
+
+  @override
+  String get expenses => 'খরচ';
+
+  @override
+  String get loans => 'ঋণ';
+
+  @override
+  String get priceChecker => 'দাম যাচাই';
+
+  @override
+  String get warrantyChecker => 'ওয়ারেন্টি যাচাই';
+
+  @override
+  String get onlineOrders => 'অনলাইন অর্ডার';
+
+  @override
+  String get staff => 'কর্মী';
+
+  @override
+  String get leaves => 'ছুটি';
+
+  @override
+  String get reports => 'রিপোর্ট';
+
+  @override
+  String get storeSettings => 'স্টোর সেটিংস';
+
+  @override
+  String get members => 'সদস্য';
+
+  @override
+  String get categories => 'ক্যাটাগরি';
+
+  @override
+  String get units => 'একক';
+
+  @override
+  String get itemSettings => 'পণ্যের সেটিংস';
+
+  @override
+  String get signedInDevices => 'সাইন-ইন করা ডিভাইস';
+
+  @override
+  String get appSettings => 'অ্যাপ সেটিংস';
+
+  @override
+  String get switchStore => 'বদলান';
+
+  @override
+  String get welcomeTitle => 'স্বাগতম\nস্টোর ম্যানেজমেন্টে';
+
+  @override
+  String get welcomeSubtitle =>
+      'ফোন থেকেই দোকানের বিক্রি, স্টক আর হিসাব রাখুন। একবার সাইন ইন করলেই চলবে।';
+
+  @override
+  String get email => 'ইমেইল';
+
+  @override
+  String get enterYourEmail => 'আপনার ইমেইল লিখুন';
+
+  @override
+  String get invalidEmail => 'সঠিক ইমেইল লিখুন';
+
+  @override
+  String get sendSignInCode => 'ইমেইলে সাইন-ইন কোড পাঠান';
+
+  @override
+  String get or => 'অথবা';
+
+  @override
+  String get continueWithGoogle => 'Google দিয়ে চালিয়ে যান';
+
+  @override
+  String get termsNote =>
+      'চালিয়ে গেলে আপনি স্টোর মালিকের ব্যবহারের শর্তে সম্মত হচ্ছেন।';
+
+  @override
+  String get checkYourEmail => 'আপনার ইমেইল দেখুন';
+
+  @override
+  String get codeSentTo => '৬ সংখ্যার কোড পাঠানো হয়েছে: ';
+
+  @override
+  String get enterSixDigitCode => '৬ সংখ্যার কোডটি লিখুন';
+
+  @override
+  String get verifyAndSignIn => 'যাচাই করে সাইন ইন';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return '$seconds সেকেন্ড পর আবার কোড পাঠান';
+  }
+
+  @override
+  String get resendCode => 'আবার কোড পাঠান';
+
+  @override
+  String get newCodeSent => 'নতুন কোড পাঠানো হয়েছে';
+
+  @override
+  String get appLocked => 'স্টোর ম্যানেজমেন্ট লক করা আছে';
+
+  @override
+  String get wrongPin => 'ভুল পিন';
+
+  @override
+  String get forgotPinSignOut => 'পিন ভুলে গেছেন? সাইন আউট করুন';
+
+  @override
+  String get signOutQuestion => 'সাইন আউট করবেন?';
+
+  @override
+  String get tooManyPinAttempts =>
+      'অনেকবার ভুল হয়েছে। সাইন আউট করে ইমেইল দিয়ে আবার সাইন ইন করুন।';
+
+  @override
+  String get signInAgainNote => 'ইমেইল দিয়ে আবার সাইন ইন করতে হবে।';
+
+  @override
+  String get setAppPin => 'অ্যাপ পিন সেট করুন';
+
+  @override
+  String get setAppPinHelp => 'আঙুলের ছাপ বা ফেস আনলক না থাকলে এটি লাগবে।';
+
+  @override
+  String get fourDigitPin => '৪ সংখ্যার পিন';
+
+  @override
+  String get repeatPin => 'পিন আবার লিখুন';
+
+  @override
+  String get enterFourDigits => '৪টি সংখ্যা লিখুন';
+
+  @override
+  String get pinsDontMatch => 'পিন মেলেনি';
+
+  @override
+  String get savePin => 'পিন সেভ করুন';
+
+  @override
+  String get unlockReason => 'স্টোর ম্যানেজমেন্ট আনলক করুন';
+
+  @override
+  String get chooseStore => 'একটি স্টোর বেছে নিন';
+
+  @override
+  String get switchStoreTitle => 'স্টোর বদলান';
+
+  @override
+  String signedInAs(String email) {
+    return 'সাইন ইন করা আছে: $email';
+  }
+
+  @override
+  String get noStoresTitle => 'এখনো কোনো স্টোর নেই';
+
+  @override
+  String get noStoresMessage =>
+      'প্রথম স্টোর তৈরি করুন, অথবা স্টোর মালিককে আপনার ইমেইলে আমন্ত্রণ পাঠাতে বলুন।';
+
+  @override
+  String get createNewStore => 'নতুন স্টোর তৈরি করুন';
+
+  @override
+  String get invitations => 'আমন্ত্রণ';
+
+  @override
+  String invitationFrom(String role, String name) {
+    return '$role · $name পাঠিয়েছেন';
+  }
+
+  @override
+  String get join => 'যোগ দিন';
+
+  @override
+  String get decline => 'প্রত্যাখ্যান';
+
+  @override
+  String joinedStore(String store) {
+    return '$store-এ যোগ দিয়েছেন';
+  }
+
+  @override
+  String get invitationDeclined => 'আমন্ত্রণ প্রত্যাখ্যান করা হয়েছে';
+
+  @override
+  String get invitation => 'আমন্ত্রণ';
+
+  @override
+  String get invitedToJoin =>
+      'আপনাকে একটি স্টোরে যোগ দেওয়ার আমন্ত্রণ জানানো হয়েছে।';
+
+  @override
+  String get invitationNotFound => 'আমন্ত্রণ পাওয়া যায়নি';
+
+  @override
+  String get invitationNotFoundMessage =>
+      'এটি হয়তো গ্রহণ, প্রত্যাখ্যান বা বাতিল করা হয়েছে, অথবা অন্য ইমেইলে পাঠানো হয়েছে।';
+
+  @override
+  String get yourStores => 'আপনার স্টোর';
+
+  @override
+  String get newStore => 'নতুন স্টোর';
+
+  @override
+  String get storeName => 'স্টোরের নাম';
+
+  @override
+  String get storeUrlName => 'স্টোরের URL নাম';
+
+  @override
+  String get storeUrlHelp => 'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও ড্যাশ';
+
+  @override
+  String get atLeastTwoChars => 'অন্তত ২টি অক্ষর লিখুন';
+
+  @override
+  String get createStore => 'স্টোর তৈরি করুন';
+
+  @override
+  String get storeCreated => 'স্টোর তৈরি হয়েছে';
+
+  @override
+  String get updateRequired => 'আপডেট প্রয়োজন';
+
+  @override
+  String get updateRequiredBody =>
+      'স্টোর ম্যানেজমেন্টের এই সংস্করণ আর সমর্থিত নয়। বিক্রি চালিয়ে যেতে আপডেট করুন — আপনার তথ্য সার্ভারে নিরাপদ আছে।';
+
+  @override
+  String get backSoon => 'শীঘ্রই ফিরছি';
+
+  @override
+  String get maintenanceBody =>
+      'রক্ষণাবেক্ষণের কাজ চলছে। কয়েক মিনিট পর আবার চেষ্টা করুন।';
+
+  @override
+  String get accountSuspended => 'অ্যাকাউন্ট স্থগিত';
+
+  @override
+  String get accountSuspendedBody =>
+      'এই অ্যাকাউন্টটি স্থগিত করা হয়েছে। ভুল মনে হলে সাপোর্টে যোগাযোগ করুন।';
+
+  @override
+  String installedVersion(String installed) {
+    return 'ইনস্টল করা সংস্করণ $installed';
+  }
+
+  @override
+  String needsVersion(String version) {
+    return 'প্রয়োজন $version';
+  }
+
+  @override
+  String get updateNow => 'এখনই আপডেট করুন';
+
+  @override
+  String get updateFromStore => 'অ্যাপ স্টোর থেকে আপডেট করুন';
+
+  @override
+  String get updateAvailable => 'আপডেট পাওয়া যাচ্ছে';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'সংস্করণ $version-এ সমাধান ও উন্নতি আছে।';
+  }
+
+  @override
+  String get goodMorning => 'শুভ সকাল';
+
+  @override
+  String get goodAfternoon => 'শুভ অপরাহ্ন';
+
+  @override
+  String get goodEvening => 'শুভ সন্ধ্যা';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get kpiToday => 'আজ';
+
+  @override
+  String get kpiThisMonth => 'এই মাস';
+
+  @override
+  String profitAmount(String amount) {
+    return 'লাভ $amount';
+  }
+
+  @override
+  String vsLastMonth(String percent) {
+    return 'গত মাসের তুলনায় $percent';
+  }
+
+  @override
+  String get cashInHand => 'হাতে নগদ';
+
+  @override
+  String get customersOwe => 'কাস্টমারের বাকি';
+
+  @override
+  String get expensesMonth => 'খরচ (মাস)';
+
+  @override
+  String get purchasesMonth => 'ক্রয় (মাস)';
+
+  @override
+  String get profitMonth => 'লাভ (মাস)';
+
+  @override
+  String get stockValue => 'স্টকের মূল্য';
+
+  @override
+  String get salesLast30Days => 'বিক্রয় — গত ৩০ দিন';
+
+  @override
+  String get salesPurchasesExpenses => 'বিক্রয় · ক্রয় · খরচ';
+
+  @override
+  String get revenueByPaymentStatus => 'পেমেন্টের অবস্থা অনুযায়ী আয়';
+
+  @override
+  String get lowStock => 'স্টক কম';
+
+  @override
+  String get allItems => 'সব পণ্য';
+
+  @override
+  String get stockLooksGood => 'স্টক ঠিক আছে';
+
+  @override
+  String get recentSales => 'সাম্প্রতিক বিক্রয়';
+
+  @override
+  String get allSales => 'সব বিক্রয়';
+
+  @override
+  String get noSalesYet => 'এখনো কোনো বিক্রয় নেই';
+
+  @override
+  String get noSalesLast30Days => 'গত ৩০ দিনে কোনো বিক্রয় নেই';
+
+  @override
+  String dueAmount(String amount) {
+    return 'বাকি $amount';
+  }
+
+  @override
+  String leftInStock(int count) {
+    return '$countটি বাকি';
+  }
+
+  @override
+  String get mySalesToday => 'আজ আমার বিক্রয়';
+
+  @override
+  String invoicesReceived(int count, String amount) {
+    return '$countটি ইনভয়েস · $amount গৃহীত';
+  }
+
+  @override
+  String get myRecentSales => 'আমার সাম্প্রতিক বিক্রয়';
+
+  @override
+  String get noSalesToday => 'আজ এখনো কোনো বিক্রয় নেই';
+
+  @override
+  String get legendSales => 'বিক্রয়';
+
+  @override
+  String get legendPurchases => 'ক্রয়';
+
+  @override
+  String get legendExpenses => 'খরচ';
+
+  @override
+  String get searchHint => 'পণ্য, কাস্টমার, ইনভয়েস, সিরিয়াল…';
+
+  @override
+  String get searchEverything => 'সবকিছু খুঁজুন';
+
+  @override
+  String get searchEverythingHelp =>
+      'নাম বা বারকোড দিয়ে পণ্য, কাস্টমার ও সাপ্লায়ার, এবং ইনভয়েস, কাস্টমার, পণ্য বা সিরিয়াল নম্বর দিয়ে বিক্রয় খুঁজুন।';
+
+  @override
+  String nothingMatches(String query) {
+    return '\"$query\"-এর সাথে কিছু মেলেনি';
+  }
+
+  @override
+  String get scanToSearch => 'স্ক্যান করে খুঁজুন';
+
+  @override
+  String get security => 'নিরাপত্তা';
+
+  @override
+  String get appLock => 'অ্যাপ লক';
+
+  @override
+  String get appLockBiometric => 'অ্যাপ খুলতে আঙুলের ছাপ / ফেস বা পিন';
+
+  @override
+  String get appLockPin => 'অ্যাপ খুলতে পিন';
+
+  @override
+  String get lockAfter => 'লক হবে';
+
+  @override
+  String get lockImmediately => 'সাথে সাথে';
+
+  @override
+  String lockAfterMinutes(int minutes) {
+    return 'ব্যাকগ্রাউন্ডে $minutes মিনিট পর';
+  }
+
+  @override
+  String minutesCount(int minutes) {
+    return '$minutes মিনিট';
+  }
+
+  @override
+  String get changePin => 'পিন বদলান';
+
+  @override
+  String get pinChanged => 'পিন বদলানো হয়েছে';
+
+  @override
+  String get appearance => 'চেহারা';
+
+  @override
+  String get themeSystem => 'সিস্টেমের সেটিং অনুযায়ী';
+
+  @override
+  String get themeLight => 'লাইট';
+
+  @override
+  String get themeDark => 'ডার্ক';
+
+  @override
+  String get language => 'ভাষা';
+
+  @override
+  String get usePhoneLanguage => 'ফোনের ভাষা অনুযায়ী';
+
+  @override
+  String get invoicesAndScanning => 'ইনভয়েস ও স্ক্যানিং';
+
+  @override
+  String get invoiceFormat => 'ইনভয়েসের ধরন';
+
+  @override
+  String get invoiceFormatTitle => 'ইনভয়েস শেয়ার ও প্রিন্ট হবে';
+
+  @override
+  String get askEveryTime => 'প্রতিবার জিজ্ঞেস করুন';
+
+  @override
+  String get a4Invoice => 'A4 ইনভয়েস';
+
+  @override
+  String get receipt80mm => '৮০ মিমি রসিদ';
+
+  @override
+  String get receipt80mmPrinter => '৮০ মিমি রসিদ (থার্মাল প্রিন্টার)';
+
+  @override
+  String get beepOnScan => 'স্ক্যানে বিপ শব্দ';
+
+  @override
+  String get vibrateOnScan => 'স্ক্যানে ভাইব্রেশন';
+
+  @override
+  String get data => 'ডেটা';
+
+  @override
+  String get syncCatalogNow => 'এখনই ক্যাটালগ সিঙ্ক করুন';
+
+  @override
+  String itemsSavedOnDevice(int count) {
+    return 'এই ডিভাইসে $countটি পণ্য সেভ আছে';
+  }
+
+  @override
+  String get about => 'সম্পর্কে';
+
+  @override
+  String get version => 'সংস্করণ';
+
+  @override
+  String get server => 'সার্ভার';
+
+  @override
+  String get newSale => 'নতুন বিক্রয়';
+
+  @override
+  String editSaleTitle(String invoice) {
+    return '$invoice এডিট';
+  }
+
+  @override
+  String get saveDraft => 'খসড়া সেভ';
+
+  @override
+  String get searchOrAddItem => 'পণ্য খুঁজুন বা যোগ করুন';
+
+  @override
+  String get cartEmpty => 'কার্ট খালি';
+
+  @override
+  String get cartEmptyHelp =>
+      'পণ্য যোগ করতে খুঁজুন, বারকোড স্ক্যান করুন বা ছবি তুলুন।';
+
+  @override
+  String get subtotal => 'উপমোট';
+
+  @override
+  String get discount => 'ছাড়';
+
+  @override
+  String get total => 'মোট';
+
+  @override
+  String itemCount(int count) {
+    return '$countটি পণ্য';
+  }
+
+  @override
+  String get collect => 'টাকা নিন';
+
+  @override
+  String get walkInCustomer => 'সাধারণ কাস্টমার';
+
+  @override
+  String get tapToChooseCustomer => 'কাস্টমার বেছে নিতে ট্যাপ করুন';
+
+  @override
+  String get customer => 'কাস্টমার';
+
+  @override
+  String get customerName => 'কাস্টমারের নাম';
+
+  @override
+  String get phone => 'ফোন';
+
+  @override
+  String get address => 'ঠিকানা';
+
+  @override
+  String get removeCustomer => 'কাস্টমার সরান';
+
+  @override
+  String get walkInDetails => 'কাস্টমারের তথ্য';
+
+  @override
+  String get pickSerial => 'সিরিয়াল বেছে নিন';
+
+  @override
+  String serialCount(int count) {
+    return '$countটি সিরিয়াল';
+  }
+
+  @override
+  String onlyInStock(int count) {
+    return 'স্টকে মাত্র $countটি';
+  }
+
+  @override
+  String warrantyWithLabel(String label) {
+    return 'ওয়ারেন্টি $label';
+  }
+
+  @override
+  String pricePer(String unit) {
+    return 'প্রতি $unit দাম';
+  }
+
+  @override
+  String maxPrice(String amount) {
+    return 'সর্বোচ্চ $amount';
+  }
+
+  @override
+  String priceAboveMax(String amount) {
+    return 'দাম $amount-এর বেশি হতে পারবে না';
+  }
+
+  @override
+  String get warranty => 'ওয়ারেন্টি';
+
+  @override
+  String get quantity => 'পরিমাণ';
+
+  @override
+  String get unit => 'একক';
+
+  @override
+  String get collectPayment => 'টাকা গ্রহণ';
+
+  @override
+  String get amountReceived => 'গৃহীত টাকা';
+
+  @override
+  String get exact => 'ঠিক যত';
+
+  @override
+  String giveChange(String amount) {
+    return 'ফেরত দিন $amount';
+  }
+
+  @override
+  String willBeDue(String amount) {
+    return '$amount বাকি থাকবে';
+  }
+
+  @override
+  String addCustomerToTrackDue(String amount) {
+    return '$amount বাকি থাকবে (হিসাব রাখতে কাস্টমার যোগ করুন)';
+  }
+
+  @override
+  String get noteOptional => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get attachPhotoOptional => 'ছবি যুক্ত করুন (ঐচ্ছিক)';
+
+  @override
+  String get completeSale => 'বিক্রয় সম্পন্ন করুন';
+
+  @override
+  String get saleCompleted => 'বিক্রয় সম্পন্ন হয়েছে';
+
+  @override
+  String get draftSaved => 'খসড়া সেভ হয়েছে';
+
+  @override
+  String get shareInvoice => 'ইনভয়েস শেয়ার';
+
+  @override
+  String get viewSale => 'বিক্রয় দেখুন';
+
+  @override
+  String get restoredCart => 'সেভ না করা কার্ট ফিরিয়ে আনা হয়েছে';
+
+  @override
+  String get startOver => 'নতুন করে শুরু';
+
+  @override
+  String get leaveSaleTitle => 'এই বিক্রয় ছেড়ে যাবেন?';
+
+  @override
+  String get leaveSaleBody =>
+      'কার্টটি এই ফোনে সেভ আছে। চালিয়ে যেতে আবার নতুন বিক্রয় খুলুন।';
+
+  @override
+  String get keepCartForLater => 'কার্ট পরে জন্য রাখুন';
+
+  @override
+  String get discardSale => 'বিক্রয় বাদ দিন';
+
+  @override
+  String get stay => 'থাকুন';
+
+  @override
+  String noItemForCode(String code) {
+    return '$code কোডের কোনো পণ্য পাওয়া যায়নি';
+  }
+
+  @override
+  String get createItem => 'পণ্য তৈরি করুন';
+
+  @override
+  String get addAtLeastOneItem => 'অন্তত একটি পণ্য যোগ করুন';
+
+  @override
+  String pickSerialsFor(int count, String name) {
+    return '$name-এর জন্য $countটি সিরিয়াল নম্বর বেছে নিন';
+  }
+
+  @override
+  String serialAlreadySold(String serial) {
+    return 'সিরিয়াল $serial আগেই বিক্রি হয়েছে';
+  }
+
+  @override
+  String get roundDown => 'রাউন্ড করুন';
+
+  @override
+  String get discountAmount => 'ছাড়ের পরিমাণ';
+
+  @override
+  String removedItem(String name) {
+    return '$name সরানো হয়েছে';
+  }
+
+  @override
+  String get undo => 'আগের মতো';
+
+  @override
+  String get saleUpdated => 'বিক্রয় আপডেট হয়েছে';
+
+  @override
+  String get noAccessSales => 'আপনার ভূমিকায় বিক্রয় তৈরি করা যায় না।';
+
+  @override
+  String get editSale => 'বিক্রয় এডিট';
+
+  @override
+  String get discardSaleChanges => 'এই বিক্রয়ের পরিবর্তনগুলো সেভ হবে না।';
+
+  @override
+  String serialNumbersFor(String name) {
+    return 'সিরিয়াল নম্বর · $name';
+  }
+
+  @override
+  String get filter => 'ফিল্টার';
+
+  @override
+  String get noSerialsInStock => 'স্টকে কোনো সিরিয়াল নেই';
+
+  @override
+  String get receiveSerialsFirst => 'আগে সিরিয়াল নম্বরসহ স্টক গ্রহণ করুন।';
+
+  @override
+  String useSerials(int count) {
+    return '$countটি সিরিয়াল ব্যবহার করুন';
+  }
+
+  @override
+  String get scanItems => 'পণ্য স্ক্যান করুন';
+
+  @override
+  String get scanItemsHint => 'বারকোড বা সিরিয়াল নম্বর স্ক্যান করুন';
+
+  @override
+  String get scanSerials => 'সিরিয়াল স্ক্যান করুন';
+
+  @override
+  String get removeLine => 'সরান';
+
+  @override
+  String get sales => 'বিক্রয়';
+
+  @override
+  String get searchSalesHint => 'ইনভয়েস, কাস্টমার, পণ্য বা সিরিয়াল';
+
+  @override
+  String get payment => 'পেমেন্ট';
+
+  @override
+  String get status => 'অবস্থা';
+
+  @override
+  String get totalSales => 'মোট বিক্রয়';
+
+  @override
+  String get received => 'গৃহীত';
+
+  @override
+  String get due => 'বাকি';
+
+  @override
+  String get profit => 'লাভ';
+
+  @override
+  String invoicesCount(int count) {
+    return '$countটি ইনভয়েস';
+  }
+
+  @override
+  String get noSalesMatch => 'কোনো বিক্রয় মেলেনি';
+
+  @override
+  String get firstSaleHint => 'প্রথম বিক্রয় করতে + চাপুন।';
+
+  @override
+  String collectAmount(String amount) {
+    return '$amount নিন';
+  }
+
+  @override
+  String get returnItems => 'পণ্য ফেরত';
+
+  @override
+  String get callCustomer => 'কাস্টমারকে কল';
+
+  @override
+  String deleteSaleTitle(String invoice) {
+    return '$invoice মুছবেন?';
+  }
+
+  @override
+  String get deleteSaleBody =>
+      'স্টক ও সিরিয়াল নম্বর ফিরিয়ে আনা হবে এবং কাস্টমারের ব্যালান্স ঠিক করা হবে। এটি আর ফেরানো যাবে না।';
+
+  @override
+  String get deleteSale => 'বিক্রয় মুছুন';
+
+  @override
+  String get saleDeleted => 'বিক্রয় মুছে ফেলা হয়েছে';
+
+  @override
+  String get method => 'মাধ্যম';
+
+  @override
+  String get notes => 'নোট';
+
+  @override
+  String get attachment => 'সংযুক্তি';
+
+  @override
+  String addressLine(String address) {
+    return 'ঠিকানা: $address';
+  }
+
+  @override
+  String get printAs => 'যেভাবে প্রিন্ট হবে';
+
+  @override
+  String get shareAs => 'যেভাবে শেয়ার হবে';
+
+  @override
+  String get sale => 'বিক্রয়';
+
+  @override
+  String noItemWithCode(String code) {
+    return '$code কোডের কোনো পণ্য নেই';
+  }
+
+  @override
+  String get products => 'পণ্য';
+
+  @override
+  String get services => 'সার্ভিস';
+
+  @override
+  String get searchNameOrCode => 'নাম বা কোড দিয়ে খুঁজুন';
+
+  @override
+  String get findItem => 'পণ্য খুঁজুন';
+
+  @override
+  String get stock => 'স্টক';
+
+  @override
+  String get category => 'ক্যাটাগরি';
+
+  @override
+  String get inStock => 'স্টকে আছে';
+
+  @override
+  String showingSavedItems(String error) {
+    return 'সেভ করা পণ্য দেখানো হচ্ছে। $error';
+  }
+
+  @override
+  String get noProductsYet => 'এখনো কোনো পণ্য নেই';
+
+  @override
+  String get noServicesYet => 'এখনো কোনো সার্ভিস নেই';
+
+  @override
+  String get noMatch => 'কিছু মেলেনি';
+
+  @override
+  String get addFirstProduct => 'প্রথম পণ্য যোগ করতে + চাপুন।';
+
+  @override
+  String get addFirstService => 'প্রথম সার্ভিস যোগ করতে + চাপুন।';
+
+  @override
+  String productsCount(int count) {
+    return '$countটি পণ্য';
+  }
+
+  @override
+  String servicesCount(int count) {
+    return '$countটি সার্ভিস';
+  }
+
+  @override
+  String syncedAgo(String ago) {
+    return 'সিঙ্ক $ago';
+  }
+
+  @override
+  String quantityInStock(String quantity) {
+    return 'স্টকে $quantity';
+  }
+
+  @override
+  String costAmount(String amount) {
+    return 'ক্রয়মূল্য $amount';
+  }
+
+  @override
+  String get item => 'পণ্য';
+
+  @override
+  String deleteItemTitle(String name) {
+    return '$name মুছবেন?';
+  }
+
+  @override
+  String get deleteItemBody =>
+      'বিক্রয় বা ক্রয়ে ব্যবহৃত পণ্য মোছা যায় না — বরং নিষ্ক্রিয় করুন।';
+
+  @override
+  String get itemDeleted => 'পণ্য মুছে ফেলা হয়েছে';
+
+  @override
+  String get adjustStock => 'স্টক সমন্বয়';
+
+  @override
+  String codeLabel(String code) {
+    return 'কোড $code';
+  }
+
+  @override
+  String get salePrice => 'বিক্রয়মূল্য';
+
+  @override
+  String perUnit(String unit) {
+    return 'প্রতি $unit';
+  }
+
+  @override
+  String alertAt(int count) {
+    return '$count-এ সতর্কতা';
+  }
+
+  @override
+  String get pricing => 'দাম';
+
+  @override
+  String get purchasePrice => 'ক্রয়মূল্য';
+
+  @override
+  String get mrp => 'এমআরপি';
+
+  @override
+  String get wholesale => 'পাইকারি';
+
+  @override
+  String wholesaleWithMin(String price, int count) {
+    return '$price (কমপক্ষে $count)';
+  }
+
+  @override
+  String get maxSalePrice => 'সর্বোচ্চ বিক্রয়মূল্য';
+
+  @override
+  String get tax => 'ট্যাক্স';
+
+  @override
+  String get showInOnlineStore => 'অনলাইন স্টোরে দেখান';
+
+  @override
+  String get publishesToStorefront =>
+      'পণ্যটি আপনার স্টোরফ্রন্ট API-তে প্রকাশ করে';
+
+  @override
+  String get publishedOnline => 'অনলাইনে প্রকাশিত';
+
+  @override
+  String get removedFromOnlineStore => 'অনলাইন স্টোর থেকে সরানো হয়েছে';
+
+  @override
+  String serialNumbersInStock(int count) {
+    return 'সিরিয়াল নম্বর (স্টকে $countটি)';
+  }
+
+  @override
+  String get noSerialNumbersYet => 'এখনো কোনো সিরিয়াল নম্বর নেই';
+
+  @override
+  String get description => 'বিবরণ';
+
+  @override
+  String get stockHistory => 'স্টকের ইতিহাস';
+
+  @override
+  String get noMovementsYet => 'এখনো কোনো আনা-নেওয়া নেই';
+
+  @override
+  String nowInStock(String name, int count) {
+    return '$name · এখন $countটি';
+  }
+
+  @override
+  String get addStock => 'যোগ';
+
+  @override
+  String get reduceStock => 'কমান';
+
+  @override
+  String get scanNewSerials => 'নতুন সিরিয়াল স্ক্যান';
+
+  @override
+  String get scanSerialsToRemove => 'বাদ দেওয়ার সিরিয়াল স্ক্যান';
+
+  @override
+  String serialsEqualQuantity(int count) {
+    return '$countটি সিরিয়াল = পরিমাণ';
+  }
+
+  @override
+  String get costPerUnit => 'প্রতি এককের খরচ';
+
+  @override
+  String get reason => 'কারণ';
+
+  @override
+  String get addStockReasonHint => 'যেমন: শুরুর স্টক, পাওয়া গেছে';
+
+  @override
+  String get reduceStockReasonHint => 'যেমন: নষ্ট, হারানো';
+
+  @override
+  String get enterQuantity => 'পরিমাণ লিখুন';
+
+  @override
+  String get stockUpdated => 'স্টক আপডেট হয়েছে';
+
+  @override
+  String get addStockAction => 'স্টক যোগ করুন';
+
+  @override
+  String get reduceStockAction => 'স্টক কমান';
+
+  @override
+  String get flash => 'ফ্ল্যাশ';
+
+  @override
+  String get switchCamera => 'ক্যামেরা বদলান';
+
+  @override
+  String get pointCameraHint => 'ক্যামেরা বারকোড বা QR কোডের দিকে ধরুন';
+
+  @override
+  String get scannedItemsAppearHere => 'স্ক্যান করা পণ্য এখানে দেখাবে';
+
+  @override
+  String lastScanned(String code) {
+    return 'শেষ: $code';
+  }
+
+  @override
+  String get required => 'আবশ্যক';
+
+  @override
+  String get selectDate => 'তারিখ বেছে নিন';
+
+  @override
+  String get photos => 'ছবি';
+
+  @override
+  String get addPhoto => 'ছবি যোগ করুন';
+
+  @override
+  String get cover => 'প্রধান';
+
+  @override
+  String get customers => 'কাস্টমার';
+
+  @override
+  String get suppliers => 'সাপ্লায়ার';
+
+  @override
+  String get supplier => 'সাপ্লায়ার';
+
+  @override
+  String get party => 'পার্টি';
+
+  @override
+  String get searchByName => 'নাম দিয়ে খুঁজুন';
+
+  @override
+  String get noCustomersYet => 'এখনো কোনো কাস্টমার নেই';
+
+  @override
+  String get noSuppliersYet => 'এখনো কোনো সাপ্লায়ার নেই';
+
+  @override
+  String get addCustomer => 'কাস্টমার যোগ করুন';
+
+  @override
+  String get addSupplier => 'সাপ্লায়ার যোগ করুন';
+
+  @override
+  String get whatsapp => 'হোয়াটসঅ্যাপ';
+
+  @override
+  String callNumber(String phone) {
+    return '$phone-এ কল';
+  }
+
+  @override
+  String get makePayment => 'টাকা দিন';
+
+  @override
+  String get pay => 'দিন';
+
+  @override
+  String get toCollect => 'পাবেন';
+
+  @override
+  String get toPay => 'দেবেন';
+
+  @override
+  String get advance => 'অগ্রিম';
+
+  @override
+  String get shareStatement => 'হিসাব বিবরণী শেয়ার';
+
+  @override
+  String get deletePartyBody =>
+      'বিক্রয়, ক্রয় বা পেমেন্ট আছে এমন পার্টি মোছা যায় না।';
+
+  @override
+  String get partyDeleted => 'পার্টি মুছে ফেলা হয়েছে';
+
+  @override
+  String get allSettled => 'সব পরিশোধিত';
+
+  @override
+  String get youWillCollect => 'আপনি পাবেন';
+
+  @override
+  String get youWillPay => 'আপনি দেবেন';
+
+  @override
+  String get advanceBalance => 'অগ্রিম ব্যালান্স';
+
+  @override
+  String dueReminder(String name, String amount) {
+    return 'আসসালামু আলাইকুম $name, আপনার বাকি $amount। ধন্যবাদ!';
+  }
+
+  @override
+  String get contact => 'যোগাযোগ';
+
+  @override
+  String get activity => 'লেনদেন';
+
+  @override
+  String get noTransactionsYet => 'এখনো কোনো লেনদেন নেই';
+
+  @override
+  String get purchase => 'ক্রয়';
+
+  @override
+  String get expense => 'খরচ';
+
+  @override
+  String get saved => 'সেভ হয়েছে';
+
+  @override
+  String partyAdded(String name) {
+    return '$name যোগ হয়েছে';
+  }
+
+  @override
+  String get editParty => 'পার্টি এডিট';
+
+  @override
+  String get newParty => 'নতুন পার্টি';
+
+  @override
+  String get photo => 'ছবি';
+
+  @override
+  String get name => 'নাম';
+
+  @override
+  String get nameRequired => 'নাম আবশ্যক';
+
+  @override
+  String get balance => 'ব্যালান্স';
+
+  @override
+  String get openingBalance => 'শুরুর ব্যালান্স';
+
+  @override
+  String get customerBalanceHelp => 'ধনাত্মক = কাস্টমার আপনার কাছে বাকি';
+
+  @override
+  String get supplierBalanceHelp => 'ধনাত্মক = আপনি সাপ্লায়ারের কাছে বাকি';
+
+  @override
+  String get wholeNumber => 'পূর্ণ সংখ্যা';
+
+  @override
+  String get addParty => 'পার্টি যোগ করুন';
+
+  @override
+  String get payments => 'পেমেন্ট';
+
+  @override
+  String get paidOut => 'প্রদত্ত';
+
+  @override
+  String get noPaymentsYet => 'এখনো কোনো পেমেন্ট নেই';
+
+  @override
+  String get totalReceived => 'মোট গৃহীত';
+
+  @override
+  String get totalPaid => 'মোট প্রদত্ত';
+
+  @override
+  String paymentsCount(int count) {
+    return '$countটি পেমেন্ট';
+  }
+
+  @override
+  String get shareReceipt => 'রসিদ শেয়ার';
+
+  @override
+  String get deletePaymentTitle => 'এই পেমেন্ট মুছবেন?';
+
+  @override
+  String get deletePaymentBody => 'পার্টির ব্যালান্স আগের মতো হবে।';
+
+  @override
+  String get paymentDeleted => 'পেমেন্ট মুছে ফেলা হয়েছে';
+
+  @override
+  String receivedFrom(String name) {
+    return '$name-এর কাছ থেকে গৃহীত';
+  }
+
+  @override
+  String paidTo(String name) {
+    return '$name-কে প্রদত্ত';
+  }
+
+  @override
+  String get date => 'তারিখ';
+
+  @override
+  String get receiptNo => 'রসিদ নং';
+
+  @override
+  String get reference => 'রেফারেন্স';
+
+  @override
+  String get note => 'নোট';
+
+  @override
+  String get openParty => 'পার্টি দেখুন';
+
+  @override
+  String get chooseParty => 'একটি পার্টি বেছে নিন';
+
+  @override
+  String get enterAmount => 'টাকার পরিমাণ লিখুন';
+
+  @override
+  String get paymentReceived => 'টাকা গৃহীত হয়েছে';
+
+  @override
+  String get paymentRecorded => 'পেমেন্ট সেভ হয়েছে';
+
+  @override
+  String get editPayment => 'পেমেন্ট এডিট';
+
+  @override
+  String get chooseCustomer => 'কাস্টমার বেছে নিন';
+
+  @override
+  String get chooseSupplier => 'সাপ্লায়ার বেছে নিন';
+
+  @override
+  String get noBalance => 'কোনো ব্যালান্স নেই';
+
+  @override
+  String balanceAmount(String amount) {
+    return 'ব্যালান্স $amount';
+  }
+
+  @override
+  String get amount => 'টাকার পরিমাণ';
+
+  @override
+  String fullBalance(String amount) {
+    return 'পুরো ব্যালান্স $amount';
+  }
+
+  @override
+  String get applyToInvoices => 'ইনভয়েসে সমন্বয়';
+
+  @override
+  String get auto => 'স্বয়ংক্রিয়';
+
+  @override
+  String invoiceDue(String invoice, String amount) {
+    return '$invoice · বাকি $amount';
+  }
+
+  @override
+  String applying(String amount) {
+    return '$amount সমন্বয়';
+  }
+
+  @override
+  String get allocatedTooMuch => 'টাকার চেয়ে বেশি সমন্বয় করা হয়েছে';
+
+  @override
+  String get detailsSection => 'বিস্তারিত';
+
+  @override
+  String get referenceTrxId => 'রেফারেন্স / TrxID';
+
+  @override
+  String get receiptPhoto => 'রসিদের ছবি';
+
+  @override
+  String saveAmount(String amount) {
+    return '$amount সেভ করুন';
+  }
+
+  @override
+  String get savePayment => 'পেমেন্ট সেভ করুন';
+
+  @override
+  String get catRent => 'ভাড়া';
+
+  @override
+  String get catUtilities => 'বিদ্যুৎ/পানি/গ্যাস';
+
+  @override
+  String get catSalaries => 'বেতন';
+
+  @override
+  String get catTransportation => 'যাতায়াত';
+
+  @override
+  String get catSupplies => 'সরঞ্জাম';
+
+  @override
+  String get catMarketing => 'মার্কেটিং';
+
+  @override
+  String get catMaintenance => 'রক্ষণাবেক্ষণ';
+
+  @override
+  String get catInsurance => 'বীমা';
+
+  @override
+  String get catTaxes => 'কর';
+
+  @override
+  String get catTeaCigarette => 'চা-সিগারেট';
+
+  @override
+  String get catInstallment => 'কিস্তি';
+
+  @override
+  String get catOther => 'অন্যান্য';
+
+  @override
+  String get noExpensesInPeriod => 'এই সময়ে কোনো খরচ নেই';
+
+  @override
+  String get firstPageTotal => 'প্রথম পাতার মোট';
+
+  @override
+  String totalForRange(String range) {
+    return 'মোট ($range)';
+  }
+
+  @override
+  String get deleteExpenseTitle => 'এই খরচ মুছবেন?';
+
+  @override
+  String get expenseDeleted => 'খরচ মুছে ফেলা হয়েছে';
+
+  @override
+  String get paidToLabel => 'যাকে দেওয়া';
+
+  @override
+  String get expenseSaved => 'খরচ সেভ হয়েছে';
+
+  @override
+  String get editExpense => 'খরচ এডিট';
+
+  @override
+  String get whatWasItFor => 'কিসের জন্য?';
+
+  @override
+  String get paidWith => 'যেভাবে দেওয়া';
+
+  @override
+  String get paidToOptional => 'যাকে দেওয়া (ঐচ্ছিক)';
+
+  @override
+  String get linkPartyOptional => 'পার্টি যুক্ত করুন (ঐচ্ছিক)';
+
+  @override
+  String get referenceBillOptional => 'রেফারেন্স / বিল নং (ঐচ্ছিক)';
+
+  @override
+  String get receipts => 'রসিদ';
+
+  @override
+  String get saveExpense => 'খরচ সেভ করুন';
+
+  @override
+  String get newLoan => 'নতুন ঋণ';
+
+  @override
+  String get noLoans => 'কোনো ঋণ নেই';
+
+  @override
+  String get noLoansMessage =>
+      'কিস্তি, কট ও ব্যাংক ঋণের হিসাব রাখুন, কোনো কিস্তি বাদ যাবে না।';
+
+  @override
+  String get outstanding => 'বকেয়া';
+
+  @override
+  String get activeLoans => 'সক্রিয় ঋণ';
+
+  @override
+  String get loanInstallment => 'কিস্তি';
+
+  @override
+  String get loanCot => 'কট';
+
+  @override
+  String get loanBank => 'ব্যাংক';
+
+  @override
+  String get freqDaily => 'দৈনিক';
+
+  @override
+  String get freqWeekly => 'সাপ্তাহিক';
+
+  @override
+  String get freqMonthly => 'মাসিক';
+
+  @override
+  String get freqYearly => 'বাৎসরিক';
+
+  @override
+  String paidOfTotal(int paid, int total) {
+    return '$totalটির মধ্যে $paidটি পরিশোধিত';
+  }
+
+  @override
+  String nextDue(String amount, String date) {
+    return 'পরবর্তী $amount · $date';
+  }
+
+  @override
+  String overdueDue(String amount, String date) {
+    return 'মেয়াদোত্তীর্ণ $amount · $date';
+  }
+
+  @override
+  String get installmentPaid => 'কিস্তি পরিশোধিত — খরচে যোগ হয়েছে';
+
+  @override
+  String get deleteLoanTitle => 'এই ঋণ মুছবেন?';
+
+  @override
+  String get deleteLoanBody => 'এর কিস্তি ও সেগুলো থেকে তৈরি খরচ মুছে যাবে।';
+
+  @override
+  String get loanDeleted => 'ঋণ মুছে ফেলা হয়েছে';
+
+  @override
+  String get principal => 'আসল';
+
+  @override
+  String get interestPaid => 'পরিশোধিত সুদ';
+
+  @override
+  String get remaining => 'বাকি';
+
+  @override
+  String get principalRepaid => 'আসল পরিশোধিত';
+
+  @override
+  String get principalOutstanding => 'আসল বকেয়া';
+
+  @override
+  String repaidOn(String date) {
+    return '$date পরিশোধিত';
+  }
+
+  @override
+  String get repayingClosesLoan => 'আসল পরিশোধ করলে ঋণ বন্ধ হবে';
+
+  @override
+  String get undoPrincipalTitle => 'আসল পরিশোধ বাতিল করবেন?';
+
+  @override
+  String repayPrincipalTitle(String amount) {
+    return '$amount আসল পরিশোধ করবেন?';
+  }
+
+  @override
+  String get repayPrincipalBody => 'একটি খরচ সেভ হবে এবং ঋণ বন্ধ হবে।';
+
+  @override
+  String get repay => 'পরিশোধ';
+
+  @override
+  String get schedule => 'কিস্তির তালিকা';
+
+  @override
+  String paidOn(String date) {
+    return '$date পরিশোধিত';
+  }
+
+  @override
+  String dueOn(String date) {
+    return '$date পরিশোধযোগ্য';
+  }
+
+  @override
+  String get calendar => 'ক্যালেন্ডার';
+
+  @override
+  String get documents => 'ডকুমেন্ট';
+
+  @override
+  String get previousMonth => 'আগের মাস';
+
+  @override
+  String get nextMonth => 'পরের মাস';
+
+  @override
+  String get upcoming => 'আসন্ন';
+
+  @override
+  String get loanFormMissing => 'শিরোনাম, পরিমাণ ও কিস্তির সংখ্যা লিখুন';
+
+  @override
+  String get loanAdded => 'ঋণ যোগ হয়েছে';
+
+  @override
+  String get title => 'শিরোনাম';
+
+  @override
+  String get loanTitleHint => 'যেমন: ব্যাংক ঋণ — DBBL';
+
+  @override
+  String get type => 'ধরন';
+
+  @override
+  String get interestOnlyHelp =>
+      'শুধু সুদ: প্রতি মেয়াদে সুদ দিন, বন্ধ করতে আসল পরিশোধ করুন।';
+
+  @override
+  String get scheduledHelp => 'নির্ধারিত কিস্তিতে টাকা পরিশোধ করুন।';
+
+  @override
+  String get loanAmount => 'ঋণের পরিমাণ';
+
+  @override
+  String get numberOfPayments => 'কিস্তির সংখ্যা';
+
+  @override
+  String get every => 'প্রতি';
+
+  @override
+  String get interestPerPeriod => 'প্রতি মেয়াদে সুদ';
+
+  @override
+  String get fixedPaymentOptional => 'প্রতি মেয়াদে নির্দিষ্ট কিস্তি (ঐচ্ছিক)';
+
+  @override
+  String get splitEquallyHelp => 'খালি রাখলে সমান ভাগে ভাগ হবে';
+
+  @override
+  String get firstPaymentDate => 'প্রথম কিস্তির তারিখ';
+
+  @override
+  String schedulePreview(String amount) {
+    return 'কিস্তির খসড়া · মোট $amount';
+  }
+
+  @override
+  String andMore(int count) {
+    return '…আরও $countটি';
+  }
+
+  @override
+  String get addLoan => 'ঋণ যোগ করুন';
+
+  @override
+  String get markAllRead => 'সব পড়া হয়েছে';
+
+  @override
+  String get allCaughtUp => 'নতুন কিছু নেই';
+
+  @override
+  String get notificationsEmptyHelp =>
+      'স্টক, ঋণ ও অর্ডারের সতর্কবার্তা এখানে দেখাবে।';
+
+  @override
+  String get priceCheck => 'দাম যাচাই';
+
+  @override
+  String get scanBarcodeOrSerial => 'বারকোড বা সিরিয়াল স্ক্যান করুন';
+
+  @override
+  String noExactMatch(String code) {
+    return '$code-এর সাথে হুবহু মিল নেই';
+  }
+
+  @override
+  String get searchItem => 'পণ্য খুঁজুন';
+
+  @override
+  String get scanToCheckPrice => 'দাম দেখতে স্ক্যান করুন';
+
+  @override
+  String get worksOffline => 'সেভ করা ক্যাটালগ থেকে অফলাইনেও চলে।';
+
+  @override
+  String get cost => 'ক্রয়মূল্য';
+
+  @override
+  String get warrantySearchHint => 'সিরিয়াল, ইনভয়েস, ফোন বা নাম';
+
+  @override
+  String get scanSerialImei => 'সিরিয়াল / IMEI স্ক্যান';
+
+  @override
+  String get noWarrantyFound => 'কোনো ওয়ারেন্টি পাওয়া যায়নি';
+
+  @override
+  String get checkSerialOrInvoice => 'সিরিয়াল বা ইনভয়েস নম্বর যাচাই করুন।';
+
+  @override
+  String serialNo(String serial) {
+    return 'সিরিয়াল $serial';
+  }
+
+  @override
+  String get invoice => 'ইনভয়েস';
+
+  @override
+  String get sold => 'বিক্রি';
+
+  @override
+  String get expires => 'মেয়াদ শেষ';
+
+  @override
+  String daysCount(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String daysLeft(String date, int count) {
+    return '$date ($count দিন বাকি)';
+  }
+
+  @override
+  String get openInvoice => 'ইনভয়েস দেখুন';
+
+  @override
+  String get orderSearchHint => 'অর্ডার নং, নাম বা ফোন';
+
+  @override
+  String get noOrdersHere => 'এখানে কোনো অর্ডার নেই';
+
+  @override
+  String get ordersEmptyHelp => 'আপনার স্টোরফ্রন্টের অর্ডার এখানে দেখাবে।';
+
+  @override
+  String get orderUpdated => 'অর্ডার আপডেট হয়েছে';
+
+  @override
+  String get deleteOrderTitle => 'এই অর্ডার মুছবেন?';
+
+  @override
+  String get orderDeleted => 'অর্ডার মুছে ফেলা হয়েছে';
+
+  @override
+  String noteLine(String note) {
+    return 'নোট: $note';
+  }
+
+  @override
+  String orderWhatsapp(String name, String order) {
+    return 'আসসালামু আলাইকুম $name, আপনার অর্ডার $order সম্পর্কে…';
+  }
+
+  @override
+  String get map => 'ম্যাপ';
+
+  @override
+  String get delivery => 'ডেলিভারি';
+
+  @override
+  String get updateStatus => 'অবস্থা আপডেট';
+
+  @override
+  String get markedAsPaid => 'পরিশোধিত হিসেবে চিহ্নিত';
+
+  @override
+  String get order => 'অর্ডার';
+
+  @override
+  String get referenceOrSupplier => 'রেফারেন্স বা সাপ্লায়ার';
+
+  @override
+  String get noPurchasesYet => 'এখনো কোনো ক্রয় নেই';
+
+  @override
+  String get purchased => 'ক্রয় করা';
+
+  @override
+  String billsCount(int count) {
+    return '$countটি বিল';
+  }
+
+  @override
+  String get payable => 'দেনা';
+
+  @override
+  String get deletePurchaseTitle => 'এই ক্রয় মুছবেন?';
+
+  @override
+  String get deletePurchaseBody =>
+      'গৃহীত স্টক সরানো হবে এবং সাপ্লায়ারের ব্যালান্স ঠিক করা হবে।';
+
+  @override
+  String get purchaseDeleted => 'ক্রয় মুছে ফেলা হয়েছে';
+
+  @override
+  String payAmount(String amount) {
+    return '$amount দিন';
+  }
+
+  @override
+  String receiveSerialsFor(String name) {
+    return 'সিরিয়াল গ্রহণ · $name';
+  }
+
+  @override
+  String get scanEachUnitSerial => 'প্রতিটি এককের সিরিয়াল / IMEI স্ক্যান করুন';
+
+  @override
+  String serialAlreadyExists(String serial) {
+    return 'সিরিয়াল $serial আগে থেকেই আছে';
+  }
+
+  @override
+  String get addSerialNumber => 'সিরিয়াল নম্বর যোগ';
+
+  @override
+  String get serialImei => 'সিরিয়াল / IMEI';
+
+  @override
+  String get addItemsWithQuantity =>
+      'পরিমাণসহ পণ্য যোগ করুন (সিরিয়ালযুক্ত পণ্যের সিরিয়াল স্ক্যান করুন)';
+
+  @override
+  String get purchaseUpdated => 'ক্রয় আপডেট হয়েছে';
+
+  @override
+  String get purchaseSaved => 'ক্রয় সেভ হয়েছে';
+
+  @override
+  String get editPurchase => 'ক্রয় এডিট';
+
+  @override
+  String get billReferenceNo => 'বিল / রেফারেন্স নং';
+
+  @override
+  String get addItem => 'পণ্য যোগ করুন';
+
+  @override
+  String costPer(String unit) {
+    return 'ক্রয়মূল্য / $unit';
+  }
+
+  @override
+  String unitLabel(String unit) {
+    return 'একক: $unit';
+  }
+
+  @override
+  String get typeIn => 'লিখুন';
+
+  @override
+  String lineTotal(String amount) {
+    return 'লাইনের মোট $amount';
+  }
+
+  @override
+  String get paidNow => 'এখন পরিশোধ';
+
+  @override
+  String get paidInFull => 'পুরো পরিশোধ';
+
+  @override
+  String get receiveStock => 'স্টক গ্রহণ';
+
+  @override
+  String get newReturn => 'নতুন ফেরত';
+
+  @override
+  String get invoiceOrCustomer => 'ইনভয়েস বা কাস্টমার';
+
+  @override
+  String get noReturnsYet => 'এখনো কোনো ফেরত নেই';
+
+  @override
+  String get refunded => 'ফেরত দেওয়া';
+
+  @override
+  String get returnsLabel => 'ফেরত';
+
+  @override
+  String get returnTitle => 'ফেরত';
+
+  @override
+  String get deleteReturnTitle => 'এই ফেরত মুছবেন?';
+
+  @override
+  String get deleteReturnBody =>
+      'এই ফেরতে বদলানো স্টক ও ব্যালান্স আগের মতো হবে।';
+
+  @override
+  String get returnDeleted => 'ফেরত মুছে ফেলা হয়েছে';
+
+  @override
+  String get refundedLower => 'ফেরত দেওয়া হয়েছে';
+
+  @override
+  String reasonLine(String reason) {
+    return 'কারণ: $reason';
+  }
+
+  @override
+  String get chooseItemToReturn => 'ফেরতের জন্য অন্তত একটি পণ্য বেছে নিন';
+
+  @override
+  String get returnRecorded => 'ফেরত সেভ হয়েছে';
+
+  @override
+  String get newSalesReturn => 'নতুন বিক্রয় ফেরত';
+
+  @override
+  String get newPurchaseReturn => 'নতুন ক্রয় ফেরত';
+
+  @override
+  String get invoiceNumberOrSerial => 'ইনভয়েস নম্বর বা সিরিয়াল';
+
+  @override
+  String get referenceNumberOrSerial => 'রেফারেন্স নম্বর বা সিরিয়াল';
+
+  @override
+  String get scanInvoiceOrSerial => 'ইনভয়েস বা সিরিয়াল স্ক্যান';
+
+  @override
+  String get find => 'খুঁজুন';
+
+  @override
+  String get itemsToReturn => 'ফেরতের পণ্য';
+
+  @override
+  String get reasonOptional => 'কারণ (ঐচ্ছিক)';
+
+  @override
+  String get refund => 'ফেরত';
+
+  @override
+  String get recordReturn => 'ফেরত সেভ করুন';
+
+  @override
+  String get alreadyFullyReturned => 'পুরোটা আগেই ফেরত হয়েছে';
+
+  @override
+  String canReturnOf(String quantity, int total) {
+    return '$totalটির মধ্যে $quantity ফেরত দেওয়া যাবে';
+  }
+
+  @override
+  String get addStaff => 'কর্মী যোগ করুন';
+
+  @override
+  String get activeStaff => 'সক্রিয় কর্মী';
+
+  @override
+  String get monthlySalary => 'মাসিক বেতন';
+
+  @override
+  String get paidThisMonth => 'এই মাসে পরিশোধিত';
+
+  @override
+  String get onLeaveToday => 'আজ ছুটিতে';
+
+  @override
+  String get pendingLeaves => 'অপেক্ষমাণ ছুটি';
+
+  @override
+  String get noStaffYet => 'এখনো কোনো কর্মী নেই';
+
+  @override
+  String get noStaffHelp =>
+      'আগে স্টোরে সদস্য আমন্ত্রণ করুন, তারপর তাদের কর্মী হিসেবে যোগ করুন।';
+
+  @override
+  String get removeStaffTitle => 'কর্মীর রেকর্ড সরাবেন?';
+
+  @override
+  String get removeStaffBody =>
+      'এই ব্যক্তির বেতন ও ছুটির ইতিহাস মুছে যাবে। স্টোরের সদস্যপদ থাকবে।';
+
+  @override
+  String get remove => 'সরান';
+
+  @override
+  String get staffRemoved => 'কর্মী সরানো হয়েছে';
+
+  @override
+  String get salary => 'বেতন';
+
+  @override
+  String get joined => 'যোগদান';
+
+  @override
+  String get salaryPayments => 'বেতন প্রদান';
+
+  @override
+  String get paySalary => 'বেতন দিন';
+
+  @override
+  String get noSalaryPaymentsYet => 'এখনো কোনো বেতন দেওয়া হয়নি';
+
+  @override
+  String get deleteSalaryPaymentBody => 'সংযুক্ত খরচও মুছে যাবে।';
+
+  @override
+  String get addLeave => 'ছুটি যোগ করুন';
+
+  @override
+  String get noLeavesRecorded => 'কোনো ছুটি নেই';
+
+  @override
+  String paySalaryFor(String name) {
+    return 'বেতন দিন · $name';
+  }
+
+  @override
+  String get forPeriod => 'যে সময়ের জন্য';
+
+  @override
+  String get salaryPaid => 'বেতন দেওয়া হয়েছে — খরচে যোগ হয়েছে';
+
+  @override
+  String get recordPayment => 'পেমেন্ট সেভ করুন';
+
+  @override
+  String leaveDays(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get paidLower => 'বেতনসহ';
+
+  @override
+  String get unpaidLower => 'বেতন ছাড়া';
+
+  @override
+  String get reject => 'প্রত্যাখ্যান';
+
+  @override
+  String get approve => 'অনুমোদন';
+
+  @override
+  String get deleteLeaveTitle => 'এই ছুটি মুছবেন?';
+
+  @override
+  String get leaveApproved => 'ছুটি অনুমোদিত';
+
+  @override
+  String get leaveRejected => 'ছুটি প্রত্যাখ্যাত';
+
+  @override
+  String get staffMember => 'কর্মী';
+
+  @override
+  String get leaveCasual => 'নৈমিত্তিক';
+
+  @override
+  String get leaveSick => 'অসুস্থতা';
+
+  @override
+  String get leaveAnnual => 'বার্ষিক';
+
+  @override
+  String get leaveUnpaid => 'বেতন ছাড়া';
+
+  @override
+  String get leaveOther => 'অন্যান্য';
+
+  @override
+  String get from => 'শুরু';
+
+  @override
+  String get to => 'শেষ';
+
+  @override
+  String get paidLeave => 'বেতনসহ ছুটি';
+
+  @override
+  String get leaveAdded => 'ছুটি যোগ হয়েছে';
+
+  @override
+  String get saveLeave => 'ছুটি সেভ করুন';
+
+  @override
+  String get noLeaves => 'কোনো ছুটি নেই';
+
+  @override
+  String get chooseStoreMember => 'স্টোরের একজন সদস্য বেছে নিন';
+
+  @override
+  String editName(String name) {
+    return '$name এডিট';
+  }
+
+  @override
+  String get everyMemberHasStaff =>
+      'সব সদস্যের কর্মী রেকর্ড আছে। স্টোর সেটিংস → সদস্য থেকে নতুন সদস্য আমন্ত্রণ করুন।';
+
+  @override
+  String get storeMember => 'স্টোরের সদস্য';
+
+  @override
+  String get designation => 'পদবি';
+
+  @override
+  String get designationHint => 'ক্যাশিয়ার, ম্যানেজার…';
+
+  @override
+  String get per => 'প্রতি';
+
+  @override
+  String get joinDate => 'যোগদানের তারিখ';
+
+  @override
+  String get exportCsv => 'CSV এক্সপোর্ট';
+
+  @override
+  String get group => 'গ্রুপ';
+
+  @override
+  String get byDay => 'দিন অনুযায়ী';
+
+  @override
+  String get byWeek => 'সপ্তাহ অনুযায়ী';
+
+  @override
+  String get byMonth => 'মাস অনুযায়ী';
+
+  @override
+  String vsPrevious(String percent) {
+    return 'আগের তুলনায় $percent';
+  }
+
+  @override
+  String get revenue => 'আয়';
+
+  @override
+  String marginPercent(String percent) {
+    return '$percent% মার্জিন';
+  }
+
+  @override
+  String get orders => 'অর্ডার';
+
+  @override
+  String get avgOrder => 'গড় অর্ডার';
+
+  @override
+  String get itemsSold => 'বিক্রিত পণ্য';
+
+  @override
+  String returnsCount(int count) {
+    return '$countটি ফেরত';
+  }
+
+  @override
+  String get netRevenue => 'নিট আয়';
+
+  @override
+  String get trend => 'প্রবণতা';
+
+  @override
+  String get byCategory => 'ক্যাটাগরি অনুযায়ী';
+
+  @override
+  String get byPaymentMethod => 'পেমেন্ট মাধ্যম অনুযায়ী';
+
+  @override
+  String get topProducts => 'সেরা পণ্য';
+
+  @override
+  String get topCustomers => 'সেরা কাস্টমার';
+
+  @override
+  String productStats(int quantity, int orders) {
+    return '$quantityটি বিক্রি · $ordersটি অর্ডার';
+  }
+
+  @override
+  String ordersCount(int count) {
+    return '$countটি অর্ডার';
+  }
+
+  @override
+  String get roleOwner => 'মালিক';
+
+  @override
+  String get roleManager => 'ম্যানেজার';
+
+  @override
+  String get roleSeller => 'বিক্রেতা';
+
+  @override
+  String get roleViewer => 'দর্শক';
+
+  @override
+  String get roleOwnerHelp => 'সবকিছু, স্টোর মোছাসহ';
+
+  @override
+  String get roleManagerHelp => 'স্টোর মোছা ছাড়া সবকিছু';
+
+  @override
+  String get roleSellerHelp =>
+      'বিক্রয়, পণ্য ও কাস্টমার; শুধু নিজের বিক্রয় দেখেন';
+
+  @override
+  String get roleViewerHelp => 'শুধু দেখার অনুমতি';
+
+  @override
+  String get profile => 'প্রোফাইল';
+
+  @override
+  String get logo => 'লোগো';
+
+  @override
+  String get storeUpdated => 'স্টোর আপডেট হয়েছে';
+
+  @override
+  String get membersAndInvitations => 'সদস্য ও আমন্ত্রণ';
+
+  @override
+  String get apiKeys => 'API কী';
+
+  @override
+  String get forOnlineStorefront => 'আপনার অনলাইন স্টোরফ্রন্টের জন্য';
+
+  @override
+  String get dangerZone => 'ঝুঁকিপূর্ণ';
+
+  @override
+  String get leaveThisStore => 'এই স্টোর ছেড়ে দিন';
+
+  @override
+  String leaveStoreTitle(String store) {
+    return '$store ছেড়ে দেবেন?';
+  }
+
+  @override
+  String get leaveStoreBody =>
+      'আবার আমন্ত্রণ না পাওয়া পর্যন্ত আর ঢুকতে পারবেন না।';
+
+  @override
+  String get leave => 'ছেড়ে দিন';
+
+  @override
+  String get deleteThisStore => 'এই স্টোর মুছুন';
+
+  @override
+  String get deleteStoreHelp =>
+      'সব বিক্রয়, পণ্য ও রেকর্ড স্থায়ীভাবে মুছে যাবে';
+
+  @override
+  String get deleteStoreBody =>
+      'এটি স্টোর ও এর সব তথ্য স্থায়ীভাবে মুছে ফেলবে। নিশ্চিত করতে স্টোরের নাম লিখুন।';
+
+  @override
+  String get storeDeleted => 'স্টোর মুছে ফেলা হয়েছে';
+
+  @override
+  String get invite => 'আমন্ত্রণ';
+
+  @override
+  String you(String name) {
+    return '$name (আপনি)';
+  }
+
+  @override
+  String get pendingInvitations => 'অপেক্ষমাণ আমন্ত্রণ';
+
+  @override
+  String roleExpires(String role, String date) {
+    return '$role · মেয়াদ $date';
+  }
+
+  @override
+  String get cancelInvitation => 'আমন্ত্রণ বাতিল';
+
+  @override
+  String get invitationCancelled => 'আমন্ত্রণ বাতিল হয়েছে';
+
+  @override
+  String get removeFromStore => 'স্টোর থেকে সরান';
+
+  @override
+  String makeRole(String role) {
+    return '$role করুন';
+  }
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name-কে সরাবেন?';
+  }
+
+  @override
+  String get memberRemoved => 'সদস্য সরানো হয়েছে';
+
+  @override
+  String get roleUpdated => 'ভূমিকা আপডেট হয়েছে';
+
+  @override
+  String inviteTo(String store) {
+    return '$store-এ আমন্ত্রণ';
+  }
+
+  @override
+  String get invitationSent => 'আমন্ত্রণ পাঠানো হয়েছে';
+
+  @override
+  String get sendInvitation => 'আমন্ত্রণ পাঠান';
+
+  @override
+  String get newKey => 'নতুন কী';
+
+  @override
+  String get noApiKeys => 'কোনো API কী নেই';
+
+  @override
+  String get noApiKeysHelp =>
+      'অনলাইন স্টোরফ্রন্ট যুক্ত করতে একটি কী তৈরি করুন।';
+
+  @override
+  String get neverExpires => 'মেয়াদ নেই';
+
+  @override
+  String expiresOn(String date) {
+    return 'মেয়াদ $date';
+  }
+
+  @override
+  String get deleteKeyTitle => 'এই কী মুছবেন?';
+
+  @override
+  String get deleteKeyBody =>
+      'এটি ব্যবহারকারী অ্যাপগুলো সাথে সাথে বন্ধ হয়ে যাবে।';
+
+  @override
+  String get newApiKey => 'নতুন API কী';
+
+  @override
+  String get copyKeyNow => 'এখনই কী কপি করুন';
+
+  @override
+  String get copyKeyBody =>
+      'পুরো কী শুধু এই একবার দেখানো হবে। নিরাপদ জায়গায় রাখুন।';
+
+  @override
+  String get copy => 'কপি';
+
+  @override
+  String get copied => 'কপি হয়েছে';
+
+  @override
+  String get yourName => 'আপনার নাম';
+
+  @override
+  String get profileUpdated => 'প্রোফাইল আপডেট হয়েছে';
+
+  @override
+  String get changeEmail => 'ইমেইল বদলান';
+
+  @override
+  String get changeEmailHelp =>
+      'বর্তমান ইমেইলে একটি নিশ্চিতকরণ লিংক পাঠানো হবে।';
+
+  @override
+  String get newEmail => 'নতুন ইমেইল';
+
+  @override
+  String get sendLink => 'লিংক পাঠান';
+
+  @override
+  String get checkEmailToConfirm => 'নিশ্চিত করতে ইমেইল দেখুন';
+
+  @override
+  String get deleteAccountTitle => 'আপনার অ্যাকাউন্ট মুছবেন?';
+
+  @override
+  String get deleteAccountBody =>
+      'আপনাকে একটি লিংক ইমেইল করা হবে। লিংক খোলার পরেই অ্যাকাউন্ট মুছবে। আপনার মালিকানাধীন স্টোর আগে হস্তান্তর বা মুছে ফেলুন।';
+
+  @override
+  String get emailMeTheLink => 'আমাকে লিংক ইমেইল করুন';
+
+  @override
+  String get confirmationEmailSent => 'নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে';
+
+  @override
+  String get profilePhoto => 'প্রোফাইল ছবি';
+
+  @override
+  String get usePhoto => 'ছবি ব্যবহার করুন';
+
+  @override
+  String get signInMethods => 'সাইন-ইন পদ্ধতি';
+
+  @override
+  String get signOutThisDevice => 'এই ডিভাইস থেকে সাইন আউট করবেন?';
+
+  @override
+  String get deleteAccount => 'অ্যাকাউন্ট মুছুন';
+
+  @override
+  String get emailAndPassword => 'ইমেইল ও পাসওয়ার্ড';
+
+  @override
+  String get emailSignInCode => 'ইমেইলে সাইন-ইন কোড';
+
+  @override
+  String get emailCodeAlwaysAvailable =>
+      'আপনার অ্যাকাউন্টের ইমেইলে সবসময় পাওয়া যাবে';
+
+  @override
+  String linkedOn(String date) {
+    return '$date যুক্ত';
+  }
+
+  @override
+  String unlinkTitle(String provider) {
+    return '$provider বিচ্ছিন্ন করবেন?';
+  }
+
+  @override
+  String get unlinkBody => 'ইমেইলে পাঠানো কোড দিয়ে এখনো সাইন ইন করতে পারবেন।';
+
+  @override
+  String get unlink => 'বিচ্ছিন্ন করুন';
+
+  @override
+  String unlinked(String provider) {
+    return '$provider বিচ্ছিন্ন হয়েছে';
+  }
+
+  @override
+  String get devicesHelp =>
+      'অ্যাপে সাইন-ইন করা ফোন ও কম্পিউটার সাইন-ইন থাকে, যতক্ষণ না আপনি এখান থেকে বা ওয়েব ড্যাশবোর্ড থেকে সাইন আউট করেন।';
+
+  @override
+  String thisDevice(String name) {
+    return '$name (এই ডিভাইস)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'অ্যাপ $version';
+  }
+
+  @override
+  String activeAgo(String ago) {
+    return 'সক্রিয় $ago';
+  }
+
+  @override
+  String signOutDeviceTitle(String name) {
+    return '$name থেকে সাইন আউট করবেন?';
+  }
+
+  @override
+  String get thisDeviceLower => 'এই ডিভাইস';
+
+  @override
+  String get deviceSignedOut => 'ডিভাইস সাইন আউট হয়েছে';
+
+  @override
+  String get noCategoriesYet => 'এখনো কোনো ক্যাটাগরি নেই';
+
+  @override
+  String itemsCountPlain(int count) {
+    return '$countটি পণ্য';
+  }
+
+  @override
+  String get showItems => 'পণ্য দেখুন';
+
+  @override
+  String get rename => 'নাম বদলান';
+
+  @override
+  String get noItemsInCategory => 'এই ক্যাটাগরিতে কোনো পণ্য নেই';
+
+  @override
+  String get deleteCategoryBody => 'পণ্যে ব্যবহৃত ক্যাটাগরি মোছা যায় না।';
+
+  @override
+  String get categoryDeleted => 'ক্যাটাগরি মুছে ফেলা হয়েছে';
+
+  @override
+  String get newCategory => 'নতুন ক্যাটাগরি';
+
+  @override
+  String get renameCategory => 'ক্যাটাগরির নাম বদলান';
+
+  @override
+  String get noUnitsYet => 'এখনো কোনো একক নেই';
+
+  @override
+  String get noUnitsHelp => 'পিস (pcs), বক্স, কেজি (kg)-এর মতো একক যোগ করুন।';
+
+  @override
+  String unitUsage(String short, int count) {
+    return '$short · $countটি পণ্যে ব্যবহৃত';
+  }
+
+  @override
+  String get unitDeleted => 'একক মুছে ফেলা হয়েছে';
+
+  @override
+  String get newUnit => 'নতুন একক';
+
+  @override
+  String get editUnit => 'একক এডিট';
+
+  @override
+  String get fullName => 'পুরো নাম';
+
+  @override
+  String get unitFullHint => 'পিস';
+
+  @override
+  String get shortName => 'সংক্ষিপ্ত নাম';
+
+  @override
+  String get max10Chars => 'সর্বোচ্চ ১০ অক্ষর';
+
+  @override
+  String get itemFormFields => 'পণ্য ফর্মের ঘর';
+
+  @override
+  String get serialNumberTracking => 'সিরিয়াল নম্বর ট্র্যাকিং';
+
+  @override
+  String get wholesalePrice => 'পাইকারি দাম';
+
+  @override
+  String get taxRate => 'ট্যাক্সের হার';
+
+  @override
+  String get enableWarranty => 'ওয়ারেন্টি চালু করুন';
+
+  @override
+  String get printWarrantyOnInvoice => 'ইনভয়েসে ওয়ারেন্টি প্রিন্ট';
+
+  @override
+  String get customPeriod => 'নিজস্ব মেয়াদ';
+
+  @override
+  String customFieldsCount(int count) {
+    return 'নিজস্ব ঘর ($count/৮)';
+  }
+
+  @override
+  String get newCustomField => 'নতুন নিজস্ব ঘর';
+
+  @override
+  String get fieldName => 'ঘরের নাম';
+
+  @override
+  String get fieldNameHint => 'যেমন: রং, মডেল';
+
+  @override
+  String get fieldNamesUnique => 'ঘরের নাম আলাদা হতে হবে';
+
+  @override
+  String get printedOnInvoice => 'ইনভয়েসে প্রিন্ট হয়';
+
+  @override
+  String get notPrinted => 'প্রিন্ট হয় না';
+
+  @override
+  String get max3Printed => 'ইনভয়েসে সর্বোচ্চ ৩টি ঘর প্রিন্ট করা যায়';
+
+  @override
+  String get settingsSaved => 'সেটিংস সেভ হয়েছে';
+
+  @override
+  String get saveSettings => 'সেটিংস সেভ করুন';
+
+  @override
+  String get customWarranty => 'নিজস্ব ওয়ারেন্টি';
+
+  @override
+  String get label => 'নাম';
+
+  @override
+  String get customWarrantyHint => '১৮ মাস';
+
+  @override
+  String get days => 'দিন';
+
+  @override
+  String get customFields => 'নিজস্ব ঘর';
+
+  @override
+  String get codeInUse => 'কোডটি ইতিমধ্যে ব্যবহৃত';
+
+  @override
+  String get scanSerialNumbers => 'সিরিয়াল নম্বর স্ক্যান';
+
+  @override
+  String get serialExists => 'সিরিয়াল আগে থেকেই আছে';
+
+  @override
+  String get enterConversion =>
+      'কতটি দ্বিতীয় একক মিলে একটি প্রধান একক হয় লিখুন';
+
+  @override
+  String get itemUpdated => 'পণ্য আপডেট হয়েছে';
+
+  @override
+  String get itemCreated => 'পণ্য তৈরি হয়েছে';
+
+  @override
+  String get editItem => 'পণ্য এডিট';
+
+  @override
+  String get newProduct => 'নতুন পণ্য';
+
+  @override
+  String get newService => 'নতুন সার্ভিস';
+
+  @override
+  String get product => 'পণ্য';
+
+  @override
+  String get service => 'সার্ভিস';
+
+  @override
+  String get itemNameRequired => 'পণ্যের নাম আবশ্যক';
+
+  @override
+  String get itemCodeBarcode => 'পণ্যের কোড / বারকোড';
+
+  @override
+  String get scanBarcode => 'বারকোড স্ক্যান';
+
+  @override
+  String get minQty => 'কমপক্ষে পরিমাণ';
+
+  @override
+  String get unitField => 'একক';
+
+  @override
+  String get none => 'কোনোটি নয়';
+
+  @override
+  String get secondaryUnit => 'দ্বিতীয় একক';
+
+  @override
+  String conversionQuestion(String primary, String secondary) {
+    return '১ $primary = কতটি $secondary?';
+  }
+
+  @override
+  String get manageUnits => 'একক ব্যবস্থাপনা';
+
+  @override
+  String get newLabel => 'নতুন';
+
+  @override
+  String get trackStock => 'স্টক ট্র্যাক করুন';
+
+  @override
+  String get trackSerialNumbers => 'সিরিয়াল নম্বর ট্র্যাক করুন';
+
+  @override
+  String get trackSerialHelp =>
+      'প্রতি এককে IMEI / সিরিয়াল; স্টক = হাতে থাকা সিরিয়াল';
+
+  @override
+  String get openingStock => 'শুরুর স্টক';
+
+  @override
+  String get openingStockHelp => 'এটি বদলালে বর্তমান স্টকও বদলাবে';
+
+  @override
+  String get lowStockAlertAt => 'স্টক কম সতর্কতা';
+
+  @override
+  String serialsInStockCount(int count) {
+    return 'স্টকে সিরিয়াল নম্বর ($count)';
+  }
+
+  @override
+  String get scanOrTypeSerials =>
+      'প্রতিটি এককের সিরিয়াল নম্বর স্ক্যান করুন বা লিখুন।';
+
+  @override
+  String soldSerialsKept(int count) {
+    return '$countটি বিক্রিত সিরিয়াল স্বয়ংক্রিয়ভাবে থাকবে।';
+  }
+
+  @override
+  String get defaultWarranty => 'ডিফল্ট ওয়ারেন্টি';
+
+  @override
+  String get visibility => 'দৃশ্যমানতা';
+
+  @override
+  String get errTimeout =>
+      'সার্ভার সাড়া দিতে দেরি করছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get errOffline => 'আপনি অফলাইনে আছেন অথবা সার্ভারে পৌঁছানো যাচ্ছে না।';
+
+  @override
+  String get errCancelled => 'অনুরোধ বাতিল হয়েছে';
+
+  @override
+  String get errSecureConnection => 'নিরাপদ সংযোগ ব্যর্থ হয়েছে।';
+
+  @override
+  String get errServer => 'সার্ভারে সমস্যা। আবার চেষ্টা করুন।';
+
+  @override
+  String get errSignInAgain => 'আবার সাইন ইন করুন।';
+
+  @override
+  String get errUploadFailed => 'আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get selectParty => 'পার্টি বেছে নিন';
+
+  @override
+  String get selectItem => 'পণ্য বেছে নিন';
+
+  @override
+  String get noPartiesFound => 'কোনো পার্টি পাওয়া যায়নি';
+
+  @override
+  String get scanItem => 'পণ্য স্ক্যান';
+
+  @override
+  String get nameOrCode => 'নাম বা কোড';
+
+  @override
+  String get noItemsYet => 'এখনো কোনো পণ্য নেই';
+
+  @override
+  String noMatchFor(String query) {
+    return '\"$query\"-এর সাথে কিছু মেলেনি';
+  }
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'স্টক $quantity';
+  }
+
+  @override
+  String get pageNotFound => 'পাতা পাওয়া যায়নি';
+}

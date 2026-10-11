@@ -1,0 +1,465 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/theme.dart';
+import '../../core/catalog.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/providers.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/scanner.dart';
+import '../../l10n/l10n.dart';
+
+/// Create / edit a product or service. Field visibility follows the store's
+/// item settings, exactly like the web item form.
+class ItemFormScreen extends ConsumerStatefulWidget {
+  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode});
+  final String? editId;
+  final String initialType;
+  final String? initialCode;
+
+  @override
+  ConsumerState<ItemFormScreen> createState() => _ItemFormScreenState();
+}
+
+class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedChangesGuard {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _code = TextEditingController();
+  final _sale = TextEditingController();
+  final _purchase = TextEditingController();
+  final _mrp = TextEditingController();
+  final _wholesale = TextEditingController();
+  final _minWholesale = TextEditingController();
+  final _tax = TextEditingController();
+  final _opening = TextEditingController(text: '0');
+  final _minAlert = TextEditingController(text: '0');
+  final _description = TextEditingController();
+  final _conversion = TextEditingController();
+  final _customControllers = <String, TextEditingController>{};
+
+  late String _type = widget.initialType;
+  String _status = 'active';
+  bool _stockManagement = true;
+  bool _serialTracking = false;
+  bool _publishOnline = false;
+  String? _unitId;
+  String? _secondaryUnitId;
+  final _categoryIds = <String>{};
+  List<String> _images = [];
+  final _serials = <String>[];
+  List<String> _soldSerials = [];
+  WarrantyPeriod? _warranty;
+  Map<String, dynamic> _existingCustomFields = {};
+  String? _codeError;
+  Map<String, String> _fieldErrors = {};
+  bool _loading = false;
+  final _key = IdempotencyKey();
+
+  bool get _isEdit => widget.editId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCode != null) _code.text = widget.initialCode!;
+    if (_isEdit) {
+      _load();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
+    }
+  }
+
+  @override
+  Object? formFingerprint() {
+    final store = ref.read(storeProvider);
+    return _payload(store?.itemSettings ?? const ItemSettings(), store?.viewPurchasePrice ?? false);
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final item = Item.fromJson(await ref.read(apiClientProvider).getJson('/items/${widget.editId}'));
+      _name.text = item.name;
+      _code.text = item.itemCode ?? '';
+      _type = item.type;
+      _status = item.status;
+      _sale.text = '${item.salePrice}';
+      _purchase.text = item.purchasePrice == null ? '' : '${item.purchasePrice}';
+      _mrp.text = item.mrp == 0 ? '' : '${item.mrp}';
+      _wholesale.text = item.wholesalePrice == 0 ? '' : '${item.wholesalePrice}';
+      _minWholesale.text = item.minWholesaleQty == 0 ? '' : '${item.minWholesaleQty}';
+      _tax.text = item.taxRate == 0 ? '' : '${item.taxRate}';
+      _opening.text = '${item.openingStock}';
+      _minAlert.text = '${item.minStockAlert}';
+      _description.text = item.description ?? '';
+      _conversion.text = item.conversionRate == null ? '' : '${item.conversionRate}';
+      _stockManagement = item.stockManagement;
+      _serialTracking = item.serialNoTracking;
+      _publishOnline = item.publishOnline;
+      _unitId = item.unitId;
+      _secondaryUnitId = item.secondaryUnitId;
+      _categoryIds.addAll(item.categoryIds);
+      _images = [...item.images];
+      _serials.addAll(item.availableSerials);
+      _soldSerials = item.serialNumbers.where((s) => s.isSold).map((s) => s.serialNo).toList();
+      _existingCustomFields = Map.of(item.customFields ?? const {});
+      final w = item.defaultWarranty;
+      if (w != null) _warranty = WarrantyPeriod(id: 'item', label: w.label, days: w.days);
+      for (final entry in item.customFieldValues.entries) {
+        _customControllers[entry.key] = TextEditingController(text: entry.value);
+      }
+      rememberPristine();
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  TextEditingController _customController(String name) => _customControllers.putIfAbsent(name, TextEditingController.new);
+
+  Future<void> _checkCode() async {
+    final code = _code.text.trim();
+    if (code.isEmpty) {
+      setState(() => _codeError = null);
+      return;
+    }
+    try {
+      final result = await ref.read(apiClientProvider).getJson('/items/check-code', query: {'code': code, 'excludeId': widget.editId});
+      if (!mounted) return;
+      setState(() => _codeError = result['available'] == true ? null : (result['message']?.toString() ?? context.l10n.codeInUse));
+    } catch (_) {}
+  }
+
+  Future<void> _scanSerials() async {
+    final api = ref.read(apiClientProvider);
+    await scanContinuous(context, title: context.l10n.scanSerialNumbers, onScan: (code) async {
+      if (_serials.any((s) => s.toLowerCase() == code.toLowerCase())) return false;
+      try {
+        final check = await api.getJson('/serials/check', query: {'serialNo': code, 'excludeItemId': widget.editId});
+        if (check['available'] != true) {
+          if (mounted) showInfo(context, check['message']?.toString() ?? context.l10n.serialExists);
+          return false;
+        }
+      } catch (_) {}
+      setState(() => _serials.add(code));
+      return true;
+    });
+  }
+
+  Future<void> _addSerialManually() async {
+    final controller = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.addSerialNumber),
+        content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(labelText: dialogContext.l10n.serialImei)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(dialogContext.l10n.add)),
+        ],
+      ),
+    );
+    if (value != null && value.isNotEmpty && !_serials.contains(value)) setState(() => _serials.add(value));
+  }
+
+  Map<String, dynamic> _payload(ItemSettings settings, bool showCost) {
+    final customFields = <String, dynamic>{..._existingCustomFields};
+    final values = [
+      for (final field in settings.customFields)
+        if ((_customControllers[field.name]?.text.trim() ?? '').isNotEmpty) {'name': field.name, 'value': _customControllers[field.name]!.text.trim()},
+    ];
+    customFields['customFieldValues'] = values;
+    customFields['warranty'] = (_warranty == null || _warranty!.days == 0) ? null : {'label': _warranty!.label, 'days': _warranty!.days};
+
+    final isProduct = _type == 'product';
+    return {
+      'name': _name.text.trim(),
+      'itemCode': _code.text.trim().isEmpty ? null : _code.text.trim(),
+      'type': _type,
+      'status': _status,
+      'salePrice': parseMoney(_sale.text),
+      if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': parseMoney(_purchase.text),
+      if (settings.mrpPrice) 'mrp': parseMoney(_mrp.text),
+      if (settings.wholesalePrice) ...{'wholesalePrice': parseMoney(_wholesale.text), 'minWholesaleQty': int.tryParse(_minWholesale.text) ?? 0},
+      if (settings.taxRate) 'taxRate': (int.tryParse(_tax.text) ?? 0).clamp(0, 100),
+      'categoryIds': _categoryIds.toList(),
+      'unitId': _unitId,
+      'secondaryUnitId': _secondaryUnitId,
+      'conversionRate': _secondaryUnitId == null ? null : int.tryParse(_conversion.text),
+      'images': _images,
+      'stockManagement': isProduct && _stockManagement,
+      if (isProduct && !_serialTracking) 'openingStock': int.tryParse(_opening.text) ?? 0,
+      'minStockAlert': int.tryParse(_minAlert.text) ?? 0,
+      if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
+      'customFields': customFields,
+      'serialNoTracking': isProduct && _serialTracking,
+      'publishOnline': _publishOnline,
+      if (isProduct && _serialTracking) 'serialNumbers': _serials,
+    };
+  }
+
+  Future<void> _save() async {
+    setState(() => _fieldErrors = {});
+    if (!_form.currentState!.validate() || _codeError != null) return;
+    if (_secondaryUnitId != null && (int.tryParse(_conversion.text) ?? 0) < 1) {
+      showInfo(context, context.l10n.enterConversion);
+      return;
+    }
+    final store = ref.read(storeProvider);
+    final body = _payload(store?.itemSettings ?? const ItemSettings(), store?.viewPurchasePrice ?? false);
+    final api = ref.read(apiClientProvider);
+    final id = await runWithProgress<String?>(
+      context,
+      () async {
+        if (_isEdit) {
+          await api.patch('/items/${widget.editId}', body: body);
+          return widget.editId;
+        }
+        final created = await api.create('/items', body, idempotencyKey: _key.forBody(body)) as Map;
+        return created['id']?.toString();
+      },
+      onFieldErrors: (errors) => setState(() {
+        _fieldErrors = errors;
+        if (errors['itemCode'] != null) _codeError = errors['itemCode'];
+      }),
+    );
+    if (id == null || !mounted) return;
+    markSaved();
+    ref.notifyChanged(['items']);
+    await ref.read(catalogProvider.notifier).sync();
+    if (!mounted) return;
+    showSuccess(context, _isEdit ? context.l10n.itemUpdated : context.l10n.itemCreated);
+    if (_isEdit) {
+      context.pop();
+    } else {
+      context.pushReplacement('/items/$id');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => guardPop(child: _buildForm(context));
+
+  Widget _buildForm(BuildContext context) {
+    final store = ref.watch(storeProvider);
+    final settings = store?.itemSettings ?? const ItemSettings();
+    final showCost = store?.viewPurchasePrice ?? false;
+    final catalog = ref.watch(catalogProvider);
+    final isProduct = _type == 'product';
+    if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    final l10n = context.l10n;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(_isEdit ? l10n.editItem : (isProduct ? l10n.newProduct : l10n.newService))),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
+          children: [
+            if (!_isEdit) ...[
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'product', label: Text(l10n.product)),
+                  ButtonSegment(value: 'service', label: Text(l10n.service)),
+                ],
+                selected: {_type},
+                onSelectionChanged: (s) => setState(() => _type = s.first),
+              ),
+              const SizedBox(height: Insets.md),
+            ],
+            PhotoPickerField(urls: _images, purpose: 'items', onChanged: (v) => setState(() => _images = v)),
+            const SizedBox(height: Insets.lg),
+            AppTextField(
+              controller: _name,
+              label: l10n.name,
+              errorText: _fieldErrors['name'],
+              textCapitalization: TextCapitalization.words,
+              validator: (v) => requiredText(v, l10n.itemNameRequired),
+            ),
+            const SizedBox(height: Insets.md),
+            Focus(
+              onFocusChange: (focused) {
+                if (!focused) _checkCode();
+              },
+              child: AppTextField(
+                controller: _code,
+                label: l10n.itemCodeBarcode,
+                textCapitalization: TextCapitalization.none,
+                errorText: _codeError,
+                suffix: IconButton(
+                  tooltip: l10n.scanBarcode,
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  onPressed: () async {
+                    final code = await scanOnce(context, title: l10n.scanBarcode);
+                    if (code != null) {
+                      _code.text = code;
+                      await _checkCode();
+                    }
+                  },
+                ),
+              ),
+            ),
+            SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+            Row(children: [
+              Expanded(child: MoneyField(controller: _sale, label: l10n.salePrice, validator: (v) => requiredText(v))),
+              if (showCost) ...[
+                const SizedBox(width: Insets.sm),
+                Expanded(child: MoneyField(controller: _purchase, label: l10n.purchasePrice)),
+              ],
+            ]),
+            if (settings.mrpPrice) ...[const SizedBox(height: Insets.md), MoneyField(controller: _mrp, label: l10n.mrp)],
+            if (settings.wholesalePrice) ...[
+              const SizedBox(height: Insets.md),
+              Row(children: [
+                Expanded(child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice)),
+                const SizedBox(width: Insets.sm),
+                Expanded(child: IntField(controller: _minWholesale, label: l10n.minQty)),
+              ]),
+            ],
+            if (settings.taxRate) ...[const SizedBox(height: Insets.md), IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
+            SectionLabel(l10n.units, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+            Row(children: [
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
+                  decoration: InputDecoration(labelText: l10n.unitField),
+                  items: [
+                    DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                    for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text('${u.fullName} (${u.shortName})')),
+                  ],
+                  onChanged: (v) => setState(() => _unitId = v),
+                ),
+              ),
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: catalog.units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
+                  decoration: InputDecoration(labelText: l10n.secondaryUnit),
+                  items: [
+                    DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                    for (final u in catalog.units.where((u) => u.id != _unitId))
+                      DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
+                  ],
+                  onChanged: _unitId == null ? null : (v) => setState(() => _secondaryUnitId = v),
+                ),
+              ),
+            ]),
+            if (_secondaryUnitId != null) ...[
+              const SizedBox(height: Insets.md),
+              IntField(
+                controller: _conversion,
+                label: l10n.conversionQuestion(catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? l10n.unit, catalog.units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? ''),
+              ),
+            ],
+            TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(Icons.add_rounded), label: Text(l10n.manageUnits)),
+            if (settings.category) ...[
+              SectionLabel(l10n.categories, padding: const EdgeInsets.fromLTRB(0, Insets.md, 0, Insets.sm)),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final c in catalog.categories)
+                  FilterChip(
+                    label: Text(c.name),
+                    selected: _categoryIds.contains(c.id),
+                    onSelected: (v) => setState(() => v ? _categoryIds.add(c.id) : _categoryIds.remove(c.id)),
+                  ),
+                ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: Text(l10n.newLabel), onPressed: () => context.push('/categories')),
+              ]),
+            ],
+            if (isProduct) ...[
+              SectionLabel(l10n.stock, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              Card(
+                child: Column(children: [
+                  SwitchListTile(
+                    title: Text(l10n.trackStock),
+                    value: _stockManagement,
+                    onChanged: (v) => setState(() => _stockManagement = v),
+                  ),
+                  if (settings.serialNoTracking)
+                    SwitchListTile(
+                      title: Text(l10n.trackSerialNumbers),
+                      subtitle: Text(l10n.trackSerialHelp),
+                      value: _serialTracking,
+                      onChanged: (v) => setState(() => _serialTracking = v),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: Insets.md),
+              if (_stockManagement && !_serialTracking)
+                Row(children: [
+                  Expanded(child: IntField(controller: _opening, label: l10n.openingStock, helperText: _isEdit ? l10n.openingStockHelp : null)),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: IntField(controller: _minAlert, label: l10n.lowStockAlertAt)),
+                ])
+              else if (_stockManagement)
+                IntField(controller: _minAlert, label: l10n.lowStockAlertAt),
+              if (_serialTracking) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(
+                  title: l10n.serialsInStockCount(_serials.length),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(tooltip: l10n.typeIn, onPressed: _addSerialManually, icon: const Icon(Icons.keyboard_rounded)),
+                    IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(Icons.qr_code_scanner_rounded)),
+                  ]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (_serials.isEmpty) Text(l10n.scanOrTypeSerials),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      for (final s in _serials) InputChip(label: Text(s), onDeleted: () => setState(() => _serials.remove(s))),
+                    ]),
+                    if (_soldSerials.isNotEmpty) ...[
+                      const SizedBox(height: Insets.sm),
+                      Text(l10n.soldSerialsKept(_soldSerials.length), style: context.text.bodySmall),
+                    ],
+                  ]),
+                ),
+              ],
+            ],
+            if (settings.warrantyEnabled && isProduct) ...[
+              SectionLabel(l10n.warranty, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              DropdownButtonFormField<String?>(
+                initialValue: _warranty?.label,
+                decoration: InputDecoration(labelText: l10n.defaultWarranty),
+                items: [
+                  DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                  for (final w in {...settings.warrantyOptions.map((w) => w.label), if (_warranty != null) _warranty!.label})
+                    DropdownMenuItem<String?>(value: w, child: Text(w)),
+                ],
+                onChanged: (v) => setState(() {
+                  _warranty = v == null
+                      ? null
+                      : settings.warrantyOptions.where((w) => w.label == v).firstOrNull ?? _warranty;
+                }),
+              ),
+            ],
+            if (settings.customFields.isNotEmpty) ...[
+              SectionLabel(l10n.customFields, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              for (final field in settings.customFields) ...[
+                AppTextField(controller: _customController(field.name), label: field.name),
+                const SizedBox(height: Insets.md),
+              ],
+            ],
+            if (settings.description) ...[
+              SectionLabel(l10n.description, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              AppTextField(controller: _description, label: l10n.description, maxLines: 4),
+            ],
+            SectionLabel(l10n.visibility, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+            ChoiceChips<String>(options: const ['active', 'draft', 'inactive'], selected: _status, label: statusLabel, onSelected: (v) => setState(() => _status = v)),
+            const SizedBox(height: Insets.sm),
+            Card(
+              child: SwitchListTile(
+                title: Text(l10n.showInOnlineStore),
+                value: _publishOnline,
+                onChanged: (v) => setState(() => _publishOnline = v),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: BottomActionBar(
+        child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.saveChanges : l10n.createItem)),
+      ),
+    );
+  }
+}

@@ -1,0 +1,142 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'network/api_exception.dart';
+import 'providers.dart';
+import 'utils/json.dart';
+import 'utils/version.dart';
+
+/// Why the whole app is blocked (docs/ARCHITECTURE.md §11, AUTH.md §6).
+enum GateReason { upgradeRequired, maintenance, banned }
+
+class AppGateState {
+  const AppGateState({this.reason, this.message, this.storeUrl, this.latestVersion, this.updateAvailable = false});
+
+  /// Set → the router shows the blocking screen instead of the app.
+  final GateReason? reason;
+  final String? message;
+
+  /// Play Store / App Store link from `GET /config` (may be null in dev).
+  final String? storeUrl;
+  final String? latestVersion;
+
+  /// A newer (but not required) version exists: Home shows a dismissible prompt.
+  final bool updateAvailable;
+
+  bool get blocked => reason != null;
+}
+
+/// Reads `GET /config` at startup and listens for blocking API errors
+/// (`426 UPGRADE_REQUIRED`, `503 MAINTENANCE`, `403 ACCOUNT_BANNED`).
+class AppGateController extends Notifier<AppGateState> {
+  String? _storeUrl;
+  String? _latest;
+
+  @override
+  AppGateState build() {
+    ref.read(apiClientProvider).onBlocked = _onBlocked;
+    Future<void>(check);
+    return const AppGateState();
+  }
+
+  /// Re-reads the config; clears maintenance / upgrade blocks that no longer apply.
+  Future<void> check() async {
+    try {
+      final config = await ref.read(apiClientProvider).getConfig();
+      if (ref.mounted) state = gateFromConfig(config, ref.read(deviceProfileProvider).appVersion, isIOS: Platform.isIOS, current: state);
+    } catch (_) {
+      // Offline: keep whatever we know; requests will report problems themselves.
+    }
+  }
+
+  /// Pure mapping from `/config` to the gate state (unit tested).
+  static AppGateState gateFromConfig(Json config, String appVersion, {required bool isIOS, AppGateState current = const AppGateState()}) {
+    final urls = config.obj('storeUrls');
+    final storeUrl = urls.strOrNull(isIOS ? 'ios' : 'android');
+    final latest = config.strOrNull('latestVersion');
+    final minimum = config.strOrNull('minSupportedVersion');
+    if (config.boolean('maintenance')) {
+      return AppGateState(reason: GateReason.maintenance, storeUrl: storeUrl, latestVersion: latest);
+    }
+    if (minimum != null && compareVersions(appVersion, minimum) < 0) {
+      return AppGateState(reason: GateReason.upgradeRequired, storeUrl: storeUrl, latestVersion: latest ?? minimum);
+    }
+    // A ban outlives a config refresh until the user acknowledges it.
+    if (current.reason == GateReason.banned) return current;
+    return AppGateState(
+      storeUrl: storeUrl,
+      latestVersion: latest,
+      updateAvailable: latest != null && compareVersions(appVersion, latest) < 0,
+    );
+  }
+
+  void _onBlocked(ApiException error) {
+    if (!ref.mounted) return;
+    switch (error.code) {
+      case 'UPGRADE_REQUIRED':
+        state = AppGateState(
+          reason: GateReason.upgradeRequired,
+          message: error.message,
+          storeUrl: state.storeUrl ?? _storeUrl,
+          latestVersion: error.details['minSupportedVersion']?.toString() ?? state.latestVersion ?? _latest,
+        );
+        unawaited(_loadStoreLink());
+      case 'MAINTENANCE':
+        state = AppGateState(reason: GateReason.maintenance, message: error.message, storeUrl: state.storeUrl);
+      case 'ACCOUNT_BANNED':
+        final reason = error.details['reason']?.toString();
+        state = AppGateState(
+          reason: GateReason.banned,
+          message: reason == null || reason.isEmpty ? error.message : reason,
+          storeUrl: state.storeUrl,
+        );
+    }
+  }
+
+  /// The upgrade screen needs the store link even when the 426 came first.
+  Future<void> _loadStoreLink() async {
+    try {
+      final config = await ref.read(apiClientProvider).getConfig();
+      _storeUrl = config.obj('storeUrls').strOrNull(Platform.isIOS ? 'ios' : 'android');
+      _latest = config.strOrNull('latestVersion');
+      if (ref.mounted && state.reason == GateReason.upgradeRequired) {
+        state = AppGateState(reason: state.reason, message: state.message, storeUrl: _storeUrl, latestVersion: state.latestVersion ?? _latest);
+      }
+    } catch (_) {}
+  }
+
+  /// The user read the ban notice; go back to sign-in.
+  void acknowledgeBan() {
+    if (state.reason == GateReason.banned) state = AppGateState(storeUrl: state.storeUrl, latestVersion: state.latestVersion);
+  }
+
+  /// Hides the "update available" prompt for this version.
+  Future<void> dismissUpdate() async {
+    final latest = state.latestVersion;
+    if (latest != null) await ref.read(preferencesProvider).setString('gate.dismissedUpdate', latest);
+    state = AppGateState(reason: state.reason, message: state.message, storeUrl: state.storeUrl, latestVersion: latest);
+  }
+
+  bool get showUpdatePrompt {
+    if (!state.updateAvailable || state.latestVersion == null) return false;
+    return ref.read(preferencesProvider).getString('gate.dismissedUpdate') != state.latestVersion;
+  }
+}
+
+final appGateProvider = NotifierProvider<AppGateController, AppGateState>(AppGateController.new);
+
+/// True while the device has a network connection (not a guarantee the
+/// server is reachable). Drives the offline banner.
+final onlineProvider = StreamProvider<bool>((ref) async* {
+  final connectivity = Connectivity();
+  bool online(List<ConnectivityResult> results) => results.any((r) => r != ConnectivityResult.none);
+  try {
+    yield online(await connectivity.checkConnectivity());
+  } catch (_) {
+    yield true;
+  }
+  yield* connectivity.onConnectivityChanged.map(online);
+});

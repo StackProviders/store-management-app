@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/app_gate.dart';
+import '../core/providers.dart';
+import '../features/account/account_screens.dart';
+import '../features/auth/app_lock.dart';
+import '../features/auth/blocked_screen.dart';
+import '../features/auth/lock_screen.dart';
+import '../features/auth/otp_screen.dart';
+import '../features/auth/store_picker_screen.dart';
+import '../features/auth/welcome_screen.dart';
+import '../features/catalog/catalog_screens.dart';
+import '../features/finance/expense_screens.dart';
+import '../features/finance/loan_screens.dart';
+import '../features/home/home_screen.dart';
+import '../features/items/item_detail_screen.dart';
+import '../features/items/item_form_screen.dart';
+import '../features/items/items_screen.dart';
+import '../features/more/more_screen.dart';
+import '../features/notifications/notifications_screen.dart';
+import '../features/online_orders/online_order_screens.dart';
+import '../features/parties/party_screens.dart';
+import '../features/payments/payment_screens.dart';
+import '../features/purchases/purchase_screens.dart';
+import '../features/reports/reports_screen.dart';
+import '../features/returns/returns_screens.dart';
+import '../features/sales/pos_screen.dart';
+import '../features/sales/sale_detail_screen.dart';
+import '../features/sales/sales_list_screen.dart';
+import '../features/search/search_screen.dart';
+import '../features/staff/staff_screens.dart';
+import '../features/store/store_screens.dart';
+import '../features/tools/tools_screens.dart';
+import '../l10n/l10n.dart';
+import 'shell.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// Re-runs the router redirect when the session, lock or app gate changes.
+class _RouterRefresh extends ChangeNotifier {
+  _RouterRefresh(Ref ref) {
+    ref.listen(sessionProvider, (previous, next) {
+      if (previous?.status != next.status || previous?.activeStoreId != next.activeStoreId) notifyListeners();
+    });
+    ref.listen(appLockProvider.select((s) => s.locked), (_, _) => notifyListeners());
+    ref.listen(appGateProvider.select((s) => s.reason), (_, _) => notifyListeners());
+  }
+}
+
+/// Where the router sends a location given the app state
+/// (docs/ARCHITECTURE.md §5). Pure so it can be unit tested.
+String? appRedirect({required String location, required SessionStatus session, required bool locked, required bool blocked}) {
+  if (blocked) return location == '/blocked' ? null : '/blocked';
+  final onAuth = location == '/welcome' || location == '/otp';
+  if (session == SessionStatus.signedOut) return onAuth ? null : '/welcome';
+  if (locked) return location == '/lock' ? null : '/lock';
+  if (session == SessionStatus.needsStore) {
+    return location.startsWith('/stores') || location.startsWith('/invitations') ? null : '/stores';
+  }
+  if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked') return '/home';
+  return null;
+}
+
+GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) =>
+    GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, state) => build(state), routes: routes);
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefresh(ref);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/home',
+    refreshListenable: refresh,
+    redirect: (context, state) => appRedirect(
+      location: state.matchedLocation,
+      session: ref.read(sessionProvider).status,
+      locked: ref.read(appLockProvider).locked,
+      blocked: ref.read(appGateProvider).blocked,
+    ),
+    routes: [
+      GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/otp', builder: (_, state) => OtpScreen(email: state.uri.queryParameters['email'] ?? '')),
+      GoRoute(path: '/lock', builder: (_, _) => const LockScreen()),
+      GoRoute(path: '/stores', builder: (_, _) => const StorePickerScreen()),
+      _page('/stores/switch', (_) => const StorePickerScreen(switching: true)),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/sales',
+              builder: (_, _) => const SalesListScreen(),
+              routes: [
+                _page(':id', (s) => SaleDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/items',
+              builder: (_, _) => const ItemsScreen(),
+              routes: [
+                _page('new', (s) => ItemFormScreen(initialType: s.uri.queryParameters['type'] ?? 'product', initialCode: s.uri.queryParameters['code'])),
+                _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/parties',
+              builder: (_, _) => const PartiesScreen(),
+              routes: [
+                _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
+                _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [GoRoute(path: '/more', builder: (_, _) => const MoreScreen())]),
+        ],
+      ),
+      // Full-screen pages pushed over the tabs.
+      _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1')),
+      _page('/sales-returns', (_) => const ReturnsListScreen(kind: ReturnKind.sales), routes: [
+        _page('new', (s) => NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q'])),
+        _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
+      ]),
+      _page('/purchases', (_) => const PurchasesListScreen(), routes: [
+        _page('new', (_) => const PurchaseFormScreen()),
+        _page(':id', (s) => PurchaseDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/edit', (s) => PurchaseFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      _page('/purchase-returns', (_) => const ReturnsListScreen(kind: ReturnKind.purchase), routes: [
+        _page('new', (s) => NewReturnScreen(kind: ReturnKind.purchase, initialQuery: s.uri.queryParameters['q'])),
+        _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.purchase, id: s.pathParameters['id']!)),
+      ]),
+      _page('/payments', (s) => PaymentsScreen(initialType: s.uri.queryParameters['type'] ?? 'IN'), routes: [
+        _page(
+          'new',
+          (s) => PaymentFormScreen(
+            type: s.uri.queryParameters['type'] ?? 'IN',
+            partyId: s.uri.queryParameters['partyId'],
+            focusSaleId: s.uri.queryParameters['saleId'],
+          ),
+        ),
+        _page(':id', (s) => PaymentDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/edit', (s) => PaymentFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      _page('/expenses', (_) => const ExpensesScreen(), routes: [
+        _page('new', (_) => const ExpenseFormScreen()),
+        _page(':id', (s) => ExpenseDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/edit', (s) => ExpenseFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      _page('/loans', (_) => const LoansScreen(), routes: [
+        _page('new', (_) => const LoanFormScreen()),
+        _page(':id', (s) => LoanDetailScreen(id: s.pathParameters['id']!)),
+      ]),
+      _page('/staff', (_) => const StaffScreen(), routes: [
+        _page('new', (_) => const StaffFormScreen()),
+        _page(':id', (s) => StaffDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/edit', (s) => StaffFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      _page('/leaves', (s) => LeavesScreen(initialStatus: s.uri.queryParameters['status'])),
+      _page('/online-orders', (_) => const OnlineOrdersScreen(), routes: [
+        _page(':id', (s) => OnlineOrderDetailScreen(id: s.pathParameters['id']!)),
+      ]),
+      _page('/reports', (_) => const ReportsScreen()),
+      _page('/price-checker', (_) => const PriceCheckerScreen()),
+      _page('/warranty', (_) => const WarrantyScreen()),
+      _page('/notifications', (_) => const NotificationsScreen()),
+      _page('/search', (_) => const GlobalSearchScreen()),
+      _page('/invitations/:id', (s) => InvitationScreen(id: s.pathParameters['id']!)),
+      _page('/categories', (_) => const CategoriesScreen()),
+      _page('/units', (_) => const UnitsScreen()),
+      _page('/item-settings', (_) => const ItemSettingsScreen()),
+      _page('/store-settings', (_) => const StoreSettingsScreen()),
+      _page('/members', (_) => const MembersScreen()),
+      _page('/api-keys', (_) => const ApiKeysScreen()),
+      _page('/account', (_) => const AccountScreen()),
+      _page('/devices', (_) => const DevicesScreen()),
+      _page('/settings', (_) => const AppSettingsScreen()),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(),
+      body: Center(child: Text('${context.l10n.pageNotFound}: ${state.uri}')),
+    ),
+  );
+});

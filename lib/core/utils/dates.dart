@@ -1,0 +1,147 @@
+import 'package:intl/intl.dart';
+
+import '../../l10n/l10n.dart';
+
+// Display formats follow the app language (Bangla month names and digits in
+// বাংলা). API dates (`isoDay`) are always ASCII.
+// English uses intl's built-in default locale, which needs no initialization.
+var _day = DateFormat('d MMM yyyy');
+var _dayShort = DateFormat('d MMM');
+var _dayTime = DateFormat('d MMM yyyy, h:mm a');
+var _time = DateFormat('h:mm a');
+final _isoDay = DateFormat('yyyy-MM-dd');
+var _dateLanguage = 'en';
+
+/// Bangla needs its date symbols (initializeDateFormatting at startup);
+/// without them dates stay in English rather than failing.
+void setDateLanguage(String languageCode) {
+  final code = languageCode == 'bn' ? 'bn' : 'en';
+  if (code == _dateLanguage) return;
+  final locale = code == 'bn' ? 'bn' : null;
+  try {
+    _day = DateFormat('d MMM yyyy', locale);
+    _dayShort = DateFormat('d MMM', locale);
+    _dayTime = DateFormat('d MMM yyyy, h:mm a', locale);
+    _time = DateFormat('h:mm a', locale);
+    _dateLanguage = code;
+  } catch (_) {
+    // Symbols not loaded: keep the previous formats.
+  }
+}
+
+String formatDate(DateTime? date) => date == null ? '—' : _day.format(date);
+String formatDateShort(DateTime? date) => date == null ? '—' : _dayShort.format(date);
+String formatDateTime(DateTime? date) => date == null ? '—' : _dayTime.format(date);
+String formatTime(DateTime? date) => date == null ? '—' : _time.format(date);
+
+/// `yyyy-MM-dd` for `from`/`to` query filters (store-local days).
+String isoDay(DateTime date) => _isoDay.format(date);
+
+/// "Today", "Yesterday", or a date — for list section headers.
+String relativeDay(DateTime date) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(date.year, date.month, date.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return currentL10n.rangeToday;
+  if (diff == 1) return _dateLanguage == 'bn' ? 'গতকাল' : 'Yesterday';
+  return formatDate(date);
+}
+
+String timeAgo(DateTime? date) {
+  if (date == null) return '—';
+  final diff = DateTime.now().difference(date);
+  final bn = _dateLanguage == 'bn';
+  String n(int v) => bn ? _bnDigits(v) : '$v';
+  if (diff.inSeconds < 60) return bn ? 'এইমাত্র' : 'just now';
+  if (diff.inMinutes < 60) return bn ? '${n(diff.inMinutes)} মিনিট আগে' : '${diff.inMinutes}m ago';
+  if (diff.inHours < 24) return bn ? '${n(diff.inHours)} ঘণ্টা আগে' : '${diff.inHours}h ago';
+  if (diff.inDays < 7) return bn ? '${n(diff.inDays)} দিন আগে' : '${diff.inDays}d ago';
+  return formatDate(date);
+}
+
+String _bnDigits(int value) => '$value'.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x09E6 + int.parse(m[0]!)));
+
+/// Which preset a [DateRangeValue] is, so its label follows the app language.
+enum DateRangePreset { all, today, last7, last30, thisMonth, lastMonth, thisYear, custom }
+
+/// A date range filter with presets used on lists and reports.
+class DateRangeValue {
+  const DateRangeValue({this.from, this.to, this.preset = DateRangePreset.custom, this.customLabel});
+
+  final DateTime? from;
+  final DateTime? to;
+  final DateRangePreset preset;
+  /// Optional label for a custom range (otherwise its dates are shown).
+  final String? customLabel;
+
+  /// Display label in the current language (custom ranges show their dates).
+  String get label {
+    final l10n = currentL10n;
+    return switch (preset) {
+      DateRangePreset.all => l10n.rangeAllTime,
+      DateRangePreset.today => l10n.rangeToday,
+      DateRangePreset.last7 => l10n.rangeLast7Days,
+      DateRangePreset.last30 => l10n.rangeLast30Days,
+      DateRangePreset.thisMonth => l10n.rangeThisMonth,
+      DateRangePreset.lastMonth => l10n.rangeLastMonth,
+      DateRangePreset.thisYear => l10n.rangeThisYear,
+      DateRangePreset.custom => customLabel ?? (from == null ? l10n.rangeAllTime : '${formatDateShort(from)} – ${formatDateShort(to ?? from)}'),
+    };
+  }
+
+  /// Stable identity for reload keys (independent of the display language).
+  String get key => '${preset.name}|${from == null ? '' : isoDay(from!)}|${to == null ? '' : isoDay(to!)}';
+
+  bool get isAll => from == null && to == null;
+
+  Map<String, String> toQuery() => {
+        if (from != null) 'from': isoDay(from!),
+        if (to != null) 'to': isoDay(to!),
+      };
+
+  static DateRangeValue all() => const DateRangeValue(preset: DateRangePreset.all);
+
+  static DateRangeValue today() {
+    final now = DateTime.now();
+    final d = DateTime(now.year, now.month, now.day);
+    return DateRangeValue(from: d, to: d, preset: DateRangePreset.today);
+  }
+
+  static DateRangeValue lastDays(int days, [DateRangePreset? preset]) {
+    final now = DateTime.now();
+    final end = DateTime(now.year, now.month, now.day);
+    return DateRangeValue(
+      from: end.subtract(Duration(days: days - 1)),
+      to: end,
+      preset: preset ?? (days == 7 ? DateRangePreset.last7 : (days == 30 ? DateRangePreset.last30 : DateRangePreset.custom)),
+    );
+  }
+
+  static DateRangeValue thisMonth() {
+    final now = DateTime.now();
+    return DateRangeValue(from: DateTime(now.year, now.month), to: DateTime(now.year, now.month, now.day), preset: DateRangePreset.thisMonth);
+  }
+
+  static DateRangeValue lastMonth() {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month - 1);
+    final end = DateTime(now.year, now.month, 0);
+    return DateRangeValue(from: start, to: end, preset: DateRangePreset.lastMonth);
+  }
+
+  static DateRangeValue thisYear() {
+    final now = DateTime.now();
+    return DateRangeValue(from: DateTime(now.year), to: DateTime(now.year, now.month, now.day), preset: DateRangePreset.thisYear);
+  }
+
+  static List<DateRangeValue> presets() => [
+        all(),
+        today(),
+        lastDays(7),
+        lastDays(30),
+        thisMonth(),
+        lastMonth(),
+        thisYear(),
+      ];
+}

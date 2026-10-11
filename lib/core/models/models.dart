@@ -1,0 +1,1297 @@
+import '../utils/json.dart';
+
+/// Page of a list endpoint: `{ data: [...], meta: { total, limit, offset, hasMore } }`.
+class PageResult<T> {
+  const PageResult({required this.items, required this.total, required this.hasMore});
+
+  final List<T> items;
+  final int total;
+  final bool hasMore;
+
+  static PageResult<T> fromJson<T>(Json json, T Function(Json) parse) {
+    final meta = json.obj('meta');
+    final items = json.objList('data').map(parse).toList();
+    return PageResult(
+      items: items,
+      total: meta.integer('total', items.length),
+      hasMore: meta.boolean('hasMore'),
+    );
+  }
+}
+
+class AppUser {
+  const AppUser({required this.id, required this.name, required this.email, this.image, this.emailVerified = false});
+
+  final String id;
+  final String name;
+  final String email;
+  final String? image;
+  final bool emailVerified;
+
+  factory AppUser.fromJson(Json json) => AppUser(
+        id: json.str('id'),
+        name: json.str('name'),
+        email: json.str('email'),
+        image: json.strOrNull('image'),
+        emailVerified: json.boolean('emailVerified'),
+      );
+
+  Json toJson() => {'id': id, 'name': name, 'email': email, 'image': image, 'emailVerified': emailVerified};
+
+  String get initials {
+    final parts = (name.isEmpty ? email : name).trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+  }
+}
+
+class StoreSummary {
+  const StoreSummary({required this.id, required this.name, this.slug, this.logo, required this.role});
+
+  final String id;
+  final String name;
+  final String? slug;
+  final String? logo;
+  final String role;
+
+  factory StoreSummary.fromJson(Json json) => StoreSummary(
+        id: json.str('id'),
+        name: json.str('name'),
+        slug: json.strOrNull('slug'),
+        logo: json.strOrNull('logo'),
+        role: json.str('role', 'viewer'),
+      );
+
+  Json toJson() => {'id': id, 'name': name, 'slug': slug, 'logo': logo, 'role': role};
+}
+
+class WarrantyPeriod {
+  const WarrantyPeriod({required this.id, required this.label, required this.days});
+  final String id;
+  final String label;
+  final int days;
+}
+
+/// Mirrors PRESET_WARRANTY_PERIODS in lib/zod-schema/item-settings-schema.ts.
+const presetWarrantyPeriods = <WarrantyPeriod>[
+  WarrantyPeriod(id: 'no_warranty', label: 'No warranty', days: 0),
+  WarrantyPeriod(id: '1_day', label: '1 Day', days: 1),
+  WarrantyPeriod(id: '3_days', label: '3 Days', days: 3),
+  WarrantyPeriod(id: '7_days', label: '7 Days', days: 7),
+  WarrantyPeriod(id: '15_days', label: '15 Days', days: 15),
+  WarrantyPeriod(id: '30_days', label: '1 Month', days: 30),
+  WarrantyPeriod(id: '3_months', label: '3 Months', days: 90),
+  WarrantyPeriod(id: '6_months', label: '6 Months', days: 180),
+  WarrantyPeriod(id: '1_year', label: '1 Year', days: 365),
+  WarrantyPeriod(id: '2_years', label: '2 Years', days: 730),
+];
+
+class CustomFieldSetting {
+  const CustomFieldSetting({required this.name, this.printInInvoice = false});
+  final String name;
+  final bool printInInvoice;
+
+  factory CustomFieldSetting.fromJson(Json json) =>
+      CustomFieldSetting(name: json.str('name'), printInInvoice: json.boolean('printInInvoice'));
+  Json toJson() => {'name': name, 'printInInvoice': printInInvoice};
+}
+
+/// Store-wide item form settings (organization metadata.itemSettings).
+class ItemSettings {
+  const ItemSettings({
+    this.serialNoTracking = true,
+    this.mrpPrice = false,
+    this.wholesalePrice = false,
+    this.taxRate = true,
+    this.description = true,
+    this.category = true,
+    this.warrantyEnabled = false,
+    this.warrantyPrintInInvoice = false,
+    this.warrantyPeriodIds = const [],
+    this.customWarrantyPeriods = const [],
+    this.customFields = const [],
+  });
+
+  final bool serialNoTracking;
+  final bool mrpPrice;
+  final bool wholesalePrice;
+  final bool taxRate;
+  final bool description;
+  final bool category;
+  final bool warrantyEnabled;
+  final bool warrantyPrintInInvoice;
+  final List<String> warrantyPeriodIds;
+  final List<WarrantyPeriod> customWarrantyPeriods;
+  final List<CustomFieldSetting> customFields;
+
+  factory ItemSettings.fromJson(Json json) {
+    final warranty = json.obj('warranty');
+    return ItemSettings(
+      serialNoTracking: json.boolean('serialNoTracking', true),
+      mrpPrice: json.boolean('mrpPrice'),
+      wholesalePrice: json.boolean('wholesalePrice'),
+      taxRate: json.boolean('taxRate', true),
+      description: json.boolean('description', true),
+      category: json.boolean('category', true),
+      warrantyEnabled: warranty.boolean('enabled'),
+      warrantyPrintInInvoice: warranty.boolean('printInInvoice'),
+      warrantyPeriodIds: warranty.containsKey('periodIds')
+          ? warranty.strList('periodIds')
+          : presetWarrantyPeriods.map((p) => p.id).toList(),
+      customWarrantyPeriods: warranty
+          .objList('customPeriods')
+          .map((p) => WarrantyPeriod(id: 'custom_${p.str('label')}', label: p.str('label'), days: p.integer('days')))
+          .toList(),
+      customFields: json.objList('customFields').map(CustomFieldSetting.fromJson).toList(),
+    );
+  }
+
+  Json toJson() => {
+        'serialNoTracking': serialNoTracking,
+        'mrpPrice': mrpPrice,
+        'wholesalePrice': wholesalePrice,
+        'taxRate': taxRate,
+        'description': description,
+        'category': category,
+        'warranty': {
+          'enabled': warrantyEnabled,
+          'printInInvoice': warrantyPrintInInvoice,
+          'periodIds': warrantyPeriodIds,
+          'customPeriods': customWarrantyPeriods.map((p) => {'label': p.label, 'days': p.days}).toList(),
+        },
+        'customFields': customFields.map((f) => f.toJson()).toList(),
+      };
+
+  /// Presets enabled in settings followed by custom periods.
+  List<WarrantyPeriod> get warrantyOptions => [
+        ...presetWarrantyPeriods.where((p) => warrantyPeriodIds.contains(p.id)),
+        ...customWarrantyPeriods,
+      ];
+
+  ItemSettings copyWith({
+    bool? serialNoTracking,
+    bool? mrpPrice,
+    bool? wholesalePrice,
+    bool? taxRate,
+    bool? description,
+    bool? category,
+    bool? warrantyEnabled,
+    bool? warrantyPrintInInvoice,
+    List<String>? warrantyPeriodIds,
+    List<WarrantyPeriod>? customWarrantyPeriods,
+    List<CustomFieldSetting>? customFields,
+  }) =>
+      ItemSettings(
+        serialNoTracking: serialNoTracking ?? this.serialNoTracking,
+        mrpPrice: mrpPrice ?? this.mrpPrice,
+        wholesalePrice: wholesalePrice ?? this.wholesalePrice,
+        taxRate: taxRate ?? this.taxRate,
+        description: description ?? this.description,
+        category: category ?? this.category,
+        warrantyEnabled: warrantyEnabled ?? this.warrantyEnabled,
+        warrantyPrintInInvoice: warrantyPrintInInvoice ?? this.warrantyPrintInInvoice,
+        warrantyPeriodIds: warrantyPeriodIds ?? this.warrantyPeriodIds,
+        customWarrantyPeriods: customWarrantyPeriods ?? this.customWarrantyPeriods,
+        customFields: customFields ?? this.customFields,
+      );
+}
+
+/// GET /stores/current — everything permission-aware UI needs.
+class StoreContext {
+  const StoreContext({
+    required this.id,
+    required this.name,
+    this.slug,
+    this.logo,
+    required this.role,
+    required this.memberId,
+    required this.permissions,
+    required this.viewPurchasePrice,
+    required this.itemSettings,
+  });
+
+  final String id;
+  final String name;
+  final String? slug;
+  final String? logo;
+  final String role;
+  final String memberId;
+  final Map<String, List<String>> permissions;
+  final bool viewPurchasePrice;
+  final ItemSettings itemSettings;
+
+  factory StoreContext.fromJson(Json json) {
+    final store = json.obj('store');
+    final rawPermissions = json.obj('permissions');
+    return StoreContext(
+      id: store.str('id'),
+      name: store.str('name'),
+      slug: store.strOrNull('slug'),
+      logo: store.strOrNull('logo'),
+      role: json.str('role', 'viewer'),
+      memberId: json.str('memberId'),
+      permissions: {
+        for (final entry in rawPermissions.entries)
+          entry.key: (entry.value is List) ? (entry.value as List).map((e) => e.toString()).toList() : <String>[],
+      },
+      viewPurchasePrice: json.obj('criteria').boolean('viewPurchasePrice'),
+      itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
+    );
+  }
+
+  /// The only way UI decides what to show. Never compare role names in widgets.
+  bool can(String resource, String action) => permissions[resource]?.contains(action) ?? false;
+
+  bool get isOwner => role == 'owner';
+  bool get isManagerOrOwner => role == 'owner' || role == 'manager';
+}
+
+class Unit {
+  const Unit({required this.id, required this.fullName, required this.shortName, this.itemCount = 0});
+  final String id;
+  final String fullName;
+  final String shortName;
+  final int itemCount;
+
+  factory Unit.fromJson(Json json) => Unit(
+        id: json.str('id'),
+        fullName: json.str('fullName'),
+        shortName: json.str('shortName'),
+        itemCount: json.integer('itemCount'),
+      );
+  Json toJson() => {'id': id, 'fullName': fullName, 'shortName': shortName, 'itemCount': itemCount};
+}
+
+class Category {
+  const Category({required this.id, required this.name, this.sortOrder = 0, this.itemCount = 0});
+  final String id;
+  final String name;
+  final int sortOrder;
+  final int itemCount;
+
+  factory Category.fromJson(Json json) => Category(
+        id: json.str('id'),
+        name: json.str('name'),
+        sortOrder: json.integer('sortOrder'),
+        itemCount: json.integer('itemCount'),
+      );
+  Json toJson() => {'id': id, 'name': name, 'sortOrder': sortOrder, 'itemCount': itemCount};
+}
+
+class SerialNumberInfo {
+  const SerialNumberInfo({required this.serialNo, required this.isSold, this.salePrice, this.purchasePrice});
+  final String serialNo;
+  final bool isSold;
+  final int? salePrice;
+  final int? purchasePrice;
+
+  factory SerialNumberInfo.fromJson(Json json) => SerialNumberInfo(
+        serialNo: json.str('serialNo'),
+        isSold: json.boolean('isSold'),
+        salePrice: json.intOrNull('salePrice'),
+        purchasePrice: json.intOrNull('purchasePrice'),
+      );
+}
+
+/// Item summary (list rows, POS, local cache) plus optional detail fields.
+class Item {
+  const Item({
+    required this.id,
+    required this.name,
+    this.itemCode,
+    this.type = 'product',
+    this.status = 'active',
+    this.salePrice = 0,
+    this.wholesalePrice = 0,
+    this.minWholesaleQty = 0,
+    this.mrp = 0,
+    this.maxSalePrice = 0,
+    this.purchasePrice,
+    this.maxPurchasePrice,
+    this.currentStock = 0,
+    this.minStockAlert = 0,
+    this.stockManagement = true,
+    this.serialNoTracking = false,
+    this.taxRate = 0,
+    this.unitId,
+    this.secondaryUnitId,
+    this.unit,
+    this.secondaryUnit,
+    this.conversionRate,
+    this.categoryIds = const [],
+    this.image,
+    this.publishOnline = false,
+    this.availableSerialCount,
+    this.updatedAt,
+    this.images = const [],
+    this.description,
+    this.customFields,
+    this.openingStock = 0,
+    this.categories = const [],
+    this.serialNumbers = const [],
+  });
+
+  final String id;
+  final String name;
+  final String? itemCode;
+  final String type;
+  final String status;
+  final int salePrice;
+  final int wholesalePrice;
+  final int minWholesaleQty;
+  final int mrp;
+  final int maxSalePrice;
+  final int? purchasePrice;
+  final int? maxPurchasePrice;
+  final int currentStock;
+  final int minStockAlert;
+  final bool stockManagement;
+  final bool serialNoTracking;
+  final int taxRate;
+  final String? unitId;
+  final String? secondaryUnitId;
+  final Unit? unit;
+  final Unit? secondaryUnit;
+  final int? conversionRate;
+  final List<String> categoryIds;
+  final String? image;
+  final bool publishOnline;
+  final int? availableSerialCount;
+  final DateTime? updatedAt;
+  // Detail
+  final List<String> images;
+  final String? description;
+  final Json? customFields;
+  final int openingStock;
+  final List<Category> categories;
+  final List<SerialNumberInfo> serialNumbers;
+
+  bool get isService => type == 'service';
+  bool get tracksStock => !isService && stockManagement;
+  bool get isLowStock => tracksStock && minStockAlert > 0 && currentStock <= minStockAlert && currentStock > 0;
+  bool get isOutOfStock => tracksStock && currentStock <= 0;
+
+  /// Default warranty stored in customFields.warranty by the item form.
+  ({String label, int days})? get defaultWarranty {
+    final warranty = customFields?['warranty'];
+    if (warranty is Map && warranty['label'] is String && warranty['days'] is num) {
+      return (label: warranty['label'] as String, days: (warranty['days'] as num).toInt());
+    }
+    return null;
+  }
+
+  /// Custom field values stored as customFields.customFieldValues [{name, value}].
+  Map<String, String> get customFieldValues {
+    final values = <String, String>{};
+    final list = customFields?['customFieldValues'];
+    if (list is List) {
+      for (final entry in list) {
+        if (entry is Map && entry['name'] != null) {
+          values[entry['name'].toString()] = (entry['value'] ?? '').toString();
+        }
+      }
+    }
+    return values;
+  }
+
+  List<String> get availableSerials => serialNumbers.where((s) => !s.isSold).map((s) => s.serialNo).toList();
+
+  /// Lowercased text used by on-device search (name, code, unit).
+  String get searchText => '${name.toLowerCase()} ${(itemCode ?? '').toLowerCase()}';
+
+  factory Item.fromJson(Json json) {
+    final unitJson = json.objOrNull('unit');
+    final secondaryJson = json.objOrNull('secondaryUnit');
+    return Item(
+      id: json.str('id'),
+      name: json.str('name'),
+      itemCode: json.strOrNull('itemCode'),
+      type: json.str('type', 'product'),
+      status: json.str('status', 'active'),
+      salePrice: json.integer('salePrice'),
+      wholesalePrice: json.integer('wholesalePrice'),
+      minWholesaleQty: json.integer('minWholesaleQty'),
+      mrp: json.integer('mrp'),
+      maxSalePrice: json.integer('maxSalePrice'),
+      purchasePrice: json.intOrNull('purchasePrice'),
+      maxPurchasePrice: json.intOrNull('maxPurchasePrice'),
+      currentStock: json.integer('currentStock'),
+      minStockAlert: json.integer('minStockAlert'),
+      stockManagement: json.boolean('stockManagement', true),
+      serialNoTracking: json.boolean('serialNoTracking'),
+      taxRate: json.integer('taxRate'),
+      unitId: json.strOrNull('unitId'),
+      secondaryUnitId: json.strOrNull('secondaryUnitId'),
+      unit: unitJson == null ? null : Unit.fromJson(unitJson),
+      secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
+      conversionRate: json.intOrNull('conversionRate'),
+      categoryIds: json.strList('categoryIds'),
+      image: json.strOrNull('image'),
+      publishOnline: json.boolean('publishOnline'),
+      availableSerialCount: json.intOrNull('availableSerialCount'),
+      updatedAt: json.date('updatedAt'),
+      images: json.strList('images'),
+      description: json.strOrNull('description'),
+      customFields: json.objOrNull('customFields'),
+      openingStock: json.integer('openingStock'),
+      categories: json.objList('categories').map(Category.fromJson).toList(),
+      serialNumbers: json.objList('serialNumbers').map(SerialNumberInfo.fromJson).toList(),
+    );
+  }
+
+  Json toCacheJson() => {
+        'id': id,
+        'name': name,
+        'itemCode': itemCode,
+        'type': type,
+        'status': status,
+        'salePrice': salePrice,
+        'wholesalePrice': wholesalePrice,
+        'minWholesaleQty': minWholesaleQty,
+        'mrp': mrp,
+        'maxSalePrice': maxSalePrice,
+        'purchasePrice': purchasePrice,
+        'maxPurchasePrice': maxPurchasePrice,
+        'currentStock': currentStock,
+        'minStockAlert': minStockAlert,
+        'stockManagement': stockManagement,
+        'serialNoTracking': serialNoTracking,
+        'taxRate': taxRate,
+        'unitId': unitId,
+        'secondaryUnitId': secondaryUnitId,
+        'unit': unit?.toJson(),
+        'secondaryUnit': secondaryUnit?.toJson(),
+        'conversionRate': conversionRate,
+        'categoryIds': categoryIds,
+        'image': image,
+        'publishOnline': publishOnline,
+        'updatedAt': updatedAt?.toUtc().toIso8601String(),
+        'description': description,
+        'customFields': customFields,
+      };
+}
+
+class Party {
+  const Party({
+    required this.id,
+    required this.type,
+    required this.name,
+    this.image,
+    this.status = 'active',
+    this.balance = 0,
+    this.phone,
+    this.email,
+    this.address,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String type;
+  final String name;
+  final String? image;
+  final String status;
+  final int balance;
+  final String? phone;
+  final String? email;
+  final String? address;
+  final DateTime? updatedAt;
+
+  bool get isCustomer => type == 'customer';
+
+  factory Party.fromJson(Json json) {
+    final contact = json.obj('contactInfo');
+    return Party(
+      id: json.str('id'),
+      type: json.str('type', 'customer'),
+      name: json.str('name'),
+      image: json.strOrNull('image'),
+      status: json.str('status', 'active'),
+      balance: json.integer('balance'),
+      phone: contact.strOrNull('phone'),
+      email: contact.strOrNull('email'),
+      address: contact.strOrNull('address'),
+      updatedAt: json.date('updatedAt'),
+    );
+  }
+
+  /// Same shape the API returns (used for local drafts).
+  Json toJson() => {
+        'id': id,
+        'type': type,
+        'name': name,
+        'image': image,
+        'status': status,
+        'balance': balance,
+        'contactInfo': {'phone': phone, 'email': email, 'address': address},
+      };
+}
+
+class SaleLine {
+  const SaleLine({
+    required this.id,
+    this.itemId,
+    required this.itemName,
+    required this.quantity,
+    required this.price,
+    required this.total,
+    this.serialNo,
+    this.warrantyLabel,
+    this.warrantyDays,
+    this.unit,
+    this.useSecondaryUnit = false,
+    this.conversionRate,
+    this.primaryUnit,
+    this.secondaryUnit,
+    this.primaryUnitPrice,
+    this.secondaryUnitPrice,
+    this.customFields = const {},
+    this.itemCode,
+    this.image,
+    this.serialNoTracking = false,
+  });
+
+  final String id;
+  final String? itemId;
+  final String itemName;
+  final int quantity;
+  final int price;
+  final int total;
+  final String? serialNo;
+  final String? warrantyLabel;
+  final int? warrantyDays;
+  final String? unit;
+  final bool useSecondaryUnit;
+  final int? conversionRate;
+  final String? primaryUnit;
+  final String? secondaryUnit;
+  final int? primaryUnitPrice;
+  final int? secondaryUnitPrice;
+  final Map<String, String> customFields;
+  final String? itemCode;
+  final String? image;
+  final bool serialNoTracking;
+
+  List<String> get serials =>
+      (serialNo ?? '').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+
+  factory SaleLine.fromJson(Json json) {
+    final custom = json.objOrNull('customFields') ?? const <String, dynamic>{};
+    return SaleLine(
+      id: json.str('id'),
+      itemId: json.strOrNull('itemId'),
+      itemName: json.str('itemName', 'Item'),
+      quantity: json.integer('quantity', 1),
+      price: json.integer('price'),
+      total: json.integer('total'),
+      serialNo: json.strOrNull('serialNo'),
+      warrantyLabel: json.strOrNull('warrantyLabel'),
+      warrantyDays: json.intOrNull('warrantyDays'),
+      unit: json.strOrNull('unit'),
+      useSecondaryUnit: json.boolean('useSecondaryUnit'),
+      conversionRate: json.intOrNull('conversionRate'),
+      primaryUnit: json.strOrNull('primaryUnit'),
+      secondaryUnit: json.strOrNull('secondaryUnit'),
+      primaryUnitPrice: json.intOrNull('primaryUnitPrice'),
+      secondaryUnitPrice: json.intOrNull('secondaryUnitPrice'),
+      customFields: {for (final e in custom.entries) e.key: e.value?.toString() ?? ''},
+      itemCode: json.strOrNull('itemCode'),
+      image: json.strOrNull('image'),
+      serialNoTracking: json.boolean('serialNoTracking'),
+    );
+  }
+}
+
+class Sale {
+  const Sale({
+    required this.id,
+    required this.invoiceNumber,
+    this.invoiceDate,
+    this.createdAt,
+    this.partyId,
+    required this.partyName,
+    this.customerPhone,
+    required this.total,
+    required this.receivedAmount,
+    required this.due,
+    required this.status,
+    required this.paymentStatus,
+    this.paymentMethod,
+    this.itemCount = 0,
+    this.firstItemName,
+    this.billingName,
+    this.billingAddress,
+    this.subtotal = 0,
+    this.discount = 0,
+    this.notes,
+    this.imageUrl,
+    this.documentUrl,
+    this.lines = const [],
+  });
+
+  final String id;
+  final String invoiceNumber;
+  final DateTime? invoiceDate;
+  final DateTime? createdAt;
+  final String? partyId;
+  final String partyName;
+  final String? customerPhone;
+  final int total;
+  final int receivedAmount;
+  final int due;
+  final String status;
+  final String paymentStatus;
+  final String? paymentMethod;
+  final int itemCount;
+  final String? firstItemName;
+  final String? billingName;
+  final String? billingAddress;
+  final int subtotal;
+  final int discount;
+  final String? notes;
+  final String? imageUrl;
+  final String? documentUrl;
+  final List<SaleLine> lines;
+
+  DateTime? get date => invoiceDate ?? createdAt;
+  bool get isDraft => status == 'draft';
+
+  factory Sale.fromJson(Json json) => Sale(
+        id: json.str('id'),
+        invoiceNumber: json.str('invoiceNumber'),
+        invoiceDate: json.date('invoiceDate'),
+        createdAt: json.date('createdAt'),
+        partyId: json.strOrNull('partyId'),
+        partyName: json.str('partyName', 'Cash Customer'),
+        customerPhone: json.strOrNull('customerPhone'),
+        total: json.integer('total'),
+        receivedAmount: json.integer('receivedAmount'),
+        due: json.integer('due'),
+        status: json.str('status', 'completed'),
+        paymentStatus: json.str('paymentStatus', 'paid'),
+        paymentMethod: json.strOrNull('paymentMethod'),
+        itemCount: json.integer('itemCount'),
+        firstItemName: json.strOrNull('firstItemName'),
+        billingName: json.strOrNull('billingName'),
+        billingAddress: json.strOrNull('billingAddress'),
+        subtotal: json.integer('subtotal'),
+        discount: json.integer('discount'),
+        notes: json.strOrNull('notes'),
+        imageUrl: json.strOrNull('imageUrl'),
+        documentUrl: json.strOrNull('documentUrl'),
+        lines: json.objList('items').map(SaleLine.fromJson).toList(),
+      );
+}
+
+class PurchaseLine {
+  const PurchaseLine({
+    required this.id,
+    required this.itemId,
+    required this.itemName,
+    required this.quantity,
+    required this.costPrice,
+    required this.total,
+    this.serialNo,
+    this.useSecondaryUnit = false,
+    this.conversionRate,
+    this.unit,
+    this.secondaryUnit,
+    this.image,
+    this.serialNoTracking = false,
+  });
+
+  final String id;
+  final String itemId;
+  final String itemName;
+  final int quantity;
+  final int costPrice;
+  final int total;
+  final String? serialNo;
+  final bool useSecondaryUnit;
+  final int? conversionRate;
+  final Unit? unit;
+  final Unit? secondaryUnit;
+  final String? image;
+  final bool serialNoTracking;
+
+  List<String> get serials =>
+      (serialNo ?? '').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+
+  factory PurchaseLine.fromJson(Json json) {
+    final unitJson = json.objOrNull('unit');
+    final secondaryJson = json.objOrNull('secondaryUnit');
+    return PurchaseLine(
+      id: json.str('id'),
+      itemId: json.str('itemId'),
+      itemName: json.str('itemName', 'Item'),
+      quantity: json.integer('quantity', 1),
+      costPrice: json.integer('costPrice'),
+      total: json.integer('total'),
+      serialNo: json.strOrNull('serialNo'),
+      useSecondaryUnit: json.boolean('useSecondaryUnit'),
+      conversionRate: json.intOrNull('conversionRate'),
+      unit: unitJson == null ? null : Unit.fromJson(unitJson),
+      secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
+      image: json.strOrNull('image'),
+      serialNoTracking: json.boolean('serialNoTracking'),
+    );
+  }
+}
+
+class Purchase {
+  const Purchase({
+    required this.id,
+    this.referenceNumber,
+    this.invoiceDate,
+    this.createdAt,
+    this.partyId,
+    required this.partyName,
+    required this.total,
+    required this.paidAmount,
+    required this.due,
+    required this.status,
+    required this.paymentStatus,
+    this.itemCount = 0,
+    this.firstItemName,
+    this.subtotal = 0,
+    this.discount = 0,
+    this.notes,
+    this.lines = const [],
+  });
+
+  final String id;
+  final String? referenceNumber;
+  final DateTime? invoiceDate;
+  final DateTime? createdAt;
+  final String? partyId;
+  final String partyName;
+  final int total;
+  final int paidAmount;
+  final int due;
+  final String status;
+  final String paymentStatus;
+  final int itemCount;
+  final String? firstItemName;
+  final int subtotal;
+  final int discount;
+  final String? notes;
+  final List<PurchaseLine> lines;
+
+  DateTime? get date => invoiceDate ?? createdAt;
+  bool get isDraft => status == 'draft';
+
+  factory Purchase.fromJson(Json json) => Purchase(
+        id: json.str('id'),
+        referenceNumber: json.strOrNull('referenceNumber'),
+        invoiceDate: json.date('invoiceDate'),
+        createdAt: json.date('createdAt'),
+        partyId: json.strOrNull('partyId'),
+        partyName: json.str('partyName', 'Supplier'),
+        total: json.integer('total'),
+        paidAmount: json.integer('paidAmount'),
+        due: json.integer('due'),
+        status: json.str('status', 'received'),
+        paymentStatus: json.str('paymentStatus', 'unpaid'),
+        itemCount: json.integer('itemCount'),
+        firstItemName: json.strOrNull('firstItemName'),
+        subtotal: json.integer('subtotal'),
+        discount: json.integer('discount'),
+        notes: json.strOrNull('notes'),
+        lines: json.objList('items').map(PurchaseLine.fromJson).toList(),
+      );
+}
+
+class Payment {
+  const Payment({
+    required this.id,
+    required this.type,
+    required this.partyId,
+    this.partyName,
+    this.partyPhone,
+    required this.amount,
+    this.paymentMethod,
+    this.referenceNumber,
+    this.receiptNo,
+    this.description,
+    this.paymentDate,
+    this.imageUrl,
+  });
+
+  final String id;
+  final String type;
+  final String partyId;
+  final String? partyName;
+  final String? partyPhone;
+  final int amount;
+  final String? paymentMethod;
+  final String? referenceNumber;
+  final String? receiptNo;
+  final String? description;
+  final DateTime? paymentDate;
+  final String? imageUrl;
+
+  bool get isIn => type == 'IN';
+
+  factory Payment.fromJson(Json json) {
+    final party = json.obj('party');
+    return Payment(
+      id: json.str('id'),
+      type: json.str('type', 'IN'),
+      partyId: json.str('partyId'),
+      partyName: party.strOrNull('name'),
+      partyPhone: party.strOrNull('phone'),
+      amount: json.integer('amount'),
+      paymentMethod: json.strOrNull('paymentMethod'),
+      referenceNumber: json.strOrNull('referenceNumber'),
+      receiptNo: json.strOrNull('receiptNo'),
+      description: json.strOrNull('description'),
+      paymentDate: json.date('paymentDate'),
+      imageUrl: json.strOrNull('imageUrl'),
+    );
+  }
+}
+
+class Expense {
+  const Expense({
+    required this.id,
+    required this.category,
+    required this.amount,
+    this.description,
+    this.expenseDate,
+    this.paymentMethod,
+    this.referenceNumber,
+    this.vendorName,
+    this.partyId,
+    this.partyName,
+    this.attachments = const [],
+    this.notes,
+    this.linked = false,
+  });
+
+  final String id;
+  final String category;
+  final int amount;
+  final String? description;
+  final DateTime? expenseDate;
+  final String? paymentMethod;
+  final String? referenceNumber;
+  final String? vendorName;
+  final String? partyId;
+  final String? partyName;
+  final List<String> attachments;
+  final String? notes;
+  final bool linked;
+
+  factory Expense.fromJson(Json json) => Expense(
+        id: json.str('id'),
+        category: json.str('category', 'other'),
+        amount: json.integer('amount'),
+        description: json.strOrNull('description'),
+        expenseDate: json.date('expenseDate'),
+        paymentMethod: json.strOrNull('paymentMethod'),
+        referenceNumber: json.strOrNull('referenceNumber'),
+        vendorName: json.strOrNull('vendorName'),
+        partyId: json.strOrNull('partyId'),
+        partyName: json.obj('party').strOrNull('name'),
+        attachments: json.strList('attachments'),
+        notes: json.strOrNull('notes'),
+        linked: json.boolean('linked'),
+      );
+}
+
+class Installment {
+  const Installment({
+    required this.id,
+    required this.sequence,
+    required this.dueDate,
+    required this.amount,
+    required this.status,
+    this.paidDate,
+  });
+
+  final String id;
+  final int sequence;
+  final DateTime? dueDate;
+  final int amount;
+  final String status;
+  final DateTime? paidDate;
+
+  bool get isPaid => status == 'paid';
+  bool get isOverdue {
+    if (isPaid || dueDate == null) return false;
+    final now = DateTime.now();
+    return dueDate!.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
+  factory Installment.fromJson(Json json) => Installment(
+        id: json.str('id'),
+        sequence: json.integer('sequence'),
+        dueDate: json.date('dueDate'),
+        amount: json.integer('amount'),
+        status: json.str('status', 'pending'),
+        paidDate: json.date('paidDate'),
+      );
+}
+
+class Loan {
+  const Loan({
+    required this.id,
+    required this.title,
+    required this.type,
+    required this.totalAmount,
+    this.principalAmount,
+    required this.frequency,
+    required this.installmentCount,
+    this.startDate,
+    required this.status,
+    this.notes,
+    this.interestType,
+    this.interestValue = 0,
+    this.principalPaid = false,
+    this.principalPaidDate,
+    this.attachments = const [],
+    this.installments = const [],
+    this.createdAt,
+  });
+
+  final String id;
+  final String title;
+  final String type;
+  final int totalAmount;
+  final int? principalAmount;
+  final String frequency;
+  final int installmentCount;
+  final DateTime? startDate;
+  final String status;
+  final String? notes;
+  final String? interestType;
+  final double interestValue;
+  final bool principalPaid;
+  final DateTime? principalPaidDate;
+  final List<String> attachments;
+  final List<Installment> installments;
+  final DateTime? createdAt;
+
+  bool get isInterestOnly => type == 'cot' || type == 'bank';
+  bool get isCompleted => status == 'completed';
+  int get paidAmount => installments.where((i) => i.isPaid).fold(0, (sum, i) => sum + i.amount);
+  int get remainingAmount => installments.where((i) => !i.isPaid).fold(0, (sum, i) => sum + i.amount);
+  int get paidCount => installments.where((i) => i.isPaid).length;
+  Installment? get nextDue {
+    for (final installment in installments) {
+      if (!installment.isPaid) return installment;
+    }
+    return null;
+  }
+
+  factory Loan.fromJson(Json json) => Loan(
+        id: json.str('id'),
+        title: json.str('title'),
+        type: json.str('type', 'installment'),
+        totalAmount: json.integer('totalAmount'),
+        principalAmount: json.intOrNull('principalAmount'),
+        frequency: json.str('frequency', 'monthly'),
+        installmentCount: json.integer('installmentCount'),
+        startDate: json.date('startDate'),
+        status: json.str('status', 'active'),
+        notes: json.strOrNull('notes'),
+        interestType: json.strOrNull('interestType'),
+        interestValue: json.dbl('interestValue'),
+        principalPaid: json.boolean('principalPaid'),
+        principalPaidDate: json.date('principalPaidDate'),
+        attachments: json.strList('attachments'),
+        installments: json.objList('installments').map(Installment.fromJson).toList()
+          ..sort((a, b) => a.sequence.compareTo(b.sequence)),
+        createdAt: json.date('createdAt'),
+      );
+}
+
+class StaffMember {
+  const StaffMember({
+    required this.id,
+    required this.userId,
+    required this.name,
+    required this.email,
+    this.image,
+    this.designation,
+    this.phone,
+    this.salaryAmount = 0,
+    this.salaryType = 'monthly',
+    this.joinDate,
+    this.status = 'active',
+    this.address,
+    this.notes,
+    this.paymentCount = 0,
+    this.leaveCount = 0,
+    this.payments = const [],
+    this.leaves = const [],
+  });
+
+  final String id;
+  final String userId;
+  final String name;
+  final String email;
+  final String? image;
+  final String? designation;
+  final String? phone;
+  final int salaryAmount;
+  final String salaryType;
+  final DateTime? joinDate;
+  final String status;
+  final String? address;
+  final String? notes;
+  final int paymentCount;
+  final int leaveCount;
+  final List<SalaryPayment> payments;
+  final List<StaffLeave> leaves;
+
+  bool get isActive => status == 'active';
+
+  factory StaffMember.fromJson(Json json) {
+    final user = json.obj('user');
+    final counts = json.obj('_count');
+    return StaffMember(
+      id: json.str('id'),
+      userId: json.str('userId'),
+      name: user.str('name', 'Staff'),
+      email: user.str('email'),
+      image: user.strOrNull('image'),
+      designation: json.strOrNull('designation'),
+      phone: json.strOrNull('phone'),
+      salaryAmount: json.integer('salaryAmount'),
+      salaryType: json.str('salaryType', 'monthly'),
+      joinDate: json.date('joinDate'),
+      status: json.str('status', 'active'),
+      address: json.strOrNull('address'),
+      notes: json.strOrNull('notes'),
+      paymentCount: counts.integer('payments'),
+      leaveCount: counts.integer('leaves'),
+      payments: json.objList('payments').map(SalaryPayment.fromJson).toList(),
+      leaves: json.objList('leaves').map(StaffLeave.fromJson).toList(),
+    );
+  }
+}
+
+class SalaryPayment {
+  const SalaryPayment({
+    required this.id,
+    required this.amount,
+    this.periodLabel,
+    this.paymentDate,
+    this.paymentMethod,
+    this.notes,
+  });
+
+  final String id;
+  final int amount;
+  final String? periodLabel;
+  final DateTime? paymentDate;
+  final String? paymentMethod;
+  final String? notes;
+
+  factory SalaryPayment.fromJson(Json json) => SalaryPayment(
+        id: json.str('id'),
+        amount: json.integer('amount'),
+        periodLabel: json.strOrNull('periodLabel'),
+        paymentDate: json.date('paymentDate'),
+        paymentMethod: json.strOrNull('paymentMethod'),
+        notes: json.strOrNull('notes'),
+      );
+}
+
+class StaffLeave {
+  const StaffLeave({
+    required this.id,
+    required this.staffId,
+    this.staffName,
+    required this.type,
+    this.startDate,
+    this.endDate,
+    required this.days,
+    required this.paid,
+    required this.status,
+    this.reason,
+  });
+
+  final String id;
+  final String staffId;
+  final String? staffName;
+  final String type;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int days;
+  final bool paid;
+  final String status;
+  final String? reason;
+
+  factory StaffLeave.fromJson(Json json) => StaffLeave(
+        id: json.str('id'),
+        staffId: json.str('staffId'),
+        staffName: json.obj('staff').obj('user').strOrNull('name'),
+        type: json.str('type', 'casual'),
+        startDate: json.date('startDate'),
+        endDate: json.date('endDate'),
+        days: json.integer('days', 1),
+        paid: json.boolean('paid', true),
+        status: json.str('status', 'approved'),
+        reason: json.strOrNull('reason'),
+      );
+}
+
+class OnlineOrderLine {
+  const OnlineOrderLine({required this.name, this.image, required this.price, required this.quantity, required this.total, this.itemId});
+  final String name;
+  final String? image;
+  final int price;
+  final int quantity;
+  final int total;
+  final String? itemId;
+
+  factory OnlineOrderLine.fromJson(Json json) => OnlineOrderLine(
+        name: json.str('name'),
+        image: json.strOrNull('image'),
+        price: json.integer('price'),
+        quantity: json.integer('quantity', 1),
+        total: json.integer('total'),
+        itemId: json.strOrNull('itemId'),
+      );
+}
+
+class OnlineOrder {
+  const OnlineOrder({
+    required this.id,
+    required this.orderNumber,
+    required this.customerName,
+    required this.customerPhone,
+    this.customerEmail,
+    required this.address,
+    this.city,
+    this.note,
+    required this.subtotal,
+    required this.deliveryFee,
+    required this.total,
+    required this.status,
+    required this.paymentStatus,
+    this.createdAt,
+    this.items = const [],
+  });
+
+  final String id;
+  final String orderNumber;
+  final String customerName;
+  final String customerPhone;
+  final String? customerEmail;
+  final String address;
+  final String? city;
+  final String? note;
+  final int subtotal;
+  final int deliveryFee;
+  final int total;
+  final String status;
+  final String paymentStatus;
+  final DateTime? createdAt;
+  final List<OnlineOrderLine> items;
+
+  factory OnlineOrder.fromJson(Json json) => OnlineOrder(
+        id: json.str('id'),
+        orderNumber: json.str('orderNumber'),
+        customerName: json.str('customerName'),
+        customerPhone: json.str('customerPhone'),
+        customerEmail: json.strOrNull('customerEmail'),
+        address: json.str('address'),
+        city: json.strOrNull('city'),
+        note: json.strOrNull('note'),
+        subtotal: json.integer('subtotal'),
+        deliveryFee: json.integer('deliveryFee'),
+        total: json.integer('total'),
+        status: json.str('status', 'pending'),
+        paymentStatus: json.str('paymentStatus', 'unpaid'),
+        createdAt: json.date('createdAt'),
+        items: json.objList('items').map(OnlineOrderLine.fromJson).toList(),
+      );
+}
+
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.type,
+    required this.isRead,
+    this.link,
+    this.createdAt,
+  });
+
+  final String id;
+  final String title;
+  final String message;
+  final String type;
+  final bool isRead;
+  final String? link;
+  final DateTime? createdAt;
+
+  factory AppNotification.fromJson(Json json) => AppNotification(
+        id: json.str('id'),
+        title: json.str('title'),
+        message: json.str('message'),
+        type: json.str('type', 'info'),
+        isRead: json.boolean('isRead'),
+        link: json.strOrNull('link'),
+        createdAt: json.date('createdAt'),
+      );
+
+  AppNotification markRead() =>
+      AppNotification(id: id, title: title, message: message, type: type, isRead: true, link: link, createdAt: createdAt);
+}
+
+class AppDevice {
+  const AppDevice({
+    required this.id,
+    this.name,
+    required this.platform,
+    this.osVersion,
+    this.appVersion,
+    this.lastUsedAt,
+    this.current = false,
+  });
+
+  final String id;
+  final String? name;
+  final String platform;
+  final String? osVersion;
+  final String? appVersion;
+  final DateTime? lastUsedAt;
+  final bool current;
+
+  factory AppDevice.fromJson(Json json) => AppDevice(
+        id: json.str('id'),
+        name: json.strOrNull('name'),
+        platform: json.str('platform'),
+        osVersion: json.strOrNull('osVersion'),
+        appVersion: json.strOrNull('appVersion'),
+        lastUsedAt: json.date('lastUsedAt'),
+        current: json.boolean('current'),
+      );
+}
+
+class StoreMember {
+  const StoreMember({required this.id, required this.role, required this.userId, required this.name, required this.email, this.image});
+  final String id;
+  final String role;
+  final String userId;
+  final String name;
+  final String email;
+  final String? image;
+
+  factory StoreMember.fromJson(Json json) {
+    final user = json.obj('user');
+    return StoreMember(
+      id: json.str('id'),
+      role: json.str('role', 'viewer'),
+      userId: user.str('id'),
+      name: user.str('name'),
+      email: user.str('email'),
+      image: user.strOrNull('image'),
+    );
+  }
+}

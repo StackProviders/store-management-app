@@ -1,0 +1,577 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/theme.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/pdf/documents_pdf.dart';
+import '../../core/providers.dart';
+import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/paged_list.dart';
+import '../../l10n/l10n.dart';
+
+/// "Customer" / "Supplier" in the app language.
+String partyTypeLabel(String type) => type == 'supplier' ? currentL10n.supplier : currentL10n.customer;
+
+Future<void> callPhone(String phone) => launchUrl(Uri(scheme: 'tel', path: phone));
+
+/// Opens WhatsApp chat (Bangladesh numbers normalised to +880).
+Future<void> openWhatsApp(String phone, {String? text}) {
+  var digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('0')) digits = '88$digits';
+  final uri = Uri.parse('https://wa.me/$digits${text == null ? '' : '?text=${Uri.encodeComponent(text)}'}');
+  return launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+// ── List (tab) ─────────────────────────────────────────────────────────────
+
+class PartiesScreen extends ConsumerStatefulWidget {
+  const PartiesScreen({super.key});
+
+  @override
+  ConsumerState<PartiesScreen> createState() => _PartiesScreenState();
+}
+
+class _PartiesScreenState extends ConsumerState<PartiesScreen> {
+  String _type = 'customer';
+  String _search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final api = ref.read(apiClientProvider);
+    final reload = Object.hash(_type, _search, ref.changes(['parties', 'sales', 'purchases', 'payments']));
+    final l10n = context.l10n;
+    final customers = _type == 'customer';
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.navParties)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+            child: SegmentedButton<String>(
+              segments: [
+                ButtonSegment(value: 'customer', label: Text(l10n.customers), icon: const Icon(Icons.person_outline_rounded)),
+                ButtonSegment(value: 'supplier', label: Text(l10n.suppliers), icon: const Icon(Icons.local_shipping_outlined)),
+              ],
+              selected: {_type},
+              onSelectionChanged: (s) => setState(() => _type = s.first),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
+            child: SearchField(hint: l10n.searchByName, onChanged: (v) => setState(() => _search = v)),
+          ),
+          Expanded(
+            child: PagedListView<Party>(
+              reloadKey: reload,
+              fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {'type': _type, 'search': _search, 'offset': offset, 'limit': limit}),
+              empty: EmptyState(
+                icon: Icons.people_outline_rounded,
+                title: _search.isEmpty ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet) : l10n.noMatch,
+                action: FilledButton.icon(
+                  onPressed: () => context.push('/parties/new?type=$_type'),
+                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
+                ),
+              ),
+              itemBuilder: (context, party, _) => PartyTile(party: party),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Party row. Swipe right to call, swipe left to collect / pay, long-press for
+/// all actions (docs/UI_UX.md §4).
+class PartyTile extends ConsumerWidget {
+  const PartyTile({super.key, required this.party});
+  final Party party;
+
+  String get _paymentRoute => '/payments/new?type=${party.isCustomer ? 'IN' : 'OUT'}&partyId=${party.id}';
+
+  Future<void> _actions(BuildContext context, bool canPay, bool canEdit) async {
+    final action = await pickOption<String>(
+      context,
+      title: party.name,
+      options: [
+        if (party.phone != null) ...['call', 'whatsapp'],
+        if (canPay) 'pay',
+        if (canEdit) 'edit',
+      ],
+      label: (o) => switch (o) {
+        'call' => context.l10n.callNumber(party.phone ?? ''),
+        'whatsapp' => context.l10n.whatsapp,
+        'pay' => party.isCustomer ? context.l10n.collectPayment : context.l10n.makePayment,
+        _ => context.l10n.edit,
+      },
+      icon: (o) => switch (o) {
+        'call' => Icons.call_outlined,
+        'whatsapp' => Icons.chat_outlined,
+        'pay' => Icons.payments_outlined,
+        _ => Icons.edit_outlined,
+      },
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'call':
+        await callPhone(party.phone!);
+      case 'whatsapp':
+        await openWhatsApp(party.phone!);
+      case 'pay':
+        await context.push(_paymentRoute);
+      case 'edit':
+        await context.push('/parties/${party.id}/edit');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(storeProvider);
+    final canPay = store?.can('payment', 'create') ?? false;
+    final canEdit = store?.can('parties', 'update') ?? false;
+    final tile = _tile(context, () => _actions(context, canPay, canEdit));
+    if (party.phone == null && !canPay) return tile;
+    return Dismissible(
+      key: ValueKey('party-swipe-${party.id}'),
+      direction: party.phone != null && canPay
+          ? DismissDirection.horizontal
+          : (party.phone != null ? DismissDirection.startToEnd : DismissDirection.endToStart),
+      background: _swipeBackground(context, Icons.call_outlined, context.l10n.call, Alignment.centerLeft, context.status.success),
+      secondaryBackground: _swipeBackground(
+        context,
+        Icons.payments_outlined,
+        party.isCustomer ? context.l10n.collect : context.l10n.pay,
+        Alignment.centerRight,
+        context.colors.primary,
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          await callPhone(party.phone!);
+        } else {
+          await context.push(_paymentRoute);
+        }
+        return false;
+      },
+      child: tile,
+    );
+  }
+
+  Widget _swipeBackground(BuildContext context, IconData icon, String label, Alignment alignment, Color color) => Container(
+        color: color.withValues(alpha: 0.14),
+        alignment: alignment,
+        padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: color),
+          const SizedBox(width: Insets.sm),
+          Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+        ]),
+      );
+
+  Widget _tile(BuildContext context, VoidCallback onLongPress) {
+    final owes = party.balance > 0;
+    return ListTile(
+      onLongPress: onLongPress,
+      leading: AppAvatar(imageUrl: party.image, label: party.name, size: 44),
+      title: Text(party.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(party.phone ?? party.address ?? partyTypeLabel(party.type), maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (party.balance != 0)
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                MoneyText(party.balance.abs(), style: context.text.bodyLarge?.copyWith(color: owes ? context.status.warning : context.status.success)),
+                Text(
+                  owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
+                  style: context.text.labelSmall,
+                ),
+              ],
+            ),
+          if (party.phone != null)
+            IconButton(tooltip: context.l10n.call, icon: const Icon(Icons.call_outlined), onPressed: () => callPhone(party.phone!)),
+        ],
+      ),
+      onTap: () => context.push('/parties/${party.id}'),
+    );
+  }
+}
+
+// ── Detail ─────────────────────────────────────────────────────────────────
+
+final partyDetailProvider = FutureProvider.autoDispose.family<Party, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => (c['parties'] ?? 0) + (c['payments'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0)));
+  return Party.fromJson(await ref.read(apiClientProvider).getJson('/parties/$id'));
+});
+
+final _partyActivityProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => (c['payments'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0)));
+  return ref.read(apiClientProvider).getList('/parties/$id/transactions');
+});
+
+class PartyDetailScreen extends ConsumerWidget {
+  const PartyDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final party = ref.watch(partyDetailProvider(id));
+    final activity = ref.watch(_partyActivityProvider(id));
+    final store = ref.watch(storeProvider);
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(party.value?.name ?? l10n.party),
+        actions: [
+          if (party.hasValue)
+            IconButton(
+              tooltip: l10n.shareStatement,
+              icon: const Icon(Icons.ios_share_rounded),
+              onPressed: () => _shareStatement(context, ref, party.value!, store),
+            ),
+          if (party.hasValue && (store?.can('parties', 'update') ?? false))
+            IconButton(tooltip: l10n.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/parties/$id/edit')),
+          if (party.hasValue && (store?.can('parties', 'delete') ?? false))
+            IconButton(
+              tooltip: l10n.delete,
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () async {
+                final ok = await confirmAction(
+                  context,
+                  title: l10n.deleteItemTitle(party.value!.name),
+                  message: l10n.deletePartyBody,
+                  confirmLabel: l10n.delete,
+                  destructive: true,
+                );
+                if (!ok || !context.mounted) return;
+                if (await runTask(context, () => ref.read(apiClientProvider).delete('/parties/$id'), success: l10n.partyDeleted)) {
+                  ref.notifyChanged(['parties']);
+                  if (context.mounted) context.pop();
+                }
+              },
+            ),
+        ],
+      ),
+      body: AsyncValueView<Party>(
+        value: party,
+        onRetry: () => ref.invalidate(partyDetailProvider(id)),
+        data: (p) => RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(_partyActivityProvider(id));
+            return ref.refresh(partyDetailProvider(id).future);
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(Insets.lg),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.lg),
+                  child: Column(children: [
+                    AppAvatar(imageUrl: p.image, label: p.name, size: 72),
+                    const SizedBox(height: Insets.md),
+                    Text(p.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                    Text(partyTypeLabel(p.type), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+                    const SizedBox(height: Insets.lg),
+                    Text(
+                      p.balance == 0
+                          ? l10n.allSettled
+                          : p.balance > 0
+                              ? (p.isCustomer ? l10n.youWillCollect : l10n.youWillPay)
+                              : l10n.advanceBalance,
+                      style: context.text.labelLarge,
+                    ),
+                    MoneyText(
+                      p.balance.abs(),
+                      style: context.text.headlineMedium?.copyWith(
+                        color: p.balance > 0 ? context.status.warning : (p.balance < 0 ? context.status.success : null),
+                      ),
+                      weight: FontWeight.w800,
+                    ),
+                    const SizedBox(height: Insets.lg),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (p.phone != null) ...[
+                          IconButton.filledTonal(tooltip: l10n.call, onPressed: () => callPhone(p.phone!), icon: const Icon(Icons.call_outlined)),
+                          const SizedBox(width: Insets.sm),
+                          IconButton.filledTonal(
+                            tooltip: l10n.whatsapp,
+                            onPressed: () => openWhatsApp(
+                              p.phone!,
+                              text: p.balance > 0 && p.isCustomer ? l10n.dueReminder(p.name, formatMoney(p.balance)) : null,
+                            ),
+                            icon: const Icon(Icons.chat_outlined),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ]),
+                ),
+              ),
+              if (store?.can('payment', 'create') ?? false) ...[
+                const SizedBox(height: Insets.md),
+                FilledButton.icon(
+                  onPressed: () => context.push('/payments/new?type=${p.isCustomer ? 'IN' : 'OUT'}&partyId=${p.id}'),
+                  icon: Icon(p.isCustomer ? Icons.south_west_rounded : Icons.north_east_rounded),
+                  label: Text(p.isCustomer ? l10n.collectPayment : l10n.makePayment),
+                ),
+              ],
+              if (p.email != null || p.address != null) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(
+                  title: l10n.contact,
+                  child: Column(children: [
+                    if (p.phone != null) KeyValueRow(l10n.phone, p.phone),
+                    if (p.email != null) KeyValueRow(l10n.email, p.email),
+                    if (p.address != null) KeyValueRow(l10n.address, p.address),
+                  ]),
+                ),
+              ],
+              SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              activity.when(
+                loading: () => const SkeletonBox(height: 120),
+                error: (e, _) => ErrorView(error: e, compact: true, onRetry: () => ref.invalidate(_partyActivityProvider(id))),
+                data: (rows) => rows.isEmpty
+                    ? Card(child: ListTile(title: Text(l10n.noTransactionsYet)))
+                    : Card(
+                        child: Column(children: [
+                          for (final row in rows)
+                            ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: context.colors.primary.withValues(alpha: 0.1),
+                                child: Icon(_activityIcon(row.str('type')), color: context.colors.primary, size: 20),
+                              ),
+                              title: Text('${_activityLabel(l10n, row.str('type'))} · ${row.str('reference')}'),
+                              subtitle: Text(formatDateTime(row.date('date'))),
+                              trailing: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  MoneyText(row.integer('amount'), style: context.text.bodyLarge),
+                                  if (row.strOrNull('status') != null) StatusChip(row.str('status'), dense: true),
+                                ],
+                              ),
+                              onTap: () {
+                                final route = switch (row.str('type')) {
+                                  'sale' => '/sales/${row.str('id')}',
+                                  'purchase' => '/purchases/${row.str('id')}',
+                                  'payment' => '/payments/${row.str('id')}',
+                                  'expense' => '/expenses/${row.str('id')}',
+                                  _ => null,
+                                };
+                                if (route != null) context.push(route);
+                              },
+                            ),
+                        ]),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shareStatement(BuildContext context, WidgetRef ref, Party party, StoreContext? store) async {
+    final bytes = await runWithProgress(context, () async {
+      final rows = await ref.read(_partyActivityProvider(party.id).future);
+      return buildPartyStatementPdf(
+        party,
+        rows.map(StatementRow.fromJson).toList(),
+        storeName: store?.name ?? 'Store',
+        storeLogo: store?.logo,
+      );
+    });
+    if (bytes != null) await sharePdfBytes(bytes, 'statement-${pdfFileSlug(party.name)}.pdf');
+  }
+
+  String _activityLabel(AppLocalizations l10n, String type) => switch (type) {
+        'sale' => l10n.sale,
+        'purchase' => l10n.purchase,
+        'payment' => l10n.payment,
+        'expense' => l10n.expense,
+        _ => humanize(type),
+      };
+
+  IconData _activityIcon(String type) => switch (type) {
+        'sale' => Icons.receipt_long_outlined,
+        'purchase' => Icons.local_shipping_outlined,
+        'payment' => Icons.payments_outlined,
+        'expense' => Icons.receipt_outlined,
+        _ => Icons.swap_horiz_rounded,
+      };
+}
+
+// ── Form ───────────────────────────────────────────────────────────────────
+
+/// Create (returns the new [Party] via pop) or edit.
+class PartyFormScreen extends ConsumerStatefulWidget {
+  const PartyFormScreen({super.key, this.editId, this.initialType = 'customer'});
+  final String? editId;
+  final String initialType;
+
+  @override
+  ConsumerState<PartyFormScreen> createState() => _PartyFormScreenState();
+}
+
+class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedChangesGuard {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+  final _address = TextEditingController();
+  final _balance = TextEditingController(text: '0');
+  late String _type = widget.initialType;
+  String _status = 'active';
+  List<String> _image = [];
+  bool _loading = false;
+  Map<String, String> _errors = {};
+  final _key = IdempotencyKey();
+
+  bool get _isEdit => widget.editId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _load();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
+    }
+  }
+
+  @override
+  Object? formFingerprint() => _body();
+
+  Map<String, dynamic> _body() => {
+        'type': _type,
+        'name': _name.text.trim(),
+        'image': _image.isEmpty ? null : _image.first,
+        'contactInfo': {'phone': _phone.text.trim(), 'email': _email.text.trim(), 'address': _address.text.trim()},
+        'balance': int.tryParse(_balance.text.trim()) ?? 0,
+        'status': _status,
+      };
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final p = Party.fromJson(await ref.read(apiClientProvider).getJson('/parties/${widget.editId}'));
+      _name.text = p.name;
+      _phone.text = p.phone ?? '';
+      _email.text = p.email ?? '';
+      _address.text = p.address ?? '';
+      _balance.text = '${p.balance}';
+      _type = p.type;
+      _status = p.status;
+      _image = p.image == null ? [] : [p.image!];
+      rememberPristine();
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    setState(() => _errors = {});
+    if (!_form.currentState!.validate()) return;
+    final body = _body();
+    final api = ref.read(apiClientProvider);
+    final result = await runWithProgress<Party?>(
+      context,
+      () async {
+        if (_isEdit) {
+          return Party.fromJson(Json.from(await api.patch('/parties/${widget.editId}', body: body) as Map));
+        }
+        return Party.fromJson(Json.from(await api.create('/parties', body, idempotencyKey: _key.forBody(body)) as Map));
+      },
+      onFieldErrors: (errors) => setState(() => _errors = errors),
+    );
+    if (result == null || !mounted) return;
+    markSaved();
+    ref.notifyChanged(['parties']);
+    showSuccess(context, _isEdit ? context.l10n.saved : context.l10n.partyAdded(result.name));
+    context.pop(result);
+  }
+
+  @override
+  Widget build(BuildContext context) => guardPop(child: _buildForm(context));
+
+  Widget _buildForm(BuildContext context) {
+    if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(_isEdit ? l10n.editParty : l10n.newParty)),
+      body: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
+          children: [
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(value: 'customer', label: Text(l10n.customer)),
+                ButtonSegment(value: 'supplier', label: Text(l10n.supplier)),
+              ],
+              selected: {_type},
+              onSelectionChanged: (s) => setState(() => _type = s.first),
+            ),
+            const SizedBox(height: Insets.lg),
+            PhotoPickerField(urls: _image, purpose: 'parties', maxPhotos: 1, label: l10n.photo, onChanged: (v) => setState(() => _image = v)),
+            const SizedBox(height: Insets.lg),
+            AppTextField(
+              controller: _name,
+              label: l10n.name,
+              autofocus: !_isEdit,
+              textCapitalization: TextCapitalization.words,
+              errorText: _errors['name'],
+              validator: (v) => requiredText(v, l10n.nameRequired),
+            ),
+            const SizedBox(height: Insets.md),
+            AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: Icons.call_outlined),
+            const SizedBox(height: Insets.md),
+            AppTextField(
+              controller: _email,
+              label: l10n.email,
+              keyboardType: TextInputType.emailAddress,
+              textCapitalization: TextCapitalization.none,
+              prefixIcon: Icons.mail_outline_rounded,
+              validator: optionalEmail,
+              errorText: _errors['contactInfo.email'],
+            ),
+            const SizedBox(height: Insets.md),
+            AppTextField(controller: _address, label: l10n.address, maxLines: 2, prefixIcon: Icons.place_outlined),
+            const SizedBox(height: Insets.md),
+            TextFormField(
+              controller: _balance,
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+              decoration: InputDecoration(
+                labelText: _isEdit ? l10n.balance : l10n.openingBalance,
+                prefixText: '৳ ',
+                helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
+              ),
+              validator: (v) => int.tryParse((v ?? '0').trim().isEmpty ? '0' : v!.trim()) == null ? l10n.wholeNumber : null,
+            ),
+            const SizedBox(height: Insets.md),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.statusActive),
+              value: _status == 'active',
+              onChanged: (v) => setState(() => _status = v ? 'active' : 'inactive'),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: BottomActionBar(child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.save : l10n.addParty))),
+    );
+  }
+}

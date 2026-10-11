@@ -1,0 +1,339 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/theme.dart';
+import '../../core/catalog.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/providers.dart';
+import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/scanner.dart';
+import '../../l10n/l10n.dart';
+
+final itemDetailProvider = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => (c['items'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0)));
+  return Item.fromJson(await ref.read(apiClientProvider).getJson('/items/$id'));
+});
+
+final _itemHistoryProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => c['items'] ?? 0));
+  return ref.read(apiClientProvider).getList('/items/$id/transactions', query: {'limit': 30});
+});
+
+class ItemDetailScreen extends ConsumerWidget {
+  const ItemDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = ref.watch(itemDetailProvider(id));
+    final store = ref.watch(storeProvider);
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(item.value?.name ?? l10n.item, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (item.hasValue && (store?.can('items', 'update') ?? false))
+            IconButton(tooltip: l10n.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/items/$id/edit')),
+          if (item.hasValue && (store?.can('items', 'delete') ?? false))
+            IconButton(
+              tooltip: l10n.delete,
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () async {
+                final ok = await confirmAction(
+                  context,
+                  title: l10n.deleteItemTitle(item.value!.name),
+                  message: l10n.deleteItemBody,
+                  confirmLabel: l10n.delete,
+                  destructive: true,
+                );
+                if (!ok || !context.mounted) return;
+                final done = await runTask(context, () => ref.read(apiClientProvider).delete('/items/$id'), success: l10n.itemDeleted);
+                if (done) {
+                  ref.notifyChanged(['items']);
+                  await ref.read(catalogProvider.notifier).sync();
+                  if (context.mounted) context.pop();
+                }
+              },
+            ),
+        ],
+      ),
+      body: AsyncValueView<Item>(
+        value: item,
+        onRetry: () => ref.invalidate(itemDetailProvider(id)),
+        data: (item) => _ItemBody(item: item, store: store),
+      ),
+      bottomNavigationBar: item.hasValue && item.value!.tracksStock && (store?.can('items', 'update') ?? false)
+          ? BottomActionBar(
+              child: FilledButton.tonalIcon(
+                onPressed: () => showStockAdjustment(context, ref, item.value!),
+                icon: const Icon(Icons.inventory_rounded),
+                label: Text(l10n.adjustStock),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _ItemBody extends ConsumerWidget {
+  const _ItemBody({required this.item, required this.store});
+  final Item item;
+  final StoreContext? store;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final showCost = store?.viewPurchasePrice ?? false;
+    final history = ref.watch(_itemHistoryProvider(item.id));
+    final unit = item.unit?.shortName;
+    final l10n = context.l10n;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 96),
+      children: [
+        if (item.images.isNotEmpty)
+          SizedBox(
+            height: 240,
+            child: PageView(
+              children: [
+                for (final url in item.images)
+                  GestureDetector(
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => Dialog.fullscreen(
+                        child: Stack(children: [
+                          InteractiveViewer(child: Center(child: CachedNetworkImage(imageUrl: url))),
+                          Positioned(top: 8, right: 8, child: SafeArea(child: IconButton.filled(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)))),
+                        ]),
+                      ),
+                    ),
+                    child: CachedNetworkImage(imageUrl: url, fit: BoxFit.cover, width: double.infinity),
+                  ),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(Insets.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                StatusChip(item.status),
+                if (item.isService) StatusChip('service', label: l10n.services, tone: Tone.info),
+                if (item.serialNoTracking) StatusChip('serial', label: l10n.serialCount(item.availableSerials.length), tone: Tone.primary),
+                for (final c in item.categories) StatusChip(c.name, label: c.name, tone: Tone.neutral),
+              ]),
+              const SizedBox(height: Insets.md),
+              Text(item.name, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+              if (item.itemCode != null) Text(l10n.codeLabel(item.itemCode!), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+              const SizedBox(height: Insets.lg),
+              Row(children: [
+                Expanded(child: KpiCard(label: l10n.salePrice, value: Text(formatMoney(item.salePrice)), caption: unit == null ? null : l10n.perUnit(unit))),
+                if (item.tracksStock) ...[
+                  const SizedBox(width: Insets.sm),
+                  Expanded(
+                    child: KpiCard(
+                      label: l10n.inStock,
+                      tone: item.isOutOfStock ? Tone.danger : (item.isLowStock ? Tone.warning : Tone.success),
+                      value: Text('${item.currentStock}${unit == null ? '' : ' $unit'}'),
+                      caption: item.minStockAlert > 0 ? l10n.alertAt(item.minStockAlert) : null,
+                    ),
+                  ),
+                ],
+              ]),
+              const SizedBox(height: Insets.md),
+              SectionCard(
+                title: l10n.pricing,
+                child: Column(children: [
+                  if (showCost && item.purchasePrice != null) KeyValueRow(l10n.purchasePrice, formatMoney(item.purchasePrice!)),
+                  if (item.mrp > 0) KeyValueRow(l10n.mrp, formatMoney(item.mrp)),
+                  if (item.wholesalePrice > 0) KeyValueRow(l10n.wholesale, l10n.wholesaleWithMin(formatMoney(item.wholesalePrice), item.minWholesaleQty)),
+                  if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatMoney(item.maxSalePrice)),
+                  if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
+                  if (item.secondaryUnit != null && item.conversionRate != null)
+                    KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${item.conversionRate} ${item.secondaryUnit!.shortName}'),
+                  if (item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
+                  for (final field in item.customFieldValues.entries)
+                    if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
+                ]),
+              ),
+              if (store?.can('items', 'update') ?? false) ...[
+                const SizedBox(height: Insets.md),
+                Card(
+                  child: SwitchListTile(
+                    secondary: const Icon(Icons.storefront_outlined),
+                    title: Text(l10n.showInOnlineStore),
+                    subtitle: Text(l10n.publishesToStorefront),
+                    value: item.publishOnline,
+                    onChanged: (value) async {
+                      final ok = await runTask(
+                        context,
+                        () => ref.read(apiClientProvider).post('/items/${item.id}/publish', body: {'publishOnline': value}),
+                        success: value ? l10n.publishedOnline : l10n.removedFromOnlineStore,
+                      );
+                      if (ok) {
+                        ref.notifyChanged(['items']);
+                        await ref.read(catalogProvider.notifier).sync();
+                      }
+                    },
+                  ),
+                ),
+              ],
+              if (item.serialNoTracking) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(
+                  title: l10n.serialNumbersInStock(item.availableSerials.length),
+                  child: item.serialNumbers.isEmpty
+                      ? Text(l10n.noSerialNumbersYet)
+                      : Wrap(spacing: 6, runSpacing: 6, children: [
+                          for (final serial in item.serialNumbers)
+                            Chip(
+                              label: Text(serial.serialNo),
+                              backgroundColor: serial.isSold ? context.colors.surfaceContainerHighest : null,
+                              avatar: Icon(serial.isSold ? Icons.sell_outlined : Icons.inventory_2_outlined, size: 16),
+                            ),
+                        ]),
+                ),
+              ],
+              if (item.description != null) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(title: l10n.description, child: Text(item.description!)),
+              ],
+              if (item.tracksStock) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(
+                  title: l10n.stockHistory,
+                  child: history.when(
+                    loading: () => const SkeletonBox(height: 60),
+                    error: (e, _) => ErrorView(error: e, compact: true),
+                    data: (rows) => rows.isEmpty
+                        ? Text(l10n.noMovementsYet)
+                        : Column(children: [
+                            for (final row in rows)
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(
+                                  row.integer('change') >= 0 ? Icons.south_west_rounded : Icons.north_east_rounded,
+                                  color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
+                                ),
+                                title: Text('${humanize(row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
+                                subtitle: Text([formatDateTime(row.date('createdAt')), if (row.strOrNull('partyName') != null) row.str('partyName')].join(' · ')),
+                                trailing: Text(
+                                  '${row.integer('change') > 0 ? '+' : ''}${row.integer('change')}',
+                                  style: moneyStyle(context.text.bodyLarge).copyWith(
+                                    color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
+                                  ),
+                                ),
+                              ),
+                          ]),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Add/remove stock with a reason; serial-tracked items scan the affected serials.
+Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item) async {
+  var mode = 'add';
+  final qty = TextEditingController(text: '1');
+  final reason = TextEditingController();
+  final serials = <String>[];
+  final key = IdempotencyKey();
+  final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
+  final price = TextEditingController(text: showCost ? '${item.purchasePrice ?? 0}' : '');
+
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheet) => Padding(
+        padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(sheetContext.l10n.adjustStock, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              Text(sheetContext.l10n.nowInStock(item.name, item.currentStock), style: sheetContext.text.bodyMedium),
+              const SizedBox(height: Insets.lg),
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'add', label: Text(sheetContext.l10n.addStock), icon: const Icon(Icons.add_rounded)),
+                  ButtonSegment(value: 'reduce', label: Text(sheetContext.l10n.reduceStock), icon: const Icon(Icons.remove_rounded)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => setSheet(() => mode = s.first),
+              ),
+              const SizedBox(height: Insets.lg),
+              if (item.serialNoTracking) ...[
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final s in serials) InputChip(label: Text(s), onDeleted: () => setSheet(() => serials.remove(s))),
+                  ActionChip(
+                    avatar: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                    label: Text(mode == 'add' ? sheetContext.l10n.scanNewSerials : sheetContext.l10n.scanSerialsToRemove),
+                    onPressed: () async {
+                      await scanContinuous(sheetContext, title: sheetContext.l10n.scanSerials, onScan: (code) {
+                        if (serials.contains(code)) return false;
+                        setSheet(() => serials.add(code));
+                        return true;
+                      });
+                    },
+                  ),
+                ]),
+                const SizedBox(height: Insets.sm),
+                Text(sheetContext.l10n.serialsEqualQuantity(serials.length), style: sheetContext.text.bodySmall),
+              ] else
+                IntField(controller: qty, label: sheetContext.l10n.quantity),
+              if (mode == 'add' && showCost) ...[
+                const SizedBox(height: Insets.md),
+                MoneyField(controller: price, label: sheetContext.l10n.costPerUnit),
+              ],
+              const SizedBox(height: Insets.md),
+              AppTextField(controller: reason, label: sheetContext.l10n.reason, hint: mode == 'add' ? sheetContext.l10n.addStockReasonHint : sheetContext.l10n.reduceStockReasonHint),
+              const SizedBox(height: Insets.xl),
+              FilledButton(
+                onPressed: () async {
+                  final quantity = item.serialNoTracking ? serials.length : int.tryParse(qty.text) ?? 0;
+                  if (quantity <= 0) {
+                    showInfo(sheetContext, sheetContext.l10n.enterQuantity);
+                    return;
+                  }
+                  final body = {
+                    'mode': mode,
+                    'quantity': quantity,
+                    if (reason.text.trim().isNotEmpty) 'reason': reason.text.trim(),
+                    if (mode == 'add' && price.text.isNotEmpty) 'pricePerUnit': parseMoney(price.text),
+                    if (serials.isNotEmpty) 'serialNumbers': [...serials],
+                  };
+                  final ok = await runTask(
+                    sheetContext,
+                    () => ref.read(apiClientProvider).create('/items/${item.id}/stock-adjustments', body, idempotencyKey: key.forBody(body)),
+                    success: sheetContext.l10n.stockUpdated,
+                  );
+                  if (ok) {
+                    ref.notifyChanged(['items']);
+                    await ref.read(catalogProvider.notifier).sync();
+                    if (sheetContext.mounted) Navigator.pop(sheetContext);
+                  }
+                },
+                child: Text(mode == 'add' ? sheetContext.l10n.addStockAction : sheetContext.l10n.reduceStockAction),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -1,0 +1,421 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/theme.dart';
+import '../../core/catalog.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/providers.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../l10n/l10n.dart';
+
+// ── Categories ─────────────────────────────────────────────────────────────
+
+class CategoriesScreen extends ConsumerWidget {
+  const CategoriesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
+    final counts = <String, int>{};
+    for (final item in catalog.items) {
+      for (final id in item.categoryIds) {
+        counts[id] = (counts[id] ?? 0) + 1;
+      }
+    }
+    final categories = [...catalog.categories]..sort((a, b) => a.sortOrder != b.sortOrder ? a.sortOrder.compareTo(b.sortOrder) : a.name.compareTo(b.name));
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.categories)),
+      floatingActionButton: (store?.can('categories', 'create') ?? false)
+          ? FloatingActionButton(heroTag: 'new-category', onPressed: () => _editCategory(context, ref, null), child: const Icon(Icons.add_rounded))
+          : null,
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
+        child: categories.isEmpty
+            ? ListView(children: [const SizedBox(height: 100), EmptyState(icon: Icons.category_outlined, title: context.l10n.noCategoriesYet)])
+            : ReorderableListView.builder(
+                padding: const EdgeInsets.only(bottom: 96),
+                itemCount: categories.length,
+                buildDefaultDragHandles: store?.can('categories', 'update') ?? false,
+                onReorderItem: (oldIndex, newIndex) async {
+                  final reordered = [...categories];
+                  final moved = reordered.removeAt(oldIndex);
+                  reordered.insert(newIndex, moved);
+                  final api = ref.read(apiClientProvider);
+                  await runTask(context, () async {
+                    for (var i = 0; i < reordered.length; i++) {
+                      if (reordered[i].sortOrder != i) await api.patch('/categories/${reordered[i].id}', body: {'sortOrder': i});
+                    }
+                  });
+                  await ref.read(catalogProvider.notifier).sync();
+                },
+                itemBuilder: (context, index) {
+                  final category = categories[index];
+                  return ListTile(
+                    key: ValueKey(category.id),
+                    leading: const CircleAvatar(child: Icon(Icons.label_outline_rounded)),
+                    title: Text(category.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(context.l10n.itemsCountPlain(counts[category.id] ?? 0)),
+                    onTap: () => _categoryActions(context, ref, category, store),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+
+  Future<void> _categoryActions(BuildContext context, WidgetRef ref, Category category, StoreContext? store) async {
+    final action = await pickOption<String>(
+      context,
+      title: category.name,
+      options: [
+        'items',
+        if (store?.can('categories', 'update') ?? false) 'rename',
+        if (store?.can('categories', 'delete') ?? false) 'delete',
+      ],
+      label: (o) => switch (o) { 'items' => context.l10n.showItems, 'rename' => context.l10n.rename, _ => context.l10n.delete },
+      icon: (o) => switch (o) { 'items' => Icons.inventory_2_outlined, 'rename' => Icons.edit_outlined, _ => Icons.delete_outline_rounded },
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'items':
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (sheetContext) {
+            final items = ref.read(catalogProvider).items.where((i) => i.categoryIds.contains(category.id)).toList();
+            return FractionallySizedBox(
+              heightFactor: 0.8,
+              child: items.isEmpty
+                  ? EmptyState(icon: Icons.inventory_2_outlined, title: sheetContext.l10n.noItemsInCategory)
+                  : ListView(children: [
+                      for (final item in items)
+                        ListTile(
+                          leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 40),
+                          title: Text(item.name),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            context.push('/items/${item.id}');
+                          },
+                        ),
+                    ]),
+            );
+          },
+        );
+      case 'rename':
+        await _editCategory(context, ref, category);
+      case 'delete':
+        final ok = await confirmAction(context, title: context.l10n.deleteItemTitle(category.name), message: context.l10n.deleteCategoryBody, confirmLabel: context.l10n.delete, destructive: true);
+        if (!ok || !context.mounted) return;
+        if (await runTask(context, () => ref.read(apiClientProvider).delete('/categories/${category.id}'), success: context.l10n.categoryDeleted)) {
+          await ref.read(catalogProvider.notifier).sync();
+        }
+    }
+  }
+}
+
+Future<void> _editCategory(BuildContext context, WidgetRef ref, Category? category) async {
+  final name = TextEditingController(text: category?.name ?? '');
+  final key = IdempotencyKey();
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(category == null ? sheetContext.l10n.newCategory : sheetContext.l10n.renameCategory, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: Insets.lg),
+        AppTextField(controller: name, label: sheetContext.l10n.name, autofocus: true, textCapitalization: TextCapitalization.words),
+        const SizedBox(height: Insets.xl),
+        FilledButton(
+          onPressed: () async {
+            if (name.text.trim().isEmpty) return;
+            final api = ref.read(apiClientProvider);
+            final ok = await runTask(sheetContext, () async {
+              if (category == null) {
+                final body = {'name': name.text.trim()};
+                await api.create('/categories', body, idempotencyKey: key.forBody(body));
+              } else {
+                await api.patch('/categories/${category.id}', body: {'name': name.text.trim()});
+              }
+            });
+            if (ok && sheetContext.mounted) Navigator.pop(sheetContext, true);
+          },
+          child: Text(sheetContext.l10n.save),
+        ),
+      ]),
+    ),
+  );
+  if (saved == true) await ref.read(catalogProvider.notifier).sync();
+}
+
+// ── Units ──────────────────────────────────────────────────────────────────
+
+class UnitsScreen extends ConsumerWidget {
+  const UnitsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
+    final usage = <String, int>{};
+    for (final item in catalog.items) {
+      for (final id in [item.unitId, item.secondaryUnitId]) {
+        if (id != null) usage[id] = (usage[id] ?? 0) + 1;
+      }
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.units)),
+      floatingActionButton: (store?.can('units', 'create') ?? false)
+          ? FloatingActionButton(heroTag: 'new-unit', onPressed: () => _editUnit(context, ref, null), child: const Icon(Icons.add_rounded))
+          : null,
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
+        child: catalog.units.isEmpty
+            ? ListView(children: [
+                const SizedBox(height: 100),
+                EmptyState(icon: Icons.straighten_rounded, title: context.l10n.noUnitsYet, message: context.l10n.noUnitsHelp),
+              ])
+            : ListView.separated(
+                padding: const EdgeInsets.only(bottom: 96),
+                itemCount: catalog.units.length,
+                separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
+                itemBuilder: (context, index) {
+                  final unit = catalog.units[index];
+                  return ListTile(
+                    leading: CircleAvatar(child: Text(unit.shortName.length > 3 ? unit.shortName.substring(0, 3) : unit.shortName)),
+                    title: Text(unit.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(context.l10n.unitUsage(unit.shortName, usage[unit.id] ?? 0)),
+                    trailing: (store?.can('units', 'delete') ?? false)
+                        ? IconButton(
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            onPressed: () async {
+                              final ok = await confirmAction(context, title: context.l10n.deleteItemTitle(unit.fullName), confirmLabel: context.l10n.delete, destructive: true);
+                              if (!ok || !context.mounted) return;
+                              if (await runTask(context, () => ref.read(apiClientProvider).delete('/units/${unit.id}'), success: context.l10n.unitDeleted)) {
+                                await ref.read(catalogProvider.notifier).sync();
+                              }
+                            },
+                          )
+                        : null,
+                    onTap: (store?.can('units', 'update') ?? false) ? () => _editUnit(context, ref, unit) : null,
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}
+
+Future<void> _editUnit(BuildContext context, WidgetRef ref, Unit? unit) async {
+  final full = TextEditingController(text: unit?.fullName ?? '');
+  final short = TextEditingController(text: unit?.shortName ?? '');
+  final form = GlobalKey<FormState>();
+  final key = IdempotencyKey();
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
+      child: Form(
+        key: form,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(unit == null ? sheetContext.l10n.newUnit : sheetContext.l10n.editUnit, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: Insets.lg),
+          AppTextField(controller: full, label: sheetContext.l10n.fullName, hint: sheetContext.l10n.unitFullHint, autofocus: true, validator: (v) => requiredText(v)),
+          const SizedBox(height: Insets.md),
+          AppTextField(
+            controller: short,
+            label: sheetContext.l10n.shortName,
+            hint: 'pcs',
+            textCapitalization: TextCapitalization.none,
+            validator: (v) => requiredText(v) ?? ((v ?? '').trim().length > 10 ? sheetContext.l10n.max10Chars : null),
+          ),
+          const SizedBox(height: Insets.xl),
+          FilledButton(
+            onPressed: () async {
+              if (!form.currentState!.validate()) return;
+              final body = {'fullName': full.text.trim(), 'shortName': short.text.trim()};
+              final api = ref.read(apiClientProvider);
+              final ok = await runTask(sheetContext, () async {
+                if (unit == null) {
+                  await api.create('/units', body, idempotencyKey: key.forBody(body));
+                } else {
+                  await api.patch('/units/${unit.id}', body: body);
+                }
+              });
+              if (ok && sheetContext.mounted) Navigator.pop(sheetContext, true);
+            },
+            child: Text(sheetContext.l10n.save),
+          ),
+        ]),
+      ),
+    ),
+  );
+  if (saved == true) await ref.read(catalogProvider.notifier).sync();
+}
+
+// ── Item settings ──────────────────────────────────────────────────────────
+
+class ItemSettingsScreen extends ConsumerStatefulWidget {
+  const ItemSettingsScreen({super.key});
+
+  @override
+  ConsumerState<ItemSettingsScreen> createState() => _ItemSettingsScreenState();
+}
+
+class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
+  ItemSettings? _settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _settings ?? ref.watch(storeProvider)?.itemSettings;
+    if (current == null) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    void update(ItemSettings next) => setState(() => _settings = next);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.itemSettings)),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 120),
+        children: [
+          SectionLabel(context.l10n.itemFormFields),
+          SwitchListTile(title: Text(context.l10n.serialNumberTracking), value: current.serialNoTracking, onChanged: (v) => update(current.copyWith(serialNoTracking: v))),
+          SwitchListTile(title: Text(context.l10n.mrp), value: current.mrpPrice, onChanged: (v) => update(current.copyWith(mrpPrice: v))),
+          SwitchListTile(title: Text(context.l10n.wholesalePrice), value: current.wholesalePrice, onChanged: (v) => update(current.copyWith(wholesalePrice: v))),
+          SwitchListTile(title: Text(context.l10n.taxRate), value: current.taxRate, onChanged: (v) => update(current.copyWith(taxRate: v))),
+          SwitchListTile(title: Text(context.l10n.description), value: current.description, onChanged: (v) => update(current.copyWith(description: v))),
+          SwitchListTile(title: Text(context.l10n.category), value: current.category, onChanged: (v) => update(current.copyWith(category: v))),
+          SectionLabel(context.l10n.warranty),
+          SwitchListTile(title: Text(context.l10n.enableWarranty), value: current.warrantyEnabled, onChanged: (v) => update(current.copyWith(warrantyEnabled: v))),
+          if (current.warrantyEnabled) ...[
+            SwitchListTile(title: Text(context.l10n.printWarrantyOnInvoice), value: current.warrantyPrintInInvoice, onChanged: (v) => update(current.copyWith(warrantyPrintInInvoice: v))),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+              child: Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final period in presetWarrantyPeriods)
+                  FilterChip(
+                    label: Text(period.label),
+                    selected: current.warrantyPeriodIds.contains(period.id),
+                    onSelected: (v) => update(current.copyWith(
+                      warrantyPeriodIds: v ? [...current.warrantyPeriodIds, period.id] : current.warrantyPeriodIds.where((id) => id != period.id).toList(),
+                    )),
+                  ),
+                for (final custom in current.customWarrantyPeriods)
+                  InputChip(
+                    label: Text('${custom.label} (${custom.days}d)'),
+                    onDeleted: () => update(current.copyWith(customWarrantyPeriods: current.customWarrantyPeriods.where((p) => p != custom).toList())),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(context.l10n.customPeriod),
+                  onPressed: () async {
+                    final period = await _askCustomPeriod(context);
+                    if (period != null) update(current.copyWith(customWarrantyPeriods: [...current.customWarrantyPeriods, period]));
+                  },
+                ),
+              ]),
+            ),
+          ],
+          SectionLabel(
+            context.l10n.customFieldsCount(current.customFields.length),
+            trailing: current.customFields.length >= 8
+                ? null
+                : TextButton.icon(
+                    onPressed: () async {
+                      final controller = TextEditingController();
+                      final name = await showDialog<String>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: Text(dialogContext.l10n.newCustomField),
+                          content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(labelText: dialogContext.l10n.fieldName, hintText: dialogContext.l10n.fieldNameHint)),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
+                            FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(dialogContext.l10n.add)),
+                          ],
+                        ),
+                      );
+                      if (name == null || name.isEmpty) return;
+                      if (current.customFields.any((f) => f.name.toLowerCase() == name.toLowerCase())) {
+                        if (context.mounted) showInfo(context, context.l10n.fieldNamesUnique);
+                        return;
+                      }
+                      update(current.copyWith(customFields: [...current.customFields, CustomFieldSetting(name: name)]));
+                    },
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(context.l10n.add),
+                  ),
+          ),
+          for (final field in current.customFields)
+            ListTile(
+              title: Text(field.name),
+              subtitle: Text(field.printInInvoice ? context.l10n.printedOnInvoice : context.l10n.notPrinted),
+              leading: Checkbox(
+                value: field.printInInvoice,
+                onChanged: (v) {
+                  final printed = current.customFields.where((f) => f.printInInvoice).length;
+                  if (v == true && printed >= 3) {
+                    showInfo(context, context.l10n.max3Printed);
+                    return;
+                  }
+                  update(current.copyWith(
+                    customFields: [
+                      for (final f in current.customFields) f == field ? CustomFieldSetting(name: f.name, printInInvoice: v ?? false) : f,
+                    ],
+                  ));
+                },
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => update(current.copyWith(customFields: current.customFields.where((f) => f != field).toList())),
+              ),
+            ),
+        ],
+      ),
+      bottomNavigationBar: _settings == null
+          ? null
+          : BottomActionBar(
+              child: FilledButton(
+                onPressed: () async {
+                  final ok = await runTask(context, () => ref.read(apiClientProvider).put('/item-settings', body: _settings!.toJson()), success: context.l10n.settingsSaved);
+                  if (ok) {
+                    await ref.read(storeContextProvider.notifier).reload();
+                    setState(() => _settings = null);
+                  }
+                },
+                child: Text(context.l10n.saveSettings),
+              ),
+            ),
+    );
+  }
+
+  Future<WarrantyPeriod?> _askCustomPeriod(BuildContext context) async {
+    final label = TextEditingController();
+    final days = TextEditingController();
+    return showDialog<WarrantyPeriod>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.customWarranty),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: label, decoration: InputDecoration(labelText: dialogContext.l10n.label, hintText: dialogContext.l10n.customWarrantyHint)),
+          const SizedBox(height: Insets.sm),
+          TextField(controller: days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: dialogContext.l10n.days)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
+          FilledButton(
+            onPressed: () {
+              final d = int.tryParse(days.text) ?? 0;
+              if (label.text.trim().isEmpty || d < 1) return;
+              Navigator.pop(dialogContext, WarrantyPeriod(id: 'custom_${label.text.trim()}', label: label.text.trim(), days: d));
+            },
+            child: Text(dialogContext.l10n.add),
+          ),
+        ],
+      ),
+    );
+  }
+}

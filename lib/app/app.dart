@@ -1,0 +1,133 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:quick_actions/quick_actions.dart';
+
+import '../core/app_gate.dart';
+import '../core/app_prefs.dart';
+import '../core/catalog.dart';
+import '../core/providers.dart';
+import '../core/utils/dates.dart';
+import '../core/utils/money.dart';
+import '../core/widgets/offline_banner.dart';
+import '../features/auth/app_lock.dart';
+import '../l10n/l10n.dart';
+import 'router.dart';
+import 'theme.dart';
+
+class StoreManagementApp extends ConsumerStatefulWidget {
+  const StoreManagementApp({super.key});
+
+  @override
+  ConsumerState<StoreManagementApp> createState() => _StoreManagementAppState();
+}
+
+class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with WidgetsBindingObserver {
+  final _quickActions = const QuickActions();
+  DateTime _lastSync = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setupQuickActions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// App-icon long-press shortcuts (docs/UI_UX.md §4).
+  void _setupQuickActions() {
+    const routes = {
+      'new_sale': '/pos',
+      'scan_sell': '/pos?scan=1',
+      'price_check': '/price-checker',
+      'expense': '/expenses/new',
+    };
+    try {
+      unawaited(_quickActions.initialize((type) {
+        final route = routes[type];
+        if (route == null) return;
+        // Let the router settle (session restore / lock) before pushing.
+        Future<void>.delayed(const Duration(milliseconds: 400), () {
+          if (ref.read(sessionProvider).status == SessionStatus.ready) {
+            unawaited(ref.read(routerProvider).push(route));
+          }
+        });
+      }));
+      // Shortcut titles are set in _applyLanguage, in the app language.
+    } catch (_) {
+      // Not supported on this platform.
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final lock = ref.read(appLockProvider.notifier);
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      lock.onBackground();
+    } else if (state == AppLifecycleState.resumed) {
+      lock.onForeground();
+      if (DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {
+        _lastSync = DateTime.now();
+        unawaited(ref.read(appGateProvider.notifier).check());
+        if (ref.read(sessionProvider).status == SessionStatus.ready) {
+          unawaited(ref.read(catalogProvider.notifier).sync());
+          ref.invalidate(storeContextProvider);
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final router = ref.watch(routerProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
+    // Keep the catalog alive (and syncing) for the active store without
+    // rebuilding the whole app on every sync.
+    ref.listen(catalogProvider, (_, _) {});
+
+    return MaterialApp.router(
+      title: 'Store Management',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: themeMode,
+      locale: locale,
+      routerConfig: router,
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      builder: (context, child) {
+        _applyLanguage(context);
+        return OfflineBanner(child: child ?? const SizedBox.shrink());
+      },
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    );
+  }
+
+  String? _language;
+
+  /// Keeps the context-free helpers (money, dates, status labels) and the
+  /// API's Accept-Language in step with the resolved app locale.
+  void _applyLanguage(BuildContext context) {
+    final l10n = context.l10n;
+    final code = Localizations.localeOf(context).languageCode;
+    setCurrentL10n(l10n);
+    if (code == _language) return;
+    _language = code;
+    setMoneyLanguage(code);
+    setDateLanguage(code);
+    ref.read(apiClientProvider).language = code;
+    unawaited(_quickActions.setShortcutItems([
+      ShortcutItem(type: 'new_sale', localizedTitle: l10n.qaNewSale),
+      ShortcutItem(type: 'scan_sell', localizedTitle: l10n.qaScanSell),
+      ShortcutItem(type: 'price_check', localizedTitle: l10n.qaPriceCheck),
+      ShortcutItem(type: 'expense', localizedTitle: l10n.qaAddExpense),
+    ]).catchError((Object _) {}));
+  }
+}

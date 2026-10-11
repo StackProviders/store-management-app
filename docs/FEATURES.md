@@ -1,0 +1,191 @@
+# Feature parity matrix: web → mobile
+
+Built by reading the web app (`../store-management/app/(dashboard)`,
+`app/actions/*`, `queries/*`, `lib/permissions.ts`, `prisma/schema.prisma`).
+Every row is something the web does today. **Phase** refers to `PLAN.md`.
+
+**Roles** (from `lib/permissions.ts`):
+
+| Role | Can do |
+| --- | --- |
+| **owner** | Everything |
+| **manager** | Everything except deleting the store |
+| **seller** | Create/update parties, categories, units, items and sales. Read and update online orders. No purchases, payments, expenses, staff or reports. Sees **only their own sales**. |
+| **viewer** | Read only |
+
+**Purchase price, cost and profit** are visible only to owner/manager
+(`canViewPurchasePrice`). The app hides these fields; the API also never sends them.
+
+Legend: ✅ parity · ➕ mobile-only improvement
+
+## Implementation status (2026-10-12)
+
+✅ built · ⏳ waiting on outside setup or a decision · — not started
+
+| § | Area | Status | Notes |
+| --- | --- | --- | --- |
+| 1 | Auth, onboarding, account | ✅ | Email OTP, Google (needs `GOOGLE_SERVER_CLIENT_ID`), store picker, invitations (+ `/invitations/:id` deep link), account, linked sign-in methods, devices, app lock, app settings (theme, language, invoice format, scan feedback). Upgrade-required / maintenance / suspended screens from `/config`. Magic link: — (needs App Links / Universal Links). |
+| 2 | Store management | ✅ | Store settings, members, invitations, leave/delete, API keys, item settings. |
+| 3 | Home | ✅ | Owner/manager dashboard and seller home, charts, quick grid, global search ➕, update-available prompt. |
+| 4 | Items / catalog | ✅ | On-device catalog (offline search/scan), forms, serial manager, stock adjustment, photo search in Items, POS, Price checker and item picker, "create item with this code" on unknown scans, USB/Bluetooth scanners ➕. |
+| 5 | Parties | ✅ | Swipe call / collect, long-press actions, statement PDF ➕. Import from phone contacts: — (needs a contacts plugin). |
+| 6 | Sales (POS) | ✅ | Hardware scanner input, cart autosave and restore ➕, keep-or-discard on leave, invoice PDF A4 / 80 mm, returns, warranty checker. |
+| 7 | Purchases | ✅ | Bulk serial receive, PDF, returns. |
+| 8 | Payments | ✅ | Due-invoice allocation, receipt PDF ➕. |
+| 9 | Expenses and loans | ✅ | Installment calendar, principal repay / reopen. |
+| 10 | Staff | ✅ | Salary payments, leaves. |
+| 11 | Online store | ✅ | Status tabs, pending badge. Push on new order: ⏳ (FCM). |
+| 12 | Reports | ✅ | Filters, KPIs, trend, breakdowns, CSV share. PDF summary: —. |
+| 13 | Tools, notifications | ✅ | In-app notifications with deep links. FCM push: ⏳ needs a Firebase project (`PLAN.md` open question 4) and `features.push` on the server. |
+| 14 | Mobile-only | ✅ | App shortcuts, FAB sheet, offline banner, idempotent saves, Bangla UI with Bangla digits, dark mode. Bluetooth ESC/POS printing: ⏳ (printer models, open question 3). Offline sale outbox: — (out of scope, §15). Desktop: — (Phase 11). |
+
+---
+
+## 1. Auth, onboarding, account (Phase 1, 9)
+
+| Web | Mobile screen | Capabilities | Notes |
+| --- | --- | --- | --- |
+| `/auth/sign-in` (email OTP, magic link, Google) | **Welcome → Sign in** | ✅ Email OTP with 6-box code input and OS autofill · ✅ Google (native sheet) · magic link later | One sign-in per device, then never again (AUTH.md) |
+| `/auth/sign-up` | (same flow) | ✅ OTP creates the account on first use | |
+| `/account/stores` | **Store picker** | ✅ List stores with role badge · ✅ create store · ✅ pending invitations (accept/reject) | Shown when there's no active store or from the switcher |
+| `/accept-invitation/[id]` | **Invitation** (deep link) | ✅ Accept / reject | ➕ Push "You were invited to X" |
+| `/account/settings` (name, avatar, email change, linked accounts, sessions, delete account) | **Account** | ✅ Name · ✅ avatar (camera/gallery, crop) · ✅ change email (verification mail) · ✅ linked Google account · ✅ delete account (verification mail) | 2FA and passkey cards exist in web components but those plugins aren't enabled on the server. **Out of scope** until the server enables them. |
+| Settings → Security → Sessions | **Devices** | ✅ List signed-in devices · ✅ revoke · ✅ "this device" marker | ➕ The web also gets a "Mobile devices" card (server Phase 1) |
+| — | **App lock** ➕ | Biometric / PIN, re-lock after N minutes in the background | Default ON. This compensates for sessions that never expire. |
+| — | **App settings** ➕ | Theme (system/light/dark) · language (English/বাংলা) · default printer · scan beep/vibrate · haptics | |
+
+## 2. Store (organization) management (Phase 9)
+
+| Web | Mobile | Capabilities | Perm |
+| --- | --- | --- | --- |
+| Organization switcher (sidebar) | **Store switcher** (Home app bar + More) | ✅ Switch instantly: per-store cache, `X-Store-Id` header | member |
+| `/organization` name / slug / logo cards | **Store settings** | ✅ Name · ✅ slug · ✅ logo upload | `organization:update` |
+| Members card | **Members** | ✅ List · ✅ change role · ✅ remove | `member:update/delete` |
+| Invitations card | **Invite member** | ✅ Invite by email + role · ✅ cancel pending | `invitation:create/cancel` |
+| Leave / delete organization | Store settings → danger zone | ✅ Leave · ✅ delete (type the store name to confirm) | member / `organization:delete` |
+| `/developers` + API keys card | **API keys** (read-mostly) | ✅ List · ✅ create (key shown once, copy) · ✅ delete | Same rule as web |
+| Item settings sheet (custom fields, warranty presets, optional fields) | **Item settings** | ✅ Toggle serial tracking, MRP, wholesale, tax, description, category · ✅ warranty presets and custom periods · ✅ custom fields (max 8, max 3 printed on invoices) | `items:update` |
+
+## 3. Home / dashboard (Phase 7; quick actions from Phase 2)
+
+| Web (`/overview` parallel routes) | Mobile **Home** | Notes |
+| --- | --- | --- |
+| `@stats`: revenue, growth, profit, expenses, purchases, hand cash, today revenue/profit, inventory value, total due, low stock count | ✅ KPI carousel / grid. Profit and inventory value only for owner/manager. | One `GET /dashboard` call |
+| `@bar_stats`, `@area_stats`, `@pie_stats` | ✅ Charts (`fl_chart`): sales vs purchases bars, revenue trend area, payment-method pie | Tap a chart → Reports with the same range |
+| `@min_stock` | ✅ Low-stock list → item detail / "Purchase" shortcut | |
+| `@sales` recent sales | ✅ Last 5 sales → sale detail | |
+| — | ➕ **Quick actions grid**: New sale · Scan · Price check · Payment in · Add expense · Add item (filtered by permission) | Also on the app-icon long-press menu |
+| — | ➕ **Seller home**: sellers lack `report:read`, so they see "My sales today" (`/sales/summary`), recent own sales, quick actions | |
+| — | ➕ Pull to refresh, last-updated stamp, offline banner | |
+
+## 4. Items / catalog (Phase 2)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/items`, `/items/products` (workspace: list + detail panel, filters, tabs) | **Items** tab → Products / Services segments | ✅ Search (instant, on-device cache) · ✅ filter by category, status, type · ✅ sort · ✅ stock badges (low / out) · ✅ infinite list · ➕ scan to find |
+| `/items/products/[id]` (detail, gallery, stock, serials, transactions) | **Product detail** | ✅ Image gallery (pinch zoom) · ✅ prices (purchase price role-gated) · ✅ stock and min alert · ✅ serial numbers (available/sold) · ✅ inventory history (`/items/:id/transactions`) · ✅ publish online toggle · ✅ edit / delete |
+| Item editor modal / `/items/products/[id]/edit` | **Item form** (full screen, sectioned) | ✅ Name, code (➕ scan barcode into the field, live availability check) · ✅ type · ✅ sale / purchase / MRP / wholesale price + min wholesale qty · ✅ max sale/purchase price · ✅ category multi-select · ✅ primary/secondary unit + conversion · ✅ opening stock, min stock alert, stock management toggle · ✅ tax rate · ✅ description · ✅ custom fields (from item settings) · ✅ serial tracking · ✅ images (camera/gallery, compress, reorder) · ✅ status draft/active/inactive |
+| Serial number manager modal (auto-commit scanned serials) | **Serial manager** | ✅ Continuous scan with auto-commit (mirrors web `serial-number-manager` auto-commit) · ✅ manual entry · ✅ duplicate check (`/serials/check`) · ✅ remove (blocked when sold, `assertSerialsRemovable`) |
+| Stock adjustment modal | **Adjust stock** sheet | ✅ +/− quantity, reason · ✅ serials for tracked items |
+| `/items/services` | Services segment + detail + form | ✅ Same as products without stock or serial fields |
+| `/items/categories` (+ detail, create, edit) | **Categories** | ✅ CRUD · ✅ item count · ✅ sort order (➕ drag to reorder) · ✅ items in category |
+| `/items/units` (+ detail, create, edit) | **Units** | ✅ CRUD (full / short name) · ✅ usage count · ✅ unit setup dialog for primary/secondary |
+| Visual search (find item by photo) | **Camera search** ➕ | ✅ Take a photo → `/items/visual-search` → ranked matches. Available in Items, POS and Price checker. |
+
+## 5. Parties (Phase 3)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/parties` (list, customer/supplier filter, search) | **Parties** tab | ✅ Segments: Customers / Suppliers · ✅ search · ✅ balance chips (receivable/payable) · ➕ swipe: call / WhatsApp / record payment |
+| `/parties/[id]` (detail, activity timeline, transactions table) | **Party detail** | ✅ Header: avatar, contact, balance · ✅ activity timeline (sales, purchases, payments) · ✅ transactions with row actions · ➕ one-tap "Collect payment" / "Pay" · ➕ share statement (PDF) |
+| Party editor modal / `/parties/[id]/edit` | **Party form** | ✅ Type, name, phone, email, address, image, status · ➕ import from phone contacts |
+
+## 6. Sales: POS (Phase 4)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/sales` (list, filters, summary cards, mobile cards) | **Sales** tab | ✅ Summary cards (total, received, due; profit role-gated) · ✅ filters: date range, status, payment status, party, search (invoice / party / item / serial) · ✅ infinite list · ✅ draft rows highlighted |
+| `/sales/create` (transaction form: party autocomplete, item autocomplete, units, serials, warranty, custom fields, discount, payment, attachments) | **New sale (POS)** | ✅ Customer: party search or walk-in (name, phone, address) · ✅ add items by search (local cache), **barcode scan (continuous)**, camera visual search · ✅ quantity stepper · ✅ unit switcher (primary/secondary, `unit-switcher.tsx` logic) · ✅ wholesale price auto when qty ≥ min wholesale qty · ✅ serial number pick/scan per line · ✅ warranty per line (presets + custom) · ✅ custom fields · ✅ discount · ✅ payment: method (cash/card/bKash/Nagad/bank/other), received amount → paid/partial/unpaid · ✅ notes, image/document attachment · ✅ save as draft or complete · ➕ sticky cart total bar, haptic feedback on scan, undo remove line |
+| `/sales/[id]/edit` | **Edit sale** | ✅ Same form, pre-filled |
+| Sales sheet / row actions (view, edit, delete, print) | **Sale detail** | ✅ Lines, totals, payment, party · ✅ edit / delete (role) · ✅ **invoice PDF**: print (system or Bluetooth thermal printer later), share (WhatsApp etc.), save · ✅ start a return |
+| `/sales/returns`, `/sales/returns/new` | **Sales returns** | ✅ List + summary · ✅ new return: pick sale (search/scan invoice) → returnable lines → qty, condition (resellable/damaged/defective), refund, serial · ✅ detail · ✅ delete |
+| `/sales/warranty` (Warranty checker) | **Warranty checker** (Tools) | ✅ Search by serial / invoice / phone / name · ➕ scan serial or IMEI · ✅ status chips: active / expiring soon / expired |
+
+## 7. Purchases (Phase 5)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/purchase` (list, filters, summary) | **Purchases** (More) | ✅ Same filters and summary as sales |
+| `/purchase/create`, `/purchase/[id]/edit` | **New / edit purchase** | ✅ Supplier · ✅ items with cost price · ✅ serial entry with continuous scan (bulk receive) · ✅ reference no, invoice date, due date · ✅ paid amount → payment status · ✅ status |
+| Purchase detail / print | **Purchase detail** | ✅ Lines, totals · ✅ PDF share/print · ✅ start a return |
+| `/purchase/returns`, `/purchase/returns/new` | **Purchase returns** | ✅ List, summary, new (from returnable purchase), detail, delete |
+
+## 8. Payments (Phase 3)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/payment/in`, `/payment/out` (list, filters, editor modal) | **Payments** (More) → In / Out tabs | ✅ Filters: party, method, date · ✅ summary |
+| Payment editor (party combobox, due invoices) | **Record payment** | ✅ Party · ✅ due invoices for that party · ✅ amount, method, date, reference, receipt no, description, image · ✅ edit / delete · ➕ share receipt PDF |
+
+## 9. Expenses and loans (Phase 6)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/expenses` (list, filters, editor modal) | **Expenses** | ✅ Category filter (rent, utilities, salaries, transportation, supplies, marketing, maintenance, insurance, taxes, installment, tea & cigarette, other) · ✅ date range · ✅ CRUD with attachments (camera receipt) · ➕ quick add from the FAB |
+| `/expenses/loans` (cards, summary) | **Loans** | ✅ Summary cards · ✅ loan cards (installment / cot / bank) |
+| `/expenses/loans/[id]` (installments, calendar, principal panel, documents, history) | **Loan detail** | ✅ Installment list (mark paid/unpaid → linked expense) · ✅ calendar view · ✅ principal repay / reopen (cot/bank) · ✅ documents gallery · ✅ history |
+| Loan editor modal | **New loan** | ✅ Title, type, total/principal, frequency, count, start date, interest (percent/amount), notes, attachments · ✅ schedule preview before save |
+
+## 10. Staff (Phase 8)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/staff` (cards, summary, section tabs) | **Staff** | ✅ Summary (`/staff/stats`) · ✅ staff cards (linked member's name/photo) |
+| `/staff/[id]` | **Staff detail** | ✅ Profile (designation, phone, salary, type, join date, status) · ✅ salary payments (record → auto expense, delete) · ✅ leaves |
+| Staff editor modal | **Staff form** | ✅ Pick an assignable member · ✅ HR fields |
+| `/staff/leaves` + leave editor | **Leaves** | ✅ List / filter · ✅ create · ✅ approve / reject · ✅ delete |
+
+## 11. Online store (Phase 8)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/online-orders` | **Online orders** | ✅ Status tabs (pending, confirmed, processing, shipped, delivered, cancelled) · ✅ search · ✅ pending badge on More and the app icon · ➕ push on new order |
+| `/online-orders/[id]` | **Order detail** | ✅ Customer (➕ tap to call / map) · ✅ items · ✅ update status and payment status · ✅ delete |
+| Item "publish online" | Item detail toggle | ✅ (Phase 2) |
+
+## 12. Reports (Phase 7)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/reports` (filters, KPI cards, trend chart, breakdown charts, performance tables, CSV export) | **Reports** | ✅ Filters: date range presets, group by day/week/month, customer, category, item, payment method/status · ✅ KPIs (cost/profit role-gated) · ✅ trend chart · ✅ breakdowns · ✅ top products / customers tables · ✅ CSV export → share sheet · ➕ PDF summary share |
+
+## 13. Tools and notifications (Phases 2, 4, 8)
+
+| Web | Mobile | Capabilities |
+| --- | --- | --- |
+| `/tools/price-checker` | **Price checker** | ✅ Search · ➕ **scan barcode → instant price** (offline from the local cache) · ✅ sale / wholesale / MRP / stock (purchase price role-gated) |
+| `/sales/warranty` | **Warranty checker** | See §6 |
+| Notification bell (list, unread, mark read) + web push | **Notifications** | ✅ List, unread badge, mark one/all read, tap → deep link · ✅ **FCM push** (loan installment due, new online order, etc.: everything `sendOrgNotification` sends) |
+
+## 14. Mobile-only improvements (summary)
+
+| ➕ Improvement | Where |
+| --- | --- |
+| App-icon shortcuts: New sale, Scan, Price check, Add expense | `quick_actions` |
+| Global FAB → quick create sheet (permission-filtered) | Shell |
+| Continuous barcode/QR/IMEI scanning with beep + haptic | POS, purchase, serial manager, price/warranty checker, items search |
+| Offline catalog: instant search and scan, works without a network | Drift cache + `/catalog/sync` |
+| Safe retries: idempotent saves, no duplicate invoices on flaky networks | API client |
+| Invoice and statement PDFs shared to WhatsApp | Sale/purchase/payment/party |
+| Call / WhatsApp a party from lists and details | `url_launcher` |
+| Biometric / PIN app lock | Security |
+| Bangla UI + BDT formatting | l10n |
+| Dark mode, large-text and screen-reader friendly | Design system |
+| Desktop layout (sidebar + master-detail + keyboard shortcuts + USB scanner) | Phase 11 |
+
+## 15. Explicitly out of scope (for now)
+
+- Two-factor auth and passkeys: web components exist, but the server plugins aren't enabled.
+- Visual-search **re-indexing** (`reindexItemImagesAction`): an admin/batch task, stays on web.
+- Developer docs page content (`/developers`): the app only manages API keys.
+- Offline **creation** of sales (an outbox for queued sales). Planned as an optional Phase 10 item after the online flow is solid, because invoice numbering and stock checks are server-side.

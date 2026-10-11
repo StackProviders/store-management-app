@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/app/router.dart';
+import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/app_gate.dart';
+import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/network/api_client.dart';
+import 'package:store_management_app/core/pdf/documents_pdf.dart';
+import 'package:store_management_app/core/providers.dart';
+import 'package:store_management_app/core/utils/version.dart';
+import 'package:store_management_app/core/widgets/form_guard.dart';
+import 'package:store_management_app/core/widgets/hardware_scanner.dart';
+import 'package:store_management_app/features/notifications/notifications_screen.dart';
+import 'package:store_management_app/features/sales/pos_screen.dart';
+
+void main() {
+  group('versions', () {
+    test('compare numerically and ignore build numbers, like the server', () {
+      expect(compareVersions('1.10.0', '1.9.9'), 1);
+      expect(compareVersions('1.0.0+27', '1.0.0'), 0);
+      expect(compareVersions('1.0', '1.0.1'), -1);
+      expect(compareVersions('2.0.0-beta', '2.0.0'), 0);
+    });
+  });
+
+  group('app gate from /config', () {
+    Map<String, dynamic> config({bool maintenance = false, String min = '1.0.0', String latest = '1.0.0'}) => {
+          'minSupportedVersion': min,
+          'latestVersion': latest,
+          'maintenance': maintenance,
+          'storeUrls': {'android': 'https://play.example/app', 'ios': null},
+        };
+
+    test('maintenance blocks', () {
+      final gate = AppGateController.gateFromConfig(config(maintenance: true), '1.0.0+1', isIOS: false);
+      expect(gate.reason, GateReason.maintenance);
+    });
+
+    test('below the minimum version needs an update, with the store link', () {
+      final gate = AppGateController.gateFromConfig(config(min: '1.2.0'), '1.1.9+5', isIOS: false);
+      expect(gate.reason, GateReason.upgradeRequired);
+      expect(gate.storeUrl, 'https://play.example/app');
+    });
+
+    test('a newer optional version only prompts', () {
+      final gate = AppGateController.gateFromConfig(config(latest: '1.3.0'), '1.2.0', isIOS: true);
+      expect(gate.blocked, isFalse);
+      expect(gate.updateAvailable, isTrue);
+      expect(gate.storeUrl, isNull);
+    });
+
+    test('a ban stays until acknowledged', () {
+      const banned = AppGateState(reason: GateReason.banned, message: 'Fraud');
+      final gate = AppGateController.gateFromConfig(config(), '1.0.0', isIOS: false, current: banned);
+      expect(gate.reason, GateReason.banned);
+    });
+  });
+
+  group('router redirect', () {
+    test('blocked beats everything', () {
+      expect(appRedirect(location: '/home', session: SessionStatus.ready, locked: false, blocked: true), '/blocked');
+      expect(appRedirect(location: '/blocked', session: SessionStatus.ready, locked: false, blocked: true), isNull);
+    });
+
+    test('leaving the blocked screen once cleared', () {
+      expect(appRedirect(location: '/blocked', session: SessionStatus.ready, locked: false, blocked: false), '/home');
+      expect(appRedirect(location: '/blocked', session: SessionStatus.signedOut, locked: false, blocked: false), '/welcome');
+    });
+
+    test('signed out, locked, and store selection', () {
+      expect(appRedirect(location: '/sales', session: SessionStatus.signedOut, locked: false, blocked: false), '/welcome');
+      expect(appRedirect(location: '/sales', session: SessionStatus.ready, locked: true, blocked: false), '/lock');
+      expect(appRedirect(location: '/sales', session: SessionStatus.needsStore, locked: false, blocked: false), '/stores');
+      // An invitation link can be opened before the user has any store.
+      expect(appRedirect(location: '/invitations/abc', session: SessionStatus.needsStore, locked: false, blocked: false), isNull);
+      expect(appRedirect(location: '/sales/1', session: SessionStatus.ready, locked: false, blocked: false), isNull);
+    });
+  });
+
+  group('idempotency keys', () {
+    test('the same body reuses the key; an edited body gets a new one', () {
+      final key = IdempotencyKey();
+      final first = key.forBody({'amount': 100});
+      expect(key.forBody({'amount': 100}), first);
+      final second = key.forBody({'amount': 150});
+      expect(second, isNot(first));
+      key.reset();
+      expect(key.forBody({'amount': 150}), isNot(second));
+    });
+  });
+
+  group('hardware scanner bursts', () {
+    Duration ms(int v) => Duration(milliseconds: v);
+
+    test('fast keys ending in Enter make a code', () {
+      final detector = ScanBurstDetector();
+      String? code;
+      var t = 0;
+      for (final c in '8901234'.split('')) {
+        code = detector.add(c, isEnter: false, at: ms(t += 10));
+      }
+      code = detector.add(null, isEnter: true, at: ms(t += 10));
+      expect(code, '8901234');
+    });
+
+    test('slow typing is not a scan', () {
+      final detector = ScanBurstDetector();
+      var t = 0;
+      for (final c in 'abcd'.split('')) {
+        detector.add(c, isEnter: false, at: ms(t += 300));
+      }
+      expect(detector.add(null, isEnter: true, at: ms(t += 300)), isNull);
+    });
+
+    test('too short bursts are ignored', () {
+      final detector = ScanBurstDetector();
+      detector.add('1', isEnter: false, at: ms(0));
+      expect(detector.add(null, isEnter: true, at: ms(10)), isNull);
+    });
+  });
+
+  group('POS draft', () {
+    test('round-trips the cart through JSON', () {
+      const unit = Unit(id: 'u1', fullName: 'Piece', shortName: 'pcs');
+      final draft = PosDraft(
+        lines: [
+          CartLine(
+            item: const Item(id: 'i1', name: 'Redmi Note 13', salePrice: 24500, unit: unit, serialNoTracking: true),
+            quantity: 2,
+            unitPrice: 24000,
+            serials: ['IMEI1', 'IMEI2'],
+            warrantyLabel: '1 Year',
+            warrantyDays: 365,
+            customFields: {'Color': 'Blue'},
+          ),
+        ],
+        party: const Party(id: 'p1', type: 'customer', name: 'Rahim', phone: '01700000000', balance: 500),
+        walkInAddress: 'Dhaka',
+        discount: 500,
+      );
+      final restored = PosDraft.fromJson(draft.toJson());
+      final line = restored.lines.single;
+      expect(line.item.name, 'Redmi Note 13');
+      expect(line.item.unit?.shortName, 'pcs');
+      expect(line.quantity, 2);
+      expect(line.unitPrice, 24000);
+      expect(line.serials, ['IMEI1', 'IMEI2']);
+      expect(line.warrantyDays, 365);
+      expect(line.customFields['Color'], 'Blue');
+      expect(restored.party?.phone, '01700000000');
+      expect(restored.party?.balance, 500);
+      expect(restored.walkInAddress, 'Dhaka');
+      expect(restored.discount, 500);
+    });
+  });
+
+  group('documents', () {
+    test('statement rows read the transactions timeline', () {
+      final row = StatementRow.fromJson({'date': '2026-10-01T10:00:00Z', 'type': 'sale', 'reference': 'INV-12', 'amount': 1500, 'status': 'partial'});
+      expect(row.typeLabel, 'Sale');
+      expect(row.amount, 1500);
+      expect(row.reference, 'INV-12');
+    });
+
+    test('file names are safe', () {
+      expect(pdfFileSlug('Rahim & Sons Ltd.'), 'rahim-sons-ltd');
+      expect(pdfFileSlug('রহিম'), 'document');
+    });
+  });
+
+  test('invitation and payment links map to app routes', () {
+    expect(appRouteForWebLink('/accept-invitation/abc123'), '/invitations/abc123');
+    expect(appRouteForWebLink('/payment/in/0123456789abcdef01234567'), '/payments/0123456789abcdef01234567');
+    expect(appRouteForWebLink('/expenses/loans/0123456789abcdef01234567'), '/loans/0123456789abcdef01234567');
+  });
+
+  testWidgets('leaving an edited form asks before discarding', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: FilledButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _GuardedForm())),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Untouched: back leaves immediately.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'changed');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+}
+
+class _GuardedForm extends StatefulWidget {
+  const _GuardedForm();
+
+  @override
+  State<_GuardedForm> createState() => _GuardedFormState();
+}
+
+class _GuardedFormState extends State<_GuardedForm> with UnsavedChangesGuard {
+  final _name = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    rememberPristine();
+  }
+
+  @override
+  Object? formFingerprint() => _name.text;
+
+  @override
+  Widget build(BuildContext context) => guardPop(
+        child: Scaffold(appBar: AppBar(title: const Text('Form')), body: TextField(controller: _name)),
+      );
+}

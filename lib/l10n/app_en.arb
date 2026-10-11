@@ -1,0 +1,1818 @@
+{
+  "@@locale": "en",
+  "appTitle": "Store Management",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "delete": "Delete",
+  "edit": "Edit",
+  "retry": "Retry",
+  "tryAgain": "Try again",
+  "discard": "Discard",
+  "done": "Done",
+  "add": "Add",
+  "apply": "Apply",
+  "search": "Search",
+  "clear": "Clear",
+  "scan": "Scan",
+  "share": "Share",
+  "print": "Print",
+  "call": "Call",
+  "later": "Later",
+  "update": "Update",
+  "signOut": "Sign out",
+  "any": "Any",
+  "all": "All",
+  "view": "View",
+  "details": "Details",
+  "sell": "Sell",
+  "errorCantConnect": "Can't connect",
+  "errorNoAccess": "No access",
+  "errorNotFound": "Not found",
+  "errorGeneric": "Something went wrong",
+  "nothingHereYet": "Nothing here yet",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesMessage": "Your changes haven't been saved.",
+  "offlineBanner": "You're offline · showing saved data",
+  "findByPhoto": "Find by photo",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "similarItems": "Similar items",
+  "noSimilarItems": "No similar items found. Try another angle or better light.",
+  "percentMatch": "{percent}% match",
+  "@percentMatch": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dateRange": "Date range",
+  "customRange": "Custom range…",
+  "rangeAllTime": "All time",
+  "rangeToday": "Today",
+  "rangeLast7Days": "Last 7 days",
+  "rangeLast30Days": "Last 30 days",
+  "rangeThisMonth": "This month",
+  "rangeLastMonth": "Last month",
+  "rangeThisYear": "This year",
+  "statusPaid": "Paid",
+  "statusPartial": "Partial",
+  "statusUnpaid": "Unpaid",
+  "statusDraft": "Draft",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "statusPending": "Pending",
+  "statusConfirmed": "Confirmed",
+  "statusProcessing": "Processing",
+  "statusShipped": "Shipped",
+  "statusDelivered": "Delivered",
+  "statusActive": "Active",
+  "statusInactive": "Inactive",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusReceived": "Received",
+  "statusOverdue": "Overdue",
+  "statusExpired": "Expired",
+  "statusExpiringSoon": "Expiring soon",
+  "statusResellable": "Resellable",
+  "statusDamaged": "Damaged",
+  "statusDefective": "Defective",
+  "statusLow": "Low",
+  "statusOut": "Out",
+  "outOfStock": "Out of stock",
+  "methodCash": "Cash",
+  "methodBkash": "bKash",
+  "methodNagad": "Nagad",
+  "methodCard": "Card",
+  "methodBank": "Bank",
+  "methodOther": "Other",
+  "navHome": "Home",
+  "navSales": "Sales",
+  "navItems": "Items",
+  "navParties": "Parties",
+  "navMore": "More",
+  "create": "Create",
+  "notifications": "Notifications",
+  "account": "Account",
+  "qaNewSale": "New sale",
+  "qaScanSell": "Scan & sell",
+  "qaPaymentIn": "Payment in",
+  "qaPaymentOut": "Payment out",
+  "qaAddExpense": "Add expense",
+  "qaNewPurchase": "New purchase",
+  "qaAddItem": "Add item",
+  "qaAddParty": "Add party",
+  "qaPriceCheck": "Price check",
+  "groupTransactions": "Transactions",
+  "groupTools": "Tools",
+  "groupOnlineStore": "Online store",
+  "groupWorkspace": "Workspace",
+  "groupStore": "Store",
+  "groupYou": "You",
+  "purchases": "Purchases",
+  "salesReturns": "Sales returns",
+  "purchaseReturns": "Purchase returns",
+  "paymentsIn": "Payments in",
+  "paymentsOut": "Payments out",
+  "expenses": "Expenses",
+  "loans": "Loans",
+  "priceChecker": "Price checker",
+  "warrantyChecker": "Warranty checker",
+  "onlineOrders": "Online orders",
+  "staff": "Staff",
+  "leaves": "Leaves",
+  "reports": "Reports",
+  "storeSettings": "Store settings",
+  "members": "Members",
+  "categories": "Categories",
+  "units": "Units",
+  "itemSettings": "Item settings",
+  "signedInDevices": "Signed-in devices",
+  "appSettings": "App settings",
+  "switchStore": "Switch",
+  "welcomeTitle": "Welcome to\nStore Management",
+  "welcomeSubtitle": "Sell, stock and track your shop from your phone. Sign in once and stay signed in.",
+  "email": "Email",
+  "enterYourEmail": "Enter your email",
+  "invalidEmail": "Enter a valid email",
+  "sendSignInCode": "Email me a sign-in code",
+  "or": "or",
+  "continueWithGoogle": "Continue with Google",
+  "termsNote": "By continuing you agree to the store owner’s terms of use.",
+  "checkYourEmail": "Check your email",
+  "codeSentTo": "We sent a 6-digit code to ",
+  "enterSixDigitCode": "Enter the 6-digit code",
+  "verifyAndSignIn": "Verify and sign in",
+  "resendCodeIn": "Resend code in {seconds}s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCode": "Resend code",
+  "newCodeSent": "New code sent",
+  "appLocked": "Store Management is locked",
+  "wrongPin": "Wrong PIN",
+  "forgotPinSignOut": "Forgot PIN? Sign out",
+  "signOutQuestion": "Sign out?",
+  "tooManyPinAttempts": "Too many wrong attempts. Sign out and sign in again with your email.",
+  "signInAgainNote": "You will need to sign in again with your email.",
+  "setAppPin": "Set an app PIN",
+  "setAppPinHelp": "Used when fingerprint or face unlock is unavailable.",
+  "fourDigitPin": "4-digit PIN",
+  "repeatPin": "Repeat PIN",
+  "enterFourDigits": "Enter 4 digits",
+  "pinsDontMatch": "PINs don't match",
+  "savePin": "Save PIN",
+  "unlockReason": "Unlock Store Management",
+  "chooseStore": "Choose a store",
+  "switchStoreTitle": "Switch store",
+  "signedInAs": "Signed in as {email}",
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "noStoresTitle": "No stores yet",
+  "noStoresMessage": "Create your first store, or ask a store owner to invite your email.",
+  "createNewStore": "Create a new store",
+  "invitations": "Invitations",
+  "invitationFrom": "{role} · from {name}",
+  "@invitationFrom": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "join": "Join",
+  "decline": "Decline",
+  "joinedStore": "Joined {store}",
+  "@joinedStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationDeclined": "Invitation declined",
+  "invitation": "Invitation",
+  "invitedToJoin": "You've been invited to join a store.",
+  "invitationNotFound": "Invitation not found",
+  "invitationNotFoundMessage": "It may have been accepted, declined, cancelled or sent to another email.",
+  "yourStores": "Your stores",
+  "newStore": "New store",
+  "storeName": "Store name",
+  "storeUrlName": "Store URL name",
+  "storeUrlHelp": "Lowercase letters, numbers and dashes",
+  "atLeastTwoChars": "Enter at least 2 characters",
+  "createStore": "Create store",
+  "storeCreated": "Store created",
+  "updateRequired": "Update required",
+  "updateRequiredBody": "This version of Store Management is no longer supported. Update to keep selling — your data is safe on the server.",
+  "backSoon": "Back soon",
+  "maintenanceBody": "We are doing some maintenance. Please try again in a few minutes.",
+  "accountSuspended": "Account suspended",
+  "accountSuspendedBody": "This account has been suspended. Contact support if you think this is a mistake.",
+  "installedVersion": "Installed {installed}",
+  "@installedVersion": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      }
+    }
+  },
+  "needsVersion": "needs {version}",
+  "@needsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update now",
+  "updateFromStore": "Update from your app store",
+  "updateAvailable": "Update available",
+  "updateAvailableBody": "Version {version} has fixes and improvements.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "greetingWithName": "{greeting}, {name}",
+  "@greetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kpiToday": "Today",
+  "kpiThisMonth": "This month",
+  "profitAmount": "Profit {amount}",
+  "@profitAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vsLastMonth": "{percent} vs last month",
+  "@vsLastMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "cashInHand": "Cash in hand",
+  "customersOwe": "Customers owe",
+  "expensesMonth": "Expenses (month)",
+  "purchasesMonth": "Purchases (month)",
+  "profitMonth": "Profit (month)",
+  "stockValue": "Stock value",
+  "salesLast30Days": "Sales — last 30 days",
+  "salesPurchasesExpenses": "Sales · purchases · expenses",
+  "revenueByPaymentStatus": "Revenue by payment status",
+  "lowStock": "Low stock",
+  "allItems": "All items",
+  "stockLooksGood": "Stock levels look good",
+  "recentSales": "Recent sales",
+  "allSales": "All sales",
+  "noSalesYet": "No sales yet",
+  "noSalesLast30Days": "No sales in the last 30 days",
+  "dueAmount": "Due {amount}",
+  "@dueAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leftInStock": "{count} left",
+  "@leftInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mySalesToday": "My sales today",
+  "invoicesReceived": "{count} invoices · {amount} received",
+  "@invoicesReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "myRecentSales": "My recent sales",
+  "noSalesToday": "No sales yet today",
+  "legendSales": "Sales",
+  "legendPurchases": "Purchases",
+  "legendExpenses": "Expenses",
+  "searchHint": "Items, customers, invoices, serials…",
+  "searchEverything": "Search everything",
+  "searchEverythingHelp": "Find items by name or barcode, customers and suppliers, and sales by invoice, customer, item or serial number.",
+  "nothingMatches": "Nothing matches \"{query}\"",
+  "@nothingMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "scanToSearch": "Scan to search",
+  "security": "Security",
+  "appLock": "App lock",
+  "appLockBiometric": "Fingerprint / face or PIN when opening the app",
+  "appLockPin": "PIN when opening the app",
+  "lockAfter": "Lock after",
+  "lockImmediately": "Immediately",
+  "lockAfterMinutes": "{minutes} minutes in the background",
+  "@lockAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesCount": "{minutes} minutes",
+  "@minutesCount": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changePin": "Change PIN",
+  "pinChanged": "PIN changed",
+  "appearance": "Appearance",
+  "themeSystem": "Use system setting",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "usePhoneLanguage": "Use phone language",
+  "invoicesAndScanning": "Invoices and scanning",
+  "invoiceFormat": "Invoice format",
+  "invoiceFormatTitle": "Share and print invoices as",
+  "askEveryTime": "Ask every time",
+  "a4Invoice": "A4 invoice",
+  "receipt80mm": "80 mm receipt",
+  "receipt80mmPrinter": "80 mm receipt (thermal printer)",
+  "beepOnScan": "Beep on scan",
+  "vibrateOnScan": "Vibrate on scan",
+  "data": "Data",
+  "syncCatalogNow": "Sync catalog now",
+  "itemsSavedOnDevice": "{count} items saved on this device",
+  "@itemsSavedOnDevice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "about": "About",
+  "version": "Version",
+  "server": "Server",
+  "newSale": "New sale",
+  "editSaleTitle": "Edit {invoice}",
+  "@editSaleTitle": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "saveDraft": "Save draft",
+  "searchOrAddItem": "Search or add item",
+  "cartEmpty": "Cart is empty",
+  "cartEmptyHelp": "Search, scan a barcode, or take a photo to add items.",
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "total": "Total",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collect": "Collect",
+  "walkInCustomer": "Walk-in customer",
+  "tapToChooseCustomer": "Tap to choose a customer",
+  "customer": "Customer",
+  "customerName": "Customer name",
+  "phone": "Phone",
+  "address": "Address",
+  "removeCustomer": "Remove customer",
+  "walkInDetails": "Walk-in details",
+  "pickSerial": "Pick serial",
+  "serialCount": "{count, plural, =1{1 serial} other{{count} serials}}",
+  "@serialCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onlyInStock": "Only {count} in stock",
+  "@onlyInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyWithLabel": "Warranty {label}",
+  "@warrantyWithLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePer": "Price per {unit}",
+  "@pricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "maxPrice": "Max {amount}",
+  "@maxPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "priceAboveMax": "Price can’t be above {amount}",
+  "@priceAboveMax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "warranty": "Warranty",
+  "quantity": "Quantity",
+  "unit": "unit",
+  "collectPayment": "Collect payment",
+  "amountReceived": "Amount received",
+  "exact": "Exact",
+  "giveChange": "Give change {amount}",
+  "@giveChange": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "willBeDue": "{amount} will be due",
+  "@willBeDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addCustomerToTrackDue": "{amount} will be due (add a customer to track it)",
+  "@addCustomerToTrackDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Note (optional)",
+  "attachPhotoOptional": "Attach photo (optional)",
+  "completeSale": "Complete sale",
+  "saleCompleted": "Sale completed",
+  "draftSaved": "Draft saved",
+  "shareInvoice": "Share invoice",
+  "viewSale": "View sale",
+  "restoredCart": "Restored your unsaved cart",
+  "startOver": "Start over",
+  "leaveSaleTitle": "Leave this sale?",
+  "leaveSaleBody": "The cart is saved on this phone. Open New sale again to continue.",
+  "keepCartForLater": "Keep cart for later",
+  "discardSale": "Discard sale",
+  "stay": "Stay",
+  "noItemForCode": "No item found for {code}",
+  "@noItemForCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "createItem": "Create item",
+  "addAtLeastOneItem": "Add at least one item",
+  "pickSerialsFor": "{count, plural, =1{Pick 1 serial number for {name}} other{Pick {count} serial numbers for {name}}}",
+  "@pickSerialsFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serialAlreadySold": "Serial {serial} is already sold",
+  "@serialAlreadySold": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "roundDown": "Round down",
+  "discountAmount": "Discount amount",
+  "removedItem": "Removed {name}",
+  "@removedItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "saleUpdated": "Sale updated",
+  "noAccessSales": "Your role can't create sales.",
+  "editSale": "Edit sale",
+  "discardSaleChanges": "Your changes to this sale won't be saved.",
+  "serialNumbersFor": "Serial numbers · {name}",
+  "@serialNumbersFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filter": "Filter",
+  "noSerialsInStock": "No serials in stock",
+  "receiveSerialsFirst": "Receive stock with serial numbers first.",
+  "useSerials": "{count, plural, =1{Use 1 serial} other{Use {count} serials}}",
+  "@useSerials": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanItems": "Scan items",
+  "scanItemsHint": "Scan barcodes or serial numbers",
+  "scanSerials": "Scan serials",
+  "removeLine": "Remove",
+  "sales": "Sales",
+  "searchSalesHint": "Invoice, customer, item or serial",
+  "payment": "Payment",
+  "status": "Status",
+  "totalSales": "Total sales",
+  "received": "Received",
+  "due": "Due",
+  "profit": "Profit",
+  "invoicesCount": "{count, plural, =1{1 invoice} other{{count} invoices}}",
+  "@invoicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSalesMatch": "No sales match",
+  "firstSaleHint": "Tap + to make your first sale.",
+  "collectAmount": "Collect {amount}",
+  "@collectAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnItems": "Return items",
+  "callCustomer": "Call customer",
+  "deleteSaleTitle": "Delete {invoice}?",
+  "@deleteSaleTitle": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSaleBody": "Stock and serial numbers are restored and the customer balance is adjusted. This cannot be undone.",
+  "deleteSale": "Delete sale",
+  "saleDeleted": "Sale deleted",
+  "method": "Method",
+  "notes": "Notes",
+  "attachment": "Attachment",
+  "addressLine": "Address: {address}",
+  "@addressLine": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "printAs": "Print as",
+  "shareAs": "Share as",
+  "sale": "Sale",
+  "noItemWithCode": "No item with code {code}",
+  "@noItemWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "products": "Products",
+  "services": "Services",
+  "searchNameOrCode": "Search name or code",
+  "findItem": "Find item",
+  "stock": "Stock",
+  "category": "Category",
+  "inStock": "In stock",
+  "showingSavedItems": "Showing saved items. {error}",
+  "@showingSavedItems": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noProductsYet": "No products yet",
+  "noServicesYet": "No services yet",
+  "noMatch": "No match",
+  "addFirstProduct": "Tap + to add your first product.",
+  "addFirstService": "Tap + to add your first service.",
+  "productsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesCount": "{count, plural, =1{1 service} other{{count} services}}",
+  "@servicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncedAgo": "synced {ago}",
+  "@syncedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "quantityInStock": "{quantity} in stock",
+  "@quantityInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "costAmount": "Cost {amount}",
+  "@costAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "item": "Item",
+  "deleteItemTitle": "Delete {name}?",
+  "@deleteItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteItemBody": "Items used in sales or purchases can't be deleted — set them inactive instead.",
+  "itemDeleted": "Item deleted",
+  "adjustStock": "Adjust stock",
+  "codeLabel": "Code {code}",
+  "@codeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "salePrice": "Sale price",
+  "perUnit": "per {unit}",
+  "@perUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "alertAt": "Alert at {count}",
+  "@alertAt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pricing": "Pricing",
+  "purchasePrice": "Purchase price",
+  "mrp": "MRP",
+  "wholesale": "Wholesale",
+  "wholesaleWithMin": "{price} (min {count})",
+  "@wholesaleWithMin": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maxSalePrice": "Max sale price",
+  "tax": "Tax",
+  "showInOnlineStore": "Show in online store",
+  "publishesToStorefront": "Publishes this item to your storefront API",
+  "publishedOnline": "Published online",
+  "removedFromOnlineStore": "Removed from online store",
+  "serialNumbersInStock": "Serial numbers ({count} in stock)",
+  "@serialNumbersInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSerialNumbersYet": "No serial numbers yet",
+  "description": "Description",
+  "stockHistory": "Stock history",
+  "noMovementsYet": "No movements yet",
+  "nowInStock": "{name} · now {count}",
+  "@nowInStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addStock": "Add",
+  "reduceStock": "Reduce",
+  "scanNewSerials": "Scan new serials",
+  "scanSerialsToRemove": "Scan serials to remove",
+  "serialsEqualQuantity": "{count} serial(s) = quantity",
+  "@serialsEqualQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "costPerUnit": "Cost per unit",
+  "reason": "Reason",
+  "addStockReasonHint": "e.g. Opening stock, found",
+  "reduceStockReasonHint": "e.g. Damaged, lost",
+  "enterQuantity": "Enter a quantity",
+  "stockUpdated": "Stock updated",
+  "addStockAction": "Add stock",
+  "reduceStockAction": "Reduce stock",
+  "flash": "Flash",
+  "switchCamera": "Switch camera",
+  "pointCameraHint": "Point the camera at a barcode or QR code",
+  "scannedItemsAppearHere": "Scanned items appear here",
+  "lastScanned": "Last: {code}",
+  "@lastScanned": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "required": "Required",
+  "selectDate": "Select date",
+  "photos": "Photos",
+  "addPhoto": "Add photo",
+  "cover": "Cover",
+  "customers": "Customers",
+  "suppliers": "Suppliers",
+  "supplier": "Supplier",
+  "party": "Party",
+  "searchByName": "Search by name",
+  "noCustomersYet": "No customers yet",
+  "noSuppliersYet": "No suppliers yet",
+  "addCustomer": "Add customer",
+  "addSupplier": "Add supplier",
+  "whatsapp": "WhatsApp",
+  "callNumber": "Call {phone}",
+  "@callNumber": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "makePayment": "Make payment",
+  "pay": "Pay",
+  "toCollect": "to collect",
+  "toPay": "to pay",
+  "advance": "advance",
+  "shareStatement": "Share statement",
+  "deletePartyBody": "Parties with sales, purchases or payments can't be deleted.",
+  "partyDeleted": "Party deleted",
+  "allSettled": "All settled",
+  "youWillCollect": "You will collect",
+  "youWillPay": "You will pay",
+  "advanceBalance": "Advance balance",
+  "dueReminder": "Hello {name}, your due balance is {amount}. Thank you!",
+  "@dueReminder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "contact": "Contact",
+  "activity": "Activity",
+  "noTransactionsYet": "No transactions yet",
+  "purchase": "Purchase",
+  "expense": "Expense",
+  "saved": "Saved",
+  "partyAdded": "{name} added",
+  "@partyAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editParty": "Edit party",
+  "newParty": "New party",
+  "photo": "Photo",
+  "name": "Name",
+  "nameRequired": "Name is required",
+  "balance": "Balance",
+  "openingBalance": "Opening balance",
+  "customerBalanceHelp": "Positive = customer owes you",
+  "supplierBalanceHelp": "Positive = you owe the supplier",
+  "wholeNumber": "Whole number",
+  "addParty": "Add party",
+  "payments": "Payments",
+  "paidOut": "Paid",
+  "noPaymentsYet": "No payments yet",
+  "totalReceived": "Total received",
+  "totalPaid": "Total paid",
+  "paymentsCount": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@paymentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReceipt": "Share receipt",
+  "deletePaymentTitle": "Delete this payment?",
+  "deletePaymentBody": "The party balance is restored.",
+  "paymentDeleted": "Payment deleted",
+  "receivedFrom": "Received from {name}",
+  "@receivedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidTo": "Paid to {name}",
+  "@paidTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "date": "Date",
+  "receiptNo": "Receipt no.",
+  "reference": "Reference",
+  "note": "Note",
+  "openParty": "Open party",
+  "chooseParty": "Choose a party",
+  "enterAmount": "Enter an amount",
+  "paymentReceived": "Payment received",
+  "paymentRecorded": "Payment recorded",
+  "editPayment": "Edit payment",
+  "chooseCustomer": "Choose customer",
+  "chooseSupplier": "Choose supplier",
+  "noBalance": "No balance",
+  "balanceAmount": "Balance {amount}",
+  "@balanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amount": "Amount",
+  "fullBalance": "Full balance {amount}",
+  "@fullBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "applyToInvoices": "Apply to invoices",
+  "auto": "Auto",
+  "invoiceDue": "{invoice} · due {amount}",
+  "@invoiceDue": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "applying": "applying {amount}",
+  "@applying": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allocatedTooMuch": "Allocated more than the amount",
+  "detailsSection": "Details",
+  "referenceTrxId": "Reference / TrxID",
+  "receiptPhoto": "Receipt photo",
+  "saveAmount": "Save {amount}",
+  "@saveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "savePayment": "Save payment",
+  "catRent": "Rent",
+  "catUtilities": "Utilities",
+  "catSalaries": "Salaries",
+  "catTransportation": "Transportation",
+  "catSupplies": "Supplies",
+  "catMarketing": "Marketing",
+  "catMaintenance": "Maintenance",
+  "catInsurance": "Insurance",
+  "catTaxes": "Taxes",
+  "catTeaCigarette": "Tea & cigarette",
+  "catInstallment": "Installment",
+  "catOther": "Other",
+  "noExpensesInPeriod": "No expenses in this period",
+  "firstPageTotal": "First page total",
+  "totalForRange": "Total ({range})",
+  "@totalForRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteExpenseTitle": "Delete this expense?",
+  "expenseDeleted": "Expense deleted",
+  "paidToLabel": "Paid to",
+  "expenseSaved": "Expense saved",
+  "editExpense": "Edit expense",
+  "whatWasItFor": "What was it for?",
+  "paidWith": "Paid with",
+  "paidToOptional": "Paid to (optional)",
+  "linkPartyOptional": "Link a party (optional)",
+  "referenceBillOptional": "Reference / bill no. (optional)",
+  "receipts": "Receipts",
+  "saveExpense": "Save expense",
+  "newLoan": "New loan",
+  "noLoans": "No loans",
+  "noLoansMessage": "Track installment, cot and bank loans and never miss a payment.",
+  "outstanding": "Outstanding",
+  "activeLoans": "Active loans",
+  "loanInstallment": "Installment",
+  "loanCot": "Cot",
+  "loanBank": "Bank",
+  "freqDaily": "Daily",
+  "freqWeekly": "Weekly",
+  "freqMonthly": "Monthly",
+  "freqYearly": "Yearly",
+  "paidOfTotal": "{paid}/{total} paid",
+  "@paidOfTotal": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDue": "Next {amount} · {date}",
+  "@nextDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueDue": "Overdue {amount} · {date}",
+  "@overdueDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentPaid": "Installment paid — added to expenses",
+  "deleteLoanTitle": "Delete this loan?",
+  "deleteLoanBody": "Its installments and the expenses they created are removed.",
+  "loanDeleted": "Loan deleted",
+  "principal": "Principal",
+  "interestPaid": "Interest paid",
+  "remaining": "Remaining",
+  "principalRepaid": "Principal repaid",
+  "principalOutstanding": "Principal outstanding",
+  "repaidOn": "Repaid {date}",
+  "@repaidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repayingClosesLoan": "Repaying the principal closes the loan",
+  "undoPrincipalTitle": "Undo principal repayment?",
+  "repayPrincipalTitle": "Repay {amount} principal?",
+  "@repayPrincipalTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repayPrincipalBody": "An expense is recorded and the loan is closed.",
+  "repay": "Repay",
+  "schedule": "Schedule",
+  "paidOn": "Paid {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar": "Calendar",
+  "documents": "Documents",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "upcoming": "Upcoming",
+  "loanFormMissing": "Enter a title, amount and number of payments",
+  "loanAdded": "Loan added",
+  "title": "Title",
+  "loanTitleHint": "e.g. Bank loan — DBBL",
+  "type": "Type",
+  "interestOnlyHelp": "Interest-only: pay interest each period, repay the principal to close.",
+  "scheduledHelp": "Repay the amount in scheduled payments.",
+  "loanAmount": "Loan amount",
+  "numberOfPayments": "Number of payments",
+  "every": "Every",
+  "interestPerPeriod": "Interest per period",
+  "fixedPaymentOptional": "Fixed payment per period (optional)",
+  "splitEquallyHelp": "Leave empty to split the amount equally",
+  "firstPaymentDate": "First payment date",
+  "schedulePreview": "Schedule preview · {amount} total",
+  "@schedulePreview": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "andMore": "…and {count} more",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addLoan": "Add loan",
+  "markAllRead": "Mark all read",
+  "allCaughtUp": "You're all caught up",
+  "notificationsEmptyHelp": "Alerts about stock, loans and orders show up here.",
+  "priceCheck": "Price check",
+  "scanBarcodeOrSerial": "Scan a barcode or serial",
+  "noExactMatch": "No exact match for {code}",
+  "@noExactMatch": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "searchItem": "Search item",
+  "scanToCheckPrice": "Scan to check a price",
+  "worksOffline": "Works offline from your saved catalog.",
+  "cost": "Cost",
+  "warrantySearchHint": "Serial, invoice, phone or name",
+  "scanSerialImei": "Scan serial / IMEI",
+  "noWarrantyFound": "No warranty found",
+  "checkSerialOrInvoice": "Check the serial or invoice number.",
+  "serialNo": "S/N {serial}",
+  "@serialNo": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "invoice": "Invoice",
+  "sold": "Sold",
+  "expires": "Expires",
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLeft": "{date} ({count} days left)",
+  "@daysLeft": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openInvoice": "Open invoice",
+  "orderSearchHint": "Order no., name or phone",
+  "noOrdersHere": "No orders here",
+  "ordersEmptyHelp": "Orders from your storefront appear here.",
+  "orderUpdated": "Order updated",
+  "deleteOrderTitle": "Delete this order?",
+  "orderDeleted": "Order deleted",
+  "noteLine": "Note: {note}",
+  "@noteLine": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "orderWhatsapp": "Hello {name}, about your order {order}…",
+  "@orderWhatsapp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "map": "Map",
+  "delivery": "Delivery",
+  "updateStatus": "Update status",
+  "markedAsPaid": "Marked as paid",
+  "order": "Order",
+  "referenceOrSupplier": "Reference or supplier",
+  "noPurchasesYet": "No purchases yet",
+  "purchased": "Purchased",
+  "billsCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@billsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payable": "Payable",
+  "deletePurchaseTitle": "Delete this purchase?",
+  "deletePurchaseBody": "Received stock is removed and the supplier balance adjusted.",
+  "purchaseDeleted": "Purchase deleted",
+  "payAmount": "Pay {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveSerialsFor": "Receive serials · {name}",
+  "@receiveSerialsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanEachUnitSerial": "Scan each unit’s serial / IMEI",
+  "serialAlreadyExists": "Serial {serial} already exists",
+  "@serialAlreadyExists": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "addSerialNumber": "Add serial number",
+  "serialImei": "Serial / IMEI",
+  "addItemsWithQuantity": "Add items with a quantity (scan serials for tracked items)",
+  "purchaseUpdated": "Purchase updated",
+  "purchaseSaved": "Purchase saved",
+  "editPurchase": "Edit purchase",
+  "billReferenceNo": "Bill / reference no.",
+  "addItem": "Add item",
+  "costPer": "Cost / {unit}",
+  "@costPer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLabel": "Unit: {unit}",
+  "@unitLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "typeIn": "Type",
+  "lineTotal": "Line total {amount}",
+  "@lineTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidNow": "Paid now",
+  "paidInFull": "Paid in full",
+  "receiveStock": "Receive stock",
+  "newReturn": "New return",
+  "invoiceOrCustomer": "Invoice or customer",
+  "noReturnsYet": "No returns yet",
+  "refunded": "Refunded",
+  "returnsLabel": "Returns",
+  "returnTitle": "Return",
+  "deleteReturnTitle": "Delete this return?",
+  "deleteReturnBody": "Stock and balances changed by this return are reversed.",
+  "returnDeleted": "Return deleted",
+  "refundedLower": "refunded",
+  "reasonLine": "Reason: {reason}",
+  "@reasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseItemToReturn": "Choose at least one item to return",
+  "returnRecorded": "Return recorded",
+  "newSalesReturn": "New sales return",
+  "newPurchaseReturn": "New purchase return",
+  "invoiceNumberOrSerial": "Invoice number or serial",
+  "referenceNumberOrSerial": "Reference number or serial",
+  "scanInvoiceOrSerial": "Scan invoice or serial",
+  "find": "Find",
+  "itemsToReturn": "Items to return",
+  "reasonOptional": "Reason (optional)",
+  "refund": "Refund",
+  "recordReturn": "Record return",
+  "alreadyFullyReturned": "Already fully returned",
+  "canReturnOf": "Can return {quantity} of {total}",
+  "@canReturnOf": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addStaff": "Add staff",
+  "activeStaff": "Active staff",
+  "monthlySalary": "Monthly salary",
+  "paidThisMonth": "Paid this month",
+  "onLeaveToday": "On leave today",
+  "pendingLeaves": "Pending leaves",
+  "noStaffYet": "No staff yet",
+  "noStaffHelp": "Invite members to the store first, then add them as staff.",
+  "removeStaffTitle": "Remove staff record?",
+  "removeStaffBody": "Salary history and leaves for this person are deleted. Their store membership is kept.",
+  "remove": "Remove",
+  "staffRemoved": "Staff removed",
+  "salary": "Salary",
+  "joined": "Joined",
+  "salaryPayments": "Salary payments",
+  "paySalary": "Pay salary",
+  "noSalaryPaymentsYet": "No salary payments yet",
+  "deleteSalaryPaymentBody": "The linked expense is removed too.",
+  "addLeave": "Add leave",
+  "noLeavesRecorded": "No leaves recorded",
+  "paySalaryFor": "Pay salary · {name}",
+  "@paySalaryFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "forPeriod": "For period",
+  "salaryPaid": "Salary paid — added to expenses",
+  "recordPayment": "Record payment",
+  "leaveDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@leaveDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paidLower": "paid",
+  "unpaidLower": "unpaid",
+  "reject": "Reject",
+  "approve": "Approve",
+  "deleteLeaveTitle": "Delete this leave?",
+  "leaveApproved": "Leave approved",
+  "leaveRejected": "Leave rejected",
+  "staffMember": "Staff member",
+  "leaveCasual": "Casual",
+  "leaveSick": "Sick",
+  "leaveAnnual": "Annual",
+  "leaveUnpaid": "Unpaid",
+  "leaveOther": "Other",
+  "from": "From",
+  "to": "To",
+  "paidLeave": "Paid leave",
+  "leaveAdded": "Leave added",
+  "saveLeave": "Save leave",
+  "noLeaves": "No leaves",
+  "chooseStoreMember": "Choose a store member",
+  "editName": "Edit {name}",
+  "@editName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "everyMemberHasStaff": "Every store member already has a staff record. Invite new members from Store settings → Members.",
+  "storeMember": "Store member",
+  "designation": "Designation",
+  "designationHint": "Cashier, Manager…",
+  "per": "Per",
+  "joinDate": "Join date",
+  "exportCsv": "Export CSV",
+  "group": "Group",
+  "byDay": "By day",
+  "byWeek": "By week",
+  "byMonth": "By month",
+  "vsPrevious": "{percent} vs previous",
+  "@vsPrevious": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "revenue": "Revenue",
+  "marginPercent": "{percent}% margin",
+  "@marginPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "orders": "Orders",
+  "avgOrder": "Avg order",
+  "itemsSold": "Items sold",
+  "returnsCount": "{count, plural, =1{1 return} other{{count} returns}}",
+  "@returnsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "netRevenue": "Net revenue",
+  "trend": "Trend",
+  "byCategory": "By category",
+  "byPaymentMethod": "By payment method",
+  "topProducts": "Top products",
+  "topCustomers": "Top customers",
+  "productStats": "{quantity} sold · {orders} orders",
+  "@productStats": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "orders": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@ordersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "roleSeller": "Seller",
+  "roleViewer": "Viewer",
+  "roleOwnerHelp": "Everything, including deleting the store",
+  "roleManagerHelp": "Everything except deleting the store",
+  "roleSellerHelp": "Sales, items and customers; sees own sales only",
+  "roleViewerHelp": "Read-only access",
+  "profile": "Profile",
+  "logo": "Logo",
+  "storeUpdated": "Store updated",
+  "membersAndInvitations": "Members & invitations",
+  "apiKeys": "API keys",
+  "forOnlineStorefront": "For your online storefront",
+  "dangerZone": "Danger zone",
+  "leaveThisStore": "Leave this store",
+  "leaveStoreTitle": "Leave {store}?",
+  "@leaveStoreTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveStoreBody": "You'll lose access until you're invited again.",
+  "leave": "Leave",
+  "deleteThisStore": "Delete this store",
+  "deleteStoreHelp": "All sales, items and records are deleted permanently",
+  "deleteStoreBody": "This permanently deletes the store and all of its data. Type the store name to confirm.",
+  "storeDeleted": "Store deleted",
+  "invite": "Invite",
+  "you": "{name} (you)",
+  "@you": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingInvitations": "Pending invitations",
+  "roleExpires": "{role} · expires {date}",
+  "@roleExpires": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelInvitation": "Cancel invitation",
+  "invitationCancelled": "Invitation cancelled",
+  "removeFromStore": "Remove from store",
+  "makeRole": "Make {role}",
+  "@makeRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberTitle": "Remove {name}?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Member removed",
+  "roleUpdated": "Role updated",
+  "inviteTo": "Invite to {store}",
+  "@inviteTo": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationSent": "Invitation sent",
+  "sendInvitation": "Send invitation",
+  "newKey": "New key",
+  "noApiKeys": "No API keys",
+  "noApiKeysHelp": "Create a key to connect your online storefront.",
+  "neverExpires": "never expires",
+  "expiresOn": "expires {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteKeyTitle": "Delete this key?",
+  "deleteKeyBody": "Apps using it stop working immediately.",
+  "newApiKey": "New API key",
+  "copyKeyNow": "Copy your key now",
+  "copyKeyBody": "This is the only time the full key is shown. Store it somewhere safe.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "yourName": "Your name",
+  "profileUpdated": "Profile updated",
+  "changeEmail": "Change email",
+  "changeEmailHelp": "We will email a confirmation link to your current address.",
+  "newEmail": "New email",
+  "sendLink": "Send link",
+  "checkEmailToConfirm": "Check your email to confirm",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "We will email you a link. Your account is deleted only after you open it. Stores you own should be transferred or deleted first.",
+  "emailMeTheLink": "Email me the link",
+  "confirmationEmailSent": "Confirmation email sent",
+  "profilePhoto": "Profile photo",
+  "usePhoto": "Use photo",
+  "signInMethods": "Sign-in methods",
+  "signOutThisDevice": "Sign out of this device?",
+  "deleteAccount": "Delete account",
+  "emailAndPassword": "Email and password",
+  "emailSignInCode": "Email sign-in code",
+  "emailCodeAlwaysAvailable": "Always available for your account email",
+  "linkedOn": "Linked {date}",
+  "@linkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "unlinkTitle": "Unlink {provider}?",
+  "@unlinkTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "unlinkBody": "You can still sign in with a code sent to your email.",
+  "unlink": "Unlink",
+  "unlinked": "{provider} unlinked",
+  "@unlinked": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesHelp": "Phones and computers signed in to the app stay signed in until you sign them out here or from the web dashboard.",
+  "thisDevice": "{name} (this device)",
+  "@thisDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersionShort": "app {version}",
+  "@appVersionShort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "activeAgo": "active {ago}",
+  "@activeAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "signOutDeviceTitle": "Sign out {name}?",
+  "@signOutDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thisDeviceLower": "this device",
+  "deviceSignedOut": "Device signed out",
+  "noCategoriesYet": "No categories yet",
+  "itemsCountPlain": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsCountPlain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showItems": "Show items",
+  "rename": "Rename",
+  "noItemsInCategory": "No items in this category",
+  "deleteCategoryBody": "Categories still used by items can't be deleted.",
+  "categoryDeleted": "Category deleted",
+  "newCategory": "New category",
+  "renameCategory": "Rename category",
+  "noUnitsYet": "No units yet",
+  "noUnitsHelp": "Add units like Pieces (pcs), Box, Kilogram (kg).",
+  "unitUsage": "{short} · used by {count} items",
+  "@unitUsage": {
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitDeleted": "Unit deleted",
+  "newUnit": "New unit",
+  "editUnit": "Edit unit",
+  "fullName": "Full name",
+  "unitFullHint": "Pieces",
+  "shortName": "Short name",
+  "max10Chars": "Max 10 characters",
+  "itemFormFields": "Item form fields",
+  "serialNumberTracking": "Serial number tracking",
+  "wholesalePrice": "Wholesale price",
+  "taxRate": "Tax rate",
+  "enableWarranty": "Enable warranty",
+  "printWarrantyOnInvoice": "Print warranty on invoice",
+  "customPeriod": "Custom period",
+  "customFieldsCount": "Custom fields ({count}/8)",
+  "@customFieldsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newCustomField": "New custom field",
+  "fieldName": "Field name",
+  "fieldNameHint": "e.g. Color, Model",
+  "fieldNamesUnique": "Field names must be unique",
+  "printedOnInvoice": "Printed on invoice",
+  "notPrinted": "Not printed",
+  "max3Printed": "At most 3 fields can be printed on invoices",
+  "settingsSaved": "Settings saved",
+  "saveSettings": "Save settings",
+  "customWarranty": "Custom warranty",
+  "label": "Label",
+  "customWarrantyHint": "18 Months",
+  "days": "Days",
+  "customFields": "Custom fields",
+  "codeInUse": "Code already in use",
+  "scanSerialNumbers": "Scan serial numbers",
+  "serialExists": "Serial already exists",
+  "enterConversion": "Enter how many secondary units make one primary unit",
+  "itemUpdated": "Item updated",
+  "itemCreated": "Item created",
+  "editItem": "Edit item",
+  "newProduct": "New product",
+  "newService": "New service",
+  "product": "Product",
+  "service": "Service",
+  "itemNameRequired": "Item name is required",
+  "itemCodeBarcode": "Item code / barcode",
+  "scanBarcode": "Scan barcode",
+  "minQty": "Min qty",
+  "unitField": "Unit",
+  "none": "None",
+  "secondaryUnit": "Secondary unit",
+  "conversionQuestion": "1 {primary} = how many {secondary}?",
+  "@conversionQuestion": {
+    "placeholders": {
+      "primary": {
+        "type": "String"
+      },
+      "secondary": {
+        "type": "String"
+      }
+    }
+  },
+  "manageUnits": "Manage units",
+  "newLabel": "New",
+  "trackStock": "Track stock",
+  "trackSerialNumbers": "Track serial numbers",
+  "trackSerialHelp": "IMEI / serial per unit; stock = serials in hand",
+  "openingStock": "Opening stock",
+  "openingStockHelp": "Changing this shifts current stock",
+  "lowStockAlertAt": "Low stock alert at",
+  "serialsInStockCount": "Serial numbers in stock ({count})",
+  "@serialsInStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanOrTypeSerials": "Scan or type each unit’s serial number.",
+  "soldSerialsKept": "{count} sold serial(s) are kept automatically.",
+  "@soldSerialsKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "defaultWarranty": "Default warranty",
+  "visibility": "Visibility",
+  "errTimeout": "The server took too long to respond. Check your connection and try again.",
+  "errOffline": "You're offline or the server can't be reached.",
+  "errCancelled": "Request cancelled",
+  "errSecureConnection": "Secure connection failed.",
+  "errServer": "Server error. Please try again.",
+  "errSignInAgain": "Please sign in again.",
+  "errUploadFailed": "Upload failed. Try again.",
+  "selectParty": "Select party",
+  "selectItem": "Select item",
+  "noPartiesFound": "No parties found",
+  "scanItem": "Scan item",
+  "nameOrCode": "Name or code",
+  "noItemsYet": "No items yet",
+  "noMatchFor": "No match for \"{query}\"",
+  "@noMatchFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "stockQuantity": "Stock {quantity}",
+  "@stockQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "pageNotFound": "Page not found"
+}

@@ -1,0 +1,157 @@
+# Store Management: Mobile & Desktop App (Flutter)
+
+The native app for **Store Management** (web: <https://store.stackprovider.com>,
+repo `../store-management`). It aims at the same features as the web dashboard
+(POS sales, purchases, inventory, parties, payments, expenses and loans, staff,
+online orders, reports and multi-store management), in an app built for phones
+first and for Windows/macOS desktop later.
+
+- **One codebase:** Android and iOS now, Windows and macOS next (`docs/PLAN.md` Phase 11).
+- **Same backend:** talks only to the secure Mobile API at `/api/mobile/v1` in the web repo. No direct database access, no duplicated business rules.
+- **Sign in once:** device sessions never expire. Rotating refresh tokens and an optional biometric/PIN app lock keep that safe (`../store-management/docs/mobile-api/AUTH.md`).
+- **Fast:** the catalog is cached on-device for instant search and barcode lookup, one request per screen, optimistic UI, idempotent writes that are safe to retry on bad networks.
+
+> **Status:** Android and iOS app feature-complete against the web dashboard (Phases 0–9),
+> in English and বাংলা. Blocked on outside setup: push notifications (Firebase project),
+> Google sign-in client IDs, store listings. See the status table in
+> [`docs/FEATURES.md`](docs/FEATURES.md) and the open items in [`docs/PLAN.md`](docs/PLAN.md).
+
+---
+
+## Documentation
+
+| Doc | Read it for |
+| --- | --- |
+| [docs/PLAN.md](docs/PLAN.md) | Phased roadmap (server + app), deliverables, definition of done |
+| [docs/FEATURES.md](docs/FEATURES.md) | Web → mobile feature parity matrix, screen by screen, with roles |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Folder layout, state management, networking, offline cache, conventions |
+| [docs/UI_UX.md](docs/UI_UX.md) | Design system, navigation, quick actions, screen blueprints, accessibility |
+| `../store-management/docs/mobile-api/README.md` | Server architecture and security checklist for the Mobile API |
+| `../store-management/docs/mobile-api/API_CONTRACT.md` | Every endpoint and payload |
+| `../store-management/docs/mobile-api/AUTH.md` | Token design, device sessions, revocation |
+
+## Tech stack
+
+| Concern | Choice |
+| --- | --- |
+| Framework | Flutter (latest stable), Dart 3, Material 3 |
+| State / DI | Riverpod 3 (`flutter_riverpod` + `riverpod_generator`) |
+| Routing | `go_router` (`StatefulShellRoute` for bottom tabs, auth and permission redirects) |
+| Networking | `dio` with interceptors: auth, store header, refresh single-flight, retry, idempotency |
+| Models | `freezed` + `json_serializable` |
+| Local data | `drift` (SQLite) for the catalog/party cache and outbox · `flutter_secure_storage` for tokens · `shared_preferences` for UI prefs |
+| Scanning | `mobile_scanner` (barcode / QR / IMEI) |
+| Charts | `fl_chart` |
+| Invoices | `pdf` + `printing` (print / save PDF) + `share_plus` (WhatsApp, etc.) |
+| Media | `image_picker` + `flutter_image_compress` + `cached_network_image` (ImageKit transforms) |
+| Security | `local_auth` (biometric app lock), secure storage, no tokens in logs |
+| Push | `firebase_messaging` + `flutter_local_notifications` (Phase 8) |
+| Monitoring | `sentry_flutter` (Phase 10) |
+| i18n | `flutter_localizations` + gen-l10n ARB (`lib/l10n/app_en.arb`, `app_bn.arb`), Bangla digits and BDT formatting via `intl` |
+
+## Prerequisites
+
+1. **Flutter SDK** (stable): <https://docs.flutter.dev/get-started/install/windows>
+   ```bash
+   flutter doctor
+   ```
+2. Android Studio (SDK + emulator) and/or Xcode on a Mac for iOS.
+3. The web app running locally (`../store-management`, `pnpm dev`) with the Mobile API
+   (Phase 1 of the plan) or a deployed environment.
+
+## First-time setup
+
+```bash
+flutter pub get
+```
+
+```bash
+cp env/example.json env/dev.json
+```
+
+Edit `env/dev.json`. On a physical phone, `API_BASE_URL` must be your PC's LAN IP,
+not `localhost`. Leave `GOOGLE_SERVER_CLIENT_ID` empty to hide the Google button.
+
+```bash
+flutter run --dart-define-from-file=env/dev.json
+```
+
+The first Android build downloads the NDK, CMake and SDK platforms (about 20 minutes).
+
+### Platform notes
+
+- **Android:** `MainActivity` is a `FlutterFragmentActivity` and the launch themes are
+  AppCompat (both required by `local_auth`). Backups and device-to-device transfer are
+  disabled so the Keystore session never moves to another phone.
+- **iOS:** run `pod install` on a Mac on first build; `mobile_scanner` needs iOS 15.5+.
+  Google sign-in also needs the iOS client ID and its reversed URL scheme in `Info.plist`.
+- **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow).
+
+## Everyday commands
+
+| Task | Command |
+| --- | --- |
+| Run (dev) | `flutter run --dart-define-from-file=env/dev.json` |
+| Regenerate translations | `flutter gen-l10n` (also runs on `flutter pub get`) |
+| Analyze | `flutter analyze` |
+| Tests | `flutter test` |
+| Integration tests | `flutter test integration_test` |
+| Android release | `flutter build appbundle --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |
+| iOS release | `flutter build ipa --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |
+
+## Environment (`env/*.json`, passed with `--dart-define-from-file`)
+
+| Key | Example | Meaning |
+| --- | --- | --- |
+| `APP_ENV` | `dev` / `staging` / `prod` | Switches logging, banners and Sentry environment |
+| `API_BASE_URL` | `https://store.stackprovider.com/api/mobile/v1` | Mobile API root |
+| `GOOGLE_SERVER_CLIENT_ID` | `xxxx.apps.googleusercontent.com` | The **web** OAuth client ID (ID-token audience the server verifies) |
+| `SENTRY_DSN` | *(empty in dev)* | Crash reporting |
+
+`env/*.json` is git-ignored except `env/example.json`. Never commit real keys.
+
+## Release builds
+
+Create `android/key.properties` (git-ignored) next to your upload keystore:
+
+```properties
+storeFile=../upload-keystore.jks
+storePassword=…
+keyAlias=upload
+keyPassword=…
+```
+
+Without it, release builds are signed with the debug key so `flutter run --release`
+still works locally.
+
+## Translations
+
+Every string the user sees lives in `lib/l10n/app_en.arb` with its Bangla twin in
+`app_bn.arb` (a test fails if a key is missing). Widgets use `context.l10n.key`;
+helpers without a `BuildContext` (status chips, payment methods) use `currentL10n`.
+Numbers and dates switch to Bangla digits in বাংলা. Invoice PDFs stay in English
+(they mirror the web invoice) but render Bangla names with Noto Sans Bengali.
+
+## Project layout (summary)
+
+```
+lib/
+  main.dart                 bootstrap: env, date symbols, session, ProviderScope
+  app/                      MaterialApp.router, theme, router (+ redirect), shell (bottom nav / rail + FAB)
+  core/                     api client, session + store context, app gate (/config), catalog cache,
+                            app prefs, PDFs, utils (money, dates, versions), widgets (design system)
+  features/<feature>/       screens and their providers, one file per feature area
+  l10n/                     app_en.arb, app_bn.arb and the generated AppLocalizations
+tool/make_icons.py          app icon generator
+```
+
+Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (see "As built" for where the
+code differs from the original plan).
+
+## Contributing rules (short)
+
+- Any new screen must exist in `docs/FEATURES.md` and use only endpoints in the API contract. If the endpoint is missing, add it to the server first.
+- Money is an `int` in BDT major units, so money arithmetic never uses `double`.
+- Check permissions with `can(resource, action)` from the store context, never by comparing role names.
+- No `print`. Use the logger, and never log tokens, OTPs or full request bodies.
+- Every POST create sends an `Idempotency-Key` (the API client does this automatically).

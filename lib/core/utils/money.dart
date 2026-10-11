@@ -1,0 +1,66 @@
+import 'package:intl/intl.dart';
+
+/// Money is always an `int` in BDT major units, matching the server
+/// (every money column in prisma/schema.prisma is an Int). Never a double.
+typedef Money = int;
+
+// South-Asian grouping in both languages; Bangla digits when the app is in
+// বাংলা (docs/ARCHITECTURE.md §9). The ৳ always leads, as it does in shops.
+String _locale = 'en_IN';
+late NumberFormat _currency;
+late NumberFormat _plain;
+late NumberFormat _compact;
+bool _ready = false;
+
+void _build() {
+  _currency = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0');
+  _plain = NumberFormat('#,##,##0', _locale);
+  _compact = NumberFormat.compactCurrency(locale: _locale, symbol: '৳', decimalDigits: 1);
+  _ready = true;
+}
+
+void _ensure() {
+  if (!_ready) _build();
+}
+
+/// Switches number formatting to `en` or `bn` (Bangla digits).
+void setMoneyLanguage(String languageCode) {
+  final next = languageCode == 'bn' ? 'bn' : 'en_IN';
+  if (next == _locale && _ready) return;
+  _locale = next;
+  _build();
+}
+
+/// ৳1,25,000 (South-Asian digit grouping, as used across Bangladesh).
+String formatMoney(num value) {
+  _ensure();
+  return _currency.format(value);
+}
+
+/// 1,25,000 without the symbol (inputs, tables).
+String formatNumber(num value) {
+  _ensure();
+  return _plain.format(value);
+}
+
+/// ৳1.2L style for KPI tiles.
+String formatMoneyCompact(num value) {
+  _ensure();
+  if (value.abs() < 100000) return formatMoney(value);
+  return _compact.format(value);
+}
+
+/// Parses user input like "1,250", "৳ 1250" or "১,২৫০" into whole taka.
+Money parseMoney(String input) {
+  final ascii = input.replaceAllMapped(RegExp('[০-৯]'), (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
+  final digits = ascii.replaceAll(RegExp(r'[^0-9\-]'), '');
+  if (digits.isEmpty || digits == '-') return 0;
+  return int.tryParse(digits) ?? 0;
+}
+
+String formatPercent(num value, {int digits = 1}) {
+  _ensure();
+  final sign = value > 0 ? '+' : '';
+  final number = NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
+  return '$sign$number%';
+}

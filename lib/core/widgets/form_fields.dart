@@ -1,0 +1,430 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
+import '../providers.dart';
+import '../utils/dates.dart';
+import '../utils/money.dart';
+import 'feedback.dart';
+
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hint,
+    this.validator,
+    this.keyboardType,
+    this.textInputAction = TextInputAction.next,
+    this.maxLines = 1,
+    this.prefixIcon,
+    this.suffix,
+    this.errorText,
+    this.autofocus = false,
+    this.enabled = true,
+    this.textCapitalization = TextCapitalization.sentences,
+    this.inputFormatters,
+    this.onChanged,
+    this.helperText,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? hint;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
+  final TextInputAction textInputAction;
+  final int maxLines;
+  final IconData? prefixIcon;
+  final Widget? suffix;
+  final String? errorText;
+  final bool autofocus;
+  final bool enabled;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+  final String? helperText;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      validator: validator,
+      keyboardType: keyboardType,
+      textInputAction: maxLines > 1 ? TextInputAction.newline : textInputAction,
+      maxLines: maxLines,
+      autofocus: autofocus,
+      enabled: enabled,
+      onChanged: onChanged,
+      textCapitalization: textCapitalization,
+      inputFormatters: inputFormatters,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        helperText: helperText,
+        errorText: errorText,
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+        suffixIcon: suffix,
+      ),
+    );
+  }
+}
+
+/// Whole-taka amount input with the ৳ prefix.
+class MoneyField extends StatelessWidget {
+  const MoneyField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.validator,
+    this.onChanged,
+    this.errorText,
+    this.helperText,
+    this.autofocus = false,
+    this.enabled = true,
+    this.textInputAction = TextInputAction.next,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?)? validator;
+  final ValueChanged<int>? onChanged;
+  final String? errorText;
+  final String? helperText;
+  final bool autofocus;
+  final bool enabled;
+  final TextInputAction textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      autofocus: autofocus,
+      enabled: enabled,
+      validator: validator,
+      textInputAction: textInputAction,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
+      onChanged: onChanged == null ? null : (value) => onChanged!(parseMoney(value)),
+      style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
+      decoration: InputDecoration(
+        labelText: label,
+        prefixText: '৳ ',
+        errorText: errorText,
+        helperText: helperText,
+      ),
+    );
+  }
+}
+
+/// Integer input (quantities, days, stock).
+class IntField extends StatelessWidget {
+  const IntField({super.key, required this.controller, required this.label, this.validator, this.onChanged, this.suffixText, this.helperText, this.enabled = true});
+
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?)? validator;
+  final ValueChanged<int>? onChanged;
+  final String? suffixText;
+  final String? helperText;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      validator: validator,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+      onChanged: onChanged == null ? null : (value) => onChanged!(int.tryParse(value) ?? 0),
+      decoration: InputDecoration(labelText: label, suffixText: suffixText, helperText: helperText),
+    );
+  }
+}
+
+String? requiredText(String? value, [String? message]) =>
+    (value == null || value.trim().isEmpty) ? (message ?? currentL10n.required) : null;
+
+String? optionalEmail(String? value) {
+  if (value == null || value.trim().isEmpty) return null;
+  return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim()) ? null : currentL10n.invalidEmail;
+}
+
+/// Tap-to-pick date field.
+class DateField extends StatelessWidget {
+  const DateField({super.key, required this.label, required this.value, required this.onChanged, this.firstDate, this.lastDate, this.clearable = false});
+
+  final String label;
+  final DateTime? value;
+  final ValueChanged<DateTime?> onChanged;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+  final bool clearable;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: value ?? DateTime.now(),
+          firstDate: firstDate ?? DateTime(2015),
+          lastDate: lastDate ?? DateTime(DateTime.now().year + 30),
+        );
+        if (picked != null) onChanged(picked);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.event_rounded),
+          suffixIcon: clearable && value != null
+              ? IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => onChanged(null))
+              : null,
+        ),
+        child: Text(value == null ? context.l10n.selectDate : formatDate(value)),
+      ),
+    );
+  }
+}
+
+/// Horizontal single-select chips (payment method, type, status…).
+class ChoiceChips<T> extends StatelessWidget {
+  const ChoiceChips({super.key, required this.options, required this.selected, required this.label, required this.onSelected, this.icon});
+
+  final List<T> options;
+  final T? selected;
+  final String Function(T) label;
+  final IconData Function(T)? icon;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: Insets.sm,
+      runSpacing: Insets.sm,
+      children: [
+        for (final option in options)
+          ChoiceChip(
+            label: Text(label(option)),
+            avatar: icon == null ? null : Icon(icon!(option), size: 18),
+            selected: option == selected,
+            showCheckmark: false,
+            onSelected: (_) {
+              HapticFeedback.selectionClick();
+              onSelected(option);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+const paymentMethods = ['cash', 'bkash', 'nogod', 'card', 'bank_transfer', 'other'];
+
+String paymentMethodLabel(String? method) {
+  final l10n = currentL10n;
+  switch (method) {
+    case 'cash':
+      return l10n.methodCash;
+    case 'bkash':
+      return l10n.methodBkash;
+    case 'nogod':
+      return l10n.methodNagad;
+    case 'card':
+      return l10n.methodCard;
+    case 'bank_transfer':
+      return l10n.methodBank;
+    case 'other':
+      return l10n.methodOther;
+    default:
+      return method == null || method.isEmpty ? '—' : method;
+  }
+}
+
+IconData paymentMethodIcon(String method) {
+  switch (method) {
+    case 'cash':
+      return Icons.payments_outlined;
+    case 'card':
+      return Icons.credit_card_rounded;
+    case 'bank_transfer':
+      return Icons.account_balance_outlined;
+    case 'bkash':
+    case 'nogod':
+      return Icons.phone_iphone_rounded;
+    default:
+      return Icons.more_horiz_rounded;
+  }
+}
+
+/// Lets the user pick photos (camera/gallery), compresses them to ≤1600px and
+/// uploads to `/uploads` with [purpose]. Holds the resulting URLs.
+class PhotoPickerField extends ConsumerStatefulWidget {
+  const PhotoPickerField({
+    super.key,
+    required this.urls,
+    required this.onChanged,
+    required this.purpose,
+    this.maxPhotos = 6,
+    this.label,
+  });
+
+  final List<String> urls;
+  final ValueChanged<List<String>> onChanged;
+  final String purpose;
+  final int maxPhotos;
+  final String? label;
+
+  @override
+  ConsumerState<PhotoPickerField> createState() => _PhotoPickerFieldState();
+}
+
+class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
+  int _uploading = 0;
+
+  Future<void> _add() async {
+    final source = await pickOption<ImageSource>(
+      context,
+      title: context.l10n.addPhoto,
+      options: const [ImageSource.camera, ImageSource.gallery],
+      label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
+      icon: (s) => s == ImageSource.camera ? Icons.photo_camera_outlined : Icons.photo_library_outlined,
+    );
+    if (source == null) return;
+    final picker = ImagePicker();
+    final picked = source == ImageSource.gallery
+        ? await picker.pickMultiImage(limit: widget.maxPhotos - widget.urls.length)
+        : [if (await picker.pickImage(source: source) case final XFile file) file];
+    if (picked.isEmpty || !mounted) return;
+
+    setState(() => _uploading += picked.length);
+    final urls = [...widget.urls];
+    for (final file in picked) {
+      try {
+        final compressed = await compressImage(File(file.path));
+        final url = await ref.read(apiClientProvider).uploadFile(compressed, purpose: widget.purpose);
+        urls.add(url);
+        widget.onChanged([...urls]);
+      } catch (error) {
+        if (mounted) showError(context, error);
+      } finally {
+        if (mounted) setState(() => _uploading--);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canAdd = widget.urls.length + _uploading < widget.maxPhotos;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.label ?? context.l10n.photos, style: context.text.labelLarge),
+        const SizedBox(height: Insets.sm),
+        SizedBox(
+          height: 88,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final (index, url) in widget.urls.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(right: Insets.sm),
+                  child: Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: CachedNetworkImage(imageUrl: url, width: 88, height: 88, fit: BoxFit.cover, memCacheWidth: 240),
+                      ),
+                      Positioned(
+                        top: 2,
+                        right: 2,
+                        child: InkWell(
+                          onTap: () => widget.onChanged([...widget.urls]..removeAt(index)),
+                          child: Container(
+                            decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                            padding: const EdgeInsets.all(3),
+                            child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                      if (index == 0 && widget.maxPhotos > 1)
+                        Positioned(
+                          left: 4,
+                          bottom: 4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+                            child: Text(context.l10n.cover, style: const TextStyle(color: Colors.white, fontSize: 10)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              for (var i = 0; i < _uploading; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: Insets.sm),
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.colors.surfaceContainerHighest),
+                    child: const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+                  ),
+                ),
+              if (canAdd)
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: _add,
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: context.colors.outlineVariant),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_a_photo_outlined, color: context.colors.primary),
+                        const SizedBox(height: 4),
+                        Text(context.l10n.add, style: context.text.labelSmall),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Re-encode to JPEG ≤1600px / quality 80 before upload (server limit is 5 MB).
+Future<File> compressImage(File source, {int maxSide = 1600, int quality = 80}) async {
+  try {
+    final dir = await getTemporaryDirectory();
+    final target = '${dir.path}${Platform.pathSeparator}up_${DateTime.now().microsecondsSinceEpoch}.jpg';
+    final result = await FlutterImageCompress.compressAndGetFile(
+      source.path,
+      target,
+      minWidth: maxSide,
+      minHeight: maxSide,
+      quality: quality,
+      format: CompressFormat.jpeg,
+    );
+    return result == null ? source : File(result.path);
+  } catch (_) {
+    return source;
+  }
+}

@@ -1,0 +1,255 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
+import '../../core/models/models.dart';
+import '../../core/pdf/invoice_pdf.dart';
+import '../../core/providers.dart';
+import '../../core/utils/dates.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../l10n/l10n.dart';
+
+final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
+  ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0)));
+  final json = await ref.read(apiClientProvider).getJson('/sales/$id');
+  return Sale.fromJson(json);
+});
+
+Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print}) async {
+  final invoice = await runWithProgress(context, () => ref.read(apiClientProvider).getJson(path));
+  if (invoice == null || !context.mounted) return;
+  // App settings → Invoice format; "ask" shows the choice every time.
+  final preferred = switch (ref.read(appPrefsProvider).invoiceFormat) {
+    'a4' => InvoiceFormat.a4,
+    'roll80' => InvoiceFormat.roll80,
+    _ => null,
+  };
+  final format = preferred ??
+      await pickOption<InvoiceFormat>(
+        context,
+        title: print ? context.l10n.printAs : context.l10n.shareAs,
+        options: InvoiceFormat.values,
+        label: (f) => f == InvoiceFormat.a4 ? context.l10n.a4Invoice : context.l10n.receipt80mm,
+        icon: (f) => f == InvoiceFormat.a4 ? Icons.description_outlined : Icons.receipt_outlined,
+      );
+  if (format == null) return;
+  try {
+    if (print) {
+      await printInvoice(invoice, format: format);
+    } else {
+      await shareInvoice(invoice, format: format);
+    }
+  } catch (error) {
+    if (context.mounted) showError(context, error);
+  }
+}
+
+class SaleDetailScreen extends ConsumerWidget {
+  const SaleDetailScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sale = ref.watch(saleDetailProvider(id));
+    final store = ref.watch(storeProvider);
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(sale.value?.invoiceNumber ?? l10n.sale),
+        actions: [
+          if (sale.hasValue)
+            PopupMenuButton<String>(
+              onSelected: (action) => _onMenu(context, ref, action, sale.value!),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(Icons.print_outlined), title: Text(l10n.print))),
+                if (store?.can('sales', 'update') ?? false)
+                  PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l10n.edit))),
+                if ((store?.can('sales', 'create') ?? false) && !sale.value!.isDraft)
+                  PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(Icons.assignment_return_outlined), title: Text(l10n.returnItems))),
+                if (sale.value!.customerPhone != null)
+                  PopupMenuItem(value: 'call', child: ListTile(leading: const Icon(Icons.call_outlined), title: Text(l10n.callCustomer))),
+                if (store?.can('sales', 'delete') ?? false)
+                  PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline_rounded), title: Text(l10n.delete))),
+              ],
+            ),
+        ],
+      ),
+      body: AsyncValueView<Sale>(
+        value: sale,
+        onRetry: () => ref.invalidate(saleDetailProvider(id)),
+        data: (sale) => _SaleBody(sale: sale),
+      ),
+      bottomNavigationBar: sale.hasValue
+          ? BottomActionBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: false),
+                      icon: const Icon(Icons.share_outlined),
+                      label: Text(l10n.share),
+                    ),
+                  ),
+                  if (sale.value!.due > 0 && sale.value!.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.value!.partyId}&saleId=$id'),
+                        icon: const Icon(Icons.payments_outlined),
+                        label: Text(l10n.collectAmount(formatMoney(sale.value!.due))),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _onMenu(BuildContext context, WidgetRef ref, String action, Sale sale) async {
+    switch (action) {
+      case 'print':
+        await shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true);
+      case 'edit':
+        await context.push('/sales/$id/edit');
+      case 'return':
+        await context.push('/sales-returns/new?q=${Uri.encodeComponent(sale.invoiceNumber)}');
+      case 'call':
+        await launchUrl(Uri(scheme: 'tel', path: sale.customerPhone));
+      case 'delete':
+        final ok = await confirmAction(
+          context,
+          title: context.l10n.deleteSaleTitle(sale.invoiceNumber),
+          message: context.l10n.deleteSaleBody,
+          confirmLabel: context.l10n.deleteSale,
+          destructive: true,
+        );
+        if (!ok || !context.mounted) return;
+        final done = await runTask(context, () => ref.read(apiClientProvider).delete('/sales/$id'), success: context.l10n.saleDeleted);
+        if (done) {
+          ref.notifyChanged(['sales', 'items', 'parties']);
+          if (context.mounted) context.pop();
+        }
+    }
+  }
+}
+
+class _SaleBody extends StatelessWidget {
+  const _SaleBody({required this.sale});
+  final Sale sale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListView(
+      padding: const EdgeInsets.all(Insets.lg),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(Insets.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    AppAvatar(label: sale.partyName, size: 44),
+                    const SizedBox(width: Insets.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(sale.partyName, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          if (sale.customerPhone != null) Text(sale.customerPhone!, style: context.text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    if (sale.isDraft) const StatusChip('draft') else StatusChip(sale.paymentStatus),
+                  ],
+                ),
+                const SizedBox(height: Insets.lg),
+                MoneyText(sale.total, style: context.text.headlineMedium, weight: FontWeight.w800),
+                Text(formatDateTime(sale.date), style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: Insets.md),
+        SectionCard(
+          title: l10n.itemCount(sale.lines.length),
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
+          child: Column(
+            children: [
+              for (final line in sale.lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Insets.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppAvatar(imageUrl: line.image, label: line.itemName, size: 40, square: true),
+                      const SizedBox(width: Insets.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(line.itemName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text('${line.quantity}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
+                            if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
+                            if (line.warrantyLabel != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: StatusChip('active', label: l10n.warrantyWithLabel(line.warrantyLabel!), dense: true, tone: Tone.info),
+                              ),
+                            for (final field in line.customFields.entries)
+                              if (field.value.isNotEmpty) Text('${field.key}: ${field.value}', style: context.text.bodySmall),
+                          ],
+                        ),
+                      ),
+                      MoneyText(line.total, style: context.text.bodyLarge),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Insets.md),
+        SectionCard(
+          title: l10n.payment,
+          child: Column(children: [
+            KeyValueRow(l10n.subtotal, formatMoney(sale.subtotal)),
+            if (sale.discount > 0) KeyValueRow(l10n.discount, '- ${formatMoney(sale.discount)}'),
+            KeyValueRow(l10n.total, formatMoney(sale.total), emphasize: true),
+            KeyValueRow(l10n.received, formatMoney(sale.receivedAmount)),
+            if (sale.due > 0)
+              KeyValueRow(l10n.due, null, valueWidget: Text(formatMoney(sale.due), style: moneyStyle(context.text.titleMedium).copyWith(color: context.status.danger))),
+            KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
+          ]),
+        ),
+        if (sale.notes != null || sale.billingAddress != null) ...[
+          const SizedBox(height: Insets.md),
+          SectionCard(
+            title: l10n.notes,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (sale.billingAddress != null) Text(l10n.addressLine(sale.billingAddress!)),
+              if (sale.notes != null) Text(sale.notes!),
+            ]),
+          ),
+        ],
+        if (sale.imageUrl != null) ...[
+          const SizedBox(height: Insets.md),
+          SectionCard(
+            title: l10n.attachment,
+            child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(sale.imageUrl!, height: 200, fit: BoxFit.cover)),
+          ),
+        ],
+        const SizedBox(height: 80),
+      ],
+    );
+  }
+}
