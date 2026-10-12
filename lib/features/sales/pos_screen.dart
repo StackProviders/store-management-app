@@ -8,11 +8,13 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
+import '../../core/barcode.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -312,34 +314,32 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Resolves a scanned code: item code (local), else serial number (server).
   Future<bool> _handleCode(String code) async {
-    final catalog = ref.read(catalogProvider);
-    final byCode = catalog.byCode(code);
-    if (byCode != null) {
-      if (byCode.serialNoTracking) {
-        // A tracked item needs a serial: open the serial picker for it.
-        _addItem(byCode);
-        if (mounted) await _editSerials(_lines.firstWhere((l) => l.item.id == byCode.id));
-      } else {
-        _addItem(byCode);
-      }
+    final ScanMatch? match;
+    try {
+      match = await resolveScannedCode(ref, code);
+    } on ApiException catch (error) {
+      if (mounted) showError(context, error);
+      return false;
+    }
+    if (!mounted) return false;
+    if (match == null) {
+      _offerCreate(code);
+      return false;
+    }
+    final item = match.item;
+    final serial = match.serial;
+    if (serial == null) {
+      _addItem(item);
+      // A tracked item needs a serial: open the serial picker for it.
+      if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
       return true;
     }
-    try {
-      final serial = await ref.read(apiClientProvider).getJson('/serials/lookup', query: {'serialNo': code});
-      if (serial['isSold'] == true) {
-        if (mounted) showInfo(context, context.l10n.serialAlreadySold(code));
-        return false;
-      }
-      final item = catalog.byId(serial['itemId']?.toString() ?? '');
-      if (item != null) {
-        _addItem(item, serial: serial['serialNo']?.toString() ?? code);
-        return true;
-      }
-    } on ApiException catch (error) {
-      if (!error.isNotFound && mounted) showError(context, error);
+    if (match.sold) {
+      showInfo(context, context.l10n.serialAlreadySold(serial));
+      return false;
     }
-    if (mounted) _offerCreate(code);
-    return false;
+    _addItem(item, serial: serial);
+    return true;
   }
 
   /// Unknown code: offer to create the item with it (docs/UI_UX.md §5.6).
@@ -1178,7 +1178,7 @@ class _SerialPickerState extends ConsumerState<_SerialPicker> {
 
   Future<void> _scan() async {
     await scanContinuous(context, title: context.l10n.scanSerials, onScan: (code) {
-      final match = _available?.firstWhere((s) => s.toLowerCase() == code.toLowerCase(), orElse: () => '');
+      final match = _available?.firstWhere((s) => serialMatchesScan(s, code), orElse: () => '');
       if (match == null || match.isEmpty) return false;
       setState(() => _selected.add(match));
       return true;

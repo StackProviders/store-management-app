@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'barcode.dart';
 import 'models/models.dart';
 import 'network/api_exception.dart';
 import 'providers.dart';
@@ -59,11 +60,14 @@ class CatalogState {
   }
 
   /// Exact (case-insensitive) item code match — what a barcode scan resolves to.
+  /// A UPC-A code also matches its EAN-13 spelling (leading `0`) and back,
+  /// because scanners and manual entry disagree on which one they produce.
   Item? byCode(String code) {
-    final needle = code.trim().toLowerCase();
-    if (needle.isEmpty) return null;
+    final needles = barcodeKeys(code);
+    if (needles.isEmpty) return null;
     for (final item in items) {
-      if ((item.itemCode ?? '').toLowerCase() == needle) return item;
+      final itemCode = item.itemCode;
+      if (itemCode != null && barcodeKeys(itemCode).any(needles.contains)) return item;
     }
     return null;
   }

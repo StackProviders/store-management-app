@@ -8,6 +8,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../app_prefs.dart';
+import '../barcode.dart';
 
 /// Full-screen barcode / QR / IMEI scanner.
 ///
@@ -30,7 +31,12 @@ class ScannerScreen extends ConsumerStatefulWidget {
 }
 
 class _ScannerScreenState extends ConsumerState<ScannerScreen> {
-  final _controller = MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates, autoZoom: true);
+  // `normal`, not `noDuplicates`: on Android, noDuplicates remembers every code
+  // in the whole camera frame *before* the scan window filters them, so a code
+  // first seen outside the window (i.e. while aiming) was suppressed for good
+  // once it was centred — scans never matched. Repeats are de-duplicated here
+  // instead (`_seen` / `_busy`).
+  final _controller = MobileScannerController(detectionSpeed: DetectionSpeed.normal, detectionTimeoutMs: 150, autoZoom: true);
   final _seen = <String>{};
   int _accepted = 0;
   String? _last;
@@ -45,7 +51,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
   Future<void> _onDetect(BarcodeCapture capture) async {
     if (_busy) return;
-    final code = capture.barcodes.map((b) => b.rawValue?.trim()).whereType<String>().where((v) => v.isNotEmpty).firstOrNull;
+    final code = _pickCode(capture);
     if (code == null) return;
 
     final prefs = ref.read(appPrefsProvider);
@@ -76,6 +82,30 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     // Brief pause so one physical scan isn't counted twice.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     _busy = false;
+  }
+
+  /// The usable code nearest the frame centre — a box often carries several
+  /// barcodes (EAN, IMEI 1/2, serial) and the one the user aimed at wins.
+  String? _pickCode(BarcodeCapture capture) {
+    String? best;
+    var bestDistance = double.infinity;
+    final size = capture.size;
+    for (final barcode in capture.barcodes) {
+      final code = normalizeScannedCode(barcode.rawValue ?? '');
+      if (code.isEmpty) continue;
+      final corners = barcode.corners;
+      var distance = 0.0;
+      if (corners.isNotEmpty && !size.isEmpty) {
+        final cx = corners.fold<double>(0, (sum, p) => sum + p.dx) / corners.length;
+        final cy = corners.fold<double>(0, (sum, p) => sum + p.dy) / corners.length;
+        distance = (Offset(cx, cy) - size.center(Offset.zero)).distanceSquared;
+      }
+      if (best == null || distance < bestDistance) {
+        best = code;
+        bestDistance = distance;
+      }
+    }
+    return best;
   }
 
   @override

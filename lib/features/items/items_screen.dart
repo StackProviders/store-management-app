@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -63,9 +64,13 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   /// A scanned code opens its item; unknown codes go to search with an offer
   /// to create the item (docs/UI_UX.md §5.6).
   Future<void> _openCode(String code) async {
-    final match = ref.read(catalogProvider).byCode(code);
+    ScanMatch? match;
+    try {
+      match = await resolveScannedCode(ref, code);
+    } catch (_) {}
+    if (!mounted) return;
     if (match != null) {
-      await context.push('/items/${match.id}');
+      await context.push('/items/${match.item.id}');
       return;
     }
     _search.text = code;

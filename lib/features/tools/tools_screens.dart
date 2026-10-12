@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -58,14 +59,10 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
 
   /// Barcode (offline, catalog cache) or serial number (server).
   Future<void> _lookup(String code) async {
-    final catalog = ref.read(catalogProvider);
-    var item = catalog.byCode(code);
-    if (item == null) {
-      try {
-        final serial = await ref.read(apiClientProvider).getJson('/serials/lookup', query: {'serialNo': code});
-        item = catalog.byId(serial.str('itemId'));
-      } catch (_) {}
-    }
+    Item? item;
+    try {
+      item = (await resolveScannedCode(ref, code))?.item;
+    } catch (_) {}
     if (!mounted) return;
     if (item != null) {
       await HapticFeedback.mediumImpact();

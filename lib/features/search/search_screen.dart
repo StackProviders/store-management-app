@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/scanner.dart';
@@ -92,10 +93,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     }
   }
 
-  /// Enter / a scanner burst: an exact item code opens the item directly.
-  void _submitted(String value) {
-    final item = ref.read(catalogProvider).byCode(value.trim());
-    if (item != null) context.push('/items/${item.id}');
+  /// Enter / a scan: an exact item code or serial number opens the item.
+  Future<void> _submitted(String value) async {
+    ScanMatch? match;
+    try {
+      match = await resolveScannedCode(ref, value);
+    } catch (_) {}
+    if (match != null && mounted) unawaited(context.push('/items/${match.item.id}'));
   }
 
   Future<void> _scan() async {
@@ -103,7 +107,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     if (code == null || !mounted) return;
     _controller.text = code;
     _changed(code);
-    _submitted(code);
+    await _submitted(code);
   }
 
   @override

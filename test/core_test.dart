@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/barcode.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/network/api_exception.dart';
@@ -82,6 +83,21 @@ void main() {
       expect(state.search('', type: 'service').single.id, '4');
       expect(state.byCode('sg-1')?.id, '3');
       expect(state.byCode('89'), isNull);
+    });
+
+    test('barcode lookup ignores scanner noise and UPC-A/EAN-13 spelling', () {
+      final upc = CatalogState(
+        loaded: true,
+        items: [
+          _item('1', 'Charger', code: '012345678905'),
+          _item('2', 'Cable', code: '5901234123457'),
+        ],
+      );
+      expect(upc.byCode('0012345678905')?.id, '1');
+      expect(upc.byCode('5901234123457\u001d')?.id, '2');
+      expect(upc.byCode(' 012345678905\r\n')?.id, '1');
+      expect(barcodeKeys('012345678905'), {'012345678905', '0012345678905'});
+      expect(barcodeKeys('\u200b'), isEmpty);
     });
   });
 

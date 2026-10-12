@@ -10,6 +10,7 @@ import '../../l10n/l10n.dart';
 import '../catalog.dart';
 import '../models/models.dart';
 import '../providers.dart';
+import '../scan_lookup.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
 import 'common.dart';
@@ -195,22 +196,15 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
   Future<void> _scan() async {
     final code = await scanOnce(context, title: context.l10n.scanItem);
     if (code == null || !mounted) return;
-    final catalog = ref.read(catalogProvider);
-    final item = catalog.byCode(code);
-    if (item != null) {
-      widget.onPicked(item);
-      return;
-    }
-    // Could be a serial number: resolve on the server.
+    ScanMatch? match;
     try {
-      final serial = await ref.read(apiClientProvider).getJson('/serials/lookup', query: {'serialNo': code});
-      final match = catalog.byId(serial['itemId']?.toString() ?? '');
-      if (match != null && mounted) {
-        widget.onPicked(match);
-        return;
-      }
+      match = await resolveScannedCode(ref, code);
     } catch (_) {}
     if (!mounted) return;
+    if (match != null) {
+      widget.onPicked(match.item);
+      return;
+    }
     _controller.text = code;
     setState(() => _query = code);
   }
