@@ -196,7 +196,7 @@ class _QuickCreateLauncherState extends ConsumerState<_QuickCreateLauncher> {
   }
 }
 
-final _demoRelease = AppRelease(
+const _demoRelease = AppRelease(
   version: '1.0.1',
   buildNumber: 2,
   title: 'My Store 1.0.1',
@@ -205,7 +205,7 @@ final _demoRelease = AppRelease(
       '- Clear message when Google sign-in is not set up\n\n'
       '## Fixes\n'
       '- Faster catalog sync on slow connections',
-  apks: const [ReleaseApk(id: 1, abi: 'arm64-v8a', fileName: 'my-store-1.0.1+2-arm64-v8a.apk', size: 29 * 1024 * 1024 + 400 * 1024)],
+  apks: [ReleaseApk(id: 1, abi: 'arm64-v8a', fileName: 'my-store-1.0.1+2-arm64-v8a.apk', size: 29 * 1024 * 1024 + 400 * 1024)],
 );
 
 class _FixedUpdate extends AppUpdateController {
