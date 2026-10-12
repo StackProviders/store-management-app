@@ -157,10 +157,15 @@ to an app it knows. The same Google Cloud project needs an OAuth client of type
 **Android** for package `com.stackprovider.store_management_app` and each
 signing key's SHA-1:
 
-| Build | SHA-1 |
-| --- | --- |
-| Release (upload key, also what GitHub Releases ship) | `F9:53:0E:11:47:EA:77:94:E6:C5:89:43:74:F9:8F:87:12:B3:4F:32` |
-| Debug (`~/.android/debug.keystore`, this machine) | `3E:32:49:E6:65:D3:8E:13:5E:32:05:FF:54:90:C3:DF:6D:B9:E5:1D` |
+| Build | SHA-1 | Android OAuth client |
+| --- | --- | --- |
+| Release (upload key, also what GitHub Releases ship) | `F9:53:0E:11:47:EA:77:94:E6:C5:89:43:74:F9:8F:87:12:B3:4F:32` | `959617281729-23kutidmkthf77br4pt01dsca8hg2c8g` |
+| Debug (`~/.android/debug.keystore`, this machine) | `3E:32:49:E6:65:D3:8E:13:5E:32:05:FF:54:90:C3:DF:6D:B9:E5:1D` | not registered (debug builds can't use Google sign-in) |
+
+The project is **Shop-Management-System**: every client ID in it starts with
+`959617281729-`, the web client's prefix. A client in another project doesn't
+count. The Android client ID is never put in the app; Google matches it by
+package name + SHA-1, and the app keeps sending the web client ID.
 
 Without that client, Android reports the sign-in as *cancelled* ("[16] Account
 reauth failed"). The app now shows "Google sign-in isn't set up for this
