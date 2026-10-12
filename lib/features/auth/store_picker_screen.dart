@@ -52,7 +52,7 @@ class StorePickerScreen extends ConsumerWidget {
             ],
             if (session.stores.isEmpty)
               EmptyState(
-                icon: Icons.storefront_outlined,
+                icon: AppIcons.store,
                 title: l10n.noStoresTitle,
                 message: l10n.noStoresMessage,
               ),
@@ -66,8 +66,8 @@ class StorePickerScreen extends ConsumerWidget {
                     title: Text(store.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(humanize(store.role)),
                     trailing: store.id == session.activeStoreId
-                        ? Icon(Icons.check_circle_rounded, color: context.colors.primary)
-                        : const Icon(Icons.chevron_right_rounded),
+                        ? Icon(AppIcons.checkCircleFilled, color: context.colors.primary)
+                        : const Icon(AppIcons.chevronRight),
                     onTap: () async {
                       await ref.read(sessionProvider.notifier).selectStore(store.id);
                       if (switching && context.mounted) Navigator.of(context).pop();
@@ -78,7 +78,7 @@ class StorePickerScreen extends ConsumerWidget {
             const SizedBox(height: Insets.sm),
             OutlinedButton.icon(
               onPressed: () => showCreateStoreSheet(context, ref),
-              icon: const Icon(Icons.add_business_outlined),
+              icon: const Icon(AppIcons.addStore),
               label: Text(l10n.createNewStore),
             ),
             invitations.when(
@@ -119,7 +119,7 @@ class InvitationScreen extends ConsumerWidget {
           final invite = list.where((i) => i.str('id') == id).firstOrNull;
           if (invite == null) {
             return EmptyState(
-              icon: Icons.mark_email_read_outlined,
+              icon: AppIcons.mailRead,
               title: context.l10n.invitationNotFound,
               message: context.l10n.invitationNotFoundMessage,
               action: OutlinedButton(onPressed: () => context.go('/stores'), child: Text(context.l10n.yourStores)),
@@ -179,7 +179,7 @@ class _InvitationTile extends ConsumerWidget {
                 ],
               ),
             ),
-            IconButton(tooltip: context.l10n.decline, onPressed: () => respond(false), icon: const Icon(Icons.close_rounded)),
+            IconButton(tooltip: context.l10n.decline, onPressed: () => respond(false), icon: const Icon(AppIcons.close)),
             FilledButton(onPressed: () => respond(true), style: FilledButton.styleFrom(minimumSize: const Size(72, 40)), child: Text(context.l10n.join)),
           ],
         ),

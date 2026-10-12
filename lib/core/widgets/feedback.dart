@@ -6,43 +6,50 @@ import 'package:flutter/services.dart';
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../network/api_exception.dart';
+import 'premium.dart';
+
+/// One toast style for the whole app: dark floating bar, colored icon badge.
+SnackBar _toast(BuildContext context, {required IconData icon, required Color color, required String message, SnackBarAction? action}) {
+  return SnackBar(
+    action: action,
+    content: Row(children: [
+      Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.22), shape: BoxShape.circle),
+        child: Icon(icon, size: 17, color: color),
+      ),
+      const SizedBox(width: 12),
+      Expanded(child: Text(message, maxLines: 4, overflow: TextOverflow.ellipsis)),
+    ]),
+  );
+}
 
 void showSuccess(BuildContext context, String message) {
   HapticFeedback.lightImpact();
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Row(children: [
-        Icon(Icons.check_circle_rounded, color: context.status.success),
-        const SizedBox(width: 10),
-        Expanded(child: Text(message)),
-      ]),
-    ));
+    ..showSnackBar(_toast(context, icon: AppIcons.check, color: AppColors.mint, message: message));
 }
 
 void showError(BuildContext context, Object error, {VoidCallback? onRetry}) {
   HapticFeedback.mediumImpact();
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      // On-container colors: the default snackbar text is light and was
-      // unreadable on the pale error container.
-      content: Row(children: [
-        Icon(Icons.error_outline_rounded, color: context.colors.onErrorContainer),
-        const SizedBox(width: 10),
-        Expanded(child: Text(errorMessage(error), style: TextStyle(color: context.colors.onErrorContainer))),
-      ]),
-      backgroundColor: context.colors.errorContainer,
-      action: onRetry == null
-          ? null
-          : SnackBarAction(label: context.l10n.retry, textColor: context.colors.onErrorContainer, onPressed: onRetry),
+    ..showSnackBar(_toast(
+      context,
+      icon: AppIcons.warning,
+      color: AppColors.dangerDark,
+      message: errorMessage(error),
+      action: onRetry == null ? null : SnackBarAction(label: context.l10n.retry, onPressed: onRetry),
     ));
 }
 
 void showInfo(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(_toast(context, icon: AppIcons.info, color: AppColors.infoDark, message: message));
 }
 
 /// Bottom-sheet confirmation that states the consequence. Returns true on confirm.
@@ -57,24 +64,40 @@ Future<bool> confirmAction(
     context: context,
     builder: (context) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
+        padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconTile(
+                destructive ? AppIcons.warning : AppIcons.info,
+                color: destructive ? context.colors.error : context.colors.primary,
+                size: 52,
+              ),
+            ),
+            const SizedBox(height: Insets.lg),
+            Text(title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             if (message != null) ...[
               const SizedBox(height: Insets.sm),
-              Text(message, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+              Text(message, style: context.text.bodyMedium?.copyWith(color: context.palette.muted)),
             ],
             const SizedBox(height: Insets.xl),
             FilledButton(
               style: destructive ? FilledButton.styleFrom(backgroundColor: context.colors.error, foregroundColor: context.colors.onError) : null,
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                Navigator.pop(context, true);
+              },
               child: Text(confirmLabel ?? context.l10n.confirm),
             ),
             const SizedBox(height: Insets.sm),
-            OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.cancel),
+            ),
           ],
         ),
       ),
@@ -97,7 +120,23 @@ Future<T?> runWithProgress<T>(
   unawaited(showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())),
+    barrierColor: Colors.black.withValues(alpha: 0.35),
+    builder: (dialogContext) => PopScope(
+      canPop: false,
+      child: Center(
+        child: Container(
+          width: 84,
+          height: 84,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: dialogContext.palette.card,
+            borderRadius: BorderRadius.circular(Radii.xl),
+            boxShadow: dialogContext.palette.shadow,
+          ),
+          child: const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 3)),
+        ),
+      ),
+    ),
   ));
   try {
     final result = await action();
@@ -137,35 +176,33 @@ Future<T?> pickOption<T>(
   T? selected,
   IconData Function(T)? icon,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+  return showAppSheet<T>(
+    context,
+    title: title,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, Insets.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final option in options)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.sm),
-              child: Align(alignment: Alignment.centerLeft, child: Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final option in options)
-                    ListTile(
-                      leading: icon == null ? null : Icon(icon(option)),
-                      title: Text(label(option)),
-                      trailing: option == selected ? Icon(Icons.check_rounded, color: context.colors.primary) : null,
-                      onTap: () => Navigator.pop(context, option),
-                    ),
-                ],
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Material(
+                color: option == selected ? sheetContext.colors.primaryContainer.withValues(alpha: 0.6) : Colors.transparent,
+                borderRadius: BorderRadius.circular(Radii.md),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: icon == null ? null : IconTile(icon(option), size: 38),
+                  title: Text(label(option), style: sheetContext.text.titleSmall?.copyWith(fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600)),
+                  trailing: option == selected ? Icon(AppIcons.checkCircleFilled, color: sheetContext.colors.primary) : null,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.pop(sheetContext, option);
+                  },
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     ),
   );

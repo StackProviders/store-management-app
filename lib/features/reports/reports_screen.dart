@@ -17,7 +17,10 @@ import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 
+const _reportResources = ['sales', 'returns', 'items', 'parties', 'payments', 'purchases', 'expenses'];
+
 final _reportProvider = FutureProvider.autoDispose.family<Json, String>((ref, query) {
+  ref.watch(changesProvider.select((c) => _reportResources.fold<int>(0, (sum, r) => sum + (c[r] ?? 0))));
   return ref.read(apiClientProvider).getJson('/reports/sales', query: Uri.splitQueryString(query));
 });
 
@@ -99,7 +102,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         title: Text(context.l10n.reports),
         actions: [
           if (report.hasValue)
-            IconButton(tooltip: context.l10n.exportCsv, icon: const Icon(Icons.ios_share_rounded), onPressed: () => _export(report.value!)),
+            IconButton(tooltip: context.l10n.exportCsv, icon: const Icon(AppIcons.export), onPressed: () => _export(report.value!)),
         ],
       ),
       body: Column(children: [

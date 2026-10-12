@@ -39,17 +39,18 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
     final store = ref.watch(storeProvider);
-    final reload = Object.hash(_search, _range.key, _paymentStatus, ref.changes(['purchases', 'returns', 'payments']));
+    final reload = Object.hash(_search, _range.key, _paymentStatus);
+    final live = ref.changes(['purchases', 'returns', 'payments']);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.purchases),
-        actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(Icons.assignment_return_outlined), onPressed: () => context.push('/purchase-returns'))],
+        actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns'))],
       ),
       floatingActionButton: (store?.can('purchase', 'create') ?? false)
           ? FloatingActionButton.extended(
               heroTag: 'new-purchase',
               onPressed: () => context.push('/purchases/new'),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(AppIcons.add),
               label: Text(context.l10n.qaNewPurchase),
             )
           : null,
@@ -72,7 +73,8 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
           Expanded(
             child: PagedListView<Purchase>(
               reloadKey: reload,
-              header: _PurchaseSummary(query: _range.toQuery(), reloadKey: reload),
+              liveKey: live,
+              header: _PurchaseSummary(query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
               fetch: (offset, limit) => api.getPage('/purchases', Purchase.fromJson, query: {
                 'search': _search,
                 'paymentStatus': _paymentStatus,
@@ -80,7 +82,7 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
                 'offset': offset,
                 'limit': limit,
               }),
-              empty: EmptyState(icon: Icons.local_shipping_outlined, title: context.l10n.noPurchasesYet),
+              empty: EmptyState(icon: AppIcons.purchase, title: context.l10n.noPurchasesYet),
               itemBuilder: (context, p, _) => ListTile(
                 tileColor: p.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
                 leading: AppAvatar(label: p.partyName, size: 42),
@@ -118,19 +120,14 @@ class _PurchaseSummary extends ConsumerWidget {
     final summary = ref.watch(_purchaseSummaryProvider('${Uri(queryParameters: query).query}|$reloadKey'));
     return summary.maybeWhen(
       orElse: () => const SizedBox(height: Insets.sm),
-      data: (d) => SizedBox(
-        height: 104,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
-          children: [
-            KpiCard(width: 150, label: context.l10n.purchased, value: Text(formatMoneyCompact(d.integer('totalAmount'))), caption: context.l10n.billsCount(d.integer('totalCount'))),
-            const SizedBox(width: Insets.sm),
-            KpiCard(width: 150, label: context.l10n.statusPaid, tone: Tone.success, value: Text(formatMoneyCompact(d.integer('paidAmount')))),
-            const SizedBox(width: Insets.sm),
-            KpiCard(width: 150, label: context.l10n.payable, tone: Tone.warning, value: Text(formatMoneyCompact(d.integer('balance')))),
-          ],
-        ),
+      data: (d) => SummaryStrip(
+        label: context.l10n.purchased,
+        amount: d.integer('totalAmount'),
+        caption: context.l10n.billsCount(d.integer('totalCount')),
+        stats: [
+          SummaryStat(context.l10n.statusPaid, d.integer('paidAmount'), color: context.status.success),
+          SummaryStat(context.l10n.payable, d.integer('balance'), color: context.status.warning),
+        ],
       ),
     );
   }
@@ -182,11 +179,11 @@ class PurchaseDetailScreen extends ConsumerWidget {
                 }
               },
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(Icons.print_outlined), title: Text(context.l10n.print))),
-                if (store?.can('purchase', 'update') ?? false) PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(context.l10n.edit))),
+                PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(AppIcons.print), title: Text(context.l10n.print))),
+                if (store?.can('purchase', 'update') ?? false) PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(AppIcons.edit), title: Text(context.l10n.edit))),
                 if ((store?.can('purchase', 'create') ?? false) && !purchase.value!.isDraft)
-                  PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(Icons.assignment_return_outlined), title: Text(context.l10n.returnItems))),
-                if (store?.can('purchase', 'delete') ?? false) PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline_rounded), title: Text(context.l10n.delete))),
+                  PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(AppIcons.returns), title: Text(context.l10n.returnItems))),
+                if (store?.can('purchase', 'delete') ?? false) PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(AppIcons.delete), title: Text(context.l10n.delete))),
               ],
             ),
         ],
@@ -246,7 +243,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => shareOrPrintInvoice(context, ref, '/purchases/$id/invoice', print: false),
-                    icon: const Icon(Icons.share_outlined),
+                    icon: const Icon(AppIcons.share),
                     label: Text(context.l10n.share),
                   ),
                 ),
@@ -255,7 +252,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: () => context.push('/payments/new?type=OUT&partyId=${purchase.value!.partyId}'),
-                      icon: const Icon(Icons.north_east_rounded),
+                      icon: const Icon(AppIcons.moneyOut),
                       label: Text(context.l10n.payAmount(formatMoney(purchase.value!.due))),
                     ),
                   ),
@@ -468,10 +465,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         children: [
           Card(
             child: ListTile(
-              leading: AppAvatar(label: _supplier?.name ?? context.l10n.supplier, icon: _supplier == null ? Icons.local_shipping_outlined : null, size: 40),
+              leading: AppAvatar(label: _supplier?.name ?? context.l10n.supplier, icon: _supplier == null ? AppIcons.purchase : null, size: 40),
               title: Text(_supplier?.name ?? context.l10n.chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: _supplier?.phone == null ? null : Text(_supplier!.phone!),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(AppIcons.chevronRight),
               onTap: () async {
                 final party = await pickParty(context, type: 'supplier', title: context.l10n.supplier);
                 if (party != null) setState(() => _supplier = party);
@@ -490,7 +487,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
               final item = await pickItem(context, type: 'product', activeOnly: false);
               if (item != null) _add(item);
             },
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(AppIcons.add),
             label: Text(context.l10n.addItem),
           ),
           const SizedBox(height: Insets.md),
@@ -502,7 +499,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(line.item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                    IconButton(onPressed: () => setState(() => _lines.remove(line)), icon: const Icon(Icons.close_rounded)),
+                    IconButton(onPressed: () => setState(() => _lines.remove(line)), icon: const Icon(AppIcons.close)),
                   ]),
                   Row(children: [
                     Expanded(
@@ -526,7 +523,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                     Padding(
                       padding: const EdgeInsets.only(top: Insets.sm),
                       child: ActionChip(
-                        avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                        avatar: const Icon(AppIcons.swap, size: 18),
                         label: Text(context.l10n.unitLabel(line.unitName ?? '')),
                         onPressed: () => setState(() => line.useSecondaryUnit = !line.useSecondaryUnit),
                       ),
@@ -539,8 +536,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                               line.serials.remove(serial);
                               line.quantity = line.serials.length;
                             })),
-                      ActionChip(avatar: const Icon(Icons.qr_code_scanner_rounded, size: 18), label: Text(context.l10n.scan), onPressed: () => _receiveSerials(line)),
-                      ActionChip(avatar: const Icon(Icons.keyboard_rounded, size: 18), label: Text(context.l10n.typeIn), onPressed: () => _typeSerial(line)),
+                      ActionChip(avatar: const Icon(AppIcons.scan, size: 18), label: Text(context.l10n.scan), onPressed: () => _receiveSerials(line)),
+                      ActionChip(avatar: const Icon(AppIcons.keyboard, size: 18), label: Text(context.l10n.typeIn), onPressed: () => _typeSerial(line)),
                     ]),
                   ],
                   Align(alignment: Alignment.centerRight, child: Text(context.l10n.lineTotal(formatMoney(line.total)), style: context.text.bodySmall)),

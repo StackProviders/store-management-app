@@ -1,0 +1,5 @@
+tags:
+  # Design screenshots (test/screens). Skipped in normal runs; regenerate with
+  #   flutter test --tags screenshots --run-skipped --update-goldens
+  screenshots:
+    skip: "Design screenshots; run with --tags screenshots --run-skipped --update-goldens"

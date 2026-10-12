@@ -1,11 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../network/api_exception.dart';
 import '../utils/money.dart';
+import 'premium.dart';
+
+export 'premium.dart';
 
 /// Amount in BDT with tabular figures. [colored] tints positive/negative.
 class MoneyText extends StatelessWidget {
@@ -135,11 +139,22 @@ class StatusChip extends StatelessWidget {
     Localizations.localeOf(context); // rebuild on a language switch
     final color = toneColor(context, tone ?? toneFor(status));
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: dense ? 2 : 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
-      child: Text(
-        label ?? statusLabel(status),
-        style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600, fontSize: dense ? 10.5 : 11.5),
+      padding: EdgeInsets.symmetric(horizontal: dense ? 7 : 9, vertical: dense ? 3 : 4),
+      decoration: BoxDecoration(color: color.withValues(alpha: context.isDark ? 0.18 : 0.11), borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          SizedBox(width: dense ? 4 : 5),
+          Flexible(
+            child: Text(
+              label ?? statusLabel(status),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800, fontSize: dense ? 10.5 : 11.5, letterSpacing: 0.1),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -156,24 +171,22 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title != null) ...[
-              Row(
-                children: [
-                  Expanded(child: Text(title!, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                  ?trailing,
-                ],
-              ),
-              const SizedBox(height: Insets.md),
-            ],
-            child,
+    return AppCard(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null) ...[
+            Row(
+              children: [
+                Expanded(child: Text(title!, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.1))),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: Insets.md),
           ],
-        ),
+          child,
+        ],
       ),
     );
   }
@@ -191,14 +204,14 @@ class KeyValueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueStyle = emphasize
-        ? moneyStyle(context.text.titleMedium, weight: FontWeight.w700)
-        : context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w500);
+        ? moneyStyle(context.text.titleMedium, weight: FontWeight.w800)
+        : context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant))),
+          Expanded(child: Text(label, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
           const SizedBox(width: Insets.md),
           Flexible(
             flex: 2,
@@ -223,25 +236,45 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = context.colors.primary;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Insets.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: context.colors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-              child: Icon(icon, size: 36, color: context.colors.primary),
-            ),
-            const SizedBox(height: Insets.lg),
-            Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600), textAlign: TextAlign.center),
-            if (message != null) ...[
-              const SizedBox(height: Insets.sm),
-              Text(message!, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant), textAlign: TextAlign.center),
+        child: FadeSlideIn(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Layered halo: soft outer ring, tinted disc, icon.
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: primary.withValues(alpha: 0.05)),
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [primary.withValues(alpha: 0.18), primary.withValues(alpha: 0.06)],
+                    ),
+                  ),
+                  child: Icon(icon, size: 34, color: primary),
+                ),
+              ),
+              const SizedBox(height: Insets.lg),
+              Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+              if (message != null) ...[
+                const SizedBox(height: Insets.sm),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: Text(message!, style: context.text.bodyMedium?.copyWith(color: context.palette.muted), textAlign: TextAlign.center),
+                ),
+              ],
+              if (action != null) ...[const SizedBox(height: Insets.xl), action!],
             ],
-            if (action != null) ...[const SizedBox(height: Insets.lg), action!],
-          ],
+          ),
         ),
       ),
     );
@@ -259,12 +292,12 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final apiError = ApiException.from(error);
     final icon = apiError.isNetwork
-        ? Icons.wifi_off_rounded
+        ? AppIcons.wifiOff
         : apiError.isForbidden
-            ? Icons.lock_outline_rounded
+            ? AppIcons.lock
             : apiError.isNotFound
-                ? Icons.search_off_rounded
-                : Icons.error_outline_rounded;
+                ? AppIcons.searchOff
+                : AppIcons.error;
     final l10n = context.l10n;
     final title = apiError.isNetwork
         ? l10n.errorCantConnect
@@ -274,24 +307,30 @@ class ErrorView extends StatelessWidget {
                 ? l10n.errorNotFound
                 : l10n.errorGeneric;
     if (compact) {
-      return ListTile(
-        leading: Icon(icon, color: context.status.danger),
-        title: Text(apiError.message),
-        trailing: onRetry == null ? null : TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+      return AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+        child: Row(
+          children: [
+            IconTile(icon, color: context.status.danger, size: 36),
+            const SizedBox(width: Insets.md),
+            Expanded(child: Text(apiError.message, style: context.text.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis)),
+            if (onRetry != null) TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+          ],
+        ),
       );
     }
     return EmptyState(
       icon: icon,
       title: title,
       message: apiError.message,
-      action: onRetry == null ? null : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(l10n.tryAgain)),
+      action: onRetry == null ? null : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(AppIcons.refresh), label: Text(l10n.tryAgain)),
     );
   }
 }
 
-/// Grey placeholder bars while content loads.
+/// Placeholder bar while content loads (wrap groups in [Shimmer]).
 class SkeletonBox extends StatelessWidget {
-  const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 6});
+  const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 8});
   final double? width;
   final double height;
   final double radius;
@@ -302,40 +341,74 @@ class SkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: context.colors.onSurface.withValues(alpha: 0.07),
+        color: context.colors.onSurface.withValues(alpha: context.isDark ? 0.09 : 0.065),
         borderRadius: BorderRadius.circular(radius),
       ),
     );
   }
 }
 
+/// A light sweep across skeletons so loading feels alive (off with reduced motion).
+class Shimmer extends StatelessWidget {
+  const Shimmer({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.reduceMotion) return child;
+    return child
+        .animate(onPlay: (controller) => controller.repeat())
+        .shimmer(duration: 1400.ms, color: context.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.7));
+  }
+}
+
+/// Card-row skeletons matching the app's list rows. A plain column (not a
+/// scroll view), so it also works inside slivers that measure their child.
 class SkeletonList extends StatelessWidget {
-  const SkeletonList({super.key, this.count = 8, this.padding = const EdgeInsets.all(Insets.lg)});
+  const SkeletonList({super.key, this.count = 7, this.padding = const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.lg)});
   final int count;
   final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: padding,
-      itemCount: count,
-      separatorBuilder: (_, _) => const SizedBox(height: Insets.md),
-      itemBuilder: (_, _) => const Row(
-        children: [
-          SkeletonBox(width: 44, height: 44, radius: 22),
-          SizedBox(width: Insets.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [SkeletonBox(width: 160), SizedBox(height: 8), SkeletonBox(width: 100, height: 12)],
-            ),
+    return ClipRect(
+      child: Shimmer(
+        child: Padding(
+          padding: padding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < count; i++) ...[
+                if (i > 0) const SizedBox(height: Insets.sm),
+                _skeletonRow(context),
+              ],
+            ],
           ),
-          SkeletonBox(width: 70),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _skeletonRow(BuildContext context) => Container(
+          padding: const EdgeInsets.all(Insets.md + 2),
+          decoration: BoxDecoration(color: context.palette.card, borderRadius: BorderRadius.circular(Radii.lg)),
+          child: const Row(
+            children: [
+              SkeletonBox(width: 44, height: 44, radius: 14),
+              SizedBox(width: Insets.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [SkeletonBox(width: 150), SizedBox(height: 8), SkeletonBox(width: 96, height: 11)],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [SkeletonBox(width: 72), SizedBox(height: 8), SkeletonBox(width: 44, height: 11)],
+              ),
+            ],
+          ),
+        );
 }
 
 /// Loading / error / data for an [AsyncValue].
@@ -360,7 +433,7 @@ class AsyncValueView<T> extends StatelessWidget {
 
 /// Network image (ImageKit-aware) or initials fallback.
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, this.imageUrl, required this.label, this.size = 44, this.square = false, this.icon});
+  const AppAvatar({super.key, this.imageUrl, required this.label, this.size = 44, this.square = false, this.icon, this.glass = false});
 
   final String? imageUrl;
   final String label;
@@ -368,24 +441,33 @@ class AppAvatar extends StatelessWidget {
   final bool square;
   final IconData? icon;
 
+  /// White-on-glass initials for gradient headers.
+  final bool glass;
+
+  /// First letters of the first two words that start with a letter
+  /// ("Redmi Note 13 (8/256)" → RN), so codes and sizes don't leak in.
   String get _initials {
-    final parts = label.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+    final words = label.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (words.isEmpty) return '?';
+    final lettered = words.where((w) => RegExp(r'^\p{L}', unicode: true).hasMatch(w)).toList();
+    final source = lettered.isEmpty ? words : lettered;
+    final first = String.fromCharCode(source.first.runes.first);
+    if (source.length == 1) return first.toUpperCase();
+    return (first + String.fromCharCode(source[1].runes.first)).toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    final radius = square ? BorderRadius.circular(10) : BorderRadius.circular(size / 2);
+    final radius = square ? BorderRadius.circular(size * 0.3) : BorderRadius.circular(size / 2);
+    final tint = glass ? Colors.white : (icon != null ? context.colors.primary : avatarTint(label));
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: context.colors.primary.withValues(alpha: 0.12), borderRadius: radius),
+      decoration: BoxDecoration(color: tint.withValues(alpha: glass ? 0.2 : (context.isDark ? 0.22 : 0.13)), borderRadius: radius),
       child: icon != null
-          ? Icon(icon, color: context.colors.primary, size: size * 0.5)
-          : Text(_initials, style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700, fontSize: size * 0.36)),
+          ? Icon(icon, color: tint, size: size * 0.5)
+          : Text(_initials, style: TextStyle(color: tint, fontWeight: FontWeight.w800, fontSize: size * 0.36, letterSpacing: -0.2)),
     );
     final url = imageUrl;
     if (url == null || url.isEmpty) return fallback;
@@ -432,41 +514,34 @@ class KpiCard extends StatelessWidget {
     final color = tone == null ? context.colors.primary : toneColor(context, tone!);
     return SizedBox(
       width: width,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(Insets.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(Insets.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 18, color: color),
-                      const SizedBox(width: 6),
-                    ],
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: context.text.labelMedium?.copyWith(color: context.colors.onSurfaceVariant),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Insets.sm),
-                DefaultTextStyle.merge(style: moneyStyle(context.text.titleLarge, weight: FontWeight.w700), child: value),
-                if (caption != null) ...[
-                  const SizedBox(height: 2),
-                  Text(caption!, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant), maxLines: 1),
-                ],
+                if (icon != null) IconTile(icon!, color: color, size: 34),
+                const Spacer(),
+                if (onTap != null) Icon(AppIcons.chevronRight, size: 14, color: context.palette.subtle),
               ],
             ),
-          ),
+            const SizedBox(height: Insets.md),
+            Text(
+              label,
+              style: context.text.labelMedium?.copyWith(color: context.palette.muted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            DefaultTextStyle.merge(style: moneyStyle(context.text.titleLarge, weight: FontWeight.w800), child: value),
+            if (caption != null) ...[
+              const SizedBox(height: 2),
+              Text(caption!, style: context.text.bodySmall?.copyWith(color: context.palette.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ],
         ),
       ),
     );
@@ -489,7 +564,7 @@ class SectionLabel extends StatelessWidget {
           Expanded(
             child: Text(
               text.toUpperCase(),
-              style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant, letterSpacing: 0.8, fontWeight: FontWeight.w700),
+              style: context.text.labelSmall?.copyWith(color: context.palette.subtle, letterSpacing: 1.0, fontWeight: FontWeight.w800),
             ),
           ),
           ?trailing,
@@ -507,15 +582,19 @@ class BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.theme.scaffoldBackgroundColor,
-      elevation: 8,
-      shadowColor: Colors.black26,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.xl)),
+        border: Border(top: BorderSide(color: context.palette.hairline)),
+        boxShadow: context.palette.shadow,
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [?top, child]),
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md + 2, Insets.lg, Insets.md),
+          // Primary actions span the full width (docs/UI_UX.md §2 touch targets).
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, child]),
         ),
       ),
     );

@@ -443,6 +443,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   if (_settings.warrantyEnabled) ...[
                     const SizedBox(height: Insets.md),
                     DropdownButtonFormField<String>(
+                      icon: const Icon(AppIcons.expandMore, size: 16),
                       initialValue: warrantyOptions.any((w) => w.label == warranty) ? warranty : null,
                       decoration: InputDecoration(labelText: sheetContext.l10n.warranty),
                       items: [
@@ -584,18 +585,23 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.check_circle_rounded, size: 64, color: sheetContext.status.success),
-              const SizedBox(height: Insets.md),
+              const Center(child: SuccessBadge()),
+              const SizedBox(height: Insets.lg),
               Text(draft ? sheetContext.l10n.draftSaved : sheetContext.l10n.saleCompleted, textAlign: TextAlign.center, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-              Text(formatMoney(total), textAlign: TextAlign.center, style: moneyStyle(sheetContext.text.headlineSmall)),
+              const SizedBox(height: Insets.xs),
+              Center(child: CountUpMoney(total, style: sheetContext.text.headlineMedium)),
               const SizedBox(height: Insets.xl),
               if (!draft) ...[
-                FilledButton.icon(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: const Icon(Icons.share_outlined), label: Text(sheetContext.l10n.shareInvoice)),
+                GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: sheetContext.l10n.shareInvoice),
                 const SizedBox(height: Insets.sm),
-                OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(Icons.print_outlined), label: Text(sheetContext.l10n.print)),
-                const SizedBox(height: Insets.sm),
-              ],
-              OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(Icons.add_rounded), label: Text(sheetContext.l10n.newSale)),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(sheetContext.l10n.print))),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add, size: 18), label: Text(sheetContext.l10n.newSale))),
+                ]),
+              ] else
+                OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add), label: Text(sheetContext.l10n.newSale)),
+              const SizedBox(height: Insets.xs),
               TextButton(onPressed: () => Navigator.pop(sheetContext, 'view'), child: Text(sheetContext.l10n.viewSale)),
             ],
           ),
@@ -700,7 +706,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   Widget build(BuildContext context) {
     final store = ref.watch(storeProvider);
     if (store != null && !store.can('sales', _isEdit ? 'update' : 'create')) {
-      return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.lock_outline_rounded, title: context.l10n.errorNoAccess, message: context.l10n.noAccessSales));
+      return Scaffold(appBar: AppBar(), body: EmptyState(icon: AppIcons.lock, title: context.l10n.errorNoAccess, message: context.l10n.noAccessSales));
     }
     if (_loadingEdit) return Scaffold(appBar: AppBar(title: Text(context.l10n.editSale)), body: const SkeletonList());
     if (_loadError != null) {
@@ -748,25 +754,48 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           Row(
             children: [
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
+                child: Pressable(
                   onTap: _pickItem,
-                  child: InputDecorator(
-                    decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), isDense: true),
-                    child: Text(context.l10n.searchOrAddItem, style: TextStyle(color: context.colors.onSurfaceVariant)),
+                  child: Container(
+                    height: 52,
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                    decoration: BoxDecoration(
+                      color: context.palette.card,
+                      borderRadius: BorderRadius.circular(Radii.md + 2),
+                      border: Border.all(color: context.palette.hairline),
+                    ),
+                    child: Row(children: [
+                      Icon(AppIcons.search, size: 20, color: context.palette.muted),
+                      const SizedBox(width: Insets.md),
+                      Expanded(
+                        child: Text(
+                          context.l10n.searchOrAddItem,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodyMedium?.copyWith(color: context.palette.subtle),
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
               ),
               const SizedBox(width: Insets.sm),
-              IconButton.filledTonal(tooltip: context.l10n.scan, onPressed: _scanToCart, icon: const Icon(Icons.qr_code_scanner_rounded)),
-              IconButton.filledTonal(tooltip: context.l10n.findByPhoto, onPressed: _visualSearch, icon: const Icon(Icons.image_search_rounded)),
+              Tooltip(
+                message: context.l10n.findByPhoto,
+                child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
+              ),
+              const SizedBox(width: Insets.sm),
+              Tooltip(
+                message: context.l10n.scan,
+                child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+              ),
             ],
           ),
           const SizedBox(height: Insets.md),
           if (_lines.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
-              child: EmptyState(icon: Icons.shopping_cart_outlined, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
+              child: EmptyState(icon: AppIcons.cart, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
             )
           else
             for (final line in _lines)
@@ -778,8 +807,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   background: Container(
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: Insets.xl),
-                    decoration: BoxDecoration(color: context.colors.errorContainer, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(Icons.delete_outline_rounded, color: context.colors.onErrorContainer),
+                    decoration: BoxDecoration(color: context.status.danger.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.lg)),
+                    child: Icon(AppIcons.delete, color: context.status.danger),
                   ),
                   onDismissed: (_) => _removeLine(line),
                   child: _LineCard(
@@ -797,10 +826,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ),
               ),
           if (_lines.isNotEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
-                child: Column(children: [
+            AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
+              child: Column(children: [
                   KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
                   InkWell(
                     onTap: _editDiscount,
@@ -810,12 +838,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                       valueWidget: Row(mainAxisSize: MainAxisSize.min, children: [
                         Text(_discount == 0 ? context.l10n.add : '- ${formatMoney(_discount)}', style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w600)),
                         const SizedBox(width: 4),
-                        Icon(Icons.edit_outlined, size: 16, color: context.colors.primary),
+                        Icon(AppIcons.edit, size: 16, color: context.colors.primary),
                       ]),
                     ),
                   ),
                 ]),
-              ),
             ),
         ],
       ),
@@ -827,16 +854,21 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.l10n.itemCount(_lines.fold<int>(0, (s, l) => s + l.quantity)), style: context.text.labelMedium),
-                  MoneyText(_total, style: context.text.headlineSmall, weight: FontWeight.w800),
+                  Text(
+                    '${context.l10n.total} · ${context.l10n.itemCount(_lines.fold<int>(0, (s, l) => s + l.quantity))}',
+                    style: context.text.labelMedium?.copyWith(color: context.palette.muted),
+                  ),
+                  CountUpMoney(_total, duration: const Duration(milliseconds: 350), style: context.text.headlineSmall),
                 ],
               ),
             ),
-            FilledButton.icon(
-              onPressed: _lines.isEmpty ? null : _checkout,
-              style: FilledButton.styleFrom(minimumSize: const Size(150, 52)),
-              icon: const Icon(Icons.payments_outlined),
-              label: Text(_isEdit ? context.l10n.save : context.l10n.collect),
+            SizedBox(
+              width: 170,
+              child: GradientButton(
+                onPressed: _lines.isEmpty ? null : _checkout,
+                icon: _isEdit ? AppIcons.check : AppIcons.payments,
+                label: _isEdit ? context.l10n.save : context.l10n.collect,
+              ),
             ),
           ],
         ),
@@ -928,20 +960,21 @@ class _CustomerCardState extends State<_CustomerCard> {
   @override
   Widget build(BuildContext context) {
     final party = widget.party;
-    return Card(
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: Insets.xs),
       child: Column(
         children: [
           ListTile(
-            leading: AppAvatar(label: party?.name ?? 'Walk in', icon: party == null ? Icons.person_outline_rounded : null, size: 40),
-            title: Text(party?.name ?? context.l10n.walkInCustomer, style: const TextStyle(fontWeight: FontWeight.w600)),
+            leading: AppAvatar(label: party?.name ?? 'Walk in', icon: party == null ? AppIcons.person : null, size: 44),
+            title: Text(party?.name ?? context.l10n.walkInCustomer, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(party == null
                 ? context.l10n.tapToChooseCustomer
                 : [?party.phone, if (party.balance != 0) context.l10n.dueAmount(formatMoney(party.balance))].join(' · ')),
             trailing: party != null
-                ? IconButton(tooltip: context.l10n.removeCustomer, icon: const Icon(Icons.close_rounded), onPressed: widget.onClear)
+                ? IconButton(tooltip: context.l10n.removeCustomer, icon: const Icon(AppIcons.close), onPressed: widget.onClear)
                 : IconButton(
                     tooltip: context.l10n.walkInDetails,
-                    icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.edit_note_rounded),
+                    icon: Icon(_expanded ? AppIcons.expandLess : AppIcons.note),
                     onPressed: () => setState(() => _expanded = !_expanded),
                   ),
             onTap: widget.onPick,
@@ -975,40 +1008,37 @@ class _LineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = line.item;
     final overStock = item.tracksStock && line.baseQuantity > item.currentStock;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onEdit,
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.md),
-          child: Column(
+    return AppCard(
+      onTap: onEdit,
+      padding: const EdgeInsets.all(Insets.md + 2),
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 44),
+                  AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 48),
                   const SizedBox(width: Insets.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Text('${formatMoney(line.unitPrice)} / ${line.unitName ?? 'unit'}', style: context.text.bodySmall),
                         if (line.warrantyLabel != null) Text(context.l10n.warrantyWithLabel(line.warrantyLabel!), style: context.text.bodySmall?.copyWith(color: context.status.info)),
                       ],
                     ),
                   ),
-                  MoneyText(line.total, style: context.text.titleMedium),
+                  MoneyText(line.total, style: context.text.titleMedium, weight: FontWeight.w800),
                 ],
               ),
-              const SizedBox(height: Insets.sm),
+              const SizedBox(height: Insets.md),
               Row(
                 children: [
                   if (item.serialNoTracking)
                     ActionChip(
-                      avatar: const Icon(Icons.qr_code_2_rounded, size: 18),
+                      avatar: const Icon(AppIcons.qrCode, size: 18),
                       label: Text(line.serials.isEmpty ? context.l10n.pickSerial : context.l10n.serialCount(line.serials.length)),
                       onPressed: onSerials,
                     )
@@ -1023,7 +1053,7 @@ class _LineCard extends StatelessWidget {
                   const SizedBox(width: Insets.sm),
                   if (line.hasSecondary)
                     ActionChip(
-                      avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      avatar: const Icon(AppIcons.swap, size: 18),
                       label: Text(line.unitName ?? ''),
                       onPressed: onUnitToggle,
                     ),
@@ -1033,8 +1063,6 @@ class _LineCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
     );
   }
 }
@@ -1067,33 +1095,50 @@ class _Stepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget round(IconData icon, VoidCallback? onTap, {bool primary = false}) => Pressable(
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+          scale: 0.9,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 150),
+            opacity: onTap == null ? 0.35 : 1,
+            child: Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: primary ? context.colors.primary : context.palette.card,
+                shape: BoxShape.circle,
+                boxShadow: primary || context.isDark ? null : const [BoxShadow(color: Color(0x12000000), blurRadius: 4, offset: Offset(0, 1))],
+              ),
+              child: Icon(icon, size: 16, color: primary ? context.colors.onPrimary : context.colors.onSurface),
+            ),
+          ),
+        );
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: context.colors.outlineVariant), borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: value > 1
-                ? () {
-                    HapticFeedback.selectionClick();
-                    onChanged(value - 1);
-                  }
-                : null,
-            icon: const Icon(Icons.remove_rounded),
-          ),
+          round(AppIcons.remove, value > 1 ? () => onChanged(value - 1) : null),
           InkWell(
+            borderRadius: BorderRadius.circular(8),
             onTap: () => _type(context),
-            child: SizedBox(width: 36, child: Text('$value', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+            child: SizedBox(
+              width: 40,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                child: Text('$value', key: ValueKey(value), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
+              ),
+            ),
           ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              onChanged(value + 1);
-            },
-            icon: const Icon(Icons.add_rounded),
-          ),
+          round(AppIcons.add, () => onChanged(value + 1), primary: true),
         ],
       ),
     );
@@ -1149,13 +1194,13 @@ class _SerialPickerState extends ConsumerState<_SerialPicker> {
           padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
           child: Row(children: [
             Expanded(child: Text(context.l10n.serialNumbersFor(widget.item.name), style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis)),
-            IconButton.filledTonal(onPressed: _scan, icon: const Icon(Icons.qr_code_scanner_rounded)),
+            IconButton.filledTonal(onPressed: _scan, icon: const Icon(AppIcons.scan)),
           ]),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
           child: TextField(
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: context.l10n.filter, isDense: true),
+            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: context.l10n.filter, isDense: true),
             onChanged: (v) => setState(() => _filter = v),
           ),
         ),
@@ -1165,7 +1210,7 @@ class _SerialPickerState extends ConsumerState<_SerialPicker> {
               : _available == null
                   ? const SkeletonList()
                   : list.isEmpty
-                      ? EmptyState(icon: Icons.qr_code_2_rounded, title: context.l10n.noSerialsInStock, message: context.l10n.receiveSerialsFirst)
+                      ? EmptyState(icon: AppIcons.qrCode, title: context.l10n.noSerialsInStock, message: context.l10n.receiveSerialsFirst)
                       : ListView(
                           children: [
                             for (final serial in list)
@@ -1228,10 +1273,17 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(children: [
-              Expanded(child: Text(context.l10n.collectPayment, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
-              MoneyText(widget.total, style: context.text.titleLarge, weight: FontWeight.w800),
-            ]),
+            Text(context.l10n.collectPayment, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: Insets.md),
+            HeroCard(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md + 2),
+              radius: Radii.lg,
+              child: Row(children: [
+                Text(context.l10n.total, style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.8))),
+                const Spacer(),
+                MoneyText(widget.total, style: context.text.headlineSmall?.copyWith(color: Colors.white), weight: FontWeight.w800),
+              ]),
+            ),
             const SizedBox(height: Insets.lg),
             ChoiceChips<String>(
               options: paymentMethods,
@@ -1250,19 +1302,25 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
               ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _received.text = '0')),
             ]),
             const SizedBox(height: Insets.md),
-            if (change > 0)
-              StatusChip('paid', label: context.l10n.giveChange(formatMoney(change)))
-            else if (due > 0)
-              StatusChip(
-                received > 0 ? 'partial' : 'unpaid',
-                label: widget.hasParty ? context.l10n.willBeDue(formatMoney(due)) : context.l10n.addCustomerToTrackDue(formatMoney(due)),
-              ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: change > 0
+                  ? _CheckoutNote(key: const ValueKey('change'), icon: AppIcons.coins, color: context.status.success, text: context.l10n.giveChange(formatMoney(change)))
+                  : due > 0
+                      ? _CheckoutNote(
+                          key: ValueKey('due$due'),
+                          icon: AppIcons.due,
+                          color: received > 0 ? context.status.warning : context.status.danger,
+                          text: widget.hasParty ? context.l10n.willBeDue(formatMoney(due)) : context.l10n.addCustomerToTrackDue(formatMoney(due)),
+                        )
+                      : const SizedBox.shrink(),
+            ),
             const SizedBox(height: Insets.md),
             AppTextField(controller: _notes, label: context.l10n.noteOptional, maxLines: 2),
             const SizedBox(height: Insets.md),
             PhotoPickerField(urls: _photos, purpose: 'sales', maxPhotos: 1, label: context.l10n.attachPhotoOptional, onChanged: (v) => setState(() => _photos = v)),
             const SizedBox(height: Insets.xl),
-            FilledButton.icon(
+            GradientButton(
               onPressed: () => Navigator.pop(
                 context,
                 _CheckoutResult(
@@ -1272,12 +1330,31 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                   imageUrl: _photos.isEmpty ? null : _photos.first,
                 ),
               ),
-              icon: const Icon(Icons.check_rounded),
-              label: Text(context.l10n.completeSale),
+              icon: AppIcons.check,
+              label: context.l10n.completeSale,
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Change to give / amount that stays due, under the received field.
+class _CheckoutNote extends StatelessWidget {
+  const _CheckoutNote({super.key, required this.icon, required this.color, required this.text});
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm + 2),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md)),
+        child: Row(children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: Insets.sm),
+          Expanded(child: Text(text, style: context.text.labelLarge?.copyWith(color: color))),
+        ]),
+      );
 }

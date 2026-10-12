@@ -39,14 +39,17 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
     final store = ref.watch(storeProvider);
-    final reload = Object.hash(_search, _range.key, _status, _paymentStatus, ref.changes(['sales', 'returns', 'payments']));
+    final reload = Object.hash(_search, _range.key, _status, _paymentStatus);
+    final live = ref.changes(['sales', 'returns', 'payments']);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.sales),
+        title: LargeTitle(l10n.sales),
         actions: [
-          IconButton(tooltip: l10n.salesReturns, icon: const Icon(Icons.assignment_return_outlined), onPressed: () => context.push('/sales-returns')),
-          IconButton(tooltip: l10n.warrantyChecker, icon: const Icon(Icons.verified_user_outlined), onPressed: () => context.push('/warranty')),
+          TonalIconButton(tooltip: l10n.salesReturns, icon: AppIcons.returns, onPressed: () => context.push('/sales-returns')),
+          const SizedBox(width: Insets.sm),
+          TonalIconButton(tooltip: l10n.warrantyChecker, icon: AppIcons.warranty, onPressed: () => context.push('/warranty')),
+          const SizedBox(width: Insets.lg),
         ],
       ),
       body: Column(
@@ -75,14 +78,15 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
           Expanded(
             child: PagedListView<Sale>(
               reloadKey: reload,
-              header: _SalesSummary(query: _range.toQuery(), reloadKey: reload, showProfit: store?.viewPurchasePrice ?? false),
+              liveKey: live,
+              header: _SalesSummary(query: _range.toQuery(), reloadKey: Object.hash(reload, live), showProfit: store?.viewPurchasePrice ?? false),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
               empty: EmptyState(
-                icon: Icons.receipt_long_outlined,
+                icon: AppIcons.sales,
                 title: _search.isEmpty ? l10n.noSalesYet : l10n.noSalesMatch,
                 message: _search.isEmpty ? l10n.firstSaleHint : null,
                 action: (store?.can('sales', 'create') ?? false) && _search.isEmpty
-                    ? FilledButton.icon(onPressed: () => context.push('/pos'), icon: const Icon(Icons.point_of_sale_rounded), label: Text(l10n.newSale))
+                    ? FilledButton.icon(onPressed: () => context.push('/pos'), icon: const Icon(AppIcons.pos), label: Text(l10n.newSale))
                     : null,
               ),
               itemBuilder: (context, sale, _) => SaleTile(sale: sale),
@@ -117,10 +121,10 @@ class SaleTile extends ConsumerWidget {
         _ => context.l10n.view,
       },
       icon: (o) => switch (o) {
-        'share' => Icons.share_outlined,
-        'collect' => Icons.payments_outlined,
-        'edit' => Icons.edit_outlined,
-        _ => Icons.receipt_long_outlined,
+        'share' => AppIcons.share,
+        'collect' => AppIcons.payments,
+        'edit' => AppIcons.edit,
+        _ => AppIcons.sales,
       },
     );
     if (!context.mounted) return;
@@ -141,19 +145,22 @@ class SaleTile extends ConsumerWidget {
     return ListTile(
       onLongPress: () => _actions(context, ref),
       tileColor: sale.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
-      leading: AppAvatar(label: sale.partyName, size: 42),
-      title: Text(sale.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(
-        [sale.invoiceNumber, formatDateTime(sale.date), if (sale.itemCount > 0) context.l10n.itemCount(sale.itemCount)].join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      leading: AppAvatar(label: sale.partyName, size: 44, square: true),
+      title: Text(sale.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Text(
+          [sale.invoiceNumber, timeAgo(sale.date), if (sale.itemCount > 0) context.l10n.itemCount(sale.itemCount)].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MoneyText(sale.total, style: context.text.bodyLarge),
-          const SizedBox(height: 3),
+          MoneyText(sale.total, style: context.text.titleSmall, weight: FontWeight.w800),
+          const SizedBox(height: 4),
           sale.isDraft ? const StatusChip('draft', dense: true) : StatusChip(sale.paymentStatus, dense: true),
         ],
       ),
@@ -180,23 +187,15 @@ class _SalesSummary extends ConsumerWidget {
     final l10n = context.l10n;
     return summary.maybeWhen(
       orElse: () => const SizedBox(height: Insets.sm),
-      data: (data) => SizedBox(
-        height: 104,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
-          children: [
-            KpiCard(width: 150, label: l10n.totalSales, value: Text(formatMoneyCompact(data.integer('totalSalesAmount'))), caption: l10n.invoicesCount(data.integer('totalCount'))),
-            const SizedBox(width: Insets.sm),
-            KpiCard(width: 150, label: l10n.received, tone: Tone.success, value: Text(formatMoneyCompact(data.integer('receivedAmount')))),
-            const SizedBox(width: Insets.sm),
-            KpiCard(width: 150, label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(data.integer('balance')))),
-            if (showProfit && data.containsKey('profit')) ...[
-              const SizedBox(width: Insets.sm),
-              KpiCard(width: 150, label: l10n.profit, tone: Tone.success, value: Text(formatMoneyCompact(data.integer('profit')))),
-            ],
-          ],
-        ),
+      data: (data) => SummaryStrip(
+        label: l10n.totalSales,
+        amount: data.integer('totalSalesAmount'),
+        caption: l10n.invoicesCount(data.integer('totalCount')),
+        stats: [
+          SummaryStat(l10n.received, data.integer('receivedAmount'), color: context.status.success),
+          SummaryStat(l10n.due, data.integer('balance'), color: context.status.warning),
+          if (showProfit && data.containsKey('profit')) SummaryStat(l10n.profit, data.integer('profit'), color: context.colors.primary),
+        ],
       ),
     );
   }

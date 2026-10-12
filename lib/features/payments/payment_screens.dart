@@ -38,7 +38,8 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
     final canCreate = ref.watch(storeProvider)?.can('payment', 'create') ?? false;
-    final reload = Object.hash(_type, _range.key, _method, ref.changes(['payments']));
+    final reload = Object.hash(_type, _range.key, _method);
+    final live = ref.changes(['payments']);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.payments)),
@@ -46,7 +47,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
           ? FloatingActionButton.extended(
               heroTag: 'new-payment',
               onPressed: () => context.push('/payments/new?type=$_type'),
-              icon: Icon(_type == 'IN' ? Icons.south_west_rounded : Icons.north_east_rounded),
+              icon: Icon(_type == 'IN' ? AppIcons.moneyIn : AppIcons.moneyOut),
               label: Text(_type == 'IN' ? l10n.qaPaymentIn : l10n.qaPaymentOut),
             )
           : null,
@@ -56,8 +57,8 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'IN', label: Text(l10n.received), icon: const Icon(Icons.south_west_rounded)),
-                ButtonSegment(value: 'OUT', label: Text(l10n.paidOut), icon: const Icon(Icons.north_east_rounded)),
+                ButtonSegment(value: 'IN', label: Text(l10n.received), icon: const Icon(AppIcons.moneyIn)),
+                ButtonSegment(value: 'OUT', label: Text(l10n.paidOut), icon: const Icon(AppIcons.moneyOut)),
               ],
               selected: {_type},
               onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -76,7 +77,8 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
           Expanded(
             child: PagedListView<Payment>(
               reloadKey: reload,
-              header: _PaymentSummary(type: _type, query: _range.toQuery(), reloadKey: reload),
+              liveKey: live,
+              header: _PaymentSummary(type: _type, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
               fetch: (offset, limit) => api.getPage('/payments', Payment.fromJson, query: {
                 'type': _type,
                 'paymentMethod': _method,
@@ -84,11 +86,11 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
                 'offset': offset,
                 'limit': limit,
               }),
-              empty: EmptyState(icon: Icons.payments_outlined, title: l10n.noPaymentsYet),
+              empty: EmptyState(icon: AppIcons.payments, title: l10n.noPaymentsYet),
               itemBuilder: (context, p, _) => ListTile(
                 leading: CircleAvatar(
                   backgroundColor: (p.isIn ? context.status.success : context.status.danger).withValues(alpha: 0.12),
-                  child: Icon(p.isIn ? Icons.south_west_rounded : Icons.north_east_rounded, color: p.isIn ? context.status.success : context.status.danger),
+                  child: Icon(p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut, color: p.isIn ? context.status.success : context.status.danger),
                 ),
                 title: Text(p.partyName ?? l10n.party, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${paymentMethodLabel(p.paymentMethod)} · ${formatDate(p.paymentDate)}${p.receiptNo == null ? '' : ' · #${p.receiptNo}'}'),
@@ -119,14 +121,11 @@ class _PaymentSummary extends ConsumerWidget {
     final summary = ref.watch(_paymentSummaryProvider('$q|$reloadKey'));
     return summary.maybeWhen(
       orElse: () => const SizedBox(height: Insets.sm),
-      data: (d) => Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
-        child: KpiCard(
-          label: type == 'IN' ? context.l10n.totalReceived : context.l10n.totalPaid,
-          tone: type == 'IN' ? Tone.success : Tone.danger,
-          value: Text(formatMoney(d.integer('totalAmount'))),
-          caption: context.l10n.paymentsCount(d.integer('count')),
-        ),
+      data: (d) => SummaryStrip(
+        icon: type == 'IN' ? AppIcons.moneyIn : AppIcons.moneyOut,
+        label: type == 'IN' ? context.l10n.totalReceived : context.l10n.totalPaid,
+        amount: d.integer('totalAmount'),
+        caption: context.l10n.paymentsCount(d.integer('count')),
       ),
     );
   }
@@ -155,7 +154,7 @@ class PaymentDetailScreen extends ConsumerWidget {
           if (payment.hasValue)
             IconButton(
               tooltip: l10n.shareReceipt,
-              icon: const Icon(Icons.share_outlined),
+              icon: const Icon(AppIcons.share),
               onPressed: () async {
                 final p = payment.value!;
                 final bytes = await runWithProgress(
@@ -166,10 +165,10 @@ class PaymentDetailScreen extends ConsumerWidget {
               },
             ),
           if (payment.hasValue && (store?.can('payment', 'update') ?? false))
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/payments/$id/edit')),
+            IconButton(icon: const Icon(AppIcons.edit), onPressed: () => context.push('/payments/$id/edit')),
           if (payment.hasValue && (store?.can('payment', 'delete') ?? false))
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(context, title: l10n.deletePaymentTitle, message: l10n.deletePaymentBody, confirmLabel: l10n.delete, destructive: true);
                 if (!ok || !context.mounted) return;
@@ -189,7 +188,7 @@ class PaymentDetailScreen extends ConsumerWidget {
           children: [
             SectionCard(
               child: Column(children: [
-                Icon(p.isIn ? Icons.south_west_rounded : Icons.north_east_rounded, size: 36, color: p.isIn ? context.status.success : context.status.danger),
+                Icon(p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut, size: 36, color: p.isIn ? context.status.success : context.status.danger),
                 const SizedBox(height: Insets.sm),
                 MoneyText(p.amount, style: context.text.headlineMedium, weight: FontWeight.w800),
                 Text(p.isIn ? l10n.receivedFrom(p.partyName ?? l10n.party) : l10n.paidTo(p.partyName ?? l10n.party)),
@@ -210,7 +209,7 @@ class PaymentDetailScreen extends ConsumerWidget {
               ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(p.imageUrl!, height: 220, fit: BoxFit.cover)),
             ],
             const SizedBox(height: Insets.md),
-            OutlinedButton.icon(onPressed: () => context.push('/parties/${p.partyId}'), icon: const Icon(Icons.person_outline_rounded), label: Text(l10n.openParty)),
+            OutlinedButton.icon(onPressed: () => context.push('/parties/${p.partyId}'), icon: const Icon(AppIcons.person), label: Text(l10n.openParty)),
           ],
         ),
       ),
@@ -389,8 +388,8 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           if (!_isEdit)
             SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'IN', label: Text(l10n.received), icon: const Icon(Icons.south_west_rounded)),
-                ButtonSegment(value: 'OUT', label: Text(l10n.paidOut), icon: const Icon(Icons.north_east_rounded)),
+                ButtonSegment(value: 'IN', label: Text(l10n.received), icon: const Icon(AppIcons.moneyIn)),
+                ButtonSegment(value: 'OUT', label: Text(l10n.paidOut), icon: const Icon(AppIcons.moneyOut)),
               ],
               selected: {_type},
               onSelectionChanged: (s) {
@@ -405,10 +404,10 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           const SizedBox(height: Insets.md),
           Card(
             child: ListTile(
-              leading: AppAvatar(label: _party?.name ?? l10n.party, icon: _party == null ? Icons.person_search_outlined : null, size: 40),
+              leading: AppAvatar(label: _party?.name ?? l10n.party, icon: _party == null ? AppIcons.personSearch : null, size: 40),
               title: Text(_party?.name ?? (_type == 'IN' ? l10n.chooseCustomer : l10n.chooseSupplier), style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: _party == null ? null : Text(_party!.balance == 0 ? l10n.noBalance : l10n.balanceAmount(formatMoney(_party!.balance))),
-              trailing: _isEdit ? null : const Icon(Icons.chevron_right_rounded),
+              trailing: _isEdit ? null : const Icon(AppIcons.chevronRight),
               onTap: _isEdit
                   ? null
                   : () async {

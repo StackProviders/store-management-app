@@ -39,7 +39,8 @@ class _OnlineOrdersScreenState extends ConsumerState<OnlineOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
-    final reload = Object.hash(_status, _search, ref.changes(['onlineOrders']));
+    final reload = Object.hash(_status, _search);
+    final live = ref.changes(['onlineOrders']);
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.onlineOrders)),
       body: Column(children: [
@@ -69,10 +70,11 @@ class _OnlineOrdersScreenState extends ConsumerState<OnlineOrdersScreen> {
         Expanded(
           child: PagedListView<OnlineOrder>(
             reloadKey: reload,
+            liveKey: live,
             fetch: (offset, limit) => api.getPage('/online-orders', OnlineOrder.fromJson, query: {'status': _status, 'search': _search, 'offset': offset, 'limit': limit}),
-            empty: EmptyState(icon: Icons.shopping_bag_outlined, title: context.l10n.noOrdersHere, message: context.l10n.ordersEmptyHelp),
+            empty: EmptyState(icon: AppIcons.orders, title: context.l10n.noOrdersHere, message: context.l10n.ordersEmptyHelp),
             itemBuilder: (context, o, _) => ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.shopping_bag_outlined)),
+              leading: const CircleAvatar(child: Icon(AppIcons.orders)),
               title: Text('${o.orderNumber} · ${o.customerName}', style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text([context.l10n.itemCount(o.items.length), timeAgo(o.createdAt), ?o.city].join(' · ')),
               trailing: Column(
@@ -115,7 +117,7 @@ class OnlineOrderDetailScreen extends ConsumerWidget {
         actions: [
           if (order.hasValue && (store?.can('onlineOrders', 'delete') ?? false))
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(context, title: context.l10n.deleteOrderTitle, confirmLabel: context.l10n.delete, destructive: true);
                 if (!ok || !context.mounted) return;
@@ -146,10 +148,10 @@ class OnlineOrderDetailScreen extends ConsumerWidget {
                 if (o.note != null) ...[const SizedBox(height: Insets.sm), Text(context.l10n.noteLine(o.note!), style: context.text.bodySmall)],
                 const SizedBox(height: Insets.md),
                 Wrap(spacing: Insets.sm, children: [
-                  ActionChip(avatar: const Icon(Icons.call_outlined, size: 18), label: Text(o.customerPhone), onPressed: () => callPhone(o.customerPhone)),
-                  ActionChip(avatar: const Icon(Icons.chat_outlined, size: 18), label: Text(context.l10n.whatsapp), onPressed: () => openWhatsApp(o.customerPhone, text: context.l10n.orderWhatsapp(o.customerName, o.orderNumber))),
+                  ActionChip(avatar: const Icon(AppIcons.call, size: 18), label: Text(o.customerPhone), onPressed: () => callPhone(o.customerPhone)),
+                  ActionChip(avatar: const Icon(AppIcons.whatsapp, size: 18), label: Text(context.l10n.whatsapp), onPressed: () => openWhatsApp(o.customerPhone, text: context.l10n.orderWhatsapp(o.customerName, o.orderNumber))),
                   ActionChip(
-                    avatar: const Icon(Icons.map_outlined, size: 18),
+                    avatar: const Icon(AppIcons.map, size: 18),
                     label: Text(context.l10n.map),
                     onPressed: () => launchUrl(Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('${o.address} ${o.city ?? ''}')}'), mode: LaunchMode.externalApplication),
                   ),

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 
@@ -96,7 +98,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.checkYourEmail, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+              const Align(alignment: Alignment.centerLeft, child: FadeSlideIn(child: IconTile(AppIcons.mailRead, size: 64, radius: 22))),
+              const SizedBox(height: Insets.xl),
+              Text(l10n.checkYourEmail, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: Insets.sm),
               Text.rich(
                 TextSpan(children: [
@@ -126,29 +130,48 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ),
                   GestureDetector(
                     onTap: () => _focus.requestFocus(),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (var i = 0; i < 6; i++)
-                          Container(
-                            width: 48,
-                            height: 58,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: context.theme.inputDecorationTheme.fillColor,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                width: i == _code.text.length ? 2 : 1,
-                                color: _error != null
-                                    ? context.colors.error
-                                    : i == _code.text.length
-                                        ? context.colors.primary
-                                        : context.colors.outlineVariant,
+                    child: _ShakeOnError(
+                      error: _error,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < 6; i++)
+                            Flexible(
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOut,
+                                width: 52,
+                                height: 62,
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: digits[i].trim().isNotEmpty ? context.colors.primaryContainer.withValues(alpha: 0.6) : context.palette.card,
+                                  borderRadius: BorderRadius.circular(Radii.md),
+                                  border: Border.all(
+                                    width: i == _code.text.length ? 2 : 1,
+                                    color: _error != null
+                                        ? context.colors.error
+                                        : i == _code.text.length
+                                            ? context.colors.primary
+                                            : context.palette.hairline,
+                                  ),
+                                  boxShadow: i == _code.text.length && _error == null
+                                      ? [BoxShadow(color: context.colors.primary.withValues(alpha: 0.18), blurRadius: 12)]
+                                      : null,
+                                ),
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 150),
+                                  transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                                  child: Text(
+                                    digits[i].trim(),
+                                    key: ValueKey('$i${digits[i]}'),
+                                    style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                                  ),
+                                ),
                               ),
                             ),
-                            child: Text(digits[i].trim(), style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -158,11 +181,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 Text(_error!, style: TextStyle(color: context.colors.error)),
               ],
               const SizedBox(height: Insets.xl),
-              FilledButton(
+              GradientButton(
                 onPressed: _verifying ? null : _verify,
-                child: _verifying
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-                    : Text(l10n.verifyAndSignIn),
+                loading: _verifying,
+                icon: AppIcons.lockKey,
+                label: l10n.verifyAndSignIn,
               ),
               const SizedBox(height: Insets.md),
               TextButton(
@@ -174,5 +197,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         ),
       ),
     );
+  }
+}
+
+/// Shakes its child sideways each time a new [error] appears.
+class _ShakeOnError extends StatelessWidget {
+  const _ShakeOnError({required this.error, required this.child});
+  final String? error;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (error == null || context.reduceMotion) return child;
+    return child.animate(key: ValueKey(error)).shakeX(duration: 420.ms, hz: 5, amount: 6);
   }
 }

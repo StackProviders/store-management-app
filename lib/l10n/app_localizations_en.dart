@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Store Management';
+  String get appTitle => 'My Store';
 
   @override
   String get ok => 'OK';
@@ -391,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchStore => 'Switch';
 
   @override
-  String get welcomeTitle => 'Welcome to\nStore Management';
+  String get welcomeTitle => 'Welcome to\nMy Store';
 
   @override
   String get welcomeSubtitle =>
@@ -443,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newCodeSent => 'New code sent';
 
   @override
-  String get appLocked => 'Store Management is locked';
+  String get appLocked => 'My Store is locked';
 
   @override
   String get wrongPin => 'Wrong PIN';
@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePin => 'Save PIN';
 
   @override
-  String get unlockReason => 'Unlock Store Management';
+  String get unlockReason => 'Unlock My Store';
 
   @override
   String get chooseStore => 'Choose a store';
@@ -572,7 +572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'This version of Store Management is no longer supported. Update to keep selling — your data is safe on the server.';
+      'This version of My Store is no longer supported. Update to keep selling — your data is safe on the server.';
 
   @override
   String get backSoon => 'Back soon';
@@ -3114,4 +3114,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageNotFound => 'Page not found';
+
+  @override
+  String get todaysSales => 'Today\'s sales';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get liveStatus => 'Live';
+
+  @override
+  String get quickActionsTitle => 'Quick actions';
+
+  @override
+  String get settled => 'Settled';
+
+  @override
+  String get featureFastPos => 'Sell in seconds';
+
+  @override
+  String get featureOffline => 'Works offline';
+
+  @override
+  String get featureLive => 'Live on every device';
+
+  @override
+  String serverUnreachable(String ago) {
+    return 'Can\'t reach the server · showing data from $ago';
+  }
 }

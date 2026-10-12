@@ -133,6 +133,32 @@ Timeouts: connect 10s, receive 30s (60s for uploads and reports).
 `showFailureSnackBar`). `Validation` failures map `details.fieldErrors` onto form
 fields.
 
+### 4.1 Conditional GETs and offline copies (`core/network/http_cache.dart`)
+
+Every store GET carries `If-None-Match` with the last ETag for that URL and
+store. The server derives ETags from per-store change counters
+(`../store-management/docs/mobile-api/SYNC.md`), so `304` means "nothing this
+screen shows changed" and costs no data queries; the client swaps in the
+cached body. Bodies live in a small memory LRU in front of one file per URL in
+the app cache directory (40 MB cap), so a cold start revalidates instead of
+downloading. When the network fails, GETs answer from the last copy (never
+for `/check` / `/lookup` validations) and the offline bar says how old the
+data is. Only JSON envelopes are cached; redirects and non-JSON bodies are
+errors (`BAD_RESPONSE`), never empty successes. Signing out clears the cache.
+
+### 4.2 Live sync (`core/sync/live_sync.dart`)
+
+While the app is in the foreground with a store selected, `LiveSyncController`
+long-polls `GET /sync?wait=20`. The server answers as soon as anything in the
+store changes (another phone's sale, a web edit) with per-scope counters; the
+controller bumps only the matching `changesProvider` resources, so only those
+screens reload (and their reloads are mostly `304`s). Paged lists refresh in
+place (`liveKey`: same length, same scroll position). Items/store changes also
+run a catalog delta sync. Guarantees: polls never start closer than 2 s apart;
+failures back off (network: 4 → 60 s; anything else: 60 s); a server without
+`/sync` (404) is left alone; polling pauses in the background and catches up
+on resume.
+
 ## 5. Session state machine
 
 ```

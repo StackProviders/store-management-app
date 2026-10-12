@@ -8,6 +8,7 @@ import '../core/app_gate.dart';
 import '../core/app_prefs.dart';
 import '../core/catalog.dart';
 import '../core/providers.dart';
+import '../core/sync/live_sync.dart';
 import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/offline_banner.dart';
@@ -91,9 +92,11 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     // Keep the catalog alive (and syncing) for the active store without
     // rebuilding the whole app on every sync.
     ref.listen(catalogProvider, (_, _) {});
+    // Live updates from other devices and the web (long-poll on /sync).
+    ref.listen(liveSyncProvider, (_, _) {});
 
     return MaterialApp.router(
-      title: 'Store Management',
+      title: 'My Store',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),

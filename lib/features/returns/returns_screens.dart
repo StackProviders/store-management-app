@@ -54,14 +54,15 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
     final kind = widget.kind;
     final api = ref.read(apiClientProvider);
     final canCreate = ref.watch(storeProvider)?.can(kind.resource, 'create') ?? false;
-    final reload = Object.hash(_search, _range.key, ref.changes(['returns']));
+    final reload = Object.hash(_search, _range.key);
+    final live = ref.changes(['returns']);
     return Scaffold(
       appBar: AppBar(title: Text(kind.title)),
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
               heroTag: 'new-return',
               onPressed: () => context.push('${kind.path}/new'),
-              icon: const Icon(Icons.assignment_return_outlined),
+              icon: const Icon(AppIcons.returns),
               label: Text(context.l10n.newReturn),
             )
           : null,
@@ -75,13 +76,14 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
           Expanded(
             child: PagedListView<Json>(
               reloadKey: reload,
-              header: _ReturnsSummary(kind: kind, query: _range.toQuery(), reloadKey: reload),
+              liveKey: live,
+              header: _ReturnsSummary(kind: kind, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
               fetch: (offset, limit) => api.getPage(kind.path, (j) => j, query: {'search': _search, ..._range.toQuery(), 'offset': offset, 'limit': limit}),
-              empty: EmptyState(icon: Icons.assignment_return_outlined, title: context.l10n.noReturnsYet),
+              empty: EmptyState(icon: AppIcons.returns, title: context.l10n.noReturnsYet),
               itemBuilder: (context, row, _) {
                 final parent = row.obj(kind.parentKey);
                 return ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.assignment_return_outlined)),
+                  leading: const CircleAvatar(child: Icon(AppIcons.returns)),
                   title: Text(parent.str('partyName', kind.partyLabel), style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text('${_refOf(kind, parent)} · ${formatDate(row.date('returnDate'))} · ${context.l10n.itemCount(row.objList('items').length)}'),
                   trailing: Column(
@@ -119,19 +121,20 @@ class _ReturnsSummary extends ConsumerWidget {
     final summary = ref.watch(_returnsSummaryProvider('${kind.path}|${Uri(queryParameters: query).query}|$reloadKey'));
     return summary.maybeWhen(
       orElse: () => const SizedBox(height: Insets.sm),
-      data: (data) => Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
-        child: Row(children: [
-          Expanded(child: KpiCard(label: context.l10n.refunded, tone: Tone.danger, value: Text(formatMoney(data.integer('totalRefund'))))),
-          const SizedBox(width: Insets.sm),
-          Expanded(child: KpiCard(label: context.l10n.returnsLabel, value: Text('${data.integer('totalCount')}'))),
-        ]),
+      data: (data) => SummaryStrip(
+        icon: AppIcons.returns,
+        label: context.l10n.refunded,
+        amount: data.integer('totalRefund'),
+        caption: '${context.l10n.returnsLabel}: ${data.integer('totalCount')}',
       ),
     );
   }
 }
 
-final _returnDetailProvider = FutureProvider.autoDispose.family<Json, String>((ref, path) => ref.read(apiClientProvider).getJson(path));
+final _returnDetailProvider = FutureProvider.autoDispose.family<Json, String>((ref, path) {
+  ref.watch(changesProvider.select((c) => c['returns'] ?? 0));
+  return ref.read(apiClientProvider).getJson(path);
+});
 
 class ReturnDetailScreen extends ConsumerWidget {
   const ReturnDetailScreen({super.key, required this.kind, required this.id});
@@ -149,7 +152,7 @@ class ReturnDetailScreen extends ConsumerWidget {
           if (canDelete && detail.hasValue)
             IconButton(
               tooltip: context.l10n.delete,
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(
                   context,
@@ -317,11 +320,11 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
             onSubmitted: (_) => _lookup(),
             decoration: InputDecoration(
               labelText: kind.isSales ? context.l10n.invoiceNumberOrSerial : context.l10n.referenceNumberOrSerial,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(AppIcons.search),
               suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
                 IconButton(
                   tooltip: context.l10n.scan,
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  icon: const Icon(AppIcons.scan),
                   onPressed: () async {
                     final code = await scanOnce(context, title: context.l10n.scanInvoiceOrSerial);
                     if (code != null) {
@@ -330,7 +333,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                     }
                   },
                 ),
-                IconButton(tooltip: context.l10n.find, icon: const Icon(Icons.arrow_forward_rounded), onPressed: _lookup),
+                IconButton(tooltip: context.l10n.find, icon: const Icon(AppIcons.arrowForward), onPressed: _lookup),
               ]),
             ),
           ),
@@ -421,7 +424,7 @@ class _ReturnLineCard extends StatelessWidget {
                             onChanged();
                           }
                         : null,
-                    icon: const Icon(Icons.remove_rounded),
+                    icon: const Icon(AppIcons.remove),
                   ),
                   SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
                   IconButton.outlined(
@@ -431,7 +434,7 @@ class _ReturnLineCard extends StatelessWidget {
                             onChanged();
                           }
                         : null,
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(AppIcons.add),
                   ),
                 ]),
               if (line.quantity > 0 && isSales) ...[

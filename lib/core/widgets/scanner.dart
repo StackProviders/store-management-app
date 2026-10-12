@@ -92,13 +92,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         actions: [
           IconButton(
             tooltip: context.l10n.flash,
-            icon: Icon(_torch ? Icons.flash_on_rounded : Icons.flash_off_rounded),
+            icon: Icon(_torch ? AppIcons.flashOn : AppIcons.flashOff),
             onPressed: () async {
               await _controller.toggleTorch();
               setState(() => _torch = !_torch);
             },
           ),
-          IconButton(tooltip: context.l10n.switchCamera, icon: const Icon(Icons.cameraswitch_outlined), onPressed: () => _controller.switchCamera()),
+          IconButton(tooltip: context.l10n.switchCamera, icon: const Icon(AppIcons.cameraSwitch), onPressed: () => _controller.switchCamera()),
         ],
       ),
       body: Stack(

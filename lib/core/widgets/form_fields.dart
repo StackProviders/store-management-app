@@ -14,6 +14,7 @@ import '../providers.dart';
 import '../utils/dates.dart';
 import '../utils/money.dart';
 import 'feedback.dart';
+import 'premium.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -186,9 +187,9 @@ class DateField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: const Icon(Icons.event_rounded),
+          prefixIcon: const Icon(AppIcons.event),
           suffixIcon: clearable && value != null
-              ? IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => onChanged(null))
+              ? IconButton(icon: const Icon(AppIcons.close), onPressed: () => onChanged(null))
               : null,
         ),
         child: Text(value == null ? context.l10n.selectDate : formatDate(value)),
@@ -214,15 +215,44 @@ class ChoiceChips<T> extends StatelessWidget {
       runSpacing: Insets.sm,
       children: [
         for (final option in options)
-          ChoiceChip(
-            label: Text(label(option)),
-            avatar: icon == null ? null : Icon(icon!(option), size: 18),
+          Semantics(
             selected: option == selected,
-            showCheckmark: false,
-            onSelected: (_) {
-              HapticFeedback.selectionClick();
-              onSelected(option);
-            },
+            button: true,
+            child: Pressable(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onSelected(option);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: option == selected ? context.colors.primaryContainer : context.palette.card,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  border: Border.all(
+                    color: option == selected ? context.colors.primary : context.palette.hairline,
+                    width: option == selected ? 1.6 : 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon!(option), size: 18, color: option == selected ? context.colors.primary : context.palette.muted),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      label(option),
+                      style: context.text.labelLarge?.copyWith(
+                        color: option == selected ? context.colors.onPrimaryContainer : context.colors.onSurface,
+                        fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
       ],
     );
@@ -254,16 +284,16 @@ String paymentMethodLabel(String? method) {
 IconData paymentMethodIcon(String method) {
   switch (method) {
     case 'cash':
-      return Icons.payments_outlined;
+      return AppIcons.cash;
     case 'card':
-      return Icons.credit_card_rounded;
+      return AppIcons.card;
     case 'bank_transfer':
-      return Icons.account_balance_outlined;
+      return AppIcons.bank;
     case 'bkash':
     case 'nogod':
-      return Icons.phone_iphone_rounded;
+      return AppIcons.mobileMoney;
     default:
-      return Icons.more_horiz_rounded;
+      return AppIcons.moreHoriz;
   }
 }
 
@@ -298,7 +328,7 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
       title: context.l10n.addPhoto,
       options: const [ImageSource.camera, ImageSource.gallery],
       label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
-      icon: (s) => s == ImageSource.camera ? Icons.photo_camera_outlined : Icons.photo_library_outlined,
+      icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
     );
     if (source == null) return;
     final picker = ImagePicker();
@@ -353,7 +383,7 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
                           child: Container(
                             decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
                             padding: const EdgeInsets.all(3),
-                            child: const Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                            child: const Icon(AppIcons.close, size: 16, color: Colors.white),
                           ),
                         ),
                       ),
@@ -395,7 +425,7 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_a_photo_outlined, color: context.colors.primary),
+                        Icon(AppIcons.addPhoto, color: context.colors.primary),
                         const SizedBox(height: 4),
                         Text(context.l10n.add, style: context.text.labelSmall),
                       ],

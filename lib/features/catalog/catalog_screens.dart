@@ -31,12 +31,12 @@ class CategoriesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.categories)),
       floatingActionButton: (store?.can('categories', 'create') ?? false)
-          ? FloatingActionButton(heroTag: 'new-category', onPressed: () => _editCategory(context, ref, null), child: const Icon(Icons.add_rounded))
+          ? FloatingActionButton(heroTag: 'new-category', onPressed: () => _editCategory(context, ref, null), child: const Icon(AppIcons.add))
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
         child: categories.isEmpty
-            ? ListView(children: [const SizedBox(height: 100), EmptyState(icon: Icons.category_outlined, title: context.l10n.noCategoriesYet)])
+            ? ListView(children: [const SizedBox(height: 100), EmptyState(icon: AppIcons.category, title: context.l10n.noCategoriesYet)])
             : ReorderableListView.builder(
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: categories.length,
@@ -57,7 +57,7 @@ class CategoriesScreen extends ConsumerWidget {
                   final category = categories[index];
                   return ListTile(
                     key: ValueKey(category.id),
-                    leading: const CircleAvatar(child: Icon(Icons.label_outline_rounded)),
+                    leading: const CircleAvatar(child: Icon(AppIcons.label)),
                     title: Text(category.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(context.l10n.itemsCountPlain(counts[category.id] ?? 0)),
                     onTap: () => _categoryActions(context, ref, category, store),
@@ -78,7 +78,7 @@ class CategoriesScreen extends ConsumerWidget {
         if (store?.can('categories', 'delete') ?? false) 'delete',
       ],
       label: (o) => switch (o) { 'items' => context.l10n.showItems, 'rename' => context.l10n.rename, _ => context.l10n.delete },
-      icon: (o) => switch (o) { 'items' => Icons.inventory_2_outlined, 'rename' => Icons.edit_outlined, _ => Icons.delete_outline_rounded },
+      icon: (o) => switch (o) { 'items' => AppIcons.items, 'rename' => AppIcons.edit, _ => AppIcons.delete },
     );
     if (!context.mounted) return;
     switch (action) {
@@ -91,7 +91,7 @@ class CategoriesScreen extends ConsumerWidget {
             return FractionallySizedBox(
               heightFactor: 0.8,
               child: items.isEmpty
-                  ? EmptyState(icon: Icons.inventory_2_outlined, title: sheetContext.l10n.noItemsInCategory)
+                  ? EmptyState(icon: AppIcons.items, title: sheetContext.l10n.noItemsInCategory)
                   : ListView(children: [
                       for (final item in items)
                         ListTile(
@@ -171,14 +171,14 @@ class UnitsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.units)),
       floatingActionButton: (store?.can('units', 'create') ?? false)
-          ? FloatingActionButton(heroTag: 'new-unit', onPressed: () => _editUnit(context, ref, null), child: const Icon(Icons.add_rounded))
+          ? FloatingActionButton(heroTag: 'new-unit', onPressed: () => _editUnit(context, ref, null), child: const Icon(AppIcons.add))
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
         child: catalog.units.isEmpty
             ? ListView(children: [
                 const SizedBox(height: 100),
-                EmptyState(icon: Icons.straighten_rounded, title: context.l10n.noUnitsYet, message: context.l10n.noUnitsHelp),
+                EmptyState(icon: AppIcons.units, title: context.l10n.noUnitsYet, message: context.l10n.noUnitsHelp),
               ])
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 96),
@@ -192,7 +192,7 @@ class UnitsScreen extends ConsumerWidget {
                     subtitle: Text(context.l10n.unitUsage(unit.shortName, usage[unit.id] ?? 0)),
                     trailing: (store?.can('units', 'delete') ?? false)
                         ? IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded),
+                            icon: const Icon(AppIcons.delete),
                             onPressed: () async {
                               final ok = await confirmAction(context, title: context.l10n.deleteItemTitle(unit.fullName), confirmLabel: context.l10n.delete, destructive: true);
                               if (!ok || !context.mounted) return;
@@ -310,7 +310,7 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                     onDeleted: () => update(current.copyWith(customWarrantyPeriods: current.customWarrantyPeriods.where((p) => p != custom).toList())),
                   ),
                 ActionChip(
-                  avatar: const Icon(Icons.add_rounded, size: 18),
+                  avatar: const Icon(AppIcons.add, size: 18),
                   label: Text(context.l10n.customPeriod),
                   onPressed: () async {
                     final period = await _askCustomPeriod(context);
@@ -345,7 +345,7 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                       }
                       update(current.copyWith(customFields: [...current.customFields, CustomFieldSetting(name: name)]));
                     },
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(AppIcons.add),
                     label: Text(context.l10n.add),
                   ),
           ),
@@ -369,7 +369,7 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                 },
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: const Icon(AppIcons.delete),
                 onPressed: () => update(current.copyWith(customFields: current.customFields.where((f) => f != field).toList())),
               ),
             ),

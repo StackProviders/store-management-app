@@ -9,31 +9,43 @@ import 'common.dart';
 
 typedef PageFetcher<T> = Future<PageResult<T>> Function(int offset, int limit);
 
-/// Infinite, pull-to-refresh list over a paginated endpoint.
+/// Infinite, pull-to-refresh list over a paginated endpoint. Each row sits on
+/// its own rounded card (docs/UI_UX.md §5.3).
 ///
-/// Changing [reloadKey] (filters, search, or a change signal) reloads from the
-/// first page. Use [header] for summary strips that scroll with the list.
+/// * Changing [reloadKey] (filters, search) reloads from the first page.
+/// * Changing [liveKey] (a change signal: live sync, a save elsewhere)
+///   refreshes in place: the rows already loaded are re-fetched in one call,
+///   so the list keeps its length and scroll position.
+/// Use [header] for summary strips that scroll with the list.
 class PagedListView<T> extends StatefulWidget {
   const PagedListView({
     super.key,
     required this.fetch,
     required this.itemBuilder,
     this.reloadKey,
+    this.liveKey,
     this.pageSize = 20,
     this.header,
     this.empty,
     this.separator = true,
-    this.padding = const EdgeInsets.only(bottom: 96),
+    this.cards = true,
+    this.padding = const EdgeInsets.only(bottom: 120),
     this.onLoaded,
   });
 
   final PageFetcher<T> fetch;
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
   final Object? reloadKey;
+  final Object? liveKey;
   final int pageSize;
   final Widget? header;
   final Widget? empty;
+
+  /// Dividers between rows when [cards] is off.
   final bool separator;
+
+  /// Rows as separate rounded cards (default) or one flat list.
+  final bool cards;
   final EdgeInsets padding;
   final void Function(int total)? onLoaded;
 
@@ -50,6 +62,9 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   bool _initialLoaded = false;
   int _generation = 0;
 
+  /// Rows that animate in: only the first page of a fresh load.
+  int _animateBelow = 0;
+
   @override
   void initState() {
     super.initState();
@@ -60,7 +75,11 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   @override
   void didUpdateWidget(covariant PagedListView<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.reloadKey != widget.reloadKey) _load(reset: true);
+    if (oldWidget.reloadKey != widget.reloadKey) {
+      _load(reset: true);
+    } else if (oldWidget.liveKey != widget.liveKey) {
+      _refreshInPlace();
+    }
   }
 
   @override
@@ -86,7 +105,10 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
       final page = await widget.fetch(reset ? 0 : _items.length, widget.pageSize);
       if (!mounted || generation != _generation) return;
       setState(() {
-        if (reset) _items.clear();
+        if (reset) {
+          _items.clear();
+          _animateBelow = page.items.length;
+        }
         _items.addAll(page.items);
         _hasMore = page.hasMore && page.items.isNotEmpty;
         _loading = false;
@@ -105,11 +127,37 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
 
   Future<void> _refresh() => _load(reset: true);
 
+  /// Re-reads the rows on screen without a skeleton or a scroll jump.
+  Future<void> _refreshInPlace() async {
+    if (!_initialLoaded || _items.isEmpty) return _load(reset: true);
+    final generation = ++_generation;
+    final limit = _items.length.clamp(widget.pageSize, 100);
+    try {
+      final page = await widget.fetch(0, limit);
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _items
+          ..clear()
+          ..addAll(page.items);
+        _hasMore = page.hasMore && page.items.isNotEmpty;
+        _animateBelow = 0;
+        _loading = false;
+        _error = null;
+      });
+      widget.onLoaded?.call(page.total);
+    } catch (_) {
+      // Keep showing what we have; the next change or pull-to-refresh retries.
+      if (mounted && generation == _generation) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final showSkeleton = !_initialLoaded || (_loading && _items.isEmpty && _error == null);
     return RefreshIndicator(
       onRefresh: _refresh,
+      color: context.colors.primary,
+      backgroundColor: context.palette.card,
       child: CustomScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
@@ -122,11 +170,11 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           else if (_items.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: widget.empty ?? EmptyState(icon: Icons.inbox_outlined, title: context.l10n.nothingHereYet),
+              child: widget.empty ?? EmptyState(icon: AppIcons.inbox, title: context.l10n.nothingHereYet),
             )
           else
             SliverPadding(
-              padding: widget.padding,
+              padding: widget.cards ? widget.padding + const EdgeInsets.only(top: Insets.xs) : widget.padding,
               sliver: SliverList.builder(
                 itemCount: _items.length + 1,
                 itemBuilder: (context, index) {
@@ -140,13 +188,44 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
                     }
                     return const SizedBox(height: Insets.lg);
                   }
-                  final tile = widget.itemBuilder(context, _items[index], index);
-                  if (!widget.separator || index == _items.length - 1) return tile;
-                  return Column(mainAxisSize: MainAxisSize.min, children: [tile, const Divider(indent: 72, height: 1)]);
+                  Widget tile = widget.itemBuilder(context, _items[index], index);
+                  if (widget.cards) {
+                    tile = ListRowCard(child: tile);
+                  } else if (widget.separator && index != _items.length - 1) {
+                    tile = Column(mainAxisSize: MainAxisSize.min, children: [tile, const Divider(indent: 72, height: 1)]);
+                  }
+                  if (index < _animateBelow && index < 12) tile = FadeSlideIn(index: index, child: tile);
+                  return tile;
                 },
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A list row's card: rounded, hairline-bordered, ink clipped to the shape.
+class ListRowCard extends StatelessWidget {
+  const ListRowCard({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.palette.card,
+          borderRadius: BorderRadius.circular(Radii.lg - 2),
+          border: Border.all(color: context.palette.hairline.withValues(alpha: 0.7)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(Radii.lg - 2),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: child),
+        ),
       ),
     );
   }
@@ -201,15 +280,19 @@ class _SearchFieldState extends State<SearchField> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint ?? context.l10n.search,
-        prefixIcon: const Icon(Icons.search_rounded),
+        prefixIcon: const Icon(AppIcons.search, size: 20),
         isDense: true,
+        fillColor: context.palette.card,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md + 2), borderSide: BorderSide(color: context.palette.hairline)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.md + 2), borderSide: BorderSide(color: context.colors.primary, width: 1.6)),
         suffixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (_controller.text.isNotEmpty)
               IconButton(
                 tooltip: context.l10n.clear,
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(AppIcons.close),
                 onPressed: () {
                   _controller.clear();
                   _changed('');

@@ -36,7 +36,7 @@ Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String pat
         title: print ? context.l10n.printAs : context.l10n.shareAs,
         options: InvoiceFormat.values,
         label: (f) => f == InvoiceFormat.a4 ? context.l10n.a4Invoice : context.l10n.receipt80mm,
-        icon: (f) => f == InvoiceFormat.a4 ? Icons.description_outlined : Icons.receipt_outlined,
+        icon: (f) => f == InvoiceFormat.a4 ? AppIcons.document : AppIcons.expense,
       );
   if (format == null) return;
   try {
@@ -63,21 +63,30 @@ class SaleDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(sale.value?.invoiceNumber ?? l10n.sale),
         actions: [
-          if (sale.hasValue)
+          if (sale.hasValue) ...[
+            TonalIconButton(
+              tooltip: l10n.print,
+              icon: AppIcons.print,
+              onPressed: () => shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true),
+            ),
+            const SizedBox(width: Insets.sm),
             PopupMenuButton<String>(
+              position: PopupMenuPosition.under,
               onSelected: (action) => _onMenu(context, ref, action, sale.value!),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(Icons.print_outlined), title: Text(l10n.print))),
                 if (store?.can('sales', 'update') ?? false)
-                  PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l10n.edit))),
+                  PopupMenuItem(value: 'edit', child: MenuRow(icon: AppIcons.edit, label: l10n.edit)),
                 if ((store?.can('sales', 'create') ?? false) && !sale.value!.isDraft)
-                  PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(Icons.assignment_return_outlined), title: Text(l10n.returnItems))),
+                  PopupMenuItem(value: 'return', child: MenuRow(icon: AppIcons.returns, label: l10n.returnItems)),
                 if (sale.value!.customerPhone != null)
-                  PopupMenuItem(value: 'call', child: ListTile(leading: const Icon(Icons.call_outlined), title: Text(l10n.callCustomer))),
+                  PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
                 if (store?.can('sales', 'delete') ?? false)
-                  PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline_rounded), title: Text(l10n.delete))),
+                  PopupMenuItem(value: 'delete', child: MenuRow(icon: AppIcons.delete, label: l10n.delete, color: context.status.danger)),
               ],
+              child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
             ),
+            const SizedBox(width: Insets.lg),
+          ],
         ],
       ),
       body: AsyncValueView<Sale>(
@@ -92,17 +101,19 @@ class SaleDetailScreen extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: false),
-                      icon: const Icon(Icons.share_outlined),
+                      icon: const Icon(AppIcons.share),
                       label: Text(l10n.share),
                     ),
                   ),
                   if (sale.value!.due > 0 && sale.value!.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
                     const SizedBox(width: Insets.sm),
                     Expanded(
-                      child: FilledButton.icon(
+                      flex: 2,
+                      child: GradientButton(
+                        height: 50,
                         onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.value!.partyId}&saleId=$id'),
-                        icon: const Icon(Icons.payments_outlined),
-                        label: Text(l10n.collectAmount(formatMoney(sale.value!.due))),
+                        icon: AppIcons.payments,
+                        label: l10n.collectAmount(formatMoney(sale.value!.due)),
                       ),
                     ),
                   ],
@@ -148,34 +159,65 @@ class _SaleBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final white70 = Colors.white.withValues(alpha: 0.75);
     return ListView(
-      padding: const EdgeInsets.all(Insets.lg),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, Insets.lg),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(Insets.lg),
+        FadeSlideIn(
+          child: HeroCard(
+            padding: const EdgeInsets.all(Insets.xl - 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    AppAvatar(label: sale.partyName, size: 44),
-                    const SizedBox(width: Insets.md),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(sale.partyName, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          if (sale.customerPhone != null) Text(sale.customerPhone!, style: context.text.bodySmall),
-                        ],
+                      child: Text(
+                        formatDateTime(sale.date),
+                        style: context.text.labelMedium?.copyWith(color: white70),
                       ),
                     ),
-                    if (sale.isDraft) const StatusChip('draft') else StatusChip(sale.paymentStatus),
+                    InfoPill(
+                      label: sale.isDraft ? statusLabel('draft') : statusLabel(sale.paymentStatus),
+                      color: Colors.white,
+                      background: Colors.white.withValues(alpha: 0.18),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Insets.md),
+                CountUpMoney(sale.total, style: context.text.displaySmall?.copyWith(color: Colors.white)),
+                const SizedBox(height: Insets.lg),
+                PaidProgress(paid: sale.receivedAmount, total: sale.total, onHero: true),
+                const SizedBox(height: Insets.sm),
+                Row(
+                  children: [
+                    Text('${l10n.received} ${formatMoney(sale.receivedAmount)}', style: context.text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    if (sale.due > 0)
+                      Text('${l10n.due} ${formatMoney(sale.due)}', style: context.text.labelMedium?.copyWith(color: const Color(0xFFFDE68A), fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: Insets.lg),
-                MoneyText(sale.total, style: context.text.headlineMedium, weight: FontWeight.w800),
-                Text(formatDateTime(sale.date), style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+                Container(
+                  padding: const EdgeInsets.all(Insets.md),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Radii.md)),
+                  child: Row(
+                    children: [
+                      AppAvatar(label: sale.partyName, size: 40, glass: true),
+                      const SizedBox(width: Insets.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(sale.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                            if (sale.customerPhone != null) Text(sale.customerPhone!, style: context.text.bodySmall?.copyWith(color: white70)),
+                          ],
+                        ),
+                      ),
+                      Text(paymentMethodLabel(sale.paymentMethod), style: context.text.labelMedium?.copyWith(color: white70)),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -192,13 +234,13 @@ class _SaleBody extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppAvatar(imageUrl: line.image, label: line.itemName, size: 40, square: true),
+                      AppAvatar(imageUrl: line.image, label: line.itemName, size: 44, square: true),
                       const SizedBox(width: Insets.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(line.itemName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(line.itemName, style: const TextStyle(fontWeight: FontWeight.w700)),
                             Text('${line.quantity}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
                             if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
                             if (line.warrantyLabel != null)
@@ -211,7 +253,7 @@ class _SaleBody extends StatelessWidget {
                           ],
                         ),
                       ),
-                      MoneyText(line.total, style: context.text.bodyLarge),
+                      MoneyText(line.total, style: context.text.titleSmall, weight: FontWeight.w800),
                     ],
                   ),
                 ),

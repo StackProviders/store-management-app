@@ -13,42 +13,59 @@ optimizes for **speed at the counter**, **zero confusion** and **trust in the nu
 5. **Only show what the role can do.** Sellers never see disabled purchase or report buttons. Those buttons just aren't there.
 6. **Instant feedback.** Skeletons rather than spinners, optimistic toggles, haptic on scan and on success.
 
-## 2. Design tokens (matches the web brand)
+## 2. Design system (mobile-first, not a copy of the web)
 
-Web source: `../store-management/app/globals.css` (shadcn/Tailwind v4 tokens, Roboto).
+Code: `lib/app/theme.dart` (tokens, component themes), `lib/app/icons.dart`
+(icon set), `lib/core/widgets/premium.dart` + `common.dart` (building blocks).
+Review screens with the screenshot harness (`test/screens`, see README).
 
-| Token | Light | Dark | Notes |
+**Brand and surfaces**
+
+| Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Primary (seed) | `#009966` (emerald-600, web `--primary`) | tonal from seed (≈ `#34D399` emphasis) | `ColorScheme.fromSeed(seedColor: Color(0xFF009966))` |
-| Background | `#FFFFFF` | `#0A0A0A` (web `--background` dark) | |
-| Surface container | `#F5F5F5` | `#1C1C1C` | Cards, sheets |
-| Error / destructive | `#E7000B` | `#FF6467` | Delete, overdue, out of stock |
-| Success | `#00A63E` | `#05DF72` | Paid, delivered, in warranty |
-| Warning | `#F59E0B` | `#FBBF24` | Partial, low stock, expiring soon |
-| Info | `#2B7FFF` | `#51A2FF` | Draft, processing |
-| Chart palette | web `--chart-1…5` | web dark `--chart-1…5` | Same colors as the web charts |
+| Primary | `#059669` | `#34D399` | Actions, selection, links |
+| Hero gradient | `#065F46 → #047857 → #0D9488` | `#053B2E → #065F46 → #115E59` | Home header, totals, receipts, lock screen, profile card |
+| Canvas | `#F2F5F4` | `#080C0B` | Screen background (tinted, so white cards float) |
+| Card | `#FFFFFF` + hairline `#E2E8E5` | `#111816` + `#223029` | Cards, list rows, sheets, text fields |
+| Muted / subtle text | `#5E6E68` / `#94A39D` | `#9AABA4` / `#64756E` | Secondary / tertiary lines |
+| Success · Warning · Info · Danger · Violet | `#16A34A` `#F59E0B` `#2563EB` `#DC2626` `#7C3AED` | lighter tints | Status meaning; quick actions keep one color each |
 
-**Semantic status chips** (one widget, `StatusChip`):
-`paid` success · `partial` warning · `unpaid` error · `draft` info · `completed`
-success · `cancelled` neutral · online-order statuses map pending→warning,
-confirmed/processing→info, shipped→primary, delivered→success, cancelled→neutral.
+Status chips are dot pills (`StatusChip`): `paid` success · `partial` warning ·
+`unpaid` danger · `draft` warning · online orders pending→warning,
+confirmed/processing→info, shipped→primary, delivered→success.
 
-**Typography:** Roboto (Latin, same as the web) + **Noto Sans Bengali** fallback.
-Material 3 type scale. Money uses `FontFeature.tabularFigures()` so columns line up.
+**Typography:** Plus Jakarta Sans (Latin and digits) with **Hind Siliguri**
+fallback for Bangla and the ৳ sign, both bundled (no runtime downloads). Tight
+negative tracking on large numbers; money is always tabular.
 
 | Use | Style |
 | --- | --- |
-| Screen title | `titleLarge` |
-| KPI number | `headlineMedium`, tabular, w600 |
-| List title / amount | `titleMedium` / `titleMedium` tabular w600 |
-| Secondary line | `bodyMedium` onSurfaceVariant |
-| Chip / label | `labelMedium` |
+| Hero number (today's sales, totals) | `displaySmall` w800, count-up animation |
+| Screen title (tab roots) | `headlineSmall` w800 (`LargeTitle`) |
+| Section title | `titleMedium` w800 (`SectionHeader`, with "See all ›") |
+| List title / amount | `titleSmall` w700 / w800 tabular |
+| Secondary line | `bodySmall` muted |
 
-**Spacing:** 4-pt grid: 4, 8, 12, 16, 20, 24, 32. Screen gutter 16 (phone) / 24 (tablet+).
-**Radius:** 8 (inputs, chips) · 12 (cards) · 20 (bottom sheets top corners) · full (FAB, avatars).
-**Touch targets:** ≥ 48×48 dp. Primary actions ≥ 52 dp high, full width at the bottom.
-**Elevation:** flat, tonal surfaces. Shadows only on the FAB and sticky bottom bars.
-**Motion:** 150–250 ms standard easing. Shared-axis transitions between list and detail. No motion when the OS "reduce motion" setting is on.
+**Icons:** Phosphor (MIT; fonts in `assets/fonts/phosphor`), regular for
+default, **fill** for selected tabs and emphasis, bold for small arrows.
+Screens use `AppIcons.<meaning>` only, never Material `Icons`.
+
+**Shape and spacing:** 4-pt grid; gutter 16. Radius 10 (chips) · 14 (fields,
+buttons) · 20 (cards, rows) · 26–28 (hero cards, sheets). Touch targets ≥ 48 dp;
+primary actions 54–56 dp, full width at the bottom.
+
+**Depth:** flat cards with hairlines on a tinted canvas; soft wide shadows only
+on floating pieces (tab bar, create button, sticky bars, gradient buttons).
+
+**Building blocks:** `AppCard`, `HeroCard`, `IconTile`, `InfoPill`,
+`TonalIconButton`, `SectionHeader`, `CountUpMoney`, `TrendBadge`,
+`PillSegments`, `GradientButton`, `SummaryStrip`, `PaidProgress`,
+`SuccessBadge`, `ListRowCard`, `Shimmer`/`SkeletonList`, `showAppSheet`.
+
+**Motion:** entrance fade + 6% lift, staggered 35 ms per row (`FadeSlideIn`,
+first page only); press-scale 0.97 on tappable cards (`Pressable`); count-up
+on headline numbers; shimmer skeletons; Android fade-forwards and iOS
+Cupertino page transitions. Everything respects the OS "reduce motion" setting.
 
 ## 3. Navigation
 
@@ -198,6 +215,6 @@ Scans that aren't found offer "Search instead" or "Create item with this code".
 
 ## 9. App icon, splash, store listing
 
-- Icon: brand emerald background with a white storefront glyph. Adaptive icon on Android, with a monochrome layer for themed icons.
+- App name **My Store**. Icon (`python tool/make_icons.py .`): the brand logo (`assets/branding/logo_source.png`, from the web's `public/icons`): white "SE" bag with a blue handle on `#171717`. Android: the logo shape as the legacy icon; adaptive icon = `#171717` background + the SE mark in the safe zone + a white mark for themed icons. iOS: full-bleed dark square with the mark. The launch screen uses the same background and mark. `assets/branding/logo.png` is the in-app logo (Welcome screen).
 - Splash: `flutter_native_splash`, brand color, logo only, no text. Under 1s.
 - Screenshots (Phase 10): Home, POS, scan, invoice share, reports, dark mode.

@@ -56,7 +56,7 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
                     final created = await context.push<Party>('/parties/new${widget.type == null ? '' : '?type=${widget.type}'}');
                     if (created != null && context.mounted) Navigator.pop(context, created);
                   },
-                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  icon: const Icon(AppIcons.personAdd),
                   label: Text(context.l10n.newLabel),
                 ),
             ],
@@ -76,7 +76,7 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
               'search': _search,
               'type': widget.type,
             }),
-            empty: EmptyState(icon: Icons.person_search_outlined, title: context.l10n.noPartiesFound),
+            empty: EmptyState(icon: AppIcons.personSearch, title: context.l10n.noPartiesFound),
             itemBuilder: (context, party, _) => ListTile(
               leading: AppAvatar(imageUrl: party.image, label: party.name, size: 40),
               title: Text(party.name),
@@ -99,7 +99,7 @@ Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) async {
     title: context.l10n.findByPhoto,
     options: const [ImageSource.camera, ImageSource.gallery],
     label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
-    icon: (s) => s == ImageSource.camera ? Icons.photo_camera_outlined : Icons.photo_library_outlined,
+    icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
   );
   if (source == null || !context.mounted) return null;
   final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
@@ -239,10 +239,10 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
             autofocus: true,
             onChanged: (v) => setState(() => _query = v),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(tooltip: context.l10n.scan, icon: const Icon(Icons.qr_code_scanner_rounded), onPressed: _scan),
+              IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
               IconButton(
                 tooltip: context.l10n.findByPhoto,
-                icon: const Icon(Icons.image_search_rounded),
+                icon: const Icon(AppIcons.photoSearch),
                 onPressed: () async {
                   final item = await findItemByPhoto(context, ref);
                   if (item != null && mounted) widget.onPicked(item);
@@ -257,7 +257,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
               ? const SkeletonList()
               : results.isEmpty
                   ? EmptyState(
-                      icon: Icons.search_off_rounded,
+                      icon: AppIcons.searchOff,
                       title: _query.isEmpty ? context.l10n.noItemsYet : context.l10n.noMatchFor(_query),
                       message: catalog.error,
                     )

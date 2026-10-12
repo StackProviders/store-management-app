@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Store Management",
+  "appTitle": "My Store",
   "ok": "OK",
   "cancel": "Cancel",
   "confirm": "Confirm",
@@ -133,7 +133,7 @@
   "signedInDevices": "Signed-in devices",
   "appSettings": "App settings",
   "switchStore": "Switch",
-  "welcomeTitle": "Welcome to\nStore Management",
+  "welcomeTitle": "Welcome to\nMy Store",
   "welcomeSubtitle": "Sell, stock and track your shop from your phone. Sign in once and stay signed in.",
   "email": "Email",
   "enterYourEmail": "Enter your email",
@@ -156,7 +156,7 @@
   },
   "resendCode": "Resend code",
   "newCodeSent": "New code sent",
-  "appLocked": "Store Management is locked",
+  "appLocked": "My Store is locked",
   "wrongPin": "Wrong PIN",
   "forgotPinSignOut": "Forgot PIN? Sign out",
   "signOutQuestion": "Sign out?",
@@ -169,7 +169,7 @@
   "enterFourDigits": "Enter 4 digits",
   "pinsDontMatch": "PINs don't match",
   "savePin": "Save PIN",
-  "unlockReason": "Unlock Store Management",
+  "unlockReason": "Unlock My Store",
   "chooseStore": "Choose a store",
   "switchStoreTitle": "Switch store",
   "signedInAs": "Signed in as {email}",
@@ -219,7 +219,7 @@
   "createStore": "Create store",
   "storeCreated": "Store created",
   "updateRequired": "Update required",
-  "updateRequiredBody": "This version of Store Management is no longer supported. Update to keep selling — your data is safe on the server.",
+  "updateRequiredBody": "This version of My Store is no longer supported. Update to keep selling — your data is safe on the server.",
   "backSoon": "Back soon",
   "maintenanceBody": "We are doing some maintenance. Please try again in a few minutes.",
   "accountSuspended": "Account suspended",
@@ -1814,5 +1814,24 @@
       }
     }
   },
-  "pageNotFound": "Page not found"
+  "pageNotFound": "Page not found",
+  "todaysSales": "Today's sales",
+  "seeAll": "See all",
+  "liveStatus": "Live",
+  "@liveStatus": {
+    "description": "Badge shown while real-time updates from the server are connected"
+  },
+  "quickActionsTitle": "Quick actions",
+  "settled": "Settled",
+  "featureFastPos": "Sell in seconds",
+  "featureOffline": "Works offline",
+  "featureLive": "Live on every device",
+  "serverUnreachable": "Can't reach the server · showing data from {ago}",
+  "@serverUnreachable": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  }
 }

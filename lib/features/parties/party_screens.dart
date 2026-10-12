@@ -47,38 +47,50 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> {
   @override
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
-    final reload = Object.hash(_type, _search, ref.changes(['parties', 'sales', 'purchases', 'payments']));
+    final reload = Object.hash(_type, _search);
+    final live = ref.changes(['parties', 'sales', 'purchases', 'payments']);
     final l10n = context.l10n;
     final customers = _type == 'customer';
+    final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navParties)),
+      appBar: AppBar(
+        title: LargeTitle(l10n.navParties),
+        actions: [
+          if (canCreate)
+            TonalIconButton(
+              tooltip: customers ? l10n.addCustomer : l10n.addSupplier,
+              icon: AppIcons.personAdd,
+              onPressed: () => context.push('/parties/new?type=$_type'),
+            ),
+          const SizedBox(width: Insets.lg),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'customer', label: Text(l10n.customers), icon: const Icon(Icons.person_outline_rounded)),
-                ButtonSegment(value: 'supplier', label: Text(l10n.suppliers), icon: const Icon(Icons.local_shipping_outlined)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+            child: PillSegments<String>(
+              expand: true,
+              segments: [('customer', l10n.customers), ('supplier', l10n.suppliers)],
+              selected: _type,
+              onChanged: (value) => setState(() => _type = value),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.sm),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs),
             child: SearchField(hint: l10n.searchByName, onChanged: (v) => setState(() => _search = v)),
           ),
           Expanded(
             child: PagedListView<Party>(
               reloadKey: reload,
+              liveKey: live,
               fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {'type': _type, 'search': _search, 'offset': offset, 'limit': limit}),
               empty: EmptyState(
-                icon: Icons.people_outline_rounded,
+                icon: AppIcons.people,
                 title: _search.isEmpty ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet) : l10n.noMatch,
                 action: FilledButton.icon(
                   onPressed: () => context.push('/parties/new?type=$_type'),
-                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  icon: const Icon(AppIcons.personAdd),
                   label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
                 ),
               ),
@@ -115,10 +127,10 @@ class PartyTile extends ConsumerWidget {
         _ => context.l10n.edit,
       },
       icon: (o) => switch (o) {
-        'call' => Icons.call_outlined,
-        'whatsapp' => Icons.chat_outlined,
-        'pay' => Icons.payments_outlined,
-        _ => Icons.edit_outlined,
+        'call' => AppIcons.call,
+        'whatsapp' => AppIcons.whatsapp,
+        'pay' => AppIcons.payments,
+        _ => AppIcons.edit,
       },
     );
     if (!context.mounted) return;
@@ -146,10 +158,10 @@ class PartyTile extends ConsumerWidget {
       direction: party.phone != null && canPay
           ? DismissDirection.horizontal
           : (party.phone != null ? DismissDirection.startToEnd : DismissDirection.endToStart),
-      background: _swipeBackground(context, Icons.call_outlined, context.l10n.call, Alignment.centerLeft, context.status.success),
+      background: _swipeBackground(context, AppIcons.call, context.l10n.call, Alignment.centerLeft, context.status.success),
       secondaryBackground: _swipeBackground(
         context,
-        Icons.payments_outlined,
+        AppIcons.payments,
         party.isCustomer ? context.l10n.collect : context.l10n.pay,
         Alignment.centerRight,
         context.colors.primary,
@@ -167,7 +179,7 @@ class PartyTile extends ConsumerWidget {
   }
 
   Widget _swipeBackground(BuildContext context, IconData icon, String label, Alignment alignment, Color color) => Container(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.16),
         alignment: alignment,
         padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -179,11 +191,18 @@ class PartyTile extends ConsumerWidget {
 
   Widget _tile(BuildContext context, VoidCallback onLongPress) {
     final owes = party.balance > 0;
+    final balanceColor = owes ? (party.isCustomer ? context.status.warning : context.status.danger) : context.status.success;
     return ListTile(
       onLongPress: onLongPress,
-      leading: AppAvatar(imageUrl: party.image, label: party.name, size: 44),
-      title: Text(party.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(party.phone ?? party.address ?? partyTypeLabel(party.type), maxLines: 1, overflow: TextOverflow.ellipsis),
+      leading: AppAvatar(imageUrl: party.image, label: party.name, size: 46),
+      title: Text(party.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(children: [
+          if (party.phone != null) ...[Icon(AppIcons.call, size: 13, color: context.palette.subtle), const SizedBox(width: 4)],
+          Flexible(child: Text(party.phone ?? party.address ?? partyTypeLabel(party.type), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -192,15 +211,26 @@ class PartyTile extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                MoneyText(party.balance.abs(), style: context.text.bodyLarge?.copyWith(color: owes ? context.status.warning : context.status.success)),
+                MoneyText(party.balance.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
                 Text(
                   owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
-                  style: context.text.labelSmall,
+                  style: context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
                 ),
               ],
+            )
+          else
+            Text(context.l10n.settled, style: context.text.labelMedium?.copyWith(color: context.palette.subtle)),
+          if (party.phone != null) ...[
+            const SizedBox(width: Insets.sm),
+            Tooltip(
+              message: context.l10n.call,
+              child: Pressable(
+                onTap: () => callPhone(party.phone!),
+                haptic: true,
+                child: IconTile(AppIcons.call, color: context.status.success, size: 36, radius: 18),
+              ),
             ),
-          if (party.phone != null)
-            IconButton(tooltip: context.l10n.call, icon: const Icon(Icons.call_outlined), onPressed: () => callPhone(party.phone!)),
+          ],
         ],
       ),
       onTap: () => context.push('/parties/${party.id}'),
@@ -234,18 +264,22 @@ class PartyDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(party.value?.name ?? l10n.party),
         actions: [
-          if (party.hasValue)
-            IconButton(
+          if (party.hasValue) ...[
+            TonalIconButton(
               tooltip: l10n.shareStatement,
-              icon: const Icon(Icons.ios_share_rounded),
+              icon: AppIcons.export,
               onPressed: () => _shareStatement(context, ref, party.value!, store),
             ),
-          if (party.hasValue && (store?.can('parties', 'update') ?? false))
-            IconButton(tooltip: l10n.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/parties/$id/edit')),
+            const SizedBox(width: Insets.sm),
+          ],
+          if (party.hasValue && (store?.can('parties', 'update') ?? false)) ...[
+            TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/parties/$id/edit')),
+            const SizedBox(width: Insets.sm),
+          ],
           if (party.hasValue && (store?.can('parties', 'delete') ?? false))
-            IconButton(
+            TonalIconButton(
               tooltip: l10n.delete,
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: AppIcons.delete,
               onPressed: () async {
                 final ok = await confirmAction(
                   context,
@@ -261,6 +295,7 @@ class PartyDetailScreen extends ConsumerWidget {
                 }
               },
             ),
+          const SizedBox(width: Insets.lg),
         ],
       ),
       body: AsyncValueView<Party>(
@@ -272,59 +307,66 @@ class PartyDetailScreen extends ConsumerWidget {
             return ref.refresh(partyDetailProvider(id).future);
           },
           child: ListView(
-            padding: const EdgeInsets.all(Insets.lg),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, Insets.lg),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(Insets.lg),
-                  child: Column(children: [
-                    AppAvatar(imageUrl: p.image, label: p.name, size: 72),
-                    const SizedBox(height: Insets.md),
-                    Text(p.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
-                    Text(partyTypeLabel(p.type), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
-                    const SizedBox(height: Insets.lg),
-                    Text(
-                      p.balance == 0
-                          ? l10n.allSettled
-                          : p.balance > 0
-                              ? (p.isCustomer ? l10n.youWillCollect : l10n.youWillPay)
-                              : l10n.advanceBalance,
-                      style: context.text.labelLarge,
-                    ),
-                    MoneyText(
-                      p.balance.abs(),
-                      style: context.text.headlineMedium?.copyWith(
-                        color: p.balance > 0 ? context.status.warning : (p.balance < 0 ? context.status.success : null),
-                      ),
-                      weight: FontWeight.w800,
-                    ),
-                    const SizedBox(height: Insets.lg),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (p.phone != null) ...[
-                          IconButton.filledTonal(tooltip: l10n.call, onPressed: () => callPhone(p.phone!), icon: const Icon(Icons.call_outlined)),
-                          const SizedBox(width: Insets.sm),
-                          IconButton.filledTonal(
-                            tooltip: l10n.whatsapp,
-                            onPressed: () => openWhatsApp(
-                              p.phone!,
-                              text: p.balance > 0 && p.isCustomer ? l10n.dueReminder(p.name, formatMoney(p.balance)) : null,
+              FadeSlideIn(
+                child: HeroCard(
+                  padding: const EdgeInsets.all(Insets.xl - 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        AppAvatar(imageUrl: p.image, label: p.name, size: 56, glass: true),
+                        const SizedBox(width: Insets.md),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                            Text(
+                              [partyTypeLabel(p.type), ?p.phone].join(' · '),
+                              style: context.text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.78)),
                             ),
-                            icon: const Icon(Icons.chat_outlined),
+                          ]),
+                        ),
+                      ]),
+                      const SizedBox(height: Insets.xl),
+                      Text(
+                        p.balance == 0
+                            ? l10n.allSettled
+                            : p.balance > 0
+                                ? (p.isCustomer ? l10n.youWillCollect : l10n.youWillPay)
+                                : l10n.advanceBalance,
+                        style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w600),
+                      ),
+                      CountUpMoney(p.balance.abs(), style: context.text.displaySmall?.copyWith(color: Colors.white)),
+                      if (p.phone != null) ...[
+                        const SizedBox(height: Insets.lg),
+                        Row(children: [
+                          Expanded(
+                            child: _HeroAction(icon: AppIcons.call, label: l10n.call, onTap: () => callPhone(p.phone!)),
                           ),
-                        ],
+                          const SizedBox(width: Insets.sm),
+                          Expanded(
+                            child: _HeroAction(
+                              icon: AppIcons.whatsapp,
+                              label: l10n.whatsapp,
+                              onTap: () => openWhatsApp(
+                                p.phone!,
+                                text: p.balance > 0 && p.isCustomer ? l10n.dueReminder(p.name, formatMoney(p.balance)) : null,
+                              ),
+                            ),
+                          ),
+                        ]),
                       ],
-                    ),
-                  ]),
+                    ],
+                  ),
                 ),
               ),
               if (store?.can('payment', 'create') ?? false) ...[
                 const SizedBox(height: Insets.md),
-                FilledButton.icon(
+                GradientButton(
                   onPressed: () => context.push('/payments/new?type=${p.isCustomer ? 'IN' : 'OUT'}&partyId=${p.id}'),
-                  icon: Icon(p.isCustomer ? Icons.south_west_rounded : Icons.north_east_rounded),
-                  label: Text(p.isCustomer ? l10n.collectPayment : l10n.makePayment),
+                  icon: p.isCustomer ? AppIcons.moneyIn : AppIcons.moneyOut,
+                  label: p.isCustomer ? l10n.collectPayment : l10n.makePayment,
                 ),
               ],
               if (p.email != null || p.address != null) ...[
@@ -405,11 +447,11 @@ class PartyDetailScreen extends ConsumerWidget {
       };
 
   IconData _activityIcon(String type) => switch (type) {
-        'sale' => Icons.receipt_long_outlined,
-        'purchase' => Icons.local_shipping_outlined,
-        'payment' => Icons.payments_outlined,
-        'expense' => Icons.receipt_outlined,
-        _ => Icons.swap_horiz_rounded,
+        'sale' => AppIcons.sales,
+        'purchase' => AppIcons.purchase,
+        'payment' => AppIcons.payments,
+        'expense' => AppIcons.expense,
+        _ => AppIcons.swap,
       };
 }
 
@@ -537,19 +579,19 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
               validator: (v) => requiredText(v, l10n.nameRequired),
             ),
             const SizedBox(height: Insets.md),
-            AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: Icons.call_outlined),
+            AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
             const SizedBox(height: Insets.md),
             AppTextField(
               controller: _email,
               label: l10n.email,
               keyboardType: TextInputType.emailAddress,
               textCapitalization: TextCapitalization.none,
-              prefixIcon: Icons.mail_outline_rounded,
+              prefixIcon: AppIcons.mail,
               validator: optionalEmail,
               errorText: _errors['contactInfo.email'],
             ),
             const SizedBox(height: Insets.md),
-            AppTextField(controller: _address, label: l10n.address, maxLines: 2, prefixIcon: Icons.place_outlined),
+            AppTextField(controller: _address, label: l10n.address, maxLines: 2, prefixIcon: AppIcons.place),
             const SizedBox(height: Insets.md),
             TextFormField(
               controller: _balance,
@@ -574,4 +616,31 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
       bottomNavigationBar: BottomActionBar(child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.save : l10n.addParty))),
     );
   }
+}
+
+/// Glass button on the party hero (call, WhatsApp).
+class _HeroAction extends StatelessWidget {
+  const _HeroAction({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onTap: onTap,
+        haptic: true,
+        child: Container(
+          height: 46,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(Radii.md),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, color: Colors.white, size: 18),
+            const SizedBox(width: Insets.sm),
+            Text(label, style: context.text.labelLarge?.copyWith(color: Colors.white)),
+          ]),
+        ),
+      );
 }

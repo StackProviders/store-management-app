@@ -1,0 +1,269 @@
+import 'dart:convert';
+
+// Demo data shaped like /api/mobile/v1 responses (docs/mobile-api/API_CONTRACT.md).
+import 'package:dio/dio.dart';
+
+DateTime _ago({int days = 0, int hours = 0, int minutes = 0}) => DateTime.now().subtract(Duration(days: days, hours: hours, minutes: minutes));
+
+Map<String, Object> dashboard() {
+  final now = DateTime.now();
+  return {
+    'data': {
+      'metrics': {
+        'todayRevenue': 48500,
+        'todayProfit': 6200,
+        'handCash': 32000,
+        'totalDue': 145000,
+        'inventoryValue': 2140000,
+        'revenue': {'current': 984000, 'growth': 12.4, 'profit': 112300},
+        'expenses': {'current': 38400},
+        'purchases': {'current': 612000},
+      },
+      'charts': {
+        'bar': [
+          for (var i = 29; i >= 0; i--)
+            {
+              'date': now.subtract(Duration(days: i)).toIso8601String().substring(0, 10),
+              'sales': 18000 + ((i * 7919) % 31000) + (i % 6 == 0 ? 22000 : 0),
+              'profit': 2400 + (i * 331) % 4000,
+            },
+        ],
+        'area': [
+          for (final (m, s, p, e) in [('May', 720000, 510000, 31000), ('Jun', 810000, 560000, 29500), ('Jul', 760000, 590000, 34000), ('Aug', 905000, 600000, 36500), ('Sep', 876000, 580000, 35200), ('Oct', 984000, 612000, 38400)])
+            {'month': m, 'desktop': s, 'mobile': p, 'other': e},
+        ],
+        'pie': [
+          {'status': 'paid', 'revenue': 712000},
+          {'status': 'partial', 'revenue': 168000},
+          {'status': 'unpaid', 'revenue': 104000},
+        ],
+      },
+      'lowStock': [
+        {'id': 'i1', 'name': 'Redmi Note 13 (8/256)', 'itemCode': 'RN13-8256', 'currentStock': 2},
+        {'id': 'i2', 'name': 'Anker 33W Charger', 'itemCode': 'ANK-33W', 'currentStock': 0},
+        {'id': 'i3', 'name': 'Samsung 25W Type-C', 'itemCode': 'SM-25W', 'currentStock': 3},
+        {'id': 'i4', 'name': 'Tempered glass 6.7"', 'currentStock': 5},
+      ],
+      'recentSales': [
+        {'id': 'sa1', 'name': 'Karim Traders', 'date': _ago(minutes: 12).toIso8601String(), 'amount': 24500, 'dueAmount': 0},
+        {'id': 'sa2', 'name': 'Walk-in customer', 'date': _ago(minutes: 48).toIso8601String(), 'amount': 1300, 'dueAmount': 0},
+        {'id': 'sa3', 'name': 'Nusrat Jahan', 'date': _ago(hours: 2).toIso8601String(), 'amount': 15800, 'dueAmount': 5800},
+        {'id': 'sa4', 'name': 'Rahman Mobile Center', 'date': _ago(hours: 5).toIso8601String(), 'amount': 62000, 'dueAmount': 0},
+      ],
+      'criteria': {'viewPurchasePrice': true},
+    },
+  };
+}
+
+List<Map<String, Object?>> sales() => [
+      for (final (i, name, total, paid, status, items) in [
+        (1, 'Karim Traders', 24500, 24500, 'paid', 3),
+        (2, 'Walk-in customer', 1300, 1300, 'paid', 2),
+        (3, 'Nusrat Jahan', 15800, 10000, 'partial', 1),
+        (4, 'Rahman Mobile Center', 62000, 62000, 'paid', 6),
+        (5, 'Sumon Ahmed', 8900, 0, 'unpaid', 2),
+        (6, 'Walk-in customer', 650, 650, 'paid', 1),
+        (7, 'Dhaka Gadget House', 112000, 80000, 'partial', 9),
+        (8, 'Farhana Akter', 3200, 3200, 'paid', 1),
+      ])
+        {
+          'id': 'sa$i',
+          'invoiceNumber': 'INV-${1040 + i}',
+          'invoiceDate': _ago(hours: i * 3).toIso8601String(),
+          'partyName': name,
+          'partyId': name == 'Walk-in customer' ? null : 'p$i',
+          'total': total,
+          'receivedAmount': paid,
+          'dueAmount': total - paid,
+          'paymentStatus': status,
+          'status': 'completed',
+          'itemCount': items,
+          'paymentMethod': i.isEven ? 'bkash' : 'cash',
+        },
+    ];
+
+Map<String, Object> saleDetail() => {
+      'data': {
+        'id': 'sa3',
+        'invoiceNumber': 'INV-1043',
+        'invoiceDate': _ago(hours: 2).toIso8601String(),
+        'partyId': 'p2',
+        'partyName': 'Nusrat Jahan',
+        'customerPhone': '01819-556677',
+        'subtotal': 16300,
+        'discount': 500,
+        'total': 15800,
+        'receivedAmount': 10000,
+        'due': 5800,
+        'status': 'completed',
+        'paymentStatus': 'partial',
+        'paymentMethod': 'bkash',
+        'notes': 'Deliver the charger tomorrow.',
+        'items': [
+          {'id': 'l1', 'itemName': 'Redmi Note 13 (8/256)', 'quantity': 1, 'price': 13650, 'total': 13650, 'serialNo': '864213057712349', 'warrantyLabel': '1 year', 'unit': 'pcs'},
+          {'id': 'l2', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'pcs'},
+          {'id': 'l3', 'itemName': 'Tempered glass 6.7"', 'quantity': 2, 'price': 500, 'total': 1000, 'unit': 'pcs'},
+        ],
+      },
+    };
+
+/// An autosaved POS cart (`draft.pos.s1`), restored when the POS opens.
+Map<String, Object> posDraftPrefs() {
+  final all = items();
+  Map<String, Object?> line(int index, int qty, {String? warranty}) => {
+        'item': all[index],
+        'quantity': qty,
+        'unitPrice': all[index]['salePrice'],
+        'useSecondaryUnit': false,
+        'serials': <String>[],
+        'warrantyLabel': warranty,
+        'warrantyDays': warranty == null ? null : 365,
+      };
+  return {
+    'draft.pos.s1': jsonEncode({
+      'v': 1,
+      'party': null,
+      'walkIn': {'name': '', 'phone': '', 'address': ''},
+      'discount': 300,
+      'lines': [line(2, 1, warranty: '1 year'), line(3, 2), line(5, 3)],
+    }),
+  };
+}
+
+Map<String, Object> partyDetail() => {
+      'data': {'id': 'p3', 'name': 'Dhaka Gadget House', 'type': 'customer', 'contactInfo': {'phone': '01911-889900', 'address': 'Elephant Road, Dhaka'}, 'balance': 32000},
+    };
+
+Map<String, Object> partyActivity() => {
+      'data': [
+        {'id': 'sa7', 'type': 'sale', 'reference': 'INV-1047', 'date': _ago(hours: 21).toIso8601String(), 'amount': 112000, 'status': 'partial'},
+        {'id': 'pay1', 'type': 'payment', 'reference': 'PAY-311', 'date': _ago(days: 1).toIso8601String(), 'amount': 80000},
+        {'id': 'sa9', 'type': 'sale', 'reference': 'INV-1012', 'date': _ago(days: 6).toIso8601String(), 'amount': 45500, 'status': 'paid'},
+      ],
+    };
+
+Map<String, Object> itemDetail() => {
+      'data': {
+        ...items()[2],
+        'mrp': 40500,
+        'wholesalePrice': 37800,
+        'minWholesaleQty': 5,
+        'categories': [{'id': 'c1', 'name': 'Smartphones'}],
+        'publishOnline': true,
+      },
+    };
+
+List<Map<String, Object?>> purchases() => [
+      for (final (i, name, total, paid, status) in [
+        (1, 'Smart Tech Distribution', 186000, 100000, 'partial'),
+        (2, 'Global Accessories Ltd', 42500, 42500, 'paid'),
+        (3, 'Smart Tech Distribution', 98000, 0, 'unpaid'),
+        (4, 'Dhaka Mobile Wholesale', 64200, 64200, 'paid'),
+      ])
+        {
+          'id': 'pu$i',
+          'referenceNumber': 'PUR-${220 + i}',
+          'invoiceDate': _ago(days: i).toIso8601String(),
+          'partyName': name,
+          'total': total,
+          'paidAmount': paid,
+          'due': total - paid,
+          'paymentStatus': status,
+          'status': 'received',
+          'itemCount': i + 2,
+        },
+    ];
+
+List<Map<String, Object?>> payments() => [
+      for (final (i, name, amount, method) in [
+        (1, 'Dhaka Gadget House', 80000, 'bank_transfer'),
+        (2, 'Nusrat Jahan', 5000, 'bkash'),
+        (3, 'Karim Traders', 24500, 'cash'),
+        (4, 'Sumon Ahmed', 2000, 'nogod'),
+      ])
+        {
+          'id': 'pay$i',
+          'type': 'IN',
+          'partyId': 'p$i',
+          'party': {'id': 'p$i', 'name': name},
+          'partyName': name,
+          'amount': amount,
+          'paymentMethod': method,
+          'receiptNo': 'RCPT-${300 + i}',
+          'paymentDate': _ago(hours: i * 7).toIso8601String(),
+        },
+    ];
+
+Map<String, Object> page(List<Object?> rows) => {
+      'data': rows,
+      'meta': {'total': rows.length, 'limit': 20, 'offset': 0, 'hasMore': false},
+    };
+
+Map<String, Object> salesSummary() => {
+      'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200},
+    };
+
+List<Map<String, Object?>> items() => [
+      for (final (i, name, code, price, stock, category) in [
+        (1, 'Redmi Note 13 (8/256)', 'RN13-8256', 24500, 2, 'Smartphones'),
+        (2, 'Anker 33W Charger', 'ANK-33W', 1650, 0, 'Chargers'),
+        (3, 'Samsung Galaxy A35', 'SM-A35', 38900, 14, 'Smartphones'),
+        (4, 'JBL Tune 510BT', 'JBL-510', 5200, 22, 'Audio'),
+        (5, 'Baseus 20000mAh Power Bank', 'BS-20K', 2850, 31, 'Power banks'),
+        (6, 'Type-C to Lightning cable', 'TC-LT', 450, 120, 'Cables'),
+        (7, 'Xiaomi Smart Band 8', 'MI-B8', 3900, 7, 'Wearables'),
+      ])
+        {
+          'id': 'i$i',
+          'name': name,
+          'itemCode': code,
+          'type': 'product',
+          'salePrice': price,
+          'purchasePrice': (price * 0.82).round(),
+          'currentStock': stock,
+          'minStockAlert': 5,
+          'stockManagement': true,
+          'categoryName': category,
+          'unit': {'id': 'u1', 'name': 'Pieces', 'shortName': 'pcs'},
+          'images': <String>[],
+        },
+    ];
+
+List<Map<String, Object?>> parties() => [
+      for (final (i, name, type, phone, balance) in [
+        (1, 'Karim Traders', 'customer', '01711-223344', 0),
+        (2, 'Nusrat Jahan', 'customer', '01819-556677', 5800),
+        (3, 'Dhaka Gadget House', 'customer', '01911-889900', 32000),
+        (4, 'Smart Tech Distribution', 'supplier', '01555-123456', -86000),
+        (5, 'Sumon Ahmed', 'customer', '01612-345678', 8900),
+        (6, 'Global Accessories Ltd', 'supplier', '01799-000111', -12500),
+      ])
+        {'id': 'p$i', 'name': name, 'type': type, 'contactInfo': {'phone': phone}, 'balance': balance},
+    ];
+
+Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false}) => {
+      '/dashboard': (_) => dashboard(),
+      '/notifications/unread-count': (_) => {'data': {'count': 3}},
+      '/online-orders/count': (_) => {'data': {'count': 2}},
+      '/me/invitations': (_) => {'data': <Object>[]},
+      '/sales': (_) => page(sales()),
+      '/sales/summary': (_) => salesSummary(),
+      '/sales/sa3': (_) => saleDetail(),
+      '/items': (_) => page(items()),
+      '/items/count': (_) => {'data': {'count': 7}},
+      '/items/i3': (_) => itemDetail(),
+      '/items/i3/transactions': (_) => {
+            'data': [
+              {'id': 't1', 'type': 'sale', 'quantity': -1, 'referenceNumber': 'INV-1046', 'createdAt': _ago(hours: 4).toIso8601String(), 'partyName': 'Walk-in customer'},
+              {'id': 't2', 'type': 'purchase', 'quantity': 10, 'referenceNumber': 'PUR-221', 'createdAt': _ago(days: 3).toIso8601String(), 'partyName': 'Smart Tech Distribution'},
+            ],
+          },
+      '/parties/p3': (_) => partyDetail(),
+      '/purchases': (_) => page(purchases()),
+      '/purchases/summary': (_) => {'data': {'totalAmount': 390700, 'paidAmount': 206700, 'balance': 184000, 'totalCount': 4}},
+      '/payments': (_) => page(payments()),
+      '/payments/summary': (_) => {'data': {'totalAmount': 111500, 'count': 4}},
+      '/parties/p3/transactions': (_) => partyActivity(),
+      '/parties': (_) => page(parties()),
+      '/catalog/sync': (_) => {'data': {'serverTime': DateTime.now().toIso8601String(), 'items': items(), 'categories': <Object>[], 'units': <Object>[], 'ids': items().map((e) => e['id']).toList()}},
+    };

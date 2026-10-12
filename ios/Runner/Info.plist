@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Store Management</string>
+	<string>My Store</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -18,7 +18,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos of items, receipts and documents to attach.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Face ID unlocks Store Management when the app lock is on.</string>
+	<string>Face ID unlocks My Store when the app lock is on.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>
@@ -34,7 +34,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Store Management</string>
+	<string>My Store</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

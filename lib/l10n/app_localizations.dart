@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Store Management'**
+  /// **'My Store'**
   String get appTitle;
 
   /// No description provided for @ok.
@@ -857,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to\nStore Management'**
+  /// **'Welcome to\nMy Store'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeSubtitle.
@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLocked.
   ///
   /// In en, this message translates to:
-  /// **'Store Management is locked'**
+  /// **'My Store is locked'**
   String get appLocked;
 
   /// No description provided for @wrongPin.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockReason.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Store Management'**
+  /// **'Unlock My Store'**
   String get unlockReason;
 
   /// No description provided for @chooseStore.
@@ -1187,7 +1187,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This version of Store Management is no longer supported. Update to keep selling — your data is safe on the server.'**
+  /// **'This version of My Store is no longer supported. Update to keep selling — your data is safe on the server.'**
   String get updateRequiredBody;
 
   /// No description provided for @backSoon.
@@ -5581,6 +5581,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found'**
   String get pageNotFound;
+
+  /// No description provided for @todaysSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales'**
+  String get todaysSales;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// Badge shown while real-time updates from the server are connected
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveStatus;
+
+  /// No description provided for @quickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActionsTitle;
+
+  /// No description provided for @settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get settled;
+
+  /// No description provided for @featureFastPos.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell in seconds'**
+  String get featureFastPos;
+
+  /// No description provided for @featureOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get featureOffline;
+
+  /// No description provided for @featureLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live on every device'**
+  String get featureLive;
+
+  /// No description provided for @serverUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server · showing data from {ago}'**
+  String serverUnreachable(String ago);
 }
 
 class _AppLocalizationsDelegate

@@ -10,7 +10,7 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
-  String get appTitle => 'স্টোর ম্যানেজমেন্ট';
+  String get appTitle => 'My Store';
 
   @override
   String get ok => 'ঠিক আছে';
@@ -391,7 +391,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get switchStore => 'বদলান';
 
   @override
-  String get welcomeTitle => 'স্বাগতম\nস্টোর ম্যানেজমেন্টে';
+  String get welcomeTitle => 'স্বাগতম\nMy Store-এ';
 
   @override
   String get welcomeSubtitle =>
@@ -443,7 +443,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get newCodeSent => 'নতুন কোড পাঠানো হয়েছে';
 
   @override
-  String get appLocked => 'স্টোর ম্যানেজমেন্ট লক করা আছে';
+  String get appLocked => 'My Store লক করা আছে';
 
   @override
   String get wrongPin => 'ভুল পিন';
@@ -483,7 +483,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get savePin => 'পিন সেভ করুন';
 
   @override
-  String get unlockReason => 'স্টোর ম্যানেজমেন্ট আনলক করুন';
+  String get unlockReason => 'My Store আনলক করুন';
 
   @override
   String get chooseStore => 'একটি স্টোর বেছে নিন';
@@ -571,7 +571,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'স্টোর ম্যানেজমেন্টের এই সংস্করণ আর সমর্থিত নয়। বিক্রি চালিয়ে যেতে আপডেট করুন — আপনার তথ্য সার্ভারে নিরাপদ আছে।';
+      'My Store-এর এই সংস্করণ আর সমর্থিত নয়। বিক্রি চালিয়ে যেতে আপডেট করুন — আপনার তথ্য সার্ভারে নিরাপদ আছে।';
 
   @override
   String get backSoon => 'শীঘ্রই ফিরছি';
@@ -3033,4 +3033,33 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pageNotFound => 'পাতা পাওয়া যায়নি';
+
+  @override
+  String get todaysSales => 'আজকের বিক্রি';
+
+  @override
+  String get seeAll => 'সব দেখুন';
+
+  @override
+  String get liveStatus => 'লাইভ';
+
+  @override
+  String get quickActionsTitle => 'দ্রুত কাজ';
+
+  @override
+  String get settled => 'হিসাব মিটেছে';
+
+  @override
+  String get featureFastPos => 'সেকেন্ডে বিক্রি';
+
+  @override
+  String get featureOffline => 'অফলাইনেও চলে';
+
+  @override
+  String get featureLive => 'সব ডিভাইসে লাইভ';
+
+  @override
+  String serverUnreachable(String ago) {
+    return 'সার্ভারে পৌঁছানো যাচ্ছে না · $ago এর তথ্য দেখানো হচ্ছে';
+  }
 }

@@ -93,36 +93,48 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   Widget _buildList(BuildContext context, CatalogState catalog, StoreContext? store, List<Item> items) {
     final l10n = context.l10n;
     final isProduct = _type == 'product';
+    final subtitle = [
+      isProduct ? l10n.productsCount(items.length) : l10n.servicesCount(items.length),
+      if (catalog.lastSyncedAt != null) l10n.syncedAgo(timeAgo(catalog.lastSyncedAt)),
+    ].join(' · ');
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.navItems),
+        title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
         actions: [
-          IconButton(
+          TonalIconButton(
             tooltip: l10n.findByPhoto,
-            icon: const Icon(Icons.image_search_rounded),
+            icon: AppIcons.photoSearch,
             onPressed: () async {
               final item = await findItemByPhoto(context, ref);
               if (item != null && context.mounted) await context.push('/items/${item.id}');
             },
           ),
-          IconButton(tooltip: l10n.categories, icon: const Icon(Icons.category_outlined), onPressed: () => context.push('/categories')),
-          IconButton(tooltip: l10n.units, icon: const Icon(Icons.straighten_rounded), onPressed: () => context.push('/units')),
-          if (store?.can('items', 'update') ?? false)
-            IconButton(tooltip: l10n.itemSettings, icon: const Icon(Icons.tune_rounded), onPressed: () => context.push('/item-settings')),
+          const SizedBox(width: Insets.sm),
+          PopupMenuButton<String>(
+            tooltip: l10n.navMore,
+            position: PopupMenuPosition.under,
+            onSelected: (route) => context.push(route),
+            itemBuilder: (context) => [
+              PopupMenuItem(value: '/categories', child: MenuRow(icon: AppIcons.category, label: l10n.categories)),
+              PopupMenuItem(value: '/units', child: MenuRow(icon: AppIcons.units, label: l10n.units)),
+              if (store?.can('items', 'update') ?? false)
+                PopupMenuItem(value: '/item-settings', child: MenuRow(icon: AppIcons.filter, label: l10n.itemSettings)),
+            ],
+            child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
+          ),
+          const SizedBox(width: Insets.lg),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'product', label: Text(l10n.products), icon: const Icon(Icons.inventory_2_outlined)),
-                ButtonSegment(value: 'service', label: Text(l10n.services), icon: const Icon(Icons.handyman_outlined)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() {
-                _type = s.first;
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+            child: PillSegments<String>(
+              expand: true,
+              segments: [('product', l10n.products), ('service', l10n.services)],
+              selected: _type,
+              onChanged: (value) => setState(() {
+                _type = value;
                 _stock = null;
               }),
             ),
@@ -135,7 +147,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
               onChanged: (v) => setState(() => _query = v),
               trailing: IconButton(
                 tooltip: l10n.scan,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
+                icon: const Icon(AppIcons.scan),
                 onPressed: () async {
                   final code = await scanOnce(context, title: l10n.findItem);
                   if (code != null && context.mounted) await _openCode(code);
@@ -172,10 +184,19 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             ),
           ]),
           if (catalog.error != null && catalog.items.isNotEmpty)
-            MaterialBanner(
-              content: Text(l10n.showingSavedItems(catalog.error!)),
-              leading: const Icon(Icons.cloud_off_rounded),
-              actions: [TextButton(onPressed: () => ref.read(catalogProvider.notifier).sync(), child: Text(l10n.retry))],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
+              child: AppCard(
+                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.xs, Insets.xs),
+                color: context.status.warning.withValues(alpha: 0.1),
+                border: false,
+                child: Row(children: [
+                  Icon(AppIcons.cloudOff, size: 18, color: context.status.warning),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: Text(l10n.showingSavedItems(catalog.error!), style: context.text.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                  TextButton(onPressed: () => ref.read(catalogProvider.notifier).sync(), child: Text(l10n.retry)),
+                ]),
+              ),
             ),
           Expanded(
             child: RefreshIndicator(
@@ -188,29 +209,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                           catalog.error != null && catalog.items.isEmpty
                               ? ErrorView(error: catalog.error!, onRetry: () => ref.read(catalogProvider.notifier).sync())
                               : EmptyState(
-                                  icon: Icons.inventory_2_outlined,
+                                  icon: AppIcons.items,
                                   title: _query.isEmpty ? (isProduct ? l10n.noProductsYet : l10n.noServicesYet) : l10n.noMatch,
                                   message: _query.isEmpty ? (isProduct ? l10n.addFirstProduct : l10n.addFirstService) : null,
                                 ),
                         ])
-                      : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 96),
-                          itemCount: items.length + 1,
-                          separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
+                      : ListView.builder(
+                          padding: EdgeInsets.only(top: Insets.xs, bottom: 120 + MediaQuery.paddingOf(context).bottom),
+                          itemCount: items.length,
                           itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return Padding(
-                                padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xs),
-                                child: Text(
-                                  [
-                                    isProduct ? l10n.productsCount(items.length) : l10n.servicesCount(items.length),
-                                    if (catalog.lastSyncedAt != null) l10n.syncedAgo(timeAgo(catalog.lastSyncedAt)),
-                                  ].join(' · '),
-                                  style: context.text.labelSmall,
-                                ),
-                              );
-                            }
-                            return ItemTile(item: items[index - 1], showCost: store?.viewPurchasePrice ?? false);
+                            final row = ListRowCard(child: ItemTile(item: items[index], showCost: store?.viewPurchasePrice ?? false));
+                            return index < 12 ? FadeSlideIn(index: index, child: row) : row;
                           },
                         ),
             ),
@@ -229,25 +238,42 @@ class ItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stockColor = item.isOutOfStock
+        ? context.status.danger
+        : item.isLowStock
+            ? context.status.warning
+            : context.status.success;
+    final unit = item.unit == null ? '' : ' ${item.unit!.shortName}';
     return ListTile(
-      leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 46),
-      title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text([
-        if (item.itemCode != null) item.itemCode!,
-        if (item.tracksStock) context.l10n.quantityInStock('${item.currentStock}${item.unit == null ? '' : ' ${item.unit!.shortName}'}'),
-        if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatMoney(item.purchasePrice!)),
-      ].join(' · ')),
+      leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
+      title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Wrap(
+          spacing: Insets.sm,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (item.tracksStock)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
+                const SizedBox(width: 5),
+                Text(
+                  item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock('${item.currentStock}$unit'),
+                  style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
+                ),
+              ]),
+            if (item.itemCode != null) Text(item.itemCode!, style: context.text.bodySmall),
+            if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
+          ],
+        ),
+      ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MoneyText(item.salePrice, style: context.text.bodyLarge),
-          if (item.isOutOfStock)
-            const StatusChip('out', dense: true)
-          else if (item.isLowStock)
-            const StatusChip('low', dense: true)
-          else if (item.status != 'active')
-            StatusChip(item.status, dense: true),
+          MoneyText(item.salePrice, style: context.text.titleSmall, weight: FontWeight.w800),
+          if (item.status != 'active') ...[const SizedBox(height: 4), StatusChip(item.status, dense: true)],
         ],
       ),
       onTap: onTap ?? () => context.push('/items/${item.id}'),

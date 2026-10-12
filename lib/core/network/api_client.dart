@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/l10n.dart';
@@ -12,6 +13,7 @@ import '../config/env.dart';
 import '../models/models.dart';
 import '../utils/json.dart';
 import 'api_exception.dart';
+import 'http_cache.dart';
 
 /// Single HTTP client for /api/mobile/v1.
 ///
@@ -19,25 +21,42 @@ import 'api_exception.dart';
 /// * Refreshes the 24h access token before it expires and, on a 401, refreshes
 ///   once (single-flight across concurrent requests) and replays the request.
 /// * Retries GETs once on network errors.
+/// * Makes every store GET conditional ([HttpCache]): `If-None-Match` with the
+///   last ETag, `304` → the cached body. Offline, GETs fall back to the last
+///   known body and [onOfflineData] lets the UI say so.
 /// * Converts every failure into an [ApiException].
 class ApiClient {
-  ApiClient({required this.tokens, required this.device}) {
+  ApiClient({required this.tokens, required this.device, HttpCache? cache, @visibleForTesting HttpClientAdapter? adapter})
+      : cache = cache ?? HttpCache() {
     final options = BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 30),
       sendTimeout: const Duration(seconds: 60),
       responseType: ResponseType.json,
+      // 304 Not Modified is a success: the interceptor swaps in the cached body.
+      validateStatus: (status) => status != null && ((status >= 200 && status < 300) || status == 304),
+      // The API never redirects. A redirect means a wrong base URL or a login
+      // wall in front of it, so it must fail instead of landing on an HTML page.
+      followRedirects: false,
     );
     _dio = Dio(options);
     _refreshDio = Dio(options);
-    _dio.interceptors.add(InterceptorsWrapper(onRequest: _onRequest, onError: _onError));
+    if (adapter != null) _dio.httpClientAdapter = adapter;
+    _dio.interceptors.add(InterceptorsWrapper(onRequest: _onRequest, onResponse: _onResponse, onError: _onError));
   }
 
   final TokenStore tokens;
   final DeviceProfile device;
+  final HttpCache cache;
   late final Dio _dio;
   late final Dio _refreshDio;
+
+  /// A GET failed for lack of network and its last known body was shown instead.
+  void Function(DateTime savedAt)? onOfflineData;
+
+  /// A response came from the server (the network works again).
+  void Function()? onServerReached;
 
   /// Called when the server says this device's session is over (revoked,
   /// reused refresh token, banned). The session controller signs out locally.
@@ -84,9 +103,55 @@ class ApiClient {
       if (token != null) options.headers['Authorization'] = 'Bearer $token';
       final storeId = options.extra['noStore'] == true ? null : tokens.activeStoreId;
       if (storeId != null) options.headers['X-Store-Id'] = storeId;
+      if (options.method == 'GET' && options.extra['cache'] != false) {
+        final key = '${storeId ?? '-'}|${options.uri}';
+        final cached = await cache.read(key);
+        options.extra['cacheKey'] = key;
+        if (cached != null) {
+          options.extra['cached'] = cached;
+          options.headers['If-None-Match'] = cached.etag;
+        }
+      }
     }
     handler.next(options);
   }
+
+  void _onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+    final options = response.requestOptions;
+    final key = options.extra['cacheKey'] as String?;
+    final cached = options.extra['cached'] as CachedBody?;
+    // Every 2xx with a body is a JSON envelope; anything else (an HTML page
+    // from a proxy or captive portal) is an error, never an empty success.
+    final data = response.data;
+    final status = response.statusCode ?? 0;
+    if (status >= 200 && status < 300 && status != 204 && data != null && data != '' && data is! Map && data is! List) {
+      handler.reject(DioException(
+        requestOptions: options,
+        response: response,
+        type: DioExceptionType.badResponse,
+        error: ApiException(code: 'BAD_RESPONSE', message: currentL10n.errServer, status: status),
+      ));
+      return;
+    }
+    onServerReached?.call();
+    if (response.statusCode == 304 && cached != null) {
+      // Nothing this request reads changed on the server.
+      response
+        ..statusCode = 200
+        ..data = cached.decode()
+        ..extra['cache'] = 'revalidated';
+    } else if (response.statusCode == 200 && key != null && (data is Map || data is List)) {
+      final etag = response.headers.value('etag');
+      if (etag != null && response.data != null) {
+        cache.write(key, CachedBody(etag: etag, body: jsonEncode(response.data), storedAt: DateTime.now()));
+      }
+    }
+    handler.next(response);
+  }
+
+  /// Validation lookups must never answer from an old copy.
+  bool _offlineCopyAllowed(RequestOptions options) =>
+      options.extra['offline'] != false && !options.path.contains('/check') && !options.path.contains('/lookup');
 
   Future<void> _onError(DioException error, ErrorInterceptorHandler handler) async {
     final options = error.requestOptions;
@@ -124,6 +189,22 @@ class ApiClient {
         handler.resolve(replayed);
         return;
       } catch (_) {}
+    }
+
+    // Still offline: show the last copy rather than an error screen.
+    final cached = options.extra['cached'] as CachedBody?;
+    if (apiError.isNetwork && options.method == 'GET' && cached != null && _offlineCopyAllowed(options)) {
+      final saved = cached.decode();
+      if (saved is Map || saved is List) {
+        onOfflineData?.call(cached.storedAt);
+        handler.resolve(Response<dynamic>(
+          requestOptions: options,
+          statusCode: 200,
+          data: saved,
+          extra: {'cache': 'offline'},
+        ));
+        return;
+      }
     }
 
     handler.reject(DioException(
@@ -177,6 +258,7 @@ class ApiClient {
     Map<String, dynamic>? query,
     bool public = false,
     bool noStore = false,
+    bool cache = true,
     String? idempotencyKey,
     Duration? receiveTimeout,
   }) async {
@@ -187,7 +269,7 @@ class ApiClient {
         queryParameters: query == null ? null : _cleanQuery(query),
         options: Options(
           method: method,
-          extra: {'public': public, 'noStore': noStore},
+          extra: {'public': public, 'noStore': noStore, 'cache': cache},
           headers: {'Idempotency-Key': ?idempotencyKey},
           receiveTimeout: receiveTimeout,
         ),
@@ -216,8 +298,8 @@ class ApiClient {
     return out;
   }
 
-  Future<Json> getJson(String path, {Map<String, dynamic>? query, bool public = false, bool noStore = false}) async {
-    final data = await _send('GET', path, query: query, public: public, noStore: noStore);
+  Future<Json> getJson(String path, {Map<String, dynamic>? query, bool public = false, bool noStore = false, bool cache = true}) async {
+    final data = await _send('GET', path, query: query, public: public, noStore: noStore, cache: cache);
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
@@ -273,6 +355,33 @@ class ApiClient {
 
   /// Public app configuration (minimum version, maintenance, store links).
   Future<Json> getConfig() => getJson('/config', public: true);
+
+  /// `GET /sync`: the store's change counters. With [token] and [wait] it is a
+  /// long-poll: the server holds the request until something changes (→ the
+  /// new counters) or [wait] seconds pass (→ `null`, nothing changed).
+  Future<Json?> pollSync({String? token, int wait = 0, CancelToken? cancelToken}) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        '/sync',
+        queryParameters: wait > 0 ? {'wait': '$wait'} : null,
+        cancelToken: cancelToken,
+        options: Options(
+          extra: const {'cache': false, 'offline': false, 'netRetried': true},
+          headers: {'If-None-Match': ?token},
+          receiveTimeout: Duration(seconds: wait + 20),
+        ),
+      );
+      if (response.statusCode == 304) return null;
+      final data = response.data;
+      final body = data is Map ? data['data'] : null;
+      if (body is! Map || body['token'] is! String) {
+        throw ApiException(code: 'BAD_RESPONSE', message: currentL10n.errServer, status: response.statusCode);
+      }
+      return Map<String, dynamic>.from(body);
+    } catch (error) {
+      throw ApiException.from(error);
+    }
+  }
 
   /// Multipart upload to /uploads (purpose decides the server folder).
   Future<String> uploadFile(File file, {required String purpose}) async {

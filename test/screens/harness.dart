@@ -1,0 +1,211 @@
+// Screenshot harness: renders real screens against canned API responses, with
+// the app's fonts and icons loaded, and writes PNGs for visual review.
+//
+//   flutter test --tags screenshots --run-skipped --update-goldens
+//
+// Output: test/screens/goldens/*.png (git-ignored; a design review tool, not a regression suite).
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/app_gate.dart';
+import 'package:store_management_app/core/auth/device_profile.dart';
+import 'package:store_management_app/core/auth/token_store.dart';
+import 'package:store_management_app/core/catalog.dart';
+import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/network/api_client.dart';
+import 'package:store_management_app/core/network/http_cache.dart';
+import 'package:store_management_app/core/providers.dart';
+import 'package:store_management_app/core/sync/live_sync.dart';
+import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/l10n/l10n.dart';
+
+const phoneSize = Size(412, 892);
+
+Future<void> loadAppFonts() async {
+  Future<ByteData> bytes(String path) async => ByteData.sublistView(Uint8List.fromList(await File(path).readAsBytes()));
+  final families = <String, List<String>>{
+    'PlusJakartaSans': ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'].map((w) => 'assets/fonts/PlusJakartaSans-$w.ttf').toList(),
+    'HindSiliguri': ['Regular', 'Medium', 'SemiBold', 'Bold'].map((w) => 'assets/fonts/HindSiliguri-$w.ttf').toList(),
+    'PhosphorRegular': ['assets/fonts/phosphor/Phosphor-Regular.ttf'],
+    'PhosphorFill': ['assets/fonts/phosphor/Phosphor-Fill.ttf'],
+    'PhosphorBold': ['assets/fonts/phosphor/Phosphor-Bold.ttf'],
+    // Material's own glyphs (checkbox ticks, framework defaults).
+    'MaterialIcons': ['${Platform.environment['FLUTTER_ROOT'] ?? r'C:\Users\mdmin\develop\flutter'}/bin/cache/artifacts/material_fonts/materialicons-regular.otf'],
+  };
+  for (final entry in families.entries) {
+    final loader = FontLoader(entry.key);
+    for (final path in entry.value) {
+      loader.addFont(bytes(path));
+    }
+    await loader.load();
+  }
+}
+
+/// Answers API calls from [routes] (path → body, or a function of the request).
+class FakeServer implements HttpClientAdapter {
+  FakeServer(this.routes);
+  final Map<String, Object Function(RequestOptions)> routes;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    final path = options.uri.path.replaceFirst(RegExp(r'^.*/api/mobile/v1'), '');
+    final handler = routes[path] ?? routes.entries.where((e) => e.key.endsWith('*') && path.startsWith(e.key.substring(0, e.key.length - 1))).firstOrNull?.value;
+    if (handler == null) {
+      return ResponseBody.fromString(jsonEncode({'error': {'code': 'NOT_FOUND', 'message': 'No fake for $path'}}), 404,
+          headers: {Headers.contentTypeHeader: ['application/json']});
+    }
+    return ResponseBody.fromString(jsonEncode(handler(options)), 200, headers: {Headers.contentTypeHeader: ['application/json']});
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+const device = DeviceProfile(name: 'Pixel', platform: 'android', osVersion: '15', appVersion: '1.0.0');
+
+final demoUser = const AppUser(id: 'u1', name: 'Rahim Uddin', email: 'rahim@example.com', emailVerified: true);
+const demoStores = [StoreSummary(id: 's1', name: 'Shakib Electronics', role: 'owner'), StoreSummary(id: 's2', name: 'Dhanmondi Branch', role: 'manager')];
+
+Map<String, List<String>> ownerPermissions() {
+  const all = ['read', 'create', 'update', 'delete'];
+  return {
+    for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation'])
+      r: all,
+  };
+}
+
+StoreContext demoStore({bool owner = true}) => StoreContext(
+      id: 's1',
+      name: 'Shakib Electronics',
+      role: owner ? 'owner' : 'seller',
+      memberId: 'm1',
+      permissions: owner
+          ? ownerPermissions()
+          : {
+              'sales': ['read', 'create'],
+              'items': ['read'],
+              'parties': ['read', 'create'],
+              'payment': ['read', 'create'],
+            },
+      viewPurchasePrice: owner,
+      itemSettings: ItemSettings.fromJson(const {}),
+    );
+
+class FakeSession extends SessionController {
+  @override
+  SessionState build() => SessionState(status: SessionStatus.ready, user: demoUser, stores: demoStores, activeStoreId: 's1');
+}
+
+class FakeStoreContext extends StoreContextController {
+  FakeStoreContext(this.store);
+  final StoreContext store;
+  @override
+  Future<StoreContext> build() async => store;
+}
+
+class FakeLiveSync extends LiveSyncController {
+  @override
+  LiveSyncState build() => const LiveSyncState(connected: true);
+}
+
+class FakeGate extends AppGateController {
+  @override
+  AppGateState build() => const AppGateState();
+}
+
+Future<List<Object>> baseOverrides(Map<String, Object Function(RequestOptions)> routes, {StoreContext? store, Map<String, Object> prefs = const {}}) async {
+  SharedPreferences.setMockInitialValues(prefs);
+  final preferences = await SharedPreferences.getInstance();
+  final api = ApiClient(
+    tokens: TokenStore(),
+    device: device,
+    cache: HttpCache(directory: () async => throw const FileSystemException('memory only')),
+    adapter: FakeServer(routes),
+  );
+  return [
+    preferencesProvider.overrideWithValue(preferences),
+    tokenStoreProvider.overrideWithValue(TokenStore()),
+    deviceProfileProvider.overrideWithValue(device),
+    apiClientProvider.overrideWithValue(api),
+    sessionProvider.overrideWith(FakeSession.new),
+    storeContextProvider.overrideWith(() => FakeStoreContext(store ?? demoStore())),
+    liveSyncProvider.overrideWith(FakeLiveSync.new),
+    appGateProvider.overrideWith(FakeGate.new),
+  ];
+}
+
+/// Pumps [screen] in a phone-sized app and writes `goldens/<name>.png`.
+Future<void> shoot(
+  WidgetTester tester,
+  String name,
+  Widget screen, {
+  required List<Object> overrides,
+  bool dark = false,
+  Locale locale = const Locale('en'),
+  Future<void> Function(WidgetTester tester)? interact,
+}) async {
+  tester.view.physicalSize = phoneSize * 2.5;
+  tester.view.devicePixelRatio = 2.5;
+  tester.view.padding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+  tester.view.viewPadding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+  addTearDown(tester.view.reset);
+
+  setMoneyLanguage(locale.languageCode);
+  setDateLanguage(locale.languageCode);
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides.cast(),
+      child: RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) {
+            setCurrentL10n(context.l10n);
+            return child!;
+          },
+          home: screen,
+        ),
+      ),
+    ),
+  );
+  // Let requests resolve and entrance / count-up animations finish.
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  if (interact != null) {
+    await interact(tester);
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+  }
+  await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
+}
+
+/// Catalog pre-filled from [demoCatalogItems] (no file or network).
+List<Map<String, Object?>> demoCatalogItems = const [];
+
+class FakeCatalog extends CatalogController {
+  @override
+  CatalogState build() => CatalogState(
+        items: demoCatalogItems.map(Item.fromJson).toList(),
+        loaded: true,
+        lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
+      );
+}

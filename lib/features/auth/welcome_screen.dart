@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -8,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../app/theme.dart';
 import '../../core/config/env.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
@@ -76,80 +78,132 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Insets.xl),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: context.colors.primary, borderRadius: BorderRadius.circular(16)),
-                        child: Icon(Icons.storefront_rounded, color: context.colors.onPrimary, size: 32),
-                      ),
-                    ),
-                    const SizedBox(height: Insets.xl),
-                    Text(l10n.welcomeTitle, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
-                    const SizedBox(height: Insets.sm),
-                    Text(
-                      l10n.welcomeSubtitle,
-                      style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: Insets.xxl),
-                    AppTextField(
-                      controller: _email,
-                      label: l10n.email,
-                      hint: 'you@example.com',
-                      prefixIcon: Icons.mail_outline_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.done,
-                      textCapitalization: TextCapitalization.none,
-                      validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
-                    ),
-                    const SizedBox(height: Insets.lg),
-                    FilledButton(
-                      onPressed: _sending ? null : _sendCode,
-                      child: _sending
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-                          : Text(l10n.sendSignInCode),
-                    ),
-                    if (Env.googleSignInEnabled) ...[
-                      const SizedBox(height: Insets.lg),
-                      Row(children: [
-                        const Expanded(child: Divider()),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Insets.md),
-                          child: Text(l10n.or, style: context.text.bodySmall),
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              // Brand hero.
+              HeroCard(
+                radius: 0,
+                padding: EdgeInsets.fromLTRB(Insets.xl, top + Insets.xxl, Insets.xl, 64),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FadeSlideIn(
+                          child: Image.asset('assets/branding/logo.png', width: 76, height: 76, semanticLabel: l10n.appTitle),
                         ),
-                        const Expanded(child: Divider()),
-                      ]),
-                      const SizedBox(height: Insets.lg),
-                      OutlinedButton.icon(
-                        onPressed: _google ? null : _signInWithGoogle,
-                        icon: _google
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.g_mobiledata_rounded, size: 30),
-                        label: Text(l10n.continueWithGoogle),
-                      ),
-                    ],
-                    const SizedBox(height: Insets.xl),
-                    Text(
-                      l10n.termsNote,
-                      textAlign: TextAlign.center,
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                        const SizedBox(height: Insets.xl),
+                        FadeSlideIn(
+                          index: 1,
+                          child: Text(
+                            l10n.welcomeTitle,
+                            style: context.text.headlineLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.15),
+                          ),
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        FadeSlideIn(
+                          index: 2,
+                          child: Text(l10n.welcomeSubtitle, style: context.text.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.82))),
+                        ),
+                        const SizedBox(height: Insets.xl),
+                        FadeSlideIn(
+                          index: 3,
+                          child: Wrap(
+                            spacing: Insets.sm,
+                            runSpacing: Insets.sm,
+                            children: [
+                              for (final (icon, label) in [
+                                (AppIcons.lightningFilled, l10n.featureFastPos),
+                                (AppIcons.cloudOff, l10n.featureOffline),
+                                (AppIcons.sync, l10n.featureLive),
+                              ])
+                                InfoPill(icon: icon, label: label, color: Colors.white, background: Colors.white.withValues(alpha: 0.15)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              // Sign-in panel overlapping the hero.
+              Transform.translate(
+                offset: const Offset(0, -32),
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: context.palette.canvas,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.xl, Insets.xl),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Form(
+                        key: _form,
+                        child: FadeSlideIn(
+                          index: 4,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppTextField(
+                                controller: _email,
+                                label: l10n.email,
+                                hint: 'you@example.com',
+                                prefixIcon: AppIcons.mail,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.done,
+                                textCapitalization: TextCapitalization.none,
+                                validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
+                              ),
+                              const SizedBox(height: Insets.lg),
+                              GradientButton(
+                                onPressed: _sending ? null : _sendCode,
+                                loading: _sending,
+                                icon: AppIcons.arrowForward,
+                                label: l10n.sendSignInCode,
+                              ),
+                              if (Env.googleSignInEnabled) ...[
+                                const SizedBox(height: Insets.lg),
+                                Row(children: [
+                                  const Expanded(child: Divider()),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+                                    child: Text(l10n.or, style: context.text.bodySmall),
+                                  ),
+                                  const Expanded(child: Divider()),
+                                ]),
+                                const SizedBox(height: Insets.lg),
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: context.palette.card),
+                                  onPressed: _google ? null : _signInWithGoogle,
+                                  icon: _google
+                                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                      : const Icon(AppIcons.google, size: 22),
+                                  label: Text(l10n.continueWithGoogle),
+                                ),
+                              ],
+                              const SizedBox(height: Insets.xl),
+                              Text(
+                                l10n.termsNote,
+                                textAlign: TextAlign.center,
+                                style: context.text.bodySmall?.copyWith(color: context.palette.subtle),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -10,7 +10,7 @@
          another phone, so backups and device-to-device transfer are off
          (docs/mobile-api/AUTH.md §5). -->
     <application
-        android:label="Store Management"
+        android:label="My Store"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

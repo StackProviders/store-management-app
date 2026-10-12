@@ -84,7 +84,7 @@ class LoansScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.loans)),
       floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-loan', onPressed: () => context.push('/loans/new'), icon: const Icon(Icons.add_rounded), label: Text(context.l10n.newLoan))
+          ? FloatingActionButton.extended(heroTag: 'new-loan', onPressed: () => context.push('/loans/new'), icon: const Icon(AppIcons.add), label: Text(context.l10n.newLoan))
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_loansProvider.future),
@@ -95,7 +95,7 @@ class LoansScreen extends ConsumerWidget {
             if (list.isEmpty) {
               return ListView(children: [
                 const SizedBox(height: 100),
-                EmptyState(icon: Icons.account_balance_outlined, title: context.l10n.noLoans, message: context.l10n.noLoansMessage),
+                EmptyState(icon: AppIcons.bank, title: context.l10n.noLoans, message: context.l10n.noLoansMessage),
               ]);
             }
             final active = list.where((l) => !l.isCompleted).toList();
@@ -192,7 +192,7 @@ class LoanDetailScreen extends ConsumerWidget {
         actions: [
           if (loan.hasValue && canDelete)
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(context, title: context.l10n.deleteLoanTitle, message: context.l10n.deleteLoanBody, confirmLabel: context.l10n.delete, destructive: true);
                 if (!ok || !context.mounted) return;
@@ -227,7 +227,7 @@ class LoanDetailScreen extends ConsumerWidget {
               const SizedBox(height: Insets.md),
               Card(
                 child: ListTile(
-                  leading: Icon(l.principalPaid ? Icons.check_circle_rounded : Icons.account_balance_outlined, color: l.principalPaid ? context.status.success : null),
+                  leading: Icon(l.principalPaid ? AppIcons.checkCircleFilled : AppIcons.bank, color: l.principalPaid ? context.status.success : null),
                   title: Text(l.principalPaid ? context.l10n.principalRepaid : context.l10n.principalOutstanding),
                   subtitle: Text(l.principalPaid ? context.l10n.repaidOn(formatDate(l.principalPaidDate)) : context.l10n.repayingClosesLoan),
                   trailing: canUpdate
@@ -348,7 +348,7 @@ class _InstallmentCalendarState extends State<InstallmentCalendar> {
           Row(children: [
             IconButton(
               tooltip: context.l10n.previousMonth,
-              icon: const Icon(Icons.chevron_left_rounded),
+              icon: const Icon(AppIcons.chevronLeft),
               onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
             ),
             Expanded(
@@ -360,7 +360,7 @@ class _InstallmentCalendarState extends State<InstallmentCalendar> {
             ),
             IconButton(
               tooltip: context.l10n.nextMonth,
-              icon: const Icon(Icons.chevron_right_rounded),
+              icon: const Icon(AppIcons.chevronRight),
               onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
             ),
           ]),
@@ -532,6 +532,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
             const SizedBox(width: Insets.sm),
             Expanded(
               child: DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expandMore, size: 16),
                 initialValue: _frequency,
                 decoration: InputDecoration(labelText: context.l10n.every),
                 items: [for (final f in _frequencies) DropdownMenuItem(value: f, child: Text(_frequencyLabel(f)))],

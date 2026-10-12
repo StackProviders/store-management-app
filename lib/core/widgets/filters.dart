@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../utils/dates.dart';
 import 'feedback.dart';
+import 'premium.dart';
 
 /// Chip that opens date-range presets (plus a custom range picker).
 class DateRangeChip extends StatelessWidget {
@@ -19,7 +20,7 @@ class DateRangeChip extends StatelessWidget {
       options: [...presets.map((p) => p.preset), DateRangePreset.custom],
       label: (p) => p == DateRangePreset.custom ? context.l10n.customRange : presets.firstWhere((v) => v.preset == p).label,
       selected: value.preset,
-      icon: (p) => p == DateRangePreset.custom ? Icons.date_range_rounded : Icons.calendar_today_outlined,
+      icon: (p) => p == DateRangePreset.custom ? AppIcons.dateRange : AppIcons.calendar,
     );
     if (picked == null || !context.mounted) return;
     if (picked == DateRangePreset.custom) {
@@ -40,13 +41,7 @@ class DateRangeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     // Depend on the locale so the label follows a language switch.
     Localizations.localeOf(context);
-    return FilterChip(
-      avatar: const Icon(Icons.calendar_today_outlined, size: 16),
-      label: Text(value.label),
-      selected: !value.isAll,
-      showCheckmark: false,
-      onSelected: (_) => _open(context),
-    );
+    return FilterPill(icon: AppIcons.calendar, label: value.label, active: !value.isAll, onTap: () => _open(context));
   }
 }
 
@@ -71,12 +66,11 @@ class OptionFilterChip<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilterChip(
-      avatar: icon == null ? null : Icon(icon, size: 16),
-      label: Text(value == null ? label : optionLabel(value as T)),
-      selected: value != null,
-      showCheckmark: false,
-      onSelected: (_) async {
+    return FilterPill(
+      icon: icon,
+      label: value == null ? label : optionLabel(value as T),
+      active: value != null,
+      onTap: () async {
         final picked = await pickOption<Object>(
           context,
           title: label,
@@ -91,6 +85,43 @@ class OptionFilterChip<T> extends StatelessWidget {
   }
 }
 
+/// Rounded filter button: tinted when a filter is set, with a ▾ affordance.
+class FilterPill extends StatelessWidget {
+  const FilterPill({super.key, required this.label, required this.active, required this.onTap, this.icon});
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = active ? context.colors.onPrimaryContainer : context.colors.onSurface;
+    return Pressable(
+      onTap: onTap,
+      haptic: true,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? context.colors.primaryContainer : context.palette.card,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: active ? context.colors.primary.withValues(alpha: 0.35) : context.palette.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
+            Text(label, style: context.text.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 4),
+            Icon(AppIcons.expandMore, size: 12, color: fg.withValues(alpha: 0.7)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Horizontal scroller for filter chips under a search field.
 class FilterBar extends StatelessWidget {
   const FilterBar({super.key, required this.children});
@@ -99,10 +130,10 @@ class FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 8),
         itemCount: children.length,
         separatorBuilder: (_, _) => const SizedBox(width: Insets.sm),
         itemBuilder: (_, i) => children[i],

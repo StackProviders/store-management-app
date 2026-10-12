@@ -92,7 +92,7 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.priceChecker),
-        actions: [IconButton(tooltip: context.l10n.findByPhoto, icon: const Icon(Icons.image_search_rounded), onPressed: _photo)],
+        actions: [IconButton(tooltip: context.l10n.findByPhoto, icon: const Icon(AppIcons.photoSearch), onPressed: _photo)],
       ),
       body: ListView(
         padding: const EdgeInsets.all(Insets.lg),
@@ -104,17 +104,17 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
               _query = v;
               _selected = null;
             }),
-            trailing: IconButton(tooltip: context.l10n.scan, icon: const Icon(Icons.qr_code_scanner_rounded), onPressed: _scan),
+            trailing: IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
           ),
           const SizedBox(height: Insets.lg),
           if (item != null)
             _PriceCard(item: item, showCost: store?.viewPurchasePrice ?? false, canSell: store?.can('sales', 'create') ?? false)
           else if (_query.isEmpty)
             EmptyState(
-              icon: Icons.qr_code_scanner_rounded,
+              icon: AppIcons.scan,
               title: context.l10n.scanToCheckPrice,
               message: context.l10n.worksOffline,
-              action: FilledButton.icon(onPressed: _scan, icon: const Icon(Icons.qr_code_scanner_rounded), label: Text(context.l10n.scan)),
+              action: FilledButton.icon(onPressed: _scan, icon: const Icon(AppIcons.scan), label: Text(context.l10n.scan)),
             )
           else
             for (final result in results)
@@ -231,7 +231,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
             onChanged: _lookup,
             trailing: IconButton(
               tooltip: context.l10n.scan,
-              icon: const Icon(Icons.qr_code_scanner_rounded),
+              icon: const Icon(AppIcons.scan),
               onPressed: () async {
                 final code = await scanOnce(context, title: context.l10n.scanSerialImei);
                 if (code != null) {
@@ -245,7 +245,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_error != null) ErrorView(error: _error!, compact: true),
           if (_results != null && _results!.isEmpty && !_loading)
-            EmptyState(icon: Icons.verified_user_outlined, title: context.l10n.noWarrantyFound, message: context.l10n.checkSerialOrInvoice),
+            EmptyState(icon: AppIcons.warranty, title: context.l10n.noWarrantyFound, message: context.l10n.checkSerialOrInvoice),
           for (final r in _results ?? const <Json>[])
             Card(
               margin: const EdgeInsets.only(bottom: Insets.sm),

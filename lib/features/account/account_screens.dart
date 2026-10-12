@@ -125,7 +125,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         );
                         if (picked != null && picked.isNotEmpty) await _patch({'image': picked.first});
                       },
-                      icon: const Icon(Icons.photo_camera_outlined),
+                      icon: const Icon(AppIcons.camera),
                     ),
                   ),
                 ]),
@@ -138,10 +138,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           const SizedBox(height: Insets.md),
           Card(
             child: Column(children: [
-              ListTile(leading: const Icon(Icons.badge_outlined), title: Text(context.l10n.name), subtitle: Text(user.name), trailing: const Icon(Icons.edit_outlined), onTap: () => _editName(user)),
-              ListTile(leading: const Icon(Icons.alternate_email_rounded), title: Text(context.l10n.email), subtitle: Text(user.email), trailing: const Icon(Icons.edit_outlined), onTap: _changeEmail),
-              ListTile(leading: const Icon(Icons.devices_other_outlined), title: Text(context.l10n.signedInDevices), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => context.push('/devices')),
-              ListTile(leading: const Icon(Icons.settings_outlined), title: Text(context.l10n.appSettings), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => context.push('/settings')),
+              ListTile(leading: const Icon(AppIcons.badge), title: Text(context.l10n.name), subtitle: Text(user.name), trailing: const Icon(AppIcons.edit), onTap: () => _editName(user)),
+              ListTile(leading: const Icon(AppIcons.email), title: Text(context.l10n.email), subtitle: Text(user.email), trailing: const Icon(AppIcons.edit), onTap: _changeEmail),
+              ListTile(leading: const Icon(AppIcons.devices), title: Text(context.l10n.signedInDevices), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/devices')),
+              ListTile(leading: const Icon(AppIcons.settings), title: Text(context.l10n.appSettings), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/settings')),
             ]),
           ),
           SectionLabel(context.l10n.signInMethods, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
@@ -150,7 +150,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           Card(
             child: Column(children: [
               ListTile(
-                leading: const Icon(Icons.logout_rounded),
+                leading: const Icon(AppIcons.logout),
                 title: Text(context.l10n.signOut),
                 onTap: () async {
                   final ok = await confirmAction(context, title: context.l10n.signOutThisDevice, confirmLabel: context.l10n.signOut);
@@ -158,7 +158,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 },
               ),
               ListTile(
-                leading: Icon(Icons.person_remove_outlined, color: context.status.danger),
+                leading: Icon(AppIcons.personRemove, color: context.status.danger),
                 title: Text(context.l10n.deleteAccount, style: TextStyle(color: context.status.danger)),
                 onTap: _deleteAccount,
               ),
@@ -178,10 +178,10 @@ class _LinkedAccounts extends ConsumerWidget {
   const _LinkedAccounts();
 
   (String, IconData) _describe(String providerId) => switch (providerId) {
-        'google' => ('Google', Icons.g_mobiledata_rounded),
-        'credential' => (currentL10n.emailAndPassword, Icons.password_rounded),
-        'email-otp' || 'email' => (currentL10n.emailSignInCode, Icons.mail_outline_rounded),
-        _ => (humanize(providerId), Icons.link_rounded),
+        'google' => ('Google', AppIcons.google),
+        'credential' => (currentL10n.emailAndPassword, AppIcons.password),
+        'email-otp' || 'email' => (currentL10n.emailSignInCode, AppIcons.mail),
+        _ => (humanize(providerId), AppIcons.link),
       };
 
   @override
@@ -193,7 +193,7 @@ class _LinkedAccounts extends ConsumerWidget {
       data: (list) => Card(
         child: Column(children: [
           ListTile(
-            leading: const Icon(Icons.mail_outline_rounded),
+            leading: const Icon(AppIcons.mail),
             title: Text(context.l10n.emailSignInCode),
             subtitle: Text(context.l10n.emailCodeAlwaysAvailable),
           ),
@@ -242,9 +242,9 @@ class DevicesScreen extends ConsumerWidget {
   const DevicesScreen({super.key});
 
   IconData _icon(String platform) => switch (platform) {
-        'windows' || 'macos' || 'linux' => Icons.computer_rounded,
-        'ios' => Icons.phone_iphone_rounded,
-        _ => Icons.phone_android_rounded,
+        'windows' || 'macos' || 'linux' => AppIcons.computer,
+        'ios' => AppIcons.phone,
+        _ => AppIcons.phoneAndroid,
       };
 
   @override
@@ -313,7 +313,7 @@ class AppSettingsScreen extends ConsumerWidget {
         children: [
           SectionLabel(l10n.security),
           SwitchListTile(
-            secondary: const Icon(Icons.lock_outline_rounded),
+            secondary: const Icon(AppIcons.lock),
             title: Text(l10n.appLock),
             subtitle: Text(lock.biometricAvailable ? l10n.appLockBiometric : l10n.appLockPin),
             value: lock.enabled,
@@ -328,7 +328,7 @@ class AppSettingsScreen extends ConsumerWidget {
           ),
           if (lock.enabled) ...[
             ListTile(
-              leading: const Icon(Icons.timer_outlined),
+              leading: const Icon(AppIcons.timer),
               title: Text(l10n.lockAfter),
               subtitle: Text(lock.timeoutMinutes == 0 ? l10n.lockImmediately : l10n.lockAfterMinutes(lock.timeoutMinutes)),
               onTap: () async {
@@ -343,7 +343,7 @@ class AppSettingsScreen extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.pin_outlined),
+              leading: const Icon(AppIcons.pin),
               title: Text(l10n.changePin),
               onTap: () async {
                 final pin = await askNewPin(context);
@@ -365,7 +365,7 @@ class AppSettingsScreen extends ConsumerWidget {
             ]),
           ),
           ListTile(
-            leading: const Icon(Icons.translate_rounded),
+            leading: const Icon(AppIcons.language),
             title: Text(l10n.language),
             subtitle: Text(languageName(prefs.language)),
             onTap: () async {
@@ -381,7 +381,7 @@ class AppSettingsScreen extends ConsumerWidget {
           ),
           SectionLabel(l10n.invoicesAndScanning),
           ListTile(
-            leading: const Icon(Icons.print_outlined),
+            leading: const Icon(AppIcons.print),
             title: Text(l10n.invoiceFormat),
             subtitle: Text(formatName(prefs.invoiceFormat)),
             onTap: () async {
@@ -396,28 +396,28 @@ class AppSettingsScreen extends ConsumerWidget {
             },
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.volume_up_outlined),
+            secondary: const Icon(AppIcons.sound),
             title: Text(l10n.beepOnScan),
             value: prefs.scanSound,
             onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanSound(v),
           ),
           SwitchListTile(
-            secondary: const Icon(Icons.vibration_rounded),
+            secondary: const Icon(AppIcons.vibrate),
             title: Text(l10n.vibrateOnScan),
             value: prefs.scanVibrate,
             onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
           ),
           SectionLabel(l10n.data),
           ListTile(
-            leading: const Icon(Icons.sync_rounded),
+            leading: const Icon(AppIcons.sync),
             title: Text(l10n.syncCatalogNow),
             subtitle: Text([l10n.itemsSavedOnDevice(catalog.items.length), if (catalog.lastSyncedAt != null) timeAgo(catalog.lastSyncedAt)].join(' · ')),
             trailing: catalog.syncing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
             onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
           ),
           SectionLabel(l10n.about),
-          ListTile(leading: const Icon(Icons.info_outline_rounded), title: Text(l10n.version), subtitle: Text(device.appVersion)),
-          ListTile(leading: const Icon(Icons.cloud_outlined), title: Text(l10n.server), subtitle: Text(Env.webOrigin)),
+          ListTile(leading: const Icon(AppIcons.info), title: Text(l10n.version), subtitle: Text(device.appVersion)),
+          ListTile(leading: const Icon(AppIcons.cloud), title: Text(l10n.server), subtitle: Text(Env.webOrigin)),
           const SizedBox(height: Insets.xxl),
         ],
       ),

@@ -31,10 +31,10 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
     final device = ref.watch(deviceProfileProvider);
     final l10n = context.l10n;
     final (icon, title, body) = switch (gate.reason) {
-      GateReason.upgradeRequired => (Icons.system_update_rounded, l10n.updateRequired, l10n.updateRequiredBody),
-      GateReason.maintenance => (Icons.construction_rounded, l10n.backSoon, gate.message ?? l10n.maintenanceBody),
-      GateReason.banned => (Icons.block_rounded, l10n.accountSuspended, gate.message ?? l10n.accountSuspendedBody),
-      null => (Icons.check_circle_outline_rounded, '', ''),
+      GateReason.upgradeRequired => (AppIcons.update, l10n.updateRequired, l10n.updateRequiredBody),
+      GateReason.maintenance => (AppIcons.construction, l10n.backSoon, gate.message ?? l10n.maintenanceBody),
+      GateReason.banned => (AppIcons.block, l10n.accountSuspended, gate.message ?? l10n.accountSuspendedBody),
+      null => (AppIcons.checkCircle, '', ''),
     };
 
     return Scaffold(
@@ -64,7 +64,7 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
                   if (gate.reason == GateReason.upgradeRequired)
                     FilledButton.icon(
                       onPressed: gate.storeUrl == null ? null : () => launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),
-                      icon: const Icon(Icons.open_in_new_rounded),
+                      icon: const Icon(AppIcons.openExternal),
                       label: Text(gate.storeUrl == null ? l10n.updateFromStore : l10n.updateNow),
                     ),
                   if (gate.reason == GateReason.banned)
@@ -75,7 +75,7 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
                       onPressed: _checking ? null : _retry,
                       icon: _checking
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.refresh_rounded),
+                          : const Icon(AppIcons.refresh),
                       label: Text(l10n.tryAgain),
                     ),
                   ],

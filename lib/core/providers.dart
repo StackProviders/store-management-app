@@ -172,6 +172,7 @@ class SessionController extends Notifier<SessionState> {
     // The app-lock PIN belongs to this sign-in; the next user sets their own.
     await _tokens.writeSecret('lock.pinHash', null);
     await wipeLocalData(ref.read(preferencesProvider));
+    await _api.cache.clear();
     if (!ref.mounted) return;
     state = SessionState(status: SessionStatus.signedOut, notice: notice);
   }
@@ -194,11 +195,16 @@ class StoreContextController extends AsyncNotifier<StoreContext> {
 
     Future<StoreContext> fetch() async {
       final json = await ref.read(apiClientProvider).getJson('/stores/current');
+      final context = StoreContext.fromJson(json);
+      if (context.id.isEmpty) throw const ApiException(code: 'BAD_RESPONSE', message: 'Store details are missing.');
       await prefs.setString(cacheKey, jsonEncode(json));
-      return StoreContext.fromJson(json);
+      return context;
     }
 
-    if (cached != null) {
+    // A cached context without a store id is unusable (every permission
+    // check would fail and hide the tabs); fetch instead.
+    final usable = cached != null && StoreContext.fromJson(jsonDecode(cached) as Json).id.isNotEmpty;
+    if (cached != null && usable) {
       // Show the cached context instantly, refresh in the background.
       unawaited(Future<void>(() async {
         try {

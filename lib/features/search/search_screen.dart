@@ -143,20 +143,20 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
           if (_controller.text.isNotEmpty)
             IconButton(
               tooltip: l10n.clear,
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(AppIcons.close),
               onPressed: () {
                 _controller.clear();
                 _changed('');
               },
             ),
-          IconButton(tooltip: l10n.scan, icon: const Icon(Icons.qr_code_scanner_rounded), onPressed: _scan),
+          IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
         ],
         bottom: _loading ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2)) : null,
       ),
       body: _query.isEmpty
-          ? EmptyState(icon: Icons.manage_search_rounded, title: l10n.searchEverything, message: l10n.searchEverythingHelp)
+          ? EmptyState(icon: AppIcons.manageSearch, title: l10n.searchEverything, message: l10n.searchEverythingHelp)
           : empty
-              ? EmptyState(icon: Icons.search_off_rounded, title: l10n.nothingMatches(_query))
+              ? EmptyState(icon: AppIcons.searchOff, title: l10n.nothingMatches(_query))
               : ListView(
                   padding: const EdgeInsets.only(bottom: Insets.xxl),
                   children: [
@@ -184,7 +184,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                       SectionLabel(l10n.purchases),
                       for (final purchase in remote.purchases)
                         ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
+                          leading: const CircleAvatar(child: Icon(AppIcons.purchase)),
                           title: Text(purchase.partyName),
                           subtitle: Text('${purchase.referenceNumber ?? '—'} · ${formatDate(purchase.date)}'),
                           trailing: MoneyText(purchase.total, style: context.text.bodyMedium),

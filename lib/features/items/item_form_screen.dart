@@ -292,7 +292,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 errorText: _codeError,
                 suffix: IconButton(
                   tooltip: l10n.scanBarcode,
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  icon: const Icon(AppIcons.scan),
                   onPressed: () async {
                     final code = await scanOnce(context, title: l10n.scanBarcode);
                     if (code != null) {
@@ -325,6 +325,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             Row(children: [
               Expanded(
                 child: DropdownButtonFormField<String?>(
+                  icon: const Icon(AppIcons.expandMore, size: 16),
                   initialValue: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
                   decoration: InputDecoration(labelText: l10n.unitField),
                   items: [
@@ -337,6 +338,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               const SizedBox(width: Insets.sm),
               Expanded(
                 child: DropdownButtonFormField<String?>(
+                  icon: const Icon(AppIcons.expandMore, size: 16),
                   initialValue: catalog.units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
                   decoration: InputDecoration(labelText: l10n.secondaryUnit),
                   items: [
@@ -355,7 +357,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 label: l10n.conversionQuestion(catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? l10n.unit, catalog.units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? ''),
               ),
             ],
-            TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(Icons.add_rounded), label: Text(l10n.manageUnits)),
+            TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(AppIcons.add), label: Text(l10n.manageUnits)),
             if (settings.category) ...[
               SectionLabel(l10n.categories, padding: const EdgeInsets.fromLTRB(0, Insets.md, 0, Insets.sm)),
               Wrap(spacing: 6, runSpacing: 6, children: [
@@ -365,7 +367,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                     selected: _categoryIds.contains(c.id),
                     onSelected: (v) => setState(() => v ? _categoryIds.add(c.id) : _categoryIds.remove(c.id)),
                   ),
-                ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: Text(l10n.newLabel), onPressed: () => context.push('/categories')),
+                ActionChip(avatar: const Icon(AppIcons.add, size: 18), label: Text(l10n.newLabel), onPressed: () => context.push('/categories')),
               ]),
             ],
             if (isProduct) ...[
@@ -400,8 +402,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 SectionCard(
                   title: l10n.serialsInStockCount(_serials.length),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    IconButton(tooltip: l10n.typeIn, onPressed: _addSerialManually, icon: const Icon(Icons.keyboard_rounded)),
-                    IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(Icons.qr_code_scanner_rounded)),
+                    IconButton(tooltip: l10n.typeIn, onPressed: _addSerialManually, icon: const Icon(AppIcons.keyboard)),
+                    IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(AppIcons.scan)),
                   ]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (_serials.isEmpty) Text(l10n.scanOrTypeSerials),
@@ -419,6 +421,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             if (settings.warrantyEnabled && isProduct) ...[
               SectionLabel(l10n.warranty, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               DropdownButtonFormField<String?>(
+                icon: const Icon(AppIcons.expandMore, size: 16),
                 initialValue: _warranty?.label,
                 decoration: InputDecoration(labelText: l10n.defaultWarranty),
                 items: [

@@ -96,11 +96,11 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
           const SizedBox(height: Insets.md),
           Card(
             child: Column(children: [
-              ListTile(leading: const Icon(Icons.group_outlined), title: Text(context.l10n.membersAndInvitations), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => context.push('/members')),
+              ListTile(leading: const Icon(AppIcons.group), title: Text(context.l10n.membersAndInvitations), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/members')),
               if (store.can('items', 'update'))
-                ListTile(leading: const Icon(Icons.tune_rounded), title: Text(context.l10n.itemSettings), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => context.push('/item-settings')),
+                ListTile(leading: const Icon(AppIcons.filter), title: Text(context.l10n.itemSettings), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/item-settings')),
               if (canEdit)
-                ListTile(leading: const Icon(Icons.key_outlined), title: Text(context.l10n.apiKeys), subtitle: Text(context.l10n.forOnlineStorefront), trailing: const Icon(Icons.chevron_right_rounded), onTap: () => context.push('/api-keys')),
+                ListTile(leading: const Icon(AppIcons.key), title: Text(context.l10n.apiKeys), subtitle: Text(context.l10n.forOnlineStorefront), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/api-keys')),
             ]),
           ),
           SectionLabel(context.l10n.dangerZone, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
@@ -108,7 +108,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
             child: Column(children: [
               if (!store.isOwner)
                 ListTile(
-                  leading: Icon(Icons.logout_rounded, color: context.status.danger),
+                  leading: Icon(AppIcons.logout, color: context.status.danger),
                   title: Text(context.l10n.leaveThisStore),
                   onTap: () async {
                     final ok = await confirmAction(context, title: context.l10n.leaveStoreTitle(store.name), message: context.l10n.leaveStoreBody, confirmLabel: context.l10n.leave, destructive: true);
@@ -120,7 +120,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                 ),
               if (store.can('organization', 'delete'))
                 ListTile(
-                  leading: Icon(Icons.delete_forever_outlined, color: context.status.danger),
+                  leading: Icon(AppIcons.deleteForever, color: context.status.danger),
                   title: Text(context.l10n.deleteThisStore),
                   subtitle: Text(context.l10n.deleteStoreHelp),
                   onTap: () => _deleteStore(context, store),
@@ -184,7 +184,7 @@ class MembersScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.members)),
       floatingActionButton: (store?.can('invitation', 'create') ?? false)
-          ? FloatingActionButton.extended(heroTag: 'invite', onPressed: () => _invite(context, ref, store!), icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(context.l10n.invite))
+          ? FloatingActionButton.extended(heroTag: 'invite', onPressed: () => _invite(context, ref, store!), icon: const Icon(AppIcons.personAdd), label: Text(context.l10n.invite))
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_membersProvider.future),
@@ -214,13 +214,13 @@ class MembersScreen extends ConsumerWidget {
                     child: Column(children: [
                       for (final invite in invitations)
                         ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.mail_outline_rounded)),
+                          leading: const CircleAvatar(child: Icon(AppIcons.mail)),
                           title: Text(invite.str('email')),
                           subtitle: Text(context.l10n.roleExpires(roleLabel(invite.str('role', 'member')), formatDate(invite.date('expiresAt')))),
                           trailing: (store?.can('invitation', 'cancel') ?? false)
                               ? IconButton(
                                   tooltip: context.l10n.cancelInvitation,
-                                  icon: const Icon(Icons.close_rounded),
+                                  icon: const Icon(AppIcons.close),
                                   onPressed: () async {
                                     if (await runTask(context, () => ref.read(apiClientProvider).delete('/stores/current/invitations/${invite.str('id')}'), success: context.l10n.invitationCancelled)) {
                                       ref.notifyChanged(['members']);
@@ -248,7 +248,7 @@ class MembersScreen extends ConsumerWidget {
       options: [...roles.map((r) => 'role:$r'), if (store.can('member', 'delete')) 'remove'],
       label: (o) => o == 'remove' ? context.l10n.removeFromStore : context.l10n.makeRole(roleLabel(o.substring(5))),
       selected: 'role:${member.role}',
-      icon: (o) => o == 'remove' ? Icons.person_remove_outlined : Icons.badge_outlined,
+      icon: (o) => o == 'remove' ? AppIcons.personRemove : AppIcons.badge,
     );
     if (choice == null || !context.mounted) return;
     if (choice == 'remove') {
@@ -331,12 +331,12 @@ class ApiKeysScreen extends ConsumerWidget {
     final keys = ref.watch(_apiKeysProvider);
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.apiKeys)),
-      floatingActionButton: FloatingActionButton.extended(heroTag: 'new-key', onPressed: () => _create(context, ref), icon: const Icon(Icons.add_rounded), label: Text(context.l10n.newKey)),
+      floatingActionButton: FloatingActionButton.extended(heroTag: 'new-key', onPressed: () => _create(context, ref), icon: const Icon(AppIcons.add), label: Text(context.l10n.newKey)),
       body: AsyncValueView<List<Json>>(
         value: keys,
         onRetry: () => ref.invalidate(_apiKeysProvider),
         data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.key_outlined, title: context.l10n.noApiKeys, message: context.l10n.noApiKeysHelp)
+            ? EmptyState(icon: AppIcons.key, title: context.l10n.noApiKeys, message: context.l10n.noApiKeysHelp)
             : ListView(
                 padding: const EdgeInsets.all(Insets.lg),
                 children: [
@@ -344,11 +344,11 @@ class ApiKeysScreen extends ConsumerWidget {
                     Card(
                       margin: const EdgeInsets.only(bottom: Insets.sm),
                       child: ListTile(
-                        leading: const Icon(Icons.key_rounded),
+                        leading: const Icon(AppIcons.keyFilled),
                         title: Text(key.str('name', 'API key')),
                         subtitle: Text('${key.str('start', '••••')}… · ${key.date('expiresAt') == null ? context.l10n.neverExpires : context.l10n.expiresOn(formatDate(key.date('expiresAt')))}'),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const Icon(AppIcons.delete),
                           onPressed: () async {
                             final ok = await confirmAction(context, title: context.l10n.deleteKeyTitle, message: context.l10n.deleteKeyBody, confirmLabel: context.l10n.delete, destructive: true);
                             if (!ok || !context.mounted) return;

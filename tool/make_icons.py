@@ -1,56 +1,80 @@
-"""Draws the Store Management app icon (docs/UI_UX.md §9): white storefront on
-brand emerald, and writes every Android / iOS size. Usage: make_icons.py <app root>"""
+"""Builds the My Store app icon (docs/UI_UX.md §9) from the brand logo and
+writes every Android / iOS size.
+
+Source: assets/branding/logo_source.png (copy of the web app's
+public/icons/shakib-electronics_logo.png): the white "SE" bag with a blue
+handle on a dark rounded square.
+
+- Android legacy icon and store listing: the logo as drawn (its own shape).
+- Android adaptive icon: dark background color + the SE mark alone as the
+  foreground (inside the 66 dp safe zone) + a white mark for themed icons.
+- iOS: full-bleed dark square with the mark (the system applies the mask).
+- assets/branding/logo.png: the logo for in-app use (Welcome screen).
+
+Usage: python tool/make_icons.py <app root>   (needs Pillow and numpy)
+"""
 import json
 import os
 import sys
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
 
 ROOT = sys.argv[1]
-BRAND = (0, 153, 102, 255)  # #009966, web --primary
-WHITE = (255, 255, 255, 255)
-S = 1024  # master size
+SRC = os.path.join(ROOT, 'assets', 'branding', 'logo_source.png')
+BG = (23, 23, 23)        # #171717, the logo's background
+WHITE = (249, 249, 249)  # the letters
+BLUE = (2, 132, 199)     # #0284C7, the handle
+BG_HEX = '#171717'
+
+# Mark height as a share of the canvas.
+ADAPTIVE_MARK = 0.46  # 108 dp layer; keeps the mark inside the visible circle
+IOS_MARK = 0.66
 
 
-def storefront(size, color=WHITE, scale=1.0):
-    """Transparent canvas with the storefront glyph centred, occupying `scale` of the canvas."""
-    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    g = 1000 * scale / S  # glyph unit
-    cx = S / 2
-
-    def u(v):
-        return v * g
-
-    left, right = cx - u(330), cx + u(330)
-    # Awning: a band with four scallops underneath.
-    top, band_bottom = cx - u(300), cx - u(150)
-    d.rounded_rectangle([left - u(20), top, right + u(20), band_bottom], radius=u(40), fill=color)
-    scallops = 4
-    w = (right - left + u(40)) / scallops
-    for i in range(scallops):
-        x0 = left - u(20) + i * w
-        d.pieslice([x0, band_bottom - w / 2, x0 + w, band_bottom + w / 2], 0, 180, fill=color)
-    # Building body (outline) under the awning.
-    body_top, body_bottom = band_bottom + u(110), cx + u(330)
-    stroke = u(60)
-    d.rounded_rectangle([left, body_top, right, body_bottom], radius=u(30), outline=color, width=int(stroke))
-    # Door and window.
-    d.rounded_rectangle([cx - u(70), body_top + u(110), cx + u(110), body_bottom], radius=u(18), fill=color)
-    d.rounded_rectangle([left + u(90), body_top + u(110), cx - u(150), body_top + u(270)], radius=u(18), fill=color)
-    return img.resize((size, size), Image.LANCZOS) if size != S else img
+def extract_mark(logo):
+    """The SE mark on transparency. Each pixel is un-blended against the dark
+    background (toward white, or toward blue for the handle), so anti-aliased
+    edges stay smooth instead of keeping a dark fringe."""
+    px = np.asarray(logo).astype(np.float32)
+    rgb, alpha = px[..., :3], px[..., 3] / 255
+    bg = np.array(BG, np.float32)
+    bluish = (rgb[..., 2] - rgb[..., 0]) > 40
+    fg = np.where(bluish[..., None], np.array(BLUE, np.float32), np.array(WHITE, np.float32))
+    direction = fg - bg
+    coverage = ((rgb - bg) * direction).sum(-1) / (direction * direction).sum(-1)
+    coverage = np.clip(coverage, 0, 1) * alpha
+    coverage[coverage < 0.02] = 0
+    out = np.zeros_like(px)
+    out[..., :3] = fg
+    out[..., 3] = coverage * 255
+    mark = Image.fromarray(out.astype(np.uint8), 'RGBA')
+    return mark.crop(mark.getbbox())
 
 
-def full_icon(size, rounded=False):
-    bg = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(bg)
-    if rounded:
-        d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=BRAND)
-    else:
-        d.rectangle([0, 0, S, S], fill=BRAND)
-    bg.alpha_composite(storefront(S, scale=0.8))
-    out = bg.resize((size, size), Image.LANCZOS)
-    return out if rounded else out.convert('RGB')
+def place(mark, size, height_frac, background=None):
+    """`mark` centred on a size×size canvas, `height_frac` of the canvas tall."""
+    canvas = Image.new('RGBA', (size, size), (*background, 255) if background else (0, 0, 0, 0))
+    h = max(1, round(size * height_frac))
+    w = max(1, round(mark.width * h / mark.height))
+    canvas.alpha_composite(mark.resize((w, h), Image.LANCZOS), ((size - w) // 2, (size - h) // 2))
+    return canvas
+
+
+def square_logo(logo, size, margin=0.04):
+    """The logo as drawn (dark rounded square, transparent corners), fitted into a square."""
+    inner = round(size * (1 - 2 * margin))
+    scale = inner / max(logo.size)
+    fitted = logo.resize((round(logo.width * scale), round(logo.height * scale)), Image.LANCZOS)
+    canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
+    return canvas
+
+
+def white(mark):
+    flat = Image.new('RGBA', mark.size, (255, 255, 255, 0))
+    flat.putalpha(mark.getchannel('A'))
+    return flat
 
 
 def save(img, path):
@@ -58,20 +82,27 @@ def save(img, path):
     img.save(path, optimize=True)
 
 
+logo = Image.open(SRC).convert('RGBA')
+mark = extract_mark(logo)
+
 res = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'res')
 legacy = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 adaptive = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 for density, px in legacy.items():
-    save(full_icon(px, rounded=True), os.path.join(res, f'mipmap-{density}', 'ic_launcher.png'))
+    save(square_logo(logo, px), os.path.join(res, f'mipmap-{density}', 'ic_launcher.png'))
 for density, px in adaptive.items():
-    # The adaptive foreground keeps the glyph inside the 66 dp safe zone.
-    save(storefront(px, scale=0.64), os.path.join(res, f'mipmap-{density}', 'ic_launcher_foreground.png'))
-    save(storefront(px, scale=0.64), os.path.join(res, f'mipmap-{density}', 'ic_launcher_monochrome.png'))
+    save(place(mark, px, ADAPTIVE_MARK), os.path.join(res, f'mipmap-{density}', 'ic_launcher_foreground.png'))
+    save(place(white(mark), px, ADAPTIVE_MARK), os.path.join(res, f'mipmap-{density}', 'ic_launcher_monochrome.png'))
+    # Left over from the previous gradient icon.
+    stale = os.path.join(res, f'mipmap-{density}', 'ic_launcher_bg.png')
+    if os.path.exists(stale):
+        os.remove(stale)
 
 os.makedirs(os.path.join(res, 'mipmap-anydpi-v26'), exist_ok=True)
 with open(os.path.join(res, 'mipmap-anydpi-v26', 'ic_launcher.xml'), 'w', encoding='utf8', newline='\n') as f:
     f.write('''<?xml version="1.0" encoding="utf-8"?>
-<!-- Adaptive icon (Android 8+); monochrome is used for themed icons (Android 13+). -->
+<!-- Adaptive icon (Android 8+): logo background color, SE mark foreground;
+     monochrome is used for themed icons (Android 13+). tool/make_icons.py -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
@@ -79,10 +110,10 @@ with open(os.path.join(res, 'mipmap-anydpi-v26', 'ic_launcher.xml'), 'w', encodi
 </adaptive-icon>
 ''')
 with open(os.path.join(res, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf8', newline='\n') as f:
-    f.write('''<?xml version="1.0" encoding="utf-8"?>
+    f.write(f'''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand emerald (#009966), same as the web primary color. -->
-    <color name="ic_launcher_background">#009966</color>
+    <!-- The logo's background: adaptive icon, launch screen and Android 12 splash. -->
+    <color name="ic_launcher_background">{BG_HEX}</color>
 </resources>
 ''')
 
@@ -90,15 +121,18 @@ with open(os.path.join(res, 'values', 'ic_launcher_background.xml'), 'w', encodi
 iconset = os.path.join(ROOT, 'ios', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset')
 with open(os.path.join(iconset, 'Contents.json'), encoding='utf8') as f:
     contents = json.load(f)
+master_ios = place(mark, 1024, IOS_MARK, background=BG).convert('RGB')
 for image in contents['images']:
     name = image.get('filename')
     if not name:
         continue
     points = float(image['size'].split('x')[0])
     scale = int(image['scale'].rstrip('x'))
-    save(full_icon(int(round(points * scale))), os.path.join(iconset, name))
+    size = int(round(points * scale))
+    save(master_ios.resize((size, size), Image.LANCZOS), os.path.join(iconset, name))
 
-# Store-listing master and a preview for review.
-save(full_icon(512, rounded=True), os.path.join(ROOT, 'assets', 'branding', 'app_icon_512.png'))
-save(full_icon(1024), os.path.join(ROOT, 'assets', 'branding', 'app_icon_1024.png'))
+# Store listing, review previews and the in-app logo.
+save(square_logo(logo, 512), os.path.join(ROOT, 'assets', 'branding', 'app_icon_512.png'))
+save(master_ios, os.path.join(ROOT, 'assets', 'branding', 'app_icon_1024.png'))
+save(square_logo(logo, 384, margin=0), os.path.join(ROOT, 'assets', 'branding', 'logo.png'))
 print('icons written')

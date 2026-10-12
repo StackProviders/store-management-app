@@ -1,6 +1,6 @@
-# Store Management: Mobile & Desktop App (Flutter)
+# My Store: Mobile & Desktop App (Flutter)
 
-The native app for **Store Management** (web: <https://store.stackprovider.com>,
+The native app (**My Store**) for **Store Management** (web: <https://store.stackprovider.com>,
 repo `../store-management`). It aims at the same features as the web dashboard
 (POS sales, purchases, inventory, parties, payments, expenses and loans, staff,
 online orders, reports and multi-store management), in an app built for phones
@@ -42,6 +42,8 @@ first and for Windows/macOS desktop later.
 | Local data | `drift` (SQLite) for the catalog/party cache and outbox · `flutter_secure_storage` for tokens · `shared_preferences` for UI prefs |
 | Scanning | `mobile_scanner` (barcode / QR / IMEI) |
 | Charts | `fl_chart` |
+| Look and motion | Bundled Plus Jakarta Sans + Hind Siliguri, Phosphor icon fonts (`lib/app/icons.dart`), `flutter_animate` |
+| Live data | ETag cache (`core/network/http_cache.dart`) + `/sync` long-poll (`core/sync/live_sync.dart`) |
 | Invoices | `pdf` + `printing` (print / save PDF) + `share_plus` (WhatsApp, etc.) |
 | Media | `image_picker` + `flutter_image_compress` + `cached_network_image` (ImageKit transforms) |
 | Security | `local_auth` (biometric app lock), secure storage, no tokens in logs |
@@ -95,6 +97,8 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Regenerate translations | `flutter gen-l10n` (also runs on `flutter pub get`) |
 | Analyze | `flutter analyze` |
 | Tests | `flutter test` |
+| Screen screenshots (design review) | `flutter test --tags screenshots --run-skipped --update-goldens` → `test/screens/goldens/*.png` (fake API, real fonts) |
+| App icons | `python tool/make_icons.py .` (needs Pillow) |
 | Integration tests | `flutter test integration_test` |
 | Android release | `flutter build appbundle --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |
 | iOS release | `flutter build ipa --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |

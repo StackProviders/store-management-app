@@ -38,6 +38,8 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | 12 | Reports | ✅ | Filters, KPIs, trend, breakdowns, CSV share. PDF summary: —. |
 | 13 | Tools, notifications | ✅ | In-app notifications with deep links. FCM push: ⏳ needs a Firebase project (`PLAN.md` open question 4) and `features.push` on the server. |
 | 14 | Mobile-only | ✅ | App shortcuts, FAB sheet, offline banner, idempotent saves, Bangla UI with Bangla digits, dark mode. Bluetooth ESC/POS printing: ⏳ (printer models, open question 3). Offline sale outbox: — (out of scope, §15). Desktop: — (Phase 11). |
+| 15 | Live data | ✅ | Real-time updates from other devices and the web (`/sync` long-poll, "Live" badge on Home), conditional GETs (`304` when unchanged), lists refresh in place, last-known data offline with its age shown. |
+| 16 | Look and feel | ✅ | Mobile-first design system (UI_UX.md §2): gradient hero headers, floating glass tab bar, card rows, count-up numbers, shimmer loading, Phosphor icons, Plus Jakarta Sans + Hind Siliguri, premium launcher icon, banking-style lock screen. |
 
 ---
 

@@ -18,7 +18,7 @@ import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 
 final itemDetailProvider = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
-  ref.watch(changesProvider.select((c) => (c['items'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0)));
+  ref.watch(changesProvider.select((c) => (c['items'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0) + (c['returns'] ?? 0)));
   return Item.fromJson(await ref.read(apiClientProvider).getJson('/items/$id'));
 });
 
@@ -40,12 +40,14 @@ class ItemDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(item.value?.name ?? l10n.item, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
-          if (item.hasValue && (store?.can('items', 'update') ?? false))
-            IconButton(tooltip: l10n.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/items/$id/edit')),
+          if (item.hasValue && (store?.can('items', 'update') ?? false)) ...[
+            TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/items/$id/edit')),
+            const SizedBox(width: Insets.sm),
+          ],
           if (item.hasValue && (store?.can('items', 'delete') ?? false))
-            IconButton(
+            TonalIconButton(
               tooltip: l10n.delete,
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: AppIcons.delete,
               onPressed: () async {
                 final ok = await confirmAction(
                   context,
@@ -63,6 +65,7 @@ class ItemDetailScreen extends ConsumerWidget {
                 }
               },
             ),
+          const SizedBox(width: Insets.lg),
         ],
       ),
       body: AsyncValueView<Item>(
@@ -72,10 +75,10 @@ class ItemDetailScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: item.hasValue && item.value!.tracksStock && (store?.can('items', 'update') ?? false)
           ? BottomActionBar(
-              child: FilledButton.tonalIcon(
+              child: GradientButton(
                 onPressed: () => showStockAdjustment(context, ref, item.value!),
-                icon: const Icon(Icons.inventory_rounded),
-                label: Text(l10n.adjustStock),
+                icon: AppIcons.stockValueFilled,
+                label: l10n.adjustStock,
               ),
             )
           : null,
@@ -97,27 +100,7 @@ class _ItemBody extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
-        if (item.images.isNotEmpty)
-          SizedBox(
-            height: 240,
-            child: PageView(
-              children: [
-                for (final url in item.images)
-                  GestureDetector(
-                    onTap: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => Dialog.fullscreen(
-                        child: Stack(children: [
-                          InteractiveViewer(child: Center(child: CachedNetworkImage(imageUrl: url))),
-                          Positioned(top: 8, right: 8, child: SafeArea(child: IconButton.filled(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)))),
-                        ]),
-                      ),
-                    ),
-                    child: CachedNetworkImage(imageUrl: url, fit: BoxFit.cover, width: double.infinity),
-                  ),
-              ],
-            ),
-          ),
+        if (item.images.isNotEmpty) _ImageCarousel(images: item.images),
         Padding(
           padding: const EdgeInsets.all(Insets.lg),
           child: Column(
@@ -167,7 +150,7 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 Card(
                   child: SwitchListTile(
-                    secondary: const Icon(Icons.storefront_outlined),
+                    secondary: const Icon(AppIcons.store),
                     title: Text(l10n.showInOnlineStore),
                     subtitle: Text(l10n.publishesToStorefront),
                     value: item.publishOnline,
@@ -196,7 +179,7 @@ class _ItemBody extends ConsumerWidget {
                             Chip(
                               label: Text(serial.serialNo),
                               backgroundColor: serial.isSold ? context.colors.surfaceContainerHighest : null,
-                              avatar: Icon(serial.isSold ? Icons.sell_outlined : Icons.inventory_2_outlined, size: 16),
+                              avatar: Icon(serial.isSold ? AppIcons.priceTag : AppIcons.items, size: 16),
                             ),
                         ]),
                 ),
@@ -220,7 +203,7 @@ class _ItemBody extends ConsumerWidget {
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
                                 leading: Icon(
-                                  row.integer('change') >= 0 ? Icons.south_west_rounded : Icons.north_east_rounded,
+                                  row.integer('change') >= 0 ? AppIcons.moneyIn : AppIcons.moneyOut,
                                   color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
                                 ),
                                 title: Text('${humanize(row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
@@ -270,8 +253,8 @@ Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item)
               const SizedBox(height: Insets.lg),
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: 'add', label: Text(sheetContext.l10n.addStock), icon: const Icon(Icons.add_rounded)),
-                  ButtonSegment(value: 'reduce', label: Text(sheetContext.l10n.reduceStock), icon: const Icon(Icons.remove_rounded)),
+                  ButtonSegment(value: 'add', label: Text(sheetContext.l10n.addStock), icon: const Icon(AppIcons.add)),
+                  ButtonSegment(value: 'reduce', label: Text(sheetContext.l10n.reduceStock), icon: const Icon(AppIcons.remove)),
                 ],
                 selected: {mode},
                 onSelectionChanged: (s) => setSheet(() => mode = s.first),
@@ -281,7 +264,7 @@ Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item)
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final s in serials) InputChip(label: Text(s), onDeleted: () => setSheet(() => serials.remove(s))),
                   ActionChip(
-                    avatar: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                    avatar: const Icon(AppIcons.scan, size: 18),
                     label: Text(mode == 'add' ? sheetContext.l10n.scanNewSerials : sheetContext.l10n.scanSerialsToRemove),
                     onPressed: () async {
                       await scanContinuous(sheetContext, title: sheetContext.l10n.scanSerials, onScan: (code) {
@@ -336,4 +319,63 @@ Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item)
       ),
     ),
   );
+}
+
+/// Rounded, swipeable item photos with page dots; tap for full screen.
+class _ImageCarousel extends StatefulWidget {
+  const _ImageCarousel({required this.images});
+  final List<String> images;
+
+  @override
+  State<_ImageCarousel> createState() => _ImageCarouselState();
+}
+
+class _ImageCarouselState extends State<_ImageCarousel> {
+  int _page = 0;
+
+  void _open(String url) => showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(children: [
+            InteractiveViewer(child: Center(child: CachedNetworkImage(imageUrl: url))),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: SafeArea(
+                child: IconButton.filled(onPressed: () => Navigator.pop(dialogContext), icon: const Icon(AppIcons.close)),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+      child: Column(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.xl),
+          child: SizedBox(
+            height: 260,
+            child: PageView(
+              onPageChanged: (page) => setState(() => _page = page),
+              children: [
+                for (final url in widget.images)
+                  GestureDetector(
+                    onTap: () => _open(url),
+                    child: CachedNetworkImage(imageUrl: url, fit: BoxFit.cover, width: double.infinity),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (widget.images.length > 1) ...[
+          const SizedBox(height: Insets.sm),
+          PageDots(count: widget.images.length, index: _page),
+        ],
+      ]),
+    );
+  }
 }

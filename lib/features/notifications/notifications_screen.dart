@@ -26,6 +26,7 @@ final unreadCountProvider = FutureProvider.autoDispose<int>((ref) async {
 
 final _notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) async {
   ref.watch(activeStoreIdProvider);
+  ref.watch(changesProvider.select((c) => c['notifications'] ?? 0));
   final json = await ref.read(apiClientProvider).getJson('/notifications', query: {'limit': 50});
   return json.objList('data').map(AppNotification.fromJson).toList();
 });
@@ -62,13 +63,13 @@ class NotificationsScreen extends ConsumerWidget {
   IconData _icon(String type) {
     switch (type) {
       case 'success':
-        return Icons.check_circle_outline_rounded;
+        return AppIcons.checkCircle;
       case 'warning':
-        return Icons.warning_amber_rounded;
+        return AppIcons.warning;
       case 'error':
-        return Icons.error_outline_rounded;
+        return AppIcons.error;
       default:
-        return Icons.notifications_none_rounded;
+        return AppIcons.bell;
     }
   }
 
@@ -101,7 +102,7 @@ class NotificationsScreen extends ConsumerWidget {
           data: (list) => list.isEmpty
               ? ListView(children: [
                   const SizedBox(height: 120),
-                  EmptyState(icon: Icons.notifications_off_outlined, title: context.l10n.allCaughtUp, message: context.l10n.notificationsEmptyHelp),
+                  EmptyState(icon: AppIcons.bellOff, title: context.l10n.allCaughtUp, message: context.l10n.notificationsEmptyHelp),
                 ])
               : ListView.separated(
                   itemCount: list.length,

@@ -33,18 +33,18 @@ const expenseCategories = [
 ];
 
 IconData expenseIcon(String category) => switch (category) {
-      'rent' => Icons.home_work_outlined,
-      'utilities' => Icons.bolt_outlined,
-      'salaries' => Icons.badge_outlined,
-      'transportation' => Icons.local_taxi_outlined,
-      'supplies' => Icons.inventory_outlined,
-      'marketing' => Icons.campaign_outlined,
-      'maintenance' => Icons.build_outlined,
-      'insurance' => Icons.shield_outlined,
-      'taxes' => Icons.account_balance_outlined,
-      'tea_and_cigarette' => Icons.local_cafe_outlined,
-      'installment' => Icons.event_repeat_outlined,
-      _ => Icons.receipt_outlined,
+      'rent' => AppIcons.rent,
+      'utilities' => AppIcons.bolt,
+      'salaries' => AppIcons.badge,
+      'transportation' => AppIcons.transport,
+      'supplies' => AppIcons.stockValue,
+      'marketing' => AppIcons.campaign,
+      'maintenance' => AppIcons.build,
+      'insurance' => AppIcons.shield,
+      'taxes' => AppIcons.bank,
+      'tea_and_cigarette' => AppIcons.food,
+      'installment' => AppIcons.recurring,
+      _ => AppIcons.expense,
     };
 
 String expenseLabel(String category) {
@@ -82,17 +82,18 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
     final store = ref.watch(storeProvider);
-    final reload = Object.hash(_range.key, _category, ref.changes(['expenses', 'loans', 'staff']));
+    final reload = Object.hash(_range.key, _category);
+    final live = ref.changes(['expenses', 'loans', 'staff']);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.expenses),
-        actions: [IconButton(tooltip: context.l10n.loans, icon: const Icon(Icons.account_balance_outlined), onPressed: () => context.push('/loans'))],
+        actions: [IconButton(tooltip: context.l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans'))],
       ),
       floatingActionButton: (store?.can('expenses', 'create') ?? false)
           ? FloatingActionButton.extended(
               heroTag: 'new-expense',
               onPressed: () => context.push('/expenses/new'),
-              icon: const Icon(Icons.add_rounded),
+              icon: const Icon(AppIcons.add),
               label: Text(context.l10n.qaAddExpense),
             )
           : null,
@@ -111,6 +112,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
           Expanded(
             child: PagedListView<Expense>(
               reloadKey: reload,
+              liveKey: live,
               pageSize: 50,
               fetch: (offset, limit) async {
                 final page = await api.getPage('/expenses', Expense.fromJson, query: {
@@ -127,7 +129,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                 }
                 return page;
               },
-              empty: EmptyState(icon: Icons.receipt_outlined, title: context.l10n.noExpensesInPeriod),
+              empty: EmptyState(icon: AppIcons.expense, title: context.l10n.noExpensesInPeriod),
               itemBuilder: (context, e, _) => ListTile(
                 leading: CircleAvatar(
                   backgroundColor: context.status.danger.withValues(alpha: 0.1),
@@ -178,10 +180,10 @@ class ExpenseDetailScreen extends ConsumerWidget {
         title: Text(context.l10n.expense),
         actions: [
           if (expense.hasValue && !expense.value!.linked && (store?.can('expenses', 'update') ?? false))
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/expenses/$id/edit')),
+            IconButton(icon: const Icon(AppIcons.edit), onPressed: () => context.push('/expenses/$id/edit')),
           if (expense.hasValue && (store?.can('expenses', 'delete') ?? false))
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(context, title: context.l10n.deleteExpenseTitle, confirmLabel: context.l10n.delete, destructive: true);
                 if (!ok || !context.mounted) return;
@@ -348,9 +350,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with Unsa
           const SizedBox(height: Insets.md),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.person_outline_rounded),
+              leading: const Icon(AppIcons.person),
               title: Text(_party?.name ?? context.l10n.linkPartyOptional),
-              trailing: _party == null ? const Icon(Icons.chevron_right_rounded) : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _party = null)),
+              trailing: _party == null ? const Icon(AppIcons.chevronRight) : IconButton(icon: const Icon(AppIcons.close), onPressed: () => setState(() => _party = null)),
               onTap: () async {
                 final party = await pickParty(context);
                 if (party != null) setState(() => _party = party);

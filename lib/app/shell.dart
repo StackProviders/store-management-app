@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,15 +21,18 @@ class _Tab {
 }
 
 final _tabs = [
-  _Tab((l) => l.navHome, Icons.home_outlined, Icons.home_rounded),
-  _Tab((l) => l.navSales, Icons.receipt_long_outlined, Icons.receipt_long_rounded, resource: 'sales'),
-  _Tab((l) => l.navItems, Icons.inventory_2_outlined, Icons.inventory_2_rounded, resource: 'items'),
-  _Tab((l) => l.navParties, Icons.people_outline_rounded, Icons.people_rounded, resource: 'parties'),
-  _Tab((l) => l.navMore, Icons.menu_rounded, Icons.menu_rounded),
+  _Tab((l) => l.navHome, AppIcons.homeTab, AppIcons.homeTabActive),
+  _Tab((l) => l.navSales, AppIcons.salesTab, AppIcons.salesTabActive, resource: 'sales'),
+  _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
+  _Tab((l) => l.navParties, AppIcons.partiesTab, AppIcons.partiesTabActive, resource: 'parties'),
+  _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
 ];
 
-/// Bottom navigation on phones, navigation rail on tablets/desktop
-/// (docs/UI_UX.md §3). Each tab keeps its own navigation stack.
+/// Height the floating tab bar takes at the bottom of tab screens (lists pad by this).
+const kFloatingNavHeight = 68.0 + 12.0;
+
+/// Floating, translucent tab bar on phones; navigation rail on tablets and
+/// desktop (docs/UI_UX.md §3). Each tab keeps its own navigation stack.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -47,14 +52,6 @@ class AppShell extends ConsumerWidget {
     ];
     final selected = visible.indexOf(shell.currentIndex).clamp(0, visible.length - 1);
     final showFab = shell.currentIndex != 4 && QuickAction.available(store).isNotEmpty;
-    final fab = showFab
-        ? FloatingActionButton(
-            heroTag: 'quick-create',
-            tooltip: l10n.create,
-            onPressed: () => showQuickCreate(context, ref),
-            child: const Icon(Icons.add_rounded, size: 30),
-          )
-        : null;
 
     if (context.isWide) {
       return Scaffold(
@@ -63,14 +60,18 @@ class AppShell extends ConsumerWidget {
             NavigationRail(
               selectedIndex: selected,
               labelType: NavigationRailLabelType.all,
-              leading: Padding(padding: const EdgeInsets.symmetric(vertical: Insets.md), child: fab),
+              groupAlignment: -0.85,
+              leading: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.md),
+                child: showFab ? _CreateButton(onPressed: () => showQuickCreate(context, ref)) : const SizedBox(height: 56),
+              ),
               onDestinationSelected: (i) => _go(visible[i]),
               destinations: [
                 for (final i in visible)
                   NavigationRailDestination(icon: Icon(_tabs[i].icon), selectedIcon: Icon(_tabs[i].selectedIcon), label: Text(_tabs[i].label(l10n))),
               ],
             ),
-            const VerticalDivider(width: 1),
+            VerticalDivider(width: 1, color: context.palette.hairline),
             Expanded(child: shell),
           ],
         ),
@@ -78,15 +79,161 @@ class AppShell extends ConsumerWidget {
     }
 
     return Scaffold(
+      // Content scrolls under the translucent bar.
+      extendBody: true,
       body: shell,
-      floatingActionButton: fab,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (i) => _go(visible[i]),
-        destinations: [
-          for (final i in visible)
-            NavigationDestination(icon: Icon(_tabs[i].icon), selectedIcon: Icon(_tabs[i].selectedIcon), label: _tabs[i].label(l10n)),
-        ],
+      floatingActionButton: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+        child: showFab ? _CreateButton(key: const ValueKey('fab'), onPressed: () => showQuickCreate(context, ref)) : const SizedBox.shrink(),
+      ),
+      bottomNavigationBar: _FloatingNavBar(
+        selected: selected,
+        onSelected: (i) => _go(visible[i]),
+        items: [for (final i in visible) _tabs[i]],
+        labels: [for (final i in visible) _tabs[i].label(l10n)],
+      ),
+    );
+  }
+}
+
+class _FloatingNavBar extends StatelessWidget {
+  const _FloatingNavBar({required this.items, required this.labels, required this.selected, required this.onSelected});
+
+  final List<_Tab> items;
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, 4),
+        child: DecoratedBox(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: palette.shadow),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: Container(
+                height: 68,
+                decoration: BoxDecoration(
+                  color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: _NavItem(
+                          tab: items[i],
+                          label: labels[i],
+                          selected: i == selected,
+                          onTap: () => onSelected(i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.tab, required this.label, required this.selected, required this.onTap});
+
+  final _Tab tab;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.colors.primary;
+    final muted = context.palette.muted;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              width: selected ? 54 : 40,
+              height: 32,
+              decoration: BoxDecoration(
+                color: selected ? context.colors.primaryContainer : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                transitionBuilder: (child, animation) => ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(animation), child: child),
+                child: Icon(
+                  selected ? tab.selectedIcon : tab.icon,
+                  key: ValueKey(selected),
+                  size: 22,
+                  color: selected ? primary : muted,
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: context.text.labelSmall!.copyWith(
+                color: selected ? primary : muted,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                fontSize: 11,
+              ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The gradient "+" that opens the quick-create sheet.
+class _CreateButton extends StatelessWidget {
+  const _CreateButton({super.key, required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: context.l10n.create,
+      child: Pressable(
+        onTap: onPressed,
+        haptic: true,
+        scale: 0.92,
+        child: Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.brandBright, AppColors.brand, AppColors.brandDark],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [BoxShadow(color: AppColors.brand.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 8))],
+          ),
+          child: const Icon(AppIcons.add, color: Colors.white, size: 28),
+        ),
       ),
     );
   }
@@ -103,15 +250,15 @@ class QuickAction {
   final String action;
 
   static const all = [
-    QuickAction('new_sale', 'New sale', Icons.point_of_sale_rounded, '/pos', 'sales', 'create'),
-    QuickAction('scan_sell', 'Scan & sell', Icons.qr_code_scanner_rounded, '/pos?scan=1', 'sales', 'create'),
-    QuickAction('payment_in', 'Payment in', Icons.south_west_rounded, '/payments/new?type=IN', 'payment', 'create'),
-    QuickAction('payment_out', 'Payment out', Icons.north_east_rounded, '/payments/new?type=OUT', 'payment', 'create'),
-    QuickAction('expense', 'Add expense', Icons.receipt_rounded, '/expenses/new', 'expenses', 'create'),
-    QuickAction('purchase', 'New purchase', Icons.local_shipping_outlined, '/purchases/new', 'purchase', 'create'),
-    QuickAction('item', 'Add item', Icons.add_box_outlined, '/items/new', 'items', 'create'),
-    QuickAction('party', 'Add party', Icons.person_add_alt_1_outlined, '/parties/new', 'parties', 'create'),
-    QuickAction('price_check', 'Price check', Icons.sell_outlined, '/price-checker', 'items', 'read'),
+    QuickAction('new_sale', 'New sale', AppIcons.pos, '/pos', 'sales', 'create'),
+    QuickAction('scan_sell', 'Scan & sell', AppIcons.scan, '/pos?scan=1', 'sales', 'create'),
+    QuickAction('payment_in', 'Payment in', AppIcons.moneyIn, '/payments/new?type=IN', 'payment', 'create'),
+    QuickAction('payment_out', 'Payment out', AppIcons.moneyOut, '/payments/new?type=OUT', 'payment', 'create'),
+    QuickAction('expense', 'Add expense', AppIcons.expenseAction, '/expenses/new', 'expenses', 'create'),
+    QuickAction('purchase', 'New purchase', AppIcons.purchase, '/purchases/new', 'purchase', 'create'),
+    QuickAction('item', 'Add item', AppIcons.addItem, '/items/new', 'items', 'create'),
+    QuickAction('party', 'Add party', AppIcons.personAdd, '/parties/new', 'parties', 'create'),
+    QuickAction('price_check', 'Price check', AppIcons.priceTag, '/price-checker', 'items', 'read'),
   ];
 
   /// The label in the app language.
@@ -128,6 +275,23 @@ class QuickAction {
         _ => label,
       };
 
+  /// Each action keeps one color everywhere (sheet, Home, shortcuts).
+  Color color(BuildContext context) {
+    final s = context.status;
+    return switch (id) {
+      'new_sale' => context.colors.primary,
+      'scan_sell' => AppColors.teal,
+      'payment_in' => s.success,
+      'payment_out' => s.danger,
+      'expense' => s.warning,
+      'purchase' => s.info,
+      'item' => s.violet,
+      'party' => const Color(0xFFDB2777),
+      'price_check' => const Color(0xFFEA580C),
+      _ => context.colors.primary,
+    };
+  }
+
   static List<QuickAction> available(StoreContext? store) {
     if (store == null) return const [];
     return all.where((a) => store.can(a.resource, a.action)).toList();
@@ -136,100 +300,155 @@ class QuickAction {
 
 Future<void> showQuickCreate(BuildContext context, WidgetRef ref) {
   final actions = QuickAction.available(ref.read(storeProvider));
-  return showModalBottomSheet<void>(
-    context: context,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(sheetContext.l10n.create, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: Insets.md),
-            GridView.count(
-              shrinkWrap: true,
-              crossAxisCount: 3,
-              mainAxisSpacing: Insets.sm,
-              crossAxisSpacing: Insets.sm,
-              childAspectRatio: 1.05,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final action in actions)
-                  QuickActionTile(
-                    action: action,
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      context.push(action.route);
-                    },
+  final sale = actions.where((a) => a.id == 'new_sale').firstOrNull;
+  final others = actions.where((a) => a.id != 'new_sale').toList();
+  void open(BuildContext sheetContext, QuickAction action) {
+    Navigator.pop(sheetContext);
+    context.push(action.route);
+  }
+
+  return showAppSheet<void>(
+    context,
+    title: context.l10n.create,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (sale != null)
+            FadeSlideIn(
+              child: Pressable(
+                onTap: () => open(sheetContext, sale),
+                haptic: true,
+                child: HeroCard(
+                  padding: const EdgeInsets.all(Insets.lg),
+                  radius: Radii.lg,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
+                        child: const Icon(AppIcons.pos, color: Colors.white, size: 24),
+                      ),
+                      const SizedBox(width: Insets.md),
+                      Expanded(
+                        child: Text(
+                          sale.localizedLabel(sheetContext.l10n),
+                          style: sheetContext.text.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const Icon(AppIcons.arrowForward, color: Colors.white, size: 20),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-          ],
-        ),
+          const SizedBox(height: Insets.lg),
+          GridView.count(
+            shrinkWrap: true,
+            crossAxisCount: 4,
+            mainAxisSpacing: Insets.md,
+            crossAxisSpacing: Insets.sm,
+            childAspectRatio: 0.82,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (var i = 0; i < others.length; i++)
+                FadeSlideIn(
+                  index: i + 1,
+                  child: QuickActionTile(action: others[i], onTap: () => open(sheetContext, others[i])),
+                ),
+            ],
+          ),
+        ],
       ),
     ),
   );
 }
 
+/// Colored icon tile with a label under it (quick-create sheet, Home).
 class QuickActionTile extends StatelessWidget {
-  const QuickActionTile({super.key, required this.action, required this.onTap});
+  const QuickActionTile({super.key, required this.action, required this.onTap, this.onHero = false});
   final QuickAction action;
   final VoidCallback onTap;
 
+  /// White glass style for the Home gradient header.
+  final bool onHero;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.sm),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: context.colors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                child: Icon(action.icon, color: context.colors.primary),
+    final color = action.color(context);
+    return Pressable(
+      onTap: onTap,
+      haptic: true,
+      scale: 0.94,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (onHero)
+            Container(
+              width: 52,
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
-              const SizedBox(height: Insets.sm),
-              Text(action.localizedLabel(context.l10n), textAlign: TextAlign.center, maxLines: 2, style: context.text.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
-            ],
+              child: Icon(action.icon, color: Colors.white, size: 24),
+            )
+          else
+            IconTile(action.icon, color: color, size: 56, radius: 18, iconSize: 25),
+          const SizedBox(height: Insets.sm),
+          Text(
+            action.localizedLabel(context.l10n),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: onHero ? Colors.white : context.colors.onSurface,
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-/// App-bar store name with a switcher.
+/// Store name with a switcher (logo, name, ▾).
 class StoreSwitcherTitle extends ConsumerWidget {
-  const StoreSwitcherTitle({super.key, this.fallback = 'Store Management'});
+  const StoreSwitcherTitle({super.key, this.fallback = 'My Store', this.onHero = false});
   final String fallback;
+  final bool onHero;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final store = session.activeStore;
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
+    final fg = onHero ? Colors.white : context.colors.onSurface;
+    return Pressable(
       onTap: () => context.push('/stores/switch'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppAvatar(imageUrl: store?.logo, label: store?.name ?? fallback, size: 30, square: true),
+            AppAvatar(imageUrl: store?.logo, label: store?.name ?? fallback, size: 34, square: true, glass: onHero),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
                 store?.name ?? fallback,
                 overflow: TextOverflow.ellipsis,
-                style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: fg, letterSpacing: -0.3),
               ),
             ),
-            if (session.stores.length > 1) const Icon(Icons.expand_more_rounded, size: 20),
+            if (session.stores.length > 1) ...[
+              const SizedBox(width: 4),
+              Icon(AppIcons.caretUpDown, size: 16, color: fg.withValues(alpha: 0.7)),
+            ],
           ],
         ),
       ),
@@ -239,19 +458,18 @@ class StoreSwitcherTitle extends ConsumerWidget {
 
 /// Bell with unread badge; opens notifications.
 class NotificationBell extends ConsumerWidget {
-  const NotificationBell({super.key});
+  const NotificationBell({super.key, this.onHero = false});
+  final bool onHero;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(unreadCountProvider).value ?? 0;
-    return IconButton(
+    return TonalIconButton(
       tooltip: context.l10n.notifications,
+      icon: AppIcons.bell,
+      onHero: onHero,
+      badge: count > 0 ? (count > 99 ? '99+' : '$count') : null,
       onPressed: () => context.push('/notifications'),
-      icon: Badge(
-        isLabelVisible: count > 0,
-        label: Text(count > 99 ? '99+' : '$count'),
-        child: const Icon(Icons.notifications_none_rounded),
-      ),
     );
   }
 }

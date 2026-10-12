@@ -51,10 +51,10 @@ class StaffScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.staff),
-        actions: [IconButton(tooltip: context.l10n.leaves, icon: const Icon(Icons.event_busy_outlined), onPressed: () => context.push('/leaves'))],
+        actions: [IconButton(tooltip: context.l10n.leaves, icon: const Icon(AppIcons.leave), onPressed: () => context.push('/leaves'))],
       ),
       floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-staff', onPressed: () => context.push('/staff/new'), icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(context.l10n.addStaff))
+          ? FloatingActionButton.extended(heroTag: 'new-staff', onPressed: () => context.push('/staff/new'), icon: const Icon(AppIcons.personAdd), label: Text(context.l10n.addStaff))
           : null,
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_staffListProvider.future),
@@ -78,7 +78,7 @@ class StaffScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: Insets.md),
                 if (staff.isEmpty)
-                  EmptyState(icon: Icons.badge_outlined, title: context.l10n.noStaffYet, message: context.l10n.noStaffHelp)
+                  EmptyState(icon: AppIcons.badge, title: context.l10n.noStaffYet, message: context.l10n.noStaffHelp)
                 else
                   Card(
                     child: Column(children: [
@@ -119,10 +119,10 @@ class StaffDetailScreen extends ConsumerWidget {
         title: Text(staff.value?.name ?? context.l10n.staff),
         actions: [
           if (staff.hasValue && (store?.can('staff', 'update') ?? false))
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => context.push('/staff/$id/edit')),
+            IconButton(icon: const Icon(AppIcons.edit), onPressed: () => context.push('/staff/$id/edit')),
           if (staff.hasValue && (store?.can('staff', 'delete') ?? false))
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
+              icon: const Icon(AppIcons.delete),
               onPressed: () async {
                 final ok = await confirmAction(context, title: context.l10n.removeStaffTitle, message: context.l10n.removeStaffBody, confirmLabel: context.l10n.remove, destructive: true);
                 if (!ok || !context.mounted) return;
@@ -169,7 +169,7 @@ class StaffDetailScreen extends ConsumerWidget {
               context.l10n.salaryPayments,
               padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
               trailing: (store?.can('staff', 'create') ?? false)
-                  ? TextButton.icon(onPressed: () => _paySalary(context, ref, s), icon: const Icon(Icons.add_rounded), label: Text(context.l10n.paySalary))
+                  ? TextButton.icon(onPressed: () => _paySalary(context, ref, s), icon: const Icon(AppIcons.add), label: Text(context.l10n.paySalary))
                   : null,
             ),
             if (s.payments.isEmpty)
@@ -183,7 +183,7 @@ class StaffDetailScreen extends ConsumerWidget {
                       subtitle: Text([if (p.periodLabel != null) p.periodLabel!, formatDate(p.paymentDate), paymentMethodLabel(p.paymentMethod)].join(' · ')),
                       trailing: (store?.can('staff', 'delete') ?? false)
                           ? IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded),
+                              icon: const Icon(AppIcons.delete),
                               onPressed: () async {
                                 final ok = await confirmAction(context, title: context.l10n.deletePaymentTitle, message: context.l10n.deleteSalaryPaymentBody, confirmLabel: context.l10n.delete, destructive: true);
                                 if (!ok || !context.mounted) return;
@@ -200,7 +200,7 @@ class StaffDetailScreen extends ConsumerWidget {
               context.l10n.leaves,
               padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
               trailing: (store?.can('staff', 'create') ?? false)
-                  ? TextButton.icon(onPressed: () => showLeaveForm(context, ref, staffId: s.id), icon: const Icon(Icons.add_rounded), label: Text(context.l10n.addLeave))
+                  ? TextButton.icon(onPressed: () => showLeaveForm(context, ref, staffId: s.id), icon: const Icon(AppIcons.add), label: Text(context.l10n.addLeave))
                   : null,
             ),
             if (s.leaves.isEmpty)
@@ -279,8 +279,8 @@ class LeaveTile extends ConsumerWidget {
       isThreeLine: leave.reason != null,
       trailing: (store?.can('staff', 'update') ?? false) && leave.status == 'pending'
           ? Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(tooltip: context.l10n.reject, icon: Icon(Icons.close_rounded, color: context.status.danger), onPressed: () => _setStatus(context, ref, 'rejected')),
-              IconButton(tooltip: context.l10n.approve, icon: Icon(Icons.check_rounded, color: context.status.success), onPressed: () => _setStatus(context, ref, 'approved')),
+              IconButton(tooltip: context.l10n.reject, icon: Icon(AppIcons.close, color: context.status.danger), onPressed: () => _setStatus(context, ref, 'rejected')),
+              IconButton(tooltip: context.l10n.approve, icon: Icon(AppIcons.check, color: context.status.success), onPressed: () => _setStatus(context, ref, 'approved')),
             ])
           : StatusChip(leave.status, dense: true),
       onLongPress: (store?.can('staff', 'delete') ?? false)
@@ -329,6 +329,7 @@ Future<void> showLeaveForm(BuildContext context, WidgetRef ref, {String? staffId
             const SizedBox(height: Insets.lg),
             if (staffId == null) ...[
               DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expandMore, size: 16),
                 initialValue: selectedStaff,
                 decoration: InputDecoration(labelText: sheetContext.l10n.staffMember),
                 items: [for (final s in staff) DropdownMenuItem(value: s.id, child: Text(s.name))],
@@ -406,7 +407,7 @@ class _LeavesScreenState extends ConsumerState<LeavesScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.leaves)),
       floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-leave', onPressed: () => showLeaveForm(context, ref), icon: const Icon(Icons.add_rounded), label: Text(context.l10n.addLeave))
+          ? FloatingActionButton.extended(heroTag: 'new-leave', onPressed: () => showLeaveForm(context, ref), icon: const Icon(AppIcons.add), label: Text(context.l10n.addLeave))
           : null,
       body: Column(children: [
         Padding(
@@ -425,7 +426,7 @@ class _LeavesScreenState extends ConsumerState<LeavesScreen> {
               value: leaves,
               onRetry: () => ref.invalidate(_leavesProvider(_status)),
               data: (list) => list.isEmpty
-                  ? ListView(children: [const SizedBox(height: 80), EmptyState(icon: Icons.event_available_outlined, title: context.l10n.noLeaves)])
+                  ? ListView(children: [const SizedBox(height: 80), EmptyState(icon: AppIcons.eventAvailable, title: context.l10n.noLeaves)])
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 96),
                       itemCount: list.length,
@@ -546,9 +547,10 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
         children: [
           if (!_isEdit) ...[
             if (_members.isEmpty)
-              Card(child: ListTile(leading: const Icon(Icons.info_outline_rounded), title: Text(context.l10n.everyMemberHasStaff)))
+              Card(child: ListTile(leading: const Icon(AppIcons.info), title: Text(context.l10n.everyMemberHasStaff)))
             else
               DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expandMore, size: 16),
                 initialValue: _userId,
                 decoration: InputDecoration(labelText: context.l10n.storeMember),
                 items: [for (final m in _members) DropdownMenuItem(value: m.str('userId'), child: Text('${m.str('name')} · ${humanize(m.str('role'))}'))],
@@ -565,6 +567,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
             const SizedBox(width: Insets.sm),
             Expanded(
               child: DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expandMore, size: 16),
                 initialValue: _salaryType,
                 decoration: InputDecoration(labelText: context.l10n.per),
                 items: [for (final t in const ['daily', 'weekly', 'monthly', 'yearly']) DropdownMenuItem(value: t, child: Text(_salaryTypeLabel(t)))],

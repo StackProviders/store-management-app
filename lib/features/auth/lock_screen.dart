@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 import 'app_lock.dart';
@@ -60,73 +62,96 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final user = ref.watch(sessionProvider).user;
     final length = ref.watch(_pinLengthProvider);
     final l10n = context.l10n;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
-            Icon(Icons.lock_rounded, size: 48, color: context.colors.primary),
-            const SizedBox(height: Insets.lg),
-            Text(l10n.appLocked, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            if (user != null) Text(user.email, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
-            const SizedBox(height: Insets.xl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < length; i++)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i < _pin.length ? context.colors.primary : context.colors.outlineVariant,
-                    ),
-                  ),
-              ],
-            ),
-            SizedBox(height: 28, child: _error == null ? null : Center(child: Text(_error!, style: TextStyle(color: context.colors.error)))),
-            const Spacer(),
-            for (final row in const [
-              ['1', '2', '3'],
-              ['4', '5', '6'],
-              ['7', '8', '9'],
-            ])
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (final d in row) _Key(label: d, onTap: () => _digit(d))]),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _Key(
-                  icon: lock.biometricAvailable ? Icons.fingerprint_rounded : null,
-                  onTap: lock.biometricAvailable ? _tryDevice : null,
-                ),
-                _Key(label: '0', onTap: () => _digit('0')),
-                _Key(
-                  icon: Icons.backspace_outlined,
-                  onTap: () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1)),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.lg),
-            TextButton(
-              onPressed: () async {
-                final ok = await confirmAction(
-                  context,
-                  title: l10n.signOutQuestion,
-                  message: _attempts >= 3 ? l10n.tooManyPinAttempts : l10n.signInAgainNote,
-                  confirmLabel: l10n.signOut,
-                  destructive: true,
-                );
-                if (!ok) return;
-                await ref.read(appLockProvider.notifier).reset();
-                await ref.read(sessionProvider.notifier).signOut();
-              },
-              child: Text(l10n.forgotPinSignOut),
-            ),
-            const SizedBox(height: Insets.md),
-          ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: DecoratedBox(
+          decoration: BoxDecoration(gradient: context.palette.hero),
+          child: SafeArea(child: _keypad(context, lock, user, length, l10n)),
         ),
       ),
+    );
+  }
+
+  Widget _keypad(BuildContext context, AppLockState lock, AppUser? user, int length, AppLocalizations l10n) {
+    return Column(
+      children: [
+        const Spacer(),
+        if (user != null)
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2)),
+            child: AppAvatar(imageUrl: user.image, label: user.name, size: 72, glass: true),
+          )
+        else
+          const Icon(AppIcons.lockFilled, size: 48, color: Colors.white),
+        const SizedBox(height: Insets.lg),
+        Text(l10n.appLocked, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
+        if (user != null) Text(user.email, style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.75))),
+        const SizedBox(height: Insets.xl),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                margin: const EdgeInsets.symmetric(horizontal: 9),
+                width: i < _pin.length ? 16 : 14,
+                height: i < _pin.length ? 16 : 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i < _pin.length ? Colors.white : Colors.transparent,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.6),
+                ),
+              ),
+          ],
+        ),
+        SizedBox(
+          height: 32,
+          child: _error == null
+              ? null
+              : Center(child: Text(_error!, style: context.text.labelLarge?.copyWith(color: const Color(0xFFFECACA)))),
+        ),
+        const Spacer(),
+        for (final row in const [
+          ['1', '2', '3'],
+          ['4', '5', '6'],
+          ['7', '8', '9'],
+        ])
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [for (final d in row) _Key(label: d, onTap: () => _digit(d))]),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Key(
+              icon: lock.biometricAvailable ? AppIcons.fingerprint : null,
+              onTap: lock.biometricAvailable ? _tryDevice : null,
+            ),
+            _Key(label: '0', onTap: () => _digit('0')),
+            _Key(
+              icon: AppIcons.backspace,
+              onTap: () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1)),
+            ),
+          ],
+        ),
+        const SizedBox(height: Insets.lg),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: Colors.white.withValues(alpha: 0.85)),
+          onPressed: () async {
+            final ok = await confirmAction(
+              context,
+              title: l10n.signOutQuestion,
+              message: _attempts >= 3 ? l10n.tooManyPinAttempts : l10n.signInAgainNote,
+              confirmLabel: l10n.signOut,
+              destructive: true,
+            );
+            if (!ok) return;
+            await ref.read(appLockProvider.notifier).reset();
+            await ref.read(sessionProvider.notifier).signOut();
+          },
+          child: Text(l10n.forgotPinSignOut),
+        ),
+        const SizedBox(height: Insets.md),
+      ],
     );
   }
 }
@@ -143,18 +168,29 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: SizedBox(
-        width: 76,
-        height: 64,
+        width: 72,
+        height: 72,
         child: (label == null && icon == null)
             ? null
-            : TextButton(
-                onPressed: onTap,
-                style: TextButton.styleFrom(shape: const CircleBorder()),
-                child: label != null
-                    ? Text(label!, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w500))
-                    : Icon(icon, size: 28),
+            : Material(
+                color: label != null ? Colors.white.withValues(alpha: 0.12) : Colors.transparent,
+                shape: CircleBorder(side: label != null ? BorderSide(color: Colors.white.withValues(alpha: 0.12)) : BorderSide.none),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap == null
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          onTap!();
+                        },
+                  child: Center(
+                    child: label != null
+                        ? Text(label!, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w600, color: Colors.white))
+                        : Icon(icon, size: 28, color: Colors.white),
+                  ),
+                ),
               ),
       ),
     );
