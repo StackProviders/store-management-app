@@ -157,6 +157,12 @@ void main() {
       expect(isGoogleMisconfigured(const GoogleSignInException(code: GoogleSignInExceptionCode.canceled)), isFalse);
       expect(isGoogleMisconfigured(const GoogleSignInException(code: GoogleSignInExceptionCode.canceled, description: 'User cancelled the selector')), isFalse);
     });
+
+    test('details name the code and Android\'s message for a screenshot', () {
+      expect(googleErrorDetails(const GoogleSignInException(code: GoogleSignInExceptionCode.canceled, description: '[16] Account reauth failed. ')),
+          'canceled · [16] Account reauth failed.');
+      expect(googleErrorDetails(const GoogleSignInException(code: GoogleSignInExceptionCode.providerConfigurationError)), 'providerConfigurationError');
+    });
   });
 
   group('AppUpdateController', () {

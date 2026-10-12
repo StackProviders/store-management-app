@@ -29,6 +29,11 @@ bool isGoogleMisconfigured(GoogleSignInException error) {
   return error.code == GoogleSignInExceptionCode.canceled && (description.contains('[16]') || description.toLowerCase().contains('reauth'));
 }
 
+/// The exception as one line for support: the plugin's code and Android's message.
+@visibleForTesting
+String googleErrorDetails(GoogleSignInException error) =>
+    [error.code.name, if (error.description?.trim().isNotEmpty ?? false) error.description!.trim()].join(' · ');
+
 /// Sign in: email one-time code (primary) or Google. Accounts are created on
 /// first sign-in, same as the web.
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -91,7 +96,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       debugPrint('Google sign-in failed: ${error.code.name} ${error.description}');
       if (!mounted) return;
       if (isGoogleMisconfigured(error)) {
-        showError(context, context.l10n.googleSignInNotConfigured);
+        _showGoogleSetupProblem(error);
       } else if (error.code != GoogleSignInExceptionCode.canceled) {
         showError(context, error.description ?? context.l10n.errorGeneric);
       }
@@ -100,6 +105,33 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     } finally {
       if (mounted) setState(() => _google = false);
     }
+  }
+
+  /// A setup problem stays on screen with Android's exact error, so a
+  /// screenshot tells which Google Cloud setting is missing.
+  void _showGoogleSetupProblem(GoogleSignInException error) {
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: Icon(AppIcons.warning, color: dialogContext.status.danger),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.googleSignInNotConfigured),
+            const SizedBox(height: Insets.md),
+            Text(l10n.details, style: dialogContext.text.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: Insets.xs),
+            SelectableText(
+              googleErrorDetails(error),
+              style: dialogContext.text.bodySmall?.copyWith(fontFamily: 'monospace', color: dialogContext.colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.ok))],
+      ),
+    );
   }
 
   @override
