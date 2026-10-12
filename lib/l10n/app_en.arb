@@ -1833,5 +1833,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updateCheck": "Check for updates",
+  "updateChecking": "Checking for updates…",
+  "updateUpToDate": "You're up to date",
+  "updateUpToDateBody": "My Store {version} is the latest version.",
+  "@updateUpToDateBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateVersionSize": "Version {version} · {size}",
+  "@updateVersionSize": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updateWhatsNew": "What's new",
+  "updateDownloadInstall": "Download and install",
+  "updateDownloading": "Downloading update…",
+  "updateProgress": "{done} of {total}",
+  "@updateProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updateResume": "Resume download",
+  "updateVerifying": "Checking the download…",
+  "updateInstall": "Install update",
+  "updateInstallHint": "Android will ask you to confirm. Your data stays safe on the server.",
+  "updateInstalling": "Finish the update in the Android installer.",
+  "updatePermissionTitle": "Allow My Store to install updates",
+  "updatePermissionBody": "Android needs your OK once: turn on \"Allow from this source\" for My Store, then come back here.",
+  "updateOpenSettings": "Open settings",
+  "updateFailedNetwork": "The download stopped. Check your internet connection and try again.",
+  "updateFailedServer": "Couldn't reach the update server. Try again in a little while.",
+  "updateFailedStorage": "Not enough free space on this phone for the update.",
+  "updateFailedCorrupted": "The downloaded file was damaged and has been deleted. Try again.",
+  "updateFailedUntrusted": "This update isn't signed by My Store, so it was deleted instead of installed.",
+  "updateFailedInstaller": "Couldn't open the Android installer.",
+  "updateManagedByStore": "This copy of My Store gets its updates from Google Play.",
+  "updateRequiredShort": "Required update",
+  "googleSignInNotConfigured": "Google sign-in isn't set up for this version of the app yet. Sign in with the email code instead."
 }

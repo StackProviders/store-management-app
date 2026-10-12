@@ -1,7 +1,7 @@
 name: store_management_app
 description: My Store mobile & desktop app (Flutter client for the /api/mobile/v1 API).
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.0

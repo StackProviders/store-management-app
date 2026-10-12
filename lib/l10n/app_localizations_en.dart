@@ -3143,4 +3143,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String serverUnreachable(String ago) {
     return 'Can\'t reach the server · showing data from $ago';
   }
+
+  @override
+  String get updateCheck => 'Check for updates';
+
+  @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String get updateUpToDate => 'You\'re up to date';
+
+  @override
+  String updateUpToDateBody(String version) {
+    return 'My Store $version is the latest version.';
+  }
+
+  @override
+  String updateVersionSize(String version, String size) {
+    return 'Version $version · $size';
+  }
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateDownloadInstall => 'Download and install';
+
+  @override
+  String get updateDownloading => 'Downloading update…';
+
+  @override
+  String updateProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get updateResume => 'Resume download';
+
+  @override
+  String get updateVerifying => 'Checking the download…';
+
+  @override
+  String get updateInstall => 'Install update';
+
+  @override
+  String get updateInstallHint =>
+      'Android will ask you to confirm. Your data stays safe on the server.';
+
+  @override
+  String get updateInstalling => 'Finish the update in the Android installer.';
+
+  @override
+  String get updatePermissionTitle => 'Allow My Store to install updates';
+
+  @override
+  String get updatePermissionBody =>
+      'Android needs your OK once: turn on \"Allow from this source\" for My Store, then come back here.';
+
+  @override
+  String get updateOpenSettings => 'Open settings';
+
+  @override
+  String get updateFailedNetwork =>
+      'The download stopped. Check your internet connection and try again.';
+
+  @override
+  String get updateFailedServer =>
+      'Couldn\'t reach the update server. Try again in a little while.';
+
+  @override
+  String get updateFailedStorage =>
+      'Not enough free space on this phone for the update.';
+
+  @override
+  String get updateFailedCorrupted =>
+      'The downloaded file was damaged and has been deleted. Try again.';
+
+  @override
+  String get updateFailedUntrusted =>
+      'This update isn\'t signed by My Store, so it was deleted instead of installed.';
+
+  @override
+  String get updateFailedInstaller => 'Couldn\'t open the Android installer.';
+
+  @override
+  String get updateManagedByStore =>
+      'This copy of My Store gets its updates from Google Play.';
+
+  @override
+  String get updateRequiredShort => 'Required update';
+
+  @override
+  String get googleSignInNotConfigured =>
+      'Google sign-in isn\'t set up for this version of the app yet. Sign in with the email code instead.';
 }

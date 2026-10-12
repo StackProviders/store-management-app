@@ -121,7 +121,12 @@ class FakeGate extends AppGateController {
   AppGateState build() => const AppGateState();
 }
 
-Future<List<Object>> baseOverrides(Map<String, Object Function(RequestOptions)> routes, {StoreContext? store, Map<String, Object> prefs = const {}}) async {
+Future<List<Object>> baseOverrides(
+  Map<String, Object Function(RequestOptions)> routes, {
+  StoreContext? store,
+  Map<String, Object> prefs = const {},
+  AppGateController Function()? gate,
+}) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
   final api = ApiClient(
@@ -138,7 +143,7 @@ Future<List<Object>> baseOverrides(Map<String, Object Function(RequestOptions)> 
     sessionProvider.overrideWith(FakeSession.new),
     storeContextProvider.overrideWith(() => FakeStoreContext(store ?? demoStore())),
     liveSyncProvider.overrideWith(FakeLiveSync.new),
-    appGateProvider.overrideWith(FakeGate.new),
+    appGateProvider.overrideWith(gate ?? FakeGate.new),
   ];
 }
 

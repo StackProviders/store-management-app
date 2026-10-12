@@ -3062,4 +3062,96 @@ class AppLocalizationsBn extends AppLocalizations {
   String serverUnreachable(String ago) {
     return 'সার্ভারে পৌঁছানো যাচ্ছে না · $ago এর তথ্য দেখানো হচ্ছে';
   }
+
+  @override
+  String get updateCheck => 'আপডেট খুঁজুন';
+
+  @override
+  String get updateChecking => 'আপডেট খোঁজা হচ্ছে…';
+
+  @override
+  String get updateUpToDate => 'আপনার অ্যাপ সর্বশেষ সংস্করণে আছে';
+
+  @override
+  String updateUpToDateBody(String version) {
+    return 'My Store $version সর্বশেষ সংস্করণ।';
+  }
+
+  @override
+  String updateVersionSize(String version, String size) {
+    return 'সংস্করণ $version · $size';
+  }
+
+  @override
+  String get updateWhatsNew => 'নতুন যা আছে';
+
+  @override
+  String get updateDownloadInstall => 'ডাউনলোড ও ইনস্টল করুন';
+
+  @override
+  String get updateDownloading => 'আপডেট ডাউনলোড হচ্ছে…';
+
+  @override
+  String updateProgress(String done, String total) {
+    return '$total-এর মধ্যে $done';
+  }
+
+  @override
+  String get updateResume => 'ডাউনলোড আবার শুরু করুন';
+
+  @override
+  String get updateVerifying => 'ডাউনলোড যাচাই করা হচ্ছে…';
+
+  @override
+  String get updateInstall => 'আপডেট ইনস্টল করুন';
+
+  @override
+  String get updateInstallHint =>
+      'Android আপনাকে নিশ্চিত করতে বলবে। আপনার তথ্য সার্ভারে নিরাপদ থাকবে।';
+
+  @override
+  String get updateInstalling => 'Android ইনস্টলারে আপডেট শেষ করুন।';
+
+  @override
+  String get updatePermissionTitle => 'My Store-কে আপডেট ইনস্টলের অনুমতি দিন';
+
+  @override
+  String get updatePermissionBody =>
+      'Android-এ একবার অনুমতি দিতে হবে: My Store-এর জন্য \"এই উৎস থেকে অনুমতি দিন\" চালু করে এখানে ফিরে আসুন।';
+
+  @override
+  String get updateOpenSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get updateFailedNetwork =>
+      'ডাউনলোড থেমে গেছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get updateFailedServer =>
+      'আপডেট সার্ভারে পৌঁছানো যায়নি। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get updateFailedStorage => 'আপডেটের জন্য এই ফোনে যথেষ্ট জায়গা নেই।';
+
+  @override
+  String get updateFailedCorrupted =>
+      'ডাউনলোড করা ফাইলটি ত্রুটিপূর্ণ ছিল, তাই মুছে ফেলা হয়েছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get updateFailedUntrusted =>
+      'এই আপডেটটি My Store-এর স্বাক্ষর করা নয়, তাই ইনস্টল না করে মুছে ফেলা হয়েছে।';
+
+  @override
+  String get updateFailedInstaller => 'Android ইনস্টলার খোলা যায়নি।';
+
+  @override
+  String get updateManagedByStore =>
+      'My Store-এর এই কপি Google Play থেকে আপডেট পায়।';
+
+  @override
+  String get updateRequiredShort => 'আবশ্যক আপডেট';
+
+  @override
+  String get googleSignInNotConfigured =>
+      'অ্যাপের এই সংস্করণে Google সাইন-ইন এখনও চালু হয়নি। এর বদলে ইমেইল কোড দিয়ে সাইন ইন করুন।';
 }

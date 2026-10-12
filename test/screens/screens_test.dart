@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/shell.dart';
+import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/providers.dart';
+import 'package:store_management_app/core/update/app_updater.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
+import 'package:store_management_app/features/auth/blocked_screen.dart';
 import 'package:store_management_app/features/auth/lock_screen.dart';
 import 'package:store_management_app/features/auth/otp_screen.dart';
 import 'package:store_management_app/features/auth/store_picker_screen.dart';
@@ -23,6 +26,7 @@ import 'package:store_management_app/features/purchases/purchase_screens.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
+import 'package:store_management_app/features/update/update_sheet.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';
@@ -133,6 +137,40 @@ void main() {
   testWidgets('quick create sheet', (tester) async {
     await shoot(tester, 'quick_create', const _QuickCreateLauncher(), overrides: await baseOverrides(routes()));
   });
+  group('in-app update', () {
+    Future<List<Object>> overrides(UpdateState update, {AppGateState gate = const AppGateState()}) async => [
+          ...await baseOverrides(routes(), gate: () => _FixedGate(gate)),
+          appUpdateProvider.overrideWith(() => _FixedUpdate(update)),
+          apkInstallerProvider.overrideWithValue(_AndroidInstaller()),
+        ];
+    final apk = _demoRelease.apks.first;
+
+    testWidgets('update sheet: available', (tester) async {
+      await shoot(tester, 'update_available', const _UpdateSheetLauncher(),
+          overrides: await overrides(UpdateState(phase: UpdatePhase.available, release: _demoRelease, apk: apk)));
+    });
+
+    testWidgets('update sheet: downloading (dark)', (tester) async {
+      await shoot(tester, 'update_downloading', const _UpdateSheetLauncher(),
+          dark: true, overrides: await overrides(UpdateState(phase: UpdatePhase.downloading, release: _demoRelease, apk: apk, received: 11 * 1024 * 1024)));
+    });
+
+    testWidgets('update sheet: permission (bangla)', (tester) async {
+      await shoot(tester, 'update_permission_bn', const _UpdateSheetLauncher(),
+          locale: const Locale('bn'), overrides: await overrides(UpdateState(phase: UpdatePhase.needsPermission, release: _demoRelease, apk: apk, received: apk.size)));
+    });
+
+    testWidgets('update sheet: failed', (tester) async {
+      await shoot(tester, 'update_failed', const _UpdateSheetLauncher(),
+          overrides: await overrides(UpdateState(phase: UpdatePhase.failed, release: _demoRelease, apk: apk, failure: UpdateFailure.untrusted)));
+    });
+
+    testWidgets('update required screen', (tester) async {
+      await shoot(tester, 'update_required', const BlockedScreen(),
+          overrides: await overrides(UpdateState(phase: UpdatePhase.available, release: _demoRelease, apk: apk),
+              gate: const AppGateState(reason: GateReason.upgradeRequired, latestVersion: '1.0.1')));
+    });
+  });
 }
 
 /// Home with the create sheet opened on the first frame.
@@ -156,4 +194,57 @@ class _QuickCreateLauncherState extends ConsumerState<_QuickCreateLauncher> {
     });
     return const HomeScreen();
   }
+}
+
+final _demoRelease = AppRelease(
+  version: '1.0.1',
+  buildNumber: 2,
+  title: 'My Store 1.0.1',
+  notes: '## Improvements\n'
+      '- **Update the app from inside the app**, no Play Store needed\n'
+      '- Clear message when Google sign-in is not set up\n\n'
+      '## Fixes\n'
+      '- Faster catalog sync on slow connections',
+  apks: const [ReleaseApk(id: 1, abi: 'arm64-v8a', fileName: 'my-store-1.0.1+2-arm64-v8a.apk', size: 29 * 1024 * 1024 + 400 * 1024)],
+);
+
+class _FixedUpdate extends AppUpdateController {
+  _FixedUpdate(this.fixed);
+  final UpdateState fixed;
+  @override
+  UpdateState build() => fixed;
+  @override
+  Future<void> check() async {}
+}
+
+/// Screens render as on a sideloaded Android install (tests run on the host OS).
+class _AndroidInstaller extends ApkInstaller {
+  @override
+  bool get supported => true;
+}
+
+class _FixedGate extends AppGateController {
+  _FixedGate(this.fixed);
+  final AppGateState fixed;
+  @override
+  AppGateState build() => fixed;
+}
+
+/// An empty page with the update sheet opened on the first frame.
+class _UpdateSheetLauncher extends ConsumerStatefulWidget {
+  const _UpdateSheetLauncher();
+
+  @override
+  ConsumerState<_UpdateSheetLauncher> createState() => _UpdateSheetLauncherState();
+}
+
+class _UpdateSheetLauncherState extends ConsumerState<_UpdateSheetLauncher> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => showUpdateSheet(context, ref));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold();
 }

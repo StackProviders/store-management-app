@@ -5635,6 +5635,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can\'t reach the server · showing data from {ago}'**
   String serverUnreachable(String ago);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re up to date'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateUpToDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'My Store {version} is the latest version.'**
+  String updateUpToDateBody(String version);
+
+  /// No description provided for @updateVersionSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · {size}'**
+  String updateVersionSize(String version, String size);
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateDownloadInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updateDownloadInstall;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String updateProgress(String done, String total);
+
+  /// No description provided for @updateResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get updateResume;
+
+  /// No description provided for @updateVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the download…'**
+  String get updateVerifying;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install update'**
+  String get updateInstall;
+
+  /// No description provided for @updateInstallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will ask you to confirm. Your data stays safe on the server.'**
+  String get updateInstallHint;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the update in the Android installer.'**
+  String get updateInstalling;
+
+  /// No description provided for @updatePermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow My Store to install updates'**
+  String get updatePermissionTitle;
+
+  /// No description provided for @updatePermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your OK once: turn on \"Allow from this source\" for My Store, then come back here.'**
+  String get updatePermissionBody;
+
+  /// No description provided for @updateOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get updateOpenSettings;
+
+  /// No description provided for @updateFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Check your internet connection and try again.'**
+  String get updateFailedNetwork;
+
+  /// No description provided for @updateFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the update server. Try again in a little while.'**
+  String get updateFailedServer;
+
+  /// No description provided for @updateFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on this phone for the update.'**
+  String get updateFailedStorage;
+
+  /// No description provided for @updateFailedCorrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file was damaged and has been deleted. Try again.'**
+  String get updateFailedCorrupted;
+
+  /// No description provided for @updateFailedUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'This update isn\'t signed by My Store, so it was deleted instead of installed.'**
+  String get updateFailedUntrusted;
+
+  /// No description provided for @updateFailedInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the Android installer.'**
+  String get updateFailedInstaller;
+
+  /// No description provided for @updateManagedByStore.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of My Store gets its updates from Google Play.'**
+  String get updateManagedByStore;
+
+  /// No description provided for @updateRequiredShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Required update'**
+  String get updateRequiredShort;
+
+  /// No description provided for @googleSignInNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t set up for this version of the app yet. Sign in with the email code instead.'**
+  String get googleSignInNotConfigured;
 }
 
 class _AppLocalizationsDelegate
