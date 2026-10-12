@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/theme.dart';
 import '../../core/app_gate.dart';
 import '../../core/providers.dart';
+import '../../core/update/app_updater.dart';
 import '../../l10n/l10n.dart';
+import '../update/update_sheet.dart';
 
 /// Full-screen notice when the app can't be used: update required,
 /// maintenance, or a suspended account.
@@ -19,6 +21,18 @@ class BlockedScreen extends ConsumerStatefulWidget {
 class _BlockedScreenState extends ConsumerState<BlockedScreen> {
   bool _checking = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Too old to use the API: look up the release right away so the update
+    // can start from here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(appGateProvider).reason == GateReason.upgradeRequired && ref.read(apkInstallerProvider).supported) {
+        ref.read(appUpdateProvider.notifier).check();
+      }
+    });
+  }
+
   Future<void> _retry() async {
     setState(() => _checking = true);
     await ref.read(appGateProvider.notifier).check();
@@ -30,6 +44,11 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
     final gate = ref.watch(appGateProvider);
     final device = ref.watch(deviceProfileProvider);
     final l10n = context.l10n;
+    final updatePhase = ref.watch(appUpdateProvider.select((u) => u.phase));
+    // A Play install (or a server without releases) falls back to the store link.
+    final inAppUpdate = ref.read(apkInstallerProvider).supported &&
+        updatePhase != UpdatePhase.managedByStore &&
+        !(updatePhase == UpdatePhase.upToDate && gate.storeUrl != null);
     final (icon, title, body) = switch (gate.reason) {
       GateReason.upgradeRequired => (AppIcons.update, l10n.updateRequired, l10n.updateRequiredBody),
       GateReason.maintenance => (AppIcons.construction, l10n.backSoon, gate.message ?? l10n.maintenanceBody),
@@ -61,7 +80,9 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
                     ),
                   ],
                   const SizedBox(height: Insets.xxl),
-                  if (gate.reason == GateReason.upgradeRequired)
+                  if (gate.reason == GateReason.upgradeRequired && inAppUpdate)
+                    const UpdatePanel(showNotes: false)
+                  else if (gate.reason == GateReason.upgradeRequired)
                     FilledButton.icon(
                       onPressed: gate.storeUrl == null ? null : () => launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),
                       icon: const Icon(AppIcons.openExternal),

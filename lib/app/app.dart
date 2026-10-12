@@ -9,6 +9,7 @@ import '../core/app_prefs.dart';
 import '../core/catalog.dart';
 import '../core/providers.dart';
 import '../core/sync/live_sync.dart';
+import '../core/update/app_updater.dart';
 import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/offline_banner.dart';
@@ -33,6 +34,7 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setupQuickActions();
+    unawaited(AppUpdateController.cleanUpDownloads(ref.read(apkInstallerProvider), ref.read(deviceProfileProvider).appVersion));
   }
 
   @override
@@ -73,6 +75,8 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
       lock.onBackground();
     } else if (state == AppLifecycleState.resumed) {
       lock.onForeground();
+      // Back from "Install unknown apps" settings or the system installer.
+      unawaited(ref.read(appUpdateProvider.notifier).onResumed());
       if (DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {
         _lastSync = DateTime.now();
         unawaited(ref.read(appGateProvider.notifier).check());

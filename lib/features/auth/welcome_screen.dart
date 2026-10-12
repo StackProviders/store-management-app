@@ -14,6 +14,21 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 
+/// The app isn't registered with Google for this signing key: no Android
+/// OAuth client with this package name + SHA-1 in the web client's Google
+/// Cloud project. Credential Manager reports that as a *cancellation*
+/// ("[16] Account reauth failed"), which would otherwise look like the user
+/// closing the account picker, so nothing at all would happen on tap.
+@visibleForTesting
+bool isGoogleMisconfigured(GoogleSignInException error) {
+  if (error.code == GoogleSignInExceptionCode.clientConfigurationError ||
+      error.code == GoogleSignInExceptionCode.providerConfigurationError) {
+    return true;
+  }
+  final description = error.description ?? '';
+  return error.code == GoogleSignInExceptionCode.canceled && (description.contains('[16]') || description.toLowerCase().contains('reauth'));
+}
+
 /// Sign in: email one-time code (primary) or Google. Accounts are created on
 /// first sign-in, same as the web.
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -57,17 +72,29 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     }
   }
 
+  /// google_sign_in 7 must be initialized exactly once per app run.
+  static Future<void>? _googleReady;
+
   Future<void> _signInWithGoogle() async {
     setState(() => _google = true);
     try {
       final google = GoogleSignIn.instance;
-      await google.initialize(serverClientId: Env.googleServerClientId);
+      await (_googleReady ??= google.initialize(serverClientId: Env.googleServerClientId).catchError((Object error) {
+        _googleReady = null;
+        throw error;
+      }));
       final account = await google.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) throw Exception('Google did not return an ID token');
       await ref.read(sessionProvider.notifier).signInWithGoogleIdToken(idToken);
     } on GoogleSignInException catch (error) {
-      if (error.code != GoogleSignInExceptionCode.canceled && mounted) showError(context, error.description ?? context.l10n.errorGeneric);
+      debugPrint('Google sign-in failed: ${error.code.name} ${error.description}');
+      if (!mounted) return;
+      if (isGoogleMisconfigured(error)) {
+        showError(context, context.l10n.googleSignInNotConfigured);
+      } else if (error.code != GoogleSignInExceptionCode.canceled) {
+        showError(context, error.description ?? context.l10n.errorGeneric);
+      }
     } catch (error) {
       if (mounted) showError(context, error);
     } finally {

@@ -128,6 +128,44 @@ keyPassword=…
 Without it, release builds are signed with the debug key so `flutter run --release`
 still works locally.
 
+### Publishing an update (GitHub Releases + in-app updater)
+
+The app updates itself without Google Play: it asks the API for the latest
+GitHub release of this repo, downloads the APK for the phone's CPU, checks it
+(SHA-256, package name, signing key) and opens Android's installer. Server
+side and details: `docs/mobile-api/RELEASES.md` in the web repo.
+
+1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push.
+2. Run:
+
+   ```powershell
+   ./tool/release.ps1 -Notes "- What changed"
+   ```
+
+   Add `-MinSupportedVersion 1.0.2` to force older apps to update, or
+   `-DryRun` to build and verify without publishing.
+
+Each release has per-ABI APKs (what the updater downloads), a universal APK
+(send this one for a first install), and the obfuscation symbols zip.
+`force-version-code-ignoring-abi=true` in `android/gradle.properties` keeps
+every APK's `versionCode` equal to the pubspec build number.
+
+### Google Sign-In on Android
+
+`GOOGLE_SERVER_CLIENT_ID` is the **web** client, but Google only issues tokens
+to an app it knows. The same Google Cloud project needs an OAuth client of type
+**Android** for package `com.stackprovider.store_management_app` and each
+signing key's SHA-1:
+
+| Build | SHA-1 |
+| --- | --- |
+| Release (upload key, also what GitHub Releases ship) | `F9:53:0E:11:47:EA:77:94:E6:C5:89:43:74:F9:8F:87:12:B3:4F:32` |
+| Debug (`~/.android/debug.keystore`, this machine) | `3E:32:49:E6:65:D3:8E:13:5E:32:05:FF:54:90:C3:DF:6D:B9:E5:1D` |
+
+Without that client, Android reports the sign-in as *cancelled* ("[16] Account
+reauth failed"). The app now shows "Google sign-in isn't set up for this
+version of the app yet" instead of doing nothing.
+
 ## Translations
 
 Every string the user sees lives in `lib/l10n/app_en.arb` with its Bangla twin in

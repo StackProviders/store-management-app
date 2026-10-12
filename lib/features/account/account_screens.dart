@@ -16,6 +16,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../auth/app_lock.dart';
 import '../auth/lock_screen.dart';
+import '../update/update_sheet.dart';
 
 /// Signs out on this device: server session, then PIN lock and every local
 /// cache (the session controller wipes them whenever a session ends).
@@ -416,7 +417,13 @@ class AppSettingsScreen extends ConsumerWidget {
             onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
           ),
           SectionLabel(l10n.about),
-          ListTile(leading: const Icon(AppIcons.info), title: Text(l10n.version), subtitle: Text(device.appVersion)),
+          ListTile(
+            leading: const Icon(AppIcons.update),
+            title: Text(l10n.updateCheck),
+            subtitle: Text('${l10n.version} ${device.appVersion}'),
+            trailing: const Icon(AppIcons.chevronRight),
+            onTap: () => showUpdateSheet(context, ref),
+          ),
           ListTile(leading: const Icon(AppIcons.cloud), title: Text(l10n.server), subtitle: Text(Env.webOrigin)),
           const SizedBox(height: Insets.xxl),
         ],

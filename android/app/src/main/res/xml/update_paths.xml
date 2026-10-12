@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloaded update APKs (lib/core/update/app_updater.dart), shared with the
+     system installer through UpdateFileProvider. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

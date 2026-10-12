@@ -12,11 +12,13 @@ import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync/live_sync.dart';
+import '../../core/update/app_updater.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
+import '../update/update_sheet.dart';
 
 const _dashboardResources = ['sales', 'purchases', 'expenses', 'payments', 'items', 'returns'];
 
@@ -295,10 +297,12 @@ class _UpdatePrompt extends ConsumerWidget {
               ),
             ),
             TextButton(onPressed: () => ref.read(appGateProvider.notifier).dismissUpdate(), child: Text(context.l10n.later)),
-            if (gate.storeUrl != null)
+            if (ref.read(apkInstallerProvider).supported || gate.storeUrl != null)
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-                onPressed: () => launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),
+                onPressed: () => ref.read(apkInstallerProvider).supported
+                    ? showUpdateSheet(context, ref)
+                    : launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),
                 child: Text(context.l10n.update),
               ),
           ],
