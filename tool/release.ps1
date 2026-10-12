@@ -215,5 +215,5 @@ $live = gh api "repos/$repo/releases/latest" --jq .tag_name
 if ($live -ne $tag) { Fail "GitHub's latest release is $live, not $tag" }
 
 Write-Host "`nPublished My Store $label." -ForegroundColor Green
-Write-Host "Installed apps see it within MOBILE_RELEASES_REFRESH_SECONDS (default 5 min)."
+Write-Host "Live now on the web download page and in Check for updates; the Home update card follows within a minute."
 Write-Host "Keep $symbols (also attached to the release) to decode crash stack traces."
