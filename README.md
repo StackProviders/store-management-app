@@ -108,7 +108,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Key | Example | Meaning |
 | --- | --- | --- |
 | `APP_ENV` | `dev` / `staging` / `prod` | Switches logging, banners and Sentry environment |
-| `API_BASE_URL` | `https://store.stackprovider.com/api/mobile/v1` | Mobile API root |
+| `API_BASE_URL` | `https://app.shakibelectro.com/api/mobile/v1` (prod, also the built-in default) | Mobile API root |
 | `GOOGLE_SERVER_CLIENT_ID` | `xxxx.apps.googleusercontent.com` | The **web** OAuth client ID (ID-token audience the server verifies) |
 | `SENTRY_DSN` | *(empty in dev)* | Crash reporting |
 

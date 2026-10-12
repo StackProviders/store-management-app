@@ -3,7 +3,7 @@ abstract final class Env {
   static const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://store.stackprovider.com/api/mobile/v1',
+    defaultValue: 'https://app.shakibelectro.com/api/mobile/v1',
   );
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
