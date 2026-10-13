@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/documents_pdf.dart';
@@ -12,7 +12,6 @@ import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
-import 'screens/harness.dart' show loadAppFonts;
 
 /// `PDF_OUT=<dir> flutter test test/pdf_test.dart` also writes the PDFs there to look at.
 final _out = Platform.environment['PDF_OUT'];
@@ -50,6 +49,18 @@ Map<String, Object?> _invoice({String partyName = 'Karim Traders', String item =
       'orgName': 'Shakib Electronics',
     };
 
+/// The font the shaped (Bangla) text is drawn with, from the repo: tests
+/// otherwise render with a placeholder font. Nothing from the Flutter SDK's
+/// cache, which CI runners don't have.
+Future<void> _loadBanglaFont() async {
+  final loader = FontLoader('HindSiliguri');
+  for (final weight in ['Regular', 'Bold']) {
+    final bytes = File('assets/fonts/HindSiliguri-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
 void _useLanguage(String code) {
   setCurrentL10n(lookupAppLocalizations(Locale(code)));
   setMoneyLanguage(code);
@@ -67,7 +78,7 @@ Future<Uint8List> _build(WidgetTester tester, Future<Uint8List> Function() build
 }
 
 void main() {
-  setUpAll(loadAppFonts);
+  setUpAll(_loadBanglaFont);
   tearDown(() => _useLanguage('en'));
 
   group('text that needs shaping', () {
