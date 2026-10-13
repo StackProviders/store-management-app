@@ -209,25 +209,37 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "dist/my-store-$LABEL-universal.apk"
           (cd "$symbols" && zip -qr "$GITHUB_WORKSPACE/dist/my-store-$LABEL-symbols.zip" .)
 
+      # Uploaded before the checks so a failed check leaves the APKs to
+      # inspect; only a job that passes them can be published.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/
+          retention-days: 14
+
       - name: Verify signatures and version codes
         env:
           BUILD: ${{ steps.meta.outputs.build }}
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "build-tools $(basename "$tools"), apksigner $("$tools/apksigner" version)"
+          badging() { if [ -x "$tools/aapt" ]; then "$tools/aapt" dump badging "$1"; else "$tools/aapt2" dump badging "$1"; fi; }
           for apk in dist/*.apk; do
-            digest=$("$tools/apksigner" verify --print-certs "$apk" | sed -nE 's/^Signer #1 certificate SHA-256 digest: *([0-9a-f]+)$/\1/p')
-            [ "$digest" = "$EXPECTED_CERT_SHA256" ] || { echo "::error::$apk is signed with an unexpected key ($digest)"; exit 1; }
-            code=$("$tools/aapt" dump badging "$apk" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p" | head -1)
+            certs=$("$tools/apksigner" verify --print-certs "$apk" 2>&1)
+            # Every signer's certificate SHA-256, whatever the wording of the line
+            # ("Signer #1 certificate SHA-256 digest: …" in build-tools 36.0;
+            # newer apksigner versions word it differently). All must be the upload key.
+            digests=$({ grep -i 'sha-256' <<<"$certs" || true; } | sed -E 's/([0-9a-fA-F]{2}):/\1/g' | grep -oiE '[0-9a-f]{64}' | tr 'A-F' 'a-f' | sort -u)
+            if [ "$digests" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "$certs"
+              echo "::error::$apk is not signed with the upload key only (found: ${digests:-no SHA-256 digest})"
+              exit 1
+            fi
+            code=$(badging "$apk" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p" | head -1)
             [ "$code" = "$BUILD" ] || { echo "::error::$apk has versionCode $code, expected $BUILD"; exit 1; }
-            echo "ok  $(basename "$apk")  ($(du -m "$apk" | cut -f1) MB)"
+            echo "ok  $(basename "$apk")  ($(du -m "$apk" | cut -f1) MB, signer ${digests:0:16}…)"
           done
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: dist/
-          retention-days: 14
 
   # Runs after Android is live and adds its zip to that release, so a Windows
   # problem never holds the phone update back. With dry_run it only builds.
