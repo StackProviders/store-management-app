@@ -173,6 +173,11 @@ jobs:
           } > android/key.properties
           printf '%s' "$ENV_PROD_JSON" > env/prod.json
           jq -e . env/prod.json > /dev/null || { echo '::error::ENV_PROD_JSON is not valid JSON'; exit 1; }
+          # Must be the WEB OAuth client (pinned in tool/release.ps1); the Android
+          # client's ID fails sign-in with "[28444] Developer console is not set up correctly".
+          google=$(jq -r '.GOOGLE_SERVER_CLIENT_ID // ""' env/prod.json)
+          [ "$google" = 959617281729-qle3i4o02mea6kdu6ps0u9imqvvdhu1q.apps.googleusercontent.com ] ||
+            { echo "::error::ENV_PROD_JSON GOOGLE_SERVER_CLIENT_ID is '$google', not the web OAuth client"; exit 1; }
 
       - uses: actions/setup-java@v4
         with:

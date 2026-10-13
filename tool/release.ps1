@@ -38,6 +38,10 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 # SHA-256 of the upload certificate (CN=My Store). An APK signed with any other
 # key can't update installed copies, so the script refuses to publish one.
 $ExpectedCertSha256 = 'cdae7d0dfbedfe64b64b91b118723db81ffa6f33af67abe0a5df8a4aa5d4faca'
+# The WEB OAuth client (the server's GOOGLE_CLIENT_ID). Any other ID, e.g. the
+# Android client's, breaks Google sign-in with "[28444] Developer console is
+# not set up correctly".
+$ExpectedGoogleClientId = '959617281729-qle3i4o02mea6kdu6ps0u9imqvvdhu1q.apps.googleusercontent.com'
 $Abis = @('arm64-v8a', 'armeabi-v7a', 'x86_64')
 
 function Fail([string]$Message) {
@@ -93,6 +97,10 @@ $label = "$version+$build"
 $tag = "v$version"
 
 if (-not (Test-Path env/prod.json)) { Fail 'env/prod.json is missing' }
+$googleClientId = (Get-Content env/prod.json -Raw | ConvertFrom-Json).GOOGLE_SERVER_CLIENT_ID
+if ($googleClientId -ne $ExpectedGoogleClientId) {
+  Fail "env/prod.json GOOGLE_SERVER_CLIENT_ID is '$googleClientId', not the web client $ExpectedGoogleClientId"
+}
 if (-not (Test-Path android/key.properties)) {
   Fail 'android/key.properties is missing: the build would be signed with the debug key and could never update installed copies'
 }

@@ -198,6 +198,12 @@ Without that client, Android reports the sign-in as *cancelled* ("[16] Account
 reauth failed"). The app now shows "Google sign-in isn't set up for this
 version of the app yet" instead of doing nothing.
 
+"[28444] Developer console is not set up correctly" means the app was built
+with the wrong `GOOGLE_SERVER_CLIENT_ID` (1.0.3 and 1.1.0 shipped with the
+Android client's ID). It must be the web client
+`959617281729-qle3i4o02mea6kdu6ps0u9imqvvdhu1q.apps.googleusercontent.com`;
+`tool/release.ps1` and the release workflow refuse to build with anything else.
+
 ## Translations
 
 Every string the user sees lives in `lib/l10n/app_en.arb` with its Bangla twin in
