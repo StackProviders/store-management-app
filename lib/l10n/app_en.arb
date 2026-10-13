@@ -2005,5 +2005,63 @@
   },
   "scanWithReaderHint": "Scan with a USB or Bluetooth barcode reader, or type the code and press Enter.",
   "typeOrScanCode": "Barcode, serial or IMEI",
-  "useCode": "Use code"
+  "useCode": "Use code",
+  "pdfInvoiceTitle": "INVOICE",
+  "pdfPurchaseTitle": "PURCHASE BILL",
+  "pdfSalesReturnTitle": "SALES RETURN",
+  "pdfPurchaseReturnTitle": "PURCHASE RETURN",
+  "pdfInvoiceNo": "Invoice no.",
+  "pdfDueDate": "Due date",
+  "pdfDescription": "Description",
+  "pdfQty": "Qty",
+  "pdfRate": "Rate",
+  "pdfLineAmount": "Amount",
+  "pdfGrandTotal": "Total",
+  "pdfReceivedAmount": "Received",
+  "pdfPaidAmount": "Paid",
+  "pdfInWords": "In words",
+  "pdfTakaOnly": "{words} taka only",
+  "@pdfTakaOnly": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPaymentMethod": "Payment method",
+  "pdfSerialNo": "S/N",
+  "pdfTotalQty": "Total qty",
+  "pdfCustomerSignature": "Customer's signature",
+  "pdfSupplierSignature": "Supplier's signature",
+  "pdfAuthorizedSignature": "Authorized signature",
+  "pdfThanksShopping": "Thank you for shopping with us!",
+  "pdfThanks": "Thank you!",
+  "pdfPageOf": "Page {page} of {pages}",
+  "@pdfPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMoneyReceipt": "MONEY RECEIPT",
+  "pdfPaymentVoucher": "PAYMENT VOUCHER",
+  "pdfReceivedFrom": "Received from",
+  "pdfPaidTo": "Paid to",
+  "pdfAccountStatement": "ACCOUNT STATEMENT",
+  "pdfBalanceDueToUs": "Balance due to us",
+  "pdfBalanceWeOwe": "Balance we owe",
+  "pdfAdvanceBalance": "Advance balance",
+  "pdfStatementNote": "Shows the most recent activity. The balance is as of {time}.",
+  "@pdfStatementNote": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReturn": "Return"
 }

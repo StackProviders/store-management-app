@@ -3382,4 +3382,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useCode => 'Use code';
+
+  @override
+  String get pdfInvoiceTitle => 'INVOICE';
+
+  @override
+  String get pdfPurchaseTitle => 'PURCHASE BILL';
+
+  @override
+  String get pdfSalesReturnTitle => 'SALES RETURN';
+
+  @override
+  String get pdfPurchaseReturnTitle => 'PURCHASE RETURN';
+
+  @override
+  String get pdfInvoiceNo => 'Invoice no.';
+
+  @override
+  String get pdfDueDate => 'Due date';
+
+  @override
+  String get pdfDescription => 'Description';
+
+  @override
+  String get pdfQty => 'Qty';
+
+  @override
+  String get pdfRate => 'Rate';
+
+  @override
+  String get pdfLineAmount => 'Amount';
+
+  @override
+  String get pdfGrandTotal => 'Total';
+
+  @override
+  String get pdfReceivedAmount => 'Received';
+
+  @override
+  String get pdfPaidAmount => 'Paid';
+
+  @override
+  String get pdfInWords => 'In words';
+
+  @override
+  String pdfTakaOnly(String words) {
+    return '$words taka only';
+  }
+
+  @override
+  String get pdfPaymentMethod => 'Payment method';
+
+  @override
+  String get pdfSerialNo => 'S/N';
+
+  @override
+  String get pdfTotalQty => 'Total qty';
+
+  @override
+  String get pdfCustomerSignature => 'Customer\'s signature';
+
+  @override
+  String get pdfSupplierSignature => 'Supplier\'s signature';
+
+  @override
+  String get pdfAuthorizedSignature => 'Authorized signature';
+
+  @override
+  String get pdfThanksShopping => 'Thank you for shopping with us!';
+
+  @override
+  String get pdfThanks => 'Thank you!';
+
+  @override
+  String pdfPageOf(String page, String pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get pdfMoneyReceipt => 'MONEY RECEIPT';
+
+  @override
+  String get pdfPaymentVoucher => 'PAYMENT VOUCHER';
+
+  @override
+  String get pdfReceivedFrom => 'Received from';
+
+  @override
+  String get pdfPaidTo => 'Paid to';
+
+  @override
+  String get pdfAccountStatement => 'ACCOUNT STATEMENT';
+
+  @override
+  String get pdfBalanceDueToUs => 'Balance due to us';
+
+  @override
+  String get pdfBalanceWeOwe => 'Balance we owe';
+
+  @override
+  String get pdfAdvanceBalance => 'Advance balance';
+
+  @override
+  String pdfStatementNote(String time) {
+    return 'Shows the most recent activity. The balance is as of $time.';
+  }
+
+  @override
+  String get pdfReturn => 'Return';
 }

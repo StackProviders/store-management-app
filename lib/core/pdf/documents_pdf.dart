@@ -4,78 +4,105 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../l10n/l10n.dart';
 import '../models/models.dart';
+import '../utils/amount_words.dart';
 import '../utils/dates.dart';
 import '../utils/json.dart';
-import 'invoice_pdf.dart';
+import '../utils/money.dart';
+import '../widgets/common.dart' show statusLabel;
+import '../widgets/form_fields.dart' show paymentMethodLabel;
+import 'invoice_pdf.dart' show loadPdfLogo;
+import 'pdf_kit.dart';
 
-pw.Widget _header(PdfFonts fonts, {required String storeName, pw.ImageProvider? logo, required String title, required String subtitle}) {
-  return pw.Row(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      if (logo != null) pw.Container(width: 44, height: 44, margin: const pw.EdgeInsets.only(right: 10), child: pw.Image(logo)),
-      pw.Expanded(
-        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Text(storeName, style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
-          pw.SizedBox(height: 2),
-          pw.Text(title, style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700, letterSpacing: 1.2)),
-        ]),
-      ),
-      pw.Text(subtitle, style: const pw.TextStyle(fontSize: 10)),
-    ],
-  );
+bool get _bangla => currentL10n.localeName.startsWith('bn');
+String _caps(String value) => _bangla ? value : value.toUpperCase();
+double get _tracking => _bangla ? 0 : 1.4;
+
+pw.Widget _header(PdfKit kit, {required String storeName, pw.ImageProvider? logo, required String title, required String subtitle}) {
+  return pw.Column(children: [
+    pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        if (logo != null) pw.Container(width: 44, height: 44, margin: const pw.EdgeInsets.only(right: 10), child: pw.Image(logo, fit: pw.BoxFit.contain)),
+        pw.Expanded(
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            kit.text(storeName, size: 16, bold: true),
+            pw.SizedBox(height: 3),
+            kit.text(title, size: 10, bold: true, color: PdfInk.brand, letterSpacing: _tracking),
+          ]),
+        ),
+        pw.SizedBox(width: 12),
+        kit.text(subtitle, size: 10, color: PdfInk.muted),
+      ],
+    ),
+    pw.SizedBox(height: 10),
+    pw.Container(height: 1.6, color: PdfInk.brand),
+  ]);
 }
 
-pw.Widget _kv(String label, String value, {bool bold = false, double size = 10}) => pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 2),
-      child: pw.Row(children: [
-        pw.Expanded(child: pw.Text(label, style: pw.TextStyle(fontSize: size, color: PdfColors.grey800))),
-        pw.Text(value, style: pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : null)),
+pw.Widget _kv(PdfKit kit, String label, String value, {bool bold = false, double size = 10}) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 2.5),
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.SizedBox(width: 110, child: kit.text(label, size: size, color: PdfInk.muted)),
+        pw.Expanded(child: kit.text(value, size: size, bold: bold)),
       ]),
     );
 
 /// Money receipt for one payment in or out (FEATURES.md §8 "share receipt PDF").
 Future<Uint8List> buildPaymentReceiptPdf(Payment payment, {required String storeName, String? storeLogo}) async {
-  final fonts = await loadPdfFonts();
+  final kit = await PdfKit.load();
   final logo = await loadPdfLogo(storeLogo);
-  final doc = pw.Document(title: 'Receipt ${payment.receiptNo ?? payment.id}', author: storeName);
+  final l10n = currentL10n;
   final received = payment.isIn;
-  doc.addPage(pw.Page(
-    pageFormat: PdfPageFormat.a5,
-    theme: fonts.theme,
-    margin: const pw.EdgeInsets.all(28),
-    build: (context) => pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-      children: [
-        _header(fonts, storeName: storeName, logo: logo, title: received ? 'MONEY RECEIPT' : 'PAYMENT VOUCHER', subtitle: formatDate(payment.paymentDate)),
-        pw.SizedBox(height: 24),
-        pw.Text(received ? 'Received from' : 'Paid to', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600)),
-        pw.Text(payment.partyName ?? 'Party', style: const pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-        if (payment.partyPhone != null) pw.Text(payment.partyPhone!, style: const pw.TextStyle(fontSize: 10)),
-        pw.SizedBox(height: 18),
-        pw.Container(
-          padding: const pw.EdgeInsets.all(14),
-          decoration: pw.BoxDecoration(color: const PdfColor.fromInt(0xFFEFF7F3), borderRadius: pw.BorderRadius.circular(6)),
-          child: pw.Row(children: [
-            pw.Expanded(child: pw.Text('Amount', style: const pw.TextStyle(fontSize: 11))),
-            pw.Text(fonts.money(payment.amount), style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+  final title = received ? l10n.pdfMoneyReceipt : l10n.pdfPaymentVoucher;
+  return kit.render(
+    title: '$title ${payment.receiptNo ?? payment.id}',
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a5,
+      margin: const pw.EdgeInsets.all(28),
+      build: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          _header(kit, storeName: storeName, logo: logo, title: title, subtitle: formatDate(payment.paymentDate)),
+          pw.SizedBox(height: 20),
+          kit.text(_caps(received ? l10n.pdfReceivedFrom : l10n.pdfPaidTo), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2),
+          pw.SizedBox(height: 2),
+          kit.text(payment.partyName ?? '—', size: 13, bold: true),
+          if (payment.partyPhone != null) kit.text(payment.partyPhone!, size: 10),
+          pw.SizedBox(height: 16),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(14),
+            decoration: pw.BoxDecoration(color: PdfInk.brandTint, borderRadius: pw.BorderRadius.circular(6)),
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Row(children: [
+                pw.Expanded(child: kit.text(l10n.amount, size: 11)),
+                kit.text(formatMoney(payment.amount), size: 18, bold: true, color: PdfInk.brand),
+              ]),
+              pw.SizedBox(height: 4),
+              kit.text('${l10n.pdfInWords}: ${l10n.pdfTakaOnly(amountInWords(payment.amount, bangla: _bangla))}', size: 9, color: PdfInk.muted),
+            ]),
+          ),
+          pw.SizedBox(height: 12),
+          _kv(kit, l10n.method, paymentMethodLabel(payment.paymentMethod)),
+          if (payment.receiptNo != null) _kv(kit, l10n.receiptNo, payment.receiptNo!),
+          if (payment.referenceNumber != null) _kv(kit, l10n.reference, payment.referenceNumber!),
+          if (payment.description != null) _kv(kit, l10n.notes, payment.description!),
+          pw.Spacer(),
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            pw.Expanded(child: kit.text(l10n.pdfThanks, size: 9, color: PdfInk.muted)),
+            pw.Container(
+              width: 150,
+              padding: const pw.EdgeInsets.only(top: 5),
+              decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: PdfInk.muted, width: 0.8))),
+              child: kit.text(l10n.pdfAuthorizedSignature, size: 9, color: PdfInk.muted, align: pw.TextAlign.center),
+            ),
           ]),
-        ),
-        pw.SizedBox(height: 14),
-        _kv('Method', pdfPaymentMethod(payment.paymentMethod)),
-        if (payment.receiptNo != null) _kv('Receipt no.', payment.receiptNo!),
-        if (payment.referenceNumber != null) _kv('Reference', payment.referenceNumber!),
-        if (payment.description != null) _kv('Note', payment.description!),
-        pw.Spacer(),
-        pw.Divider(thickness: 0.5),
-        pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-          pw.Text('Thank you!', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
-          pw.Text('Authorised signature', style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
-        ]),
-      ],
-    ),
-  ));
-  return doc.save();
+        ],
+      ),
+    )),
+  );
 }
 
 /// One row of a party statement (from `GET /parties/:id/transactions`).
@@ -95,72 +122,105 @@ class StatementRow {
         status: json.strOrNull('status'),
       );
 
-  String get typeLabel => switch (type) {
-        'sale' => 'Sale',
-        'purchase' => 'Purchase',
-        'payment' => 'Payment',
-        'expense' => 'Expense',
-        'return' => 'Return',
-        _ => type,
-      };
+  String get typeLabel {
+    final l10n = currentL10n;
+    return switch (type) {
+      'sale' => l10n.sale,
+      'purchase' => l10n.purchase,
+      'payment' => l10n.payment,
+      'expense' => l10n.expense,
+      'return' => l10n.pdfReturn,
+      _ => type,
+    };
+  }
 }
+
+const _colDate = 78.0;
+const _colType = 70.0;
+const _colStatus = 76.0;
+const _colAmount = 92.0;
 
 /// Account statement: recent activity plus the current balance, for sharing
 /// with a customer or supplier (FEATURES.md §5 "share statement (PDF)").
 Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {required String storeName, String? storeLogo}) async {
-  final fonts = await loadPdfFonts();
+  final kit = await PdfKit.load();
   final logo = await loadPdfLogo(storeLogo);
-  final doc = pw.Document(title: 'Statement ${party.name}', author: storeName);
+  final l10n = currentL10n;
   final balanceLabel = party.balance == 0
-      ? 'Balance'
+      ? l10n.balance
       : party.balance > 0
-          ? (party.isCustomer ? 'Balance due to us' : 'Balance we owe')
-          : 'Advance balance';
-  doc.addPage(pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    theme: fonts.theme,
-    margin: const pw.EdgeInsets.all(36),
-    build: (context) => [
-      _header(fonts, storeName: storeName, logo: logo, title: 'ACCOUNT STATEMENT', subtitle: formatDate(DateTime.now())),
-      pw.SizedBox(height: 22),
-      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Expanded(
-          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text(party.isCustomer ? 'CUSTOMER' : 'SUPPLIER', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
-            pw.Text(party.name, style: const pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-            if (party.phone != null) pw.Text(party.phone!, style: const pw.TextStyle(fontSize: 10)),
-            if (party.address != null) pw.Text(party.address!, style: const pw.TextStyle(fontSize: 10)),
-          ]),
+          ? (party.isCustomer ? l10n.pdfBalanceDueToUs : l10n.pdfBalanceWeOwe)
+          : l10n.pdfAdvanceBalance;
+  final now = DateTime.now();
+
+  pw.Widget headerCell(String text, {pw.TextAlign align = pw.TextAlign.left}) => kit.text(text, size: 9, bold: true, color: PdfColors.white, align: align);
+  pw.Widget row(int index, StatementRow row) => pw.Container(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: pw.BoxDecoration(
+          color: index.isOdd ? PdfInk.stripe : null,
+          border: const pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6)),
         ),
-        pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-          pw.Text(balanceLabel.toUpperCase(), style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600)),
-          pw.Text(fonts.money(party.balance.abs()), style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.SizedBox(width: _colDate, child: kit.text(formatDate(row.date), size: 9.5)),
+          pw.SizedBox(width: _colType, child: kit.text(row.typeLabel, size: 9.5)),
+          pw.Expanded(child: kit.text(row.reference, size: 9.5)),
+          pw.SizedBox(width: _colStatus, child: kit.text(row.status == null ? '' : statusLabel(row.status!), size: 9, color: PdfInk.muted)),
+          pw.SizedBox(width: _colAmount, child: kit.text(formatMoney(row.amount), size: 9.5, bold: true, align: pw.TextAlign.right)),
         ]),
-      ]),
-      pw.SizedBox(height: 18),
-      if (rows.isEmpty)
-        pw.Text('No transactions yet.', style: const pw.TextStyle(fontSize: 10))
-      else
-        pw.TableHelper.fromTextArray(
-          border: null,
-          headerDecoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFEFF7F3)),
-          headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
-          cellStyle: const pw.TextStyle(fontSize: 10),
-          cellAlignments: {0: pw.Alignment.centerLeft, 1: pw.Alignment.centerLeft, 2: pw.Alignment.centerLeft, 3: pw.Alignment.centerLeft, 4: pw.Alignment.centerRight},
-          headers: ['Date', 'Type', 'Reference', 'Status', 'Amount'],
-          data: [
-            for (final row in rows)
-              [formatDate(row.date), row.typeLabel, row.reference, row.status == null ? '' : row.status!.replaceAll('_', ' '), fonts.money(row.amount)],
-          ],
-        ),
-      pw.SizedBox(height: 16),
-      pw.Text(
-        'Shows the most recent activity. The balance is the current balance on ${formatDateTime(DateTime.now())}.',
-        style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+      );
+
+  return kit.render(
+    title: '${l10n.pdfAccountStatement} ${party.name}',
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
+      footer: (context) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)), size: 8.5, color: PdfInk.muted),
       ),
-    ],
-  ));
-  return doc.save();
+      build: (context) => [
+        _header(kit, storeName: storeName, logo: logo, title: l10n.pdfAccountStatement, subtitle: formatDate(now)),
+        pw.SizedBox(height: 18),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              kit.text(_caps(party.isCustomer ? l10n.customer : l10n.supplier), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2),
+              pw.SizedBox(height: 2),
+              kit.text(party.name, size: 13, bold: true),
+              if (party.phone != null) kit.text(party.phone!, size: 10),
+              if (party.address != null) kit.text(party.address!, size: 10, color: PdfInk.muted),
+            ]),
+          ),
+          pw.SizedBox(width: 16),
+          pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            kit.text(_caps(balanceLabel), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2),
+            pw.SizedBox(height: 2),
+            kit.text(formatMoney(party.balance.abs()), size: 18, bold: true, color: party.balance > 0 ? PdfInk.danger : PdfInk.brand),
+          ]),
+        ]),
+        pw.SizedBox(height: 16),
+        if (rows.isEmpty)
+          kit.text(l10n.noTransactionsYet, size: 10, color: PdfInk.muted)
+        else ...[
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            decoration: const pw.BoxDecoration(color: PdfInk.brand, borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(4))),
+            child: pw.Row(children: [
+              pw.SizedBox(width: _colDate, child: headerCell(l10n.date)),
+              pw.SizedBox(width: _colType, child: headerCell(l10n.type)),
+              pw.Expanded(child: headerCell(l10n.reference)),
+              pw.SizedBox(width: _colStatus, child: headerCell(l10n.status)),
+              pw.SizedBox(width: _colAmount, child: headerCell(l10n.amount, align: pw.TextAlign.right)),
+            ]),
+          ),
+          for (var i = 0; i < rows.length; i++) row(i, rows[i]),
+        ],
+        pw.SizedBox(height: 14),
+        kit.text(l10n.pdfStatementNote(formatDateTime(now)), size: 8, color: PdfInk.muted),
+      ],
+    )),
+  );
 }
 
 Future<void> sharePdfBytes(Uint8List bytes, String filename) => Printing.sharePdf(bytes: bytes, filename: filename);

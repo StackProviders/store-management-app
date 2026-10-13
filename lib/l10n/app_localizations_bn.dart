@@ -3300,4 +3300,112 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get useCode => 'কোডটি নিন';
+
+  @override
+  String get pdfInvoiceTitle => 'ইনভয়েস';
+
+  @override
+  String get pdfPurchaseTitle => 'ক্রয় বিল';
+
+  @override
+  String get pdfSalesReturnTitle => 'বিক্রয় ফেরত';
+
+  @override
+  String get pdfPurchaseReturnTitle => 'ক্রয় ফেরত';
+
+  @override
+  String get pdfInvoiceNo => 'ইনভয়েস নং';
+
+  @override
+  String get pdfDueDate => 'পরিশোধের শেষ তারিখ';
+
+  @override
+  String get pdfDescription => 'বিবরণ';
+
+  @override
+  String get pdfQty => 'পরিমাণ';
+
+  @override
+  String get pdfRate => 'দর';
+
+  @override
+  String get pdfLineAmount => 'টাকা';
+
+  @override
+  String get pdfGrandTotal => 'সর্বমোট';
+
+  @override
+  String get pdfReceivedAmount => 'জমা';
+
+  @override
+  String get pdfPaidAmount => 'পরিশোধ';
+
+  @override
+  String get pdfInWords => 'কথায়';
+
+  @override
+  String pdfTakaOnly(String words) {
+    return '$words টাকা মাত্র';
+  }
+
+  @override
+  String get pdfPaymentMethod => 'পেমেন্ট মাধ্যম';
+
+  @override
+  String get pdfSerialNo => 'সিরিয়াল';
+
+  @override
+  String get pdfTotalQty => 'মোট পরিমাণ';
+
+  @override
+  String get pdfCustomerSignature => 'ক্রেতার স্বাক্ষর';
+
+  @override
+  String get pdfSupplierSignature => 'সরবরাহকারীর স্বাক্ষর';
+
+  @override
+  String get pdfAuthorizedSignature => 'অনুমোদিত স্বাক্ষর';
+
+  @override
+  String get pdfThanksShopping => 'আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!';
+
+  @override
+  String get pdfThanks => 'ধন্যবাদ!';
+
+  @override
+  String pdfPageOf(String page, String pages) {
+    return 'পৃষ্ঠা $page/$pages';
+  }
+
+  @override
+  String get pdfMoneyReceipt => 'মানি রিসিপ্ট';
+
+  @override
+  String get pdfPaymentVoucher => 'পেমেন্ট ভাউচার';
+
+  @override
+  String get pdfReceivedFrom => 'প্রদানকারী';
+
+  @override
+  String get pdfPaidTo => 'প্রাপক';
+
+  @override
+  String get pdfAccountStatement => 'হিসাব বিবরণী';
+
+  @override
+  String get pdfBalanceDueToUs => 'আমাদের পাওনা';
+
+  @override
+  String get pdfBalanceWeOwe => 'আমাদের দেনা';
+
+  @override
+  String get pdfAdvanceBalance => 'অগ্রিম ব্যালান্স';
+
+  @override
+  String pdfStatementNote(String time) {
+    return 'সাম্প্রতিক লেনদেন দেখানো হয়েছে। ব্যালান্স $time অনুযায়ী।';
+  }
+
+  @override
+  String get pdfReturn => 'ফেরত';
 }
