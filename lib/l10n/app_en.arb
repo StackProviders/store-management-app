@@ -343,6 +343,17 @@
       }
     }
   },
+  "searchShowingFirst": "Showing the first {shown} of {total}. Type more to narrow it down.",
+  "@searchShowingFirst": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "scanToSearch": "Scan to search",
   "security": "Security",
   "appLock": "App lock",
@@ -1236,6 +1247,7 @@
   "order": "Order",
   "referenceOrSupplier": "Reference or supplier",
   "noPurchasesYet": "No purchases yet",
+  "noPurchasesMatch": "No purchases match",
   "purchased": "Purchased",
   "billsCount": "{count, plural, =1{1 bill} other{{count} bills}}",
   "@billsCount": {

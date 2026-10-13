@@ -26,6 +26,7 @@ import 'package:store_management_app/features/purchases/purchase_screens.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
+import 'package:store_management_app/features/search/search_screen.dart';
 import 'package:store_management_app/features/update/update_sheet.dart';
 
 import 'fixtures.dart';
@@ -69,6 +70,46 @@ void main() {
 
   testWidgets('sales list', (tester) async {
     await shoot(tester, 'sales_list', const SalesListScreen(), overrides: await baseOverrides(routes()));
+  });
+
+  testWidgets('sales list: Due tapped', (tester) async {
+    await shoot(tester, 'sales_list_due', const SalesListScreen(), overrides: await baseOverrides(routes()), interact: (tester) async {
+      await tester.tap(find.text('Due').first);
+    });
+  });
+
+  testWidgets('purchases list: Payable tapped (dark)', (tester) async {
+    await shoot(tester, 'purchases_list_payable', const PurchasesListScreen(), dark: true, overrides: await baseOverrides(routes()), interact: (tester) async {
+      await tester.tap(find.text('Payable').first);
+    });
+  });
+
+  testWidgets('search: all', (tester) async {
+    await shoot(
+      tester,
+      'search_all',
+      const GlobalSearchScreen(),
+      overrides: [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)],
+      interact: (tester) async => tester.enterText(find.byType(TextField), 'smart'),
+    );
+  });
+
+  testWidgets('search: sales tag (bangla)', (tester) async {
+    await shoot(
+      tester,
+      'search_sales_bangla',
+      const GlobalSearchScreen(),
+      locale: const Locale('bn'),
+      overrides: [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)],
+      interact: (tester) async {
+        await tester.enterText(find.byType(TextField), 'an');
+        for (var i = 0; i < 4; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        await tester.tap(find.text('বিক্রয়').first);
+      },
+    );
   });
 
   testWidgets('items list', (tester) async {

@@ -34,7 +34,11 @@ class PurchasesListScreen extends ConsumerStatefulWidget {
 class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
   String _search = '';
   DateRangeValue _range = DateRangeValue.all();
+  // paid / due / partial / unpaid; Paid and Payable on the summary set it.
   String? _paymentStatus;
+
+  /// Tapping a summary figure filters to it; tapping it again clears it.
+  void _togglePayment(String value) => setState(() => _paymentStatus = _paymentStatus == value ? null : value);
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +70,9 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
             OptionFilterChip<String>(
               label: context.l10n.payment,
               value: _paymentStatus,
-              options: const ['paid', 'partial', 'unpaid'],
-              optionLabel: statusLabel,
+              options: paymentFilterOptions,
+              // Same word as the figure above it.
+              optionLabel: (v) => v == 'due' ? context.l10n.payable : statusLabel(v),
               onChanged: (v) => setState(() => _paymentStatus = v),
             ),
           ]),
@@ -75,15 +80,24 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
             child: PagedListView<Purchase>(
               reloadKey: reload,
               liveKey: live,
-              header: _PurchaseSummary(query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
+              // Only the range changes the figures: a filter tap keeps the card on screen.
+              header: _PurchaseSummary(
+                query: _range.toQuery(),
+                reloadKey: Object.hash(_range.key, live),
+                payment: _paymentStatus,
+                onPayment: _togglePayment,
+              ),
               fetch: (offset, limit) => api.getPage('/purchases', Purchase.fromJson, query: {
                 'search': _search,
-                'paymentStatus': _paymentStatus,
+                ...paymentFilterQuery(_paymentStatus, settledStatus: 'received'),
                 ..._range.toQuery(),
                 'offset': offset,
                 'limit': limit,
               }),
-              empty: EmptyState(icon: AppIcons.purchase, title: context.l10n.noPurchasesYet),
+              empty: EmptyState(
+                icon: AppIcons.purchase,
+                title: _search.isNotEmpty || _paymentStatus != null || !_range.isAll ? context.l10n.noPurchasesMatch : context.l10n.noPurchasesYet,
+              ),
               itemBuilder: (context, p, _) => ListTile(
                 tileColor: p.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
                 leading: AppAvatar(label: p.partyName, size: 42),
@@ -112,9 +126,11 @@ final _purchaseSummaryProvider = FutureProvider.autoDispose.family<Json, String>
 });
 
 class _PurchaseSummary extends ConsumerWidget {
-  const _PurchaseSummary({required this.query, required this.reloadKey});
+  const _PurchaseSummary({required this.query, required this.reloadKey, required this.payment, required this.onPayment});
   final Map<String, String> query;
   final Object reloadKey;
+  final String? payment;
+  final ValueChanged<String> onPayment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -126,8 +142,9 @@ class _PurchaseSummary extends ConsumerWidget {
         amount: d.integer('totalAmount'),
         caption: context.l10n.billsCount(d.integer('totalCount')),
         stats: [
-          SummaryStat(context.l10n.statusPaid, d.integer('paidAmount'), color: context.status.success),
-          SummaryStat(context.l10n.payable, d.integer('balance'), color: context.status.warning),
+          SummaryStat(context.l10n.statusPaid, d.integer('paidAmount'),
+              color: context.status.success, selected: payment == 'paid', onTap: () => onPayment('paid')),
+          SummaryStat(context.l10n.payable, d.integer('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
         ],
       ),
     );

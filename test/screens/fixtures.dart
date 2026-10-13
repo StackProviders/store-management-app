@@ -194,6 +194,37 @@ List<Map<String, Object?>> payments() => [
         },
     ];
 
+/// The list filters the screens send: `paymentStatus` may be a set (`partial,unpaid`).
+List<Map<String, Object?>> byPayment(List<Map<String, Object?>> rows, RequestOptions o) {
+  final wanted = o.queryParameters['paymentStatus']?.toString().split(',');
+  return wanted == null ? rows : rows.where((r) => wanted.contains(r['paymentStatus'])).toList();
+}
+
+/// `GET /search` over the fixtures: every word must match, like the server.
+Map<String, Object> search(RequestOptions o) {
+  final words = o.queryParameters['q'].toString().toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  final type = o.queryParameters['type']?.toString() ?? 'all';
+  bool matches(Iterable<Object?> fields) {
+    final text = fields.whereType<String>().join(' ').toLowerCase();
+    return words.every(text.contains);
+  }
+
+  Map<String, Object>? hits(String kind, Iterable<Map<String, Object?>> rows) {
+    if (type != 'all' && type != kind) return null;
+    final all = rows.toList();
+    return {'items': type == 'all' ? all.take(5).toList() : all, 'total': all.length};
+  }
+
+  return {
+    'data': {
+      'query': o.queryParameters['q'],
+      'parties': hits('parties', parties().where((p) => matches([p['name'], (p['contactInfo'] as Map)['phone']]))),
+      'sales': hits('sales', sales().where((s) => matches([s['partyName'], s['invoiceNumber'], s['firstItemName']]))),
+      'purchases': hits('purchases', purchases().where((p) => matches([p['partyName'], p['referenceNumber']]))),
+    },
+  };
+}
+
 Map<String, Object> page(List<Object?> rows) => {
       'data': rows,
       'meta': {'total': rows.length, 'limit': 20, 'offset': 0, 'hasMore': false},
@@ -246,7 +277,7 @@ Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false
       '/notifications/unread-count': (_) => {'data': {'count': 3}},
       '/online-orders/count': (_) => {'data': {'count': 2}},
       '/me/invitations': (_) => {'data': <Object>[]},
-      '/sales': (_) => page(sales()),
+      '/sales': (o) => page(byPayment(sales(), o)),
       '/sales/summary': (_) => salesSummary(),
       '/sales/sa3': (_) => saleDetail(),
       '/items': (_) => page(items()),
@@ -259,7 +290,8 @@ Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false
             ],
           },
       '/parties/p3': (_) => partyDetail(),
-      '/purchases': (_) => page(purchases()),
+      '/purchases': (o) => page(byPayment(purchases(), o)),
+      '/search': search,
       '/purchases/summary': (_) => {'data': {'totalAmount': 390700, 'paidAmount': 206700, 'balance': 184000, 'totalCount': 4}},
       '/payments': (_) => page(payments()),
       '/payments/summary': (_) => {'data': {'totalAmount': 111500, 'count': 4}},

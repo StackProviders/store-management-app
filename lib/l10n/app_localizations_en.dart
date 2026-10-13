@@ -739,6 +739,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String searchShowingFirst(int shown, int total) {
+    return 'Showing the first $shown of $total. Type more to narrow it down.';
+  }
+
+  @override
   String get scanToSearch => 'Scan to search';
 
   @override
@@ -2113,6 +2118,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPurchasesYet => 'No purchases yet';
+
+  @override
+  String get noPurchasesMatch => 'No purchases match';
 
   @override
   String get purchased => 'Purchased';

@@ -738,6 +738,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String searchShowingFirst(int shown, int total) {
+    return 'মোট $totalটির মধ্যে প্রথম $shownটি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।';
+  }
+
+  @override
   String get scanToSearch => 'স্ক্যান করে খুঁজুন';
 
   @override
@@ -2061,6 +2066,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noPurchasesYet => 'এখনো কোনো ক্রয় নেই';
+
+  @override
+  String get noPurchasesMatch => 'কোনো ক্রয় মেলেনি';
 
   @override
   String get purchased => 'ক্রয় করা';

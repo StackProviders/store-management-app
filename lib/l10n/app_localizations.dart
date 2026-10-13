@@ -1472,6 +1472,12 @@ abstract class AppLocalizations {
   /// **'Nothing matches \"{query}\"'**
   String nothingMatches(String query);
 
+  /// No description provided for @searchShowingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} of {total}. Type more to narrow it down.'**
+  String searchShowingFirst(int shown, int total);
+
   /// No description provided for @scanToSearch.
   ///
   /// In en, this message translates to:
@@ -3835,6 +3841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No purchases yet'**
   String get noPurchasesYet;
+
+  /// No description provided for @noPurchasesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases match'**
+  String get noPurchasesMatch;
 
   /// No description provided for @purchased.
   ///

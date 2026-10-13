@@ -100,6 +100,7 @@ String statusLabel(String status) {
     'paid' => l10n.statusPaid,
     'partial' => l10n.statusPartial,
     'unpaid' => l10n.statusUnpaid,
+    'due' => l10n.due,
     'draft' => l10n.statusDraft,
     'completed' => l10n.statusCompleted,
     'cancelled' => l10n.statusCancelled,

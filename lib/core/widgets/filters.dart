@@ -45,6 +45,20 @@ class DateRangeChip extends StatelessWidget {
   }
 }
 
+/// Payment filter values on the sales and purchase lists. `due` is anything
+/// with a balance left (partial + unpaid); tapping Due on the summary picks it,
+/// tapping Received / Paid picks `paid`.
+const paymentFilterOptions = ['paid', 'due', 'partial', 'unpaid'];
+
+/// List query for a payment filter. The summary above a list only counts
+/// [settledStatus] rows (completed sales, received purchases), so while a
+/// payment filter is on and no status is picked, drafts stay out and the list
+/// matches the figure that was tapped.
+Map<String, dynamic> paymentFilterQuery(String? payment, {String? status, required String settledStatus}) => {
+      'paymentStatus': payment == 'due' ? 'partial,unpaid' : payment,
+      'status': status ?? (payment == null ? null : settledStatus),
+    };
+
 /// A chip that opens a single-choice list; `null` means "Any".
 class OptionFilterChip<T> extends StatelessWidget {
   const OptionFilterChip({

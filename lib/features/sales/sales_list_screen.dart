@@ -11,6 +11,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
+import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
 import 'sale_detail_screen.dart' show shareOrPrintInvoice;
@@ -28,14 +29,20 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   // "All time" pages through everything as the list scrolls.
   DateRangeValue _range = DateRangeValue.thisMonth();
   String? _status;
+  // paid / due / partial / unpaid; Received and Due on the summary set it.
   String? _paymentStatus;
 
   Map<String, dynamic> get _query => {
         'search': _search,
-        'status': _status,
-        'paymentStatus': _paymentStatus,
+        ...paymentFilterQuery(_paymentStatus, status: _status, settledStatus: 'completed'),
         ..._range.toQuery(),
       };
+
+  /// Tapping a summary figure filters to it; tapping it again clears it.
+  void _togglePayment(String value) => setState(() {
+        _paymentStatus = _paymentStatus == value ? null : value;
+        if (_paymentStatus != null && _status == 'draft') _status = null;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +81,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             OptionFilterChip<String>(
               label: l10n.payment,
               value: _paymentStatus,
-              options: const ['paid', 'partial', 'unpaid'],
+              options: paymentFilterOptions,
               optionLabel: statusLabel,
               onChanged: (v) => setState(() => _paymentStatus = v),
             ),
@@ -93,9 +100,12 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               pageSize: 30,
               header: _SalesSummary(
                 query: _range.toQuery(),
-                reloadKey: Object.hash(reload, live),
+                // Only the range changes the figures: a filter tap keeps the card on screen.
+                reloadKey: Object.hash(_range.key, live),
                 showProfit: store?.viewPurchasePrice ?? false,
                 rangeLabel: _range.label,
+                payment: _paymentStatus,
+                onPayment: _togglePayment,
               ),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
               // Rows come newest-created first, so days follow createdAt.
@@ -140,8 +150,12 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
 
 /// Sale row; long-press for share / collect / edit (docs/UI_UX.md §4).
 class SaleTile extends ConsumerWidget {
-  const SaleTile({super.key, required this.sale});
+  const SaleTile({super.key, required this.sale, this.highlight});
   final Sale sale;
+
+  /// Search text to pick out; search results also name the first item, which
+  /// is often what matched.
+  final String? highlight;
 
   Future<void> _actions(BuildContext context, WidgetRef ref) async {
     final store = ref.read(storeProvider);
@@ -186,11 +200,19 @@ class SaleTile extends ConsumerWidget {
       onLongPress: () => _actions(context, ref),
       tileColor: sale.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
       leading: AppAvatar(label: sale.partyName, size: 44, square: true),
-      title: Text(sale.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          [sale.invoiceNumber, timeAgo(sale.date), if (sale.itemCount > 0) context.l10n.itemCount(sale.itemCount)].join(' · '),
+        child: HighlightText(
+          [
+            sale.invoiceNumber,
+            timeAgo(sale.date),
+            if (highlight != null && sale.firstItemName != null)
+              sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
+            else if (sale.itemCount > 0)
+              context.l10n.itemCount(sale.itemCount),
+          ].join(' · '),
+          query: highlight,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -215,11 +237,20 @@ final _salesSummaryProvider = FutureProvider.autoDispose.family<Json, String>((r
 });
 
 class _SalesSummary extends ConsumerWidget {
-  const _SalesSummary({required this.query, required this.reloadKey, required this.showProfit, required this.rangeLabel});
+  const _SalesSummary({
+    required this.query,
+    required this.reloadKey,
+    required this.showProfit,
+    required this.rangeLabel,
+    required this.payment,
+    required this.onPayment,
+  });
   final Map<String, String> query;
   final Object reloadKey;
   final bool showProfit;
   final String rangeLabel;
+  final String? payment;
+  final ValueChanged<String> onPayment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,8 +264,9 @@ class _SalesSummary extends ConsumerWidget {
         amount: data.integer('totalSalesAmount'),
         caption: l10n.invoicesCount(data.integer('totalCount')),
         stats: [
-          SummaryStat(l10n.received, data.integer('receivedAmount'), color: context.status.success),
-          SummaryStat(l10n.due, data.integer('balance'), color: context.status.warning),
+          SummaryStat(l10n.received, data.integer('receivedAmount'),
+              color: context.status.success, selected: payment == 'paid', onTap: () => onPayment('paid')),
+          SummaryStat(l10n.due, data.integer('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
           if (showProfit && data.containsKey('profit')) SummaryStat(l10n.profit, data.integer('profit'), color: context.colors.primary),
         ],
       ),

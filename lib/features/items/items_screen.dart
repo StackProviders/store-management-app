@@ -14,6 +14,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/hardware_scanner.dart';
+import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
@@ -236,10 +237,13 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 }
 
 class ItemTile extends StatelessWidget {
-  const ItemTile({super.key, required this.item, this.showCost = false, this.onTap});
+  const ItemTile({super.key, required this.item, this.showCost = false, this.onTap, this.highlight});
   final Item item;
   final bool showCost;
   final VoidCallback? onTap;
+
+  /// Search text to pick out in the name and code.
+  final String? highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +255,7 @@ class ItemTile extends StatelessWidget {
     final unit = item.unit == null ? '' : ' ${item.unit!.shortName}';
     return ListTile(
       leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
-      title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 3),
         child: Wrap(
@@ -268,7 +272,7 @@ class ItemTile extends StatelessWidget {
                   style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
                 ),
               ]),
-            if (item.itemCode != null) Text(item.itemCode!, style: context.text.bodySmall),
+            if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
             if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
           ],
         ),
