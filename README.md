@@ -87,7 +87,15 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   disabled so the Keystore session never moves to another phone.
 - **iOS:** run `pod install` on a Mac on first build; `mobile_scanner` needs iOS 15.5+.
   Google sign-in also needs the iOS client ID and its reversed URL scheme in `Info.plist`.
-- **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow).
+- **Windows desktop:** `flutter build windows --release --dart-define-from-file=env/prod.json`,
+  then `./tool/package_windows.ps1 -Output my-store.zip` (bundles the VC++ runtime DLLs).
+  Releases attach this zip (`release.yml`); the in-app updater stays Android-only.
+  No camera scanning, Google sign-in, camera capture or app shortcuts on Windows
+  (`lib/core/device_caps.dart`): scanning goes through a USB / Bluetooth barcode
+  reader or typing, photos come from files, sign-in uses the email code. The exe
+  is unsigned, so SmartScreen warns on first run.
+- **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow);
+  `windows/runner/resources/app_icon.ico` is made from `assets/branding/app_icon_1024.png`.
 
 ## Everyday commands
 

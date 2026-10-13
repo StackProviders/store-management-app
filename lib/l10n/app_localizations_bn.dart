@@ -3282,4 +3282,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String ofPaymentAmount(String amount) {
     return '$amount-এর মধ্যে';
   }
+
+  @override
+  String get scanWithReaderHint =>
+      'USB বা ব্লুটুথ বারকোড রিডার দিয়ে স্ক্যান করুন, অথবা কোড লিখে Enter চাপুন।';
+
+  @override
+  String get typeOrScanCode => 'বারকোড, সিরিয়াল বা IMEI';
+
+  @override
+  String get useCode => 'কোডটি নিন';
 }

@@ -3364,4 +3364,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String ofPaymentAmount(String amount) {
     return 'of $amount';
   }
+
+  @override
+  String get scanWithReaderHint =>
+      'Scan with a USB or Bluetooth barcode reader, or type the code and press Enter.';
+
+  @override
+  String get typeOrScanCode => 'Barcode, serial or IMEI';
+
+  @override
+  String get useCode => 'Use code';
 }

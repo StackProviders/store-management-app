@@ -4,7 +4,8 @@ name: Release Android
 # publishes them as a GitHub Release, which installed apps pick up through the
 # API (GET /app/releases/latest). Same checks as the script: version above the
 # latest release, upload key pinned, versionCode = pubspec build number, draft
-# first and published only once every APK is fully uploaded.
+# first and published only once every file is fully uploaded. The release also
+# carries the Windows desktop app as a zip (the API only serves the APKs).
 #
 # Needs these repository secrets (README "Publishing an update"):
 #   ANDROID_KEYSTORE_BASE64  the upload keystore (.jks), base64
@@ -35,9 +36,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  android:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      label: ${{ steps.meta.outputs.label }}
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -198,26 +203,73 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: release-${{ steps.meta.outputs.label }}
+          name: android
           path: dist/
           retention-days: 14
 
-      - name: Publish
-        if: ${{ !inputs.dry_run }}
+  windows:
+    needs: android
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Production config
+        shell: bash
         env:
-          TAG: ${{ steps.meta.outputs.tag }}
-          VERSION: ${{ steps.meta.outputs.version }}
+          ENV_PROD_JSON: ${{ secrets.ENV_PROD_JSON }}
+        run: printf '%s' "$ENV_PROD_JSON" > env/prod.json
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build windows --release --dart-define-from-file=env/prod.json
+
+      - name: Package
+        shell: pwsh
+        run: ./tool/package_windows.ps1 -Output "my-store-${{ needs.android.outputs.label }}-windows-x64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: my-store-*-windows-x64.zip
+          retention-days: 14
+
+  publish:
+    needs: [android, windows]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ needs.android.outputs.tag }}
+      VERSION: ${{ needs.android.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish
         run: |
           set -euo pipefail
           gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" --title "My Store $VERSION" \
-            --notes-file dist/notes.md --draft dist/*.apk dist/*-symbols.zip
+            --notes-file dist/notes.md --draft dist/*.apk dist/*.zip
 
-          # GitHub must hold every APK, fully uploaded, before the release goes live.
+          # GitHub must hold every file, fully uploaded, before the release goes live.
           assets=$(gh release view "$TAG" --repo "$REPO" --json assets)
-          for apk in dist/*.apk; do
-            name=$(basename "$apk")
+          for file in dist/*.apk dist/*.zip; do
+            name=$(basename "$file")
             size=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .size' <<<"$assets")
-            if [ "$size" != "$(stat -c %s "$apk")" ]; then
+            if [ "$size" != "$(stat -c %s "$file")" ]; then
               echo "::error::$name is missing or incomplete on GitHub; the draft release $TAG was left unpublished"
               exit 1
             fi
