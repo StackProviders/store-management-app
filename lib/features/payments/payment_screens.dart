@@ -198,12 +198,48 @@ class PaymentDetailScreen extends ConsumerWidget {
             SectionCard(
               child: Column(children: [
                 KeyValueRow(l10n.date, formatDate(p.paymentDate)),
-                KeyValueRow(l10n.method, paymentMethodLabel(p.paymentMethod)),
+                KeyValueRow(
+                  l10n.method,
+                  null,
+                  valueWidget: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(paymentMethodIcon(p.paymentMethod ?? ''), size: 18, color: context.palette.muted),
+                    const SizedBox(width: 6),
+                    Text(paymentMethodLabel(p.paymentMethod), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+                if (p.referenceNumber != null) KeyValueRow(paymentMethodNeedsReference(p.paymentMethod) ? l10n.transactionId : l10n.reference, p.referenceNumber),
                 if (p.receiptNo != null) KeyValueRow(l10n.receiptNo, p.receiptNo),
-                if (p.referenceNumber != null) KeyValueRow(l10n.reference, p.referenceNumber),
                 if (p.description != null) KeyValueRow(l10n.note, p.description),
               ]),
             ),
+            if (p.allocations.isNotEmpty) ...[
+              const SizedBox(height: Insets.md),
+              SectionCard(
+                title: l10n.appliedTo,
+                padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.lg, Insets.sm, Insets.sm),
+                child: Column(children: [
+                  for (final allocation in p.allocations)
+                    ListTile(
+                      dense: true,
+                      leading: IconTile(p.isIn ? AppIcons.sales : AppIcons.purchase, size: 36),
+                      title: Text(allocation.invoiceNumber ?? '—', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        MoneyText(allocation.amount, style: context.text.titleSmall, weight: FontWeight.w800),
+                        const SizedBox(width: 4),
+                        Icon(AppIcons.chevronRight, size: 14, color: context.palette.muted),
+                      ]),
+                      onTap: () => context.push(p.isIn ? '/sales/${allocation.invoiceId}' : '/purchases/${allocation.invoiceId}'),
+                    ),
+                  if (p.unallocated > 0)
+                    ListTile(
+                      dense: true,
+                      leading: const IconTile(AppIcons.wallet, size: 36),
+                      title: Text(l10n.advanceNotApplied),
+                      trailing: MoneyText(p.unallocated, style: context.text.titleSmall, weight: FontWeight.w800),
+                    ),
+                ]),
+              ),
+            ],
             if (p.imageUrl != null) ...[
               const SizedBox(height: Insets.md),
               ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(p.imageUrl!, height: 220, fit: BoxFit.cover)),
@@ -217,6 +253,76 @@ class PaymentDetailScreen extends ConsumerWidget {
   }
 }
 
+/// Payment history on a sale or purchase: what was paid when it was made,
+/// then each later payment's share (rows open the payment).
+class InvoicePaymentHistory extends StatelessWidget {
+  const InvoicePaymentHistory({
+    super.key,
+    required this.initialLabel,
+    required this.initialAmount,
+    required this.payments,
+    this.initialMethod,
+    this.initialDate,
+  });
+
+  final String initialLabel;
+  final int initialAmount;
+  final String? initialMethod;
+  final DateTime? initialDate;
+  final List<InvoicePayment> payments;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget row({required IconData icon, required String title, required String subtitle, required int amount, VoidCallback? onTap}) {
+      return ListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+        leading: CircleAvatar(
+          radius: 18,
+          backgroundColor: context.status.success.withValues(alpha: 0.12),
+          child: Icon(icon, size: 18, color: context.status.success),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        trailing: MoneyText(amount, style: context.text.titleSmall, weight: FontWeight.w800),
+        onTap: onTap,
+      );
+    }
+
+    return SectionCard(
+      title: l10n.paymentHistory,
+      padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.lg, Insets.sm, Insets.sm),
+      child: Column(children: [
+        if (initialAmount > 0)
+          row(
+            icon: paymentMethodIcon(initialMethod ?? 'cash'),
+            title: initialLabel,
+            subtitle: [if (initialMethod != null) paymentMethodLabel(initialMethod), formatDate(initialDate)].join(' · '),
+            amount: initialAmount,
+          ),
+        for (final payment in payments)
+          row(
+            icon: paymentMethodIcon(payment.paymentMethod ?? ''),
+            title: [paymentMethodLabel(payment.paymentMethod), if (payment.receiptNo != null) '#${payment.receiptNo}'].join(' · '),
+            subtitle: [
+              formatDate(payment.paymentDate),
+              if (payment.referenceNumber != null) 'TrxID ${payment.referenceNumber}',
+              if (payment.paymentAmount > payment.amount) l10n.ofPaymentAmount(formatMoney(payment.paymentAmount)),
+            ].join(' · '),
+            amount: payment.amount,
+            onTap: () => context.push('/payments/${payment.id}'),
+          ),
+        if (initialAmount <= 0 && payments.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(Insets.sm),
+            child: Align(alignment: Alignment.centerLeft, child: Text(l10n.noPaymentYet, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+          ),
+      ]),
+    );
+  }
+}
+
 // ── Form ───────────────────────────────────────────────────────────────────
 
 class PaymentFormScreen extends ConsumerStatefulWidget {
@@ -224,6 +330,8 @@ class PaymentFormScreen extends ConsumerStatefulWidget {
   final String type;
   final String? partyId;
   final String? editId;
+
+  /// A sale (IN) or purchase (OUT) to start with selected, paying its due.
   final String? focusSaleId;
 
   @override
@@ -240,12 +348,23 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
   String _method = 'cash';
   DateTime _date = DateTime.now();
   List<String> _photo = [];
+
+  /// The party's open invoices (plus, when editing, the ones this payment
+  /// settled), oldest first. `due` already counts this payment's share.
   List<Json> _dueInvoices = [];
+  bool _dueLoaded = false;
+  bool _loadingDue = false;
+
+  /// Invoice id → amount applied to it.
   final _allocations = <String, int>{};
+
+  /// The amount is the sum of the picked invoices until the user types one.
+  bool _amountFollowsInvoices = true;
   bool _loading = false;
   final _key = IdempotencyKey();
 
   bool get _isEdit => widget.editId != null;
+  int get _allocated => _allocations.values.fold(0, (sum, value) => sum + value);
 
   @override
   void initState() {
@@ -257,6 +376,15 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
     }
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _receipt.dispose();
+    _reference.dispose();
+    _note.dispose();
+    super.dispose();
   }
 
   /// What the user typed or picked (prefilled values count as unchanged).
@@ -271,6 +399,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
         _reference.text,
         _note.text,
         _photo,
+        _allocations.entries.map((e) => '${e.key}:${e.value}').join(','),
       ];
 
   Future<void> _loadPayment() async {
@@ -279,13 +408,15 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       final p = Payment.fromJson(await ref.read(apiClientProvider).getJson('/payments/${widget.editId}'));
       _type = p.type;
       _amount.text = '${p.amount}';
+      _amountFollowsInvoices = false;
       _receipt.text = p.receiptNo ?? '';
       _reference.text = p.referenceNumber ?? '';
       _note.text = p.description ?? '';
-      _method = p.paymentMethod ?? 'cash';
+      _method = normalizePaymentMethod(p.paymentMethod ?? 'cash');
       _date = p.paymentDate ?? DateTime.now();
       _photo = p.imageUrl == null ? [] : [p.imageUrl!];
       _party = Party(id: p.partyId, type: p.isIn ? 'customer' : 'supplier', name: p.partyName ?? 'Party', phone: p.partyPhone);
+      await _loadDue();
       rememberPristine();
     } catch (error) {
       if (mounted) showError(context, error);
@@ -306,34 +437,96 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
 
   Future<void> _loadDue() async {
     final party = _party;
-    if (party == null || _isEdit) return;
+    if (party == null) return;
+    setState(() {
+      _loadingDue = true;
+      _dueLoaded = false;
+    });
     try {
-      final invoices = await ref.read(apiClientProvider).getList('/parties/${party.id}/due-invoices', query: {'type': _type});
+      final invoices = await ref.read(apiClientProvider).getList('/parties/${party.id}/due-invoices', query: {
+        'type': _type,
+        if (_isEdit) 'paymentId': widget.editId,
+      });
+      if (!mounted) return;
       setState(() {
         _dueInvoices = invoices;
+        _dueLoaded = true;
         _allocations.clear();
-      });
-      if (widget.focusSaleId != null) {
-        final focus = invoices.where((i) => i.str('id') == widget.focusSaleId).firstOrNull;
-        if (focus != null && _amount.text.isEmpty) {
-          _amount.text = '${focus.integer('due')}';
-          _autoAllocate();
+        // Editing: start from how the payment is split now.
+        for (final invoice in invoices) {
+          if (invoice.integer('allocated') > 0) _allocations[invoice.str('id')] = invoice.integer('allocated');
         }
-      }
-    } catch (_) {}
+        final focus = invoices.where((i) => i.str('id') == widget.focusSaleId).firstOrNull;
+        if (!_isEdit && focus != null && _amount.text.isEmpty) {
+          _allocations[focus.str('id')] = focus.integer('due');
+          _amount.text = '${focus.integer('due')}';
+        }
+      });
+    } catch (_) {
+      // Paying without picking invoices still works; the list stays hidden.
+    } finally {
+      if (mounted) setState(() => _loadingDue = false);
+    }
   }
 
-  /// Oldest invoices first, like the web.
-  void _autoAllocate() {
-    var remaining = parseMoney(_amount.text);
-    _allocations.clear();
+  void _toggleInvoice(Json invoice, bool on) {
+    final id = invoice.str('id');
+    final due = invoice.integer('due');
+    setState(() {
+      if (!on) {
+        _allocations.remove(id);
+      } else if (_amountFollowsInvoices) {
+        _allocations[id] = due;
+      } else {
+        _allocations[id] = (parseMoney(_amount.text) - _allocated).clamp(0, due);
+      }
+      if (_amountFollowsInvoices) _amount.text = _allocated == 0 ? '' : '$_allocated';
+    });
+  }
+
+  /// A typed amount is kept as typed and spread over the picked invoices.
+  void _onAmountChanged([int? _]) {
+    setState(() {
+      _amountFollowsInvoices = _amount.text.trim().isEmpty;
+      _refit(parseMoney(_amount.text));
+    });
+  }
+
+  /// Spreads a typed amount over the picked invoices, oldest first; whatever
+  /// is left stays an advance.
+  void _refit(int amount) {
+    var left = amount;
     for (final invoice in _dueInvoices) {
-      if (remaining <= 0) break;
-      final pay = remaining < invoice.integer('due') ? remaining : invoice.integer('due');
-      _allocations[invoice.str('id')] = pay;
-      remaining -= pay;
+      final id = invoice.str('id');
+      if (!_allocations.containsKey(id)) continue;
+      final pay = left.clamp(0, invoice.integer('due'));
+      _allocations[id] = pay;
+      left -= pay;
     }
-    setState(() {});
+  }
+
+  /// Picks invoices oldest first until the typed amount is used up.
+  void _autoAllocate() {
+    var left = parseMoney(_amount.text);
+    setState(() {
+      _allocations.clear();
+      for (final invoice in _dueInvoices) {
+        if (left <= 0) break;
+        final pay = left.clamp(0, invoice.integer('due'));
+        _allocations[invoice.str('id')] = pay;
+        left -= pay;
+      }
+    });
+  }
+
+  void _payAllDue() {
+    setState(() {
+      _allocations
+        ..clear()
+        ..addEntries(_dueInvoices.map((i) => MapEntry(i.str('id'), i.integer('due'))));
+      _amountFollowsInvoices = true;
+      _amount.text = '$_allocated';
+    });
   }
 
   Future<void> _save() async {
@@ -346,6 +539,14 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       showInfo(context, context.l10n.enterAmount);
       return;
     }
+    if (_allocated > amount) {
+      showInfo(context, context.l10n.allocatedTooMuch);
+      return;
+    }
+    final allocations = [
+      for (final invoice in _dueInvoices)
+        if ((_allocations[invoice.str('id')] ?? 0) > 0) {'id': invoice.str('id'), 'amount': _allocations[invoice.str('id')]},
+    ];
     final body = {
       'type': _type,
       'partyId': _party!.id,
@@ -356,12 +557,14 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       'referenceNumber': _reference.text.trim().isEmpty ? null : _reference.text.trim(),
       'description': _note.text.trim().isEmpty ? null : _note.text.trim(),
       'imageUrl': _photo.isEmpty ? null : _photo.first,
-      if (_allocations.isNotEmpty) 'allocations': [for (final e in _allocations.entries) if (e.value > 0) {'id': e.key, 'amount': e.value}],
+      // On edit the list replaces the payment's split; it's only sent when it
+      // loaded, so a failed load never clears the split by accident.
+      if (_dueLoaded && (_isEdit || allocations.isNotEmpty)) 'allocations': allocations,
     };
     final api = ref.read(apiClientProvider);
     final ok = await runTask(context, () async {
       if (_isEdit) {
-        await api.patch('/payments/${widget.editId}', body: body..remove('type')..remove('allocations'));
+        await api.patch('/payments/${widget.editId}', body: body..remove('type'));
       } else {
         await api.create('/payments', body, idempotencyKey: _key.forBody(body));
       }
@@ -378,7 +581,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
   Widget _buildForm(BuildContext context) {
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final amount = parseMoney(_amount.text);
-    final allocated = _allocations.values.fold(0, (s, v) => s + v);
+    final allocated = _allocated;
+    final totalDue = _dueInvoices.fold(0, (sum, i) => sum + i.integer('due'));
+    final needsReference = paymentMethodNeedsReference(_method);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.editPayment : (_type == 'IN' ? l10n.qaPaymentIn : l10n.qaPaymentOut))),
@@ -397,7 +602,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
                   _type = s.first;
                   _party = null;
                   _dueInvoices = [];
+                  _dueLoaded = false;
                   _allocations.clear();
+                  _amountFollowsInvoices = true;
                 });
               },
             ),
@@ -413,7 +620,11 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
                   : () async {
                       final party = await pickParty(context, type: _type == 'IN' ? 'customer' : 'supplier');
                       if (party != null) {
-                        setState(() => _party = party);
+                        setState(() {
+                          _party = party;
+                          _allocations.clear();
+                          if (_amountFollowsInvoices) _amount.clear();
+                        });
                         await _loadDue();
                       }
                     },
@@ -423,55 +634,91 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           MoneyField(
             controller: _amount,
             label: l10n.amount,
-            autofocus: widget.partyId != null,
-            onChanged: (_) {
-              if (_allocations.isNotEmpty) _autoAllocate();
-              setState(() {});
-            },
+            autofocus: widget.partyId != null && widget.focusSaleId == null,
+            onChanged: _onAmountChanged,
           ),
           if (_party != null && _party!.balance > 0 && !_isEdit)
             Align(
               alignment: Alignment.centerLeft,
               child: ActionChip(
                 label: Text(l10n.fullBalance(formatMoney(_party!.balance))),
-                onPressed: () => setState(() => _amount.text = '${_party!.balance}'),
+                onPressed: () {
+                  _amount.text = '${_party!.balance}';
+                  _onAmountChanged();
+                },
               ),
             ),
           const SizedBox(height: Insets.md),
           ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, onSelected: (v) => setState(() => _method = v)),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: needsReference
+                ? Padding(
+                    padding: const EdgeInsets.only(top: Insets.md),
+                    child: AppTextField(
+                      controller: _reference,
+                      label: l10n.transactionIdFor(paymentMethodLabel(_method)),
+                      hint: l10n.transactionIdHint,
+                      prefixIcon: AppIcons.receipt,
+                      textCapitalization: TextCapitalization.characters,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
           const SizedBox(height: Insets.md),
           DateField(label: l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date), lastDate: DateTime.now()),
-          if (_dueInvoices.isNotEmpty) ...[
+          if (_loadingDue)
+            const Padding(padding: EdgeInsets.only(top: Insets.xl), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4)))
+          else if (_dueInvoices.isNotEmpty) ...[
             SectionLabel(
-              l10n.applyToInvoices,
+              _type == 'IN' ? l10n.payForSales : l10n.payForPurchases,
               padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
               trailing: TextButton(onPressed: amount > 0 ? _autoAllocate : null, child: Text(l10n.auto)),
             ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                avatar: const Icon(AppIcons.checkCircle, size: 18),
+                label: Text(l10n.payAllDue(formatMoney(totalDue))),
+                onPressed: _payAllDue,
+              ),
+            ),
+            const SizedBox(height: Insets.sm),
             Card(
+              clipBehavior: Clip.antiAlias,
               child: Column(children: [
-                for (final invoice in _dueInvoices)
-                  CheckboxListTile(
-                    value: (_allocations[invoice.str('id')] ?? 0) > 0,
-                    onChanged: (v) => setState(() {
-                      if (v == true) {
-                        final left = (amount - allocated).clamp(0, invoice.integer('due'));
-                        _allocations[invoice.str('id')] = left;
-                      } else {
-                        _allocations.remove(invoice.str('id'));
-                      }
-                    }),
-                    title: Text(l10n.invoiceDue(invoice.str('invoiceNumber'), formatMoney(invoice.integer('due')))),
-                    subtitle: Text('${formatDate(invoice.date('date'))}${(_allocations[invoice.str('id')] ?? 0) > 0 ? ' · ${l10n.applying(formatMoney(_allocations[invoice.str('id')]!))}' : ''}'),
+                for (var i = 0; i < _dueInvoices.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: context.palette.hairline),
+                  _DueInvoiceTile(
+                    invoice: _dueInvoices[i],
+                    selected: _allocations.containsKey(_dueInvoices[i].str('id')),
+                    applying: _allocations[_dueInvoices[i].str('id')] ?? 0,
+                    onChanged: (on) => _toggleInvoice(_dueInvoices[i], on),
                   ),
+                ],
               ]),
             ),
-            if (allocated > amount) Text(l10n.allocatedTooMuch, style: TextStyle(color: context.colors.error)),
+            if (_allocations.isNotEmpty || amount > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: Insets.sm),
+                child: _AllocationSummary(
+                  allocated: allocated,
+                  count: _allocations.values.where((v) => v > 0).length,
+                  advance: amount - allocated,
+                  overAllocated: allocated > amount,
+                ),
+              ),
           ],
           SectionLabel(l10n.detailsSection, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
           Row(children: [
             Expanded(child: AppTextField(controller: _receipt, label: l10n.receiptNo)),
-            const SizedBox(width: Insets.sm),
-            Expanded(child: AppTextField(controller: _reference, label: l10n.referenceTrxId)),
+            if (!needsReference) ...[
+              const SizedBox(width: Insets.sm),
+              Expanded(child: AppTextField(controller: _reference, label: l10n.referenceTrxId)),
+            ],
           ]),
           const SizedBox(height: Insets.md),
           AppTextField(controller: _note, label: l10n.note, maxLines: 2),
@@ -482,6 +729,110 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       bottomNavigationBar: BottomActionBar(
         child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.save : (amount > 0 ? l10n.saveAmount(formatMoney(amount)) : l10n.savePayment))),
       ),
+    );
+  }
+}
+
+/// One open sale / purchase in the payment form: tap to pay against it.
+class _DueInvoiceTile extends StatelessWidget {
+  const _DueInvoiceTile({required this.invoice, required this.selected, required this.applying, required this.onChanged});
+  final Json invoice;
+  final bool selected;
+  final int applying;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final due = invoice.integer('due');
+    final description = invoice.str('description');
+    return InkWell(
+      onTap: () => onChanged(!selected),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        color: selected ? context.colors.primaryContainer.withValues(alpha: 0.35) : Colors.transparent,
+        padding: const EdgeInsets.fromLTRB(Insets.xs, Insets.sm, Insets.md, Insets.sm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Checkbox(value: selected, onChanged: (v) => onChanged(v ?? false)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: Insets.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${invoice.str('invoiceNumber')} · ${formatDate(invoice.date('date'))}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.invoiceTotalPaid(formatMoney(invoice.integer('total')), formatMoney(invoice.integer('receivedAmount'))),
+                      style: context.text.bodySmall,
+                    ),
+                    if (description.isNotEmpty)
+                      Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: Insets.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: Insets.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(formatMoney(due), style: moneyStyle(context.text.titleSmall).copyWith(color: context.status.danger, fontWeight: FontWeight.w800)),
+                  Text(l10n.due, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
+                  if (selected)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: applying > 0
+                          ? Text(l10n.applying(formatMoney(applying)), style: context.text.labelMedium?.copyWith(color: context.status.success, fontWeight: FontWeight.w700))
+                          : SizedBox(
+                              width: 110,
+                              child: Text(l10n.raiseAmountToApply, textAlign: TextAlign.end, style: context.text.labelSmall?.copyWith(color: context.status.warning)),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "৳X on N invoices · ৳Y stays as advance" under the invoice list.
+class _AllocationSummary extends StatelessWidget {
+  const _AllocationSummary({required this.allocated, required this.count, required this.advance, required this.overAllocated});
+  final int allocated;
+  final int count;
+  final int advance;
+  final bool overAllocated;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tone = overAllocated ? context.colors.error : context.status.success;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+      color: tone.withValues(alpha: 0.08),
+      border: false,
+      child: Row(children: [
+        Icon(overAllocated ? AppIcons.warning : AppIcons.checkCircle, size: 18, color: tone),
+        const SizedBox(width: Insets.sm),
+        Expanded(
+          child: Text(
+            overAllocated
+                ? l10n.allocatedTooMuch
+                : [
+                    if (count > 0) l10n.allocationSummary(formatMoney(allocated), count),
+                    if (advance > 0) l10n.advanceRemainder(formatMoney(advance)),
+                  ].join(' · '),
+            style: context.text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
     );
   }
 }

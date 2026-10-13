@@ -14,6 +14,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0)));
@@ -273,6 +274,16 @@ class _SaleBody extends StatelessWidget {
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
           ]),
         ),
+        if (!sale.isDraft) ...[
+          const SizedBox(height: Insets.md),
+          InvoicePaymentHistory(
+            initialLabel: l10n.paidAtSale,
+            initialAmount: sale.receivedAtSale,
+            initialMethod: sale.paymentMethod,
+            initialDate: sale.date,
+            payments: sale.payments,
+          ),
+        ],
         if (sale.notes != null || sale.billingAddress != null) ...[
           const SizedBox(height: Insets.md),
           SectionCard(

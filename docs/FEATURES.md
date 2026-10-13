@@ -47,7 +47,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | Web | Mobile screen | Capabilities | Notes |
 | --- | --- | --- | --- |
-| `/auth/sign-in` (email OTP, magic link, Google) | **Welcome → Sign in** | ✅ Email OTP with 6-box code input and OS autofill · ✅ Google (native sheet) · magic link later | One sign-in per device, then never again (AUTH.md) |
+| `/auth/sign-in` (email OTP, magic link, Google) | **Welcome → Sign in** | ✅ Email OTP with 6-box code input, OS autofill, long-press Paste and a Paste button (finds the code in pasted email text; Bangla digits accepted); tapping the boxes always reopens the keyboard · ✅ Google (native sheet) · magic link later | One sign-in per device, then never again (AUTH.md) |
 | `/auth/sign-up` | (same flow) | ✅ OTP creates the account on first use | |
 | `/account/stores` | **Store picker** | ✅ List stores with role badge · ✅ create store · ✅ pending invitations (accept/reject) | Shown when there's no active store or from the switcher |
 | `/accept-invitation/[id]` | **Invitation** (deep link) | ✅ Accept / reject | ➕ Push "You were invited to X" |
@@ -107,7 +107,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | Web | Mobile | Capabilities |
 | --- | --- | --- |
 | `/sales` (list, filters, summary cards, mobile cards) | **Sales** tab | ✅ Summary cards (total, received, due; profit role-gated) · ✅ filters: date range, status, payment status, party, search (invoice / party / item / serial) · ✅ infinite list · ✅ draft rows highlighted |
-| `/sales/create` (transaction form: party autocomplete, item autocomplete, units, serials, warranty, custom fields, discount, payment, attachments) | **New sale (POS)** | ✅ Customer: party search or walk-in (name, phone, address) · ✅ add items by search (local cache), **barcode scan (continuous)**, camera visual search · ✅ quantity stepper · ✅ unit switcher (primary/secondary, `unit-switcher.tsx` logic) · ✅ wholesale price auto when qty ≥ min wholesale qty · ✅ serial number pick/scan per line · ✅ warranty per line (presets + custom) · ✅ custom fields · ✅ discount · ✅ payment: method (cash/card/bKash/Nagad/bank/other), received amount → paid/partial/unpaid · ✅ notes, image/document attachment · ✅ save as draft or complete · ➕ sticky cart total bar, haptic feedback on scan, undo remove line |
+| `/sales/create` (transaction form: party autocomplete, item autocomplete, units, serials, warranty, custom fields, discount, payment, attachments) | **New sale (POS)** | ✅ Customer: party search or walk-in (name, phone, address) · ✅ add items by search (local cache), **barcode scan (continuous)**, camera visual search · ✅ quantity stepper · ✅ unit switcher (primary/secondary, `unit-switcher.tsx` logic) · ✅ wholesale price auto when qty ≥ min wholesale qty · ✅ serial number pick/scan per line · ✅ warranty per line (presets + custom) · ✅ custom fields · ✅ discount · ✅ payment: method (Cash · bKash · Nagad · Bangla QR · Bank; older Card/Other records still show), received amount → paid/partial/unpaid · ✅ notes, image/document attachment · ✅ save as draft or complete · ➕ sticky cart total bar, haptic feedback on scan, undo remove line |
 | `/sales/[id]/edit` | **Edit sale** | ✅ Same form, pre-filled |
 | Sales sheet / row actions (view, edit, delete, print) | **Sale detail** | ✅ Lines, totals, payment, party · ✅ edit / delete (role) · ✅ **invoice PDF**: print (system or Bluetooth thermal printer later), share (WhatsApp etc.), save · ✅ start a return |
 | `/sales/returns`, `/sales/returns/new` | **Sales returns** | ✅ List + summary · ✅ new return: pick sale (search/scan invoice) → returnable lines → qty, condition (resellable/damaged/defective), refund, serial · ✅ detail · ✅ delete |
@@ -128,6 +128,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | --- | --- | --- |
 | `/payment/in`, `/payment/out` (list, filters, editor modal) | **Payments** (More) → In / Out tabs | ✅ Filters: party, method, date · ✅ summary |
 | Payment editor (party combobox, due invoices) | **Record payment** | ✅ Party · ✅ due invoices for that party · ✅ amount, method, date, reference, receipt no, description, image · ✅ edit / delete · ➕ share receipt PDF |
+| Payment detail, sale / purchase detail | **Payment ↔ invoice links** | ✅ Pick which sales (in) or purchases (out) a payment settles; picking fills the amount, a typed amount spreads oldest-first, the rest stays an advance · ✅ editing keeps or changes the split · ✅ payment detail lists the invoices it paid · ✅ sale / purchase detail lists its payment history · ✅ transaction ID field for bKash / Nagad / Bangla QR / Bank |
 
 ## 9. Expenses and loans (Phase 6)
 
@@ -175,7 +176,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | --- | --- |
 | App-icon shortcuts: New sale, Scan, Price check, Add expense | `quick_actions` |
 | Global FAB → quick create sheet (permission-filtered) | Shell |
-| Continuous barcode/QR/IMEI scanning with beep + haptic | POS, purchase, serial manager, price/warranty checker, items search |
+| Continuous barcode/QR/IMEI scanning with beep + haptic (native beep on Android, follows media volume) · 1080p camera, auto zoom steps while nothing reads, pinch / slider zoom, tap to focus · scan from a gallery photo or a full-resolution camera shot | POS, purchase, serial manager, price/warranty checker, items search |
 | Offline catalog: instant search and scan, works without a network | Drift cache + `/catalog/sync` |
 | Safe retries: idempotent saves, no duplicate invoices on flaky networks | API client |
 | Invoice and statement PDFs shared to WhatsApp | Sale/purchase/payment/party |

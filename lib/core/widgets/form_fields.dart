@@ -259,43 +259,50 @@ class ChoiceChips<T> extends StatelessWidget {
   }
 }
 
-const paymentMethods = ['cash', 'bkash', 'nogod', 'card', 'bank_transfer', 'other'];
+/// Payment methods offered when money comes in or goes out, in the shop's
+/// order (the server keeps the same list in `lib/payment-methods.ts`). Older
+/// records may carry others (`card`, `other`) or other spellings (`nagad`,
+/// `bank`); they still display through [paymentMethodLabel].
+const paymentMethods = ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer'];
+
+const _paymentMethodAliases = {'nagad': 'nogod', 'bank': 'bank_transfer', 'banglaqr': 'bangla_qr'};
+
+/// The canonical value of a stored or picked method (`nagad` → `nogod`).
+String normalizePaymentMethod(String? method) {
+  final key = (method ?? '').trim().toLowerCase();
+  return _paymentMethodAliases[key] ?? key;
+}
 
 String paymentMethodLabel(String? method) {
   final l10n = currentL10n;
-  switch (method) {
-    case 'cash':
-      return l10n.methodCash;
-    case 'bkash':
-      return l10n.methodBkash;
-    case 'nogod':
-      return l10n.methodNagad;
-    case 'card':
-      return l10n.methodCard;
-    case 'bank_transfer':
-      return l10n.methodBank;
-    case 'other':
-      return l10n.methodOther;
-    default:
-      return method == null || method.isEmpty ? '—' : method;
-  }
+  final key = normalizePaymentMethod(method);
+  return switch (key) {
+    'cash' => l10n.methodCash,
+    'bkash' => l10n.methodBkash,
+    'nogod' => l10n.methodNagad,
+    'bangla_qr' => l10n.methodBanglaQr,
+    'bank_transfer' => l10n.methodBank,
+    'card' => l10n.methodCard,
+    'other' => l10n.methodOther,
+    '' => '—',
+    _ => key.replaceAll('_', ' ').replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase()),
+  };
 }
 
 IconData paymentMethodIcon(String method) {
-  switch (method) {
-    case 'cash':
-      return AppIcons.cash;
-    case 'card':
-      return AppIcons.card;
-    case 'bank_transfer':
-      return AppIcons.bank;
-    case 'bkash':
-    case 'nogod':
-      return AppIcons.mobileMoney;
-    default:
-      return AppIcons.moreHoriz;
-  }
+  return switch (normalizePaymentMethod(method)) {
+    'cash' => AppIcons.cash,
+    'bkash' || 'nogod' => AppIcons.mobileMoney,
+    'bangla_qr' => AppIcons.qrCode,
+    'bank_transfer' => AppIcons.bank,
+    'card' => AppIcons.card,
+    _ => AppIcons.moreHoriz,
+  };
 }
+
+/// Methods paid through a provider that issues a transaction ID worth keeping.
+bool paymentMethodNeedsReference(String? method) =>
+    const {'bkash', 'nogod', 'bangla_qr', 'bank_transfer'}.contains(normalizePaymentMethod(method));
 
 /// Lets the user pick photos (camera/gallery), compresses them to ≤1600px and
 /// uploads to `/uploads` with [purpose]. Holds the resulting URLs.

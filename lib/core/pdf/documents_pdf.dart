@@ -9,14 +9,6 @@ import '../utils/dates.dart';
 import '../utils/json.dart';
 import 'invoice_pdf.dart';
 
-String _method(String? method) => switch (method) {
-      'bkash' => 'bKash',
-      'nogod' => 'Nagad',
-      'bank_transfer' => 'Bank transfer',
-      null || '' => '—',
-      _ => method[0].toUpperCase() + method.substring(1).replaceAll('_', ' '),
-    };
-
 pw.Widget _header(PdfFonts fonts, {required String storeName, pw.ImageProvider? logo, required String title, required String subtitle}) {
   return pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -70,7 +62,7 @@ Future<Uint8List> buildPaymentReceiptPdf(Payment payment, {required String store
           ]),
         ),
         pw.SizedBox(height: 14),
-        _kv('Method', _method(payment.paymentMethod)),
+        _kv('Method', pdfPaymentMethod(payment.paymentMethod)),
         if (payment.receiptNo != null) _kv('Receipt no.', payment.receiptNo!),
         if (payment.referenceNumber != null) _kv('Reference', payment.referenceNumber!),
         if (payment.description != null) _kv('Note', payment.description!),

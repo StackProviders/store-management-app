@@ -19,6 +19,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
 
 // ── List ───────────────────────────────────────────────────────────────────
@@ -233,6 +234,15 @@ class PurchaseDetailScreen extends ConsumerWidget {
                 if (p.due > 0) KeyValueRow(context.l10n.payable, formatMoney(p.due)),
               ]),
             ),
+            if (!p.isDraft) ...[
+              const SizedBox(height: Insets.md),
+              InvoicePaymentHistory(
+                initialLabel: context.l10n.paidAtPurchase,
+                initialAmount: p.paidAtPurchase,
+                initialDate: p.date,
+                payments: p.payments,
+              ),
+            ],
             if (p.notes != null) ...[const SizedBox(height: Insets.md), SectionCard(title: context.l10n.notes, child: Text(p.notes!))],
           ],
         ),
@@ -251,7 +261,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                   const SizedBox(width: Insets.sm),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: () => context.push('/payments/new?type=OUT&partyId=${purchase.value!.partyId}'),
+                      onPressed: () => context.push('/payments/new?type=OUT&partyId=${purchase.value!.partyId}&saleId=$id'),
                       icon: const Icon(AppIcons.moneyOut),
                       label: Text(context.l10n.payAmount(formatMoney(purchase.value!.due))),
                     ),

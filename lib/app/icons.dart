@@ -79,6 +79,7 @@ abstract final class AppIcons {
   static const IconData group = IconData(0xe68e, fontFamily: _regular); // usersThree regular
   static const IconData help = IconData(0xe3e8, fontFamily: _regular); // question regular
   static const IconData home = IconData(0xe2c2, fontFamily: _regular); // house regular
+  static const IconData image = IconData(0xe2ca, fontFamily: _regular); // image regular
   static const IconData homeFilled = IconData(0xe2c2, fontFamily: _fill); // house fill
   static const IconData homeTab = IconData(0xe2c2, fontFamily: _regular); // house regular
   static const IconData homeTabActive = IconData(0xe2c2, fontFamily: _fill); // house fill
@@ -120,6 +121,7 @@ abstract final class AppIcons {
   static const IconData partiesTab = IconData(0xe68e, fontFamily: _regular); // usersThree regular
   static const IconData partiesTabActive = IconData(0xe68e, fontFamily: _fill); // usersThree fill
   static const IconData password = IconData(0xe752, fontFamily: _regular); // password regular
+  static const IconData paste = IconData(0xe198, fontFamily: _regular); // clipboardText regular
   static const IconData payments = IconData(0xea8c, fontFamily: _regular); // handCoins regular
   static const IconData people = IconData(0xe4d6, fontFamily: _regular); // users regular
   static const IconData peopleFilled = IconData(0xe4d6, fontFamily: _fill); // users fill
@@ -138,6 +140,7 @@ abstract final class AppIcons {
   static const IconData print = IconData(0xe3dc, fontFamily: _regular); // printer regular
   static const IconData purchase = IconData(0xe4b4, fontFamily: _regular); // truck regular
   static const IconData qrCode = IconData(0xe3e6, fontFamily: _regular); // qrCode regular
+  static const IconData receipt = IconData(0xe3ec, fontFamily: _regular); // receipt regular
   static const IconData recurring = IconData(0xe3f6, fontFamily: _regular); // repeat regular
   static const IconData refresh = IconData(0xe036, fontFamily: _regular); // arrowClockwise regular
   static const IconData remove = IconData(0xe32a, fontFamily: _bold); // minus bold
@@ -182,4 +185,6 @@ abstract final class AppIcons {
   static const IconData whatsapp = IconData(0xe5d0, fontFamily: _regular); // whatsappLogo regular
   static const IconData wifiOff = IconData(0xe4f2, fontFamily: _regular); // wifiSlash regular
   static const IconData xCircle = IconData(0xe4f8, fontFamily: _fill); // xCircle fill
+  static const IconData zoomIn = IconData(0xe310, fontFamily: _regular); // magnifyingGlassPlus regular
+  static const IconData zoomOut = IconData(0xe30e, fontFamily: _regular); // magnifyingGlassMinus regular
 }

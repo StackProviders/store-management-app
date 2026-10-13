@@ -3154,4 +3154,132 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get googleSignInNotConfigured =>
       'অ্যাপের এই সংস্করণে Google সাইন-ইন এখনও চালু হয়নি। এর বদলে ইমেইল কোড দিয়ে সাইন ইন করুন।';
+
+  @override
+  String get pasteCode => 'কোড পেস্ট করুন';
+
+  @override
+  String get noCodeOnClipboard =>
+      'ক্লিপবোর্ডে ৬ সংখ্যার কোড নেই। আগে ইমেইল থেকে কোডটি কপি করুন।';
+
+  @override
+  String get scanFromPhoto => 'ছবি থেকে স্ক্যান';
+
+  @override
+  String get noBarcodeInPhoto =>
+      'ছবিতে কোনো বারকোড পাওয়া যায়নি। লেবেলের আরও কাছ থেকে পরিষ্কার ছবি তুলুন।';
+
+  @override
+  String get photoScanUnsupported => 'এই ডিভাইসে ছবি থেকে কোড পড়া যায় না।';
+
+  @override
+  String codesInPhoto(int count) {
+    return '$countটি কোড পাওয়া গেছে — একটি বেছে নিন';
+  }
+
+  @override
+  String get readingPhoto => 'ছবি পড়া হচ্ছে…';
+
+  @override
+  String get scannerGesturesHint =>
+      'ফোকাসের জন্য ট্যাপ · জুমের জন্য পিঞ্চ করুন';
+
+  @override
+  String get zoomIn => 'জুম ইন';
+
+  @override
+  String get zoomOut => 'জুম আউট';
+
+  @override
+  String get autoZoom => 'অটো';
+
+  @override
+  String get resetZoom => 'রিসেট';
+
+  @override
+  String get cameraPermissionDenied =>
+      'ক্যামেরার অনুমতি বন্ধ। সেটিংস থেকে চালু করুন, অথবা ছবি থেকে স্ক্যান করুন।';
+
+  @override
+  String get cameraUnavailable =>
+      'ক্যামেরা চালু হয়নি। এর বদলে ছবি থেকে স্ক্যান করতে পারেন।';
+
+  @override
+  String allSalesLoaded(int count) {
+    return 'সব $countটি বিক্রয় দেখানো হয়েছে';
+  }
+
+  @override
+  String noSalesInRange(String range) {
+    return 'কোনো বিক্রয় নেই · $range';
+  }
+
+  @override
+  String get showAllTime => 'সব সময়ের বিক্রয় দেখুন';
+
+  @override
+  String get methodBanglaQr => 'বাংলা QR';
+
+  @override
+  String get transactionId => 'ট্রানজেকশন আইডি';
+
+  @override
+  String transactionIdFor(String method) {
+    return '$method ট্রানজেকশন আইডি';
+  }
+
+  @override
+  String get transactionIdHint => 'যেমন 9JH4K2L1MN';
+
+  @override
+  String get payForSales => 'কোন বিক্রয়ের টাকা নিচ্ছেন?';
+
+  @override
+  String get payForPurchases => 'কোন ক্রয়ের টাকা দিচ্ছেন?';
+
+  @override
+  String payAllDue(String amount) {
+    return 'সব বকেয়া · $amount';
+  }
+
+  @override
+  String allocationSummary(String amount, int count) {
+    return '$countটি ইনভয়েসে $amount';
+  }
+
+  @override
+  String advanceRemainder(String amount) {
+    return '$amount অগ্রিম থাকবে';
+  }
+
+  @override
+  String invoiceTotalPaid(String total, String paid) {
+    return 'মোট $total · পরিশোধ $paid';
+  }
+
+  @override
+  String get raiseAmountToApply => 'এখানে জমা করতে টাকার পরিমাণ বাড়ান';
+
+  @override
+  String get appliedTo => 'যেখানে জমা হয়েছে';
+
+  @override
+  String get advanceNotApplied => 'অগ্রিম (কোনো ইনভয়েসে নয়)';
+
+  @override
+  String get paymentHistory => 'পেমেন্টের ইতিহাস';
+
+  @override
+  String get paidAtSale => 'বিক্রয়ের সময়';
+
+  @override
+  String get paidAtPurchase => 'ক্রয়ের সময়';
+
+  @override
+  String get noPaymentYet => 'এখনো কোনো পেমেন্ট নেই';
+
+  @override
+  String ofPaymentAmount(String amount) {
+    return '$amount-এর মধ্যে';
+  }
 }

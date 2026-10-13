@@ -295,7 +295,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with Unsa
       _reference.text = e.referenceNumber ?? '';
       _notes.text = e.notes ?? '';
       _category = e.category;
-      _method = e.paymentMethod ?? 'cash';
+      _method = normalizePaymentMethod(e.paymentMethod ?? 'cash');
       _date = e.expenseDate ?? DateTime.now();
       _attachments = [...e.attachments];
       if (e.partyId != null) _party = Party(id: e.partyId!, type: 'supplier', name: e.partyName ?? 'Party');

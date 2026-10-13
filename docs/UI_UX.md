@@ -150,7 +150,7 @@ Subtotal ৳ 25,800 · Discount ৳ 300
 └─────────────────────────────────────────────┘
 ```
 
-**Collect sheet:** method chips (Cash · bKash · Nagad · Card · Bank · Other),
+**Collect sheet:** method chips (Cash · bKash · Nagad · Bangla QR · Bank),
 received amount with quick buttons (Exact · ৳500 · ৳1000 · custom), live
 "Change / Due" line, notes, attach photo, then **Complete sale**. Success
 screen: big check, then **Share invoice (WhatsApp)** · **Print** · **New sale**.

@@ -168,7 +168,7 @@ Future<Uint8List> buildInvoicePdf(Json invoice, {InvoiceFormat format = InvoiceF
       kv('Total', _money(fonts, total), bold: true, size: isRoll ? 11 : 13),
       kv(type.startsWith('purchase') ? 'Paid' : 'Received', _money(fonts, paid)),
       if (due > 0) kv('Due', _money(fonts, due), bold: true),
-      if (invoice.strOrNull('paymentMethod') != null) kv('Payment', invoice.str('paymentMethod').replaceAll('_', ' ')),
+      if (invoice.strOrNull('paymentMethod') != null) kv('Payment', pdfPaymentMethod(invoice.str('paymentMethod'))),
     ]),
   );
 
@@ -212,3 +212,13 @@ Future<void> shareInvoice(Json invoice, {InvoiceFormat format = InvoiceFormat.a4
   final bytes = await buildInvoicePdf(invoice, format: format);
   await Printing.sharePdf(bytes: bytes, filename: '${invoice.str('referenceNumber', 'invoice')}.pdf');
 }
+
+/// English payment method label for printed documents (any stored spelling).
+String pdfPaymentMethod(String? method) => switch (method?.trim().toLowerCase()) {
+      'bkash' => 'bKash',
+      'nogod' || 'nagad' => 'Nagad',
+      'bangla_qr' => 'Bangla QR',
+      'bank_transfer' || 'bank' => 'Bank',
+      null || '' => '—',
+      final other => other[0].toUpperCase() + other.substring(1).replaceAll('_', ' '),
+    };
