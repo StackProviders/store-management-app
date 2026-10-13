@@ -10,6 +10,8 @@ import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/widgets/common.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
+import 'package:store_management_app/features/auth/otp_screen.dart';
 import 'package:store_management_app/features/finance/loan_screens.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
@@ -200,6 +202,81 @@ void main() {
       expect(store.can('sales', 'create'), isTrue);
       expect(store.can('purchase', 'read'), isFalse);
       expect(store.viewPurchasePrice, isFalse);
+    });
+  });
+
+  group('sign-in code entry', () {
+    test('finds the code in pasted email text', () {
+      expect(extractOtp('Your My Store code is 482913. It expires in 10 minutes.'), '482913');
+      expect(extractOtp('482 913'), '482913');
+      expect(extractOtp('৪৮২৯১৩'), '482913');
+      expect(extractOtp('Order 20261013 shipped'), isNull);
+      expect(extractOtp('hello'), isNull);
+    });
+
+    TextEditingValue type(String before, String after) =>
+        const OtpInputFormatter().formatEditUpdate(TextEditingValue(text: before), TextEditingValue(text: after));
+
+    test('keeps typed digits and replaces a paste with the code in it', () {
+      expect(type('48', '482').text, '482');
+      expect(type('', 'Code: 482913 (valid 10 min)').text, '482913');
+      expect(type('12', '12482913').text, '124829');
+      expect(type('', '৪৮২').text, '482');
+      expect(type('482913', '4829137').text, '482913');
+    });
+  });
+
+  group('payment methods', () {
+    test('offers cash, bKash, Nagad, Bangla QR, bank — no card', () {
+      expect(paymentMethods, ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer']);
+    });
+
+    test('labels every stored spelling, including retired methods', () {
+      expect(paymentMethodLabel('nagad'), 'Nagad');
+      expect(paymentMethodLabel('bank'), 'Bank');
+      expect(paymentMethodLabel('bangla_qr'), 'Bangla QR');
+      expect(paymentMethodLabel('card'), 'Card');
+      expect(paymentMethodLabel('mobile_banking'), 'Mobile banking');
+      expect(paymentMethodLabel(null), '—');
+      expect(normalizePaymentMethod(' Nagad '), 'nogod');
+    });
+
+    test('asks for a transaction ID only where one is issued', () {
+      expect(paymentMethodNeedsReference('bkash'), isTrue);
+      expect(paymentMethodNeedsReference('bangla_qr'), isTrue);
+      expect(paymentMethodNeedsReference('cash'), isFalse);
+    });
+  });
+
+  group('invoice payment history', () {
+    test('splits what came in at the sale from later payments', () {
+      final sale = Sale.fromJson({
+        'id': 's1',
+        'invoiceNumber': 'INV-1',
+        'total': 1000,
+        'receivedAmount': 700,
+        'due': 300,
+        'payments': [
+          {'id': 'p1', 'amount': 300, 'paymentAmount': 500, 'paymentMethod': 'bkash'},
+        ],
+      });
+      expect(sale.receivedAtSale, 400);
+      expect(sale.payments.single.paymentAmount, 500);
+    });
+
+    test('reads how a payment was split', () {
+      final payment = Payment.fromJson({
+        'id': 'p1',
+        'type': 'IN',
+        'partyId': 'c1',
+        'amount': 500,
+        'allocations': [
+          {'invoiceId': 's1', 'invoiceNumber': 'INV-1', 'amount': 300},
+        ],
+        'unallocated': 200,
+      });
+      expect(payment.allocations.single.invoiceNumber, 'INV-1');
+      expect(payment.unallocated, 200);
     });
   });
 

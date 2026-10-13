@@ -8,5 +8,6 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         AppUpdater(this, flutterEngine.dartExecutor.binaryMessenger)
+        ScanFeedback(flutterEngine.dartExecutor.binaryMessenger)
     }
 }

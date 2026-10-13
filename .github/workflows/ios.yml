@@ -1,0 +1,58 @@
+name: iOS build
+
+# Compiles the iOS app without code signing, so iOS breakage shows up even
+# though nobody here builds on a Mac. An unsigned build can't be installed on
+# an iPhone: shipping needs an Apple Developer account, signing secrets and
+# TestFlight / App Store upload (not set up yet). macOS minutes are expensive
+# on private repos, so this runs on demand, on version tags, and when iOS or
+# dependency files change.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # connectivity_plus 7.3 uses NWPath.isUltraConstrained, which only the
+      # iOS 26 SDK has; the image's default Xcode is older.
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build (unsigned)
+        run: flutter build ios --release --no-codesign --dart-define-from-file=env/example.json
+
+      - name: Package
+        run: |
+          cd build/ios/iphoneos
+          zip -qr ../../../my-store-ios-unsigned.zip Runner.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned
+          path: my-store-ios-unsigned.zip
+          retention-days: 7

@@ -17,6 +17,12 @@ typedef PageFetcher<T> = Future<PageResult<T>> Function(int offset, int limit);
 ///   refreshes in place: the rows already loaded are re-fetched in one call,
 ///   so the list keeps its length and scroll position.
 /// Use [header] for summary strips that scroll with the list.
+///
+/// The next page is requested well before the end (about one and a half
+/// screens ahead), and a first page too short to scroll pulls the next one
+/// at once, so scrolling never waits at a spinner on a fast connection.
+/// Give [sectionOf] to group rows under headers (e.g. one per day); rows must
+/// arrive sorted by it.
 class PagedListView<T> extends StatefulWidget {
   const PagedListView({
     super.key,
@@ -31,6 +37,9 @@ class PagedListView<T> extends StatefulWidget {
     this.cards = true,
     this.padding = const EdgeInsets.only(bottom: 120),
     this.onLoaded,
+    this.sectionOf,
+    this.sectionHeader,
+    this.endLabel,
   });
 
   final PageFetcher<T> fetch;
@@ -49,6 +58,15 @@ class PagedListView<T> extends StatefulWidget {
   final EdgeInsets padding;
   final void Function(int total)? onLoaded;
 
+  /// Section key of a row; a header is shown where it changes.
+  final Object? Function(T item)? sectionOf;
+
+  /// Header above the first row of a section (defaults to nothing).
+  final Widget Function(BuildContext context, T first)? sectionHeader;
+
+  /// Footer once every row is loaded, given the total; null hides it.
+  final String Function(int total)? endLabel;
+
   @override
   State<PagedListView<T>> createState() => _PagedListViewState<T>();
 }
@@ -60,6 +78,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   bool _loading = false;
   bool _hasMore = true;
   bool _initialLoaded = false;
+  int _total = 0;
   int _generation = 0;
 
   /// Rows that animate in: only the first page of a fresh load.
@@ -89,7 +108,17 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   }
 
   void _onScroll() {
-    if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) _load();
+    final position = _scroll.position;
+    if (position.extentAfter < position.viewportDimension * 1.5 + 200) _load();
+  }
+
+  /// A page that doesn't fill the screen can't be scrolled to load the next.
+  void _fillViewport() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_hasMore || _loading || _error != null || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      if (position.extentAfter < position.viewportDimension) _load();
+    });
   }
 
   Future<void> _load({bool reset = false}) async {
@@ -111,10 +140,12 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         }
         _items.addAll(page.items);
         _hasMore = page.hasMore && page.items.isNotEmpty;
+        _total = page.total;
         _loading = false;
         _initialLoaded = true;
       });
       widget.onLoaded?.call(page.total);
+      _fillViewport();
     } catch (error) {
       if (!mounted || generation != _generation) return;
       setState(() {
@@ -140,6 +171,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           ..clear()
           ..addAll(page.items);
         _hasMore = page.hasMore && page.items.isNotEmpty;
+        _total = page.total;
         _animateBelow = 0;
         _loading = false;
         _error = null;
@@ -186,13 +218,28 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
                         child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4))),
                       );
                     }
-                    return const SizedBox(height: Insets.lg);
+                    final end = widget.endLabel;
+                    if (end == null || _items.length < widget.pageSize) return const SizedBox(height: Insets.lg);
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
+                      child: Text(end(_total), textAlign: TextAlign.center, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                    );
                   }
-                  Widget tile = widget.itemBuilder(context, _items[index], index);
+                  final item = _items[index];
+                  Widget tile = widget.itemBuilder(context, item, index);
                   if (widget.cards) {
                     tile = ListRowCard(child: tile);
                   } else if (widget.separator && index != _items.length - 1) {
                     tile = Column(mainAxisSize: MainAxisSize.min, children: [tile, const Divider(indent: 72, height: 1)]);
+                  }
+                  final section = widget.sectionOf;
+                  final header = widget.sectionHeader;
+                  if (section != null && header != null && (index == 0 || section(_items[index - 1]) != section(item))) {
+                    tile = Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [header(context, item), tile],
+                    );
                   }
                   if (index < _animateBelow && index < 12) tile = FadeSlideIn(index: index, child: tile);
                   return tile;

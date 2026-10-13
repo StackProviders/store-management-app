@@ -3236,4 +3236,132 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleSignInNotConfigured =>
       'Google sign-in isn\'t set up for this version of the app yet. Sign in with the email code instead.';
+
+  @override
+  String get pasteCode => 'Paste code';
+
+  @override
+  String get noCodeOnClipboard =>
+      'No 6-digit code on the clipboard. Copy the code from the email first.';
+
+  @override
+  String get scanFromPhoto => 'Scan from photo';
+
+  @override
+  String get noBarcodeInPhoto =>
+      'No barcode found in that photo. Try a sharper photo, closer to the label.';
+
+  @override
+  String get photoScanUnsupported =>
+      'This device can\'t read codes from photos.';
+
+  @override
+  String codesInPhoto(int count) {
+    return '$count codes found — pick one';
+  }
+
+  @override
+  String get readingPhoto => 'Reading photo…';
+
+  @override
+  String get scannerGesturesHint => 'Tap to focus · pinch to zoom';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get autoZoom => 'Auto';
+
+  @override
+  String get resetZoom => 'Reset';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Camera access is off. Allow it in Settings, or scan from a photo.';
+
+  @override
+  String get cameraUnavailable =>
+      'The camera couldn\'t start. You can scan from a photo instead.';
+
+  @override
+  String allSalesLoaded(int count) {
+    return 'All $count sales shown';
+  }
+
+  @override
+  String noSalesInRange(String range) {
+    return 'No sales · $range';
+  }
+
+  @override
+  String get showAllTime => 'Show all time';
+
+  @override
+  String get methodBanglaQr => 'Bangla QR';
+
+  @override
+  String get transactionId => 'Transaction ID';
+
+  @override
+  String transactionIdFor(String method) {
+    return '$method transaction ID';
+  }
+
+  @override
+  String get transactionIdHint => 'e.g. 9JH4K2L1MN';
+
+  @override
+  String get payForSales => 'Which sales is this for?';
+
+  @override
+  String get payForPurchases => 'Which purchases is this for?';
+
+  @override
+  String payAllDue(String amount) {
+    return 'All due · $amount';
+  }
+
+  @override
+  String allocationSummary(String amount, int count) {
+    return '$amount on $count invoices';
+  }
+
+  @override
+  String advanceRemainder(String amount) {
+    return '$amount stays as advance';
+  }
+
+  @override
+  String invoiceTotalPaid(String total, String paid) {
+    return 'Total $total · paid $paid';
+  }
+
+  @override
+  String get raiseAmountToApply => 'Raise the amount to apply it here';
+
+  @override
+  String get appliedTo => 'Applied to';
+
+  @override
+  String get advanceNotApplied => 'Advance (not on an invoice)';
+
+  @override
+  String get paymentHistory => 'Payment history';
+
+  @override
+  String get paidAtSale => 'At sale';
+
+  @override
+  String get paidAtPurchase => 'At purchase';
+
+  @override
+  String get noPaymentYet => 'No payment yet';
+
+  @override
+  String ofPaymentAmount(String amount) {
+    return 'of $amount';
+  }
 }

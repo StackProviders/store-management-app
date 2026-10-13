@@ -1254,7 +1254,7 @@ class _CheckoutSheet extends StatefulWidget {
 }
 
 class _CheckoutSheetState extends State<_CheckoutSheet> {
-  late String _method = widget.initialMethod;
+  late String _method = normalizePaymentMethod(widget.initialMethod);
   late final _received = TextEditingController(text: '${widget.initialReceived}');
   late final _notes = TextEditingController(text: widget.initialNotes);
   List<String> _photos = const [];

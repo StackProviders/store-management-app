@@ -24,7 +24,9 @@ class SalesListScreen extends ConsumerStatefulWidget {
 
 class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   String _search = '';
-  DateRangeValue _range = DateRangeValue.all();
+  // This month first: the sales a shop looks at most, in one small page.
+  // "All time" pages through everything as the list scrolls.
+  DateRangeValue _range = DateRangeValue.thisMonth();
   String? _status;
   String? _paymentStatus;
 
@@ -55,6 +57,15 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
       body: Column(
         children: [
           Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+            child: PillSegments<DateRangePreset>(
+              expand: true,
+              segments: [(DateRangePreset.thisMonth, l10n.rangeThisMonth), (DateRangePreset.all, l10n.rangeAllTime)],
+              selected: _range.preset,
+              onChanged: (preset) => setState(() => _range = preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.thisMonth()),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SearchField(hint: l10n.searchSalesHint, onChanged: (v) => setState(() => _search = v)),
           ),
@@ -79,21 +90,50 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             child: PagedListView<Sale>(
               reloadKey: reload,
               liveKey: live,
-              header: _SalesSummary(query: _range.toQuery(), reloadKey: Object.hash(reload, live), showProfit: store?.viewPurchasePrice ?? false),
-              fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
-              empty: EmptyState(
-                icon: AppIcons.sales,
-                title: _search.isEmpty ? l10n.noSalesYet : l10n.noSalesMatch,
-                message: _search.isEmpty ? l10n.firstSaleHint : null,
-                action: (store?.can('sales', 'create') ?? false) && _search.isEmpty
-                    ? FilledButton.icon(onPressed: () => context.push('/pos'), icon: const Icon(AppIcons.pos), label: Text(l10n.newSale))
-                    : null,
+              pageSize: 30,
+              header: _SalesSummary(
+                query: _range.toQuery(),
+                reloadKey: Object.hash(reload, live),
+                showProfit: store?.viewPurchasePrice ?? false,
+                rangeLabel: _range.label,
               ),
+              fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
+              // Rows come newest-created first, so days follow createdAt.
+              sectionOf: (sale) => (sale.createdAt ?? sale.date) == null ? null : isoDay((sale.createdAt ?? sale.date)!),
+              sectionHeader: (context, sale) => _DayHeader(date: sale.createdAt ?? sale.date),
+              endLabel: l10n.allSalesLoaded,
+              empty: _empty(context, store),
               itemBuilder: (context, sale, _) => SaleTile(sale: sale),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _empty(BuildContext context, StoreContext? store) {
+    final l10n = context.l10n;
+    final filtered = _search.isNotEmpty || _status != null || _paymentStatus != null;
+    if (filtered) return EmptyState(icon: AppIcons.sales, title: l10n.noSalesMatch);
+    if (!_range.isAll) {
+      // Nothing in this period: older sales are one tap away.
+      return EmptyState(
+        icon: AppIcons.sales,
+        title: l10n.noSalesInRange(_range.label),
+        action: OutlinedButton.icon(
+          onPressed: () => setState(() => _range = DateRangeValue.all()),
+          icon: const Icon(AppIcons.calendar),
+          label: Text(l10n.showAllTime),
+        ),
+      );
+    }
+    return EmptyState(
+      icon: AppIcons.sales,
+      title: l10n.noSalesYet,
+      message: l10n.firstSaleHint,
+      action: (store?.can('sales', 'create') ?? false)
+          ? FilledButton.icon(onPressed: () => context.push('/pos'), icon: const Icon(AppIcons.pos), label: Text(l10n.newSale))
+          : null,
     );
   }
 }
@@ -175,10 +215,11 @@ final _salesSummaryProvider = FutureProvider.autoDispose.family<Json, String>((r
 });
 
 class _SalesSummary extends ConsumerWidget {
-  const _SalesSummary({required this.query, required this.reloadKey, required this.showProfit});
+  const _SalesSummary({required this.query, required this.reloadKey, required this.showProfit, required this.rangeLabel});
   final Map<String, String> query;
   final Object reloadKey;
   final bool showProfit;
+  final String rangeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -188,7 +229,7 @@ class _SalesSummary extends ConsumerWidget {
     return summary.maybeWhen(
       orElse: () => const SizedBox(height: Insets.sm),
       data: (data) => SummaryStrip(
-        label: l10n.totalSales,
+        label: '${l10n.totalSales} · $rangeLabel',
         amount: data.integer('totalSalesAmount'),
         caption: l10n.invoicesCount(data.integer('totalCount')),
         stats: [
@@ -196,6 +237,23 @@ class _SalesSummary extends ConsumerWidget {
           SummaryStat(l10n.due, data.integer('balance'), color: context.status.warning),
           if (showProfit && data.containsKey('profit')) SummaryStat(l10n.profit, data.integer('profit'), color: context.colors.primary),
         ],
+      ),
+    );
+  }
+}
+
+/// "Today" / "Yesterday" / date above the first sale of each day.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.date});
+  final DateTime? date;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg + 4, Insets.md, Insets.lg, Insets.xs),
+      child: Text(
+        date == null ? '—' : relativeDay(date!),
+        style: context.text.labelLarge?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w700),
       ),
     );
   }

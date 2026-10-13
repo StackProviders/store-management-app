@@ -1886,5 +1886,109 @@
   "updateFailedInstaller": "Couldn't open the Android installer.",
   "updateManagedByStore": "This copy of My Store gets its updates from Google Play.",
   "updateRequiredShort": "Required update",
-  "googleSignInNotConfigured": "Google sign-in isn't set up for this version of the app yet. Sign in with the email code instead."
+  "googleSignInNotConfigured": "Google sign-in isn't set up for this version of the app yet. Sign in with the email code instead.",
+  "pasteCode": "Paste code",
+  "noCodeOnClipboard": "No 6-digit code on the clipboard. Copy the code from the email first.",
+  "scanFromPhoto": "Scan from photo",
+  "noBarcodeInPhoto": "No barcode found in that photo. Try a sharper photo, closer to the label.",
+  "photoScanUnsupported": "This device can't read codes from photos.",
+  "codesInPhoto": "{count} codes found — pick one",
+  "@codesInPhoto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingPhoto": "Reading photo…",
+  "scannerGesturesHint": "Tap to focus · pinch to zoom",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "autoZoom": "Auto",
+  "resetZoom": "Reset",
+  "cameraPermissionDenied": "Camera access is off. Allow it in Settings, or scan from a photo.",
+  "cameraUnavailable": "The camera couldn't start. You can scan from a photo instead.",
+  "allSalesLoaded": "All {count} sales shown",
+  "@allSalesLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSalesInRange": "No sales · {range}",
+  "@noSalesInRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "showAllTime": "Show all time",
+  "methodBanglaQr": "Bangla QR",
+  "transactionId": "Transaction ID",
+  "transactionIdFor": "{method} transaction ID",
+  "@transactionIdFor": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionIdHint": "e.g. 9JH4K2L1MN",
+  "payForSales": "Which sales is this for?",
+  "payForPurchases": "Which purchases is this for?",
+  "payAllDue": "All due · {amount}",
+  "@payAllDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allocationSummary": "{amount} on {count} invoices",
+  "@allocationSummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "advanceRemainder": "{amount} stays as advance",
+  "@advanceRemainder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceTotalPaid": "Total {total} · paid {paid}",
+  "@invoiceTotalPaid": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "raiseAmountToApply": "Raise the amount to apply it here",
+  "appliedTo": "Applied to",
+  "advanceNotApplied": "Advance (not on an invoice)",
+  "paymentHistory": "Payment history",
+  "paidAtSale": "At sale",
+  "paidAtPurchase": "At purchase",
+  "noPaymentYet": "No payment yet",
+  "ofPaymentAmount": "of {amount}",
+  "@ofPaymentAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

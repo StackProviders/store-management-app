@@ -12,6 +12,40 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 
+const _codeLength = 6;
+final _codeRun = RegExp(r'(?<!\d)\d{6}(?!\d)');
+final _nonDigit = RegExp(r'\D');
+final _banglaDigit = RegExp('[০-৯]');
+
+/// Bangla keyboards type ০-৯; the code is checked as ASCII digits.
+String _asciiDigits(String text) => text.replaceAllMapped(_banglaDigit, (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
+
+/// The sign-in code inside pasted text ("Your code is 482913 …"), or null.
+/// A lone 6-digit run wins; otherwise the text must be nothing but the code
+/// with separators ("482 913", "482-913").
+String? extractOtp(String text) {
+  final ascii = _asciiDigits(text);
+  final run = _codeRun.firstMatch(ascii);
+  if (run != null) return run[0];
+  final digits = ascii.replaceAll(_nonDigit, '');
+  return digits.length == _codeLength ? digits : null;
+}
+
+/// Keeps the field to the code's digits. A paste or autofill (several
+/// characters at once) is replaced by the code found in it, so pasting a whole
+/// email sentence still fills the boxes.
+class OtpInputFormatter extends TextInputFormatter {
+  const OtpInputFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var digits = _asciiDigits(newValue.text).replaceAll(_nonDigit, '');
+    if (newValue.text.length - oldValue.text.length > 1) digits = extractOtp(newValue.text) ?? digits;
+    if (digits.length > _codeLength) digits = digits.substring(0, _codeLength);
+    return TextEditingValue(text: digits, selection: TextSelection.collapsed(offset: digits.length));
+  }
+}
+
 /// 6-digit code entry with paste/autofill support and a resend timer.
 class OtpScreen extends ConsumerStatefulWidget {
   const OtpScreen({super.key, required this.email});
@@ -21,7 +55,7 @@ class OtpScreen extends ConsumerStatefulWidget {
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-class _OtpScreenState extends ConsumerState<OtpScreen> {
+class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserver {
   final _code = TextEditingController();
   final _focus = FocusNode();
   bool _verifying = false;
@@ -32,7 +66,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _focus.addListener(_onFocusChanged);
     _startTimer();
+  }
+
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
   }
 
   void _startTimer() {
@@ -47,16 +87,54 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _code.dispose();
     _focus.dispose();
     super.dispose();
   }
 
+  /// Back from the mail app (code copied): bring the keyboard straight back.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted && !_verifying && _code.text.length < _codeLength) _showKeyboard();
+  }
+
+  /// Focuses the field and opens the keyboard. `requestFocus` alone does
+  /// nothing when the field is already focused but the keyboard was dismissed
+  /// (back button, app switch) — why tapping the boxes used to do nothing.
+  void _showKeyboard() {
+    if (_focus.hasFocus) {
+      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
+    } else {
+      _focus.requestFocus();
+    }
+  }
+
+  void _onChanged(String value) {
+    setState(() => _error = null);
+    if (value.length == _codeLength) _verify();
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted) return;
+    final code = extractOtp(data?.text ?? '');
+    if (code == null) {
+      showInfo(context, context.l10n.noCodeOnClipboard);
+      return;
+    }
+    unawaited(HapticFeedback.selectionClick());
+    _code.value = TextEditingValue(text: code, selection: const TextSelection.collapsed(offset: _codeLength));
+    _onChanged(code);
+  }
+
   Future<void> _verify() async {
+    if (_verifying) return;
     final code = _code.text.trim();
-    if (code.length < 6) {
+    if (code.length < _codeLength) {
       setState(() => _error = context.l10n.enterSixDigitCode);
+      _showKeyboard();
       return;
     }
     setState(() {
@@ -71,6 +149,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       unawaited(HapticFeedback.heavyImpact());
       setState(() => _error = errorMessage(error));
       _code.clear();
+      _showKeyboard();
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -88,7 +167,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final digits = _code.text.padRight(6).split('');
+    final digits = _code.text.padRight(_codeLength).split('');
+    final active = _focus.hasFocus ? _code.text.length.clamp(0, _codeLength - 1) : -1;
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(),
@@ -110,32 +190,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
               ),
               const SizedBox(height: Insets.xxl),
-              // One hidden field drives six boxes (paste + SMS/email autofill work).
+              // The six boxes are drawn under a transparent field that takes
+              // every touch: a tap always opens the keyboard and a long press
+              // offers Paste (paste and email/SMS autofill fill all six).
               Stack(
                 children: [
-                  Opacity(
-                    opacity: 0,
-                    child: TextField(
-                      controller: _code,
-                      focusNode: _focus,
-                      autofocus: true,
-                      keyboardType: TextInputType.number,
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                      onChanged: (value) {
-                        setState(() => _error = null);
-                        if (value.length == 6) _verify();
-                      },
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => _focus.requestFocus(),
+                  IgnorePointer(
                     child: _ShakeOnError(
                       error: _error,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          for (var i = 0; i < 6; i++)
+                          for (var i = 0; i < _codeLength; i++)
                             Flexible(
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 180),
@@ -148,14 +214,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                                   color: digits[i].trim().isNotEmpty ? context.colors.primaryContainer.withValues(alpha: 0.6) : context.palette.card,
                                   borderRadius: BorderRadius.circular(Radii.md),
                                   border: Border.all(
-                                    width: i == _code.text.length ? 2 : 1,
+                                    width: i == active ? 2 : 1,
                                     color: _error != null
                                         ? context.colors.error
-                                        : i == _code.text.length
+                                        : i == active
                                             ? context.colors.primary
                                             : context.palette.hairline,
                                   ),
-                                  boxShadow: i == _code.text.length && _error == null
+                                  boxShadow: i == active && _error == null
                                       ? [BoxShadow(color: context.colors.primary.withValues(alpha: 0.18), blurRadius: 12)]
                                       : null,
                                 ),
@@ -174,13 +240,61 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       ),
                     ),
                   ),
+                  Positioned.fill(
+                    child: TextSelectionTheme(
+                      // Text, caret and selection stay invisible; the boxes show the code.
+                      data: const TextSelectionThemeData(
+                        cursorColor: Colors.transparent,
+                        selectionColor: Colors.transparent,
+                        selectionHandleColor: Colors.transparent,
+                      ),
+                      child: TextField(
+                        key: const ValueKey('otp-field'),
+                        controller: _code,
+                        focusNode: _focus,
+                        autofocus: true,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        inputFormatters: const [OtpInputFormatter()],
+                        showCursor: false,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        style: const TextStyle(color: Colors.transparent, fontSize: 1, height: 1),
+                        decoration: const InputDecoration(
+                          isCollapsed: true,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          counterText: '',
+                        ),
+                        onTap: _showKeyboard,
+                        onChanged: _onChanged,
+                        onSubmitted: (_) => _verify(),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               if (_error != null) ...[
                 const SizedBox(height: Insets.md),
                 Text(_error!, style: TextStyle(color: context.colors.error)),
               ],
-              const SizedBox(height: Insets.xl),
+              const SizedBox(height: Insets.sm),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const ValueKey('otp-paste'),
+                  onPressed: _verifying ? null : _paste,
+                  icon: const Icon(AppIcons.paste, size: 18),
+                  label: Text(l10n.pasteCode),
+                ),
+              ),
+              const SizedBox(height: Insets.md),
               GradientButton(
                 onPressed: _verifying ? null : _verify,
                 loading: _verifying,

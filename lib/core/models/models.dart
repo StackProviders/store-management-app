@@ -627,6 +627,7 @@ class Sale {
     this.imageUrl,
     this.documentUrl,
     this.lines = const [],
+    this.payments = const [],
   });
 
   final String id;
@@ -653,8 +654,14 @@ class Sale {
   final String? documentUrl;
   final List<SaleLine> lines;
 
+  /// Payments collected on it after the sale (detail only), newest first.
+  final List<InvoicePayment> payments;
+
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
+
+  /// What was received when the sale was made (the rest came in later).
+  int get receivedAtSale => (receivedAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, receivedAmount).toInt();
 
   factory Sale.fromJson(Json json) => Sale(
         id: json.str('id'),
@@ -680,6 +687,7 @@ class Sale {
         imageUrl: json.strOrNull('imageUrl'),
         documentUrl: json.strOrNull('documentUrl'),
         lines: json.objList('items').map(SaleLine.fromJson).toList(),
+        payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
       );
 }
 
@@ -757,6 +765,7 @@ class Purchase {
     this.discount = 0,
     this.notes,
     this.lines = const [],
+    this.payments = const [],
   });
 
   final String id;
@@ -777,8 +786,14 @@ class Purchase {
   final String? notes;
   final List<PurchaseLine> lines;
 
+  /// Payments made on it after it was recorded (detail only), newest first.
+  final List<InvoicePayment> payments;
+
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
+
+  /// What was paid when the purchase was recorded (the rest went later).
+  int get paidAtPurchase => (paidAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, paidAmount).toInt();
 
   factory Purchase.fromJson(Json json) => Purchase(
         id: json.str('id'),
@@ -798,6 +813,57 @@ class Purchase {
         discount: json.integer('discount'),
         notes: json.strOrNull('notes'),
         lines: json.objList('items').map(PurchaseLine.fromJson).toList(),
+        payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
+      );
+}
+
+/// One payment's share of a sale or purchase, for that invoice's history.
+class InvoicePayment {
+  const InvoicePayment({
+    required this.id,
+    required this.amount,
+    required this.paymentAmount,
+    this.paymentMethod,
+    this.paymentDate,
+    this.receiptNo,
+    this.referenceNumber,
+  });
+
+  final String id;
+
+  /// The part of the payment that went to this invoice.
+  final int amount;
+
+  /// The whole payment (it may have covered other invoices too).
+  final int paymentAmount;
+  final String? paymentMethod;
+  final DateTime? paymentDate;
+  final String? receiptNo;
+  final String? referenceNumber;
+
+  factory InvoicePayment.fromJson(Json json) => InvoicePayment(
+        id: json.str('id'),
+        amount: json.integer('amount'),
+        paymentAmount: json.integer('paymentAmount'),
+        paymentMethod: json.strOrNull('paymentMethod'),
+        paymentDate: json.date('paymentDate'),
+        receiptNo: json.strOrNull('receiptNo'),
+        referenceNumber: json.strOrNull('referenceNumber'),
+      );
+}
+
+/// A sale (IN) or purchase (OUT) a payment settled, and how much went to it.
+class PaymentAllocation {
+  const PaymentAllocation({required this.invoiceId, this.invoiceNumber, required this.amount});
+
+  final String invoiceId;
+  final String? invoiceNumber;
+  final int amount;
+
+  factory PaymentAllocation.fromJson(Json json) => PaymentAllocation(
+        invoiceId: json.str('invoiceId'),
+        invoiceNumber: json.strOrNull('invoiceNumber'),
+        amount: json.integer('amount'),
       );
 }
 
@@ -815,6 +881,8 @@ class Payment {
     this.description,
     this.paymentDate,
     this.imageUrl,
+    this.allocations = const [],
+    this.unallocated = 0,
   });
 
   final String id;
@@ -829,6 +897,10 @@ class Payment {
   final String? description;
   final DateTime? paymentDate;
   final String? imageUrl;
+
+  /// The invoices it settled; [unallocated] is what stayed as an advance.
+  final List<PaymentAllocation> allocations;
+  final int unallocated;
 
   bool get isIn => type == 'IN';
 
@@ -847,6 +919,8 @@ class Payment {
       description: json.strOrNull('description'),
       paymentDate: json.date('paymentDate'),
       imageUrl: json.strOrNull('imageUrl'),
+      allocations: json.objList('allocations').map(PaymentAllocation.fromJson).toList(),
+      unallocated: json.integer('unallocated'),
     );
   }
 }

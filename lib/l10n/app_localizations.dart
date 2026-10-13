@@ -5791,6 +5791,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google sign-in isn\'t set up for this version of the app yet. Sign in with the email code instead.'**
   String get googleSignInNotConfigured;
+
+  /// No description provided for @pasteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code'**
+  String get pasteCode;
+
+  /// No description provided for @noCodeOnClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'No 6-digit code on the clipboard. Copy the code from the email first.'**
+  String get noCodeOnClipboard;
+
+  /// No description provided for @scanFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan from photo'**
+  String get scanFromPhoto;
+
+  /// No description provided for @noBarcodeInPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No barcode found in that photo. Try a sharper photo, closer to the label.'**
+  String get noBarcodeInPhoto;
+
+  /// No description provided for @photoScanUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t read codes from photos.'**
+  String get photoScanUnsupported;
+
+  /// No description provided for @codesInPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} codes found — pick one'**
+  String codesInPhoto(int count);
+
+  /// No description provided for @readingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading photo…'**
+  String get readingPhoto;
+
+  /// No description provided for @scannerGesturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to focus · pinch to zoom'**
+  String get scannerGesturesHint;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @autoZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get autoZoom;
+
+  /// No description provided for @resetZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetZoom;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow it in Settings, or scan from a photo.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera couldn\'t start. You can scan from a photo instead.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @allSalesLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} sales shown'**
+  String allSalesLoaded(int count);
+
+  /// No description provided for @noSalesInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales · {range}'**
+  String noSalesInRange(String range);
+
+  /// No description provided for @showAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all time'**
+  String get showAllTime;
+
+  /// No description provided for @methodBanglaQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla QR'**
+  String get methodBanglaQr;
+
+  /// No description provided for @transactionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID'**
+  String get transactionId;
+
+  /// No description provided for @transactionIdFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{method} transaction ID'**
+  String transactionIdFor(String method);
+
+  /// No description provided for @transactionIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 9JH4K2L1MN'**
+  String get transactionIdHint;
+
+  /// No description provided for @payForSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Which sales is this for?'**
+  String get payForSales;
+
+  /// No description provided for @payForPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Which purchases is this for?'**
+  String get payForPurchases;
+
+  /// No description provided for @payAllDue.
+  ///
+  /// In en, this message translates to:
+  /// **'All due · {amount}'**
+  String payAllDue(String amount);
+
+  /// No description provided for @allocationSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on {count} invoices'**
+  String allocationSummary(String amount, int count);
+
+  /// No description provided for @advanceRemainder.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} stays as advance'**
+  String advanceRemainder(String amount);
+
+  /// No description provided for @invoiceTotalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total} · paid {paid}'**
+  String invoiceTotalPaid(String total, String paid);
+
+  /// No description provided for @raiseAmountToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise the amount to apply it here'**
+  String get raiseAmountToApply;
+
+  /// No description provided for @appliedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to'**
+  String get appliedTo;
+
+  /// No description provided for @advanceNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance (not on an invoice)'**
+  String get advanceNotApplied;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history'**
+  String get paymentHistory;
+
+  /// No description provided for @paidAtSale.
+  ///
+  /// In en, this message translates to:
+  /// **'At sale'**
+  String get paidAtSale;
+
+  /// No description provided for @paidAtPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'At purchase'**
+  String get paidAtPurchase;
+
+  /// No description provided for @noPaymentYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment yet'**
+  String get noPaymentYet;
+
+  /// No description provided for @ofPaymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String ofPaymentAmount(String amount);
 }
 
 class _AppLocalizationsDelegate
