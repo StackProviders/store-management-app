@@ -127,7 +127,7 @@ void main() {
         'receiptNo': 'RCPT-301',
         'paymentDate': '2026-10-13T09:30:00.000Z',
       });
-      final receipt = await _build(tester, () => buildPaymentReceiptPdf(payment, storeName: 'শাকিব ইলেকট্রনিক্স'), 'receipt_bn');
+      final receipt = await _build(tester, () => buildPaymentReceiptPdf(payment, storeName: 'সাকিব ইলেকট্রনিক্স'), 'receipt_bn');
       expect(_images(receipt), greaterThan(3));
 
       final party = Party.fromJson({'id': 'p1', 'type': 'customer', 'name': 'নুসরাত জাহান', 'balance': 5800, 'contactInfo': {'phone': '01819-556677'}});
