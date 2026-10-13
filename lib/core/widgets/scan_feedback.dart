@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import '../app_prefs.dart';
+import '../device_caps.dart';
 
 const _channel = MethodChannel('my_store/scan_feedback');
 
@@ -18,7 +19,8 @@ Future<void> scanBeep({required bool accepted}) async {
   } on PlatformException {
     // No audio output right now.
   }
-  await SystemSound.play(SystemSoundType.click);
+  // Windows has no system click; its alert sound is the closest beep.
+  await SystemSound.play(DeviceCaps.isDesktop ? SystemSoundType.alert : SystemSoundType.click);
 }
 
 /// Beep and vibration for one scan, following App settings → Scan sound /

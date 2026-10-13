@@ -983,5 +983,8 @@
   "paidAtSale": "বিক্রয়ের সময়",
   "paidAtPurchase": "ক্রয়ের সময়",
   "noPaymentYet": "এখনো কোনো পেমেন্ট নেই",
-  "ofPaymentAmount": "{amount}-এর মধ্যে"
+  "ofPaymentAmount": "{amount}-এর মধ্যে",
+  "scanWithReaderHint": "USB বা ব্লুটুথ বারকোড রিডার দিয়ে স্ক্যান করুন, অথবা কোড লিখে Enter চাপুন।",
+  "typeOrScanCode": "বারকোড, সিরিয়াল বা IMEI",
+  "useCode": "কোডটি নিন"
 }

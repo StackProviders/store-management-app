@@ -1,0 +1,45 @@
+name: Windows build
+
+# Compiles the Windows desktop app (nobody here can run `flutter` locally) and
+# keeps the zip as an artifact. Releases attach their own zip (release.yml).
+# Windows minutes count double on private repos, so this runs on demand and
+# when the Windows runner or dependencies change.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - 'lib/core/device_caps.dart'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/windows.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build windows --release --dart-define-from-file=env/example.json
+
+      - name: Package
+        shell: pwsh
+        run: ./tool/package_windows.ps1 -Output my-store-windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: my-store-windows-x64.zip
+          retention-days: 7

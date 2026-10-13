@@ -10,7 +10,9 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../app_prefs.dart';
 import '../barcode.dart';
+import '../device_caps.dart';
 import 'feedback.dart';
+import 'premium.dart';
 import 'scan_feedback.dart';
 
 /// What a shop scans: retail barcodes, IMEI / serial labels (Code 128/39/93,
@@ -239,13 +241,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   /// several.
   Future<void> _scanPhoto() async {
     final l10n = context.l10n;
-    final source = await pickOption<ImageSource>(
-      context,
-      title: l10n.scanFromPhoto,
-      options: const [ImageSource.gallery, ImageSource.camera],
-      label: (s) => s == ImageSource.gallery ? l10n.chooseFromGallery : l10n.takePhoto,
-      icon: (s) => s == ImageSource.gallery ? AppIcons.gallery : AppIcons.camera,
-    );
+    final sources = DeviceCaps.photoSources;
+    final source = sources.length == 1
+        ? sources.single
+        : await pickOption<ImageSource>(
+            context,
+            title: l10n.scanFromPhoto,
+            options: sources.reversed.toList(),
+            label: (s) => s == ImageSource.gallery ? l10n.chooseFromGallery : l10n.takePhoto,
+            icon: (s) => s == ImageSource.gallery ? AppIcons.gallery : AppIcons.camera,
+          );
     if (source == null || !mounted) return;
 
     XFile? file;
@@ -671,16 +676,151 @@ class _ScanOverlay extends CustomPainter {
       oldDelegate.window != window || oldDelegate.sweep != sweep || oldDelegate.success != success;
 }
 
+/// Desktop stand-in for the camera scanner (no camera scanning on Windows): a
+/// USB or Bluetooth barcode reader types the code and presses Enter, or the
+/// user types it. Same single / continuous behaviour as [ScannerScreen].
+class ReaderScanScreen extends ConsumerStatefulWidget {
+  const ReaderScanScreen({super.key, this.title, this.onScan, this.hint});
+
+  final String? title;
+  final String? hint;
+  final FutureOr<bool> Function(String code)? onScan;
+
+  bool get continuous => onScan != null;
+
+  @override
+  ConsumerState<ReaderScanScreen> createState() => _ReaderScanScreenState();
+}
+
+class _ReaderScanScreenState extends ConsumerState<ReaderScanScreen> {
+  final _code = TextEditingController();
+  final _focus = FocusNode();
+  final _seen = <String>{};
+  int _accepted = 0;
+  String? _last;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final code = normalizeScannedCode(_code.text);
+    if (code.isEmpty || _busy) return;
+    final prefs = ref.read(appPrefsProvider);
+    if (!widget.continuous) {
+      await scanFeedback(prefs, accepted: true);
+      if (mounted) Navigator.of(context).pop(code);
+      return;
+    }
+    _busy = true;
+    var accepted = false;
+    if (!_seen.contains(code)) {
+      try {
+        accepted = await widget.onScan!(code);
+      } catch (_) {
+        accepted = false;
+      }
+      _seen.add(code);
+    }
+    unawaited(scanFeedback(prefs, accepted: accepted));
+    if (mounted) {
+      setState(() {
+        if (accepted) _accepted++;
+        _last = code;
+      });
+      _code.clear();
+      _focus.requestFocus();
+    }
+    _busy = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title ?? l10n.scan)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(Insets.xl),
+            children: [
+              const Center(child: IconTile(AppIcons.barcode, size: 72, radius: 24)),
+              const SizedBox(height: Insets.lg),
+              Text(widget.hint ?? l10n.scanWithReaderHint, textAlign: TextAlign.center, style: context.text.titleMedium),
+              const SizedBox(height: Insets.xl),
+              TextField(
+                key: const ValueKey('reader-code'),
+                controller: _code,
+                focusNode: _focus,
+                autofocus: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  hintText: l10n.typeOrScanCode,
+                  prefixIcon: const Icon(AppIcons.scan),
+                  suffixIcon: IconButton(tooltip: l10n.useCode, icon: const Icon(AppIcons.check), onPressed: _submit),
+                ),
+              ),
+              if (widget.continuous) ...[
+                const SizedBox(height: Insets.lg),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Insets.md),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: AppColors.brand,
+                          child: Text('$_accepted', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: Insets.md),
+                        Expanded(
+                          child: Text(
+                            _last == null ? l10n.scannedItemsAppearHere : l10n.lastScanned(_last!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.done)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Opens the scanner and returns one code (or null).
 Future<String?> scanOnce(BuildContext context, {String? title, String? hint}) {
   return Navigator.of(context).push<String>(
-    MaterialPageRoute(fullscreenDialog: true, builder: (_) => ScannerScreen(title: title, hint: hint)),
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => DeviceCaps.cameraScanner ? ScannerScreen(title: title, hint: hint) : ReaderScanScreen(title: title, hint: hint),
+    ),
   );
 }
 
 /// Opens the scanner in continuous mode.
 Future<void> scanContinuous(BuildContext context, {required FutureOr<bool> Function(String) onScan, String? title, String? hint}) {
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(fullscreenDialog: true, builder: (_) => ScannerScreen(title: title, hint: hint, onScan: onScan)),
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => DeviceCaps.cameraScanner
+          ? ScannerScreen(title: title, hint: hint, onScan: onScan)
+          : ReaderScanScreen(title: title, hint: hint, onScan: onScan),
+    ),
   );
 }

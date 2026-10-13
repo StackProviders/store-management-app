@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../device_caps.dart';
 import '../providers.dart';
 import '../utils/dates.dart';
 import '../utils/money.dart';
@@ -330,13 +331,16 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
   int _uploading = 0;
 
   Future<void> _add() async {
-    final source = await pickOption<ImageSource>(
-      context,
-      title: context.l10n.addPhoto,
-      options: const [ImageSource.camera, ImageSource.gallery],
-      label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
-      icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
-    );
+    final sources = DeviceCaps.photoSources;
+    final source = sources.length == 1
+        ? sources.single
+        : await pickOption<ImageSource>(
+            context,
+            title: context.l10n.addPhoto,
+            options: sources,
+            label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
+            icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
+          );
     if (source == null) return;
     final picker = ImagePicker();
     final picked = source == ImageSource.gallery

@@ -6001,6 +6001,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'of {amount}'**
   String ofPaymentAmount(String amount);
+
+  /// No description provided for @scanWithReaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with a USB or Bluetooth barcode reader, or type the code and press Enter.'**
+  String get scanWithReaderHint;
+
+  /// No description provided for @typeOrScanCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode, serial or IMEI'**
+  String get typeOrScanCode;
+
+  /// No description provided for @useCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get useCode;
 }
 
 class _AppLocalizationsDelegate

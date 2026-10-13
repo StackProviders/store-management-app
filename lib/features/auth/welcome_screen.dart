@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../app/theme.dart';
 import '../../core/config/env.dart';
+import '../../core/device_caps.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -228,7 +229,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                 icon: AppIcons.arrowForward,
                                 label: l10n.sendSignInCode,
                               ),
-                              if (Env.googleSignInEnabled) ...[
+                              if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[
                                 const SizedBox(height: Insets.lg),
                                 Row(children: [
                                   const Expanded(child: Divider()),

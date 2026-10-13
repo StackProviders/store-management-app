@@ -7,6 +7,7 @@ import 'package:quick_actions/quick_actions.dart';
 import '../core/app_gate.dart';
 import '../core/app_prefs.dart';
 import '../core/catalog.dart';
+import '../core/device_caps.dart';
 import '../core/providers.dart';
 import '../core/sync/live_sync.dart';
 import '../core/update/app_updater.dart';
@@ -45,6 +46,7 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
 
   /// App-icon long-press shortcuts (docs/UI_UX.md §4).
   void _setupQuickActions() {
+    if (!DeviceCaps.appShortcuts) return;
     const routes = {
       'new_sale': '/pos',
       'scan_sell': '/pos?scan=1',
@@ -130,6 +132,7 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     setMoneyLanguage(code);
     setDateLanguage(code);
     ref.read(apiClientProvider).language = code;
+    if (!DeviceCaps.appShortcuts) return;
     unawaited(_quickActions.setShortcutItems([
       ShortcutItem(type: 'new_sale', localizedTitle: l10n.qaNewSale),
       ShortcutItem(type: 'scan_sell', localizedTitle: l10n.qaScanSell),

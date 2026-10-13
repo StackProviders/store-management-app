@@ -1990,5 +1990,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scanWithReaderHint": "Scan with a USB or Bluetooth barcode reader, or type the code and press Enter.",
+  "typeOrScanCode": "Barcode, serial or IMEI",
+  "useCode": "Use code"
 }

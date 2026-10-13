@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../catalog.dart';
+import '../device_caps.dart';
 import '../models/models.dart';
 import '../providers.dart';
 import '../scan_lookup.dart';
@@ -95,13 +96,16 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
 /// "Find item by photo": camera or gallery → server image embedding →
 /// ranked matches → the picked item (FEATURES.md §4 camera search).
 Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) async {
-  final source = await pickOption<ImageSource>(
-    context,
-    title: context.l10n.findByPhoto,
-    options: const [ImageSource.camera, ImageSource.gallery],
-    label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
-    icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
-  );
+  final sources = DeviceCaps.photoSources;
+  final source = sources.length == 1
+      ? sources.single
+      : await pickOption<ImageSource>(
+          context,
+          title: context.l10n.findByPhoto,
+          options: sources,
+          label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
+          icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
+        );
   if (source == null || !context.mounted) return null;
   final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
   if (photo == null || !context.mounted) return null;
