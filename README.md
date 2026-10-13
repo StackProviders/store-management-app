@@ -135,8 +135,13 @@ GitHub release of this repo, downloads the APK for the phone's CPU, checks it
 (SHA-256, package name, signing key) and opens Android's installer. Server
 side and details: `docs/mobile-api/RELEASES.md` in the web repo.
 
-1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push.
-2. Run:
+1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push to `main`.
+2. Release from GitHub Actions (**Actions → Release Android → Run workflow**,
+   or `gh workflow run release.yml -f notes="- What changed"`). Fill
+   `min_supported_version` to force older apps to update, or tick `dry_run`
+   to build and verify without publishing (the APKs are kept as a run artifact).
+
+   Or locally (needs a working `flutter` on the PC):
 
    ```powershell
    ./tool/release.ps1 -Notes "- What changed"
@@ -144,6 +149,20 @@ side and details: `docs/mobile-api/RELEASES.md` in the web repo.
 
    Add `-MinSupportedVersion 1.0.2` to force older apps to update, or
    `-DryRun` to build and verify without publishing.
+
+Both refuse to publish an APK not signed with the upload key or whose
+`versionCode` isn't the pubspec build number. The workflow needs these
+repository secrets once (set them from the PC that holds the keystore):
+
+```powershell
+$repo = 'StackProviders/store-management-app'
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\keystores\my-store-upload.jks")) | gh secret set ANDROID_KEYSTORE_BASE64 --repo $repo
+$kp = ConvertFrom-StringData (Get-Content android\key.properties -Raw)
+$kp.storePassword | gh secret set ANDROID_STORE_PASSWORD --repo $repo
+$kp.keyPassword | gh secret set ANDROID_KEY_PASSWORD --repo $repo
+$kp.keyAlias | gh secret set ANDROID_KEY_ALIAS --repo $repo
+Get-Content env\prod.json -Raw | gh secret set ENV_PROD_JSON --repo $repo
+```
 
 Each release has per-ABI APKs (what the updater downloads), a universal APK
 (send this one for a first install), and the obfuscation symbols zip.
