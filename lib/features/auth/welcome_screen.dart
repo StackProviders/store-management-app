@@ -20,6 +20,10 @@ import '../../l10n/l10n.dart';
 /// Cloud project. Credential Manager reports that as a *cancellation*
 /// ("[16] Account reauth failed"), which would otherwise look like the user
 /// closing the account picker, so nothing at all would happen on tap.
+///
+/// "[28444] Developer console is not set up correctly" (an *unknown* error)
+/// means `GOOGLE_SERVER_CLIENT_ID` isn't the project's **web** client, e.g. the
+/// Android client's ID was baked in instead.
 @visibleForTesting
 bool isGoogleMisconfigured(GoogleSignInException error) {
   if (error.code == GoogleSignInExceptionCode.clientConfigurationError ||
@@ -27,6 +31,7 @@ bool isGoogleMisconfigured(GoogleSignInException error) {
     return true;
   }
   final description = error.description ?? '';
+  if (description.contains('[28444]') || description.toLowerCase().contains('developer console')) return true;
   return error.code == GoogleSignInExceptionCode.canceled && (description.contains('[16]') || description.toLowerCase().contains('reauth'));
 }
 

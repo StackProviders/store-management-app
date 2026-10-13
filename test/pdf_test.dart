@@ -1,0 +1,142 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/pdf/documents_pdf.dart';
+import 'package:store_management_app/core/pdf/invoice_pdf.dart';
+import 'package:store_management_app/core/pdf/pdf_kit.dart';
+import 'package:store_management_app/core/utils/amount_words.dart';
+import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/l10n/l10n.dart';
+
+import 'screens/harness.dart' show loadAppFonts;
+
+/// `PDF_OUT=<dir> flutter test test/pdf_test.dart` also writes the PDFs there to look at.
+final _out = Platform.environment['PDF_OUT'];
+
+Map<String, Object?> _invoice({String partyName = 'Karim Traders', String item = 'Redmi Note 13 (8/256)'}) => {
+      'type': 'sale',
+      'id': 'sa1',
+      'referenceNumber': 'INV-1041',
+      'date': '2026-10-13T09:30:00.000Z',
+      'partyName': partyName,
+      'customerPhone': '01711-223344',
+      'billingAddress': 'Chowmatha Bazar, Nandigram, Bogura',
+      'items': [
+        {
+          'id': 'l1',
+          'name': item,
+          'quantity': 2,
+          'unitPrice': 24500,
+          'total': 49000,
+          'serialNo': '862345067891234, 862345067891242',
+          'unit': 'pcs',
+          'extras': {'Warranty': '1 year'},
+        },
+        {'id': 'l2', 'name': 'Anker 33W Charger', 'quantity': 1, 'unitPrice': 1650, 'total': 1650, 'extras': <String, String>{}},
+      ],
+      'subtotal': 50650,
+      'discount': 650,
+      'tax': 0,
+      'total': 50000,
+      'paidAmount': 30000,
+      'paymentStatus': 'partial',
+      'paymentMethod': 'bkash',
+      'status': 'completed',
+      'notes': null,
+      'orgName': 'Shakib Electronics',
+    };
+
+void _useLanguage(String code) {
+  setCurrentL10n(lookupAppLocalizations(Locale(code)));
+  setMoneyLanguage(code);
+  setDateLanguage(code);
+}
+
+/// Image XObjects in a PDF: where shaped (Bangla) text was drawn.
+int _images(Uint8List pdf) => RegExp('/Subtype\\s*/Image').allMatches(String.fromCharCodes(pdf)).length;
+
+Future<Uint8List> _build(WidgetTester tester, Future<Uint8List> Function() build, String name) async {
+  final bytes = (await tester.runAsync(build))!;
+  expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  if (_out != null) File('$_out/$name.pdf').writeAsBytesSync(bytes);
+  return bytes;
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+  tearDown(() => _useLanguage('en'));
+
+  group('text that needs shaping', () {
+    test('Bangla letters do; digits, ৳ and Latin do not', () {
+      expect(needsShaping('রহিম স্টোর'), isTrue);
+      expect(needsShaping('কি'), isTrue);
+      expect(needsShaping('Karim Traders'), isFalse);
+      expect(needsShaping('৳১২,৫০০'), isFalse);
+      expect(needsShaping('INV-1041 · ১৩ অক্টো'), isTrue);
+    });
+  });
+
+  group('amount in words', () {
+    test('English, Bangladeshi grouping', () {
+      expect(amountInWords(0, bangla: false), 'Zero');
+      expect(amountInWords(1250, bangla: false), 'One thousand two hundred fifty');
+      expect(amountInWords(50000, bangla: false), 'Fifty thousand');
+      expect(amountInWords(125000, bangla: false), 'One lakh twenty-five thousand');
+      expect(amountInWords(10000001, bangla: false), 'One crore one');
+      expect(amountInWords(1234567890, bangla: false), 'One hundred twenty-three crore forty-five lakh sixty-seven thousand eight hundred ninety');
+    });
+
+    test('Bangla', () {
+      expect(amountInWords(0, bangla: true), 'শূন্য');
+      expect(amountInWords(1250, bangla: true), 'এক হাজার দুইশত পঞ্চাশ');
+      expect(amountInWords(50000, bangla: true), 'পঞ্চাশ হাজার');
+      expect(amountInWords(125000, bangla: true), 'এক লক্ষ পঁচিশ হাজার');
+      expect(amountInWords(99, bangla: true), 'নিরানব্বই');
+      expect(amountInWords(15000000, bangla: true), 'এক কোটি পঞ্চাশ লক্ষ');
+    });
+  });
+
+  group('documents', () {
+    testWidgets('an English invoice with Latin names is all vector text', (tester) async {
+      _useLanguage('en');
+      final pdf = await _build(tester, () => buildInvoicePdf(_invoice()), 'invoice_a4_en');
+      expect(_images(pdf), 0);
+    });
+
+    testWidgets('Bangla text is drawn shaped, on A4 and the 80 mm receipt', (tester) async {
+      _useLanguage('bn');
+      final invoice = _invoice(partyName: 'মোঃ রহিম উদ্দিন', item: 'স্মার্টফোন চার্জার (দ্রুত)');
+      final a4 = await _build(tester, () => buildInvoicePdf(invoice), 'invoice_a4_bn');
+      final roll = await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.roll80), 'invoice_roll_bn');
+      expect(_images(a4), greaterThan(10));
+      expect(_images(roll), greaterThan(10));
+    });
+
+    testWidgets('a receipt and a statement in Bangla', (tester) async {
+      _useLanguage('bn');
+      final payment = Payment.fromJson({
+        'id': 'pay1',
+        'type': 'IN',
+        'party': {'id': 'p2', 'name': 'নুসরাত জাহান', 'phone': '01819-556677'},
+        'amount': 5000,
+        'paymentMethod': 'bkash',
+        'receiptNo': 'RCPT-301',
+        'paymentDate': '2026-10-13T09:30:00.000Z',
+      });
+      final receipt = await _build(tester, () => buildPaymentReceiptPdf(payment, storeName: 'শাকিব ইলেকট্রনিক্স'), 'receipt_bn');
+      expect(_images(receipt), greaterThan(3));
+
+      final party = Party.fromJson({'id': 'p1', 'type': 'customer', 'name': 'নুসরাত জাহান', 'balance': 5800, 'contactInfo': {'phone': '01819-556677'}});
+      final rows = [
+        StatementRow(date: DateTime(2026, 10, 12), type: 'sale', reference: 'INV-1043', amount: 15800, status: 'partial'),
+        StatementRow(date: DateTime(2026, 10, 13), type: 'payment', reference: 'RCPT-301', amount: 5000),
+      ];
+      final statement = await _build(tester, () => buildPartyStatementPdf(party, rows, storeName: 'Shakib Electronics'), 'statement_bn');
+      expect(_images(statement), greaterThan(3));
+    });
+  });
+}

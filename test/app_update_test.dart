@@ -158,6 +158,11 @@ void main() {
       expect(isGoogleMisconfigured(const GoogleSignInException(code: GoogleSignInExceptionCode.canceled, description: 'User cancelled the selector')), isFalse);
     });
 
+    test('"[28444] Developer console is not set up correctly" (wrong server client ID) is a setup problem', () {
+      expect(isGoogleMisconfigured(const GoogleSignInException(code: GoogleSignInExceptionCode.unknownError, description: '[28444] Developer console is not set up correctly.')), isTrue);
+      expect(isGoogleMisconfigured(const GoogleSignInException(code: GoogleSignInExceptionCode.unknownError, description: 'Network error')), isFalse);
+    });
+
     test('details name the code and Android\'s message for a screenshot', () {
       expect(googleErrorDetails(const GoogleSignInException(code: GoogleSignInExceptionCode.canceled, description: '[16] Account reauth failed. ')),
           'canceled · [16] Account reauth failed.');

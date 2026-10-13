@@ -1472,6 +1472,12 @@ abstract class AppLocalizations {
   /// **'Nothing matches \"{query}\"'**
   String nothingMatches(String query);
 
+  /// No description provided for @searchShowingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} of {total}. Type more to narrow it down.'**
+  String searchShowingFirst(int shown, int total);
+
   /// No description provided for @scanToSearch.
   ///
   /// In en, this message translates to:
@@ -3836,6 +3842,12 @@ abstract class AppLocalizations {
   /// **'No purchases yet'**
   String get noPurchasesYet;
 
+  /// No description provided for @noPurchasesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases match'**
+  String get noPurchasesMatch;
+
   /// No description provided for @purchased.
   ///
   /// In en, this message translates to:
@@ -6019,6 +6031,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use code'**
   String get useCode;
+
+  /// No description provided for @pdfInvoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'INVOICE'**
+  String get pdfInvoiceTitle;
+
+  /// No description provided for @pdfPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PURCHASE BILL'**
+  String get pdfPurchaseTitle;
+
+  /// No description provided for @pdfSalesReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SALES RETURN'**
+  String get pdfSalesReturnTitle;
+
+  /// No description provided for @pdfPurchaseReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PURCHASE RETURN'**
+  String get pdfPurchaseReturnTitle;
+
+  /// No description provided for @pdfInvoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice no.'**
+  String get pdfInvoiceNo;
+
+  /// No description provided for @pdfDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get pdfDueDate;
+
+  /// No description provided for @pdfDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get pdfDescription;
+
+  /// No description provided for @pdfQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get pdfQty;
+
+  /// No description provided for @pdfRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get pdfRate;
+
+  /// No description provided for @pdfLineAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get pdfLineAmount;
+
+  /// No description provided for @pdfGrandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get pdfGrandTotal;
+
+  /// No description provided for @pdfReceivedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get pdfReceivedAmount;
+
+  /// No description provided for @pdfPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get pdfPaidAmount;
+
+  /// No description provided for @pdfInWords.
+  ///
+  /// In en, this message translates to:
+  /// **'In words'**
+  String get pdfInWords;
+
+  /// No description provided for @pdfTakaOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{words} taka only'**
+  String pdfTakaOnly(String words);
+
+  /// No description provided for @pdfPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get pdfPaymentMethod;
+
+  /// No description provided for @pdfSerialNo.
+  ///
+  /// In en, this message translates to:
+  /// **'S/N'**
+  String get pdfSerialNo;
+
+  /// No description provided for @pdfTotalQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Total qty'**
+  String get pdfTotalQty;
+
+  /// No description provided for @pdfCustomerSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer\'s signature'**
+  String get pdfCustomerSignature;
+
+  /// No description provided for @pdfSupplierSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier\'s signature'**
+  String get pdfSupplierSignature;
+
+  /// No description provided for @pdfAuthorizedSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized signature'**
+  String get pdfAuthorizedSignature;
+
+  /// No description provided for @pdfThanksShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for shopping with us!'**
+  String get pdfThanksShopping;
+
+  /// No description provided for @pdfThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get pdfThanks;
+
+  /// No description provided for @pdfPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String pdfPageOf(String page, String pages);
+
+  /// No description provided for @pdfMoneyReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'MONEY RECEIPT'**
+  String get pdfMoneyReceipt;
+
+  /// No description provided for @pdfPaymentVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT VOUCHER'**
+  String get pdfPaymentVoucher;
+
+  /// No description provided for @pdfReceivedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from'**
+  String get pdfReceivedFrom;
+
+  /// No description provided for @pdfPaidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get pdfPaidTo;
+
+  /// No description provided for @pdfAccountStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT STATEMENT'**
+  String get pdfAccountStatement;
+
+  /// No description provided for @pdfBalanceDueToUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due to us'**
+  String get pdfBalanceDueToUs;
+
+  /// No description provided for @pdfBalanceWeOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance we owe'**
+  String get pdfBalanceWeOwe;
+
+  /// No description provided for @pdfAdvanceBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance balance'**
+  String get pdfAdvanceBalance;
+
+  /// No description provided for @pdfStatementNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the most recent activity. The balance is as of {time}.'**
+  String pdfStatementNote(String time);
+
+  /// No description provided for @pdfReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get pdfReturn;
 }
 
 class _AppLocalizationsDelegate

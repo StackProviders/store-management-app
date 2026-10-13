@@ -579,12 +579,15 @@ Color avatarTint(String label, {bool dark = false}) {
 
 // ── Summaries ──────────────────────────────────────────────────────────────
 
-/// One figure in a [SummaryStrip] (Received, Due, Profit…).
+/// One figure in a [SummaryStrip] (Received, Due, Profit…). With [onTap] it
+/// filters the list below; [selected] marks the filter that's on.
 class SummaryStat {
-  const SummaryStat(this.label, this.amount, {this.color});
+  const SummaryStat(this.label, this.amount, {this.color, this.onTap, this.selected = false});
   final String label;
   final num amount;
   final Color? color;
+  final VoidCallback? onTap;
+  final bool selected;
 }
 
 /// The card on top of a transaction list: the headline total, then a row of
@@ -625,26 +628,86 @@ class SummaryStrip extends StatelessWidget {
                   children: [
                     for (var i = 0; i < stats.length; i++) ...[
                       if (i > 0) VerticalDivider(width: Insets.xl, color: context.palette.hairline),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(stats[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelMedium?.copyWith(color: context.palette.muted)),
-                            const SizedBox(height: 2),
-                            Text(
-                              formatMoneyCompact(stats[i].amount),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: stats[i].color),
-                            ),
-                          ],
-                        ),
-                      ),
+                      Expanded(child: _SummaryStatCell(stats[i])),
                     ],
                   ],
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryStatCell extends StatelessWidget {
+  const _SummaryStatCell(this.stat);
+  final SummaryStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final tappable = stat.onTap != null;
+    final accent = stat.color ?? context.colors.primary;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                stat.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.text.labelMedium?.copyWith(
+                  color: stat.selected ? accent : context.palette.muted,
+                  fontWeight: stat.selected ? FontWeight.w800 : null,
+                ),
+              ),
+            ),
+            // Tappable figures hint at it; the active one shows how to clear it.
+            if (tappable) ...[
+              const SizedBox(width: 3),
+              Icon(stat.selected ? AppIcons.close : AppIcons.chevronRight, size: 11, color: stat.selected ? accent : context.palette.subtle),
+            ],
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          formatMoneyCompact(stat.amount),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: stat.color),
+        ),
+      ],
+    );
+    if (!tappable) return content;
+    return Semantics(
+      button: true,
+      selected: stat.selected,
+      child: Pressable(
+        onTap: stat.onTap,
+        haptic: true,
+        // The tint reaches past the text so the figures stay aligned with
+        // the untappable ones.
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -8,
+              right: -8,
+              top: -6,
+              bottom: -6,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: BoxDecoration(
+                  color: stat.selected ? accent.withValues(alpha: 0.12) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  border: Border.all(color: stat.selected ? accent.withValues(alpha: 0.45) : Colors.transparent),
+                ),
+              ),
+            ),
+            content,
           ],
         ),
       ),
