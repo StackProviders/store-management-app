@@ -5,8 +5,9 @@ name: Release Android
 # API (GET /app/releases/latest). Same checks as the script: version above the
 # latest release, upload key pinned, versionCode = pubspec build number, draft
 # first and published only once every APK is fully uploaded. The Windows
-# desktop zip is built afterwards and added to the published release (the API
-# only serves the APKs to phones; the web Download page offers the zip).
+# installer and zip are built afterwards and added to the published release
+# (the API only serves the APKs to phones; the web Download page offers the
+# installer).
 #
 # Needs these repository secrets (README "Publishing an update"):
 #   ANDROID_KEYSTORE_BASE64  the upload keystore (.jks), base64
@@ -92,11 +93,13 @@ jobs:
           MIN_SUPPORTED: ${{ inputs.min_supported_version }}
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_STORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
           HAS_ENV: ${{ secrets.ENV_PROD_JSON != '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$1"; exit 1; }
 
-          [ "$GITHUB_REF" = refs/heads/main ] || fail "Release from main (this run is on $GITHUB_REF)"
+          # A dry run publishes nothing, so a branch can test its build first.
+          [ "$GITHUB_REF" = refs/heads/main ] || [ "$DRY_RUN" = true ] || fail "Release from main (this run is on $GITHUB_REF)"
           [ "$HAS_KEYSTORE" = true ] || fail 'Signing secrets are missing: without them the APK would be signed with the debug key and could never update installed copies'
           [ "$HAS_ENV" = true ] || fail 'ENV_PROD_JSON secret is missing'
 
@@ -246,8 +249,9 @@ jobs:
             echo "ok  $(basename "$apk")  ($(du -m "$apk" | cut -f1) MB, signer ${digests:0:16}…)"
           done
 
-  # Runs after Android is live and adds its zip to that release, so a Windows
-  # problem never holds the phone update back. With dry_run it only builds.
+  # Runs after Android is live and adds its installer and zip to that release,
+  # so a Windows problem never holds the phone update back. With dry_run it
+  # only builds.
   windows:
     needs: [android, publish]
     if: ${{ !cancelled() && needs.android.result == 'success' && needs.publish.result != 'failure' }}
@@ -278,14 +282,24 @@ jobs:
       - name: Build
         run: flutter build windows --release --dart-define-from-file=env/prod.json
 
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
       - name: Package
         shell: pwsh
-        run: ./tool/package_windows.ps1 -Output "my-store-${{ needs.android.outputs.label }}-windows-x64.zip"
+        run: >-
+          ./tool/package_windows.ps1
+          -Output "my-store-${{ needs.android.outputs.label }}-windows-x64.zip"
+          -Installer "my-store-${{ needs.android.outputs.label }}-windows-x64-setup.exe"
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: my-store-*-windows-x64.zip
+          path: |
+            my-store-*-windows-x64.zip
+            my-store-*-windows-x64-setup.exe
           retention-days: 14
 
       - name: Add to the release
@@ -293,11 +307,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          zip=$(ls my-store-*-windows-x64.zip)
-          gh release upload "$TAG" "$zip" --repo "$REPO" --clobber
-          size=$(gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[] | select(.name == \"$zip\") | .size")
-          [ "$size" = "$(stat -c %s "$zip")" ] || { echo "::error::$zip is missing or incomplete on the release"; exit 1; }
-          echo "Added $zip to $TAG: the web Download page offers it now."
+          for file in my-store-*-windows-x64-setup.exe my-store-*-windows-x64.zip; do
+            gh release upload "$TAG" "$file" --repo "$REPO" --clobber
+            size=$(gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[] | select(.name == \"$file\") | .size")
+            [ "$size" = "$(stat -c %s "$file")" ] || { echo "::error::$file is missing or incomplete on the release"; exit 1; }
+            echo "Added $file to $TAG"
+          done
+          echo "The web Download page offers the installer now."
 
   publish:
     needs: android

@@ -88,12 +88,22 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 - **iOS:** run `pod install` on a Mac on first build; `mobile_scanner` needs iOS 15.5+.
   Google sign-in also needs the iOS client ID and its reversed URL scheme in `Info.plist`.
 - **Windows desktop:** `flutter build windows --release --dart-define-from-file=env/prod.json`,
-  then `./tool/package_windows.ps1 -Output my-store.zip` (bundles the VC++ runtime DLLs).
-  Releases attach this zip (`release.yml`); the in-app updater stays Android-only.
+  then `./tool/package_windows.ps1 -Output my-store.zip -Installer my-store-setup.exe`
+  (bundles the VC++ runtime DLLs; the installer needs [Inno Setup 6](https://jrsoftware.org/isdl.php)).
+  The installer (`windows/installer/my_store.iss`) installs per user in
+  `%LOCALAPPDATA%\Programs\My Store` with no administrator prompt, adds Start menu and
+  desktop shortcuts and an uninstaller, and a newer one upgrades in place (sign-in and
+  settings live in AppData and survive). Releases attach the installer and the zip
+  (`release.yml`); the web Download page offers the installer. The in-app updater stays
+  Android-only.
   No camera scanning, Google sign-in, camera capture or app shortcuts on Windows
   (`lib/core/device_caps.dart`): scanning goes through a USB / Bluetooth barcode
-  reader or typing, photos come from files, sign-in uses the email code. The exe
-  is unsigned, so SmartScreen warns on first run.
+  reader or typing, photos come from files, sign-in uses the email code.
+  **Not code-signed yet:** SmartScreen shows "Windows protected your PC" (More info →
+  Run anyway) and PCs with Smart App Control on block it. Only a trusted signature
+  removes that: publish through the Microsoft Store (free for individuals; Microsoft
+  signs the package) or sign with a purchased code-signing certificate. Azure Artifact
+  Signing is US/Canada-only for individuals.
 - **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow);
   `windows/runner/resources/app_icon.ico` is made from `assets/branding/app_icon_1024.png`.
 
