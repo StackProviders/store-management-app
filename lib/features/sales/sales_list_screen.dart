@@ -25,9 +25,9 @@ class SalesListScreen extends ConsumerStatefulWidget {
 
 class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   String _search = '';
-  // This month first: the sales a shop looks at most, in one small page.
-  // "All time" pages through everything as the list scrolls.
-  DateRangeValue _range = DateRangeValue.thisMonth();
+  // The last 30 days first: recent sales, never an empty list on the 1st of
+  // the month. "All time" pages through everything as the list scrolls.
+  DateRangeValue _range = DateRangeValue.lastDays(30);
   String? _status;
   // paid / due / partial / unpaid; Received and Due on the summary set it.
   String? _paymentStatus;
@@ -67,9 +67,9 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
             child: PillSegments<DateRangePreset>(
               expand: true,
-              segments: [(DateRangePreset.thisMonth, l10n.rangeThisMonth), (DateRangePreset.all, l10n.rangeAllTime)],
+              segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
               selected: _range.preset,
-              onChanged: (preset) => setState(() => _range = preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.thisMonth()),
+              onChanged: (preset) => setState(() => _range = preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
             ),
           ),
           Padding(
