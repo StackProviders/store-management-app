@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,8 +52,9 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final storeAsync = ref.watch(storeContextProvider);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // White status-bar icons over the gradient header.
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      // Theme-coloured status-bar icons (error state); the header and the
+      // loading skeleton switch them to white over the gradient.
+      value: (context.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
         body: AsyncValueView<StoreContext>(
           value: storeAsync,
@@ -314,6 +317,89 @@ class _UpdatePrompt extends ConsumerWidget {
 
 // ── Owner / manager dashboard ─────────────────────────────────────────────
 
+/// Home's scroll view: the gradient header scrolls up under the status bar.
+/// Once it has gone, a frosted band (like the floating tab bar) fills the
+/// status bar so content never runs into the clock and battery icons, and the
+/// icons switch from white to the theme's colours (white icons vanish on the
+/// light theme's page).
+class _HomeScroll extends StatefulWidget {
+  const _HomeScroll({required this.header, required this.body, required this.onRefresh});
+
+  final Widget header;
+  final Widget body;
+  final RefreshCallback onRefresh;
+
+  @override
+  State<_HomeScroll> createState() => _HomeScrollState();
+}
+
+class _HomeScrollState extends State<_HomeScroll> {
+  final _headerKey = GlobalKey();
+  bool _covered = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) return false;
+    final header = _headerKey.currentContext?.size?.height ?? 0;
+    final statusBar = MediaQuery.paddingOf(context).top;
+    // Covered once the header's bottom edge reaches the status bar.
+    final covered = header > 0 && notification.metrics.pixels >= header - statusBar - 4;
+    if (covered != _covered) setState(() => _covered = covered);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final statusBar = MediaQuery.paddingOf(context).top;
+    final palette = context.palette;
+    final onPage = context.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (_covered ? onPage : SystemUiOverlayStyle.light).copyWith(statusBarColor: Colors.transparent),
+      child: Stack(
+        children: [
+          NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: RefreshIndicator(
+              edgeOffset: statusBar,
+              onRefresh: widget.onRefresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(child: KeyedSubtree(key: _headerKey, child: widget.header)),
+                  widget.body,
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: statusBar,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                key: const ValueKey('status-bar-band'),
+                opacity: _covered ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: palette.canvas.withValues(alpha: context.isDark ? 0.86 : 0.9),
+                        border: Border(bottom: BorderSide(color: palette.hairline.withValues(alpha: 0.6), width: 0.5)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Dashboard extends ConsumerWidget {
   const _Dashboard({required this.store});
   final StoreContext store;
@@ -326,45 +412,37 @@ class _Dashboard extends ConsumerWidget {
     final growth = metrics?.obj('revenue').dbl('growth');
     final l10n = context.l10n;
 
-    return RefreshIndicator(
-      edgeOffset: MediaQuery.paddingOf(context).top,
+    return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
         return ref.refresh(dashboardProvider.future);
       },
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: _HomeHeader(
-              store: store,
-              label: context.l10n.todaysSales,
-              amount: metrics?.integer('todayRevenue'),
-              badge: growth == null ? null : TrendBadge(percent: growth, onHero: true),
-              caption: metrics == null
-                  ? null
-                  : store.viewPurchasePrice
-                      ? l10n.profitAmount(formatMoney(metrics.integer('todayProfit')))
-                      : l10n.vsLastMonth(formatPercent(growth ?? 0)),
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
-            sliver: SliverList.list(
-              children: [
-                const Padding(padding: EdgeInsets.symmetric(horizontal: Insets.lg), child: _UpdatePrompt()),
-                if (dashboard.hasError && data == null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-                    child: ErrorView(error: dashboard.error!, onRetry: () => ref.invalidate(dashboardProvider), compact: true),
-                  ),
-                const SizedBox(height: Insets.lg),
-                if (metrics == null) const _KpiStripSkeleton() else _KpiStrip(metrics: metrics, showProfit: store.viewPurchasePrice),
-                if (data != null) ..._sections(context, data),
-              ],
-            ),
-          ),
-        ],
+      header: _HomeHeader(
+        store: store,
+        label: context.l10n.todaysSales,
+        amount: metrics?.integer('todayRevenue'),
+        badge: growth == null ? null : TrendBadge(percent: growth, onHero: true),
+        caption: metrics == null
+            ? null
+            : store.viewPurchasePrice
+                ? l10n.profitAmount(formatMoney(metrics.integer('todayProfit')))
+                : l10n.vsLastMonth(formatPercent(growth ?? 0)),
+      ),
+      body: SliverPadding(
+        padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
+        sliver: SliverList.list(
+          children: [
+            const Padding(padding: EdgeInsets.symmetric(horizontal: Insets.lg), child: _UpdatePrompt()),
+            if (dashboard.hasError && data == null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+                child: ErrorView(error: dashboard.error!, onRetry: () => ref.invalidate(dashboardProvider), compact: true),
+              ),
+            const SizedBox(height: Insets.lg),
+            if (metrics == null) const _KpiStripSkeleton() else _KpiStrip(metrics: metrics, showProfit: store.viewPurchasePrice),
+            if (data != null) ..._sections(context, data),
+          ],
+        ),
       ),
     );
   }
@@ -574,15 +652,19 @@ class _HomeSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          height: 300 + MediaQuery.paddingOf(context).top,
-          decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
-        ),
-        const SizedBox(height: Insets.lg),
-        const _KpiStripSkeleton(),
-      ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // White status-bar icons over the gradient.
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Column(
+        children: [
+          Container(
+            height: 300 + MediaQuery.paddingOf(context).top,
+            decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
+          ),
+          const SizedBox(height: Insets.lg),
+          const _KpiStripSkeleton(),
+        ],
+      ),
     );
   }
 }
@@ -890,85 +972,77 @@ class _SellerHome extends ConsumerWidget {
     final lowStock = catalog.items.where((i) => i.isLowStock || i.isOutOfStock).take(10).toList();
     final summary = today.value?.$1;
     final l10n = context.l10n;
-    return RefreshIndicator(
-      edgeOffset: MediaQuery.paddingOf(context).top,
+    return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
         return ref.refresh(_sellerTodayProvider.future);
       },
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: _HomeHeader(
-              store: store,
-              label: l10n.mySalesToday,
-              amount: summary?.integer('totalSalesAmount'),
-              caption: summary == null ? null : l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.integer('receivedAmount'))),
+      header: _HomeHeader(
+        store: store,
+        label: l10n.mySalesToday,
+        amount: summary?.integer('totalSalesAmount'),
+        caption: summary == null ? null : l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.integer('receivedAmount'))),
+      ),
+      body: SliverPadding(
+        padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
+        sliver: SliverList.list(
+          children: [
+            const _UpdatePrompt(),
+            if (today.hasError && today.value == null)
+              Padding(
+                padding: const EdgeInsets.only(top: Insets.lg),
+                child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(_sellerTodayProvider)),
+              ),
+            SectionHeader(l10n.myRecentSales, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
+            ...today.maybeWhen(
+              orElse: () => const [SkeletonList(count: 3, padding: EdgeInsets.zero)],
+              data: (data) => data.$2.isEmpty
+                  ? [
+                      AppCard(
+                        child: Row(children: [
+                          const IconTile(AppIcons.sales, size: 40),
+                          const SizedBox(width: Insets.md),
+                          Expanded(child: Text(l10n.noSalesToday, style: context.text.titleSmall)),
+                        ]),
+                      ),
+                    ]
+                  : [
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                        child: Column(children: [
+                          for (var i = 0; i < data.$2.length; i++) ...[
+                            if (i > 0) Divider(indent: 72, endIndent: Insets.lg, color: context.palette.hairline),
+                            ListTile(
+                              leading: AppAvatar(label: data.$2[i].partyName, size: 42),
+                              title: Text(data.$2[i].partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              subtitle: Text('${data.$2[i].invoiceNumber} · ${timeAgo(data.$2[i].date)}'),
+                              trailing: MoneyText(data.$2[i].total, style: context.text.titleSmall, weight: FontWeight.w800),
+                              onTap: () => context.push('/sales/${data.$2[i].id}'),
+                            ),
+                          ],
+                        ]),
+                      ),
+                    ],
             ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
-            sliver: SliverList.list(
-              children: [
-                const _UpdatePrompt(),
-                if (today.hasError && today.value == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.lg),
-                    child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(_sellerTodayProvider)),
-                  ),
-                SectionHeader(l10n.myRecentSales, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
-                ...today.maybeWhen(
-                  orElse: () => const [SkeletonList(count: 3, padding: EdgeInsets.zero)],
-                  data: (data) => data.$2.isEmpty
-                      ? [
-                          AppCard(
-                            child: Row(children: [
-                              const IconTile(AppIcons.sales, size: 40),
-                              const SizedBox(width: Insets.md),
-                              Expanded(child: Text(l10n.noSalesToday, style: context.text.titleSmall)),
-                            ]),
-                          ),
-                        ]
-                      : [
-                          AppCard(
-                            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-                            child: Column(children: [
-                              for (var i = 0; i < data.$2.length; i++) ...[
-                                if (i > 0) Divider(indent: 72, endIndent: Insets.lg, color: context.palette.hairline),
-                                ListTile(
-                                  leading: AppAvatar(label: data.$2[i].partyName, size: 42),
-                                  title: Text(data.$2[i].partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  subtitle: Text('${data.$2[i].invoiceNumber} · ${timeAgo(data.$2[i].date)}'),
-                                  trailing: MoneyText(data.$2[i].total, style: context.text.titleSmall, weight: FontWeight.w800),
-                                  onTap: () => context.push('/sales/${data.$2[i].id}'),
-                                ),
-                              ],
-                            ]),
-                          ),
-                        ],
-                ),
-                if (lowStock.isNotEmpty) ...[
-                  SectionHeader(l10n.lowStock),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-                    child: Column(children: [
-                      for (var i = 0; i < lowStock.length; i++) ...[
-                        if (i > 0) Divider(indent: 72, endIndent: Insets.lg, color: context.palette.hairline),
-                        ListTile(
-                          leading: IconTile(AppIcons.items, color: lowStock[i].isOutOfStock ? context.status.danger : context.status.warning, size: 40),
-                          title: Text(lowStock[i].name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          trailing: StatusChip(lowStock[i].isOutOfStock ? 'out' : 'low', label: l10n.leftInStock(lowStock[i].currentStock)),
-                          onTap: () => context.push('/items/${lowStock[i].id}'),
-                        ),
-                      ],
-                    ]),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+            if (lowStock.isNotEmpty) ...[
+              SectionHeader(l10n.lowStock),
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                child: Column(children: [
+                  for (var i = 0; i < lowStock.length; i++) ...[
+                    if (i > 0) Divider(indent: 72, endIndent: Insets.lg, color: context.palette.hairline),
+                    ListTile(
+                      leading: IconTile(AppIcons.items, color: lowStock[i].isOutOfStock ? context.status.danger : context.status.warning, size: 40),
+                      title: Text(lowStock[i].name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      trailing: StatusChip(lowStock[i].isOutOfStock ? 'out' : 'low', label: l10n.leftInStock(lowStock[i].currentStock)),
+                      onTap: () => context.push('/items/${lowStock[i].id}'),
+                    ),
+                  ],
+                ]),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
