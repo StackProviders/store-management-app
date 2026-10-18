@@ -9,12 +9,21 @@ name: Release Android
 # (the API only serves the APKs to phones; the web Download page offers the
 # installer).
 #
+# The release itself is published to a SEPARATE PUBLIC repo (RELEASES_REPO),
+# which holds only the downloadable builds. This repo, with the source, stays
+# private. That keeps release hosting off this repo's metered Actions storage
+# and gives users a page they can open. The app is unaffected: it never talks
+# to GitHub itself, it asks the API, so switching repos is one server-side
+# setting (mobileConfig.releases.repo in store-management).
+#
 # Needs these repository secrets (README "Publishing an update"):
 #   ANDROID_KEYSTORE_BASE64  the upload keystore (.jks), base64
 #   ANDROID_STORE_PASSWORD   keystore password
 #   ANDROID_KEY_PASSWORD     key password
 #   ANDROID_KEY_ALIAS        key alias (optional, defaults to "upload")
 #   ENV_PROD_JSON            contents of env/prod.json
+#   RELEASES_REPO_TOKEN      PAT with contents:write on RELEASES_REPO
+# And optionally the repository variable RELEASES_REPO to override the default.
 
 on:
   workflow_dispatch:
@@ -46,8 +55,10 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
     env:
+      # Reading a public repo's releases needs no extra rights, so this job
+      # keeps the built-in token; only the jobs that write use the PAT.
       GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      RELEASES_REPO: ${{ vars.RELEASES_REPO || 'StackProviders/my-store-releases' }}
       # SHA-256 of the upload certificate (CN=My Store). An APK signed with any
       # other key can't update installed copies, so it is never published.
       EXPECTED_CERT_SHA256: cdae7d0dfbedfe64b64b91b118723db81ffa6f33af67abe0a5df8a4aa5d4faca
@@ -93,6 +104,7 @@ jobs:
           MIN_SUPPORTED: ${{ inputs.min_supported_version }}
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_STORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
           HAS_ENV: ${{ secrets.ENV_PROD_JSON != '' }}
+          HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN != '' }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -102,6 +114,9 @@ jobs:
           [ "$GITHUB_REF" = refs/heads/main ] || [ "$DRY_RUN" = true ] || fail "Release from main (this run is on $GITHUB_REF)"
           [ "$HAS_KEYSTORE" = true ] || fail 'Signing secrets are missing: without them the APK would be signed with the debug key and could never update installed copies'
           [ "$HAS_ENV" = true ] || fail 'ENV_PROD_JSON secret is missing'
+          # Checked here so a missing PAT fails in seconds, not after the build.
+          [ "$HAS_RELEASES_TOKEN" = true ] || [ "$DRY_RUN" = true ] \
+            || fail "RELEASES_REPO_TOKEN secret is missing: it is the PAT with contents:write on $RELEASES_REPO, where releases are published"
 
           line=$(grep -E '^version:' pubspec.yaml)
           [[ "$line" =~ ^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)[[:space:]]*$ ]] || fail 'pubspec.yaml version must look like 1.2.3+45'
@@ -111,7 +126,7 @@ jobs:
 
           previous_tag=''
           previous_body=''
-          if latest=$(gh api "repos/$REPO/releases/latest" 2>/dev/null); then
+          if latest=$(gh api "repos/$RELEASES_REPO/releases/latest" 2>/dev/null); then
             previous_tag=$(jq -r .tag_name <<<"$latest")
             previous_body=$(jq -r .body <<<"$latest")
             previous_version=$(sed -E 's/^v//; s/\+.*$//' <<<"$previous_tag")
@@ -120,8 +135,13 @@ jobs:
               fail "pubspec version $version must be higher than the latest release ($previous_version)"
             fi
           fi
-          if gh api "repos/$REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
-            fail "Tag $tag already exists on GitHub: bump the version in pubspec.yaml"
+          if gh api "repos/$RELEASES_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+            fail "Tag $tag already exists in $RELEASES_REPO: bump the version in pubspec.yaml"
+          fi
+          # publish tags this repo too, so a leftover tag here would fail the
+          # run after the release is already live.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            fail "Tag $tag already exists in $GITHUB_REPOSITORY: bump the version in pubspec.yaml"
           fi
 
           min="$MIN_SUPPORTED"
@@ -261,8 +281,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      # Writing to the public releases repo: the built-in token only reaches
+      # this repo, so this is a PAT with contents:write on RELEASES_REPO.
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+      RELEASES_REPO: ${{ vars.RELEASES_REPO || 'StackProviders/my-store-releases' }}
       TAG: ${{ needs.android.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
@@ -312,8 +334,8 @@ jobs:
         run: |
           set -euo pipefail
           for file in my-store-*-windows-x64-setup.exe my-store-*-windows-x64.zip; do
-            gh release upload "$TAG" "$file" --repo "$REPO" --clobber
-            size=$(gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[] | select(.name == \"$file\") | .size")
+            gh release upload "$TAG" "$file" --repo "$RELEASES_REPO" --clobber
+            size=$(gh release view "$TAG" --repo "$RELEASES_REPO" --json assets --jq ".assets[] | select(.name == \"$file\") | .size")
             [ "$size" = "$(stat -c %s "$file")" ] || { echo "::error::$file is missing or incomplete on the release"; exit 1; }
             echo "Added $file to $TAG"
           done
@@ -325,8 +347,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      # Writing to the public releases repo: the built-in token only reaches
+      # this repo, so this is a PAT with contents:write on RELEASES_REPO.
+      GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+      RELEASES_REPO: ${{ vars.RELEASES_REPO || 'StackProviders/my-store-releases' }}
       TAG: ${{ needs.android.outputs.tag }}
       VERSION: ${{ needs.android.outputs.version }}
     steps:
@@ -338,11 +362,14 @@ jobs:
       - name: Publish
         run: |
           set -euo pipefail
-          gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" --title "My Store $VERSION" \
+          # No --target: this commit only exists in the (private) source repo,
+          # so GitHub tags the releases repo's default branch instead. The
+          # source commit is tagged separately in the next step.
+          gh release create "$TAG" --repo "$RELEASES_REPO" --title "My Store $VERSION" \
             --notes-file dist/notes.md --draft dist/*.apk dist/*.zip
 
           # GitHub must hold every APK, fully uploaded, before the release goes live.
-          assets=$(gh release view "$TAG" --repo "$REPO" --json assets)
+          assets=$(gh release view "$TAG" --repo "$RELEASES_REPO" --json assets)
           for file in dist/*.apk dist/*.zip; do
             name=$(basename "$file")
             size=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .size' <<<"$assets")
@@ -352,7 +379,24 @@ jobs:
             fi
           done
 
-          gh release edit "$TAG" --repo "$REPO" --draft=false --latest
-          live=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          gh release edit "$TAG" --repo "$RELEASES_REPO" --draft=false --latest
+          live=$(gh api "repos/$RELEASES_REPO/releases/latest" --jq .tag_name)
           [ "$live" = "$TAG" ] || { echo "::error::GitHub's latest release is $live, not $TAG"; exit 1; }
           echo "Published My Store $TAG: live on the web download page and in Check for updates."
+
+      # The release now lives in another repo, so nothing would mark which
+      # commit it was built from. Tag it here: the next release reads
+      # `previous_tag..HEAD` for its notes, and without this every release
+      # would fall back to listing the last 20 commits.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag the source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git tag "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          echo "Tagged $GITHUB_SHA as $TAG in this repo."

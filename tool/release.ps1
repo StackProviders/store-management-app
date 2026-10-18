@@ -29,7 +29,11 @@ param(
   [string]$MinSupportedVersion,
   [switch]$SkipTests,
   # Build and verify everything, but don't publish.
-  [switch]$DryRun
+  [switch]$DryRun,
+  # Where the release is published. A separate PUBLIC repo that holds only the
+  # downloadable builds, so this repo (the source) can stay private. Must match
+  # the server's mobileConfig.releases.repo, or the app won't see the update.
+  [string]$ReleasesRepo = 'StackProviders/my-store-releases'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -110,7 +114,7 @@ Invoke-Quiet { git merge-base --is-ancestor HEAD '@{u}' } | Out-Null
 if ($LASTEXITCODE -ne 0) { Fail 'Push this commit first: the release tag points at it on GitHub' }
 
 $previous = $null
-$raw = Invoke-Quiet { gh api "repos/$repo/releases/latest" }
+$raw = Invoke-Quiet { gh api "repos/$ReleasesRepo/releases/latest" }
 if ($LASTEXITCODE -eq 0 -and $raw) { $previous = ($raw -join "`n") | ConvertFrom-Json }
 if ($previous) {
   $previousVersion = ($previous.tag_name -replace '^v', '') -replace '\+.*$', ''
@@ -121,8 +125,11 @@ if ($previous) {
     $MinSupportedVersion = ($Matches[1] | ConvertFrom-Json).minSupportedVersion
   }
 }
+Invoke-Quiet { gh api "repos/$ReleasesRepo/git/ref/tags/$tag" } | Out-Null
+if ($LASTEXITCODE -eq 0) { Fail "Tag $tag already exists in ${ReleasesRepo}: bump the version in pubspec.yaml" }
+# The source commit is tagged here too, once the release is live.
 Invoke-Quiet { gh api "repos/$repo/git/ref/tags/$tag" } | Out-Null
-if ($LASTEXITCODE -eq 0) { Fail "Tag $tag already exists on GitHub: bump the version in pubspec.yaml" }
+if ($LASTEXITCODE -eq 0) { Fail "Tag $tag already exists in ${repo}: bump the version in pubspec.yaml" }
 if ($MinSupportedVersion) {
   if ($MinSupportedVersion -notmatch '^\d+\.\d+\.\d+$') { Fail '-MinSupportedVersion must look like 1.2.0' }
   if ([version]$MinSupportedVersion -gt [version]$version) { Fail "-MinSupportedVersion can't be above the version being released ($version)" }
@@ -202,12 +209,14 @@ $body = "$($Notes.Trim())`n`n<!-- app-release: {`"version`":`"$version`",`"build
 $notesPath = "$dist/notes.md"
 Write-Utf8 $notesPath $body
 
-Step "Uploading draft release $tag"
-gh release create $tag --repo $repo --target $head --title "My Store $version" --notes-file $notesPath --draft @assets $symbolsZip
+Step "Uploading draft release $tag to $ReleasesRepo"
+# No --target: $head only exists in this (private) source repo, so GitHub tags
+# the releases repo's default branch. The source commit is tagged further down.
+gh release create $tag --repo $ReleasesRepo --title "My Store $version" --notes-file $notesPath --draft @assets $symbolsZip
 Assert-Exit 'gh release create'
 
 # GitHub must hold every APK, fully uploaded, before the release goes live.
-$uploaded = (gh release view $tag --repo $repo --json assets | ConvertFrom-Json).assets
+$uploaded = (gh release view $tag --repo $ReleasesRepo --json assets | ConvertFrom-Json).assets
 foreach ($apk in $assets) {
   $name = Split-Path -Leaf $apk
   $asset = $uploaded | Where-Object { $_.name -eq $name }
@@ -217,10 +226,18 @@ foreach ($apk in $assets) {
 }
 
 Step 'Publishing'
-gh release edit $tag --repo $repo --draft=false --latest
+gh release edit $tag --repo $ReleasesRepo --draft=false --latest
 Assert-Exit 'gh release edit'
-$live = gh api "repos/$repo/releases/latest" --jq .tag_name
+$live = gh api "repos/$ReleasesRepo/releases/latest" --jq .tag_name
 if ($live -ne $tag) { Fail "GitHub's latest release is $live, not $tag" }
+
+# The release lives in another repo, so nothing here would record which commit
+# it was built from. Tag it: the next release reads $tag..HEAD for its notes.
+Step "Tagging $($head.Substring(0, 8)) as $tag in $repo"
+git tag $tag $head
+Assert-Exit 'git tag'
+git push origin "refs/tags/$tag"
+Assert-Exit 'git push'
 
 Write-Host "`nPublished My Store $label." -ForegroundColor Green
 Write-Host "Live now on the web download page and in Check for updates; the Home update card follows within a minute."

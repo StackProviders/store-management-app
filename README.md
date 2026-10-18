@@ -149,9 +149,18 @@ still works locally.
 ### Publishing an update (GitHub Releases + in-app updater)
 
 The app updates itself without Google Play: it asks the API for the latest
-GitHub release of this repo, downloads the APK for the phone's CPU, checks it
-(SHA-256, package name, signing key) and opens Android's installer. Server
-side and details: `docs/mobile-api/RELEASES.md` in the web repo.
+GitHub release, downloads the APK for the phone's CPU, checks it (SHA-256,
+package name, signing key) and opens Android's installer. Server side and
+details: `docs/mobile-api/RELEASES.md` in the web repo.
+
+Releases are published to a **separate public repo**,
+[`StackProviders/my-store-releases`](https://github.com/StackProviders/my-store-releases),
+which holds only the downloadable builds. This repo, with the source, stays
+private. That keeps release hosting off this repo's metered Actions storage and
+gives users a page they can open. The app never talks to GitHub itself, so the
+repo it reads is one server-side setting (`mobileConfig.releases.repo`); change
+both together or updates stop being found. Override the target with the
+`RELEASES_REPO` repository variable, or `-ReleasesRepo` locally.
 
 1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push to `main`.
 2. Release from GitHub Actions (**Actions → Release Android → Run workflow**,
@@ -181,6 +190,17 @@ $kp.keyPassword | gh secret set ANDROID_KEY_PASSWORD --repo $repo
 $kp.keyAlias | gh secret set ANDROID_KEY_ALIAS --repo $repo
 Get-Content env\prod.json -Raw | gh secret set ENV_PROD_JSON --repo $repo
 ```
+
+One more secret, `RELEASES_REPO_TOKEN`: the workflow publishes to another repo,
+and the built-in `GITHUB_TOKEN` only reaches this one. Create a fine-grained
+personal access token scoped to `StackProviders/my-store-releases` with
+**Contents: Read and write**, then:
+
+```powershell
+gh secret set RELEASES_REPO_TOKEN --repo 'StackProviders/store-management-app'
+```
+
+The release fails in its first seconds with a clear message if it is missing.
 
 Each release has per-ABI APKs (what the updater downloads), a universal APK
 (send this one for a first install), and the obfuscation symbols zip.
