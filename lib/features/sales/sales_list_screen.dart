@@ -30,6 +30,11 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   // The last 30 days first: recent sales, never an empty list on the 1st of
   // the month. "All time" pages through everything as the list scrolls.
   DateRangeValue _range = DateRangeValue.lastDays(30);
+  // Whether the period above is the user's choice or just the default. A
+  // search widens the default to all time — the serial someone scans is
+  // usually on an older invoice, and a period nobody picked should not hide
+  // it — but a range they set themselves is left alone.
+  bool _rangeChosen = false;
   String? _status;
   // paid / due / partial / unpaid; Received and Due on the summary set it.
   String? _paymentStatus;
@@ -39,6 +44,16 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
         ...paymentFilterQuery(_paymentStatus, status: _status, settledStatus: 'completed'),
         ..._range.toQuery(),
       };
+
+  void _searchChanged(String value) => setState(() {
+        _search = value;
+        if (!_rangeChosen) _range = value.isEmpty ? DateRangeValue.lastDays(30) : DateRangeValue.all();
+      });
+
+  void _pickRange(DateRangeValue range) => setState(() {
+        _range = range;
+        _rangeChosen = true;
+      });
 
   /// Tapping a summary figure filters to it; tapping it again clears it.
   void _togglePayment(String value) => setState(() {
@@ -52,7 +67,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
     final code = await scanOnce(context, title: context.l10n.scanBarcode);
     if (code == null || !mounted) return;
     _searchController.text = code;
-    setState(() => _search = code);
+    _searchChanged(code);
   }
 
   @override
@@ -86,7 +101,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               expand: true,
               segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
               selected: _range.preset,
-              onChanged: (preset) => setState(() => _range = preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
+              onChanged: (preset) => _pickRange(preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
             ),
           ),
           Padding(
@@ -94,12 +109,12 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             child: SearchField(
               controller: _searchController,
               hint: l10n.searchSalesHint,
-              onChanged: (v) => setState(() => _search = v),
+              onChanged: _searchChanged,
               trailing: IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
             ),
           ),
           FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+            DateRangeChip(value: _range, onChanged: _pickRange),
             OptionFilterChip<String>(
               label: l10n.payment,
               value: _paymentStatus,
@@ -153,7 +168,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
         icon: AppIcons.sales,
         title: l10n.noSalesInRange(_range.label),
         action: OutlinedButton.icon(
-          onPressed: () => setState(() => _range = DateRangeValue.all()),
+          onPressed: () => _pickRange(DateRangeValue.all()),
           icon: const Icon(AppIcons.calendar),
           label: Text(l10n.showAllTime),
         ),

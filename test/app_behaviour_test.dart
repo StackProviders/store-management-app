@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/theme.dart';
@@ -12,6 +13,11 @@ import 'package:store_management_app/core/widgets/form_guard.dart';
 import 'package:store_management_app/core/widgets/hardware_scanner.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
+import 'package:store_management_app/features/sales/sales_list_screen.dart';
+import 'package:store_management_app/l10n/l10n.dart';
+
+import 'screens/fixtures.dart';
+import 'screens/harness.dart';
 
 void main() {
   group('versions', () {
@@ -206,6 +212,65 @@ void main() {
     await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
+  });
+
+  group('sales search looks beyond the default period', () {
+    /// The `/sales` query of every page the list asked for.
+    Future<List<Map<String, dynamic>>> run(WidgetTester tester, {required bool pickRangeFirst}) async {
+      final asked = <Map<String, dynamic>>[];
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/sales': (options) {
+          asked.add(Map.of(options.queryParameters));
+          return page(sales());
+        },
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides.cast(),
+          child: MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return child!;
+            },
+            home: const SalesListScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      if (pickRangeFirst) {
+        // Away from the default and back, so the period is their choice.
+        await tester.tap(find.text('All time').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Last 30 days').first);
+        await tester.pumpAndSettle();
+      }
+      asked.clear();
+
+      await tester.enterText(find.byType(TextField).first, 'SE1772199450858');
+      // Past the search box's debounce.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      return asked;
+    }
+
+    testWidgets('a search drops the default 30-day window', (tester) async {
+      final asked = await run(tester, pickRangeFirst: false);
+      expect(asked, isNotEmpty, reason: 'the list should have reloaded for the search');
+      expect(asked.last['search'], 'SE1772199450858');
+      expect(asked.last.containsKey('from'), isFalse, reason: 'a search covers all time');
+    });
+
+    testWidgets('a period the user picked is kept', (tester) async {
+      final asked = await run(tester, pickRangeFirst: true);
+      expect(asked.last['search'], 'SE1772199450858');
+      expect(asked.last.containsKey('from'), isTrue, reason: 'their own range still applies');
+    });
   });
 }
 
