@@ -42,4 +42,4 @@ jobs:
         with:
           name: windows
           path: my-store-windows-x64.zip
-          retention-days: 7
+          retention-days: 3

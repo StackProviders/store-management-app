@@ -45,11 +45,10 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Building proves the Android side still compiles. The APK itself is not
+      # uploaded: at ~109 MB a run it was 83% of this private repo's Actions
+      # storage and it filled the quota, which then failed a release
+      # (upload-artifact: "Artifact storage quota has been hit"). Use the
+      # release workflow when a signed build is actually needed.
       - name: Debug APK
         run: flutter build apk --debug --dart-define-from-file=env/example.json
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 7

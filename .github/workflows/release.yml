@@ -218,12 +218,15 @@ jobs:
           (cd "$symbols" && zip -qr "$GITHUB_WORKSPACE/dist/my-store-$LABEL-symbols.zip" .)
 
       # Uploaded before the checks so a failed check leaves the APKs to
-      # inspect; only a job that passes them can be published.
+      # inspect; only a job that passes them can be published. This is also
+      # how `publish` receives them, so it can't be dropped. One day is
+      # enough to inspect a failure: a published release keeps its own copy
+      # for good, and on a private repo this storage is metered.
       - uses: actions/upload-artifact@v4
         with:
           name: android
           path: dist/
-          retention-days: 14
+          retention-days: 1
 
       - name: Verify signatures and version codes
         env:
@@ -300,7 +303,8 @@ jobs:
           path: |
             my-store-*-windows-x64.zip
             my-store-*-windows-x64-setup.exe
-          retention-days: 14
+          # The next step adds both to the release, which keeps them for good.
+          retention-days: 1
 
       - name: Add to the release
         if: ${{ !inputs.dry_run }}
