@@ -203,13 +203,15 @@ Future<void> shoot(
   await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
 }
 
-/// Catalog pre-filled from [demoCatalogItems] (no file or network).
+/// Catalog pre-filled from [demoCatalogItems] and [demoCategories] (no file or network).
 List<Map<String, Object?>> demoCatalogItems = const [];
+List<Map<String, Object?>> demoCategories = const [];
 
 class FakeCatalog extends CatalogController {
   @override
   CatalogState build() => CatalogState(
         items: demoCatalogItems.map(Item.fromJson).toList(),
+        categories: demoCategories.map(Category.fromJson).toList(),
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       );

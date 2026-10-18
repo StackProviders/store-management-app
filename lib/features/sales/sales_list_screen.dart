@@ -13,6 +13,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart';
+import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import 'sale_detail_screen.dart' show shareOrPrintInvoice;
 
@@ -24,6 +25,7 @@ class SalesListScreen extends ConsumerStatefulWidget {
 }
 
 class _SalesListScreenState extends ConsumerState<SalesListScreen> {
+  final _searchController = TextEditingController();
   String _search = '';
   // The last 30 days first: recent sales, never an empty list on the 1st of
   // the month. "All time" pages through everything as the list scrolls.
@@ -43,6 +45,21 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
         _paymentStatus = _paymentStatus == value ? null : value;
         if (_paymentStatus != null && _status == 'draft') _status = null;
       });
+
+  /// Scan a product's barcode or a serial to find the sales it appears in.
+  /// The code goes in the search box so it is visible and easy to clear.
+  Future<void> _scan() async {
+    final code = await scanOnce(context, title: context.l10n.scanBarcode);
+    if (code == null || !mounted) return;
+    _searchController.text = code;
+    setState(() => _search = code);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +91,12 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SearchField(hint: l10n.searchSalesHint, onChanged: (v) => setState(() => _search = v)),
+            child: SearchField(
+              controller: _searchController,
+              hint: l10n.searchSalesHint,
+              onChanged: (v) => setState(() => _search = v),
+              trailing: IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+            ),
           ),
           FilterBar(children: [
             DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),

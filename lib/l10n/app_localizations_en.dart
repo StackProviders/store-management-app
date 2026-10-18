@@ -2117,6 +2117,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get referenceOrSupplier => 'Reference or supplier';
 
   @override
+  String get searchPurchasesHint => 'Reference, supplier, item or serial';
+
+  @override
   String get noPurchasesYet => 'No purchases yet';
 
   @override
@@ -2832,6 +2835,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCategoriesYet => 'No categories yet';
+
+  @override
+  String get categoryCreated => 'Category added';
+
+  @override
+  String get noCategoryMatches => 'No category by that name';
+
+  @override
+  String get searchCategories => 'Search categories';
+
+  @override
+  String categoriesSelectedCount(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String moreCount(String count) {
+    return '$count more';
+  }
 
   @override
   String itemsCountPlain(int count) {

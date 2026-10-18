@@ -13,6 +13,7 @@ import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/features/auth/otp_screen.dart';
 import 'package:store_management_app/features/finance/loan_screens.dart';
+import 'package:store_management_app/features/items/category_picker.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 
@@ -100,6 +101,37 @@ void main() {
       expect(upc.byCode(' 012345678905\r\n')?.id, '1');
       expect(barcodeKeys('012345678905'), {'012345678905', '0012345678905'});
       expect(barcodeKeys('\u200b'), isEmpty);
+    });
+  });
+
+  group('item form category ranking', () {
+    Item withCategories(String id, List<String> categoryIds) =>
+        Item(id: id, name: 'Item $id', salePrice: 10, type: 'product', categoryIds: categoryIds);
+
+    const all = [
+      Category(id: 'c1', name: 'Zinc'),
+      Category(id: 'c2', name: 'Audio'),
+      Category(id: 'c3', name: 'Cables'),
+      Category(id: 'c4', name: 'Rare'),
+    ];
+    final catalog = CatalogState(
+      loaded: true,
+      categories: all,
+      items: [
+        withCategories('1', ['c3']),
+        withCategories('2', ['c3']),
+        withCategories('3', ['c3']),
+        withCategories('4', ['c2']),
+      ],
+    );
+
+    test('puts the item\'s own categories first, then the most-used', () {
+      expect(rankCategories(catalog, {'c1'}).map((c) => c.id).toList(), ['c1', 'c3', 'c2', 'c4']);
+    });
+
+    test('falls back to name order when nothing uses a category', () {
+      expect(rankCategories(const CatalogState(loaded: true, categories: all), {}).map((c) => c.id).toList(),
+          ['c2', 'c3', 'c4', 'c1']);
     });
   });
 

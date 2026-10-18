@@ -36,6 +36,7 @@ void main() {
   setUpAll(() async {
     await loadAppFonts();
     demoCatalogItems = items();
+    demoCategories = categories();
   });
 
   testWidgets('home (owner, light)', (tester) async {

@@ -3836,6 +3836,12 @@ abstract class AppLocalizations {
   /// **'Reference or supplier'**
   String get referenceOrSupplier;
 
+  /// No description provided for @searchPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference, supplier, item or serial'**
+  String get searchPurchasesHint;
+
   /// No description provided for @noPurchasesYet.
   ///
   /// In en, this message translates to:
@@ -5065,6 +5071,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No categories yet'**
   String get noCategoriesYet;
+
+  /// No description provided for @categoryCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Category added'**
+  String get categoryCreated;
+
+  /// No description provided for @noCategoryMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No category by that name'**
+  String get noCategoryMatches;
+
+  /// No description provided for @searchCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get searchCategories;
+
+  /// No description provided for @categoriesSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String categoriesSelectedCount(String count);
+
+  /// No description provided for @moreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String moreCount(String count);
 
   /// No description provided for @itemsCountPlain.
   ///

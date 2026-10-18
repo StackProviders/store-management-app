@@ -1246,6 +1246,7 @@
   "markedAsPaid": "Marked as paid",
   "order": "Order",
   "referenceOrSupplier": "Reference or supplier",
+  "searchPurchasesHint": "Reference, supplier, item or serial",
   "noPurchasesYet": "No purchases yet",
   "noPurchasesMatch": "No purchases match",
   "purchased": "Purchased",
@@ -1677,6 +1678,25 @@
   "thisDeviceLower": "this device",
   "deviceSignedOut": "Device signed out",
   "noCategoriesYet": "No categories yet",
+  "categoryCreated": "Category added",
+  "noCategoryMatches": "No category by that name",
+  "searchCategories": "Search categories",
+  "categoriesSelectedCount": "{count} selected",
+  "@categoriesSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "moreCount": "{count} more",
+  "@moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "itemsCountPlain": "{count, plural, =1{1 item} other{{count} items}}",
   "@itemsCountPlain": {
     "placeholders": {

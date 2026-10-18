@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import 'category_picker.dart';
 
 /// Create / edit a product or service. Field visibility follows the store's
 /// item settings, exactly like the web item form.
@@ -203,6 +205,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     };
   }
 
+  /// The only two keys `_save` can point at on screen. A 422 about anything
+  /// else leaves the form showing "Some fields are invalid" and nothing else,
+  /// so name the field instead of leaving the user guessing.
+  static const _shownInline = {'name', 'itemCode'};
+
+  void _reportHiddenErrors() {
+    final hidden = _fieldErrors.entries.where((e) => !_shownInline.contains(e.key)).toList();
+    if (hidden.isEmpty) return;
+    showError(context, ApiException(code: 'VALIDATION_FAILED', message: '${hidden.first.key}: ${hidden.first.value}'));
+  }
+
   Future<void> _save() async {
     setState(() => _fieldErrors = {});
     if (!_form.currentState!.validate() || _codeError != null) return;
@@ -228,7 +241,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         if (errors['itemCode'] != null) _codeError = errors['itemCode'];
       }),
     );
-    if (id == null || !mounted) return;
+    if (id == null) {
+      if (mounted) _reportHiddenErrors();
+      return;
+    }
+    if (!mounted) return;
     markSaved();
     ref.notifyChanged(['items']);
     await ref.read(catalogProvider.notifier).sync();
@@ -358,18 +375,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ),
             ],
             TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(AppIcons.add), label: Text(l10n.manageUnits)),
-            if (settings.category) ...[
-              SectionLabel(l10n.categories, padding: const EdgeInsets.fromLTRB(0, Insets.md, 0, Insets.sm)),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final c in catalog.categories)
-                  FilterChip(
-                    label: Text(c.name),
-                    selected: _categoryIds.contains(c.id),
-                    onSelected: (v) => setState(() => v ? _categoryIds.add(c.id) : _categoryIds.remove(c.id)),
-                  ),
-                ActionChip(avatar: const Icon(AppIcons.add, size: 18), label: Text(l10n.newLabel), onPressed: () => context.push('/categories')),
-              ]),
-            ],
+            if (settings.category)
+              CategoryPickerField(
+                selected: _categoryIds,
+                onChanged: (ids) => setState(() {
+                  _categoryIds
+                    ..clear()
+                    ..addAll(ids);
+                }),
+              ),
             if (isProduct) ...[
               SectionLabel(l10n.stock, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               Card(
