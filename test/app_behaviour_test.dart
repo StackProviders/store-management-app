@@ -215,6 +215,15 @@ void main() {
   });
 
   group('sales search looks beyond the default period', () {
+    /// Settle the tree, then drain the bare timers flutter_animate uses for
+    /// entrance delays — they outlive pumpAndSettle and fail the test's
+    /// "no pending timers" check.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
     /// The `/sales` query of every page the list asked for.
     Future<List<Map<String, dynamic>>> run(WidgetTester tester, {required bool pickRangeFirst}) async {
       final asked = <Map<String, dynamic>>[];
@@ -244,7 +253,7 @@ void main() {
       await tester.pumpAndSettle();
 
       if (pickRangeFirst) {
-        // Away from the default and back, so the period is their choice.
+        // Touch the period controls, as someone browsing would.
         await tester.tap(find.text('All time').first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Last 30 days').first);
@@ -255,7 +264,7 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'SE1772199450858');
       // Past the search box's debounce.
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
+      await settle(tester);
       return asked;
     }
 
@@ -266,10 +275,22 @@ void main() {
       expect(asked.last.containsKey('from'), isFalse, reason: 'a search covers all time');
     });
 
-    testWidgets('a period the user picked is kept', (tester) async {
+    testWidgets('a period the user tapped does not narrow the search either', (tester) async {
       final asked = await run(tester, pickRangeFirst: true);
       expect(asked.last['search'], 'SE1772199450858');
-      expect(asked.last.containsKey('from'), isTrue, reason: 'their own range still applies');
+      expect(asked.last.containsKey('from'), isFalse, reason: 'every search covers all time');
+    });
+
+    testWidgets('the period comes back, unchanged, when the search is cleared', (tester) async {
+      final asked = await run(tester, pickRangeFirst: true);
+      expect(find.text('Last 30 days'), findsNothing, reason: 'the period does not apply while searching');
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump(const Duration(milliseconds: 400));
+      await settle(tester);
+
+      expect(find.text('Last 30 days'), findsWidgets);
+      expect(asked.last.containsKey('from'), isTrue, reason: 'browsing is back in its period');
     });
   });
 }

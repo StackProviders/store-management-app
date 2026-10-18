@@ -30,30 +30,26 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   // The last 30 days first: recent sales, never an empty list on the 1st of
   // the month. "All time" pages through everything as the list scrolls.
   DateRangeValue _range = DateRangeValue.lastDays(30);
-  // Whether the period above is the user's choice or just the default. A
-  // search widens the default to all time — the serial someone scans is
-  // usually on an older invoice, and a period nobody picked should not hide
-  // it — but a range they set themselves is left alone.
-  bool _rangeChosen = false;
   String? _status;
   // paid / due / partial / unpaid; Received and Due on the summary set it.
   String? _paymentStatus;
 
+  /// A search always runs over every sale. The invoice someone is hunting for
+  /// — by serial, by item, by phone number — is usually older than whatever
+  /// period happens to be on screen, and a search that quietly stopped at the
+  /// period just answered "No sales match". The period applies to browsing,
+  /// so it comes back, untouched, the moment the search is cleared.
+  bool get _searching => _search.isNotEmpty;
+
   Map<String, dynamic> get _query => {
         'search': _search,
         ...paymentFilterQuery(_paymentStatus, status: _status, settledStatus: 'completed'),
-        ..._range.toQuery(),
+        if (!_searching) ..._range.toQuery(),
       };
 
-  void _searchChanged(String value) => setState(() {
-        _search = value;
-        if (!_rangeChosen) _range = value.isEmpty ? DateRangeValue.lastDays(30) : DateRangeValue.all();
-      });
+  void _searchChanged(String value) => setState(() => _search = value);
 
-  void _pickRange(DateRangeValue range) => setState(() {
-        _range = range;
-        _rangeChosen = true;
-      });
+  void _pickRange(DateRangeValue range) => setState(() => _range = range);
 
   /// Tapping a summary figure filters to it; tapping it again clears it.
   void _togglePayment(String value) => setState(() {
@@ -95,15 +91,19 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillSegments<DateRangePreset>(
-              expand: true,
-              segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
-              selected: _range.preset,
-              onChanged: (preset) => _pickRange(preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
+          // The period is for browsing. While searching it is not applied, so
+          // it is not shown either: no control may claim to narrow results it
+          // is not narrowing.
+          if (!_searching)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+              child: PillSegments<DateRangePreset>(
+                expand: true,
+                segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
+                selected: _range.preset,
+                onChanged: (preset) => _pickRange(preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SearchField(
@@ -114,7 +114,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             ),
           ),
           FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: _pickRange),
+            if (!_searching) DateRangeChip(value: _range, onChanged: _pickRange),
             OptionFilterChip<String>(
               label: l10n.payment,
               value: _paymentStatus,
@@ -137,7 +137,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               pageSize: 30,
               // A period total says nothing about what a search turned up, and
               // it pushes the matches off the screen, so searching drops it.
-              header: _search.isNotEmpty
+              header: _searching
                   ? null
                   : _SalesSummary(
                       query: _range.toQuery(),
