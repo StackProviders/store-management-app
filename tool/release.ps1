@@ -148,7 +148,7 @@ if ($NotesFile) {
   if (-not $Notes) { $Notes = '- Improvements and fixes' }
 }
 
-Write-Host "Releasing My Store $label from $($head.Substring(0, 8)) to $repo as $login"
+Write-Host "Releasing My Store $label from $repo@$($head.Substring(0, 8)) to $ReleasesRepo as $login"
 if ($MinSupportedVersion) { Write-Host "Minimum supported version: $MinSupportedVersion" }
 
 # ── Checks ────────────────────────────────────────────────────────────────────
