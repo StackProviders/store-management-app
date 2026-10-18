@@ -57,7 +57,18 @@ String timeAgo(DateTime? date) {
   if (diff.inMinutes < 60) return bn ? '${n(diff.inMinutes)} মিনিট আগে' : '${diff.inMinutes}m ago';
   if (diff.inHours < 24) return bn ? '${n(diff.inHours)} ঘণ্টা আগে' : '${diff.inHours}h ago';
   if (diff.inDays < 7) return bn ? '${n(diff.inDays)} দিন আগে' : '${diff.inDays}d ago';
-  return formatDate(date);
+  // Older than a week still reads as an age: "how long ago" is what these
+  // lists are for, and the exact date is a tap away on the record itself.
+  if (diff.inDays < 30) {
+    final weeks = diff.inDays ~/ 7;
+    return bn ? '${n(weeks)} সপ্তাহ আগে' : '${weeks}w ago';
+  }
+  if (diff.inDays < 365) {
+    final months = diff.inDays ~/ 30;
+    return bn ? '${n(months)} মাস আগে' : '${months}mo ago';
+  }
+  final years = diff.inDays ~/ 365;
+  return bn ? '${n(years)} বছর আগে' : '${years}y ago';
 }
 
 String _bnDigits(int value) => '$value'.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x09E6 + int.parse(m[0]!)));

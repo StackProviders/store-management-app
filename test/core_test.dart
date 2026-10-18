@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/barcode.dart';
 import 'package:store_management_app/core/catalog.dart';
@@ -51,6 +52,26 @@ void main() {
       final range = DateRangeValue(from: DateTime(2026, 10, 1), to: DateTime(2026, 10, 12), customLabel: 'x');
       expect(range.toQuery(), {'from': '2026-10-01', 'to': '2026-10-12'});
       expect(DateRangeValue.all().toQuery(), isEmpty);
+    });
+
+    test('ages read as an age however old they are', () {
+      String ago(Duration since) => timeAgo(DateTime.now().subtract(since));
+      expect(ago(const Duration(seconds: 5)), 'just now');
+      expect(ago(const Duration(minutes: 20)), '20m ago');
+      expect(ago(const Duration(hours: 5)), '5h ago');
+      expect(ago(const Duration(days: 3)), '3d ago');
+      expect(ago(const Duration(days: 21)), '3w ago');
+      expect(ago(const Duration(days: 90)), '3mo ago');
+      expect(ago(const Duration(days: 800)), '2y ago');
+      expect(timeAgo(null), '—');
+    });
+
+    test('Bangla ages use Bangla digits and words', () async {
+      await initializeDateFormatting('bn');
+      setDateLanguage('bn');
+      addTearDown(() => setDateLanguage('en'));
+      expect(timeAgo(DateTime.now().subtract(const Duration(days: 90))), '৩ মাস আগে');
+      expect(timeAgo(DateTime.now().subtract(const Duration(days: 21))), '৩ সপ্তাহ আগে');
     });
   });
 

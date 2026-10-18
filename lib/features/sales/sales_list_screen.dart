@@ -135,15 +135,19 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               reloadKey: reload,
               liveKey: live,
               pageSize: 30,
-              header: _SalesSummary(
-                query: _range.toQuery(),
-                // Only the range changes the figures: a filter tap keeps the card on screen.
-                reloadKey: Object.hash(_range.key, live),
-                showProfit: store?.viewPurchasePrice ?? false,
-                rangeLabel: _range.label,
-                payment: _paymentStatus,
-                onPayment: _togglePayment,
-              ),
+              // A period total says nothing about what a search turned up, and
+              // it pushes the matches off the screen, so searching drops it.
+              header: _search.isNotEmpty
+                  ? null
+                  : _SalesSummary(
+                      query: _range.toQuery(),
+                      // Only the range changes the figures: a filter tap keeps the card on screen.
+                      reloadKey: Object.hash(_range.key, live),
+                      showProfit: store?.viewPurchasePrice ?? false,
+                      rangeLabel: _range.label,
+                      payment: _paymentStatus,
+                      onPayment: _togglePayment,
+                    ),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
               // Rows come newest-created first, so days follow createdAt.
               sectionOf: (sale) => (sale.createdAt ?? sale.date) == null ? null : isoDay((sale.createdAt ?? sale.date)!),
