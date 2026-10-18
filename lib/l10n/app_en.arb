@@ -760,6 +760,23 @@
   },
   "pricing": "Pricing",
   "purchasePrice": "Purchase price",
+  "belowCost": "This price is below what the item cost",
+  "stockOnHand": "{count} in stock",
+  "@stockOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profitOnCost": "{percent} on cost",
+  "@profitOnCost": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "mrp": "MRP",
   "wholesale": "Wholesale",
   "wholesaleWithMin": "{price} (min {count})",

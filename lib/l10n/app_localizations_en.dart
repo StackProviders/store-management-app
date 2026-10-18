@@ -1335,6 +1335,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchasePrice => 'Purchase price';
 
   @override
+  String get belowCost => 'This price is below what the item cost';
+
+  @override
+  String stockOnHand(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String profitOnCost(String percent) {
+    return '$percent on cost';
+  }
+
+  @override
   String get mrp => 'MRP';
 
   @override

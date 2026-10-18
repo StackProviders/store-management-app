@@ -82,22 +82,29 @@ Map<String, List<String>> ownerPermissions() {
   };
 }
 
-StoreContext demoStore({bool owner = true}) => StoreContext(
-      id: 's1',
-      name: 'Shakib Electronics',
-      role: owner ? 'owner' : 'seller',
-      memberId: 'm1',
-      permissions: owner
-          ? ownerPermissions()
-          : {
-              'sales': ['read', 'create'],
-              'items': ['read'],
-              'parties': ['read', 'create'],
-              'payment': ['read', 'create'],
-            },
-      viewPurchasePrice: owner,
-      itemSettings: ItemSettings.fromJson(const {}),
-    );
+/// A member of the demo store. [role] mirrors the server's own criteria
+/// (`lib/permissions.ts`): an owner or a manager may see purchase prices, a
+/// seller never may.
+StoreContext demoStore({bool owner = true, String? role}) {
+  final actual = role ?? (owner ? 'owner' : 'seller');
+  final privileged = actual == 'owner' || actual == 'manager';
+  return StoreContext(
+    id: 's1',
+    name: 'Shakib Electronics',
+    role: actual,
+    memberId: 'm1',
+    permissions: privileged
+        ? ownerPermissions()
+        : {
+            'sales': ['read', 'create'],
+            'items': ['read'],
+            'parties': ['read', 'create'],
+            'payment': ['read', 'create'],
+          },
+    viewPurchasePrice: privileged,
+    itemSettings: ItemSettings.fromJson(const {}),
+  );
+}
 
 class FakeSession extends SessionController {
   @override

@@ -2426,6 +2426,24 @@ abstract class AppLocalizations {
   /// **'Purchase price'**
   String get purchasePrice;
 
+  /// No description provided for @belowCost.
+  ///
+  /// In en, this message translates to:
+  /// **'This price is below what the item cost'**
+  String get belowCost;
+
+  /// No description provided for @stockOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String stockOnHand(String count);
+
+  /// No description provided for @profitOnCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} on cost'**
+  String profitOnCost(String percent);
+
   /// No description provided for @mrp.
   ///
   /// In en, this message translates to:

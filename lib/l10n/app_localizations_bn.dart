@@ -1291,6 +1291,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get purchasePrice => 'ক্রয়মূল্য';
 
   @override
+  String get belowCost => 'এই দাম ক্রয়মূল্যের চেয়ে কম';
+
+  @override
+  String stockOnHand(String count) {
+    return '$count স্টকে আছে';
+  }
+
+  @override
+  String profitOnCost(String percent) {
+    return 'ক্রয়মূল্যের $percent';
+  }
+
+  @override
   String get mrp => 'এমআরপি';
 
   @override
