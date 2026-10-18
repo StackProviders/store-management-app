@@ -32,6 +32,7 @@ class PurchasesListScreen extends ConsumerStatefulWidget {
 }
 
 class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
+  final _searchController = TextEditingController();
   String _search = '';
   DateRangeValue _range = DateRangeValue.all();
   // paid / due / partial / unpaid; Paid and Payable on the summary set it.
@@ -39,6 +40,20 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
 
   /// Tapping a summary figure filters to it; tapping it again clears it.
   void _togglePayment(String value) => setState(() => _paymentStatus = _paymentStatus == value ? null : value);
+
+  /// Scan a product's barcode or a serial to find the purchases it appears in.
+  Future<void> _scan() async {
+    final code = await scanOnce(context, title: context.l10n.scanBarcode);
+    if (code == null || !mounted) return;
+    _searchController.text = code;
+    setState(() => _search = code);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +78,12 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SearchField(hint: context.l10n.referenceOrSupplier, onChanged: (v) => setState(() => _search = v)),
+            child: SearchField(
+              controller: _searchController,
+              hint: context.l10n.searchPurchasesHint,
+              onChanged: (v) => setState(() => _search = v),
+              trailing: IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+            ),
           ),
           FilterBar(children: [
             DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),

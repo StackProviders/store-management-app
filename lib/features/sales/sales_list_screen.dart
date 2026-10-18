@@ -13,6 +13,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart';
+import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import 'sale_detail_screen.dart' show shareOrPrintInvoice;
 
@@ -24,6 +25,7 @@ class SalesListScreen extends ConsumerStatefulWidget {
 }
 
 class _SalesListScreenState extends ConsumerState<SalesListScreen> {
+  final _searchController = TextEditingController();
   String _search = '';
   // The last 30 days first: recent sales, never an empty list on the 1st of
   // the month. "All time" pages through everything as the list scrolls.
@@ -32,17 +34,43 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   // paid / due / partial / unpaid; Received and Due on the summary set it.
   String? _paymentStatus;
 
+  /// A search always runs over every sale. The invoice someone is hunting for
+  /// — by serial, by item, by phone number — is usually older than whatever
+  /// period happens to be on screen, and a search that quietly stopped at the
+  /// period just answered "No sales match". The period applies to browsing,
+  /// so it comes back, untouched, the moment the search is cleared.
+  bool get _searching => _search.isNotEmpty;
+
   Map<String, dynamic> get _query => {
         'search': _search,
         ...paymentFilterQuery(_paymentStatus, status: _status, settledStatus: 'completed'),
-        ..._range.toQuery(),
+        if (!_searching) ..._range.toQuery(),
       };
+
+  void _searchChanged(String value) => setState(() => _search = value);
+
+  void _pickRange(DateRangeValue range) => setState(() => _range = range);
 
   /// Tapping a summary figure filters to it; tapping it again clears it.
   void _togglePayment(String value) => setState(() {
         _paymentStatus = _paymentStatus == value ? null : value;
         if (_paymentStatus != null && _status == 'draft') _status = null;
       });
+
+  /// Scan a product's barcode or a serial to find the sales it appears in.
+  /// The code goes in the search box so it is visible and easy to clear.
+  Future<void> _scan() async {
+    final code = await scanOnce(context, title: context.l10n.scanBarcode);
+    if (code == null || !mounted) return;
+    _searchController.text = code;
+    _searchChanged(code);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,21 +91,30 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillSegments<DateRangePreset>(
-              expand: true,
-              segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
-              selected: _range.preset,
-              onChanged: (preset) => setState(() => _range = preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
+          // The period is for browsing. While searching it is not applied, so
+          // it is not shown either: no control may claim to narrow results it
+          // is not narrowing.
+          if (!_searching)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+              child: PillSegments<DateRangePreset>(
+                expand: true,
+                segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
+                selected: _range.preset,
+                onChanged: (preset) => _pickRange(preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SearchField(hint: l10n.searchSalesHint, onChanged: (v) => setState(() => _search = v)),
+            child: SearchField(
+              controller: _searchController,
+              hint: l10n.searchSalesHint,
+              onChanged: _searchChanged,
+              trailing: IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+            ),
           ),
           FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+            if (!_searching) DateRangeChip(value: _range, onChanged: _pickRange),
             OptionFilterChip<String>(
               label: l10n.payment,
               value: _paymentStatus,
@@ -98,15 +135,19 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               reloadKey: reload,
               liveKey: live,
               pageSize: 30,
-              header: _SalesSummary(
-                query: _range.toQuery(),
-                // Only the range changes the figures: a filter tap keeps the card on screen.
-                reloadKey: Object.hash(_range.key, live),
-                showProfit: store?.viewPurchasePrice ?? false,
-                rangeLabel: _range.label,
-                payment: _paymentStatus,
-                onPayment: _togglePayment,
-              ),
+              // A period total says nothing about what a search turned up, and
+              // it pushes the matches off the screen, so searching drops it.
+              header: _searching
+                  ? null
+                  : _SalesSummary(
+                      query: _range.toQuery(),
+                      // Only the range changes the figures: a filter tap keeps the card on screen.
+                      reloadKey: Object.hash(_range.key, live),
+                      showProfit: store?.viewPurchasePrice ?? false,
+                      rangeLabel: _range.label,
+                      payment: _paymentStatus,
+                      onPayment: _togglePayment,
+                    ),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
               // Rows come newest-created first, so days follow createdAt.
               sectionOf: (sale) => (sale.createdAt ?? sale.date) == null ? null : isoDay((sale.createdAt ?? sale.date)!),
@@ -131,7 +172,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
         icon: AppIcons.sales,
         title: l10n.noSalesInRange(_range.label),
         action: OutlinedButton.icon(
-          onPressed: () => setState(() => _range = DateRangeValue.all()),
+          onPressed: () => _pickRange(DateRangeValue.all()),
           icon: const Icon(AppIcons.calendar),
           label: Text(l10n.showAllTime),
         ),

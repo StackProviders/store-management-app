@@ -413,6 +413,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? warranty = line.warrantyLabel;
     final customControllers = {for (final f in _settings.customFields) f.name: TextEditingController(text: line.customFields[f.name] ?? '')};
     final maxPrice = line.item.maxSalePrice;
+    final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -427,7 +428,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(line.item.name, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  _LineItemInfo(line: line, price: price, showCost: showCost),
                   const SizedBox(height: Insets.lg),
                   MoneyField(
                     controller: price,
@@ -1063,6 +1064,120 @@ class _LineCard extends StatelessWidget {
               ),
             ],
           ),
+    );
+  }
+}
+
+/// What the till needs to know about the item being priced.
+///
+/// Cost and profit are for the roles the server grants `viewPurchasePrice`
+/// to — owner and manager. A seller's catalog does not carry a purchase price
+/// at all (the API omits the field), so [showCost] is a second lock on a door
+/// the server already holds shut.
+class _LineItemInfo extends StatelessWidget {
+  const _LineItemInfo({required this.line, required this.price, required this.showCost});
+
+  final CartLine line;
+  final TextEditingController price;
+  final bool showCost;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final item = line.item;
+    final facts = [
+      ?item.itemCode,
+      if (item.tracksStock) l10n.stockOnHand('${formatNumber(item.currentStock)} ${item.unit?.shortName ?? ''}'.trim()),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 44),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  if (facts.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(facts.join(' · '), style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (showCost && item.purchasePrice != null) ...[
+          const SizedBox(height: Insets.md),
+          // Rebuilds as the price is typed: the profit on the price being
+          // entered is the point of showing the cost here at all.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: price,
+            builder: (context, value, _) => _CostCard(cost: item.purchasePrice!, unitPrice: parseMoney(value.text)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Cost of the item and what the entered price earns on it, per unit.
+class _CostCard extends StatelessWidget {
+  const _CostCard({required this.cost, required this.unitPrice});
+
+  final int cost;
+  final int unitPrice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final profit = unitPrice - cost;
+    final belowCost = profit < 0;
+    final tone = belowCost ? context.status.danger : context.status.success;
+    // A preview for the person at the till; the server decides the real
+    // figures on the invoice.
+    final onCost = cost > 0 ? formatNumber((profit / cost * 100).round()) : null;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.xs),
+      decoration: BoxDecoration(
+        color: context.palette.field,
+        borderRadius: Radii.card,
+        border: Border.all(color: context.palette.hairline),
+      ),
+      child: Column(
+        children: [
+          KeyValueRow(l10n.purchasePrice, formatMoney(cost)),
+          KeyValueRow(
+            l10n.profit,
+            null,
+            valueWidget: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (belowCost) ...[
+                  Icon(AppIcons.warning, size: 14, color: tone),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
+                  style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: tone),
+                  textAlign: TextAlign.right,
+                ),
+              ],
+            ),
+          ),
+          if (belowCost)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(l10n.belowCost, style: context.text.bodySmall?.copyWith(color: tone)),
+            ),
+        ],
+      ),
     );
   }
 }

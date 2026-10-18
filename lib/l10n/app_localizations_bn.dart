@@ -1291,6 +1291,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get purchasePrice => 'ক্রয়মূল্য';
 
   @override
+  String get belowCost => 'এই দাম ক্রয়মূল্যের চেয়ে কম';
+
+  @override
+  String stockOnHand(String count) {
+    return '$count স্টকে আছে';
+  }
+
+  @override
+  String profitOnCost(String percent) {
+    return 'ক্রয়মূল্যের $percent';
+  }
+
+  @override
   String get mrp => 'এমআরপি';
 
   @override
@@ -2065,6 +2078,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get referenceOrSupplier => 'রেফারেন্স বা সাপ্লায়ার';
 
   @override
+  String get searchPurchasesHint => 'রেফারেন্স, সাপ্লায়ার, পণ্য বা সিরিয়াল';
+
+  @override
   String get noPurchasesYet => 'এখনো কোনো ক্রয় নেই';
 
   @override
@@ -2757,6 +2773,25 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noCategoriesYet => 'এখনো কোনো ক্যাটাগরি নেই';
+
+  @override
+  String get categoryCreated => 'ক্যাটাগরি যোগ হয়েছে';
+
+  @override
+  String get noCategoryMatches => 'এই নামে কোনো ক্যাটাগরি নেই';
+
+  @override
+  String get searchCategories => 'ক্যাটাগরি খুঁজুন';
+
+  @override
+  String categoriesSelectedCount(String count) {
+    return '$countটি বাছাই করা';
+  }
+
+  @override
+  String moreCount(String count) {
+    return 'আরও $countটি';
+  }
 
   @override
   String itemsCountPlain(int count) {

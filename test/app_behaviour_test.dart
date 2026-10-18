@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/app_gate.dart';
+import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/network/api_client.dart';
 import 'package:store_management_app/core/pdf/documents_pdf.dart';
@@ -12,6 +14,11 @@ import 'package:store_management_app/core/widgets/form_guard.dart';
 import 'package:store_management_app/core/widgets/hardware_scanner.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
+import 'package:store_management_app/features/sales/sales_list_screen.dart';
+import 'package:store_management_app/l10n/l10n.dart';
+
+import 'screens/fixtures.dart';
+import 'screens/harness.dart';
 
 void main() {
   group('versions', () {
@@ -206,6 +213,139 @@ void main() {
     await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
+  });
+
+  group('sales search looks beyond the default period', () {
+    /// Settle the tree, then drain the bare timers flutter_animate uses for
+    /// entrance delays — they outlive pumpAndSettle and fail the test's
+    /// "no pending timers" check.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    /// The `/sales` query of every page the list asked for.
+    Future<List<Map<String, dynamic>>> run(WidgetTester tester, {required bool pickRangeFirst}) async {
+      final asked = <Map<String, dynamic>>[];
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/sales': (options) {
+          asked.add(Map.of(options.queryParameters));
+          return page(sales());
+        },
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides.cast(),
+          child: MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return child!;
+            },
+            home: const SalesListScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      if (pickRangeFirst) {
+        // Touch the period controls, as someone browsing would.
+        await tester.tap(find.text('All time').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Last 30 days').first);
+        await tester.pumpAndSettle();
+      }
+      asked.clear();
+
+      await tester.enterText(find.byType(TextField).first, 'SE1772199450858');
+      // Past the search box's debounce.
+      await tester.pump(const Duration(milliseconds: 400));
+      await settle(tester);
+      return asked;
+    }
+
+    testWidgets('a search drops the default 30-day window', (tester) async {
+      final asked = await run(tester, pickRangeFirst: false);
+      expect(asked, isNotEmpty, reason: 'the list should have reloaded for the search');
+      expect(asked.last['search'], 'SE1772199450858');
+      expect(asked.last.containsKey('from'), isFalse, reason: 'a search covers all time');
+    });
+
+    testWidgets('a period the user tapped does not narrow the search either', (tester) async {
+      final asked = await run(tester, pickRangeFirst: true);
+      expect(asked.last['search'], 'SE1772199450858');
+      expect(asked.last.containsKey('from'), isFalse, reason: 'every search covers all time');
+    });
+
+    testWidgets('the period comes back, unchanged, when the search is cleared', (tester) async {
+      final asked = await run(tester, pickRangeFirst: true);
+      expect(find.text('Last 30 days'), findsNothing, reason: 'the period does not apply while searching');
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump(const Duration(milliseconds: 400));
+      await settle(tester);
+
+      expect(find.text('Last 30 days'), findsWidgets);
+      expect(asked.last.containsKey('from'), isTrue, reason: 'browsing is back in its period');
+    });
+  });
+
+  group('cost on a till line follows the role, not the screen', () {
+    /// Opens the POS with a saved cart and taps the Samsung line.
+    Future<void> openLine(WidgetTester tester, {required String role}) async {
+      final overrides = await baseOverrides(
+        routes(),
+        prefs: posDraftPrefs(),
+        store: demoStore(role: role),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [...overrides, catalogProvider.overrideWith(FakeCatalog.new)].cast(),
+          child: MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return child!;
+            },
+            home: const PosScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Samsung Galaxy A35'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('an owner sees what it cost and what the price earns', (tester) async {
+      await openLine(tester, role: 'owner');
+      expect(find.text('Purchase price'), findsOneWidget);
+      expect(find.text('Profit'), findsOneWidget);
+      expect(find.textContaining('on cost'), findsOneWidget);
+    });
+
+    testWidgets('a manager sees it too', (tester) async {
+      await openLine(tester, role: 'manager');
+      expect(find.text('Purchase price'), findsOneWidget);
+      expect(find.text('Profit'), findsOneWidget);
+    });
+
+    testWidgets('a seller never does', (tester) async {
+      await openLine(tester, role: 'seller');
+      // Apply only exists on the sheet, so the gate is what hid the cost —
+      // not a sheet that failed to open.
+      expect(find.text('Apply'), findsOneWidget, reason: 'the sheet still opened');
+      expect(find.text('Purchase price'), findsNothing);
+      expect(find.text('Profit'), findsNothing);
+      expect(find.textContaining('on cost'), findsNothing);
+    });
   });
 }
 

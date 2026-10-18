@@ -2426,6 +2426,24 @@ abstract class AppLocalizations {
   /// **'Purchase price'**
   String get purchasePrice;
 
+  /// No description provided for @belowCost.
+  ///
+  /// In en, this message translates to:
+  /// **'This price is below what the item cost'**
+  String get belowCost;
+
+  /// No description provided for @stockOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String stockOnHand(String count);
+
+  /// No description provided for @profitOnCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} on cost'**
+  String profitOnCost(String percent);
+
   /// No description provided for @mrp.
   ///
   /// In en, this message translates to:
@@ -3836,6 +3854,12 @@ abstract class AppLocalizations {
   /// **'Reference or supplier'**
   String get referenceOrSupplier;
 
+  /// No description provided for @searchPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference, supplier, item or serial'**
+  String get searchPurchasesHint;
+
   /// No description provided for @noPurchasesYet.
   ///
   /// In en, this message translates to:
@@ -5065,6 +5089,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No categories yet'**
   String get noCategoriesYet;
+
+  /// No description provided for @categoryCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Category added'**
+  String get categoryCreated;
+
+  /// No description provided for @noCategoryMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No category by that name'**
+  String get noCategoryMatches;
+
+  /// No description provided for @searchCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get searchCategories;
+
+  /// No description provided for @categoriesSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String categoriesSelectedCount(String count);
+
+  /// No description provided for @moreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String moreCount(String count);
 
   /// No description provided for @itemsCountPlain.
   ///

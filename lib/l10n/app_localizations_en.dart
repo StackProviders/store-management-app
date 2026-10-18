@@ -1335,6 +1335,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchasePrice => 'Purchase price';
 
   @override
+  String get belowCost => 'This price is below what the item cost';
+
+  @override
+  String stockOnHand(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String profitOnCost(String percent) {
+    return '$percent on cost';
+  }
+
+  @override
   String get mrp => 'MRP';
 
   @override
@@ -2117,6 +2130,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get referenceOrSupplier => 'Reference or supplier';
 
   @override
+  String get searchPurchasesHint => 'Reference, supplier, item or serial';
+
+  @override
   String get noPurchasesYet => 'No purchases yet';
 
   @override
@@ -2832,6 +2848,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCategoriesYet => 'No categories yet';
+
+  @override
+  String get categoryCreated => 'Category added';
+
+  @override
+  String get noCategoryMatches => 'No category by that name';
+
+  @override
+  String get searchCategories => 'Search categories';
+
+  @override
+  String categoriesSelectedCount(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String moreCount(String count) {
+    return '$count more';
+  }
 
   @override
   String itemsCountPlain(int count) {

@@ -234,6 +234,30 @@ Map<String, Object> salesSummary() => {
       'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200},
     };
 
+/// More than the item form shows inline, so the screenshots cover the
+/// "N more" affordance as well as the suggestions.
+List<Map<String, Object?>> categories() => [
+      for (final (i, name) in [
+        (1, 'Smartphones'),
+        (2, 'Chargers'),
+        (3, 'Audio'),
+        (4, 'Power banks'),
+        (5, 'Cables'),
+        (6, 'Wearables'),
+        (7, 'Adapters'),
+        (8, 'Cases & covers'),
+        (9, 'Memory cards'),
+        (10, 'Screen protectors'),
+        (11, 'Smart home'),
+        (12, 'Speakers'),
+      ])
+        {'id': 'c$i', 'name': name, 'sortOrder': i},
+    ];
+
+final _categoryIdByName = {
+  for (final category in categories()) category['name'] as String: category['id'] as String,
+};
+
 List<Map<String, Object?>> items() => [
       for (final (i, name, code, price, stock, category) in [
         (1, 'Redmi Note 13 (8/256)', 'RN13-8256', 24500, 2, 'Smartphones'),
@@ -255,6 +279,7 @@ List<Map<String, Object?>> items() => [
           'minStockAlert': 5,
           'stockManagement': true,
           'categoryName': category,
+          'categoryIds': [if (_categoryIdByName[category] != null) _categoryIdByName[category]!],
           'unit': {'id': 'u1', 'name': 'Pieces', 'shortName': 'pcs'},
           'images': <String>[],
         },
@@ -297,5 +322,5 @@ Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false
       '/payments/summary': (_) => {'data': {'totalAmount': 111500, 'count': 4}},
       '/parties/p3/transactions': (_) => partyActivity(),
       '/parties': (_) => page(parties()),
-      '/catalog/sync': (_) => {'data': {'serverTime': DateTime.now().toIso8601String(), 'items': items(), 'categories': <Object>[], 'units': <Object>[], 'ids': items().map((e) => e['id']).toList()}},
+      '/catalog/sync': (_) => {'data': {'serverTime': DateTime.now().toIso8601String(), 'items': items(), 'categories': categories(), 'units': <Object>[], 'ids': items().map((e) => e['id']).toList()}},
     };

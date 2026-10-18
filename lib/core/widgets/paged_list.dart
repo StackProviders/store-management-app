@@ -306,16 +306,28 @@ class _SearchFieldState extends State<SearchField> {
   Timer? _debounce;
 
   @override
+  void initState() {
+    super.initState();
+    // The owner may fill the field itself (a scanned barcode): follow the
+    // controller so the clear button appears for that text too.
+    _controller.addListener(_textChanged);
+  }
+
+  @override
   void dispose() {
     _debounce?.cancel();
+    _controller.removeListener(_textChanged);
     if (widget.controller == null) _controller.dispose();
     super.dispose();
+  }
+
+  void _textChanged() {
+    if (mounted) setState(() {});
   }
 
   void _changed(String value) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () => widget.onChanged(value.trim()));
-    setState(() {});
   }
 
   @override
