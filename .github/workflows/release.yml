@@ -105,6 +105,7 @@ jobs:
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_STORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
           HAS_ENV: ${{ secrets.ENV_PROD_JSON != '' }}
           HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN != '' }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -114,9 +115,18 @@ jobs:
           [ "$GITHUB_REF" = refs/heads/main ] || [ "$DRY_RUN" = true ] || fail "Release from main (this run is on $GITHUB_REF)"
           [ "$HAS_KEYSTORE" = true ] || fail 'Signing secrets are missing: without them the APK would be signed with the debug key and could never update installed copies'
           [ "$HAS_ENV" = true ] || fail 'ENV_PROD_JSON secret is missing'
-          # Checked here so a missing PAT fails in seconds, not after the build.
-          [ "$HAS_RELEASES_TOKEN" = true ] || [ "$DRY_RUN" = true ] \
-            || fail "RELEASES_REPO_TOKEN secret is missing: it is the PAT with contents:write on $RELEASES_REPO, where releases are published"
+          # Checked here so a bad PAT fails in seconds rather than after a
+          # 40-minute build, with the release half done. Existence first, for a
+          # clearer message, then whether it can actually write to the repo:
+          # a token scoped to the wrong repo, or missing Contents: write, looks
+          # fine until `gh release create` refuses it.
+          if [ "$DRY_RUN" != true ]; then
+            [ "$HAS_RELEASES_TOKEN" = true ] \
+              || fail "RELEASES_REPO_TOKEN secret is missing: it is the PAT with contents:write on $RELEASES_REPO, where releases are published"
+            push=$(GH_TOKEN="$RELEASES_TOKEN" gh api "repos/$RELEASES_REPO" --jq .permissions.push 2>/dev/null || echo unreachable)
+            [ "$push" = true ] \
+              || fail "RELEASES_REPO_TOKEN can't write to $RELEASES_REPO (got '$push'). It needs Contents: Read and write on that repository, and an organization token may still be awaiting approval."
+          fi
 
           line=$(grep -E '^version:' pubspec.yaml)
           [[ "$line" =~ ^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)[[:space:]]*$ ]] || fail 'pubspec.yaml version must look like 1.2.3+45'
