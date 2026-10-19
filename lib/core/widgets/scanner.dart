@@ -803,9 +803,18 @@ class _ReaderScanScreenState extends ConsumerState<ReaderScanScreen> {
   }
 }
 
+// `rootNavigator: true` matters on the tab screens (Sales, Items, Parties).
+// Their Navigator is a StatefulShellBranch's, which lives inside the shell's
+// IndexedStack. A route pushed there is a child of that stack, not a page over
+// the app: the scanner mounted and ran (camera on, ML Kit decoding) but never
+// painted, Back didn't reach it, and the shell then stopped switching tabs —
+// the tab bar moved while the body stayed on the old branch. The root
+// navigator is the one `fullscreenDialog` means, and it leaves the branches
+// alone.
+
 /// Opens the scanner and returns one code (or null).
 Future<String?> scanOnce(BuildContext context, {String? title, String? hint}) {
-  return Navigator.of(context).push<String>(
+  return Navigator.of(context, rootNavigator: true).push<String>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => DeviceCaps.cameraScanner ? ScannerScreen(title: title, hint: hint) : ReaderScanScreen(title: title, hint: hint),
@@ -815,7 +824,7 @@ Future<String?> scanOnce(BuildContext context, {String? title, String? hint}) {
 
 /// Opens the scanner in continuous mode.
 Future<void> scanContinuous(BuildContext context, {required FutureOr<bool> Function(String) onScan, String? title, String? hint}) {
-  return Navigator.of(context).push<void>(
+  return Navigator.of(context, rootNavigator: true).push<void>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => DeviceCaps.cameraScanner
