@@ -115,17 +115,26 @@ jobs:
           [ "$GITHUB_REF" = refs/heads/main ] || [ "$DRY_RUN" = true ] || fail "Release from main (this run is on $GITHUB_REF)"
           [ "$HAS_KEYSTORE" = true ] || fail 'Signing secrets are missing: without them the APK would be signed with the debug key and could never update installed copies'
           [ "$HAS_ENV" = true ] || fail 'ENV_PROD_JSON secret is missing'
-          # Checked here so a bad PAT fails in seconds rather than after a
-          # 40-minute build, with the release half done. Existence first, for a
-          # clearer message, then whether it can actually write to the repo:
-          # a token scoped to the wrong repo, or missing Contents: write, looks
-          # fine until `gh release create` refuses it.
-          if [ "$DRY_RUN" != true ]; then
-            [ "$HAS_RELEASES_TOKEN" = true ] \
-              || fail "RELEASES_REPO_TOKEN secret is missing: it is the PAT with contents:write on $RELEASES_REPO, where releases are published"
+          # Asked here so a bad PAT fails in seconds rather than after a
+          # 40-minute build, with the release half done: a token scoped to the
+          # wrong repository, or without Contents: write, looks fine until
+          # `gh release create` refuses it. A dry run only warns, so a branch
+          # can still rehearse a build without holding the secret.
+          if [ "$HAS_RELEASES_TOKEN" = true ]; then
             push=$(GH_TOKEN="$RELEASES_TOKEN" gh api "repos/$RELEASES_REPO" --jq .permissions.push 2>/dev/null || echo unreachable)
-            [ "$push" = true ] \
-              || fail "RELEASES_REPO_TOKEN can't write to $RELEASES_REPO (got '$push'). It needs Contents: Read and write on that repository, and an organization token may still be awaiting approval."
+          else
+            push=missing
+          fi
+          if [ "$push" = true ]; then
+            echo "RELEASES_REPO_TOKEN can publish to $RELEASES_REPO."
+          else
+            case "$push" in
+              missing) why="RELEASES_REPO_TOKEN secret is missing" ;;
+              unreachable) why="RELEASES_REPO_TOKEN cannot read $RELEASES_REPO: wrong resource owner or repository, or the token has expired" ;;
+              *) why="RELEASES_REPO_TOKEN cannot write to $RELEASES_REPO" ;;
+            esac
+            why="$why. It needs Contents: Read and write on $RELEASES_REPO, and an organization token may still be waiting for an owner to approve it."
+            if [ "$DRY_RUN" = true ]; then echo "::warning::$why"; else fail "$why"; fi
           fi
 
           line=$(grep -E '^version:' pubspec.yaml)
