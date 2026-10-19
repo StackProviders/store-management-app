@@ -408,6 +408,14 @@ class AppSettingsScreen extends ConsumerWidget {
             value: prefs.scanVibrate,
             onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
           ),
+          SwitchListTile(
+            secondary: const Icon(AppIcons.zoomIn),
+            title: Text(l10n.autoZoomOnScan),
+            subtitle: Text(l10n.autoZoomOnScanHint),
+            isThreeLine: true,
+            value: prefs.scanAutoZoom,
+            onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
+          ),
           SectionLabel(l10n.data),
           ListTile(
             leading: const Icon(AppIcons.sync),

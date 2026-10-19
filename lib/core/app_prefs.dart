@@ -6,20 +6,41 @@ import 'providers.dart';
 /// Device-level preferences from App settings (FEATURES.md §1 "App settings").
 /// They survive sign-out: they describe the phone, not the user's data.
 class AppPrefs {
-  const AppPrefs({this.invoiceFormat = 'ask', this.scanSound = true, this.scanVibrate = true, this.language});
+  const AppPrefs({
+    this.invoiceFormat = 'ask',
+    this.scanSound = true,
+    this.scanVibrate = true,
+    this.scanAutoZoom = false,
+    this.language,
+  });
 
   /// `ask` (choose each time), `a4` or `roll80` (80 mm receipt printer).
   final String invoiceFormat;
   final bool scanSound;
   final bool scanVibrate;
 
+  /// Step the scanner's zoom on its own until a code is read. Off by default:
+  /// it moves the picture while someone is still aiming, which is worse than
+  /// useless for a barcode already filling the frame. On for the shops whose
+  /// labels are small or out of reach.
+  final bool scanAutoZoom;
+
   /// `en`, `bn`, or null to follow the phone's language.
   final String? language;
 
-  AppPrefs copyWith({String? invoiceFormat, bool? scanSound, bool? scanVibrate, String? language, bool systemLanguage = false}) => AppPrefs(
+  AppPrefs copyWith({
+    String? invoiceFormat,
+    bool? scanSound,
+    bool? scanVibrate,
+    bool? scanAutoZoom,
+    String? language,
+    bool systemLanguage = false,
+  }) =>
+      AppPrefs(
         invoiceFormat: invoiceFormat ?? this.invoiceFormat,
         scanSound: scanSound ?? this.scanSound,
         scanVibrate: scanVibrate ?? this.scanVibrate,
+        scanAutoZoom: scanAutoZoom ?? this.scanAutoZoom,
         language: systemLanguage ? null : (language ?? this.language),
       );
 }
@@ -28,6 +49,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
   static const _kInvoice = 'pref.invoiceFormat';
   static const _kScanSound = 'pref.scanSound';
   static const _kScanVibrate = 'pref.scanVibrate';
+  static const _kScanAutoZoom = 'pref.scanAutoZoom';
   static const _kLanguage = 'pref.language';
 
   @override
@@ -37,6 +59,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
       invoiceFormat: prefs.getString(_kInvoice) ?? 'ask',
       scanSound: prefs.getBool(_kScanSound) ?? true,
       scanVibrate: prefs.getBool(_kScanVibrate) ?? true,
+      scanAutoZoom: prefs.getBool(_kScanAutoZoom) ?? false,
       language: prefs.getString(_kLanguage),
     );
   }
@@ -54,6 +77,11 @@ class AppPrefsController extends Notifier<AppPrefs> {
   Future<void> setScanVibrate(bool on) async {
     state = state.copyWith(scanVibrate: on);
     await ref.read(preferencesProvider).setBool(_kScanVibrate, on);
+  }
+
+  Future<void> setScanAutoZoom(bool on) async {
+    state = state.copyWith(scanAutoZoom: on);
+    await ref.read(preferencesProvider).setBool(_kScanAutoZoom, on);
   }
 
   Future<void> setLanguage(String? code) async {

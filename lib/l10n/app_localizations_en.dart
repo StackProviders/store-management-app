@@ -827,6 +827,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibrateOnScan => 'Vibrate on scan';
 
   @override
+  String get autoZoomOnScan => 'Auto zoom while scanning';
+
+  @override
+  String get autoZoomOnScanHint =>
+      'Zooms in and out on its own until a code is read. Useful for small or out-of-reach labels.';
+
+  @override
   String get data => 'Data';
 
   @override

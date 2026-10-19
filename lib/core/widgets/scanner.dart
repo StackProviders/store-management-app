@@ -47,10 +47,11 @@ const _holdZoomAfterRead = Duration(seconds: 6);
 /// POS, bulk serial receiving and the serial manager.
 ///
 /// Small labels: the camera runs at 1080p (Android's default 640Ã—480 loses
-/// thin bars), steps the zoom while nothing is read, and takes pinch-to-zoom,
-/// a zoom slider and tap-to-focus. A code can also be read from a photo
-/// (gallery or a full-resolution camera shot), which works when the preview
-/// can't focus close enough.
+/// thin bars), and takes pinch-to-zoom, a zoom slider and tap-to-focus. A code
+/// can also be read from a photo (gallery or a full-resolution camera shot),
+/// which works when the preview can't focus close enough. Stepping the zoom
+/// on its own while nothing is read is off unless App settings turn it on
+/// ([AppPrefs.scanAutoZoom]).
 class ScannerScreen extends ConsumerStatefulWidget {
   const ScannerScreen({super.key, this.title, this.onScan, this.hint});
 
@@ -94,6 +95,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   Timer? _assistTimer;
   DateTime _lastReadAt = DateTime.fromMillisecondsSinceEpoch(0);
 
+  /// Read once: changing the setting mid-scan would move the picture under
+  /// whoever is aiming.
+  late final bool _autoZoom = ref.read(appPrefsProvider).scanAutoZoom;
+
   Offset? _focusPoint;
   Timer? _focusTimer;
   bool _flash = false;
@@ -102,7 +107,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
-    _assistTimer = Timer.periodic(_assistInterval, (_) => _stepAssistZoom());
+    if (_autoZoom) _assistTimer = Timer.periodic(_assistInterval, (_) => _stepAssistZoom());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !context.reduceMotion) unawaited(_sweep.repeat(reverse: true));
     });
@@ -143,7 +148,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   }
 
   void _stepAssistZoom() {
-    if (!mounted || _manualZoom || _busy || _readingPhoto || !_controller.value.isRunning) return;
+    if (!_autoZoom || !mounted || _manualZoom || _busy || _readingPhoto || !_controller.value.isRunning) return;
     if (DateTime.now().difference(_lastReadAt) < _holdZoomAfterRead) return;
     _assistStep = (_assistStep + 1) % _assistZoomSteps.length;
     unawaited(_setZoom(_assistZoomSteps[_assistStep]));
@@ -404,7 +409,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _ZoomBar(value: _zoom, auto: !_manualZoom, onChanged: _zoomByUser, onReset: _resetZoom),
+                    _ZoomBar(value: _zoom, auto: _autoZoom && !_manualZoom, onChanged: _zoomByUser, onReset: _resetZoom),
                     const SizedBox(height: Insets.sm),
                     Align(
                       alignment: Alignment.centerLeft,
@@ -517,17 +522,20 @@ class _ZoomBar extends StatelessWidget {
               icon: const Icon(AppIcons.zoomIn, size: 20),
               onPressed: () => onChanged(value + 0.1),
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: ActionChip(
-                visualDensity: VisualDensity.compact,
-                backgroundColor: auto ? AppColors.brand : Colors.white.withValues(alpha: 0.15),
-                side: BorderSide.none,
-                labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
-                label: Text(auto ? l10n.autoZoom : l10n.resetZoom),
-                onPressed: auto ? null : onReset,
+            // With auto zoom off and the slider untouched there is nothing to
+            // say, so the chip stays out of the way.
+            if (auto || value > 0)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: auto ? AppColors.brand : Colors.white.withValues(alpha: 0.15),
+                  side: BorderSide.none,
+                  labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                  label: Text(auto ? l10n.autoZoom : l10n.resetZoom),
+                  onPressed: auto ? null : onReset,
+                ),
               ),
-            ),
           ],
         ),
       ),

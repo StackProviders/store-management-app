@@ -394,6 +394,8 @@
   "receipt80mmPrinter": "80 mm receipt (thermal printer)",
   "beepOnScan": "Beep on scan",
   "vibrateOnScan": "Vibrate on scan",
+  "autoZoomOnScan": "Auto zoom while scanning",
+  "autoZoomOnScanHint": "Zooms in and out on its own until a code is read. Useful for small or out-of-reach labels.",
   "data": "Data",
   "syncCatalogNow": "Sync catalog now",
   "itemsSavedOnDevice": "{count} items saved on this device",

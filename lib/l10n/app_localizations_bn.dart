@@ -825,6 +825,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get vibrateOnScan => 'স্ক্যানে ভাইব্রেশন';
 
   @override
+  String get autoZoomOnScan => 'স্ক্যানে অটো জুম';
+
+  @override
+  String get autoZoomOnScanHint =>
+      'কোড না পড়া পর্যন্ত নিজে থেকেই জুম কমায়-বাড়ায়। ছোট বা দূরের লেবেলের জন্য কাজে লাগে।';
+
+  @override
   String get data => 'ডেটা';
 
   @override

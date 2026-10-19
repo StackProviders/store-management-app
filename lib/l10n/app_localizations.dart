@@ -1634,6 +1634,18 @@ abstract class AppLocalizations {
   /// **'Vibrate on scan'**
   String get vibrateOnScan;
 
+  /// No description provided for @autoZoomOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto zoom while scanning'**
+  String get autoZoomOnScan;
+
+  /// No description provided for @autoZoomOnScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Zooms in and out on its own until a code is read. Useful for small or out-of-reach labels.'**
+  String get autoZoomOnScanHint;
+
   /// No description provided for @data.
   ///
   /// In en, this message translates to:
