@@ -54,6 +54,7 @@ jobs:
       label: ${{ steps.meta.outputs.label }}
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
+      assets: ${{ steps.draft.outputs.assets }}
     env:
       # Reading a public repo's releases needs no extra rights, so this job
       # keeps the built-in token; only the jobs that write use the PAT.
@@ -256,17 +257,9 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "dist/my-store-$LABEL-universal.apk"
           (cd "$symbols" && zip -qr "$GITHUB_WORKSPACE/dist/my-store-$LABEL-symbols.zip" .)
 
-      # Uploaded before the checks so a failed check leaves the APKs to
-      # inspect; only a job that passes them can be published. This is also
-      # how `publish` receives them, so it can't be dropped. One day is
-      # enough to inspect a failure: a published release keeps its own copy
-      # for good, and on a private repo this storage is metered.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: dist/
-          retention-days: 1
-
+      # Checked before anything leaves the runner: an APK signed with the
+      # wrong key, or carrying the wrong versionCode, must never reach the
+      # releases repo -- not even as a draft nobody has published yet.
       - name: Verify signatures and version codes
         env:
           BUILD: ${{ steps.meta.outputs.build }}
@@ -290,6 +283,51 @@ jobs:
             [ "$code" = "$BUILD" ] || { echo "::error::$apk has versionCode $code, expected $BUILD"; exit 1; }
             echo "ok  $(basename "$apk")  ($(du -m "$apk" | cut -f1) MB, signer ${digests:0:16}…)"
           done
+
+      # The APKs go straight to a draft release on the public releases repo
+      # rather than through Actions artifact storage. They are ~175 MB a run
+      # against this org's ~500 MB allowance, so one release filled it, and
+      # GitHub only recalculates usage every 6-12 h -- the quota stayed "full"
+      # long after the one-day artifacts had expired. That is what stopped
+      # 1.2.3: every APK built and verified, then upload-artifact failed with
+      # "Artifact storage quota has been hit" and nothing shipped. Release
+      # assets on a public repo are free and unmetered, and a draft is
+      # invisible until `publish` flips it.
+      - name: Upload to a draft release
+        id: draft
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          # A run that died after this step leaves a draft behind, and a draft
+          # carries no git tag, so the tag check in Preconditions cannot see
+          # it. Clear it, or a retry would add a second, half-filled draft.
+          # Guarded on isDraft: a published release is never touched here.
+          if [ "$(gh release view "$TAG" --repo "$RELEASES_REPO" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            echo "Removing the draft $TAG left by an earlier run."
+            gh release delete "$TAG" --repo "$RELEASES_REPO" --yes
+          fi
+          # No --target: this commit only exists in the (private) source repo,
+          # so GitHub tags the releases repo's default branch instead. The
+          # source commit is tagged separately once the release is live.
+          gh release create "$TAG" --repo "$RELEASES_REPO" --title "My Store $VERSION" \
+            --notes-file dist/notes.md --draft dist/*.apk dist/*.zip
+          count=$(ls dist/*.apk dist/*.zip | wc -l)
+          echo "assets=$count" >> "$GITHUB_OUTPUT"
+          echo "Draft $TAG holds $count builds, waiting on publish."
+
+      # Only for a run with no draft release to look at: one that failed, or a
+      # dry run, which publishes nothing. The happy path never touches metered
+      # storage.
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() || inputs.dry_run }}
+        with:
+          name: android
+          path: dist/
+          retention-days: 1
 
   # Runs after Android is live and adds its installer and zip to that release,
   # so a Windows problem never holds the phone update back. With dry_run it
@@ -338,13 +376,15 @@ jobs:
           -Output "my-store-${{ needs.android.outputs.label }}-windows-x64.zip"
           -Installer "my-store-${{ needs.android.outputs.label }}-windows-x64-setup.exe"
 
+      # The next step adds both to the release, which keeps them for good, so
+      # this is only for a run that failed or published nothing.
       - uses: actions/upload-artifact@v4
+        if: ${{ failure() || inputs.dry_run }}
         with:
           name: windows
           path: |
             my-store-*-windows-x64.zip
             my-store-*-windows-x64-setup.exe
-          # The next step adds both to the release, which keeps them for good.
           retention-days: 1
 
       - name: Add to the release
@@ -373,30 +413,24 @@ jobs:
       TAG: ${{ needs.android.outputs.tag }}
       VERSION: ${{ needs.android.outputs.version }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: android
-          path: dist
-
       - name: Publish
+        env:
+          EXPECTED_ASSETS: ${{ needs.android.outputs.assets }}
         run: |
           set -euo pipefail
-          # No --target: this commit only exists in the (private) source repo,
-          # so GitHub tags the releases repo's default branch instead. The
-          # source commit is tagged separately in the next step.
-          gh release create "$TAG" --repo "$RELEASES_REPO" --title "My Store $VERSION" \
-            --notes-file dist/notes.md --draft dist/*.apk dist/*.zip
-
-          # GitHub must hold every APK, fully uploaded, before the release goes live.
+          # The draft already holds the builds; GitHub must report every one of
+          # them fully uploaded before the release goes live.
           assets=$(gh release view "$TAG" --repo "$RELEASES_REPO" --json assets)
-          for file in dist/*.apk dist/*.zip; do
-            name=$(basename "$file")
-            size=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .size' <<<"$assets")
-            if [ "$size" != "$(stat -c %s "$file")" ]; then
-              echo "::error::$name is missing or incomplete on GitHub; the draft release $TAG was left unpublished"
-              exit 1
-            fi
-          done
+          count=$(jq -r '[.assets[] | select((.name | endswith(".apk")) or (.name | endswith(".zip")))] | length' <<<"$assets")
+          if [ "$count" != "$EXPECTED_ASSETS" ]; then
+            echo "::error::draft $TAG holds $count builds, expected $EXPECTED_ASSETS; left unpublished"
+            exit 1
+          fi
+          pending=$(jq -r '[.assets[] | select(.state != "uploaded") | .name] | join(", ")' <<<"$assets")
+          if [ -n "$pending" ]; then
+            echo "::error::incomplete on GitHub: $pending; the draft release $TAG was left unpublished"
+            exit 1
+          fi
 
           gh release edit "$TAG" --repo "$RELEASES_REPO" --draft=false --latest
           live=$(gh api "repos/$RELEASES_REPO/releases/latest" --jq .tag_name)
