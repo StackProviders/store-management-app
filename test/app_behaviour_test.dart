@@ -295,6 +295,84 @@ void main() {
     });
   });
 
+  group('deleting a sale from the list', () {
+    /// Long-presses the first sale row as [role] and returns the requests the
+    /// fake server saw, so the test can tell a real DELETE from a no-op.
+    Future<List<String>> openRowActions(WidgetTester tester, {required StoreContext store}) async {
+      // A phone, as in test/screens: the sheet's rows need the height.
+      tester.view.physicalSize = phoneSize * 2.5;
+      tester.view.devicePixelRatio = 2.5;
+      addTearDown(tester.view.reset);
+
+      final seen = <String>[];
+      final overrides = await baseOverrides(
+        {
+          ...routes(),
+          '/sales/sa1': (o) {
+            seen.add('${o.method} /sales/sa1');
+            return {'data': {'success': true}};
+          },
+        },
+        store: store,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides.cast(),
+          child: MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return child!;
+            },
+            home: const SalesListScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.text('Karim Traders').first);
+      await tester.pumpAndSettle();
+      return seen;
+    }
+
+    testWidgets('a seller is offered it and the server is asked to delete', (tester) async {
+      final seen = await openRowActions(tester, store: demoStore(role: 'seller'));
+      expect(find.text('Delete'), findsOneWidget, reason: 'a seller deletes their own invoices');
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      // The confirm step stands between the sheet and the reversal.
+      expect(find.text('Delete sale'), findsWidgets);
+      expect(seen, isEmpty, reason: 'nothing leaves until it is confirmed');
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete sale').last);
+      await tester.pumpAndSettle();
+      expect(seen, ['DELETE /sales/sa1']);
+    });
+
+    testWidgets('a role without sales:delete is not', (tester) async {
+      await openRowActions(
+        tester,
+        store: StoreContext(
+          id: 's1',
+          name: 'Shakib Electronics',
+          role: 'viewer',
+          memberId: 'm1',
+          permissions: const {'sales': ['read']},
+          viewPurchasePrice: false,
+          manageAllSales: false,
+          itemSettings: ItemSettings.fromJson(const {}),
+        ),
+      );
+      expect(find.text('Delete'), findsNothing);
+    });
+  });
+
   group('cost on a till line follows the role, not the screen', () {
     /// Opens the POS with a saved cart and taps the Samsung line.
     Future<void> openLine(WidgetTester tester, {required String role}) async {

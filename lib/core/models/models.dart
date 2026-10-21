@@ -208,6 +208,7 @@ class StoreContext {
     required this.memberId,
     required this.permissions,
     required this.viewPurchasePrice,
+    required this.manageAllSales,
     required this.itemSettings,
   });
 
@@ -219,6 +220,12 @@ class StoreContext {
   final String memberId;
   final Map<String, List<String>> permissions;
   final bool viewPurchasePrice;
+
+  /// Owner / manager. Without it this member sees and deletes only the
+  /// invoices they created, so UI over rows that may belong to someone else
+  /// (a party's timeline, a sales return) asks for this instead of
+  /// `can('sales', 'delete')`.
+  final bool manageAllSales;
   final ItemSettings itemSettings;
 
   factory StoreContext.fromJson(Json json) {
@@ -236,6 +243,7 @@ class StoreContext {
           entry.key: (entry.value is List) ? (entry.value as List).map((e) => e.toString()).toList() : <String>[],
       },
       viewPurchasePrice: json.obj('criteria').boolean('viewPurchasePrice'),
+      manageAllSales: json.obj('criteria').boolean('manageAllSales'),
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
     );
   }

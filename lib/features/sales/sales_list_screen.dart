@@ -189,7 +189,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   }
 }
 
-/// Sale row; long-press for share / collect / edit (docs/UI_UX.md §4).
+/// Sale row; long-press for share / collect / edit / delete (docs/UI_UX.md §4).
 class SaleTile extends ConsumerWidget {
   const SaleTile({super.key, required this.sale, this.highlight});
   final Sale sale;
@@ -208,19 +208,25 @@ class SaleTile extends ConsumerWidget {
         if (!sale.isDraft) 'share',
         if (sale.due > 0 && sale.partyId != null && (store?.can('payment', 'create') ?? false)) 'collect',
         if (store?.can('sales', 'update') ?? false) 'edit',
+        // A seller holds this for their own invoices, which is all this list
+        // ever shows them; the server checks the author either way.
+        if (store?.can('sales', 'delete') ?? false) 'delete',
       ],
       label: (o) => switch (o) {
         'share' => context.l10n.shareInvoice,
         'collect' => context.l10n.collectAmount(formatMoney(sale.due)),
         'edit' => context.l10n.edit,
+        'delete' => context.l10n.delete,
         _ => context.l10n.view,
       },
       icon: (o) => switch (o) {
         'share' => AppIcons.share,
         'collect' => AppIcons.payments,
         'edit' => AppIcons.edit,
+        'delete' => AppIcons.delete,
         _ => AppIcons.sales,
       },
+      destructive: (o) => o == 'delete',
     );
     if (!context.mounted) return;
     switch (action) {
@@ -232,7 +238,29 @@ class SaleTile extends ConsumerWidget {
         await context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}');
       case 'edit':
         await context.push('/sales/${sale.id}/edit');
+      case 'delete':
+        await _delete(context, ref);
     }
+  }
+
+  /// Same confirm + reversal as the detail screen: the server restores stock,
+  /// serials and the party balance.
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: l10n.deleteSaleTitle(sale.invoiceNumber),
+      message: l10n.deleteSaleBody,
+      confirmLabel: l10n.deleteSale,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    final done = await runTask(
+      context,
+      () => ref.read(apiClientProvider).delete('/sales/${sale.id}'),
+      success: l10n.saleDeleted,
+    );
+    if (done) ref.notifyChanged(['sales', 'items', 'parties']);
   }
 
   @override

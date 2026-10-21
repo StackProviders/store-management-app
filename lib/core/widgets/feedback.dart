@@ -175,6 +175,9 @@ Future<T?> pickOption<T>(
   required String Function(T) label,
   T? selected,
   IconData Function(T)? icon,
+  /// Rows that remove something: tinted danger so they read apart from the
+  /// harmless ones above them.
+  bool Function(T)? destructive,
 }) {
   return showAppSheet<T>(
     context,
@@ -185,23 +188,32 @@ Future<T?> pickOption<T>(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final option in options)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Material(
-                color: option == selected ? sheetContext.colors.primaryContainer.withValues(alpha: 0.6) : Colors.transparent,
-                borderRadius: BorderRadius.circular(Radii.md),
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  leading: icon == null ? null : IconTile(icon(option), size: 38),
-                  title: Text(label(option), style: sheetContext.text.titleSmall?.copyWith(fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600)),
-                  trailing: option == selected ? Icon(AppIcons.checkCircleFilled, color: sheetContext.colors.primary) : null,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.pop(sheetContext, option);
-                  },
+            Builder(builder: (rowContext) {
+              final danger = destructive?.call(option) ?? false;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Material(
+                  color: option == selected ? rowContext.colors.primaryContainer.withValues(alpha: 0.6) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: icon == null ? null : IconTile(icon(option), size: 38, color: danger ? rowContext.status.danger : null),
+                    title: Text(
+                      label(option),
+                      style: rowContext.text.titleSmall?.copyWith(
+                        fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600,
+                        color: danger ? rowContext.status.danger : null,
+                      ),
+                    ),
+                    trailing: option == selected ? Icon(AppIcons.checkCircleFilled, color: rowContext.colors.primary) : null,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      Navigator.pop(rowContext, option);
+                    },
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
         ],
       ),
     ),

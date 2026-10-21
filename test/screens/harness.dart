@@ -83,8 +83,8 @@ Map<String, List<String>> ownerPermissions() {
 }
 
 /// A member of the demo store. [role] mirrors the server's own criteria
-/// (`lib/permissions.ts`): an owner or a manager may see purchase prices, a
-/// seller never may.
+/// (`lib/permissions.ts`): an owner or a manager may see purchase prices and
+/// manage every member's invoices, a seller neither.
 StoreContext demoStore({bool owner = true, String? role}) {
   final actual = role ?? (owner ? 'owner' : 'seller');
   final privileged = actual == 'owner' || actual == 'manager';
@@ -96,12 +96,13 @@ StoreContext demoStore({bool owner = true, String? role}) {
     permissions: privileged
         ? ownerPermissions()
         : {
-            'sales': ['read', 'create'],
+            'sales': ['read', 'create', 'delete'],
             'items': ['read'],
             'parties': ['read', 'create'],
             'payment': ['read', 'create'],
           },
     viewPurchasePrice: privileged,
+    manageAllSales: privileged,
     itemSettings: ItemSettings.fromJson(const {}),
   );
 }

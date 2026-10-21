@@ -10,7 +10,7 @@ Every row is something the web does today. **Phase** refers to `PLAN.md`.
 | --- | --- |
 | **owner** | Everything |
 | **manager** | Everything except deleting the store |
-| **seller** | Create/update parties, categories, units, items and sales. Read and update online orders. No purchases, payments, expenses, staff or reports. Sees **only their own sales**. |
+| **seller** | Create/update parties, categories, units, items and sales. Read and update online orders. No purchases, payments, expenses, staff or reports. Sees **only their own sales**, and may **delete only those** (`sales:delete` + the server's `canManageSale`). Not sales returns: reversing one needs `criteria.manageAllSales`. |
 | **viewer** | Read only |
 
 **Purchase price, cost and profit** are visible only to owner/manager
@@ -109,8 +109,8 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `/sales` (list, filters, summary cards, mobile cards) | **Sales** tab | ✅ Summary cards (total, received, due; profit role-gated) · ✅ filters: date range, status, payment status, party, search (invoice / party / item / serial) · ✅ infinite list · ✅ draft rows highlighted |
 | `/sales/create` (transaction form: party autocomplete, item autocomplete, units, serials, warranty, custom fields, discount, payment, attachments) | **New sale (POS)** | ✅ Customer: party search or walk-in (name, phone, address) · ✅ add items by search (local cache), **barcode scan (continuous)**, camera visual search · ✅ quantity stepper · ✅ unit switcher (primary/secondary, `unit-switcher.tsx` logic) · ✅ wholesale price auto when qty ≥ min wholesale qty · ✅ serial number pick/scan per line · ✅ warranty per line (presets + custom) · ✅ custom fields · ✅ discount · ✅ payment: method (Cash · bKash · Nagad · Bangla QR · Bank; older Card/Other records still show), received amount → paid/partial/unpaid · ✅ notes, image/document attachment · ✅ save as draft or complete · ➕ sticky cart total bar, haptic feedback on scan, undo remove line |
 | `/sales/[id]/edit` | **Edit sale** | ✅ Same form, pre-filled |
-| Sales sheet / row actions (view, edit, delete, print) | **Sale detail** | ✅ Lines, totals, payment, party · ✅ edit / delete (role) · ✅ **invoice PDF**: print (system or Bluetooth thermal printer later), share (WhatsApp etc.), save · ✅ start a return |
-| `/sales/returns`, `/sales/returns/new` | **Sales returns** | ✅ List + summary · ✅ new return: pick sale (search/scan invoice) → returnable lines → qty, condition (resellable/damaged/defective), refund, serial · ✅ detail · ✅ delete |
+| Sales sheet / row actions (view, edit, delete, print) | **Sale detail** | ✅ Lines, totals, payment, party · ✅ edit / delete (role; a seller's own invoices) · ✅ list long-press: view / share / collect / edit / delete · ✅ **invoice PDF**: print (system or Bluetooth thermal printer later), share (WhatsApp etc.), save · ✅ start a return |
+| `/sales/returns`, `/sales/returns/new` | **Sales returns** | ✅ List + summary · ✅ new return: pick sale (search/scan invoice) → returnable lines → qty, condition (resellable/damaged/defective), refund, serial · ✅ detail · ✅ delete (owner/manager: `criteria.manageAllSales`) |
 | `/sales/warranty` (Warranty checker) | **Warranty checker** (Tools) | ✅ Search by serial / invoice / phone / name · ➕ scan serial or IMEI · ✅ status chips: active / expiring soon / expired |
 
 ## 7. Purchases (Phase 5)

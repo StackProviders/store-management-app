@@ -144,7 +144,11 @@ class ReturnDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(_returnDetailProvider('${kind.path}/$id'));
-    final canDelete = ref.watch(storeProvider)?.can(kind.resource, 'delete') ?? false;
+    final store = ref.watch(storeProvider);
+    // A seller's `sales:delete` is for the invoices they created. A return has
+    // no author and this list is not per-member, so reversing one stays with
+    // the roles that manage everyone's sales — as the server requires.
+    final canDelete = (store?.can(kind.resource, 'delete') ?? false) && (!kind.isSales || (store?.manageAllSales ?? false));
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.returnTitle),

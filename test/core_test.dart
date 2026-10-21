@@ -246,7 +246,7 @@ void main() {
         'role': 'seller',
         'memberId': 'm1',
         'permissions': {
-          'sales': ['create', 'read'],
+          'sales': ['create', 'read', 'delete'],
           'purchase': <String>[],
         },
         'criteria': {'viewPurchasePrice': false},
@@ -255,6 +255,33 @@ void main() {
       expect(store.can('sales', 'create'), isTrue);
       expect(store.can('purchase', 'read'), isFalse);
       expect(store.viewPurchasePrice, isFalse);
+    });
+
+    test('a seller may delete a sale without managing every invoice', () {
+      final seller = StoreContext.fromJson({
+        'store': {'id': 's1', 'name': 'Shop'},
+        'role': 'seller',
+        'memberId': 'm1',
+        'permissions': {
+          'sales': ['create', 'update', 'delete', 'read'],
+        },
+        'criteria': {'viewPurchasePrice': false, 'manageAllSales': false},
+        'itemSettings': <String, dynamic>{},
+      });
+      expect(seller.can('sales', 'delete'), isTrue);
+      expect(seller.manageAllSales, isFalse);
+    });
+
+    test('manageAllSales is off when the server does not send it', () {
+      final store = StoreContext.fromJson({
+        'store': {'id': 's1', 'name': 'Shop'},
+        'role': 'owner',
+        'memberId': 'm1',
+        'permissions': <String, dynamic>{},
+        'criteria': <String, dynamic>{},
+        'itemSettings': <String, dynamic>{},
+      });
+      expect(store.manageAllSales, isFalse);
     });
   });
 
