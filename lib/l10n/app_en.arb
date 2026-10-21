@@ -2102,5 +2102,347 @@
       }
     }
   },
-  "pdfReturn": "Return"
+  "pdfReturn": "Return",
+  "warrantyService": "Warranty service",
+  "warrantyClaims": "Warranty claims",
+  "newClaim": "New claim",
+  "startClaim": "Start claim",
+  "claimRef": "Claim {number}",
+  "@claimRef": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "noClaimsYet": "No warranty claims yet",
+  "claimsEmptyHint": "Scan a serial to check a unit's warranty and start a claim.",
+  "claimOpened": "Claim {number} opened",
+  "@claimOpened": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "claimsDisabled": "Warranty claims are turned off in item settings.",
+  "filterOpen": "Open",
+  "filterAwaitingStock": "Awaiting stock",
+  "filterReady": "Ready",
+  "filterWithSupplier": "With supplier",
+  "filterClosed": "Closed",
+  "statusOpen": "Open",
+  "statusInRepair": "In repair",
+  "statusAwaitingStock": "Awaiting stock",
+  "statusWithSupplier": "With supplier",
+  "statusReadyForHandover": "Ready to hand over",
+  "statusResolved": "Resolved",
+  "statusReplaced": "Replaced",
+  "statusRepaired": "Repaired",
+  "statusRefunded": "Refunded",
+  "coverage": "Coverage",
+  "coverageInWarranty": "In warranty",
+  "coverageOutOfWarranty": "Out of warranty",
+  "coverageNone": "No warranty",
+  "coveredDaysLeft": "{count} days of warranty left",
+  "@coveredDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyEndedDaysAgo": "Warranty ended {count} days ago",
+  "@warrantyEndedDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soldWithoutWarranty": "Sold without a warranty",
+  "findTheUnit": "Find the unit",
+  "claimLookupHint": "Serial, invoice, phone or name",
+  "unitNotFound": "Nothing found for that serial, invoice, phone or name.",
+  "selectTheUnit": "Select the unit",
+  "theUnit": "The unit",
+  "problemReported": "Problem the customer reported",
+  "problemHint": "No power after 2 months",
+  "accessories": "Accessories brought in",
+  "accessoriesHint": "Box, charger, cable",
+  "priorityLabel": "Priority",
+  "priorityNormal": "Normal",
+  "priorityHigh": "High",
+  "acceptOutsideWarranty": "Accept outside warranty",
+  "overrideReason": "Why are you accepting it?",
+  "overrideManagerOnly": "Only an owner or manager can accept a claim outside warranty.",
+  "openClaimAction": "Open claim",
+  "replaceNow": "Replace now",
+  "queueForStock": "Wait for stock",
+  "handOverNow": "Hand over now",
+  "sendToSupplier": "Send to supplier",
+  "startRepair": "Send for repair",
+  "completeRepair": "Repair done",
+  "refundClaim": "Refund",
+  "rejectClaim": "Reject",
+  "cancelClaim": "Cancel claim",
+  "deleteClaim": "Delete claim",
+  "claimActions": "Claim actions",
+  "replacement": "Replacement",
+  "replacementUnit": "Replacement unit",
+  "anyUnit": "Any unit",
+  "availableNow": "{count} available now",
+  "@availableNow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reservedForClaims": "{count} reserved for claims",
+  "@reservedForClaims": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingAhead": "{count} claims waiting ahead",
+  "@waitingAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noStockQueueInstead": "No free stock. The claim waits, and the shop is told the moment stock arrives.",
+  "stockArrivedHandOver": "Stock arrived — hand it to the customer.",
+  "promisedDate": "Promised date",
+  "promisedOn": "Promised {date}",
+  "@promisedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handedOver": "Handed over",
+  "replacedWith": "Replaced with {item}",
+  "@replacedWith": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "replacementWarrantyLeft": "The replacement carries {count} days of warranty",
+  "@replacementWarrantyLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplierClaimRef": "Supplier claim reference",
+  "expectedBack": "Expected back",
+  "sentToSupplierOn": "Sent to the supplier on {date}",
+  "@sentToSupplierOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pickSupplier": "Pick the supplier",
+  "repairCost": "Repair cost",
+  "claimTimeline": "Timeline",
+  "addNote": "Add a note",
+  "noteAdded": "Note added",
+  "rejectReasonLabel": "Reason for the customer",
+  "refundAmountLabel": "Refund amount",
+  "refundAsCredit": "Keep as credit",
+  "refundInCash": "Pay cash",
+  "claimResolved": "Claim resolved",
+  "claimQueued": "The claim is waiting for stock",
+  "claimSentToSupplier": "Sent to the supplier",
+  "claimRejectedMsg": "Claim rejected",
+  "claimCancelledMsg": "Claim cancelled",
+  "replacementHandedOver": "Replacement handed over",
+  "readyToHandOver": "Ready to hand over",
+  "overdueLabel": "Overdue",
+  "claimsReadyCount": "{count} ready to hand over",
+  "@claimsReadyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "claimsAwaitingCount": "{count} waiting for stock",
+  "@claimsAwaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyQueueCard": "Warranty service",
+  "openClaimsFor": "Open claims for {item}",
+  "@openClaimsFor": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteClaimConfirm": "Delete this claim?",
+  "deleteClaimWarning": "Everything it did is undone: a replacement it handed out goes back into stock and a refund it made is charged back. The timeline goes with it.",
+  "refresh": "Refresh",
+  "claimDeleted": "Claim deleted",
+  "refundOnly": "Refund",
+  "exchangeInstead": "Exchange",
+  "itemsTakenInstead": "Items taken instead",
+  "addExchangeItem": "Add an item",
+  "creditForReturn": "Credit for returned goods",
+  "newGoods": "New goods",
+  "customerPays": "Customer pays",
+  "storeOwes": "Store owes",
+  "collectedNow": "Collected now",
+  "recordExchange": "Record exchange",
+  "exchangeRecorded": "Exchange recorded",
+  "exchangeNeedsItems": "Add at least one item the customer takes instead.",
+  "howIsRefundPaid": "How is the refund settled?",
+  "exchangeInvoice": "Exchange invoice",
+  "afterSales": "Returns, exchanges & claims",
+  "returnTypeRefund": "Refund",
+  "returnTypeExchange": "Exchange",
+  "returnTypeWarranty": "Warranty",
+  "priceLabel": "Price",
+  "openClaimRow": "Claim {number}",
+  "@openClaimRow": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "startClaimForLine": "Warranty claim",
+  "replacementFromSupplier": "Replacement",
+  "receiveReplacement": "Receive replacement",
+  "replacementReceived": "Replacement received",
+  "unitsReceived": "Units received",
+  "awaitingReplacement": "Waiting for the supplier",
+  "replacementPurchase": "Replacement purchase",
+  "sentToSupplier": "Sent to the supplier",
+  "freeReplacementHint": "A free replacement costs nothing; set a cost only if the supplier charged.",
+  "serialNumbersLabel": "Serial numbers",
+  "describeProblem": "Describe the problem the customer reported.",
+  "overrideReasonNeeded": "Say why you are accepting it outside warranty.",
+  "claimNextStep": "What happens next?",
+  "decideLater": "Decide later",
+  "refundAmountHint": "Leave empty to refund what was paid for the unit.",
+  "claimSlip": "Claim slip",
+  "pdfClaimSlipTitle": "WARRANTY CLAIM",
+  "pdfHandoverSlipTitle": "WARRANTY REPLACEMENT",
+  "pdfUnitReceived": "Unit received",
+  "pdfUnitHandedOver": "Unit handed over",
+  "pdfWarrantyUntil": "Warranty until",
+  "pdfClaimSlipNote": "Keep this slip and bring it when you collect your unit.",
+  "pdfHandoverNote": "The replacement is under warranty until the date above. Keep this slip with your invoice.",
+  "pdfExchangeSlipTitle": "EXCHANGE SLIP",
+  "pdfOriginalInvoice": "Original invoice",
+  "pdfItemsReturned": "Items returned",
+  "pdfItemsTaken": "Items taken instead",
+  "pdfEvenExchange": "Even exchange",
+  "exchangeDifferenceLabel": "Difference",
+  "pdfLeftOnAccount": "Left on account",
+  "pdfKeptAsCredit": "The difference is kept as credit on the customer's account.",
+  "pdfExchangeSlipNote": "Returned goods were credited at the amounts above. Keep this slip with your new invoice.",
+  "exchangeSlip": "Exchange slip",
+  "openWarrantyClaims": "Open warranty claims",
+  "openClaimsCount": "{count, plural, =1{1 open claim} other{{count} open claims}}",
+  "@openClaimsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnsAndClaims": "Returns & claims",
+  "noReturnsOrClaims": "No returns or warranty claims yet.",
+  "tookInstead": "Took {items}",
+  "@tookInstead": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "olderNotShown": "{count} older not shown",
+  "@olderNotShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "withThisSupplier": "With this supplier",
+  "unitsAtSupplier": "At the supplier",
+  "recoveryRate": "Recovery rate",
+  "recoveredOfDue": "{recovered} of {due} units due back have come back",
+  "@recoveredOfDue": {
+    "placeholders": {
+      "recovered": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingDueBackYet": "Nothing is due back yet",
+  "nothingWithSupplier": "Nothing is with this supplier right now",
+  "sentOn": "Sent {date}",
+  "@sentOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expectedOn": "Expected {date}",
+  "@expectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noExpectedDate": "No date given",
+  "daysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusAwaitingReplacement": "Awaiting replacement",
+  "noReturnsAwaitingReplacement": "Nothing is waiting for a supplier",
+  "deleteSaleReturnsToo": "{count, plural, =1{Its return is reversed too: the restocked unit leaves stock again and the refund is charged back.} other{Its {count} returns are reversed too: restocked units leave stock again and refunds are charged back.}}",
+  "@deleteSaleReturnsToo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSaleClaimsToo": "{count, plural, =1{Its warranty claim is deleted too: a replacement it handed out goes back into stock and a refund it made is charged back.} other{Its {count} warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.}}",
+  "@deleteSaleClaimsToo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

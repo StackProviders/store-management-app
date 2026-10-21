@@ -99,14 +99,16 @@ class OptionFilterChip<T> extends StatelessWidget {
   }
 }
 
-/// Rounded filter button: tinted when a filter is set, with a ▾ affordance.
+/// Rounded filter button: tinted when a filter is set, with a ▾ affordance
+/// unless [chevron] is off (a one-tap on/off filter opens nothing).
 class FilterPill extends StatelessWidget {
-  const FilterPill({super.key, required this.label, required this.active, required this.onTap, this.icon});
+  const FilterPill({super.key, required this.label, required this.active, required this.onTap, this.icon, this.chevron = true});
 
   final String label;
   final bool active;
   final VoidCallback onTap;
   final IconData? icon;
+  final bool chevron;
 
   @override
   Widget build(BuildContext context) {
@@ -127,8 +129,10 @@ class FilterPill extends StatelessWidget {
           children: [
             if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
             Text(label, style: context.text.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700)),
-            const SizedBox(width: 4),
-            Icon(AppIcons.expandMore, size: 12, color: fg.withValues(alpha: 0.7)),
+            if (chevron) ...[
+              const SizedBox(width: 4),
+              Icon(AppIcons.expandMore, size: 12, color: fg.withValues(alpha: 0.7)),
+            ],
           ],
         ),
       ),

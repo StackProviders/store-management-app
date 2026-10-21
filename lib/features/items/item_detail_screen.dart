@@ -16,10 +16,22 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
 
 final itemDetailProvider = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
-  ref.watch(changesProvider.select((c) => (c['items'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0) + (c['returns'] ?? 0)));
+  ref.watch(changesProvider.select(
+      (c) => (c['items'] ?? 0) + (c['sales'] ?? 0) + (c['purchases'] ?? 0) + (c['returns'] ?? 0) + (c['warranty'] ?? 0)));
   return Item.fromJson(await ref.read(apiClientProvider).getJson('/items/$id'));
+});
+
+/// The item's open warranty claims: the unit brought in, or the one owed.
+final _itemClaimsProvider = FutureProvider.autoDispose.family<PageResult<Json>, String>((ref, id) {
+  ref.watch(changesProvider.select((c) => c['warranty'] ?? 0));
+  return ref.read(apiClientProvider).getPage(
+    '/warranty/claims',
+    (json) => json,
+    query: {'itemId': id, 'status': activeClaimStatuses, 'limit': 10},
+  );
 });
 
 final _itemHistoryProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, id) async {
@@ -110,6 +122,7 @@ class _ItemBody extends ConsumerWidget {
                 StatusChip(item.status),
                 if (item.isService) StatusChip('service', label: l10n.services, tone: Tone.info),
                 if (item.serialNoTracking) StatusChip('serial', label: l10n.serialCount(item.availableSerials.length), tone: Tone.primary),
+                if (item.openClaims > 0) StatusChip('claims', label: l10n.openClaimsCount(item.openClaims), tone: Tone.warning),
                 for (final c in item.categories) StatusChip(c.name, label: c.name, tone: Tone.neutral),
               ]),
               const SizedBox(height: Insets.md),
@@ -125,11 +138,19 @@ class _ItemBody extends ConsumerWidget {
                       label: l10n.inStock,
                       tone: item.isOutOfStock ? Tone.danger : (item.isLowStock ? Tone.warning : Tone.success),
                       value: Text('${item.currentStock}${unit == null ? '' : ' $unit'}'),
-                      caption: item.minStockAlert > 0 ? l10n.alertAt(item.minStockAlert) : null,
+                      // Units promised to a waiting customer are on the shelf
+                      // but not for sale, so they come first.
+                      caption: item.reservedStock > 0
+                          ? l10n.reservedForClaims(item.reservedStock)
+                          : (item.minStockAlert > 0 ? l10n.alertAt(item.minStockAlert) : null),
                     ),
                   ),
                 ],
               ]),
+              if (item.openClaims > 0 && (store?.can('warranty', 'read') ?? false)) ...[
+                const SizedBox(height: Insets.md),
+                _ItemClaimsCard(item: item),
+              ],
               const SizedBox(height: Insets.md),
               SectionCard(
                 title: l10n.pricing,
@@ -223,6 +244,34 @@ class _ItemBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Open warranty claims on this item, newest first.
+class _ItemClaimsCard extends ConsumerWidget {
+  const _ItemClaimsCard({required this.item});
+  final Item item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final claims = ref.watch(_itemClaimsProvider(item.id));
+    final l10n = context.l10n;
+    return SectionCard(
+      title: l10n.openWarrantyClaims,
+      trailing: StatusChip('claims', label: '${item.openClaims}', tone: Tone.warning, dense: true),
+      child: claims.when(
+        loading: () => const SkeletonBox(height: 60),
+        error: (e, _) => ErrorView(error: e, compact: true, onRetry: () => ref.invalidate(_itemClaimsProvider(item.id))),
+        data: (page) => Column(children: [
+          for (final claim in page.items) ClaimTile(claim: claim, contentPadding: EdgeInsets.zero),
+          if (page.total > page.items.length)
+            Padding(
+              padding: const EdgeInsets.only(top: Insets.xs),
+              child: Text(l10n.olderNotShown(page.total - page.items.length), style: context.text.bodySmall),
+            ),
+        ]),
+      ),
     );
   }
 }

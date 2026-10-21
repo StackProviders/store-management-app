@@ -77,7 +77,7 @@ const demoStores = [StoreSummary(id: 's1', name: 'Shakib Electronics', role: 'ow
 Map<String, List<String>> ownerPermissions() {
   const all = ['read', 'create', 'update', 'delete'];
   return {
-    for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation'])
+    for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'warranty', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation'])
       r: all,
   };
 }
@@ -100,6 +100,9 @@ StoreContext demoStore({bool owner = true, String? role}) {
             'items': ['read'],
             'parties': ['read', 'create'],
             'payment': ['read', 'create'],
+            // A seller runs the counter: opens claims and hands replacements
+            // over, but cannot delete one (server: lib/permissions.ts).
+            'warranty': ['read', 'create', 'update'],
           },
     viewPurchasePrice: privileged,
     manageAllSales: privileged,

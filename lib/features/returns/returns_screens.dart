@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
@@ -14,6 +16,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/paged_list.dart';
+import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 
@@ -49,12 +52,16 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
   String _search = '';
   DateRangeValue _range = DateRangeValue.all();
 
+  /// Supplier side only: the units still waiting at a supplier for a replacement.
+  bool _awaitingReplacement = false;
+
   @override
   Widget build(BuildContext context) {
     final kind = widget.kind;
     final api = ref.read(apiClientProvider);
     final canCreate = ref.watch(storeProvider)?.can(kind.resource, 'create') ?? false;
-    final reload = Object.hash(_search, _range.key);
+    final awaiting = !kind.isSales && _awaitingReplacement;
+    final reload = Object.hash(_search, _range.key, awaiting);
     final live = ref.changes(['returns']);
     return Scaffold(
       appBar: AppBar(title: Text(kind.title)),
@@ -72,14 +79,33 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SearchField(hint: kind.isSales ? context.l10n.invoiceOrCustomer : context.l10n.referenceOrSupplier, onChanged: (v) => setState(() => _search = v)),
           ),
-          FilterBar(children: [DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v))]),
+          FilterBar(children: [
+            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+            if (!kind.isSales)
+              FilterPill(
+                icon: awaiting ? AppIcons.check : AppIcons.timer,
+                label: context.l10n.statusAwaitingReplacement,
+                active: awaiting,
+                chevron: false,
+                onTap: () => setState(() => _awaitingReplacement = !_awaitingReplacement),
+              ),
+          ]),
           Expanded(
             child: PagedListView<Json>(
               reloadKey: reload,
               liveKey: live,
-              header: _ReturnsSummary(kind: kind, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
-              fetch: (offset, limit) => api.getPage(kind.path, (j) => j, query: {'search': _search, ..._range.toQuery(), 'offset': offset, 'limit': limit}),
-              empty: EmptyState(icon: AppIcons.returns, title: context.l10n.noReturnsYet),
+              header: _ReturnsSummary(kind: kind, query: _range.toQuery(), reloadKey: Object.hash(_search, _range.key, live)),
+              fetch: (offset, limit) => api.getPage(kind.path, (j) => j, query: {
+                'search': _search,
+                if (awaiting) ...{'type': 'replacement', 'status': 'awaiting_replacement'},
+                ..._range.toQuery(),
+                'offset': offset,
+                'limit': limit,
+              }),
+              empty: EmptyState(
+                icon: AppIcons.returns,
+                title: awaiting ? context.l10n.noReturnsAwaitingReplacement : context.l10n.noReturnsYet,
+              ),
               itemBuilder: (context, row, _) {
                 final parent = row.obj(kind.parentKey);
                 return ListTile(
@@ -149,10 +175,17 @@ class ReturnDetailScreen extends ConsumerWidget {
     // no author and this list is not per-member, so reversing one stays with
     // the roles that manage everyone's sales — as the server requires.
     final canDelete = (store?.can(kind.resource, 'delete') ?? false) && (!kind.isSales || (store?.manageAllSales ?? false));
+    final isExchange = kind.isSales && detail.value?.objOrNull('exchangeSale') != null;
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.returnTitle),
         actions: [
+          if (isExchange)
+            IconButton(
+              tooltip: context.l10n.exchangeSlip,
+              icon: const Icon(AppIcons.share),
+              onPressed: () => _shareExchangeSlip(context, ref, detail.value!),
+            ),
           if (canDelete && detail.hasValue)
             IconButton(
               tooltip: context.l10n.delete,
@@ -191,8 +224,75 @@ class ReturnDetailScreen extends ConsumerWidget {
                   MoneyText(row.integer('totalRefundAmount'), style: context.text.headlineSmall, weight: FontWeight.w800),
                   Text(context.l10n.refundedLower),
                   if (row.strOrNull('reason') != null) ...[const SizedBox(height: Insets.sm), Text(context.l10n.reasonLine(row.str('reason')))],
+                  if (row.str('type', 'refund') != 'refund') ...[
+                    const SizedBox(height: Insets.sm),
+                    Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: Insets.xs, children: [
+                      StatusChip(
+                        row.str('type'),
+                        label: switch (row.str('type')) {
+                          'exchange' => context.l10n.returnTypeExchange,
+                          'warranty' => context.l10n.returnTypeWarranty,
+                          _ => context.l10n.returnTypeRefund,
+                        },
+                        tone: row.str('type') == 'warranty' ? Tone.info : Tone.primary,
+                        dense: true,
+                      ),
+                      if (row.objOrNull('exchangeSale') != null)
+                        TextButton(
+                          onPressed: () => context.push('/sales/${row.obj('exchangeSale').str('id')}'),
+                          child: Text('${context.l10n.exchangeInvoice}: ${row.obj('exchangeSale').str('invoiceNumber')}'),
+                        ),
+                      if (row.strOrNull('claimId') != null)
+                        TextButton(
+                          onPressed: () => context.push('/warranty/claims/${row.str('claimId')}'),
+                          child: Text(context.l10n.warrantyClaims),
+                        ),
+                    ]),
+                  ],
                 ]),
               ),
+              if (kind.isSales && row.objOrNull('exchangeSale') != null) ...[
+                const SizedBox(height: Insets.md),
+                _ExchangeTakenCard(row: row),
+              ],
+              if (!kind.isSales && row.str('type', 'refund') == 'replacement') ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(
+                  title: context.l10n.replacementFromSupplier,
+                  trailing: StatusChip(row.str('status')),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (row.date('sentAt') != null)
+                      KeyValueRow(context.l10n.sentToSupplier, formatDate(row.date('sentAt'))),
+                    if (row.date('expectedAt') != null)
+                      KeyValueRow(context.l10n.expectedBack, formatDate(row.date('expectedAt'))),
+                    if (row.strOrNull('claimId') != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => context.push('/warranty/claims/${row.str('claimId')}'),
+                          child: Text(context.l10n.warrantyClaims),
+                        ),
+                      ),
+                    if (row.strOrNull('replacementPurchaseId') != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => context.push('/purchases/${row.str('replacementPurchaseId')}'),
+                          child: Text(context.l10n.replacementPurchase),
+                        ),
+                      )
+                    else if (ref.watch(storeProvider)?.can('purchase', 'create') ?? false)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.icon(
+                          onPressed: () => _receiveReplacement(context, ref, id, row),
+                          icon: const Icon(AppIcons.returnIn),
+                          label: Text(context.l10n.receiveReplacement),
+                        ),
+                      ),
+                  ]),
+                ),
+              ],
               const SizedBox(height: Insets.md),
               SectionCard(
                 title: context.l10n.navItems,
@@ -218,6 +318,59 @@ class ReturnDetailScreen extends ConsumerWidget {
   }
 }
 
+/// What went out on an exchange and how the difference fell, as the server
+/// recorded it (`exchangeSale` and `exchangeDifference` on the return).
+class _ExchangeTakenCard extends StatelessWidget {
+  const _ExchangeTakenCard({required this.row});
+  final Json row;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final exchange = row.obj('exchangeSale');
+    final difference = row.integer('exchangeDifference');
+    return SectionCard(
+      title: l10n.itemsTakenInstead,
+      child: Column(children: [
+        for (final line in exchange.objList('items'))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(line.str('itemName', l10n.item)),
+            subtitle: Text([
+              '${l10n.quantity} ${line.integer('quantity')} × ${formatMoney(line.integer('price'))}',
+              if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
+              if (line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
+            ].join(' · ')),
+            trailing: MoneyText(line.integer('total'), style: context.text.bodyLarge),
+          ),
+        const Divider(),
+        KeyValueRow(l10n.creditForReturn, formatMoney(row.integer('totalRefundAmount'))),
+        KeyValueRow(l10n.newGoods, formatMoney(exchange.integer('total'))),
+        KeyValueRow(
+          difference > 0
+              ? l10n.customerPays
+              : difference < 0
+                  ? l10n.storeOwes
+                  : l10n.exchangeDifferenceLabel,
+          formatMoney(difference.abs()),
+          emphasize: true,
+        ),
+        if (difference > 0) KeyValueRow(l10n.collectedNow, formatMoney(exchange.integer('receivedAmount'))),
+      ]),
+    );
+  }
+}
+
+Future<void> _shareExchangeSlip(BuildContext context, WidgetRef ref, Json row) async {
+  final store = ref.read(storeProvider);
+  final bytes = await runWithProgress(
+    context,
+    () => buildExchangeSlipPdf(row, storeName: store?.name ?? 'Store', storeLogo: store?.logo),
+  );
+  final reference = row.obj('exchangeSale').str('invoiceNumber', row.obj('sale').str('invoiceNumber'));
+  if (bytes != null) await sharePdfBytes(bytes, 'exchange-${pdfFileSlug(reference)}.pdf');
+}
+
 /// Find the sale/purchase (by invoice, reference or serial), pick lines and quantities.
 class NewReturnScreen extends ConsumerStatefulWidget {
   const NewReturnScreen({super.key, required this.kind, this.initialQuery});
@@ -237,8 +390,28 @@ class _ReturnLine {
   final serials = <String>{};
 
   int get maxQty => source.integer('returnableQty');
+
+  /// The exact sale line, so two lines of the same item stay apart on the
+  /// server (older invoices have none and fall back to item matching).
+  String? get saleItemId => source.strOrNull('saleItemId');
+
+  /// A line with an open warranty claim cannot be refunded until the claim is
+  /// resolved — the server refuses it, so the UI says so up front.
+  String? get openClaimId => source.strOrNull('openClaimId');
+
   List<String> get availableSerials =>
       (source.str('serialNo')).split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+}
+
+/// One item the customer takes instead, on an exchange.
+class _ExchangeLine {
+  _ExchangeLine(this.item) : price = item.salePrice;
+  final Item item;
+  int quantity = 1;
+  int price;
+  final serials = <String>{};
+
+  int get total => quantity * price;
 }
 
 class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
@@ -249,6 +422,18 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
   bool _searching = false;
   String? _notFound;
   final _key = IdempotencyKey();
+
+  /// Refund the money, or hand over other goods instead (sales only).
+  bool _exchange = false;
+
+  /// How a pure refund is settled: left on the customer's balance, or paid out.
+  String _refundMode = 'credit';
+
+  /// Supplier side: take the money back, or wait for a replacement unit.
+  String _purchaseReturnType = 'refund';
+  DateTime? _expectedBack;
+  final List<_ExchangeLine> _exchangeLines = [];
+  final _received = TextEditingController();
 
   @override
   void initState() {
@@ -282,30 +467,80 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
 
   int get _totalRefund => _lines.fold(0, (sum, l) => sum + l.quantity * l.refund);
 
+  /// What the customer takes instead; 0 on a plain refund.
+  int get _exchangeTotal => _exchange ? _exchangeLines.fold(0, (sum, l) => sum + l.total) : 0;
+
+  /// Positive: the customer pays the difference. Negative: the store owes it.
+  int get _difference => _exchangeTotal - _totalRefund;
+
+  bool get _canSubmit =>
+      _totalRefund > 0 && (!_exchange || _exchangeLines.isNotEmpty);
+
+  Future<void> _addExchangeItem() async {
+    final item = await pickItem(context, title: context.l10n.addExchangeItem);
+    if (item == null || !mounted) return;
+    setState(() => _exchangeLines.add(_ExchangeLine(item)));
+  }
+
   Future<void> _submit() async {
     final chosen = _lines.where((l) => l.quantity > 0).toList();
     if (chosen.isEmpty) {
       showInfo(context, context.l10n.chooseItemToReturn);
       return;
     }
+    if (_exchange && _exchangeLines.isEmpty) {
+      showInfo(context, context.l10n.exchangeNeedsItems);
+      return;
+    }
+    final collected = parseMoney(_received.text);
     final body = {
       if (widget.kind.isSales) 'saleId': _parent!.str('id') else 'purchaseId': _parent!.str('id'),
       if (_reason.text.trim().isNotEmpty) 'reason': _reason.text.trim(),
+      if (widget.kind.isSales) 'type': _exchange ? 'exchange' : 'refund',
+      if (widget.kind.isSales && !_exchange) 'refundMode': _refundMode,
+      if (!widget.kind.isSales) 'type': _purchaseReturnType,
+      if (!widget.kind.isSales && _purchaseReturnType == 'replacement' && _expectedBack != null)
+        'expectedAt': _expectedBack!.toUtc().toIso8601String(),
       'items': [
         for (final line in chosen)
           {
             'itemId': line.source.str('itemId'),
+            if (line.saleItemId != null) 'saleItemId': line.saleItemId,
             if (widget.kind.isSales) 'itemName': line.source.str('itemName'),
             'quantity': line.quantity,
+            'unitPrice': line.refund,
             'refundAmount': line.quantity * line.refund,
             if (widget.kind.isSales) 'condition': line.condition,
             if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
           },
       ],
+      if (_exchange && _exchangeLines.isNotEmpty)
+        'exchange': {
+          'items': [
+            for (final line in _exchangeLines)
+              {
+                'itemId': line.item.id,
+                'itemName': line.item.name,
+                'quantity': line.quantity,
+                'unitPrice': line.price,
+                if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
+                if (line.item.defaultWarranty != null) ...{
+                  'warrantyLabel': line.item.defaultWarranty!.label,
+                  'warrantyDays': line.item.defaultWarranty!.days,
+                },
+              },
+          ],
+          if (collected > 0) 'receivedAmount': collected,
+        },
     };
-    final ok = await runTask(context, () => ref.read(apiClientProvider).create(widget.kind.path, body, idempotencyKey: _key.forBody(body)), success: context.l10n.returnRecorded);
+    final ok = await runTask(
+      context,
+      () => ref.read(apiClientProvider).create(widget.kind.path, body, idempotencyKey: _key.forBody(body)),
+      success: _exchange ? context.l10n.exchangeRecorded : context.l10n.returnRecorded,
+    );
     if (!ok || !mounted) return;
-    ref.notifyChanged(['returns', 'items', widget.kind.isSales ? 'sales' : 'purchases', 'parties']);
+    _key.reset();
+    ref.notifyChanged(['returns', 'items', 'sales', 'purchases', 'parties', 'payments', 'warranty']);
     context.pop();
   }
 
@@ -352,8 +587,77 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                 trailing: MoneyText(parent.integer('total')),
               ),
             ),
+            if (kind.isSales) ...[
+              const SizedBox(height: Insets.md),
+              ChoiceChips<bool>(
+                options: const [false, true],
+                selected: _exchange,
+                label: (v) => v ? context.l10n.exchangeInstead : context.l10n.refundOnly,
+                onSelected: (v) => setState(() => _exchange = v),
+              ),
+            ] else ...[
+              const SizedBox(height: Insets.md),
+              ChoiceChips<String>(
+                options: const ['refund', 'replacement'],
+                selected: _purchaseReturnType,
+                label: (v) =>
+                    v == 'replacement' ? context.l10n.replacementFromSupplier : context.l10n.refundOnly,
+                onSelected: (v) => setState(() => _purchaseReturnType = v),
+              ),
+              if (_purchaseReturnType == 'replacement') ...[
+                const SizedBox(height: Insets.md),
+                DateField(
+                  label: context.l10n.expectedBack,
+                  value: _expectedBack,
+                  clearable: true,
+                  firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                  onChanged: (value) => setState(() => _expectedBack = value),
+                ),
+              ],
+            ],
             SectionLabel(context.l10n.itemsToReturn, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
             for (final line in _lines) _ReturnLineCard(line: line, isSales: kind.isSales, onChanged: () => setState(() {})),
+            if (kind.isSales && _exchange) ...[
+              SectionLabel(
+                context.l10n.itemsTakenInstead,
+                padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm),
+                trailing: TextButton.icon(
+                  onPressed: _addExchangeItem,
+                  icon: const Icon(AppIcons.add),
+                  label: Text(context.l10n.addExchangeItem),
+                ),
+              ),
+              for (final line in _exchangeLines)
+                _ExchangeLineCard(
+                  line: line,
+                  onChanged: () => setState(() {}),
+                  onRemove: () => setState(() => _exchangeLines.remove(line)),
+                ),
+              if (_exchangeLines.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+                  child: Text(context.l10n.exchangeNeedsItems, style: context.text.bodySmall),
+                ),
+              if (_difference > 0) ...[
+                const SizedBox(height: Insets.md),
+                MoneyField(
+                  controller: _received,
+                  label: context.l10n.collectedNow,
+                  helperText: '${context.l10n.customerPays} ${formatMoney(_difference)}',
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ],
+            if (kind.isSales && !_exchange) ...[
+              const SizedBox(height: Insets.lg),
+              SectionLabel(context.l10n.howIsRefundPaid, padding: const EdgeInsets.fromLTRB(0, 0, 0, Insets.sm)),
+              ChoiceChips<String>(
+                options: const ['credit', 'cash'],
+                selected: _refundMode,
+                label: (v) => v == 'cash' ? context.l10n.refundInCash : context.l10n.refundAsCredit,
+                onSelected: (v) => setState(() => _refundMode = v),
+              ),
+            ],
             const SizedBox(height: Insets.md),
             AppTextField(controller: _reason, label: context.l10n.reasonOptional, maxLines: 2),
           ],
@@ -362,14 +666,41 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
       bottomNavigationBar: parent == null
           ? null
           : BottomActionBar(
+              top: !(kind.isSales && _exchange)
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+                      child: Row(children: [
+                        Expanded(
+                          child: _MiniTotal(label: context.l10n.creditForReturn, amount: _totalRefund),
+                        ),
+                        Expanded(
+                          child: _MiniTotal(label: context.l10n.newGoods, amount: _exchangeTotal),
+                        ),
+                      ]),
+                    ),
               child: Row(children: [
                 Expanded(
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.l10n.refund, style: context.text.labelMedium),
-                    MoneyText(_totalRefund, style: context.text.headlineSmall, weight: FontWeight.w800),
+                    Text(
+                      !(kind.isSales && _exchange)
+                          ? context.l10n.refund
+                          : _difference >= 0
+                              ? context.l10n.customerPays
+                              : context.l10n.storeOwes,
+                      style: context.text.labelMedium,
+                    ),
+                    MoneyText(
+                      !(kind.isSales && _exchange) ? _totalRefund : _difference.abs(),
+                      style: context.text.headlineSmall,
+                      weight: FontWeight.w800,
+                    ),
                   ]),
                 ),
-                FilledButton(onPressed: _totalRefund > 0 ? _submit : null, child: Text(context.l10n.recordReturn)),
+                FilledButton(
+                  onPressed: _canSubmit ? _submit : null,
+                  child: Text(kind.isSales && _exchange ? context.l10n.recordExchange : context.l10n.recordReturn),
+                ),
               ]),
             ),
     );
@@ -459,4 +790,152 @@ class _ReturnLineCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One half of the exchange maths, above the action bar.
+class _MiniTotal extends StatelessWidget {
+  const _MiniTotal({required this.label, required this.amount});
+  final String label;
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: context.text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+      MoneyText(amount, style: context.text.titleSmall),
+    ]);
+  }
+}
+
+/// An item the customer takes instead: quantity, price and serials.
+class _ExchangeLineCard extends StatelessWidget {
+  const _ExchangeLineCard({required this.line, required this.onChanged, required this.onRemove});
+  final _ExchangeLine line;
+  final VoidCallback onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = line.item;
+    final serials = item.serialNumbers.where((s) => !s.isSold).map((s) => s.serialNo).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+            IconButton(
+              tooltip: context.l10n.remove,
+              icon: const Icon(AppIcons.close),
+              onPressed: onRemove,
+            ),
+          ]),
+          if (item.tracksStock)
+            Text(context.l10n.leftInStock(item.currentStock), style: context.text.bodySmall),
+          const SizedBox(height: Insets.sm),
+          Row(children: [
+            IconButton.outlined(
+              onPressed: line.quantity > 1
+                  ? () {
+                      line.quantity--;
+                      onChanged();
+                    }
+                  : null,
+              icon: const Icon(AppIcons.remove),
+            ),
+            SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+            IconButton.outlined(
+              onPressed: () {
+                line.quantity++;
+                onChanged();
+              },
+              icon: const Icon(AppIcons.add),
+            ),
+            const Spacer(),
+            MoneyText(line.total, style: context.text.titleSmall),
+          ]),
+          if (serials.isNotEmpty) ...[
+            const SizedBox(height: Insets.sm),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final serial in serials)
+                FilterChip(
+                  label: Text(serial),
+                  selected: line.serials.contains(serial),
+                  onSelected: (selected) {
+                    if (selected && line.serials.length >= line.quantity) return;
+                    selected ? line.serials.add(serial) : line.serials.remove(serial);
+                    onChanged();
+                  },
+                ),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Receive the units the supplier sent back for a replacement return. They
+/// arrive as a zero-cost purchase, and that stock arrival is what releases any
+/// warranty claim waiting for the item (server: receive-replacement).
+Future<void> _receiveReplacement(BuildContext context, WidgetRef ref, String returnId, Json row) async {
+  final lines = row.objList('items');
+  if (lines.isEmpty) return;
+  final serials = <String, TextEditingController>{
+    for (final line in lines) line.str('id'): TextEditingController(),
+  };
+  final cost = TextEditingController();
+
+  final confirmed = await showAppSheet<bool>(
+    context,
+    title: context.l10n.receiveReplacement,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(sheetContext.l10n.freeReplacementHint, style: sheetContext.text.bodySmall),
+        const SizedBox(height: Insets.md),
+        for (final line in lines) ...[
+          Text(
+            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${line.integer('quantity')}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: Insets.xs),
+          AppTextField(
+            controller: serials[line.str('id')]!,
+            label: sheetContext.l10n.serialNumbersLabel,
+            hint: 'SN-1, SN-2',
+          ),
+          const SizedBox(height: Insets.md),
+        ],
+        MoneyField(controller: cost, label: sheetContext.l10n.cost),
+        const SizedBox(height: Insets.lg),
+        FilledButton(
+          onPressed: () => Navigator.of(sheetContext).pop(true),
+          child: Text(sheetContext.l10n.receiveReplacement),
+        ),
+      ]),
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+
+  final body = {
+    'items': [
+      for (final line in lines)
+        {
+          'itemId': line.str('itemId'),
+          'quantity': line.integer('quantity'),
+          if (parseMoney(cost.text) > 0) 'costPrice': parseMoney(cost.text),
+          if (serials[line.str('id')]!.text.trim().isNotEmpty)
+            'serialNo': serials[line.str('id')]!.text.trim(),
+        },
+    ],
+  };
+
+  final ok = await runTask(
+    context,
+    () => ref.read(apiClientProvider).create('/purchase-returns/$returnId/receive-replacement', body),
+    success: context.l10n.replacementReceived,
+  );
+  if (!ok) return;
+  ref.notifyChanged(['returns', 'purchases', 'items', 'warranty', 'notifications', 'parties']);
 }

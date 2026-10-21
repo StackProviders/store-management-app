@@ -223,6 +223,259 @@ Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {
   );
 }
 
+/// The customer's paper for a warranty claim (RETURNS_WARRANTY_PLAN.md D2): a
+/// claim slip while the shop has the unit, and a handover slip once a
+/// replacement went out. A free replacement has no invoice, so this is the
+/// document the customer keeps. [claim] is `GET /warranty/claims/:id`.
+Future<Uint8List> buildClaimSlipPdf(Json claim, {required String storeName, String? storeLogo}) async {
+  final kit = await PdfKit.load();
+  final logo = await loadPdfLogo(storeLogo);
+  final l10n = currentL10n;
+  final handedOver = claim.date('handedOverAt') != null;
+  final title = handedOver ? l10n.pdfHandoverSlipTitle : l10n.pdfClaimSlipTitle;
+  final serial = claim.strOrNull('serialNo');
+  final replacementSerial = claim.strOrNull('replacementSerialNo');
+  final override = claim.strOrNull('coverageOverrideReason');
+  final promised = claim.date('promisedDate');
+
+  pw.Widget label(String text) => kit.text(_caps(text), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2);
+
+  pw.Widget unitBox(String heading, List<pw.Widget> rows, {bool tinted = false}) => pw.Container(
+        padding: const pw.EdgeInsets.all(12),
+        decoration: pw.BoxDecoration(
+          color: tinted ? PdfInk.brandTint : null,
+          border: tinted ? null : pw.Border.all(color: PdfInk.line),
+          borderRadius: pw.BorderRadius.circular(6),
+        ),
+        child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [label(heading), pw.SizedBox(height: 4), ...rows]),
+      );
+
+  return kit.render(
+    title: '$title ${claim.str('claimNumber')}',
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a5,
+      margin: const pw.EdgeInsets.all(28),
+      build: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          _header(kit, storeName: storeName, logo: logo, title: title, subtitle: claim.str('claimNumber')),
+          pw.SizedBox(height: 16),
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                label(l10n.customer),
+                pw.SizedBox(height: 2),
+                kit.text(claim.str('customerName', '—'), size: 12, bold: true),
+                if (claim.strOrNull('customerPhone') != null) kit.text(claim.str('customerPhone'), size: 10),
+              ]),
+            ),
+            pw.SizedBox(width: 12),
+            pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+              label(l10n.date),
+              pw.SizedBox(height: 2),
+              kit.text(formatDate(claim.date(handedOver ? 'handedOverAt' : 'createdAt')), size: 10),
+            ]),
+          ]),
+          pw.SizedBox(height: 14),
+          unitBox(l10n.pdfUnitReceived, [
+            kit.text(claim.str('itemName'), size: 11, bold: true),
+            if (serial != null) _kv(kit, l10n.pdfSerialNo, serial),
+            _kv(kit, l10n.invoice, '${claim.str('invoiceNumber')} · ${formatDate(claim.date('soldAt'))}'),
+            _kv(kit, l10n.problemReported, claim.str('issue')),
+            if (claim.strOrNull('accessories') != null) _kv(kit, l10n.accessories, claim.str('accessories')),
+            _kv(kit, l10n.coverage, [
+              statusLabel(claim.str('coverage', 'none')),
+              if (claim.integer('warrantyDays') > 0) '${l10n.expires} ${formatDate(claim.date('expiryDate'))}',
+            ].join(' · ')),
+            if (override != null) _kv(kit, l10n.acceptOutsideWarranty, override),
+          ]),
+          pw.SizedBox(height: 10),
+          if (handedOver)
+            unitBox(l10n.pdfUnitHandedOver, tinted: true, [
+              kit.text(claim.str('replacementItemName', claim.str('itemName')), size: 11, bold: true),
+              if (replacementSerial != null) _kv(kit, l10n.pdfSerialNo, replacementSerial),
+              if (claim.date('replacementExpiryDate') != null)
+                _kv(kit, l10n.pdfWarrantyUntil, formatDate(claim.date('replacementExpiryDate')), bold: true),
+            ])
+          else ...[
+            _kv(kit, l10n.status, statusLabel(claim.str('status'))),
+            if (promised != null && claim.str('status') != 'resolved') _kv(kit, l10n.promisedDate, formatDate(promised)),
+          ],
+          pw.Spacer(),
+          kit.text(handedOver ? l10n.pdfHandoverNote : l10n.pdfClaimSlipNote, size: 9, color: PdfInk.muted),
+          pw.SizedBox(height: 28),
+          pw.Row(children: [
+            pw.Expanded(child: _signature(kit, l10n.pdfCustomerSignature)),
+            pw.SizedBox(width: 40),
+            pw.Expanded(child: _signature(kit, l10n.pdfAuthorizedSignature)),
+          ]),
+        ],
+      ),
+    )),
+  );
+}
+
+/// The customer's paper for an exchange (RETURNS_WARRANTY_PLAN.md §3.2): what
+/// came back, what went out instead, and how the difference was settled.
+/// [ret] is `GET /sales-returns/:id` of a return whose `type` is `exchange`;
+/// every amount on it is the server's, nothing is recomputed here.
+Future<Uint8List> buildExchangeSlipPdf(Json ret, {required String storeName, String? storeLogo}) async {
+  final kit = await PdfKit.load();
+  final logo = await loadPdfLogo(storeLogo);
+  final l10n = currentL10n;
+  final sale = ret.obj('sale');
+  final exchange = ret.obj('exchangeSale');
+  final title = l10n.pdfExchangeSlipTitle;
+  final difference = ret.integer('exchangeDifference');
+  final collected = exchange.integer('receivedAmount');
+  final leftOnAccount = difference - collected;
+  final hasParty = sale.strOrNull('partyId') != null;
+  final phone = sale.strOrNull('customerPhone');
+
+  pw.Widget label(String text) => kit.text(_caps(text), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2);
+
+  pw.Widget sectionHead(String heading) => pw.Container(
+        padding: const pw.EdgeInsets.only(bottom: 4),
+        margin: const pw.EdgeInsets.only(top: 10),
+        decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfInk.brand, width: 0.8))),
+        child: pw.Row(children: [
+          pw.Expanded(child: kit.text(_caps(heading), size: 8.5, bold: true, color: PdfInk.brand, letterSpacing: _tracking / 2)),
+          pw.SizedBox(width: 36, child: kit.text(l10n.pdfQty, size: 8, color: PdfInk.muted, align: pw.TextAlign.right)),
+          pw.SizedBox(width: 78, child: kit.text(l10n.pdfLineAmount, size: 8, color: PdfInk.muted, align: pw.TextAlign.right)),
+        ]),
+      );
+
+  pw.Widget line(String name, List<String> details, int quantity, int amount) => pw.Container(
+        padding: const pw.EdgeInsets.symmetric(vertical: 4),
+        decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6))),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              kit.text(name, size: 10),
+              if (details.isNotEmpty) kit.text(details.join(' · '), size: 8.5, color: PdfInk.muted),
+            ]),
+          ),
+          pw.SizedBox(width: 36, child: kit.text(formatNumber(quantity), size: 10, align: pw.TextAlign.right)),
+          pw.SizedBox(width: 78, child: kit.text(formatMoney(amount), size: 10, align: pw.TextAlign.right)),
+        ]),
+      );
+
+  pw.Widget total(String text, int amount) => pw.Padding(
+        padding: const pw.EdgeInsets.only(top: 5),
+        child: pw.Row(children: [
+          pw.Expanded(child: kit.text(text, size: 10, bold: true, align: pw.TextAlign.right)),
+          pw.SizedBox(width: 78, child: kit.text(formatMoney(amount), size: 10, bold: true, align: pw.TextAlign.right)),
+        ]),
+      );
+
+  final settlement = difference > 0
+      ? l10n.customerPays
+      : difference < 0
+          ? l10n.storeOwes
+          : l10n.pdfEvenExchange;
+
+  return kit.render(
+    title: '$title ${exchange.str('invoiceNumber', sale.str('invoiceNumber'))}',
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a5,
+      margin: const pw.EdgeInsets.fromLTRB(28, 24, 28, 24),
+      build: (context) => [
+        _header(kit, storeName: storeName, logo: logo, title: title, subtitle: formatDate(ret.date('returnDate'))),
+        pw.SizedBox(height: 10),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              label(l10n.customer),
+              pw.SizedBox(height: 2),
+              kit.text(sale.strOrNull('partyName') ?? sale.strOrNull('billingName') ?? '—', size: 12, bold: true),
+              if (phone != null) kit.text(phone, size: 10),
+            ]),
+          ),
+          pw.SizedBox(width: 12),
+          pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            label(l10n.pdfOriginalInvoice),
+            kit.text(sale.str('invoiceNumber', '—'), size: 10),
+            if (exchange.strOrNull('invoiceNumber') != null) ...[
+              pw.SizedBox(height: 4),
+              label(l10n.exchangeInvoice),
+              kit.text(exchange.str('invoiceNumber'), size: 10, bold: true),
+            ],
+          ]),
+        ]),
+        sectionHead(l10n.pdfItemsReturned),
+        for (final item in ret.objList('items'))
+          line(
+            item.obj('item').str('name', item.str('itemName', l10n.item)),
+            [
+              if (item.strOrNull('serialNo') != null) '${l10n.pdfSerialNo} ${item.str('serialNo')}',
+              if (item.strOrNull('condition') != null) statusLabel(item.str('condition')),
+            ],
+            item.integer('quantity'),
+            item.integer('refundAmount'),
+          ),
+        total(l10n.creditForReturn, ret.integer('totalRefundAmount')),
+        sectionHead(l10n.pdfItemsTaken),
+        for (final item in exchange.objList('items'))
+          line(
+            item.str('itemName', l10n.item),
+            [
+              '${formatMoney(item.integer('price'))}${item.strOrNull('unit') == null ? '' : ' / ${item.str('unit')}'}',
+              if (item.strOrNull('serialNo') != null) '${l10n.pdfSerialNo} ${item.str('serialNo')}',
+              if (item.strOrNull('warrantyLabel') != null) '${l10n.warranty}: ${item.str('warrantyLabel')}',
+            ],
+            item.integer('quantity'),
+            item.integer('total'),
+          ),
+        total(l10n.newGoods, exchange.integer('total')),
+        pw.SizedBox(height: 10),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: pw.BoxDecoration(color: PdfInk.brandTint, borderRadius: pw.BorderRadius.circular(6)),
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+            pw.Row(children: [
+              pw.Expanded(
+                child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                  label(l10n.exchangeDifferenceLabel),
+                  kit.text(settlement, size: 11, bold: true),
+                ]),
+              ),
+              if (difference != 0) kit.text(formatMoney(difference.abs()), size: 16, bold: true, color: PdfInk.brand),
+            ]),
+            if (difference > 0) ...[
+              pw.SizedBox(height: 4),
+              _kv(kit, l10n.collectedNow, [
+                formatMoney(collected),
+                if (collected > 0 && exchange.strOrNull('paymentMethod') != null) paymentMethodLabel(exchange.str('paymentMethod')),
+              ].join(' · ')),
+              if (leftOnAccount > 0) _kv(kit, l10n.pdfLeftOnAccount, formatMoney(leftOnAccount), bold: true),
+            ],
+            if (difference < 0 && hasParty) ...[
+              pw.SizedBox(height: 6),
+              kit.text(l10n.pdfKeptAsCredit, size: 9, color: PdfInk.muted),
+            ],
+          ]),
+        ),
+        pw.SizedBox(height: 8),
+        kit.text(l10n.pdfExchangeSlipNote, size: 9, color: PdfInk.muted),
+        pw.SizedBox(height: 26),
+        pw.Row(children: [
+          pw.Expanded(child: _signature(kit, l10n.pdfCustomerSignature)),
+          pw.SizedBox(width: 40),
+          pw.Expanded(child: _signature(kit, l10n.pdfAuthorizedSignature)),
+        ]),
+      ],
+    )),
+  );
+}
+
+pw.Widget _signature(PdfKit kit, String label) => pw.Container(
+      padding: const pw.EdgeInsets.only(top: 5),
+      decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: PdfInk.muted, width: 0.8))),
+      child: kit.text(label, size: 9, color: PdfInk.muted, align: pw.TextAlign.center),
+    );
+
 Future<void> sharePdfBytes(Uint8List bytes, String filename) => Printing.sharePdf(bytes: bytes, filename: filename);
 
 /// File-name-safe slug ("Rahim Store" → "rahim-store").

@@ -3532,4 +3532,606 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfReturn => 'Return';
+
+  @override
+  String get warrantyService => 'Warranty service';
+
+  @override
+  String get warrantyClaims => 'Warranty claims';
+
+  @override
+  String get newClaim => 'New claim';
+
+  @override
+  String get startClaim => 'Start claim';
+
+  @override
+  String claimRef(String number) {
+    return 'Claim $number';
+  }
+
+  @override
+  String get noClaimsYet => 'No warranty claims yet';
+
+  @override
+  String get claimsEmptyHint =>
+      'Scan a serial to check a unit\'s warranty and start a claim.';
+
+  @override
+  String claimOpened(String number) {
+    return 'Claim $number opened';
+  }
+
+  @override
+  String get claimsDisabled =>
+      'Warranty claims are turned off in item settings.';
+
+  @override
+  String get filterOpen => 'Open';
+
+  @override
+  String get filterAwaitingStock => 'Awaiting stock';
+
+  @override
+  String get filterReady => 'Ready';
+
+  @override
+  String get filterWithSupplier => 'With supplier';
+
+  @override
+  String get filterClosed => 'Closed';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusInRepair => 'In repair';
+
+  @override
+  String get statusAwaitingStock => 'Awaiting stock';
+
+  @override
+  String get statusWithSupplier => 'With supplier';
+
+  @override
+  String get statusReadyForHandover => 'Ready to hand over';
+
+  @override
+  String get statusResolved => 'Resolved';
+
+  @override
+  String get statusReplaced => 'Replaced';
+
+  @override
+  String get statusRepaired => 'Repaired';
+
+  @override
+  String get statusRefunded => 'Refunded';
+
+  @override
+  String get coverage => 'Coverage';
+
+  @override
+  String get coverageInWarranty => 'In warranty';
+
+  @override
+  String get coverageOutOfWarranty => 'Out of warranty';
+
+  @override
+  String get coverageNone => 'No warranty';
+
+  @override
+  String coveredDaysLeft(int count) {
+    return '$count days of warranty left';
+  }
+
+  @override
+  String warrantyEndedDaysAgo(int count) {
+    return 'Warranty ended $count days ago';
+  }
+
+  @override
+  String get soldWithoutWarranty => 'Sold without a warranty';
+
+  @override
+  String get findTheUnit => 'Find the unit';
+
+  @override
+  String get claimLookupHint => 'Serial, invoice, phone or name';
+
+  @override
+  String get unitNotFound =>
+      'Nothing found for that serial, invoice, phone or name.';
+
+  @override
+  String get selectTheUnit => 'Select the unit';
+
+  @override
+  String get theUnit => 'The unit';
+
+  @override
+  String get problemReported => 'Problem the customer reported';
+
+  @override
+  String get problemHint => 'No power after 2 months';
+
+  @override
+  String get accessories => 'Accessories brought in';
+
+  @override
+  String get accessoriesHint => 'Box, charger, cable';
+
+  @override
+  String get priorityLabel => 'Priority';
+
+  @override
+  String get priorityNormal => 'Normal';
+
+  @override
+  String get priorityHigh => 'High';
+
+  @override
+  String get acceptOutsideWarranty => 'Accept outside warranty';
+
+  @override
+  String get overrideReason => 'Why are you accepting it?';
+
+  @override
+  String get overrideManagerOnly =>
+      'Only an owner or manager can accept a claim outside warranty.';
+
+  @override
+  String get openClaimAction => 'Open claim';
+
+  @override
+  String get replaceNow => 'Replace now';
+
+  @override
+  String get queueForStock => 'Wait for stock';
+
+  @override
+  String get handOverNow => 'Hand over now';
+
+  @override
+  String get sendToSupplier => 'Send to supplier';
+
+  @override
+  String get startRepair => 'Send for repair';
+
+  @override
+  String get completeRepair => 'Repair done';
+
+  @override
+  String get refundClaim => 'Refund';
+
+  @override
+  String get rejectClaim => 'Reject';
+
+  @override
+  String get cancelClaim => 'Cancel claim';
+
+  @override
+  String get deleteClaim => 'Delete claim';
+
+  @override
+  String get claimActions => 'Claim actions';
+
+  @override
+  String get replacement => 'Replacement';
+
+  @override
+  String get replacementUnit => 'Replacement unit';
+
+  @override
+  String get anyUnit => 'Any unit';
+
+  @override
+  String availableNow(int count) {
+    return '$count available now';
+  }
+
+  @override
+  String reservedForClaims(int count) {
+    return '$count reserved for claims';
+  }
+
+  @override
+  String waitingAhead(int count) {
+    return '$count claims waiting ahead';
+  }
+
+  @override
+  String get noStockQueueInstead =>
+      'No free stock. The claim waits, and the shop is told the moment stock arrives.';
+
+  @override
+  String get stockArrivedHandOver => 'Stock arrived — hand it to the customer.';
+
+  @override
+  String get promisedDate => 'Promised date';
+
+  @override
+  String promisedOn(String date) {
+    return 'Promised $date';
+  }
+
+  @override
+  String get handedOver => 'Handed over';
+
+  @override
+  String replacedWith(String item) {
+    return 'Replaced with $item';
+  }
+
+  @override
+  String replacementWarrantyLeft(int count) {
+    return 'The replacement carries $count days of warranty';
+  }
+
+  @override
+  String get supplierClaimRef => 'Supplier claim reference';
+
+  @override
+  String get expectedBack => 'Expected back';
+
+  @override
+  String sentToSupplierOn(String date) {
+    return 'Sent to the supplier on $date';
+  }
+
+  @override
+  String get pickSupplier => 'Pick the supplier';
+
+  @override
+  String get repairCost => 'Repair cost';
+
+  @override
+  String get claimTimeline => 'Timeline';
+
+  @override
+  String get addNote => 'Add a note';
+
+  @override
+  String get noteAdded => 'Note added';
+
+  @override
+  String get rejectReasonLabel => 'Reason for the customer';
+
+  @override
+  String get refundAmountLabel => 'Refund amount';
+
+  @override
+  String get refundAsCredit => 'Keep as credit';
+
+  @override
+  String get refundInCash => 'Pay cash';
+
+  @override
+  String get claimResolved => 'Claim resolved';
+
+  @override
+  String get claimQueued => 'The claim is waiting for stock';
+
+  @override
+  String get claimSentToSupplier => 'Sent to the supplier';
+
+  @override
+  String get claimRejectedMsg => 'Claim rejected';
+
+  @override
+  String get claimCancelledMsg => 'Claim cancelled';
+
+  @override
+  String get replacementHandedOver => 'Replacement handed over';
+
+  @override
+  String get readyToHandOver => 'Ready to hand over';
+
+  @override
+  String get overdueLabel => 'Overdue';
+
+  @override
+  String claimsReadyCount(int count) {
+    return '$count ready to hand over';
+  }
+
+  @override
+  String claimsAwaitingCount(int count) {
+    return '$count waiting for stock';
+  }
+
+  @override
+  String get warrantyQueueCard => 'Warranty service';
+
+  @override
+  String openClaimsFor(String item) {
+    return 'Open claims for $item';
+  }
+
+  @override
+  String get deleteClaimConfirm => 'Delete this claim?';
+
+  @override
+  String get deleteClaimWarning =>
+      'Everything it did is undone: a replacement it handed out goes back into stock and a refund it made is charged back. The timeline goes with it.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get claimDeleted => 'Claim deleted';
+
+  @override
+  String get refundOnly => 'Refund';
+
+  @override
+  String get exchangeInstead => 'Exchange';
+
+  @override
+  String get itemsTakenInstead => 'Items taken instead';
+
+  @override
+  String get addExchangeItem => 'Add an item';
+
+  @override
+  String get creditForReturn => 'Credit for returned goods';
+
+  @override
+  String get newGoods => 'New goods';
+
+  @override
+  String get customerPays => 'Customer pays';
+
+  @override
+  String get storeOwes => 'Store owes';
+
+  @override
+  String get collectedNow => 'Collected now';
+
+  @override
+  String get recordExchange => 'Record exchange';
+
+  @override
+  String get exchangeRecorded => 'Exchange recorded';
+
+  @override
+  String get exchangeNeedsItems =>
+      'Add at least one item the customer takes instead.';
+
+  @override
+  String get howIsRefundPaid => 'How is the refund settled?';
+
+  @override
+  String get exchangeInvoice => 'Exchange invoice';
+
+  @override
+  String get afterSales => 'Returns, exchanges & claims';
+
+  @override
+  String get returnTypeRefund => 'Refund';
+
+  @override
+  String get returnTypeExchange => 'Exchange';
+
+  @override
+  String get returnTypeWarranty => 'Warranty';
+
+  @override
+  String get priceLabel => 'Price';
+
+  @override
+  String openClaimRow(String number) {
+    return 'Claim $number';
+  }
+
+  @override
+  String get startClaimForLine => 'Warranty claim';
+
+  @override
+  String get replacementFromSupplier => 'Replacement';
+
+  @override
+  String get receiveReplacement => 'Receive replacement';
+
+  @override
+  String get replacementReceived => 'Replacement received';
+
+  @override
+  String get unitsReceived => 'Units received';
+
+  @override
+  String get awaitingReplacement => 'Waiting for the supplier';
+
+  @override
+  String get replacementPurchase => 'Replacement purchase';
+
+  @override
+  String get sentToSupplier => 'Sent to the supplier';
+
+  @override
+  String get freeReplacementHint =>
+      'A free replacement costs nothing; set a cost only if the supplier charged.';
+
+  @override
+  String get serialNumbersLabel => 'Serial numbers';
+
+  @override
+  String get describeProblem => 'Describe the problem the customer reported.';
+
+  @override
+  String get overrideReasonNeeded =>
+      'Say why you are accepting it outside warranty.';
+
+  @override
+  String get claimNextStep => 'What happens next?';
+
+  @override
+  String get decideLater => 'Decide later';
+
+  @override
+  String get refundAmountHint =>
+      'Leave empty to refund what was paid for the unit.';
+
+  @override
+  String get claimSlip => 'Claim slip';
+
+  @override
+  String get pdfClaimSlipTitle => 'WARRANTY CLAIM';
+
+  @override
+  String get pdfHandoverSlipTitle => 'WARRANTY REPLACEMENT';
+
+  @override
+  String get pdfUnitReceived => 'Unit received';
+
+  @override
+  String get pdfUnitHandedOver => 'Unit handed over';
+
+  @override
+  String get pdfWarrantyUntil => 'Warranty until';
+
+  @override
+  String get pdfClaimSlipNote =>
+      'Keep this slip and bring it when you collect your unit.';
+
+  @override
+  String get pdfHandoverNote =>
+      'The replacement is under warranty until the date above. Keep this slip with your invoice.';
+
+  @override
+  String get pdfExchangeSlipTitle => 'EXCHANGE SLIP';
+
+  @override
+  String get pdfOriginalInvoice => 'Original invoice';
+
+  @override
+  String get pdfItemsReturned => 'Items returned';
+
+  @override
+  String get pdfItemsTaken => 'Items taken instead';
+
+  @override
+  String get pdfEvenExchange => 'Even exchange';
+
+  @override
+  String get exchangeDifferenceLabel => 'Difference';
+
+  @override
+  String get pdfLeftOnAccount => 'Left on account';
+
+  @override
+  String get pdfKeptAsCredit =>
+      'The difference is kept as credit on the customer\'s account.';
+
+  @override
+  String get pdfExchangeSlipNote =>
+      'Returned goods were credited at the amounts above. Keep this slip with your new invoice.';
+
+  @override
+  String get exchangeSlip => 'Exchange slip';
+
+  @override
+  String get openWarrantyClaims => 'Open warranty claims';
+
+  @override
+  String openClaimsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open claims',
+      one: '1 open claim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get returnsAndClaims => 'Returns & claims';
+
+  @override
+  String get noReturnsOrClaims => 'No returns or warranty claims yet.';
+
+  @override
+  String tookInstead(String items) {
+    return 'Took $items';
+  }
+
+  @override
+  String olderNotShown(int count) {
+    return '$count older not shown';
+  }
+
+  @override
+  String get withThisSupplier => 'With this supplier';
+
+  @override
+  String get unitsAtSupplier => 'At the supplier';
+
+  @override
+  String get recoveryRate => 'Recovery rate';
+
+  @override
+  String recoveredOfDue(String recovered, String due) {
+    return '$recovered of $due units due back have come back';
+  }
+
+  @override
+  String get nothingDueBackYet => 'Nothing is due back yet';
+
+  @override
+  String get nothingWithSupplier => 'Nothing is with this supplier right now';
+
+  @override
+  String sentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String expectedOn(String date) {
+    return 'Expected $date';
+  }
+
+  @override
+  String get noExpectedDate => 'No date given';
+
+  @override
+  String daysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusAwaitingReplacement => 'Awaiting replacement';
+
+  @override
+  String get noReturnsAwaitingReplacement =>
+      'Nothing is waiting for a supplier';
+
+  @override
+  String deleteSaleReturnsToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Its $count returns are reversed too: restocked units leave stock again and refunds are charged back.',
+      one: 'Its return is reversed too: the restocked unit leaves stock again and the refund is charged back.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteSaleClaimsToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Its $count warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.',
+      one: 'Its warranty claim is deleted too: a replacement it handed out goes back into stock and a refund it made is charged back.',
+    );
+    return '$_temp0';
+  }
 }

@@ -254,7 +254,7 @@ void main() {
     });
 
     test('every server scope maps to app change resources', () {
-      for (final scope in ['items', 'parties', 'sales', 'purchases', 'returns', 'payments', 'expenses', 'loans', 'staff', 'onlineOrders', 'notifications', 'members', 'apiKeys', 'store']) {
+      for (final scope in ['items', 'parties', 'sales', 'purchases', 'returns', 'warranty', 'payments', 'expenses', 'loans', 'staff', 'onlineOrders', 'notifications', 'members', 'apiKeys', 'store']) {
         expect(syncScopeResources[scope], isNotEmpty, reason: scope);
       }
     });

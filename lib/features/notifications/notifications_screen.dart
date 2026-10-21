@@ -46,6 +46,7 @@ String? appRouteForWebLink(String? link) {
     RegExp(r'^/accept-invitation/([A-Za-z0-9_-]+)'): (m) => '/invitations/${m[1]}',
     RegExp(r'^/payment/(?:in|out)/([a-f\d]{24})'): (m) => '/payments/${m[1]}',
     RegExp(r'^/expenses/([a-f\d]{24})'): (m) => '/expenses/${m[1]}',
+    RegExp(r'^/warranty/claims/([a-f\d]{24})'): (m) => '/warranty/claims/${m[1]}',
   };
   for (final entry in patterns.entries) {
     final match = entry.key.firstMatch(path);
@@ -54,6 +55,7 @@ String? appRouteForWebLink(String? link) {
   if (path.startsWith('/items')) return '/items';
   if (path.startsWith('/online-orders')) return '/online-orders';
   if (path.startsWith('/expenses/loans')) return '/loans';
+  if (path.startsWith('/warranty/claims')) return '/warranty/claims';
   return null;
 }
 

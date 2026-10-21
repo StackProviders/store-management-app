@@ -17,6 +17,8 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
+import 'customer_after_sales.dart';
+import 'supplier_units_section.dart';
 
 /// "Customer" / "Supplier" in the app language.
 String partyTypeLabel(String type) => type == 'supplier' ? currentL10n.supplier : currentL10n.customer;
@@ -304,6 +306,7 @@ class PartyDetailScreen extends ConsumerWidget {
         data: (p) => RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(_partyActivityProvider(id));
+            ref.invalidate(supplierUnitsProvider(id));
             return ref.refresh(partyDetailProvider(id).future);
           },
           child: ListView(
@@ -380,6 +383,8 @@ class PartyDetailScreen extends ConsumerWidget {
                   ]),
                 ),
               ],
+              if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),
+              if (!p.isCustomer && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               activity.when(
                 loading: () => const SkeletonBox(height: 120),

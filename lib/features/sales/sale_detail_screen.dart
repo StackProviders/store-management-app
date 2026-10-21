@@ -79,9 +79,14 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'edit', child: MenuRow(icon: AppIcons.edit, label: l10n.edit)),
                 if ((store?.can('sales', 'create') ?? false) && !sale.value!.isDraft)
                   PopupMenuItem(value: 'return', child: MenuRow(icon: AppIcons.returns, label: l10n.returnItems)),
+                if ((store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft)
+                  PopupMenuItem(value: 'claim', child: MenuRow(icon: AppIcons.shieldStar, label: l10n.startClaimForLine)),
                 if (sale.value!.customerPhone != null)
                   PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
-                if (store?.can('sales', 'delete') ?? false)
+                // Deleting an invoice undoes its returns and warranty claims
+                // too, which is for owners and managers (the server agrees).
+                if ((store?.can('sales', 'delete') ?? false) &&
+                    ((sale.value!.returns.isEmpty && sale.value!.claims.isEmpty) || (store?.manageAllSales ?? false)))
                   PopupMenuItem(value: 'delete', child: MenuRow(icon: AppIcons.delete, label: l10n.delete, color: context.status.danger)),
               ],
               child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
@@ -133,20 +138,28 @@ class SaleDetailScreen extends ConsumerWidget {
         await context.push('/sales/$id/edit');
       case 'return':
         await context.push('/sales-returns/new?q=${Uri.encodeComponent(sale.invoiceNumber)}');
+      case 'claim':
+        await context.push('/warranty/claims/new?q=${Uri.encodeQueryComponent(sale.invoiceNumber)}');
       case 'call':
         await launchUrl(Uri(scheme: 'tel', path: sale.customerPhone));
       case 'delete':
         final ok = await confirmAction(
           context,
           title: context.l10n.deleteSaleTitle(sale.invoiceNumber),
-          message: context.l10n.deleteSaleBody,
+          message: [
+            context.l10n.deleteSaleBody,
+            if (sale.claims.isNotEmpty) context.l10n.deleteSaleClaimsToo(sale.claims.length),
+            // A claim's refund is one of these returns; the claim line covers it.
+            if (sale.returns.where((r) => r.claimId == null).isNotEmpty)
+              context.l10n.deleteSaleReturnsToo(sale.returns.where((r) => r.claimId == null).length),
+          ].join('\n\n'),
           confirmLabel: context.l10n.deleteSale,
           destructive: true,
         );
         if (!ok || !context.mounted) return;
         final done = await runTask(context, () => ref.read(apiClientProvider).delete('/sales/$id'), success: context.l10n.saleDeleted);
         if (done) {
-          ref.notifyChanged(['sales', 'items', 'parties']);
+          ref.notifyChanged(['sales', 'items', 'parties', 'returns', 'payments', 'warranty']);
           if (context.mounted) context.pop();
         }
     }
@@ -282,6 +295,44 @@ class _SaleBody extends StatelessWidget {
             initialMethod: sale.paymentMethod,
             initialDate: sale.date,
             payments: sale.payments,
+          ),
+        ],
+        if (sale.returns.isNotEmpty || sale.claims.isNotEmpty) ...[
+          const SizedBox(height: Insets.md),
+          SectionCard(
+            title: l10n.afterSales,
+            child: Column(children: [
+              for (final ret in sale.returns)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const IconTile(AppIcons.returns, size: 38),
+                  title: Text(switch (ret.type) {
+                    'exchange' => l10n.returnTypeExchange,
+                    'warranty' => l10n.returnTypeWarranty,
+                    _ => l10n.returnTypeRefund,
+                  }),
+                  subtitle: Text([
+                    formatDate(ret.date),
+                    l10n.itemCount(ret.itemCount),
+                    if (ret.exchangeInvoiceNumber != null) ret.exchangeInvoiceNumber!,
+                  ].join(' · ')),
+                  trailing: MoneyText(ret.refund, style: context.text.bodyLarge),
+                  onTap: () => context.push('/sales-returns/${ret.id}'),
+                ),
+              for (final claim in sale.claims)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const IconTile(AppIcons.shieldStar, size: 38),
+                  title: Text(claim.itemName),
+                  subtitle: Text([
+                    claim.claimNumber,
+                    if (claim.serialNo != null) 'S/N ${claim.serialNo}',
+                    formatDate(claim.createdAt),
+                  ].join(' · ')),
+                  trailing: StatusChip(claim.status, dense: true),
+                  onTap: () => context.push('/warranty/claims/${claim.id}'),
+                ),
+            ]),
           ),
         ],
         if (sale.notes != null || sale.billingAddress != null) ...[

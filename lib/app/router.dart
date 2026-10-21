@@ -33,6 +33,7 @@ import '../features/search/search_screen.dart';
 import '../features/staff/staff_screens.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
+import '../features/warranty/claim_screens.dart';
 import '../l10n/l10n.dart';
 import 'shell.dart';
 
@@ -174,6 +175,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/reports', (_) => const ReportsScreen()),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       _page('/warranty', (_) => const WarrantyScreen()),
+      _page('/warranty/claims', (_) => const ClaimsListScreen(), routes: [
+        _page('new', (s) => NewClaimScreen(initialQuery: s.uri.queryParameters['q'])),
+        _page(':id', (s) => ClaimDetailScreen(id: s.pathParameters['id']!)),
+      ]),
       _page('/notifications', (_) => const NotificationsScreen()),
       _page('/search', (_) => const GlobalSearchScreen()),
       _page('/invitations/:id', (s) => InvitationScreen(id: s.pathParameters['id']!)),

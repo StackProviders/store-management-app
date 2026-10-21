@@ -263,10 +263,47 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
                     context.l10n.expires,
                     r.integer('daysRemaining') >= 0 ? context.l10n.daysLeft(formatDate(r.date('expiryDate')), r.integer('daysRemaining')) : formatDate(r.date('expiryDate')),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(onPressed: () => context.push('/sales/${r.str('saleId')}'), child: Text(context.l10n.openInvoice)),
-                  ),
+                  if (r.objOrNull('replacement') != null)
+                    KeyValueRow(
+                      context.l10n.replacement,
+                      null,
+                      // The unit the customer holds now, and the claim that swapped it.
+                      valueWidget: TextButton(
+                        onPressed: () => context.push('/warranty/claims/${r.obj('replacement').str('claimId')}'),
+                        child: Text(
+                          '${context.l10n.replacedWith(r.obj('replacement').strOrNull('serialNo') ?? r.str('itemName'))} · ${r.obj('replacement').str('claimNumber')}',
+                        ),
+                      ),
+                    ),
+                  Row(children: [
+                    if (r.objOrNull('openClaim') != null)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => context.push('/warranty/claims/${r.obj('openClaim').str('id')}'),
+                            icon: StatusChip(r.obj('openClaim').str('status'), dense: true),
+                            label: Text(r.obj('openClaim').str('claimNumber')),
+                          ),
+                        ),
+                      )
+                    else if (ref.watch(storeProvider)?.can('warranty', 'create') ?? false)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => context.push(
+                              '/warranty/claims/new?q=${Uri.encodeQueryComponent(r.strOrNull('currentSerialNo') ?? r.strOrNull('serialNo') ?? r.str('invoiceNumber'))}',
+                            ),
+                            icon: const Icon(AppIcons.shieldStar),
+                            label: Text(context.l10n.startClaim),
+                          ),
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    TextButton(onPressed: () => context.push('/sales/${r.str('saleId')}'), child: Text(context.l10n.openInvoice)),
+                  ]),
                 ]),
               ),
             ),

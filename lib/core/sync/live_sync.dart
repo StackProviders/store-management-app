@@ -19,6 +19,7 @@ const syncScopeResources = <String, List<String>>{
   'sales': ['sales'],
   'purchases': ['purchases'],
   'returns': ['returns'],
+  'warranty': ['warranty'],
   'payments': ['payments'],
   'expenses': ['expenses'],
   'loans': ['loans'],

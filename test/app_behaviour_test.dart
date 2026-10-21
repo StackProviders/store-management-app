@@ -181,6 +181,11 @@ void main() {
     expect(appRouteForWebLink('/expenses/loans/0123456789abcdef01234567'), '/loans/0123456789abcdef01234567');
   });
 
+  test('a "warranty replacement ready" notification opens its claim', () {
+    expect(appRouteForWebLink('/warranty/claims/0123456789abcdef01234567'), '/warranty/claims/0123456789abcdef01234567');
+    expect(appRouteForWebLink('/warranty/claims'), '/warranty/claims');
+  });
+
   testWidgets('leaving an edited form asks before discarding', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: buildTheme(Brightness.light),

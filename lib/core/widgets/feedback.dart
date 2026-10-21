@@ -63,7 +63,9 @@ Future<bool> confirmAction(
   final result = await showModalBottomSheet<bool>(
     context: context,
     builder: (context) => SafeArea(
-      child: Padding(
+      // A long consequence (or large text) scrolls inside the sheet rather
+      // than overflowing it.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -3450,4 +3450,590 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pdfReturn => 'ফেরত';
+
+  @override
+  String get warrantyService => 'ওয়ারেন্টি সার্ভিস';
+
+  @override
+  String get warrantyClaims => 'ওয়ারেন্টি ক্লেইম';
+
+  @override
+  String get newClaim => 'নতুন ক্লেইম';
+
+  @override
+  String get startClaim => 'ক্লেইম শুরু করুন';
+
+  @override
+  String claimRef(String number) {
+    return 'ক্লেইম $number';
+  }
+
+  @override
+  String get noClaimsYet => 'এখনো কোনো ওয়ারেন্টি ক্লেইম নেই';
+
+  @override
+  String get claimsEmptyHint =>
+      'ওয়ারেন্টি দেখতে ও ক্লেইম শুরু করতে সিরিয়াল স্ক্যান করুন।';
+
+  @override
+  String claimOpened(String number) {
+    return 'ক্লেইম $number খোলা হয়েছে';
+  }
+
+  @override
+  String get claimsDisabled => 'আইটেম সেটিংসে ওয়ারেন্টি ক্লেইম বন্ধ আছে।';
+
+  @override
+  String get filterOpen => 'চলমান';
+
+  @override
+  String get filterAwaitingStock => 'স্টকের অপেক্ষায়';
+
+  @override
+  String get filterReady => 'দেওয়ার জন্য তৈরি';
+
+  @override
+  String get filterWithSupplier => 'সাপ্লায়ারের কাছে';
+
+  @override
+  String get filterClosed => 'শেষ হয়েছে';
+
+  @override
+  String get statusOpen => 'চলমান';
+
+  @override
+  String get statusInRepair => 'মেরামতে';
+
+  @override
+  String get statusAwaitingStock => 'স্টকের অপেক্ষায়';
+
+  @override
+  String get statusWithSupplier => 'সাপ্লায়ারের কাছে';
+
+  @override
+  String get statusReadyForHandover => 'দেওয়ার জন্য তৈরি';
+
+  @override
+  String get statusResolved => 'সমাধান হয়েছে';
+
+  @override
+  String get statusReplaced => 'বদলে দেওয়া হয়েছে';
+
+  @override
+  String get statusRepaired => 'মেরামত হয়েছে';
+
+  @override
+  String get statusRefunded => 'টাকা ফেরত';
+
+  @override
+  String get coverage => 'ওয়ারেন্টি অবস্থা';
+
+  @override
+  String get coverageInWarranty => 'ওয়ারেন্টির ভিতরে';
+
+  @override
+  String get coverageOutOfWarranty => 'ওয়ারেন্টির মেয়াদ শেষ';
+
+  @override
+  String get coverageNone => 'ওয়ারেন্টি নেই';
+
+  @override
+  String coveredDaysLeft(int count) {
+    return 'ওয়ারেন্টির $count দিন বাকি';
+  }
+
+  @override
+  String warrantyEndedDaysAgo(int count) {
+    return 'ওয়ারেন্টি $count দিন আগে শেষ হয়েছে';
+  }
+
+  @override
+  String get soldWithoutWarranty => 'ওয়ারেন্টি ছাড়া বিক্রি হয়েছে';
+
+  @override
+  String get findTheUnit => 'পণ্যটি খুঁজুন';
+
+  @override
+  String get claimLookupHint => 'সিরিয়াল, ইনভয়েস, ফোন বা নাম';
+
+  @override
+  String get unitNotFound =>
+      'এই সিরিয়াল, ইনভয়েস, ফোন বা নামে কিছু পাওয়া যায়নি।';
+
+  @override
+  String get selectTheUnit => 'পণ্যটি বেছে নিন';
+
+  @override
+  String get theUnit => 'পণ্যটি';
+
+  @override
+  String get problemReported => 'কাস্টমার যে সমস্যা বলেছে';
+
+  @override
+  String get problemHint => '২ মাস পর চালু হচ্ছে না';
+
+  @override
+  String get accessories => 'সাথে যা এসেছে';
+
+  @override
+  String get accessoriesHint => 'বক্স, চার্জার, ক্যাবল';
+
+  @override
+  String get priorityLabel => 'অগ্রাধিকার';
+
+  @override
+  String get priorityNormal => 'সাধারণ';
+
+  @override
+  String get priorityHigh => 'আগে দরকার';
+
+  @override
+  String get acceptOutsideWarranty => 'ওয়ারেন্টি ছাড়াই গ্রহণ করুন';
+
+  @override
+  String get overrideReason => 'কেন গ্রহণ করছেন?';
+
+  @override
+  String get overrideManagerOnly =>
+      'ওয়ারেন্টির বাইরের ক্লেইম কেবল মালিক বা ম্যানেজার গ্রহণ করতে পারেন।';
+
+  @override
+  String get openClaimAction => 'ক্লেইম খুলুন';
+
+  @override
+  String get replaceNow => 'এখনই বদলে দিন';
+
+  @override
+  String get queueForStock => 'স্টকের জন্য অপেক্ষা';
+
+  @override
+  String get handOverNow => 'এখন দিয়ে দিন';
+
+  @override
+  String get sendToSupplier => 'সাপ্লায়ারে পাঠান';
+
+  @override
+  String get startRepair => 'মেরামতে পাঠান';
+
+  @override
+  String get completeRepair => 'মেরামত শেষ';
+
+  @override
+  String get refundClaim => 'টাকা ফেরত';
+
+  @override
+  String get rejectClaim => 'বাতিল করুন';
+
+  @override
+  String get cancelClaim => 'ক্লেইম বাতিল';
+
+  @override
+  String get deleteClaim => 'ক্লেইম মুছুন';
+
+  @override
+  String get claimActions => 'ক্লেইমের কাজ';
+
+  @override
+  String get replacement => 'বদলি পণ্য';
+
+  @override
+  String get replacementUnit => 'যে ইউনিট দেওয়া হবে';
+
+  @override
+  String get anyUnit => 'যেকোনো ইউনিট';
+
+  @override
+  String availableNow(int count) {
+    return 'এখন $countটি আছে';
+  }
+
+  @override
+  String reservedForClaims(int count) {
+    return '$countটি ক্লেইমের জন্য রাখা';
+  }
+
+  @override
+  String waitingAhead(int count) {
+    return 'আগে $countটি ক্লেইম অপেক্ষায়';
+  }
+
+  @override
+  String get noStockQueueInstead =>
+      'খালি স্টক নেই। ক্লেইমটি অপেক্ষায় থাকবে, স্টক এলেই দোকান জানতে পারবে।';
+
+  @override
+  String get stockArrivedHandOver => 'স্টক এসেছে — কাস্টমারকে দিয়ে দিন।';
+
+  @override
+  String get promisedDate => 'যেদিন দেওয়ার কথা';
+
+  @override
+  String promisedOn(String date) {
+    return '$date দেওয়ার কথা';
+  }
+
+  @override
+  String get handedOver => 'দিয়ে দেওয়া হয়েছে';
+
+  @override
+  String replacedWith(String item) {
+    return '$item দিয়ে বদলে দেওয়া হয়েছে';
+  }
+
+  @override
+  String replacementWarrantyLeft(int count) {
+    return 'বদলি পণ্যে ওয়ারেন্টি $count দিন থাকবে';
+  }
+
+  @override
+  String get supplierClaimRef => 'সাপ্লায়ার ক্লেইম রেফারেন্স';
+
+  @override
+  String get expectedBack => 'ফেরত আসার সম্ভাব্য দিন';
+
+  @override
+  String sentToSupplierOn(String date) {
+    return '$date সাপ্লায়ারে পাঠানো হয়েছে';
+  }
+
+  @override
+  String get pickSupplier => 'সাপ্লায়ার বেছে নিন';
+
+  @override
+  String get repairCost => 'মেরামত খরচ';
+
+  @override
+  String get claimTimeline => 'ইতিহাস';
+
+  @override
+  String get addNote => 'নোট যোগ করুন';
+
+  @override
+  String get noteAdded => 'নোট যোগ হয়েছে';
+
+  @override
+  String get rejectReasonLabel => 'কাস্টমারকে যে কারণ বলবেন';
+
+  @override
+  String get refundAmountLabel => 'ফেরতের পরিমাণ';
+
+  @override
+  String get refundAsCredit => 'ব্যালেন্সে জমা';
+
+  @override
+  String get refundInCash => 'ক্যাশ দিন';
+
+  @override
+  String get claimResolved => 'ক্লেইম সমাধান হয়েছে';
+
+  @override
+  String get claimQueued => 'ক্লেইমটি স্টকের অপেক্ষায়';
+
+  @override
+  String get claimSentToSupplier => 'সাপ্লায়ারে পাঠানো হয়েছে';
+
+  @override
+  String get claimRejectedMsg => 'ক্লেইম বাতিল হয়েছে';
+
+  @override
+  String get claimCancelledMsg => 'ক্লেইম বাতিল হয়েছে';
+
+  @override
+  String get replacementHandedOver => 'বদলি পণ্য দিয়ে দেওয়া হয়েছে';
+
+  @override
+  String get readyToHandOver => 'দেওয়ার জন্য তৈরি';
+
+  @override
+  String get overdueLabel => 'সময় পেরিয়েছে';
+
+  @override
+  String claimsReadyCount(int count) {
+    return '$countটি দেওয়ার জন্য তৈরি';
+  }
+
+  @override
+  String claimsAwaitingCount(int count) {
+    return '$countটি স্টকের অপেক্ষায়';
+  }
+
+  @override
+  String get warrantyQueueCard => 'ওয়ারেন্টি সার্ভিস';
+
+  @override
+  String openClaimsFor(String item) {
+    return '$item-এর চলমান ক্লেইম';
+  }
+
+  @override
+  String get deleteClaimConfirm => 'এই ক্লেইমটি মুছে ফেলবেন?';
+
+  @override
+  String get deleteClaimWarning =>
+      'ক্লেইমটি যা করেছিল সব বাতিল হবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে। ইতিহাসও মুছে যাবে।';
+
+  @override
+  String get refresh => 'রিফ্রেশ';
+
+  @override
+  String get claimDeleted => 'ক্লেইম মুছে ফেলা হয়েছে';
+
+  @override
+  String get refundOnly => 'টাকা ফেরত';
+
+  @override
+  String get exchangeInstead => 'বদল';
+
+  @override
+  String get itemsTakenInstead => 'বদলে যা নিচ্ছে';
+
+  @override
+  String get addExchangeItem => 'পণ্য যোগ করুন';
+
+  @override
+  String get creditForReturn => 'ফেরত পণ্যের মূল্য';
+
+  @override
+  String get newGoods => 'নতুন পণ্যের মূল্য';
+
+  @override
+  String get customerPays => 'কাস্টমার দেবে';
+
+  @override
+  String get storeOwes => 'দোকান দেবে';
+
+  @override
+  String get collectedNow => 'এখন নেওয়া হলো';
+
+  @override
+  String get recordExchange => 'বদল সেভ করুন';
+
+  @override
+  String get exchangeRecorded => 'বদল সেভ হয়েছে';
+
+  @override
+  String get exchangeNeedsItems =>
+      'কাস্টমার বদলে যা নিচ্ছে, অন্তত একটি পণ্য যোগ করুন।';
+
+  @override
+  String get howIsRefundPaid => 'ফেরত কীভাবে দেওয়া হচ্ছে?';
+
+  @override
+  String get exchangeInvoice => 'বদলের ইনভয়েস';
+
+  @override
+  String get afterSales => 'ফেরত, বদল ও ক্লেইম';
+
+  @override
+  String get returnTypeRefund => 'টাকা ফেরত';
+
+  @override
+  String get returnTypeExchange => 'বদল';
+
+  @override
+  String get returnTypeWarranty => 'ওয়ারেন্টি';
+
+  @override
+  String get priceLabel => 'দাম';
+
+  @override
+  String openClaimRow(String number) {
+    return 'ক্লেইম $number';
+  }
+
+  @override
+  String get startClaimForLine => 'ওয়ারেন্টি ক্লেইম';
+
+  @override
+  String get replacementFromSupplier => 'বদলি পণ্য';
+
+  @override
+  String get receiveReplacement => 'বদলি পণ্য গ্রহণ';
+
+  @override
+  String get replacementReceived => 'বদলি পণ্য এসেছে';
+
+  @override
+  String get unitsReceived => 'যতটি এসেছে';
+
+  @override
+  String get awaitingReplacement => 'সাপ্লায়ারের অপেক্ষায়';
+
+  @override
+  String get replacementPurchase => 'বদলির পারচেজ';
+
+  @override
+  String get sentToSupplier => 'সাপ্লায়ারে পাঠানো হয়েছে';
+
+  @override
+  String get freeReplacementHint =>
+      'ফ্রি বদলিতে খরচ শূন্য; সাপ্লায়ার টাকা নিলে তখনই খরচ দিন।';
+
+  @override
+  String get serialNumbersLabel => 'সিরিয়াল নম্বর';
+
+  @override
+  String get describeProblem => 'কাস্টমার কী সমস্যার কথা বলেছেন, লিখুন।';
+
+  @override
+  String get overrideReasonNeeded =>
+      'ওয়ারেন্টির বাইরে কেন গ্রহণ করছেন, লিখুন।';
+
+  @override
+  String get claimNextStep => 'এরপর কী হবে?';
+
+  @override
+  String get decideLater => 'পরে ঠিক করব';
+
+  @override
+  String get refundAmountHint =>
+      'খালি রাখলে পণ্যটির জন্য দেওয়া দামই ফেরত যাবে।';
+
+  @override
+  String get claimSlip => 'ক্লেইম স্লিপ';
+
+  @override
+  String get pdfClaimSlipTitle => 'ওয়ারেন্টি ক্লেইম';
+
+  @override
+  String get pdfHandoverSlipTitle => 'ওয়ারেন্টি বদলি';
+
+  @override
+  String get pdfUnitReceived => 'জমা নেওয়া পণ্য';
+
+  @override
+  String get pdfUnitHandedOver => 'বদলে দেওয়া পণ্য';
+
+  @override
+  String get pdfWarrantyUntil => 'ওয়ারেন্টি আছে';
+
+  @override
+  String get pdfClaimSlipNote => 'স্লিপটি রেখে দিন; পণ্য নিতে এলে সাথে আনবেন।';
+
+  @override
+  String get pdfHandoverNote =>
+      'উপরের তারিখ পর্যন্ত বদলি পণ্যে ওয়ারেন্টি আছে। স্লিপটি ইনভয়েসের সাথে রাখুন।';
+
+  @override
+  String get pdfExchangeSlipTitle => 'বদলের স্লিপ';
+
+  @override
+  String get pdfOriginalInvoice => 'মূল ইনভয়েস';
+
+  @override
+  String get pdfItemsReturned => 'ফেরত দেওয়া পণ্য';
+
+  @override
+  String get pdfItemsTaken => 'বদলে নেওয়া পণ্য';
+
+  @override
+  String get pdfEvenExchange => 'সমান বদল';
+
+  @override
+  String get exchangeDifferenceLabel => 'পার্থক্য';
+
+  @override
+  String get pdfLeftOnAccount => 'হিসাবে বাকি';
+
+  @override
+  String get pdfKeptAsCredit =>
+      'পার্থক্যের টাকা কাস্টমারের হিসাবে জমা রাখা হয়েছে।';
+
+  @override
+  String get pdfExchangeSlipNote =>
+      'ফেরত পণ্যের দাম উপরের হিসাবে ধরা হয়েছে। স্লিপটি নতুন ইনভয়েসের সাথে রাখুন।';
+
+  @override
+  String get exchangeSlip => 'বদলের স্লিপ';
+
+  @override
+  String get openWarrantyClaims => 'চলমান ওয়ারেন্টি ক্লেইম';
+
+  @override
+  String openClaimsCount(int count) {
+    return '$countটি চলমান ক্লেইম';
+  }
+
+  @override
+  String get returnsAndClaims => 'ফেরত ও ক্লেইম';
+
+  @override
+  String get noReturnsOrClaims => 'এখনো কোনো ফেরত বা ওয়ারেন্টি ক্লেইম নেই।';
+
+  @override
+  String tookInstead(String items) {
+    return 'বদলে নিয়েছে $items';
+  }
+
+  @override
+  String olderNotShown(int count) {
+    return 'আরও $countটি পুরোনো দেখানো হয়নি';
+  }
+
+  @override
+  String get withThisSupplier => 'এই সাপ্লায়ারের কাছে';
+
+  @override
+  String get unitsAtSupplier => 'সাপ্লায়ারের কাছে';
+
+  @override
+  String get recoveryRate => 'ফেরত পাওয়ার হার';
+
+  @override
+  String recoveredOfDue(String recovered, String due) {
+    return 'ফেরত আসার কথা $dueটির মধ্যে $recoveredটি এসেছে';
+  }
+
+  @override
+  String get nothingDueBackYet => 'এখনো কিছু ফেরত আসার সময় হয়নি';
+
+  @override
+  String get nothingWithSupplier => 'এই মুহূর্তে এই সাপ্লায়ারের কাছে কিছু নেই';
+
+  @override
+  String sentOn(String date) {
+    return '$date পাঠানো হয়েছে';
+  }
+
+  @override
+  String expectedOn(String date) {
+    return '$date আসার কথা';
+  }
+
+  @override
+  String get noExpectedDate => 'তারিখ দেওয়া হয়নি';
+
+  @override
+  String daysLate(int count) {
+    return '$count দিন দেরি';
+  }
+
+  @override
+  String get statusAwaitingReplacement => 'বদলির অপেক্ষায়';
+
+  @override
+  String get noReturnsAwaitingReplacement =>
+      'সাপ্লায়ারের কাছে কিছুই অপেক্ষায় নেই';
+
+  @override
+  String deleteSaleReturnsToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'এর $countটি ফেরতও বাতিল হবে: ফেরত নেওয়া পণ্য আবার স্টক থেকে বাদ যাবে এবং ফেরতের টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteSaleClaimsToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'এর $countটি ওয়ারেন্টি ক্লেইমও মুছে যাবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
+    );
+    return '$_temp0';
+  }
 }

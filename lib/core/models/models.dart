@@ -338,6 +338,8 @@ class Item {
     this.openingStock = 0,
     this.categories = const [],
     this.serialNumbers = const [],
+    this.reservedStock = 0,
+    this.openClaims = 0,
   });
 
   final String id;
@@ -374,6 +376,12 @@ class Item {
   final int openingStock;
   final List<Category> categories;
   final List<SerialNumberInfo> serialNumbers;
+
+  /// Units on hand promised to warranty claims ready for handover (detail only).
+  final int reservedStock;
+
+  /// Warranty claims still open on this item, claimed or owed (detail only).
+  final int openClaims;
 
   bool get isService => type == 'service';
   bool get tracksStock => !isService && stockManagement;
@@ -445,6 +453,8 @@ class Item {
       openingStock: json.integer('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
       serialNumbers: json.objList('serialNumbers').map(SerialNumberInfo.fromJson).toList(),
+      reservedStock: json.integer('reservedStock'),
+      openClaims: json.integer('openClaims'),
     );
   }
 
@@ -636,6 +646,8 @@ class Sale {
     this.documentUrl,
     this.lines = const [],
     this.payments = const [],
+    this.returns = const [],
+    this.claims = const [],
   });
 
   final String id;
@@ -664,6 +676,12 @@ class Sale {
 
   /// Payments collected on it after the sale (detail only), newest first.
   final List<InvoicePayment> payments;
+
+  /// Returns and exchanges booked against this invoice (detail only).
+  final List<SaleReturnRef> returns;
+
+  /// Warranty claims opened on its lines (detail only).
+  final List<SaleClaimRef> claims;
 
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
@@ -696,6 +714,88 @@ class Sale {
         documentUrl: json.strOrNull('documentUrl'),
         lines: json.objList('items').map(SaleLine.fromJson).toList(),
         payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
+        returns: json.objList('returns').map(SaleReturnRef.fromJson).toList(),
+        claims: json.objList('claims').map(SaleClaimRef.fromJson).toList(),
+      );
+}
+
+/// A return or exchange booked against an invoice (sale detail only).
+class SaleReturnRef {
+  const SaleReturnRef({
+    required this.id,
+    required this.type,
+    required this.refundMode,
+    required this.refund,
+    this.date,
+    this.exchangeSaleId,
+    this.exchangeInvoiceNumber,
+    this.exchangeDifference = 0,
+    this.claimId,
+    this.itemCount = 0,
+  });
+
+  final String id;
+
+  /// refund | exchange | warranty
+  final String type;
+
+  /// credit | cash | goods
+  final String refundMode;
+  final int refund;
+  final DateTime? date;
+  final String? exchangeSaleId;
+  final String? exchangeInvoiceNumber;
+
+  /// Positive: the customer paid the difference. Negative: the store owed it.
+  final int exchangeDifference;
+  final String? claimId;
+  final int itemCount;
+
+  factory SaleReturnRef.fromJson(Json json) => SaleReturnRef(
+        id: json.str('id'),
+        type: json.str('type', 'refund'),
+        refundMode: json.str('refundMode', 'credit'),
+        refund: json.integer('totalRefundAmount'),
+        date: json.date('returnDate'),
+        exchangeSaleId: json.strOrNull('exchangeSaleId'),
+        exchangeInvoiceNumber: json.strOrNull('exchangeInvoiceNumber'),
+        exchangeDifference: json.integer('exchangeDifference'),
+        claimId: json.strOrNull('claimId'),
+        itemCount: json.integer('itemCount'),
+      );
+}
+
+/// A warranty claim opened on one line of an invoice (sale detail only).
+class SaleClaimRef {
+  const SaleClaimRef({
+    required this.id,
+    required this.claimNumber,
+    required this.status,
+    required this.saleItemId,
+    required this.itemName,
+    this.resolution,
+    this.serialNo,
+    this.createdAt,
+  });
+
+  final String id;
+  final String claimNumber;
+  final String status;
+  final String saleItemId;
+  final String itemName;
+  final String? resolution;
+  final String? serialNo;
+  final DateTime? createdAt;
+
+  factory SaleClaimRef.fromJson(Json json) => SaleClaimRef(
+        id: json.str('id'),
+        claimNumber: json.str('claimNumber'),
+        status: json.str('status', 'open'),
+        saleItemId: json.str('saleItemId'),
+        itemName: json.str('itemName'),
+        resolution: json.strOrNull('resolution'),
+        serialNo: json.strOrNull('serialNo'),
+        createdAt: json.date('createdAt'),
       );
 }
 

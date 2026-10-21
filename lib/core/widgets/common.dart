@@ -42,12 +42,21 @@ Tone toneFor(String status) {
     case 'active':
     case 'approved':
     case 'resellable':
+    case 'ready_for_handover':
+    case 'resolved':
+    case 'replaced':
+    case 'repaired':
+    case 'refunded':
+    case 'in_warranty':
       return Tone.success;
     case 'partial':
     case 'pending':
     case 'expiring-soon':
     case 'low':
     case 'draft':
+    case 'in_repair':
+    case 'awaiting_stock':
+    case 'awaiting_replacement':
       return Tone.warning;
     case 'unpaid':
     case 'cancelled':
@@ -57,9 +66,13 @@ Tone toneFor(String status) {
     case 'out':
     case 'defective':
     case 'damaged':
+    case 'out_of_warranty':
       return Tone.danger;
     case 'confirmed':
     case 'processing':
+    // Warranty service: a case someone still has to act on.
+    case 'open':
+    case 'with_supplier':
       return Tone.info;
     case 'shipped':
       return Tone.primary;
@@ -117,6 +130,19 @@ String statusLabel(String status) {
     'overdue' => l10n.statusOverdue,
     'expired' => l10n.statusExpired,
     'expiring-soon' => l10n.statusExpiringSoon,
+    'open' => l10n.statusOpen,
+    'in_repair' => l10n.statusInRepair,
+    'awaiting_stock' => l10n.statusAwaitingStock,
+    'awaiting_replacement' => l10n.statusAwaitingReplacement,
+    'with_supplier' => l10n.statusWithSupplier,
+    'ready_for_handover' => l10n.statusReadyForHandover,
+    'resolved' => l10n.statusResolved,
+    'replaced' => l10n.statusReplaced,
+    'repaired' => l10n.statusRepaired,
+    'refunded' => l10n.statusRefunded,
+    'in_warranty' => l10n.coverageInWarranty,
+    'out_of_warranty' => l10n.coverageOutOfWarranty,
+    'none' => l10n.coverageNone,
     'resellable' => l10n.statusResellable,
     'damaged' => l10n.statusDamaged,
     'defective' => l10n.statusDefective,

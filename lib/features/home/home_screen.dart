@@ -440,6 +440,10 @@ class _Dashboard extends ConsumerWidget {
               ),
             const SizedBox(height: Insets.lg),
             if (metrics == null) const _KpiStripSkeleton() else _KpiStrip(metrics: metrics, showProfit: store.viewPurchasePrice),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: Insets.lg),
+              child: _WarrantyServiceCard(),
+            ),
             if (data != null) ..._sections(context, data),
           ],
         ),
@@ -523,6 +527,58 @@ class _RecentSaleRow extends StatelessWidget {
           else
             const StatusChip('paid', dense: true),
         ],
+      ),
+    );
+  }
+}
+
+/// Claims the shop still owes a customer. Self-contained: it asks the warranty
+/// summary itself, shows nothing when there is nothing to act on, and nothing
+/// at all for a role that cannot read claims.
+final _warrantyHomeProvider = FutureProvider.autoDispose<Json>((ref) {
+  ref.watch(changesProvider.select((c) => (c['warranty'] ?? 0) + (c['items'] ?? 0)));
+  return ref.read(apiClientProvider).getJson('/warranty/claims/summary');
+});
+
+class _WarrantyServiceCard extends ConsumerWidget {
+  const _WarrantyServiceCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!(ref.watch(storeProvider)?.can('warranty', 'read') ?? false)) return const SizedBox.shrink();
+    final summary = ref.watch(_warrantyHomeProvider).value;
+    if (summary == null) return const SizedBox.shrink();
+
+    final ready = summary.integer('readyForHandover');
+    final waiting = summary.integer('awaitingStock') + summary.integer('withSupplier');
+    final overdue = summary.integer('overdue');
+    if (ready == 0 && waiting == 0) return const SizedBox.shrink();
+
+    final tone = ready > 0 ? context.status.success : context.status.warning;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.lg),
+      child: AppCard(
+        onTap: () => context.push('/warranty/claims'),
+        child: Row(children: [
+          IconTile(ready > 0 ? AppIcons.checkCircle : AppIcons.timer, color: tone, size: 40),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.warrantyService, style: context.text.titleSmall),
+              Text(
+                [
+                  if (ready > 0) l10n.claimsReadyCount(ready),
+                  if (waiting > 0) l10n.claimsAwaitingCount(waiting),
+                ].join(' · '),
+                style: context.text.bodySmall,
+              ),
+            ]),
+          ),
+          if (overdue > 0) StatusChip('overdue', label: l10n.overdueLabel, dense: true),
+          const SizedBox(width: Insets.xs),
+          const Icon(AppIcons.chevronRight, size: 18),
+        ]),
       ),
     );
   }
@@ -988,6 +1044,7 @@ class _SellerHome extends ConsumerWidget {
         sliver: SliverList.list(
           children: [
             const _UpdatePrompt(),
+            const _WarrantyServiceCard(),
             if (today.hasError && today.value == null)
               Padding(
                 padding: const EdgeInsets.only(top: Insets.lg),

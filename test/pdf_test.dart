@@ -149,5 +149,106 @@ void main() {
       final statement = await _build(tester, () => buildPartyStatementPdf(party, rows, storeName: 'Shakib Electronics'), 'statement_bn');
       expect(_images(statement), greaterThan(3));
     });
+
+    testWidgets('a warranty claim slip, and the handover slip once a unit went out', (tester) async {
+      final claim = <String, dynamic>{
+        'id': 'wc1',
+        'claimNumber': 'WC-1001',
+        'status': 'awaiting_stock',
+        'coverage': 'in_warranty',
+        'createdAt': '2026-10-13T09:30:00.000Z',
+        'customerName': 'Karim Traders',
+        'customerPhone': '01711-223344',
+        'itemName': 'Redmi Note 13 (8/256)',
+        'serialNo': '862345067891234',
+        'invoiceNumber': 'INV-1041',
+        'soldAt': '2026-06-01T09:30:00.000Z',
+        'issue': 'No power after charging',
+        'accessories': 'Box, charger',
+        'warrantyLabel': '1 Year',
+        'warrantyDays': 365,
+        'expiryDate': '2027-06-01T09:30:00.000Z',
+        'promisedDate': '2026-10-20T09:30:00.000Z',
+      };
+      final handover = {
+        ...claim,
+        'status': 'resolved',
+        'resolution': 'replaced',
+        'handedOverAt': '2026-10-18T11:00:00.000Z',
+        'replacementItemName': 'Redmi Note 13 (8/256)',
+        'replacementSerialNo': '862345067899999',
+        'replacementExpiryDate': '2027-06-01T09:30:00.000Z',
+      };
+
+      _useLanguage('en');
+      final slip = await _build(tester, () => buildClaimSlipPdf(claim, storeName: 'Shakib Electronics'), 'claim_slip_en');
+      expect(_images(slip), 0);
+      await _build(tester, () => buildClaimSlipPdf(handover, storeName: 'Shakib Electronics'), 'handover_slip_en');
+
+      _useLanguage('bn');
+      final bangla = await _build(tester, () => buildClaimSlipPdf({...handover, 'customerName': 'মোঃ রহিম উদ্দিন'}, storeName: 'সাকিব ইলেকট্রনিক্স'), 'handover_slip_bn');
+      expect(_images(bangla), greaterThan(5));
+    });
+
+    testWidgets('an exchange slip: returned vs taken vs the difference', (tester) async {
+      // GET /sales-returns/:id of an exchange (API_CONTRACT.md §7).
+      Map<String, dynamic> exchange({required int difference, int received = 0, String? partyId = 'p1', String partyName = 'Karim Traders'}) => {
+            'id': 'r1',
+            'type': 'exchange',
+            'refundMode': 'goods',
+            'returnDate': '2026-10-18T11:00:00.000Z',
+            'totalRefundAmount': 24500,
+            'exchangeDifference': difference,
+            'sale': {'id': 'sa1', 'invoiceNumber': 'INV-1041', 'partyId': partyId, 'partyName': partyName, 'customerPhone': '01711-223344'},
+            'items': [
+              {
+                'id': 'ri1',
+                'quantity': 1,
+                'unitPrice': 24500,
+                'refundAmount': 24500,
+                'condition': 'resellable',
+                'serialNo': '862345067891234',
+                'item': {'name': 'Redmi Note 13 (8/256)'},
+              },
+            ],
+            'exchangeSale': {
+              'id': 'sa9',
+              'invoiceNumber': 'INV-1050',
+              'kind': 'exchange',
+              'total': 24500 + difference,
+              'receivedAmount': received,
+              'paymentMethod': 'bkash',
+              'items': [
+                {
+                  'id': 'l9',
+                  'itemName': 'Samsung Galaxy A35',
+                  'quantity': 1,
+                  'price': 24500 + difference - 1650,
+                  'total': 24500 + difference - 1650,
+                  'serialNo': '356789012345678',
+                  'unit': 'pcs',
+                  'warrantyLabel': '1 Year',
+                },
+                {'id': 'l10', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650},
+              ],
+            },
+          };
+
+      _useLanguage('en');
+      // The customer pays more: part now, the rest left on their account.
+      final pays = await _build(tester, () => buildExchangeSlipPdf(exchange(difference: 14400, received: 10000), storeName: 'Shakib Electronics'), 'exchange_slip_pays_en');
+      expect(_images(pays), 0);
+      // The new goods cost less: kept as credit for a known customer, and a walk-in.
+      await _build(tester, () => buildExchangeSlipPdf(exchange(difference: -3000), storeName: 'Shakib Electronics'), 'exchange_slip_owed_en');
+      await _build(tester, () => buildExchangeSlipPdf(exchange(difference: 0, partyId: null), storeName: 'Shakib Electronics'), 'exchange_slip_even_en');
+
+      _useLanguage('bn');
+      final bangla = await _build(
+        tester,
+        () => buildExchangeSlipPdf(exchange(difference: 14400, received: 10000, partyName: 'মোঃ রহিম উদ্দিন'), storeName: 'সাকিব ইলেকট্রনিক্স'),
+        'exchange_slip_bn',
+      );
+      expect(_images(bangla), greaterThan(8));
+    });
   });
 }
