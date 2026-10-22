@@ -1253,6 +1253,8 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   late final _received = TextEditingController(text: '${widget.initialReceived}');
   late final _notes = TextEditingController(text: widget.initialNotes);
   List<String> _photos = const [];
+  // Note and photo start folded away; a note carried over from a draft opens them.
+  late bool _extrasOpen = widget.initialNotes.trim().isNotEmpty;
 
   int get _receivedValue => parseMoney(_received.text);
 
@@ -1311,9 +1313,30 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                       : const SizedBox.shrink(),
             ),
             const SizedBox(height: Insets.md),
-            AppTextField(controller: _notes, label: context.l10n.noteOptional, maxLines: 2),
-            const SizedBox(height: Insets.md),
-            PhotoPickerField(urls: _photos, purpose: 'sales', maxPhotos: 1, label: context.l10n.attachPhotoOptional, onChanged: (v) => setState(() => _photos = v)),
+            _ExtrasToggle(
+              open: _extrasOpen,
+              note: _notes.text.trim(),
+              hasPhoto: _photos.isNotEmpty,
+              onTap: () => setState(() => _extrasOpen = !_extrasOpen),
+            ),
+            // A cross-fade keeps the picker mounted while folded, so an upload in flight isn't dropped.
+            AnimatedCrossFade(
+              duration: const Duration(milliseconds: 200),
+              sizeCurve: Curves.easeOutCubic,
+              crossFadeState: _extrasOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+              firstChild: const SizedBox(width: double.infinity),
+              secondChild: Padding(
+                padding: const EdgeInsets.only(top: Insets.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppTextField(controller: _notes, label: context.l10n.noteOptional, maxLines: 2),
+                    const SizedBox(height: Insets.md),
+                    PhotoPickerField(urls: _photos, purpose: 'sales', maxPhotos: 1, label: context.l10n.attachPhotoOptional, onChanged: (v) => setState(() => _photos = v)),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: Insets.xl),
             GradientButton(
               onPressed: () => Navigator.pop(
@@ -1329,6 +1352,59 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
               label: context.l10n.completeSale,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Header row that folds the optional note and photo away. While folded it
+/// previews what was entered so nothing is hidden by surprise.
+class _ExtrasToggle extends StatelessWidget {
+  const _ExtrasToggle({required this.open, required this.note, required this.hasPhoto, required this.onTap});
+  final bool open;
+  final String note;
+  final bool hasPhoto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.palette.muted;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: Material(
+        color: context.palette.card,
+        shape: RoundedRectangleBorder(borderRadius: Radii.field, side: BorderSide(color: context.palette.hairline)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+            child: Row(children: [
+              Icon(AppIcons.note, size: 20, color: context.colors.primary),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(context.l10n.noteAndPhotoOptional, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    if (!open && note.isNotEmpty) Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: muted)),
+                  ],
+                ),
+              ),
+              if (!open && hasPhoto) ...[
+                Icon(AppIcons.image, size: 18, color: muted),
+                const SizedBox(width: Insets.sm),
+              ],
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(AppIcons.expandMore, size: 18, color: muted),
+              ),
+            ]),
+          ),
         ),
       ),
     );

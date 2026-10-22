@@ -523,6 +523,7 @@
   },
   "noteOptional": "Note (optional)",
   "attachPhotoOptional": "Attach photo (optional)",
+  "noteAndPhotoOptional": "Note & photo (optional)",
   "completeSale": "Complete sale",
   "saleCompleted": "Sale completed",
   "draftSaved": "Draft saved",

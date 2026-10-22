@@ -1000,6 +1000,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachPhotoOptional => 'Attach photo (optional)';
 
   @override
+  String get noteAndPhotoOptional => 'Note & photo (optional)';
+
+  @override
   String get completeSale => 'Complete sale';
 
   @override

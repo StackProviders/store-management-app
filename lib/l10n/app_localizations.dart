@@ -1904,6 +1904,12 @@ abstract class AppLocalizations {
   /// **'Attach photo (optional)'**
   String get attachPhotoOptional;
 
+  /// No description provided for @noteAndPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note & photo (optional)'**
+  String get noteAndPhotoOptional;
+
   /// No description provided for @completeSale.
   ///
   /// In en, this message translates to:

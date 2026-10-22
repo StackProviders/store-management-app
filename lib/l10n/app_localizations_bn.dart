@@ -986,6 +986,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get attachPhotoOptional => 'ছবি যুক্ত করুন (ঐচ্ছিক)';
 
   @override
+  String get noteAndPhotoOptional => 'নোট ও ছবি (ঐচ্ছিক)';
+
+  @override
   String get completeSale => 'বিক্রয় সম্পন্ন করুন';
 
   @override

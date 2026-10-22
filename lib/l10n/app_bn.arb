@@ -301,6 +301,7 @@
   "addCustomerToTrackDue": "{amount} বাকি থাকবে (হিসাব রাখতে কাস্টমার যোগ করুন)",
   "noteOptional": "নোট (ঐচ্ছিক)",
   "attachPhotoOptional": "ছবি যুক্ত করুন (ঐচ্ছিক)",
+  "noteAndPhotoOptional": "নোট ও ছবি (ঐচ্ছিক)",
   "completeSale": "বিক্রয় সম্পন্ন করুন",
   "saleCompleted": "বিক্রয় সম্পন্ন হয়েছে",
   "draftSaved": "খসড়া সেভ হয়েছে",
