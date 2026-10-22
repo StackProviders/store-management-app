@@ -360,7 +360,7 @@ class TrendBadge extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(up ? AppIcons.trendUp : AppIcons.trendDown, size: 13, color: color),
         const SizedBox(width: 4),
-        Text(formatPercent(percent.abs()), style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
+        Text(formatPercent(percent), style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
       ]),
     );
   }

@@ -368,4 +368,13 @@ void main() {
     expect(find.text('Partial'), findsOneWidget);
     expect(find.text('৳1,500'), findsOneWidget);
   });
+
+  testWidgets('trend badges keep the sign of the change', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: const Scaffold(body: Column(children: [TrendBadge(percent: -44.2), TrendBadge(percent: 12.5)])),
+    ));
+    expect(find.text('-44.2%'), findsOneWidget);
+    expect(find.text('+12.5%'), findsOneWidget);
+  });
 }
