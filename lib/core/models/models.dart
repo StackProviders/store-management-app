@@ -648,6 +648,9 @@ class Sale {
     this.payments = const [],
     this.returns = const [],
     this.claims = const [],
+    this.kind = 'regular',
+    this.returnStatus,
+    this.returnedAmount = 0,
   });
 
   final String id;
@@ -683,8 +686,22 @@ class Sale {
   /// Warranty claims opened on its lines (detail only).
   final List<SaleClaimRef> claims;
 
+  /// regular | exchange (the goods side of an exchange return).
+  final String kind;
+
+  /// What returns did to it, decided by the server: returned | partly_returned
+  /// | exchanged | partly_exchanged, or null when nothing came back.
+  final String? returnStatus;
+
+  /// Refunded or credited back across its returns.
+  final int returnedAmount;
+
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
+  bool get isExchange => kind == 'exchange';
+
+  /// Every unit sold came back (refunded or exchanged).
+  bool get fullyReturned => returnStatus == 'returned' || returnStatus == 'exchanged';
 
   /// What was received when the sale was made (the rest came in later).
   int get receivedAtSale => (receivedAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, receivedAmount).toInt();
@@ -716,6 +733,9 @@ class Sale {
         payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
         returns: json.objList('returns').map(SaleReturnRef.fromJson).toList(),
         claims: json.objList('claims').map(SaleClaimRef.fromJson).toList(),
+        kind: json.str('kind', 'regular'),
+        returnStatus: json.strOrNull('returnStatus'),
+        returnedAmount: json.integer('returnedAmount'),
       );
 }
 

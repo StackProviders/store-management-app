@@ -2140,6 +2140,18 @@
   "statusReplaced": "Replaced",
   "statusRepaired": "Repaired",
   "statusRefunded": "Refunded",
+  "statusReturned": "Returned",
+  "statusPartlyReturned": "Partly returned",
+  "statusExchanged": "Exchanged",
+  "statusPartlyExchanged": "Partly exchanged",
+  "returnedAmount": "Returned {amount}",
+  "@returnedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "coverage": "Coverage",
   "coverageInWarranty": "In warranty",
   "coverageOutOfWarranty": "Out of warranty",

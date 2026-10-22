@@ -6440,6 +6440,36 @@ abstract class AppLocalizations {
   /// **'Refunded'**
   String get statusRefunded;
 
+  /// No description provided for @statusReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get statusReturned;
+
+  /// No description provided for @statusPartlyReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly returned'**
+  String get statusPartlyReturned;
+
+  /// No description provided for @statusExchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchanged'**
+  String get statusExchanged;
+
+  /// No description provided for @statusPartlyExchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly exchanged'**
+  String get statusPartlyExchanged;
+
+  /// No description provided for @returnedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned {amount}'**
+  String returnedAmount(String amount);
+
   /// No description provided for @coverage.
   ///
   /// In en, this message translates to:

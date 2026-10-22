@@ -17,7 +17,7 @@ import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
-  ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0)));
+  ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
   final json = await ref.read(apiClientProvider).getJson('/sales/$id');
   return Sale.fromJson(json);
 });
@@ -166,6 +166,9 @@ class SaleDetailScreen extends ConsumerWidget {
   }
 }
 
+/// Returns on the green hero, in the same light amber as the due amount.
+const _returnedColor = Color(0xFFFDE68A);
+
 class _SaleBody extends StatelessWidget {
   const _SaleBody({required this.sale});
   final Sale sale;
@@ -191,6 +194,17 @@ class _SaleBody extends StatelessWidget {
                         style: context.text.labelMedium?.copyWith(color: white70),
                       ),
                     ),
+                    // Returned goods first: a refunded invoice must not read
+                    // as an ordinary paid one.
+                    if (sale.returnStatus != null) ...[
+                      InfoPill(
+                        icon: AppIcons.returns,
+                        label: statusLabel(sale.returnStatus!),
+                        color: _returnedColor,
+                        background: Colors.white.withValues(alpha: 0.18),
+                      ),
+                      const SizedBox(width: Insets.xs),
+                    ],
                     InfoPill(
                       label: sale.isDraft ? statusLabel('draft') : statusLabel(sale.paymentStatus),
                       color: Colors.white,
@@ -199,7 +213,14 @@ class _SaleBody extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: Insets.md),
-                CountUpMoney(sale.total, style: context.text.displaySmall?.copyWith(color: Colors.white)),
+                CountUpMoney(
+                  sale.total,
+                  style: context.text.displaySmall?.copyWith(
+                    color: Colors.white,
+                    decoration: sale.fullyReturned ? TextDecoration.lineThrough : null,
+                    decorationColor: Colors.white,
+                  ),
+                ),
                 const SizedBox(height: Insets.lg),
                 PaidProgress(paid: sale.receivedAmount, total: sale.total, onHero: true),
                 const SizedBox(height: Insets.sm),
@@ -211,6 +232,13 @@ class _SaleBody extends StatelessWidget {
                       Text('${l10n.due} ${formatMoney(sale.due)}', style: context.text.labelMedium?.copyWith(color: const Color(0xFFFDE68A), fontWeight: FontWeight.w700)),
                   ],
                 ),
+                if (sale.returnedAmount > 0) ...[
+                  const SizedBox(height: Insets.xs),
+                  Text(
+                    l10n.returnedAmount(formatMoney(sale.returnedAmount)),
+                    style: context.text.labelMedium?.copyWith(color: _returnedColor, fontWeight: FontWeight.w700),
+                  ),
+                ],
                 const SizedBox(height: Insets.lg),
                 Container(
                   padding: const EdgeInsets.all(Insets.md),

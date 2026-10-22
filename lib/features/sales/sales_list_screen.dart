@@ -275,7 +275,9 @@ class SaleTile extends ConsumerWidget {
         child: HighlightText(
           [
             sale.invoiceNumber,
+            if (sale.isExchange) context.l10n.exchangeInvoice,
             timeAgo(sale.date),
+            if (sale.returnedAmount > 0) context.l10n.returnedAmount(formatMoney(sale.returnedAmount)),
             if (highlight != null && sale.firstItemName != null)
               sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
             else if (sale.itemCount > 0)
@@ -290,9 +292,18 @@ class SaleTile extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MoneyText(sale.total, style: context.text.titleSmall, weight: FontWeight.w800),
+          MoneyText(
+            sale.total,
+            style: sale.fullyReturned
+                ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: context.palette.muted)
+                : context.text.titleSmall,
+            weight: FontWeight.w800,
+          ),
           const SizedBox(height: 4),
-          sale.isDraft ? const StatusChip('draft', dense: true) : StatusChip(sale.paymentStatus, dense: true),
+          // A return says more about the invoice than how it was paid.
+          sale.isDraft
+              ? const StatusChip('draft', dense: true)
+              : StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true),
         ],
       ),
       onTap: () => context.push('/sales/${sale.id}'),
@@ -331,7 +342,10 @@ class _SalesSummary extends ConsumerWidget {
       data: (data) => SummaryStrip(
         label: '${l10n.totalSales} · $rangeLabel',
         amount: data.integer('totalSalesAmount'),
-        caption: l10n.invoicesCount(data.integer('totalCount')),
+        caption: [
+          l10n.invoicesCount(data.integer('totalCount')),
+          if (data.integer('returnsAmount') > 0) l10n.returnedAmount(formatMoney(data.integer('returnsAmount'))),
+        ].join(' · '),
         stats: [
           SummaryStat(l10n.received, data.integer('receivedAmount'),
               color: context.status.success, selected: payment == 'paid', onTap: () => onPayment('paid')),

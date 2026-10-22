@@ -3609,6 +3609,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusRefunded => 'Refunded';
 
   @override
+  String get statusReturned => 'Returned';
+
+  @override
+  String get statusPartlyReturned => 'Partly returned';
+
+  @override
+  String get statusExchanged => 'Exchanged';
+
+  @override
+  String get statusPartlyExchanged => 'Partly exchanged';
+
+  @override
+  String returnedAmount(String amount) {
+    return 'Returned $amount';
+  }
+
+  @override
   String get coverage => 'Coverage';
 
   @override

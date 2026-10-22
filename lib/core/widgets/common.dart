@@ -57,6 +57,7 @@ Tone toneFor(String status) {
     case 'in_repair':
     case 'awaiting_stock':
     case 'awaiting_replacement':
+    case 'partly_returned':
       return Tone.warning;
     case 'unpaid':
     case 'cancelled':
@@ -67,12 +68,16 @@ Tone toneFor(String status) {
     case 'defective':
     case 'damaged':
     case 'out_of_warranty':
+    // A sale whose goods all came back.
+    case 'returned':
       return Tone.danger;
     case 'confirmed':
     case 'processing':
     // Warranty service: a case someone still has to act on.
     case 'open':
     case 'with_supplier':
+    case 'exchanged':
+    case 'partly_exchanged':
       return Tone.info;
     case 'shipped':
       return Tone.primary;
@@ -140,6 +145,10 @@ String statusLabel(String status) {
     'replaced' => l10n.statusReplaced,
     'repaired' => l10n.statusRepaired,
     'refunded' => l10n.statusRefunded,
+    'returned' => l10n.statusReturned,
+    'partly_returned' => l10n.statusPartlyReturned,
+    'exchanged' => l10n.statusExchanged,
+    'partly_exchanged' => l10n.statusPartlyExchanged,
     'in_warranty' => l10n.coverageInWarranty,
     'out_of_warranty' => l10n.coverageOutOfWarranty,
     'none' => l10n.coverageNone,

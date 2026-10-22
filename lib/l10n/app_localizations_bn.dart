@@ -3526,6 +3526,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusRefunded => 'টাকা ফেরত';
 
   @override
+  String get statusReturned => 'ফেরত হয়েছে';
+
+  @override
+  String get statusPartlyReturned => 'আংশিক ফেরত';
+
+  @override
+  String get statusExchanged => 'বদল হয়েছে';
+
+  @override
+  String get statusPartlyExchanged => 'আংশিক বদল';
+
+  @override
+  String returnedAmount(String amount) {
+    return 'ফেরত $amount';
+  }
+
+  @override
   String get coverage => 'ওয়ারেন্টি অবস্থা';
 
   @override

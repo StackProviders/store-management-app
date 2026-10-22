@@ -8,6 +8,7 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -19,6 +20,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../sales/serial_picker.dart';
 
 /// Sales returns and purchase returns share the same flow.
 enum ReturnKind {
@@ -403,13 +405,26 @@ class _ReturnLine {
       (source.str('serialNo')).split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 }
 
-/// One item the customer takes instead, on an exchange.
+/// One item the customer takes instead, on an exchange. A serial-tracked item
+/// carries one serial per unit, picked or scanned from stock, as at the POS.
 class _ExchangeLine {
   _ExchangeLine(this.item) : price = item.salePrice;
   final Item item;
   int quantity = 1;
   int price;
   final serials = <String>{};
+
+  bool get tracksSerials => item.serialNoTracking;
+
+  /// Serials still to pick before the exchange can be recorded.
+  bool get needsSerials => tracksSerials && serials.length != quantity;
+
+  void setSerials(Iterable<String> picked) {
+    serials
+      ..clear()
+      ..addAll(picked);
+    quantity = serials.isEmpty ? 1 : serials.length;
+  }
 
   int get total => quantity * price;
 }
@@ -476,11 +491,72 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
   bool get _canSubmit =>
       _totalRefund > 0 && (!_exchange || _exchangeLines.isNotEmpty);
 
+  /// The line for [item], added if it isn't on the exchange yet.
+  _ExchangeLine _exchangeLineFor(Item item) {
+    final existing = _exchangeLines.where((l) => l.item.id == item.id).firstOrNull;
+    if (existing != null) return existing;
+    final line = _ExchangeLine(item);
+    setState(() => _exchangeLines.add(line));
+    return line;
+  }
+
   Future<void> _addExchangeItem() async {
     final item = await pickItem(context, title: context.l10n.addExchangeItem);
     if (item == null || !mounted) return;
-    setState(() => _exchangeLines.add(_ExchangeLine(item)));
+    final existing = _exchangeLines.any((l) => l.item.id == item.id);
+    final line = _exchangeLineFor(item);
+    if (line.tracksSerials) {
+      await _pickExchangeSerials(line);
+    } else if (existing) {
+      setState(() => line.quantity++);
+    }
   }
+
+  /// Every serial of this item in stock, to tick or scan.
+  Future<void> _pickExchangeSerials(_ExchangeLine line) async {
+    final picked = await pickSerials(context, line.item, selected: line.serials.toList());
+    if (picked == null || !mounted) return;
+    setState(() => line.setSerials(picked));
+  }
+
+  /// Scan items or serials straight onto the exchange, as at the POS: a serial
+  /// lands on its item's line, an item code adds the item (and asks for its
+  /// serials when it is tracked).
+  Future<void> _scanExchangeItems() => scanContinuous(
+        context,
+        title: context.l10n.scanItems,
+        hint: context.l10n.scanItemsHint,
+        onScan: (code) async {
+          final ScanMatch? match;
+          try {
+            match = await resolveScannedCode(ref, code);
+          } on ApiException catch (error) {
+            if (mounted) showError(context, error);
+            return false;
+          }
+          if (!mounted) return false;
+          if (match == null) {
+            showInfo(context, context.l10n.noItemForCode(code));
+            return false;
+          }
+          final serial = match.serial;
+          if (serial != null && match.sold) {
+            showInfo(context, context.l10n.serialAlreadySold(serial));
+            return false;
+          }
+          final item = match.item;
+          final existing = _exchangeLines.any((l) => l.item.id == item.id);
+          final line = _exchangeLineFor(item);
+          if (serial != null) {
+            setState(() => line.setSerials({...line.serials, serial}));
+          } else if (line.tracksSerials) {
+            await _pickExchangeSerials(line);
+          } else if (existing) {
+            setState(() => line.quantity++);
+          }
+          return true;
+        },
+      );
 
   Future<void> _submit() async {
     final chosen = _lines.where((l) => l.quantity > 0).toList();
@@ -490,6 +566,12 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
     }
     if (_exchange && _exchangeLines.isEmpty) {
       showInfo(context, context.l10n.exchangeNeedsItems);
+      return;
+    }
+    final unpicked = _exchange ? _exchangeLines.where((l) => l.needsSerials).firstOrNull : null;
+    if (unpicked != null) {
+      showInfo(context, context.l10n.pickSerialsFor(unpicked.quantity, unpicked.item.name));
+      await _pickExchangeSerials(unpicked);
       return;
     }
     final collected = parseMoney(_received.text);
@@ -621,16 +703,24 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
               SectionLabel(
                 context.l10n.itemsTakenInstead,
                 padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm),
-                trailing: TextButton.icon(
-                  onPressed: _addExchangeItem,
-                  icon: const Icon(AppIcons.add),
-                  label: Text(context.l10n.addExchangeItem),
-                ),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    tooltip: context.l10n.scan,
+                    icon: const Icon(AppIcons.scan),
+                    onPressed: _scanExchangeItems,
+                  ),
+                  TextButton.icon(
+                    onPressed: _addExchangeItem,
+                    icon: const Icon(AppIcons.add),
+                    label: Text(context.l10n.addExchangeItem),
+                  ),
+                ]),
               ),
               for (final line in _exchangeLines)
                 _ExchangeLineCard(
                   line: line,
                   onChanged: () => setState(() {}),
+                  onPickSerials: () => _pickExchangeSerials(line),
                   onRemove: () => setState(() => _exchangeLines.remove(line)),
                 ),
               if (_exchangeLines.isEmpty)
@@ -807,17 +897,19 @@ class _MiniTotal extends StatelessWidget {
   }
 }
 
-/// An item the customer takes instead: quantity, price and serials.
+/// An item the customer takes instead: quantity and price, or — for a
+/// serial-tracked item — the serials going out, one unit each.
 class _ExchangeLineCard extends StatelessWidget {
-  const _ExchangeLineCard({required this.line, required this.onChanged, required this.onRemove});
+  const _ExchangeLineCard({required this.line, required this.onChanged, required this.onPickSerials, required this.onRemove});
   final _ExchangeLine line;
   final VoidCallback onChanged;
+  final VoidCallback onPickSerials;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final item = line.item;
-    final serials = item.serialNumbers.where((s) => !s.isSold).map((s) => s.serialNo).toList();
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(Insets.md),
@@ -825,50 +917,62 @@ class _ExchangeLineCard extends StatelessWidget {
           Row(children: [
             Expanded(child: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
             IconButton(
-              tooltip: context.l10n.remove,
+              tooltip: l10n.remove,
               icon: const Icon(AppIcons.close),
               onPressed: onRemove,
             ),
           ]),
           if (item.tracksStock)
-            Text(context.l10n.leftInStock(item.currentStock), style: context.text.bodySmall),
+            Text(l10n.leftInStock(item.currentStock), style: context.text.bodySmall),
           const SizedBox(height: Insets.sm),
-          Row(children: [
-            IconButton.outlined(
-              onPressed: line.quantity > 1
-                  ? () {
-                      line.quantity--;
-                      onChanged();
-                    }
-                  : null,
-              icon: const Icon(AppIcons.remove),
-            ),
-            SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
-            IconButton.outlined(
-              onPressed: () {
-                line.quantity++;
-                onChanged();
-              },
-              icon: const Icon(AppIcons.add),
-            ),
-            const Spacer(),
-            MoneyText(line.total, style: context.text.titleSmall),
-          ]),
-          if (serials.isNotEmpty) ...[
-            const SizedBox(height: Insets.sm),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final serial in serials)
-                FilterChip(
-                  label: Text(serial),
-                  selected: line.serials.contains(serial),
-                  onSelected: (selected) {
-                    if (selected && line.serials.length >= line.quantity) return;
-                    selected ? line.serials.add(serial) : line.serials.remove(serial);
-                    onChanged();
-                  },
-                ),
+          if (line.tracksSerials) ...[
+            Row(children: [
+              OutlinedButton.icon(
+                onPressed: onPickSerials,
+                icon: const Icon(AppIcons.qrCode, size: 18),
+                label: Text(line.serials.isEmpty ? l10n.pickSerial : l10n.serialCount(line.serials.length)),
+                style: line.serials.isEmpty
+                    ? OutlinedButton.styleFrom(foregroundColor: context.status.warning, side: BorderSide(color: context.status.warning))
+                    : null,
+              ),
+              const Spacer(),
+              MoneyText(line.total, style: context.text.titleSmall),
             ]),
-          ],
+            if (line.serials.isNotEmpty) ...[
+              const SizedBox(height: Insets.sm),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final serial in line.serials)
+                  InputChip(
+                    label: Text(serial),
+                    onDeleted: () {
+                      line.setSerials(line.serials.where((s) => s != serial).toList());
+                      onChanged();
+                    },
+                  ),
+              ]),
+            ],
+          ] else
+            Row(children: [
+              IconButton.outlined(
+                onPressed: line.quantity > 1
+                    ? () {
+                        line.quantity--;
+                        onChanged();
+                      }
+                    : null,
+                icon: const Icon(AppIcons.remove),
+              ),
+              SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+              IconButton.outlined(
+                onPressed: () {
+                  line.quantity++;
+                  onChanged();
+                },
+                icon: const Icon(AppIcons.add),
+              ),
+              const Spacer(),
+              MoneyText(line.total, style: context.text.titleSmall),
+            ]),
         ]),
       ),
     );

@@ -32,7 +32,7 @@ final dashboardProvider = FutureProvider.autoDispose<Json>((ref) async {
 
 final _sellerTodayProvider = FutureProvider.autoDispose<(Json, List<Sale>)>((ref) async {
   ref.watch(activeStoreIdProvider);
-  ref.watch(changesProvider.select((c) => c['sales'] ?? 0));
+  ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['returns'] ?? 0)));
   final api = ref.read(apiClientProvider);
   final today = DateRangeValue.today().toQuery();
   final results = await Future.wait([
@@ -422,11 +422,16 @@ class _Dashboard extends ConsumerWidget {
         label: context.l10n.todaysSales,
         amount: metrics?.integer('todayRevenue'),
         badge: growth == null ? null : TrendBadge(percent: growth, onHero: true),
+        // Today's sales are net of returns (server); say how much came back so
+        // a refunded sale doesn't just vanish from the figure.
         caption: metrics == null
             ? null
-            : store.viewPurchasePrice
-                ? l10n.profitAmount(formatMoney(metrics.integer('todayProfit')))
-                : l10n.vsLastMonth(formatPercent(growth ?? 0)),
+            : [
+                store.viewPurchasePrice
+                    ? l10n.profitAmount(formatMoney(metrics.integer('todayProfit')))
+                    : l10n.vsLastMonth(formatPercent(growth ?? 0)),
+                if (metrics.integer('todayReturns') > 0) l10n.returnedAmount(formatMoney(metrics.integer('todayReturns'))),
+              ].join(' · '),
       ),
       body: SliverPadding(
         padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
@@ -512,6 +517,8 @@ class _RecentSaleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final due = sale.integer('dueAmount');
+    final returnStatus = sale.strOrNull('returnStatus');
+    final fullyReturned = returnStatus == 'returned' || returnStatus == 'exchanged';
     return ListTile(
       onTap: () => context.push('/sales/${sale.str('id')}'),
       leading: AppAvatar(label: sale.str('name'), size: 42),
@@ -521,8 +528,16 @@ class _RecentSaleRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          MoneyText(sale.integer('amount'), style: context.text.titleSmall, weight: FontWeight.w800),
-          if (due > 0)
+          MoneyText(
+            sale.integer('amount'),
+            style: fullyReturned
+                ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: context.palette.muted)
+                : context.text.titleSmall,
+            weight: FontWeight.w800,
+          ),
+          if (returnStatus != null)
+            StatusChip(returnStatus, dense: true)
+          else if (due > 0)
             Text(context.l10n.dueAmount(formatMoney(due)), style: context.text.labelSmall?.copyWith(color: context.status.danger))
           else
             const StatusChip('paid', dense: true),
@@ -1036,8 +1051,14 @@ class _SellerHome extends ConsumerWidget {
       header: _HomeHeader(
         store: store,
         label: l10n.mySalesToday,
-        amount: summary?.integer('totalSalesAmount'),
-        caption: summary == null ? null : l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.integer('receivedAmount'))),
+        // Net of what came back today (server), like the owner's figure.
+        amount: summary?.integer('netSalesAmount', summary.integer('totalSalesAmount')),
+        caption: summary == null
+            ? null
+            : [
+                l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.integer('receivedAmount'))),
+                if (summary.integer('returnsAmount') > 0) l10n.returnedAmount(formatMoney(summary.integer('returnsAmount'))),
+              ].join(' · '),
       ),
       body: SliverPadding(
         padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),

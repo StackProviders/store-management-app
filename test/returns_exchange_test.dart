@@ -2,6 +2,7 @@
 // one item back and takes another. One submit must carry both halves — the
 // returned lines and the goods going out — so the server can write them in a
 // single transaction.
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -181,6 +182,88 @@ void main() {
     expect(taken['itemId'], items().first['id']);
     expect(taken['quantity'], 1);
     expect(taken['unitPrice'], items().first['salePrice']);
+  });
+
+  group('a serial-tracked item taken instead', () {
+    // The first catalog item tracks serials; its detail lists two in stock and one sold.
+    setUp(() => demoCatalogItems = [
+          {...items().first, 'serialNoTracking': true},
+          ...items().skip(1),
+        ]);
+    tearDown(() => demoCatalogItems = items());
+
+    Map<String, Object Function(RequestOptions)> trackedRoutes(void Function(Object?) onSubmit) => {
+          ...routes(),
+          '/sales/returnable/lookup': (_) => _returnableSale(),
+          '/items/i1': (_) => {
+                'data': {
+                  ...items().first,
+                  'serialNoTracking': true,
+                  'serialNumbers': [
+                    {'serialNo': 'SN-A', 'isSold': false},
+                    {'serialNo': 'SN-B', 'isSold': false},
+                    {'serialNo': 'SN-SOLD', 'isSold': true},
+                  ],
+                },
+              },
+          '/sales-returns': (options) {
+            onSubmit(options.data);
+            return {'data': {'id': 'r1', 'exchangeSaleId': 'sa9', 'exchangeDifference': 0, 'cashPaidOut': 0}};
+          },
+        };
+
+    Future<void> addTrackedItem(WidgetTester tester) async {
+      await _addOneReturnedUnit(tester);
+      await tester.tap(find.text('Exchange'));
+      await tester.pumpAndSettle();
+      await _scrollTo(tester, find.text('Add an item'));
+      await tester.tap(find.text('Add an item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(items().first['name']! as String).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists the serials in stock and goes out with the ones picked', (tester) async {
+      Object? body;
+      await _pump(tester, await baseOverrides(trackedRoutes((data) => body = data)));
+      await addTrackedItem(tester);
+
+      // Picking the item opens its serials straight away: only unsold ones.
+      expect(find.text('SN-A'), findsOneWidget);
+      expect(find.text('SN-B'), findsOneWidget);
+      expect(find.text('SN-SOLD'), findsNothing);
+      await tester.tap(find.text('SN-A'));
+      await tester.tap(find.text('SN-B'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use 2 serials'));
+      await tester.pumpAndSettle();
+
+      // One unit per serial, no quantity stepper to get out of step with them.
+      expect(find.text('2 serials'), findsOneWidget);
+      await tester.tap(find.text('Record exchange'));
+      await tester.pumpAndSettle();
+
+      final exchange = (body as Map<String, dynamic>)['exchange'] as Map<String, dynamic>;
+      final taken = (exchange['items'] as List).single as Map<String, dynamic>;
+      expect(taken['quantity'], 2);
+      expect(taken['serialNo'], 'SN-A,SN-B');
+    });
+
+    testWidgets('is not sent until its serials are picked', (tester) async {
+      Object? body;
+      await _pump(tester, await baseOverrides(trackedRoutes((data) => body = data)));
+      await addTrackedItem(tester);
+      await tester.tap(find.text('Use 0 serials'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pick serial'), findsOneWidget);
+
+      await tester.tap(find.text('Record exchange'));
+      await tester.pumpAndSettle();
+
+      expect(body, isNull);
+      // It asks for them again instead.
+      expect(find.text('SN-A'), findsOneWidget);
+    });
   });
 
   testWidgets('an exchange cannot be saved with nothing taken instead', (tester) async {
