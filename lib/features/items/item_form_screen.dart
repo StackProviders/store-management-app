@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -20,10 +21,15 @@ import 'category_picker.dart';
 /// Create / edit a product or service. Field visibility follows the store's
 /// item settings, exactly like the web item form.
 class ItemFormScreen extends ConsumerStatefulWidget {
-  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode});
+  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode, this.initialName, this.returnCreated = false});
   final String? editId;
   final String initialType;
   final String? initialCode;
+  final String? initialName;
+
+  /// Opened from an item picker: pop with the created [Item] instead of
+  /// opening its detail page, so the caller can use it straight away.
+  final bool returnCreated;
 
   @override
   ConsumerState<ItemFormScreen> createState() => _ItemFormScreenState();
@@ -69,6 +75,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   void initState() {
     super.initState();
     if (widget.initialCode != null) _code.text = widget.initialCode!;
+    if (widget.initialName != null) _name.text = widget.initialName!;
     if (_isEdit) {
       _load();
     } else {
@@ -226,6 +233,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     final store = ref.read(storeProvider);
     final body = _payload(store?.itemSettings ?? const ItemSettings(), store?.viewPurchasePrice ?? false);
     final api = ref.read(apiClientProvider);
+    Json? created;
     final id = await runWithProgress<String?>(
       context,
       () async {
@@ -233,8 +241,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
           await api.patch('/items/${widget.editId}', body: body);
           return widget.editId;
         }
-        final created = await api.create('/items', body, idempotencyKey: _key.forBody(body)) as Map;
-        return created['id']?.toString();
+        created = Json.from(await api.create('/items', body, idempotencyKey: _key.forBody(body)) as Map);
+        return created!['id']?.toString();
       },
       onFieldErrors: (errors) => setState(() {
         _fieldErrors = errors;
@@ -253,6 +261,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     showSuccess(context, _isEdit ? context.l10n.itemUpdated : context.l10n.itemCreated);
     if (_isEdit) {
       context.pop();
+    } else if (widget.returnCreated) {
+      context.pop(ref.read(catalogProvider).byId(id) ?? Item.fromJson(created!));
     } else {
       context.pushReplacement('/items/$id');
     }

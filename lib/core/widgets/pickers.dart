@@ -164,22 +164,30 @@ Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) async {
 }
 
 /// Pick an item from the on-device catalog (instant), by scan, or by search.
-Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = true, String? title}) {
+/// [allowCreate] adds "New", which creates the item and picks it.
+Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = true, String? title, bool allowCreate = false}) {
   return showModalBottomSheet<Item>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => FractionallySizedBox(
       heightFactor: 0.92,
-      child: ItemPickerPanel(type: type, activeOnly: activeOnly, title: title ?? context.l10n.selectItem, onPicked: (item) => Navigator.pop(context, item)),
+      child: ItemPickerPanel(
+        type: type,
+        activeOnly: activeOnly,
+        allowCreate: allowCreate,
+        title: title ?? context.l10n.selectItem,
+        onPicked: (item) => Navigator.pop(context, item),
+      ),
     ),
   );
 }
 
 class ItemPickerPanel extends ConsumerStatefulWidget {
-  const ItemPickerPanel({super.key, this.type, this.activeOnly = true, required this.title, required this.onPicked});
+  const ItemPickerPanel({super.key, this.type, this.activeOnly = true, this.allowCreate = false, required this.title, required this.onPicked});
   final String? type;
   final bool activeOnly;
+  final bool allowCreate;
   final String title;
   final ValueChanged<Item> onPicked;
 
@@ -190,6 +198,9 @@ class ItemPickerPanel extends ConsumerStatefulWidget {
 class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
   final _controller = TextEditingController();
   String _query = '';
+
+  /// A scanned code nothing matched: "New" fills it in as the item code.
+  String? _unmatchedCode;
 
   @override
   void dispose() {
@@ -210,14 +221,28 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
       return;
     }
     _controller.text = code;
+    _unmatchedCode = code;
     setState(() => _query = code);
+  }
+
+  /// Opens the item form with what was searched, then picks the created item.
+  Future<void> _create() async {
+    final query = _query.trim();
+    final created = await context.push<Item>(Uri(path: '/items/new', queryParameters: {
+      'pick': '1',
+      'type': ?widget.type,
+      if (query.isNotEmpty) (query == _unmatchedCode ? 'code' : 'name'): query,
+    }).toString());
+    if (created != null && mounted) widget.onPicked(created);
   }
 
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     final results = catalog.search(_query, type: widget.type, activeOnly: widget.activeOnly);
-    final showCost = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final store = ref.watch(storeProvider);
+    final showCost = store?.viewPurchasePrice ?? false;
+    final canCreate = widget.allowCreate && (store?.can('items', 'create') ?? false);
     return Column(
       children: [
         Padding(
@@ -226,6 +251,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
             children: [
               Expanded(child: Text(widget.title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
               if (catalog.syncing) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              if (canCreate) TextButton.icon(onPressed: _create, icon: const Icon(AppIcons.addItem), label: Text(context.l10n.newLabel)),
             ],
           ),
         ),
@@ -258,6 +284,9 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                       icon: AppIcons.searchOff,
                       title: _query.isEmpty ? context.l10n.noItemsYet : context.l10n.noMatchFor(_query),
                       message: catalog.error,
+                      action: canCreate
+                          ? FilledButton.icon(onPressed: _create, icon: const Icon(AppIcons.add), label: Text(context.l10n.createItem))
+                          : null,
                     )
                   : ListView.separated(
                       itemCount: results.length,

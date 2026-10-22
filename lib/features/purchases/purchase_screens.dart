@@ -531,7 +531,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           const SizedBox(height: Insets.md),
           OutlinedButton.icon(
             onPressed: () async {
-              final item = await pickItem(context, type: 'product', activeOnly: false);
+              final item = await pickItem(context, type: 'product', activeOnly: false, allowCreate: true);
               if (item != null) _add(item);
             },
             icon: const Icon(AppIcons.add),

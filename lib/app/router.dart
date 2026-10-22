@@ -107,7 +107,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/items',
               builder: (_, _) => const ItemsScreen(),
               routes: [
-                _page('new', (s) => ItemFormScreen(initialType: s.uri.queryParameters['type'] ?? 'product', initialCode: s.uri.queryParameters['code'])),
+                _page(
+                  'new',
+                  (s) => ItemFormScreen(
+                    initialType: s.uri.queryParameters['type'] ?? 'product',
+                    initialCode: s.uri.queryParameters['code'],
+                    initialName: s.uri.queryParameters['name'],
+                    returnCreated: s.uri.queryParameters['pick'] == '1',
+                  ),
+                ),
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),
               ],
