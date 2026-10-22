@@ -127,6 +127,88 @@ class MoneyField extends StatelessWidget {
   }
 }
 
+/// Discount typed in place on a totals card: label on the left, amount on the
+/// right. Amounts over [max] snap back to it. [quickPicks] (label, amount)
+/// show under the field while it has focus.
+class DiscountField extends StatefulWidget {
+  const DiscountField({super.key, required this.controller, required this.max, required this.onChanged, this.quickPicks = const []});
+
+  final TextEditingController controller;
+  final int max;
+  final ValueChanged<int> onChanged;
+  final List<(String, int)> quickPicks;
+
+  @override
+  State<DiscountField> createState() => _DiscountFieldState();
+}
+
+class _DiscountFieldState extends State<DiscountField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _apply(int amount, {bool rewrite = false}) {
+    final applied = amount.clamp(0, widget.max);
+    if (rewrite || applied != amount) {
+      final text = applied == 0 ? '' : '$applied';
+      widget.controller.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    }
+    widget.onChanged(applied);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = moneyStyle(context.text.bodyMedium, weight: FontWeight.w600);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(context.l10n.discount, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+          const SizedBox(width: Insets.md),
+          SizedBox(
+            width: 132,
+            child: TextField(
+              controller: widget.controller,
+              focusNode: _focus,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
+              onChanged: (value) => _apply(parseMoney(value)),
+              style: style,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: '0',
+                prefixText: '৳ ',
+                prefixStyle: style,
+                // No label here, so this only keeps the ৳ visible while empty.
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+            ),
+          ),
+        ]),
+        if (_focus.hasFocus && widget.quickPicks.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Insets.sm),
+            child: Wrap(alignment: WrapAlignment.end, spacing: Insets.sm, runSpacing: Insets.xs, children: [
+              for (final (label, amount) in widget.quickPicks) ActionChip(label: Text(label), onPressed: () => _apply(amount, rewrite: true)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
 /// Integer input (quantities, days, stock).
 class IntField extends StatelessWidget {
   const IntField({super.key, required this.controller, required this.label, this.validator, this.onChanged, this.suffixText, this.helperText, this.enabled = true});

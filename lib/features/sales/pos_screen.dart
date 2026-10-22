@@ -92,6 +92,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   final _walkInName = TextEditingController();
   final _walkInPhone = TextEditingController();
   final _walkInAddress = TextEditingController();
+  final _discountController = TextEditingController();
   int _discount = 0;
   String _invoiceNumber = '';
   DateTime? _invoiceDate;
@@ -144,6 +145,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     _walkInName.dispose();
     _walkInPhone.dispose();
     _walkInAddress.dispose();
+    _discountController.dispose();
     super.dispose();
   }
 
@@ -213,6 +215,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInPhone.text = draft.walkInPhone;
       _walkInAddress.text = draft.walkInAddress;
       _discount = draft.discount;
+      _discountController.text = _discount == 0 ? '' : '$_discount';
       _lastDraft = raw;
       return true;
     } catch (_) {
@@ -256,6 +259,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
       _walkInAddress.text = sale.billingAddress ?? '';
       _discount = sale.discount;
+      _discountController.text = _discount == 0 ? '' : '$_discount';
       _invoiceNumber = sale.invoiceNumber;
       _invoiceDate = sale.invoiceDate;
       _editReceived = sale.receivedAmount;
@@ -621,6 +625,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInName.clear();
       _walkInPhone.clear();
       _walkInAddress.clear();
+      _discountController.clear();
       _discount = 0;
       _saveKey.reset();
     });
@@ -666,35 +671,6 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Set once the user chose to leave with a kept cart (lets the pop through).
   bool _leaving = false;
-
-  Future<void> _editDiscount() async {
-    final controller = TextEditingController(text: _discount == 0 ? '' : '$_discount');
-    final value = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(sheetContext.l10n.discount, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: Insets.lg),
-            MoneyField(controller: controller, label: sheetContext.l10n.discountAmount, autofocus: true),
-            const SizedBox(height: Insets.md),
-            Wrap(spacing: Insets.sm, children: [
-              for (final pct in [5, 10, 15])
-                ActionChip(label: Text('$pct%'), onPressed: () => controller.text = '${(_subtotal * pct / 100).round()}'),
-              ActionChip(label: Text(sheetContext.l10n.roundDown), onPressed: () => controller.text = '${_subtotal % 10}'),
-            ]),
-            const SizedBox(height: Insets.xl),
-            FilledButton(onPressed: () => Navigator.pop(sheetContext, parseMoney(controller.text).clamp(0, _subtotal)), child: Text(sheetContext.l10n.apply)),
-          ],
-        ),
-      ),
-    );
-    if (value != null) setState(() => _discount = value);
-  }
 
   // ── UI ───────────────────────────────────────────────────────────────
 
@@ -826,17 +802,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
               child: Column(children: [
                   KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
-                  InkWell(
-                    onTap: _editDiscount,
-                    child: KeyValueRow(
-                      context.l10n.discount,
-                      null,
-                      valueWidget: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(_discount == 0 ? context.l10n.add : '- ${formatMoney(_discount)}', style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w600)),
-                        const SizedBox(width: 4),
-                        Icon(AppIcons.edit, size: 16, color: context.colors.primary),
-                      ]),
-                    ),
+                  DiscountField(
+                    controller: _discountController,
+                    max: _subtotal,
+                    onChanged: (value) => setState(() => _discount = value),
+                    quickPicks: [
+                      for (final pct in [5, 10, 15]) ('$pct%', (_subtotal * pct / 100).round()),
+                      (context.l10n.roundDown, _subtotal % 10),
+                    ],
                   ),
                 ]),
             ),

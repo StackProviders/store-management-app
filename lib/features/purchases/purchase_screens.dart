@@ -595,13 +595,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             SectionCard(
               child: Column(children: [
                 KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
-                const SizedBox(height: Insets.sm),
-                MoneyField(
+                DiscountField(
                   controller: _discountController,
-                  label: context.l10n.discount,
-                  onChanged: (v) => setState(() => _discount = v.clamp(0, _subtotal)),
+                  max: _subtotal,
+                  onChanged: (v) => setState(() => _discount = v),
                 ),
-                const SizedBox(height: Insets.sm),
+                const SizedBox(height: Insets.md),
                 MoneyField(controller: _paid, label: context.l10n.paidNow, onChanged: (_) => setState(() {})),
                 const SizedBox(height: Insets.xs),
                 Align(

@@ -9,7 +9,9 @@ import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/network/api_client.dart';
 import 'package:store_management_app/core/pdf/documents_pdf.dart';
 import 'package:store_management_app/core/providers.dart';
+import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/utils/version.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/form_guard.dart';
 import 'package:store_management_app/core/widgets/hardware_scanner.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
@@ -428,6 +430,76 @@ void main() {
       expect(find.text('Purchase price'), findsNothing);
       expect(find.text('Profit'), findsNothing);
       expect(find.textContaining('on cost'), findsNothing);
+    });
+  });
+
+  group('the till discount is typed in place', () {
+    // The saved cart: 38,900 + 2 × 5,200 + 3 × 450, with ৳300 off.
+    const subtotal = 50650;
+
+    Future<void> openTill(WidgetTester tester) async {
+      final overrides = await baseOverrides(routes(), prefs: posDraftPrefs(), store: demoStore());
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [...overrides, catalogProvider.overrideWith(FakeCatalog.new)].cast(),
+          child: MaterialApp(
+            theme: buildTheme(Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return child!;
+            },
+            home: const PosScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(find.byType(DiscountField), find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+
+    Finder field() => find.descendant(of: find.byType(DiscountField), matching: find.byType(TextField));
+    String typed(WidgetTester tester) => tester.widget<TextField>(field()).controller!.text;
+
+    testWidgets('the saved discount sits in the field and no sheet opens', (tester) async {
+      await openTill(tester);
+      expect(typed(tester), '300');
+      expect(find.text(formatMoney(subtotal - 300)), findsOneWidget);
+
+      await tester.tap(field());
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('typing updates the total as you go', (tester) async {
+      await openTill(tester);
+      await tester.enterText(field(), '650');
+      await tester.pumpAndSettle();
+      expect(find.text(formatMoney(50000)), findsOneWidget);
+    });
+
+    testWidgets('quick picks show while it has focus', (tester) async {
+      await openTill(tester);
+      expect(find.text('10%'), findsNothing);
+
+      await tester.tap(field());
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('10%'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('10%'));
+      await tester.pumpAndSettle();
+
+      expect(typed(tester), '5065');
+      expect(find.text(formatMoney(subtotal - 5065)), findsOneWidget);
+    });
+
+    testWidgets('more than the subtotal snaps back to it', (tester) async {
+      await openTill(tester);
+      await tester.enterText(field(), '99999999');
+      await tester.pumpAndSettle();
+      expect(typed(tester), '$subtotal');
+      expect(find.text(formatMoney(0)), findsOneWidget);
     });
   });
 }
