@@ -31,6 +31,41 @@ class MoneyText extends StatelessWidget {
   }
 }
 
+/// What one invoice earned, as a compact row label.
+///
+/// Only the roles the server grants `viewPurchasePrice` to — owner and
+/// manager — get a `profit` on a sale at all, so a screen that has none shows
+/// nothing here rather than ৳0: "not yours to see" is not a zero margin.
+/// A sale below cost reads in the danger tone, with the same warning icon the
+/// till shows when a price is set under what the goods cost.
+class SaleProfitLabel extends StatelessWidget {
+  const SaleProfitLabel(this.profit, {super.key, this.style});
+
+  final int profit;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final loss = profit < 0;
+    final tone = loss ? context.status.danger : context.status.success;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (loss) ...[
+          Icon(AppIcons.warning, size: 12, color: tone),
+          const SizedBox(width: 3),
+        ],
+        Text(
+          context.l10n.profitAmount(formatMoney(profit)),
+          style: (style ?? context.text.labelSmall)?.copyWith(color: tone, fontWeight: FontWeight.w700),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
 enum Tone { success, warning, danger, info, neutral, primary }
 
 Tone toneFor(String status) {

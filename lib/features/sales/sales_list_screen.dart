@@ -265,27 +265,44 @@ class SaleTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The server sends `profit` only to the roles it grants viewPurchasePrice
+    // to — owner and manager. Checking here as well keeps the margin off the
+    // row if a cached invoice from a privileged session is still around.
+    final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final profit = showProfit ? sale.profit : null;
+
     return ListTile(
       onLongPress: () => _actions(context, ref),
       tileColor: sale.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
       leading: AppAvatar(label: sale.partyName, size: 44, square: true),
       title: HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      isThreeLine: profit != null,
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 2),
-        child: HighlightText(
-          [
-            sale.invoiceNumber,
-            if (sale.isExchange) context.l10n.exchangeInvoice,
-            timeAgo(sale.date),
-            if (sale.returnedAmount > 0) context.l10n.returnedAmount(formatMoney(sale.returnedAmount)),
-            if (highlight != null && sale.firstItemName != null)
-              sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
-            else if (sale.itemCount > 0)
-              context.l10n.itemCount(sale.itemCount),
-          ].join(' · '),
-          query: highlight,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HighlightText(
+              [
+                sale.invoiceNumber,
+                if (sale.isExchange) context.l10n.exchangeInvoice,
+                timeAgo(sale.date),
+                if (sale.returnedAmount > 0) context.l10n.returnedAmount(formatMoney(sale.returnedAmount)),
+                if (highlight != null && sale.firstItemName != null)
+                  sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
+                else if (sale.itemCount > 0)
+                  context.l10n.itemCount(sale.itemCount),
+              ].join(' · '),
+              query: highlight,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (profit != null) ...[
+              const SizedBox(height: 3),
+              SaleProfitLabel(profit),
+            ],
+          ],
         ),
       ),
       trailing: Column(

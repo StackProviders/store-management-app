@@ -502,7 +502,7 @@ class _Dashboard extends ConsumerWidget {
           child: Column(children: [
             for (var i = 0; i < recent.length && i < 5; i++) ...[
               if (i > 0) Divider(indent: 72, endIndent: Insets.lg, color: context.palette.hairline),
-              _RecentSaleRow(sale: recent[i]),
+              _RecentSaleRow(sale: recent[i], showProfit: store.viewPurchasePrice),
             ],
           ]),
         )),
@@ -511,19 +511,32 @@ class _Dashboard extends ConsumerWidget {
 }
 
 class _RecentSaleRow extends StatelessWidget {
-  const _RecentSaleRow({required this.sale});
+  const _RecentSaleRow({required this.sale, required this.showProfit});
   final Json sale;
+
+  /// Owner and manager only; the server omits `profit` for everyone else.
+  final bool showProfit;
 
   @override
   Widget build(BuildContext context) {
     final due = sale.integer('dueAmount');
     final returnStatus = sale.strOrNull('returnStatus');
     final fullyReturned = returnStatus == 'returned' || returnStatus == 'exchanged';
+    final profit = showProfit ? sale.intOrNull('profit') : null;
     return ListTile(
       onTap: () => context.push('/sales/${sale.str('id')}'),
       leading: AppAvatar(label: sale.str('name'), size: 42),
       title: Text(sale.str('name'), maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(timeAgo(sale.date('date'))),
+      subtitle: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(timeAgo(sale.date('date')), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          if (profit != null) ...[
+            Text(' · ', style: context.text.labelSmall?.copyWith(color: context.palette.subtle)),
+            SaleProfitLabel(profit),
+          ],
+        ],
+      ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,

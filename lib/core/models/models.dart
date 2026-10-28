@@ -641,6 +641,7 @@ class Sale {
     this.billingAddress,
     this.subtotal = 0,
     this.discount = 0,
+    this.tax = 0,
     this.notes,
     this.imageUrl,
     this.documentUrl,
@@ -651,6 +652,7 @@ class Sale {
     this.kind = 'regular',
     this.returnStatus,
     this.returnedAmount = 0,
+    this.profit,
   });
 
   final String id;
@@ -672,6 +674,7 @@ class Sale {
   final String? billingAddress;
   final int subtotal;
   final int discount;
+  final int tax;
   final String? notes;
   final String? imageUrl;
   final String? documentUrl;
@@ -695,6 +698,11 @@ class Sale {
 
   /// Refunded or credited back across its returns.
   final int returnedAmount;
+
+  /// What the invoice earned: its total less tax, less what the goods cost,
+  /// worked out by the server. null when the signed-in role may not see cost,
+  /// which a screen shows differently from a zero margin.
+  final int? profit;
 
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
@@ -726,6 +734,7 @@ class Sale {
         billingAddress: json.strOrNull('billingAddress'),
         subtotal: json.integer('subtotal'),
         discount: json.integer('discount'),
+        tax: json.integer('tax'),
         notes: json.strOrNull('notes'),
         imageUrl: json.strOrNull('imageUrl'),
         documentUrl: json.strOrNull('documentUrl'),
@@ -736,6 +745,7 @@ class Sale {
         kind: json.str('kind', 'regular'),
         returnStatus: json.strOrNull('returnStatus'),
         returnedAmount: json.integer('returnedAmount'),
+        profit: json.intOrNull('profit'),
       );
 }
 

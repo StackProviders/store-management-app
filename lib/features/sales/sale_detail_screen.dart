@@ -166,17 +166,62 @@ class SaleDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Returns on the green hero, in the same light amber as the due amount.
-const _returnedColor = Color(0xFFFDE68A);
+/// What the invoice earned, and what that is on the cost of its goods.
+///
+/// Owner and manager only (`viewPurchasePrice`): the server leaves `profit`
+/// off the invoice for every other role. The margin is accrual — the goods
+/// earned it when they left, whatever the customer has paid so far — so a
+/// part-paid invoice shows the same profit as a settled one. What is still
+/// owed is the Due row above.
+class _ProfitRow extends StatelessWidget {
+  const _ProfitRow({required this.sale, required this.profit});
 
-class _SaleBody extends StatelessWidget {
-  const _SaleBody({required this.sale});
   final Sale sale;
+  final int profit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final loss = profit < 0;
+    final tone = loss ? context.status.danger : context.status.success;
+    // Tax is collected for the state, so the margin is measured without it;
+    // what is left over the profit is what the goods cost.
+    final cost = sale.total - sale.tax - profit;
+    final onCost = cost > 0 ? formatNumber((profit / cost * 100).round()) : null;
+
+    return KeyValueRow(
+      l10n.profit,
+      null,
+      valueWidget: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loss) ...[
+            Icon(AppIcons.warning, size: 14, color: tone),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
+            style: moneyStyle(context.text.titleMedium).copyWith(color: tone),
+            textAlign: TextAlign.right,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Returns on the green hero, in the same light amber as the due amount.
+const _returnedColor = Color(0xFFFDE68A);
+
+class _SaleBody extends ConsumerWidget {
+  const _SaleBody({required this.sale});
+  final Sale sale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final white70 = Colors.white.withValues(alpha: 0.75);
+    final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, Insets.lg),
       children: [
@@ -313,6 +358,9 @@ class _SaleBody extends StatelessWidget {
             if (sale.due > 0)
               KeyValueRow(l10n.due, null, valueWidget: Text(formatMoney(sale.due), style: moneyStyle(context.text.titleMedium).copyWith(color: context.status.danger))),
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
+            // The server sends `profit` only to owner and manager
+            // (viewPurchasePrice), so the row is simply absent for everyone else.
+            if (showProfit && sale.profit != null) _ProfitRow(sale: sale, profit: sale.profit!),
           ]),
         ),
         if (!sale.isDraft) ...[
