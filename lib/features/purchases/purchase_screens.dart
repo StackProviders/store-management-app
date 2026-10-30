@@ -335,7 +335,7 @@ class _PurchaseLine {
   late final costController = TextEditingController(text: '$costPrice');
   late final qtyController = TextEditingController(text: '$quantity');
 
-  bool get hasSecondary => item.secondaryUnit != null && (item.conversionRate ?? 0) > 0;
+  bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
   int get total => quantity * costPrice;
 }

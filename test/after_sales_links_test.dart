@@ -147,7 +147,8 @@ void main() {
       });
       await _pump(tester, const ItemDetailScreen(id: 'i3'), overrides);
 
-      expect(find.text('1 reserved for claims'), findsOneWidget);
+      // The count carries the unit it is counted in, as every stock figure does.
+      expect(find.text('1 pcs reserved for claims'), findsOneWidget);
       expect(find.text('2 open claims'), findsOneWidget);
       expect(find.text('Open warranty claims'), findsOneWidget);
       expect(find.text('Samsung Galaxy A35'), findsWidgets);

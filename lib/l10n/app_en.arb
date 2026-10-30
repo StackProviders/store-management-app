@@ -311,7 +311,7 @@
   "@leftInStock": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -455,7 +455,7 @@
   "@onlyInStock": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -745,6 +745,17 @@
     }
   },
   "salePrice": "Sale price",
+  "pricePerUnit": "{price} per {unit}",
+  "@pricePerUnit": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "perUnit": "per {unit}",
   "@perUnit": {
     "placeholders": {
@@ -757,7 +768,7 @@
   "@alertAt": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -818,7 +829,7 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -834,6 +845,57 @@
       }
     }
   },
+  "serialsToRemove": "Serials to remove",
+  "chooseSerials": "Choose serials",
+  "chooseFromStock": "Choose from {count} in stock",
+  "@chooseFromStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeSerialsCount": "{count, plural, =0{Remove serials} =1{Remove 1 serial} other{Remove {count} serials}}",
+  "@removeSerialsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serialsSelectedOf": "{selected} of {total} selected",
+  "@serialsSelectedOf": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAllCount": "Select all ({count})",
+  "@selectAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickUnitsLeavingShelf": "Pick the units leaving the shelf.",
+  "pickSerialsToAdjust": "Pick at least one serial",
+  "allCount": "All ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tracking": "Tracking",
+  "serialTracked": "Serial numbers",
+  "quantityTracked": "Quantity only",
+  "serialTag": "Serial",
   "costPerUnit": "Cost per unit",
   "reason": "Reason",
   "addStockReasonHint": "e.g. Opening stock, found",
@@ -2216,7 +2278,7 @@
   "@reservedForClaims": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

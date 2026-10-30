@@ -16,6 +16,7 @@ import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -23,8 +24,8 @@ import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../items/serial_picker.dart';
 import 'sale_detail_screen.dart';
-import 'serial_picker.dart';
 
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
 /// one serial per unit.
@@ -42,14 +43,9 @@ class CartLine {
   int? warrantyDays;
   final Map<String, String> customFields;
 
-  bool get hasSecondary => item.secondaryUnit != null && (item.conversionRate ?? 0) > 0;
+  bool get hasSecondary => item.hasSecondaryUnit;
   int get primaryPrice => item.salePrice;
-  int get secondaryPrice {
-    final custom = item.customFields?['secondarySalePrice'];
-    if (custom is num && custom >= 0) return custom.round();
-    final rate = item.conversionRate ?? 0;
-    return rate > 0 ? (item.salePrice / rate).round() : item.salePrice;
-  }
+  int get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
 
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
   int get total => quantity * unitPrice;
@@ -1027,7 +1023,7 @@ class _LineCard extends StatelessWidget {
                       onPressed: onUnitToggle,
                     ),
                   const Spacer(),
-                  if (overStock) StatusChip('low', label: context.l10n.onlyInStock(item.currentStock), dense: true),
+                  if (overStock) StatusChip('low', label: context.l10n.onlyInStock(stockAmount(item, item.currentStock)), dense: true),
                 ],
               ),
             ],
@@ -1055,7 +1051,7 @@ class _LineItemInfo extends StatelessWidget {
     final item = line.item;
     final facts = [
       ?item.itemCode,
-      if (item.tracksStock) l10n.stockOnHand('${formatNumber(item.currentStock)} ${item.unit?.shortName ?? ''}'.trim()),
+      if (item.tracksStock) l10n.stockOnHand(stockAmount(item, item.currentStock)),
     ];
 
     return Column(

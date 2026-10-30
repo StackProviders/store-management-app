@@ -6,17 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
-import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
-import '../../core/widgets/form_fields.dart';
-import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
+import 'stock_adjust_sheet.dart';
 
 final itemDetailProvider = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
   ref.watch(changesProvider.select(
@@ -130,19 +129,34 @@ class _ItemBody extends ConsumerWidget {
               if (item.itemCode != null) Text(l10n.codeLabel(item.itemCode!), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
               const SizedBox(height: Insets.lg),
               Row(children: [
-                Expanded(child: KpiCard(label: l10n.salePrice, value: Text(formatMoney(item.salePrice)), caption: unit == null ? null : l10n.perUnit(unit))),
+                Expanded(
+                  child: KpiCard(
+                    label: l10n.salePrice,
+                    // The unit sits right under the price it belongs to, and
+                    // the rate the shop actually cuts at goes below both.
+                    value: _UnitFigure(formatMoney(item.salePrice), other: unit == null ? null : l10n.perUnit(unit)),
+                    caption: item.secondaryUnitPrice == null
+                        ? null
+                        : l10n.pricePerUnit(formatMoney(item.secondaryUnitPrice!), item.secondaryUnit!.shortName),
+                  ),
+                ),
                 if (item.tracksStock) ...[
                   const SizedBox(width: Insets.sm),
                   Expanded(
                     child: KpiCard(
                       label: l10n.inStock,
                       tone: item.isOutOfStock ? Tone.danger : (item.isLowStock ? Tone.warning : Tone.success),
-                      value: Text('${item.currentStock}${unit == null ? '' : ' $unit'}'),
+                      // Counted by the metre, reordered by the box: showing
+                      // both saves dividing by 305 at the counter.
+                      value: _UnitFigure(
+                        stockAmount(item, item.currentStock),
+                        other: stockInPrimaryUnits(item, item.currentStock),
+                      ),
                       // Units promised to a waiting customer are on the shelf
                       // but not for sale, so they come first.
                       caption: item.reservedStock > 0
-                          ? l10n.reservedForClaims(item.reservedStock)
-                          : (item.minStockAlert > 0 ? l10n.alertAt(item.minStockAlert) : null),
+                          ? l10n.reservedForClaims(stockAmount(item, item.reservedStock))
+                          : (item.minStockAlert > 0 ? l10n.alertAt(stockAmount(item, item.minStockAlert)) : null),
                     ),
                   ),
                 ],
@@ -258,7 +272,7 @@ class _ItemBody extends ConsumerWidget {
                                 title: Text('${humanize(row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
                                 subtitle: Text([formatDateTime(row.date('createdAt')), if (row.strOrNull('partyName') != null) row.str('partyName')].join(' · ')),
                                 trailing: Text(
-                                  '${row.integer('change') > 0 ? '+' : ''}${row.integer('change')}',
+                                  '${row.integer('change') > 0 ? '+' : ''}${stockAmount(item, row.integer('change'))}',
                                   style: moneyStyle(context.text.bodyLarge).copyWith(
                                     color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
                                   ),
@@ -311,6 +325,32 @@ class _ItemClaimsCard extends ConsumerWidget {
 /// each one is and offers to put the count right — the correction goes through
 /// an ordinary stock adjustment, so it lands in the item's history with a
 /// reason (server: `POST /items/:id/recount-stock`).
+/// A KPI figure with the same thing in the item's other unit beneath it —
+/// 498 meter over ≈ 1.63 Box. Plain [Text] when there is no second unit.
+class _UnitFigure extends StatelessWidget {
+  const _UnitFigure(this.value, {this.other});
+  final String value;
+  final String? other;
+
+  @override
+  Widget build(BuildContext context) {
+    if (other == null) return Text(value, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          other!,
+          style: moneyStyle(context.text.bodySmall, weight: FontWeight.w600).copyWith(color: context.palette.muted),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
 class _StockMismatchCard extends ConsumerWidget {
   const _StockMismatchCard({required this.item, required this.canFix});
   final Item item;
@@ -366,100 +406,6 @@ Future<void> _recountStock(BuildContext context, WidgetRef ref, Item item, int c
   if (!done) return;
   ref.notifyChanged(['items']);
   await ref.read(catalogProvider.notifier).sync();
-}
-
-/// Add/remove stock with a reason; serial-tracked items scan the affected serials.
-Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item) async {
-  var mode = 'add';
-  final qty = TextEditingController(text: '1');
-  final reason = TextEditingController();
-  final serials = <String>[];
-  final key = IdempotencyKey();
-  final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
-  final price = TextEditingController(text: showCost ? '${item.purchasePrice ?? 0}' : '');
-
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (sheetContext) => StatefulBuilder(
-      builder: (sheetContext, setSheet) => Padding(
-        padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(sheetContext.l10n.adjustStock, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              Text(sheetContext.l10n.nowInStock(item.name, item.currentStock), style: sheetContext.text.bodyMedium),
-              const SizedBox(height: Insets.lg),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: 'add', label: Text(sheetContext.l10n.addStock), icon: const Icon(AppIcons.add)),
-                  ButtonSegment(value: 'reduce', label: Text(sheetContext.l10n.reduceStock), icon: const Icon(AppIcons.remove)),
-                ],
-                selected: {mode},
-                onSelectionChanged: (s) => setSheet(() => mode = s.first),
-              ),
-              const SizedBox(height: Insets.lg),
-              if (item.serialNoTracking) ...[
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final s in serials) InputChip(label: Text(s), onDeleted: () => setSheet(() => serials.remove(s))),
-                  ActionChip(
-                    avatar: const Icon(AppIcons.scan, size: 18),
-                    label: Text(mode == 'add' ? sheetContext.l10n.scanNewSerials : sheetContext.l10n.scanSerialsToRemove),
-                    onPressed: () async {
-                      await scanContinuous(sheetContext, title: sheetContext.l10n.scanSerials, onScan: (code) {
-                        if (serials.contains(code)) return false;
-                        setSheet(() => serials.add(code));
-                        return true;
-                      });
-                    },
-                  ),
-                ]),
-                const SizedBox(height: Insets.sm),
-                Text(sheetContext.l10n.serialsEqualQuantity(serials.length), style: sheetContext.text.bodySmall),
-              ] else
-                IntField(controller: qty, label: sheetContext.l10n.quantity),
-              if (mode == 'add' && showCost) ...[
-                const SizedBox(height: Insets.md),
-                MoneyField(controller: price, label: sheetContext.l10n.costPerUnit),
-              ],
-              const SizedBox(height: Insets.md),
-              AppTextField(controller: reason, label: sheetContext.l10n.reason, hint: mode == 'add' ? sheetContext.l10n.addStockReasonHint : sheetContext.l10n.reduceStockReasonHint),
-              const SizedBox(height: Insets.xl),
-              FilledButton(
-                onPressed: () async {
-                  final quantity = item.serialNoTracking ? serials.length : int.tryParse(qty.text) ?? 0;
-                  if (quantity <= 0) {
-                    showInfo(sheetContext, sheetContext.l10n.enterQuantity);
-                    return;
-                  }
-                  final body = {
-                    'mode': mode,
-                    'quantity': quantity,
-                    if (reason.text.trim().isNotEmpty) 'reason': reason.text.trim(),
-                    if (mode == 'add' && price.text.isNotEmpty) 'pricePerUnit': parseMoney(price.text),
-                    if (serials.isNotEmpty) 'serialNumbers': [...serials],
-                  };
-                  final ok = await runTask(
-                    sheetContext,
-                    () => ref.read(apiClientProvider).create('/items/${item.id}/stock-adjustments', body, idempotencyKey: key.forBody(body)),
-                    success: sheetContext.l10n.stockUpdated,
-                  );
-                  if (ok) {
-                    ref.notifyChanged(['items']);
-                    await ref.read(catalogProvider.notifier).sync();
-                    if (sheetContext.mounted) Navigator.pop(sheetContext);
-                  }
-                },
-                child: Text(mode == 'add' ? sheetContext.l10n.addStockAction : sheetContext.l10n.reduceStockAction),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Rounded, swipeable item photos with page dots; tap for full screen.

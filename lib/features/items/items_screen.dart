@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/hardware_scanner.dart';
@@ -21,6 +22,11 @@ import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 
 enum StockFilter { low, out, inStock }
+
+/// How a product's stock is kept: one serial per unit, or a plain count.
+/// Serial-tracked items are the ones a shop chases by IMEI, so they are worth
+/// listing on their own (and the rest are what a quick count covers).
+enum TrackingFilter { serial, quantity }
 
 /// Items tab. Lists from the on-device catalog, so search and filters are instant
 /// and work offline; pull to refresh re-syncs.
@@ -36,6 +42,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   String _type = 'product';
   String? _categoryId;
   StockFilter? _stock;
+  TrackingFilter? _tracking;
   String? _status;
   final _search = TextEditingController();
 
@@ -49,6 +56,14 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     var items = catalog.search(_query, type: _type, limit: 100000);
     if (_categoryId != null) items = items.where((i) => i.categoryIds.contains(_categoryId)).toList();
     if (_status != null) items = items.where((i) => i.status == _status).toList();
+    switch (_tracking) {
+      case TrackingFilter.serial:
+        items = items.where((i) => i.serialNoTracking).toList();
+      case TrackingFilter.quantity:
+        items = items.where((i) => i.tracksStock && !i.serialNoTracking).toList();
+      case null:
+        break;
+    }
     switch (_stock) {
       case StockFilter.low:
         items = items.where((i) => i.isLowStock).toList();
@@ -142,6 +157,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
               onChanged: (value) => setState(() {
                 _type = value;
                 _stock = null;
+                _tracking = null;
               }),
             ),
           ),
@@ -173,6 +189,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                   StockFilter.inStock => l10n.inStock,
                 },
                 onChanged: (v) => setState(() => _stock = v),
+              ),
+            if (_type == 'product')
+              OptionFilterChip<TrackingFilter>(
+                label: l10n.tracking,
+                value: _tracking,
+                options: TrackingFilter.values,
+                optionLabel: (t) => switch (t) {
+                  TrackingFilter.serial => l10n.serialTracked,
+                  TrackingFilter.quantity => l10n.quantityTracked,
+                },
+                onChanged: (v) => setState(() => _tracking = v),
               ),
             OptionFilterChip<String>(
               label: l10n.category,
@@ -252,7 +279,6 @@ class ItemTile extends StatelessWidget {
         : item.isLowStock
             ? context.status.warning
             : context.status.success;
-    final unit = item.unit == null ? '' : ' ${item.unit!.shortName}';
     return ListTile(
       leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
       title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -267,12 +293,26 @@ class ItemTile extends StatelessWidget {
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
                 const SizedBox(width: 5),
-                Text(
-                  item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock('${item.currentStock}$unit'),
-                  style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
+                // A long unit name (or large text) shortens rather than
+                // spilling out of the row (docs/UI_UX.md §7).
+                Flexible(
+                  child: Text(
+                    item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock(stockAmount(item, item.currentStock)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ]),
             if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
+            // One serial per unit: says at a glance why this row answers the
+            // Tracking filter, and that its stock moves serial by serial.
+            if (item.serialNoTracking)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(AppIcons.qrCode, size: 13, color: context.palette.muted),
+                const SizedBox(width: 3),
+                Text(context.l10n.serialTag, style: context.text.bodySmall),
+              ]),
             if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
           ],
         ),

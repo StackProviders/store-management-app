@@ -695,8 +695,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String leftInStock(int count) {
-    return '$countটি বাকি';
+  String leftInStock(String count) {
+    return '$count বাকি';
   }
 
   @override
@@ -922,8 +922,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String onlyInStock(int count) {
-    return 'স্টকে মাত্র $countটি';
+  String onlyInStock(String count) {
+    return 'স্টকে মাত্র $count';
   }
 
   @override
@@ -1285,12 +1285,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get salePrice => 'বিক্রয়মূল্য';
 
   @override
+  String pricePerUnit(String price, String unit) {
+    return 'প্রতি $unit $price';
+  }
+
+  @override
   String perUnit(String unit) {
     return 'প্রতি $unit';
   }
 
   @override
-  String alertAt(int count) {
+  String alertAt(String count) {
     return '$count-এ সতর্কতা';
   }
 
@@ -1361,8 +1366,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noMovementsYet => 'এখনো কোনো আনা-নেওয়া নেই';
 
   @override
-  String nowInStock(String name, int count) {
-    return '$name · এখন $countটি';
+  String nowInStock(String name, String count) {
+    return '$name · এখন $count';
   }
 
   @override
@@ -1381,6 +1386,62 @@ class AppLocalizationsBn extends AppLocalizations {
   String serialsEqualQuantity(int count) {
     return '$countটি সিরিয়াল = পরিমাণ';
   }
+
+  @override
+  String get serialsToRemove => 'যে সিরিয়ালগুলো বাদ যাবে';
+
+  @override
+  String get chooseSerials => 'সিরিয়াল বাছুন';
+
+  @override
+  String chooseFromStock(int count) {
+    return 'স্টকের $countটি থেকে বাছুন';
+  }
+
+  @override
+  String removeSerialsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি সিরিয়াল বাদ দিন',
+      zero: 'সিরিয়াল বাদ দিন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String serialsSelectedOf(int selected, int total) {
+    return '$totalটির মধ্যে $selectedটি বাছা হয়েছে';
+  }
+
+  @override
+  String selectAllCount(int count) {
+    return 'সব বাছুন ($count)';
+  }
+
+  @override
+  String get pickUnitsLeavingShelf =>
+      'স্টক থেকে যে ইউনিটগুলো যাবে সেগুলো বাছুন।';
+
+  @override
+  String get pickSerialsToAdjust => 'অন্তত একটি সিরিয়াল বাছুন';
+
+  @override
+  String allCount(int count) {
+    return 'সব ($count)';
+  }
+
+  @override
+  String get tracking => 'ট্র্যাকিং';
+
+  @override
+  String get serialTracked => 'সিরিয়াল নম্বর';
+
+  @override
+  String get quantityTracked => 'শুধু পরিমাণ';
+
+  @override
+  String get serialTag => 'সিরিয়াল';
 
   @override
   String get costPerUnit => 'প্রতি এককের খরচ';
@@ -3668,8 +3729,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String reservedForClaims(int count) {
-    return '$countটি ক্লেইমের জন্য রাখা';
+  String reservedForClaims(String count) {
+    return '$count ক্লেইমের জন্য রাখা';
   }
 
   @override

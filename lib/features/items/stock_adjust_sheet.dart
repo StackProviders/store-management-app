@@ -1,0 +1,305 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/theme.dart';
+import '../../core/barcode.dart';
+import '../../core/catalog.dart';
+import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
+import '../../core/providers.dart';
+import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
+import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/scanner.dart';
+import '../../l10n/l10n.dart';
+import 'serial_picker.dart';
+
+/// Add or remove stock with a reason. [item] is the item **detail**, so its
+/// serials are the ones the sheet offers.
+///
+/// For a serial-tracked item one serial is one unit, so the serials decide the
+/// quantity. Adding scans the new units in; reducing picks from the units on
+/// the shelf, because the server only takes back a serial it holds unsold
+/// (`assertSerialsRemovable`) — a typed or guessed one is a failed save.
+Future<void> showStockAdjustment(BuildContext context, WidgetRef ref, Item item) {
+  return showAppSheet<void>(
+    context,
+    title: context.l10n.adjustStock,
+    subtitle: context.l10n.nowInStock(item.name, stockAmount(item, item.currentStock)),
+    scrollable: false,
+    builder: (_) => StockAdjustSheet(item: item),
+  );
+}
+
+class StockAdjustSheet extends ConsumerStatefulWidget {
+  const StockAdjustSheet({super.key, required this.item});
+  final Item item;
+
+  @override
+  ConsumerState<StockAdjustSheet> createState() => _StockAdjustSheetState();
+}
+
+class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
+  final _qty = TextEditingController(text: '1');
+  final _reason = TextEditingController();
+  late final TextEditingController _price;
+  final _serials = <String>[];
+  final _key = IdempotencyKey();
+
+  String _mode = 'add';
+  late bool _showCost;
+
+  Item get _item => widget.item;
+  bool get _reducing => _mode == 'reduce';
+  bool get _tracksSerials => _item.serialNoTracking;
+
+  /// Units on the shelf that carry a serial — what a reduction can pick from.
+  List<String> get _inStock => _item.availableSerials;
+
+  int get _quantity => _tracksSerials ? _serials.length : (int.tryParse(_qty.text) ?? 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
+    _price = TextEditingController(text: _showCost ? '${_item.purchasePrice ?? 0}' : '');
+  }
+
+  @override
+  void dispose() {
+    _qty.dispose();
+    _reason.dispose();
+    _price.dispose();
+    super.dispose();
+  }
+
+  void _setMode(String mode) {
+    // Serials picked to remove mean nothing to an addition (and the other way
+    // round), so switching sides starts the list again.
+    setState(() {
+      _mode = mode;
+      if (_tracksSerials) _serials.clear();
+    });
+  }
+
+  /// The whole shelf, to tick or scan: the units this item still has.
+  Future<void> _chooseSerials() async {
+    final picked = await pickSerials(
+      context,
+      _item,
+      selected: _serials,
+      title: context.l10n.serialsToRemove,
+      actionLabel: context.l10n.removeSerialsCount,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _serials
+      ..clear()
+      ..addAll(picked));
+  }
+
+  /// Scan the units off the shelf. Only a serial this item still holds counts,
+  /// so a wrong box beeps nothing instead of failing at save time.
+  Future<void> _scanToRemove() async {
+    await scanContinuous(context, title: context.l10n.scanSerialsToRemove, onScan: (code) {
+      final match = _inStock.firstWhere((s) => serialMatchesScan(s, code), orElse: () => '');
+      if (match.isEmpty || _serials.contains(match)) return false;
+      setState(() => _serials.add(match));
+      return true;
+    });
+  }
+
+  Future<void> _scanNewSerials() async {
+    await scanContinuous(context, title: context.l10n.scanSerials, onScan: (code) {
+      if (_serials.contains(code)) return false;
+      setState(() => _serials.add(code));
+      return true;
+    });
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final quantity = _quantity;
+    if (quantity <= 0) {
+      showInfo(context, _tracksSerials ? l10n.pickSerialsToAdjust : l10n.enterQuantity);
+      return;
+    }
+    final body = {
+      'mode': _mode,
+      'quantity': quantity,
+      if (_reason.text.trim().isNotEmpty) 'reason': _reason.text.trim(),
+      if (_mode == 'add' && _price.text.isNotEmpty) 'pricePerUnit': parseMoney(_price.text),
+      if (_serials.isNotEmpty) 'serialNumbers': [..._serials],
+    };
+    final ok = await runTask(
+      context,
+      () => ref.read(apiClientProvider).create('/items/${_item.id}/stock-adjustments', body, idempotencyKey: _key.forBody(body)),
+      success: l10n.stockUpdated,
+    );
+    if (!ok) return;
+    ref.notifyChanged(['items']);
+    await ref.read(catalogProvider.notifier).sync();
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<String>(
+                  segments: [
+                    ButtonSegment(value: 'add', label: Text(l10n.addStock), icon: const Icon(AppIcons.add)),
+                    ButtonSegment(value: 'reduce', label: Text(l10n.reduceStock), icon: const Icon(AppIcons.remove)),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (s) => _setMode(s.first),
+                ),
+                const SizedBox(height: Insets.lg),
+                if (_tracksSerials)
+                  _reducing ? _removeSerials(context) : _addSerials(context)
+                else
+                  _quantityField(context),
+                if (_mode == 'add' && _showCost) ...[
+                  const SizedBox(height: Insets.md),
+                  MoneyField(controller: _price, label: l10n.costPerUnit),
+                ],
+                const SizedBox(height: Insets.md),
+                AppTextField(
+                  controller: _reason,
+                  label: l10n.reason,
+                  hint: _reducing ? l10n.reduceStockReasonHint : l10n.addStockReasonHint,
+                ),
+              ],
+            ),
+          ),
+        ),
+        BottomActionBar(
+          child: FilledButton(
+            onPressed: _save,
+            child: Text(_reducing ? l10n.reduceStockAction : l10n.addStockAction),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Reducing a serial-tracked item: the shelf itself, to tick or scan.
+  Widget _removeSerials(BuildContext context) {
+    final l10n = context.l10n;
+    final stock = _inStock.length;
+    return SectionCard(
+      padding: const EdgeInsets.all(Insets.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: FilledButton.tonalIcon(
+              onPressed: _chooseSerials,
+              icon: const Icon(AppIcons.items, size: 18),
+              label: Text(stock > 0 ? l10n.chooseFromStock(stock) : l10n.chooseSerials),
+            ),
+          ),
+          const SizedBox(width: Insets.sm),
+          IconButton.filledTonal(
+            tooltip: l10n.scanSerialsToRemove,
+            onPressed: stock > 0 ? _scanToRemove : null,
+            icon: const Icon(AppIcons.scan),
+          ),
+        ]),
+        if (_serials.isEmpty) ...[
+          const SizedBox(height: Insets.sm),
+          Text(
+            stock > 0 ? l10n.pickUnitsLeavingShelf : l10n.noSerialsInStock,
+            style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+          ),
+        ] else ...[
+          const SizedBox(height: Insets.md),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final serial in _serials)
+              InputChip(label: Text(serial), onDeleted: () => setState(() => _serials.remove(serial))),
+          ]),
+          const SizedBox(height: Insets.sm),
+          Row(children: [
+            Expanded(
+              child: Text(
+                l10n.serialsSelectedOf(_serials.length, stock),
+                style: context.text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            TextButton(onPressed: () => setState(_serials.clear), child: Text(l10n.clear)),
+          ]),
+        ],
+      ]),
+    );
+  }
+
+  /// Adding to a serial-tracked item: the new units are scanned in, since they
+  /// are not on the shelf yet.
+  Widget _addSerials(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final serial in _serials)
+          InputChip(label: Text(serial), onDeleted: () => setState(() => _serials.remove(serial))),
+        ActionChip(
+          avatar: const Icon(AppIcons.scan, size: 18),
+          label: Text(l10n.scanNewSerials),
+          onPressed: _scanNewSerials,
+        ),
+      ]),
+      const SizedBox(height: Insets.sm),
+      Text(l10n.serialsEqualQuantity(_serials.length), style: context.text.bodySmall),
+    ]);
+  }
+
+  /// Items counted by the piece: the number, and one tap to clear the shelf.
+  Widget _quantityField(BuildContext context) {
+    final l10n = context.l10n;
+    final stock = _item.currentStock;
+    final over = _reducing && _quantity > stock;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: IntField(
+            controller: _qty,
+            label: l10n.quantity,
+            suffixText: _item.stockUnit?.shortName,
+            helperText: _quantity > 0 ? stockInPrimaryUnits(_item, _quantity) : null,
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        if (_reducing && stock > 0) ...[
+          const SizedBox(width: Insets.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: OutlinedButton(
+              onPressed: () {
+                _qty.text = '$stock';
+                setState(() {});
+              },
+              child: Text(l10n.allCount(stock)),
+            ),
+          ),
+        ],
+      ]),
+      if (over) ...[
+        const SizedBox(height: Insets.xs),
+        Row(children: [
+          Icon(AppIcons.warning, size: 15, color: context.status.warning),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(l10n.onlyInStock(stockAmount(_item, stock)), style: context.text.bodySmall?.copyWith(color: context.status.warning)),
+          ),
+        ]),
+      ],
+    ]);
+  }
+}

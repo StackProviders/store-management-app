@@ -14,6 +14,7 @@ import '../providers.dart';
 import '../scan_lookup.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
+import '../utils/stock.dart';
 import 'common.dart';
 import 'feedback.dart';
 import 'paged_list.dart';
@@ -298,7 +299,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                           title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
                             if (item.itemCode != null) item.itemCode!,
-                            if (item.tracksStock) context.l10n.stockQuantity('${item.currentStock}${item.unit == null ? '' : ' ${item.unit!.shortName}'}'),
+                            if (item.tracksStock) context.l10n.stockQuantity(stockAmount(item, item.currentStock)),
                             if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatMoney(item.purchasePrice!)),
                           ].join(' · ')),
                           trailing: Column(

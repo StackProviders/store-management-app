@@ -13,6 +13,7 @@ import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/hardware_scanner.dart';
@@ -167,7 +168,7 @@ class _PriceCard extends StatelessWidget {
               null,
               valueWidget: StatusChip(
                 item.isOutOfStock ? 'out' : (item.isLowStock ? 'low' : 'active'),
-                label: '${item.currentStock}${item.unit == null ? '' : ' ${item.unit!.shortName}'}',
+                label: stockAmount(item, item.currentStock),
               ),
             ),
           const SizedBox(height: Insets.lg),

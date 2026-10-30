@@ -11,6 +11,7 @@ typedef Money = int;
 String _locale = 'en_IN';
 late NumberFormat _currency;
 late NumberFormat _plain;
+late NumberFormat _quantity;
 late NumberFormat _compact;
 late NumberFormat _axis;
 bool _ready = false;
@@ -18,6 +19,7 @@ bool _ready = false;
 void _build() {
   _currency = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0');
   _plain = NumberFormat('#,##,##0', _locale);
+  _quantity = NumberFormat('#,##,##0.##', _locale);
   _compact = NumberFormat.compactCurrency(locale: _locale, symbol: '৳', decimalDigits: 1);
   _axis = NumberFormat.compact(locale: _locale);
   _ready = true;
@@ -45,6 +47,13 @@ String formatMoney(num value) {
 String formatNumber(num value) {
   _ensure();
   return _plain.format(value);
+}
+
+/// 1.63 / 2 / 1,25,000 — a count that may not land on a whole unit, with
+/// trailing zeros dropped. Quantities only; money stays an `int`.
+String formatQuantity(num value) {
+  _ensure();
+  return _quantity.format(value);
 }
 
 /// ৳1.2L style for KPI tiles.

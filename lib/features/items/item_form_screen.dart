@@ -277,6 +277,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     final showCost = store?.viewPurchasePrice ?? false;
     final catalog = ref.watch(catalogProvider);
     final isProduct = _type == 'product';
+    // Stock is counted in the smallest unit, so the quantities below follow
+    // the secondary unit once there is a conversion (see Item.stockUnit).
+    final stockUnitId = _secondaryUnitId ?? _unitId;
+    final stockUnit = catalog.units.where((u) => u.id == stockUnitId).firstOrNull?.shortName;
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final l10n = context.l10n;
 
@@ -415,9 +419,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               const SizedBox(height: Insets.md),
               if (_stockManagement && !_serialTracking)
                 Row(children: [
-                  Expanded(child: IntField(controller: _opening, label: l10n.openingStock, helperText: _isEdit ? l10n.openingStockHelp : null)),
+                  Expanded(child: IntField(controller: _opening, label: l10n.openingStock, suffixText: stockUnit, helperText: _isEdit ? l10n.openingStockHelp : null)),
                   const SizedBox(width: Insets.sm),
-                  Expanded(child: IntField(controller: _minAlert, label: l10n.lowStockAlertAt)),
+                  Expanded(child: IntField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit)),
                 ])
               else if (_stockManagement)
                 IntField(controller: _minAlert, label: l10n.lowStockAlertAt),

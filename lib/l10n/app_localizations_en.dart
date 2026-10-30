@@ -696,7 +696,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String leftInStock(int count) {
+  String leftInStock(String count) {
     return '$count left';
   }
 
@@ -936,7 +936,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String onlyInStock(int count) {
+  String onlyInStock(String count) {
     return 'Only $count in stock';
   }
 
@@ -1329,12 +1329,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salePrice => 'Sale price';
 
   @override
+  String pricePerUnit(String price, String unit) {
+    return '$price per $unit';
+  }
+
+  @override
   String perUnit(String unit) {
     return 'per $unit';
   }
 
   @override
-  String alertAt(int count) {
+  String alertAt(String count) {
     return 'Alert at $count';
   }
 
@@ -1405,7 +1410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMovementsYet => 'No movements yet';
 
   @override
-  String nowInStock(String name, int count) {
+  String nowInStock(String name, String count) {
     return '$name · now $count';
   }
 
@@ -1425,6 +1430,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String serialsEqualQuantity(int count) {
     return '$count serial(s) = quantity';
   }
+
+  @override
+  String get serialsToRemove => 'Serials to remove';
+
+  @override
+  String get chooseSerials => 'Choose serials';
+
+  @override
+  String chooseFromStock(int count) {
+    return 'Choose from $count in stock';
+  }
+
+  @override
+  String removeSerialsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count serials',
+      one: 'Remove 1 serial',
+      zero: 'Remove serials',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String serialsSelectedOf(int selected, int total) {
+    return '$selected of $total selected';
+  }
+
+  @override
+  String selectAllCount(int count) {
+    return 'Select all ($count)';
+  }
+
+  @override
+  String get pickUnitsLeavingShelf => 'Pick the units leaving the shelf.';
+
+  @override
+  String get pickSerialsToAdjust => 'Pick at least one serial';
+
+  @override
+  String allCount(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get tracking => 'Tracking';
+
+  @override
+  String get serialTracked => 'Serial numbers';
+
+  @override
+  String get quantityTracked => 'Quantity only';
+
+  @override
+  String get serialTag => 'Serial';
 
   @override
   String get costPerUnit => 'Cost per unit';
@@ -3751,7 +3812,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reservedForClaims(int count) {
+  String reservedForClaims(String count) {
     return '$count reserved for claims';
   }
 

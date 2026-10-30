@@ -18,6 +18,7 @@ import '../../core/update/app_updater.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
 import '../update/update_sheet.dart';
@@ -632,7 +633,7 @@ class _LowStockCard extends StatelessWidget {
             Row(children: [
               IconTile(AppIcons.items, color: color, size: 32),
               const Spacer(),
-              StatusChip(out ? 'out' : 'low', label: context.l10n.leftInStock(stock), dense: true),
+              StatusChip(out ? 'out' : 'low', label: context.l10n.leftInStock(formatQuantity(stock)), dense: true),
             ]),
             const Spacer(),
             Text(item.str('name'), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleSmall?.copyWith(height: 1.25)),
@@ -1125,7 +1126,7 @@ class _SellerHome extends ConsumerWidget {
                     ListTile(
                       leading: IconTile(AppIcons.items, color: lowStock[i].isOutOfStock ? context.status.danger : context.status.warning, size: 40),
                       title: Text(lowStock[i].name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      trailing: StatusChip(lowStock[i].isOutOfStock ? 'out' : 'low', label: l10n.leftInStock(lowStock[i].currentStock)),
+                      trailing: StatusChip(lowStock[i].isOutOfStock ? 'out' : 'low', label: l10n.leftInStock(stockAmount(lowStock[i], lowStock[i].currentStock))),
                       onTap: () => context.push('/items/${lowStock[i].id}'),
                     ),
                   ],

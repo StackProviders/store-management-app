@@ -409,6 +409,32 @@ class Item {
   bool get isLowStock => tracksStock && minStockAlert > 0 && currentStock <= minStockAlert && currentStock > 0;
   bool get isOutOfStock => tracksStock && currentStock <= 0;
 
+  /// True when the item is kept in two units, priced per the primary one
+  /// (1 Box = 305 meter).
+  bool get hasSecondaryUnit => secondaryUnit != null && (conversionRate ?? 0) > 0;
+
+  /// The unit stock is counted in. The server keeps `currentStock`,
+  /// `openingStock`, `minStockAlert` and every adjustment in the smallest
+  /// unit, which a conversion makes the secondary one: 121 against
+  /// "1 Box = 305 meter" is 121 meter, not 121 boxes. Prices stay per
+  /// primary unit, so they keep using [unit].
+  Unit? get stockUnit => hasSecondaryUnit ? secondaryUnit : unit;
+
+  /// What [quantity] comes to in the unit the shop buys and prices in, or
+  /// null when the item is kept in one unit: 498 against "1 Box = 305 meter"
+  /// is 1.63 Box. A fraction, because a shelf rarely holds whole boxes.
+  double? inPrimaryUnits(int quantity) => hasSecondaryUnit ? quantity / conversionRate! : null;
+
+  /// Sale price for one secondary unit — what POS charges once a line is
+  /// switched to it: the price the shop set itself, else the primary price
+  /// split by the conversion.
+  int? get secondaryUnitPrice {
+    if (!hasSecondaryUnit) return null;
+    final custom = customFields?['secondarySalePrice'];
+    if (custom is num && custom >= 0) return custom.round();
+    return (salePrice / conversionRate!).round();
+  }
+
   /// Default warranty stored in customFields.warranty by the item form.
   ({String label, int days})? get defaultWarranty {
     final warranty = customFields?['warranty'];

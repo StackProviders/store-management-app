@@ -1404,7 +1404,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} left'**
-  String leftInStock(int count);
+  String leftInStock(String count);
 
   /// No description provided for @mySalesToday.
   ///
@@ -1812,7 +1812,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only {count} in stock'**
-  String onlyInStock(int count);
+  String onlyInStock(String count);
 
   /// No description provided for @warrantyWithLabel.
   ///
@@ -2420,6 +2420,12 @@ abstract class AppLocalizations {
   /// **'Sale price'**
   String get salePrice;
 
+  /// No description provided for @pricePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per {unit}'**
+  String pricePerUnit(String price, String unit);
+
   /// No description provided for @perUnit.
   ///
   /// In en, this message translates to:
@@ -2430,7 +2436,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Alert at {count}'**
-  String alertAt(int count);
+  String alertAt(String count);
 
   /// No description provided for @pricing.
   ///
@@ -2550,7 +2556,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} · now {count}'**
-  String nowInStock(String name, int count);
+  String nowInStock(String name, String count);
 
   /// No description provided for @addStock.
   ///
@@ -2581,6 +2587,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} serial(s) = quantity'**
   String serialsEqualQuantity(int count);
+
+  /// No description provided for @serialsToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Serials to remove'**
+  String get serialsToRemove;
+
+  /// No description provided for @chooseSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose serials'**
+  String get chooseSerials;
+
+  /// No description provided for @chooseFromStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from {count} in stock'**
+  String chooseFromStock(int count);
+
+  /// No description provided for @removeSerialsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Remove serials} =1{Remove 1 serial} other{Remove {count} serials}}'**
+  String removeSerialsCount(int count);
+
+  /// No description provided for @serialsSelectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} selected'**
+  String serialsSelectedOf(int selected, int total);
+
+  /// No description provided for @selectAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all ({count})'**
+  String selectAllCount(int count);
+
+  /// No description provided for @pickUnitsLeavingShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the units leaving the shelf.'**
+  String get pickUnitsLeavingShelf;
+
+  /// No description provided for @pickSerialsToAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one serial'**
+  String get pickSerialsToAdjust;
+
+  /// No description provided for @allCount.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String allCount(int count);
+
+  /// No description provided for @tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get tracking;
+
+  /// No description provided for @serialTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial numbers'**
+  String get serialTracked;
+
+  /// No description provided for @quantityTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity only'**
+  String get quantityTracked;
+
+  /// No description provided for @serialTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial'**
+  String get serialTag;
 
   /// No description provided for @costPerUnit.
   ///
@@ -6708,7 +6792,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} reserved for claims'**
-  String reservedForClaims(int count);
+  String reservedForClaims(String count);
 
   /// No description provided for @waitingAhead.
   ///

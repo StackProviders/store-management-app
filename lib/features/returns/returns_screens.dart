@@ -12,6 +12,7 @@ import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
@@ -20,7 +21,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
-import '../sales/serial_picker.dart';
+import '../items/serial_picker.dart';
 
 /// Sales returns and purchase returns share the same flow.
 enum ReturnKind {
@@ -927,7 +928,7 @@ class _ExchangeLineCard extends StatelessWidget {
             ),
           ]),
           if (item.tracksStock)
-            Text(l10n.leftInStock(item.currentStock), style: context.text.bodySmall),
+            Text(l10n.leftInStock(stockAmount(item, item.currentStock)), style: context.text.bodySmall),
           const SizedBox(height: Insets.sm),
           if (line.tracksSerials) ...[
             Row(children: [

@@ -645,7 +645,7 @@ class _StockLine extends StatelessWidget {
           if (reserved > 0 || waiting > 0)
             Text(
               [
-                if (reserved > 0) context.l10n.reservedForClaims(reserved),
+                if (reserved > 0) context.l10n.reservedForClaims(formatQuantity(reserved)),
                 if (waiting > 0) context.l10n.waitingAhead(waiting),
               ].join(' · '),
               style: context.text.bodySmall,
