@@ -6551,7 +6551,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemReported.
   ///
   /// In en, this message translates to:
-  /// **'Problem the customer reported'**
+  /// **'Problem the customer reported (optional)'**
   String get problemReported;
 
   /// No description provided for @problemHint.
@@ -7106,12 +7106,6 @@ abstract class AppLocalizations {
   /// **'Serial numbers'**
   String get serialNumbersLabel;
 
-  /// No description provided for @describeProblem.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe the problem the customer reported.'**
-  String get describeProblem;
-
   /// No description provided for @overrideReasonNeeded.
   ///
   /// In en, this message translates to:
@@ -7363,6 +7357,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Its warranty claim is deleted too: a replacement it handed out goes back into stock and a refund it made is charged back.} other{Its {count} warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.}}'**
   String deleteSaleClaimsToo(int count);
+
+  /// No description provided for @warrantyStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty stock'**
+  String get warrantyStock;
+
+  /// No description provided for @warrantyStockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Units at a supplier to be exchanged'**
+  String get warrantyStockSubtitle;
+
+  /// No description provided for @warrantyStockSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Item, supplier, serial, claim or purchase'**
+  String get warrantyStockSearchHint;
+
+  /// No description provided for @noWarrantyStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No warranty units to track'**
+  String get noWarrantyStock;
+
+  /// No description provided for @warrantyStockEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace a customer\'s unit from your stock and the one they hand back lands here as pending. Send it to its supplier, and their replacement goes straight into your stock.'**
+  String get warrantyStockEmptyHint;
+
+  /// No description provided for @filterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get filterPending;
+
+  /// No description provided for @filterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get filterCompleted;
+
+  /// No description provided for @atTheSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'At the supplier'**
+  String get atTheSupplier;
+
+  /// No description provided for @supplierTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier ticket'**
+  String get supplierTicket;
+
+  /// No description provided for @turnaround.
+  ///
+  /// In en, this message translates to:
+  /// **'Turnaround'**
+  String get turnaround;
+
+  /// No description provided for @waitingCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting customer'**
+  String get waitingCustomer;
+
+  /// No description provided for @receiveReplacementHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving adds the new units to stock and completes this warranty.'**
+  String get receiveReplacementHint;
+
+  /// No description provided for @openReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the return'**
+  String get openReturn;
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String waitingFor(String name);
+
+  /// No description provided for @supplierRecoveryRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}% of units due back have come back · {suppliers} supplier(s) holding stock now'**
+  String supplierRecoveryRate(String rate, String suppliers);
+
+  /// No description provided for @openClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {claimNumber}'**
+  String openClaim(String claimNumber);
+
+  /// No description provided for @filterAtSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'At supplier'**
+  String get filterAtSupplier;
+
+  /// No description provided for @inYourShop.
+  ///
+  /// In en, this message translates to:
+  /// **'In your shop'**
+  String get inYourShop;
+
+  /// No description provided for @whereIsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it is'**
+  String get whereIsIt;
+
+  /// No description provided for @inHandSince.
+  ///
+  /// In en, this message translates to:
+  /// **'In hand since'**
+  String get inHandSince;
+
+  /// No description provided for @sendToSupplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this unit to its supplier to be exchanged. The replacement they send back is added to your stock.'**
+  String get sendToSupplierHint;
+
+  /// No description provided for @stepPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit is on your shelf. Send it to its supplier to be exchanged.'**
+  String get stepPendingHint;
+
+  /// No description provided for @stepSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier has it. Receive their replacement when it arrives.'**
+  String get stepSentHint;
+
+  /// No description provided for @stepCompletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — the supplier\'s replacement is in your stock.'**
+  String get stepCompletedHint;
+
+  /// No description provided for @newSerialNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'New serial numbers'**
+  String get newSerialNumbers;
+
+  /// No description provided for @receiveAddsToStock.
+  ///
+  /// In en, this message translates to:
+  /// **'These units are added to your stock.'**
+  String get receiveAddsToStock;
+
+  /// No description provided for @unitLeftBehindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit this customer handed back is with you. Send it to its supplier to be exchanged, and their replacement goes into your stock.'**
+  String get unitLeftBehindHint;
+
+  /// No description provided for @openWarrantyStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Open warranty stock'**
+  String get openWarrantyStock;
+
+  /// No description provided for @allSerialNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'All serial numbers'**
+  String get allSerialNumbers;
+
+  /// No description provided for @serialInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get serialInStock;
+
+  /// No description provided for @serialSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get serialSold;
+
+  /// No description provided for @serialDefective.
+  ///
+  /// In en, this message translates to:
+  /// **'Defective'**
+  String get serialDefective;
+
+  /// No description provided for @serialReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced'**
+  String get serialReplaced;
+
+  /// No description provided for @serialScrapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get serialScrapped;
+
+  /// No description provided for @costOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost (optional)'**
+  String get costOptional;
+
+  /// No description provided for @soldOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold {date}'**
+  String soldOn(String date);
+
+  /// No description provided for @allSerialsWithOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} serial numbers · {others} not in stock'**
+  String allSerialsWithOthers(String total, String others);
+
+  /// No description provided for @stockDoesNotMatchSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count does not match the serials'**
+  String get stockDoesNotMatchSerials;
+
+  /// No description provided for @recountStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Recount stock'**
+  String get recountStock;
+
+  /// No description provided for @stockCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock corrected'**
+  String get stockCorrected;
+
+  /// No description provided for @stockMismatchDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The card says {stock}, but only {serials} unit(s) have a serial you can hand out. One serial is one unit, so {serials} is what you can actually sell.'**
+  String stockMismatchDetail(String stock, String serials);
+
+  /// No description provided for @setStockTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Set stock to {count}'**
+  String setStockTo(String count);
+
+  /// No description provided for @recountStockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock goes from {stock} to {serials}, counted from the serial numbers. The change is recorded in this item\'s stock history.'**
+  String recountStockBody(String stock, String serials);
+
+  /// No description provided for @warrantyReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty replacement'**
+  String get warrantyReplacement;
 }
 
 class _AppLocalizationsDelegate

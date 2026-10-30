@@ -85,10 +85,10 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | Web | Mobile | Capabilities |
 | --- | --- | --- |
 | `/items`, `/items/products` (workspace: list + detail panel, filters, tabs) | **Items** tab → Products / Services segments | ✅ Search (instant, on-device cache) · ✅ filter by category, status, type · ✅ sort · ✅ stock badges (low / out) · ✅ infinite list · ➕ scan to find |
-| `/items/products/[id]` (detail, gallery, stock, serials, transactions) | **Product detail** | ✅ Image gallery (pinch zoom) · ✅ prices (purchase price role-gated) · ✅ stock and min alert · ✅ serial numbers (available/sold) · ✅ inventory history (`/items/:id/transactions`) · ✅ publish online toggle · ✅ edit / delete |
+| `/items/products/[id]` (detail, gallery, stock, serials, transactions) | **Product detail** | ✅ Image gallery (pinch zoom) · ✅ prices (purchase price role-gated) · ✅ stock and min alert · ✅ serial numbers: the card lists only what is still sellable (so the count and the chips agree), with ➕ **All serial numbers** opening the full register — every unit with its state (in stock · sold · defective · at supplier · replaced · written off), a count per state, search and scan-to-find · ✅ inventory history (`/items/:id/transactions`) · ✅ publish online toggle · ✅ edit / delete |
 | Item editor modal / `/items/products/[id]/edit` | **Item form** (full screen, sectioned) | ✅ Name, code (➕ scan barcode into the field, live availability check) · ✅ type · ✅ sale / purchase / MRP / wholesale price + min wholesale qty · ✅ max sale/purchase price · ✅ category multi-select · ✅ primary/secondary unit + conversion · ✅ opening stock, min stock alert, stock management toggle · ✅ tax rate · ✅ description · ✅ custom fields (from item settings) · ✅ serial tracking · ✅ images (camera/gallery, compress, reorder) · ✅ status draft/active/inactive |
 | Serial number manager modal (auto-commit scanned serials) | **Serial manager** | ✅ Continuous scan with auto-commit (mirrors web `serial-number-manager` auto-commit) · ✅ manual entry · ✅ duplicate check (`/serials/check`) · ✅ remove (blocked when sold, `assertSerialsRemovable`) |
-| Stock adjustment modal | **Adjust stock** sheet | ✅ +/− quantity, reason · ✅ serials for tracked items |
+| Stock adjustment modal | **Adjust stock** sheet | ✅ +/− quantity, reason · ✅ serials for tracked items · ➕ when a serial-tracked item's count disagrees with its serials, the item page says what each number is and offers **Recount stock** (`items:update`), which sets the count to the units that have a serial and records the correction in the stock history |
 | `/items/services` | Services segment + detail + form | ✅ Same as products without stock or serial fields |
 | `/items/categories` (+ detail, create, edit) | **Categories** | ✅ CRUD · ✅ item count · ✅ sort order (➕ drag to reorder) · ✅ items in category |
 | `/items/units` (+ detail, create, edit) | **Units** | ✅ CRUD (full / short name) · ✅ usage count · ✅ unit setup dialog for primary/secondary |
@@ -112,6 +112,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | Sales sheet / row actions (view, edit, delete, print) | **Sale detail** | ✅ Lines, totals, payment, party · ✅ edit / delete (role; a seller's own invoices) · ✅ list long-press: view / share / collect / edit / delete · ✅ **invoice PDF**: print (system or Bluetooth thermal printer later), share (WhatsApp etc.), save · ✅ start a return |
 | `/sales/returns`, `/sales/returns/new` | **Sales returns** | ✅ List + summary · ✅ new return: pick sale (search/scan invoice) → returnable lines → qty, condition (resellable/damaged/defective), refund, serial · ✅ detail · ✅ delete (owner/manager: `criteria.manageAllSales`) |
 | `/sales/warranty` (Warranty checker) | **Warranty checker** (Tools) | ✅ Search by serial / invoice / phone / name · ➕ scan serial or IMEI · ✅ status chips: active / expiring soon / expired |
+| — (app only so far) | **Warranty stock** (More) | ➕ Every defective unit in the supplier loop, across all suppliers, in three steps: **pending** (replaced from stock — the unit the customer handed back is on your shelf), **at supplier**, **completed** · ➕ tabs + search by item, supplier, serial, claim or purchase · ➕ units in hand, out, back, recovery rate · ➕ a unit's sheet draws the three steps and says the next move; **Send to supplier**, **Receive replacement** (scan or type the new serial → added to your stock, warranty completed, any waiting claim released; cost optional, free by default), open its claim or its return (`purchase:read`; sending needs `warranty:update`, receiving `purchase:create`) |
 
 ## 7. Purchases (Phase 5)
 
@@ -119,8 +120,9 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | --- | --- | --- |
 | `/purchase` (list, filters, summary) | **Purchases** (More) | ✅ Same filters and summary as sales |
 | `/purchase/create`, `/purchase/[id]/edit` | **New / edit purchase** | ✅ Supplier · ✅ items with cost price · ✅ serial entry with continuous scan (bulk receive) · ✅ reference no, invoice date, due date · ✅ paid amount → payment status · ✅ status |
-| Purchase detail / print | **Purchase detail** | ✅ Lines, totals · ✅ PDF share/print · ✅ start a return |
+| Purchase detail / print | **Purchase detail** | ✅ Lines, totals · ✅ PDF share/print · ✅ start a return · ➕ a supplier's free warranty replacement is badged **Warranty replacement** in the list and on the detail, instead of reading as an ordinary ৳0 paid bill |
 | `/purchase/returns`, `/purchase/returns/new` | **Purchase returns** | ✅ List, summary, new (from returnable purchase), detail, delete |
+| — | **Replacement returns** | ✅ Type switch refund / replacement with an expected-back date · ✅ *Awaiting replacement* filter · ✅ receive the supplier's replacement (zero-cost purchase → stock in) · ➕ the whole supplier loop in one page: **Warranty stock** (§6) |
 
 ## 8. Payments (Phase 3)
 

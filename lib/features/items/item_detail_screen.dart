@@ -147,6 +147,13 @@ class _ItemBody extends ConsumerWidget {
                   ),
                 ],
               ]),
+              // For a serial-tracked item one serial is one unit, so a count
+              // that disagrees with the serials is a count the shop cannot
+              // hand out. Say so rather than showing a number that is wrong.
+              if (item.serialNoTracking && item.tracksStock && item.currentStock != item.availableSerials.length) ...[
+                const SizedBox(height: Insets.md),
+                _StockMismatchCard(item: item, canFix: store?.can('items', 'update') ?? false),
+              ],
               if (item.openClaims > 0 && (store?.can('warranty', 'read') ?? false)) ...[
                 const SizedBox(height: Insets.md),
                 _ItemClaimsCard(item: item),
@@ -191,19 +198,40 @@ class _ItemBody extends ConsumerWidget {
               ],
               if (item.serialNoTracking) ...[
                 const SizedBox(height: Insets.md),
-                SectionCard(
-                  title: l10n.serialNumbersInStock(item.availableSerials.length),
-                  child: item.serialNumbers.isEmpty
-                      ? Text(l10n.noSerialNumbersYet)
-                      : Wrap(spacing: 6, runSpacing: 6, children: [
-                          for (final serial in item.serialNumbers)
-                            Chip(
-                              label: Text(serial.serialNo),
-                              backgroundColor: serial.isSold ? context.colors.surfaceContainerHighest : null,
-                              avatar: Icon(serial.isSold ? AppIcons.priceTag : AppIcons.items, size: 16),
-                            ),
+                Builder(builder: (context) {
+                  // The card is about what the shop can still sell. Sold units,
+                  // ones out at a supplier and write-offs live behind the
+                  // button, so the count and the chips finally agree.
+                  final available = item.availableSerials;
+                  final others = item.serialNumbers.length - available.length;
+                  return SectionCard(
+                    title: l10n.serialNumbersInStock(available.length),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (available.isEmpty)
+                        Text(item.serialNumbers.isEmpty ? l10n.noSerialNumbersYet : l10n.noSerialsInStock)
+                      else
+                        Wrap(spacing: 6, runSpacing: 6, children: [
+                          for (final serial in available)
+                            Chip(label: Text(serial), avatar: const Icon(AppIcons.items, size: 16)),
                         ]),
-                ),
+                      if (item.serialNumbers.isNotEmpty) ...[
+                        const SizedBox(height: Insets.sm),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => context.push('/items/${item.id}/serials'),
+                            icon: const Icon(AppIcons.items, size: 18),
+                            label: Text(
+                              others > 0
+                                  ? l10n.allSerialsWithOthers(formatNumber(item.serialNumbers.length), formatNumber(others))
+                                  : l10n.allSerialNumbers,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ]),
+                  );
+                }),
               ],
               if (item.description != null) ...[
                 const SizedBox(height: Insets.md),
@@ -274,6 +302,70 @@ class _ItemClaimsCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The stock count and the serial numbers disagree.
+///
+/// One serial is one unit, so the serial count is the number the shop can
+/// actually sell. Rather than silently showing either figure, this says what
+/// each one is and offers to put the count right — the correction goes through
+/// an ordinary stock adjustment, so it lands in the item's history with a
+/// reason (server: `POST /items/:id/recount-stock`).
+class _StockMismatchCard extends ConsumerWidget {
+  const _StockMismatchCard({required this.item, required this.canFix});
+  final Item item;
+  final bool canFix;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final counted = item.availableSerials.length;
+    return SectionCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(AppIcons.warning, size: 18, color: context.status.warning),
+          const SizedBox(width: Insets.sm),
+          Expanded(
+            child: Text(l10n.stockDoesNotMatchSerials, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const SizedBox(height: Insets.sm),
+        Text(
+          l10n.stockMismatchDetail(formatNumber(item.currentStock), formatNumber(counted)),
+          style: context.text.bodyMedium,
+        ),
+        if (canFix) ...[
+          const SizedBox(height: Insets.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: () => _recountStock(context, ref, item, counted),
+              icon: const Icon(AppIcons.items, size: 18),
+              label: Text(l10n.setStockTo(formatNumber(counted))),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+Future<void> _recountStock(BuildContext context, WidgetRef ref, Item item, int counted) async {
+  final ok = await confirmAction(
+    context,
+    title: context.l10n.recountStock,
+    message: context.l10n.recountStockBody(formatNumber(item.currentStock), formatNumber(counted)),
+    confirmLabel: context.l10n.recountStock,
+  );
+  if (ok != true || !context.mounted) return;
+  final done = await runTask(
+    context,
+    () => ref.read(apiClientProvider).create('/items/${item.id}/recount-stock', const {}),
+    success: context.l10n.stockCorrected,
+  );
+  if (!done) return;
+  ref.notifyChanged(['items']);
+  await ref.read(catalogProvider.notifier).sync();
 }
 
 /// Add/remove stock with a reason; serial-tracked items scan the affected serials.

@@ -288,15 +288,36 @@ class Category {
 }
 
 class SerialNumberInfo {
-  const SerialNumberInfo({required this.serialNo, required this.isSold, this.salePrice, this.purchasePrice});
+  const SerialNumberInfo({
+    required this.serialNo,
+    required this.isSold,
+    this.status = 'in_stock',
+    this.soldAt,
+    this.salePrice,
+    this.purchasePrice,
+  });
   final String serialNo;
   final bool isSold;
+
+  /// `in_stock | sold | defective | with_supplier | scrapped | replaced`.
+  /// Units written before the field existed read back as `in_stock`, which is
+  /// right for them: `isSold` is the older source of truth, so trust it first.
+  final String status;
+  final DateTime? soldAt;
   final int? salePrice;
   final int? purchasePrice;
+
+  /// The state to show. Never calls an old sold unit "in stock".
+  String get state => isSold && status == 'in_stock' ? 'sold' : status;
+
+  /// Whether this unit can still be sold or handed out.
+  bool get isAvailable => state == 'in_stock';
 
   factory SerialNumberInfo.fromJson(Json json) => SerialNumberInfo(
         serialNo: json.str('serialNo'),
         isSold: json.boolean('isSold'),
+        status: json.str('status', 'in_stock'),
+        soldAt: json.date('soldAt'),
         salePrice: json.intOrNull('salePrice'),
         purchasePrice: json.intOrNull('purchasePrice'),
       );
@@ -411,7 +432,10 @@ class Item {
     return values;
   }
 
-  List<String> get availableSerials => serialNumbers.where((s) => !s.isSold).map((s) => s.serialNo).toList();
+  /// Serials that can still be sold — not sold, defective, at a supplier or
+  /// written off.
+  List<String> get availableSerials =>
+      serialNumbers.where((s) => s.isAvailable).map((s) => s.serialNo).toList();
 
   /// Lowercased text used by on-device search (name, code, unit).
   String get searchText => '${name.toLowerCase()} ${(itemCode ?? '').toLowerCase()}';
@@ -897,6 +921,8 @@ class Purchase {
     required this.due,
     required this.status,
     required this.paymentStatus,
+    this.kind = 'regular',
+    this.replacementForReturnId,
     this.itemCount = 0,
     this.firstItemName,
     this.subtotal = 0,
@@ -917,6 +943,13 @@ class Purchase {
   final int due;
   final String status;
   final String paymentStatus;
+
+  /// `regular | warranty_replacement | exchange`. A warranty replacement is
+  /// free goods a supplier sent to settle a claim, not a bill to pay.
+  final String kind;
+
+  /// The replacement purchase return this purchase closed, if any.
+  final String? replacementForReturnId;
   final int itemCount;
   final String? firstItemName;
   final int subtotal;
@@ -929,6 +962,9 @@ class Purchase {
 
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
+
+  /// Goods a supplier sent back to settle a warranty claim, not a bill to pay.
+  bool get isWarrantyReplacement => kind == 'warranty_replacement';
 
   /// What was paid when the purchase was recorded (the rest went later).
   int get paidAtPurchase => (paidAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, paidAmount).toInt();
@@ -945,6 +981,8 @@ class Purchase {
         due: json.integer('due'),
         status: json.str('status', 'received'),
         paymentStatus: json.str('paymentStatus', 'unpaid'),
+        kind: json.str('kind', 'regular'),
+        replacementForReturnId: json.strOrNull('replacementForReturnId'),
         itemCount: json.integer('itemCount'),
         firstItemName: json.strOrNull('firstItemName'),
         subtotal: json.integer('subtotal'),

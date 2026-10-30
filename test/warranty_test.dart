@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/filters.dart';
 import 'package:store_management_app/features/warranty/claim_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
@@ -38,11 +39,15 @@ Map<String, Object?> _claim({
   String? replacementSerialNo,
   String? resolution,
   String? purchaseReturnId,
+  bool canSendToSupplier = false,
+  String supplierState = 'none',
 }) => {
       'id': id,
       'claimNumber': number,
       'status': status,
       'nextStatuses': _next[status] ?? const <String>[],
+      'canSendToSupplier': canSendToSupplier,
+      'supplierState': supplierState,
       'resolution': resolution,
       'purchaseReturnId': purchaseReturnId,
       'handedOverAt': replacementSerialNo == null ? null : _ago(0).toIso8601String(),
@@ -230,7 +235,10 @@ Map<String, Object Function(RequestOptions)> _openFlowRoutes(Map<String, Object>
     };
 
 Future<void> _describeAndOpen(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Problem the customer reported'), 'No power');
+  await tester.enterText(
+    find.widgetWithText(TextField, 'Problem the customer reported (optional)'),
+    'No power',
+  );
   await tester.tap(find.widgetWithText(FilledButton, 'Open claim'));
   await tester.pumpAndSettle();
 }
@@ -251,6 +259,58 @@ void main() {
       expect(find.textContaining('WC-1001'), findsOneWidget);
       // The overdue tile only appears when something is actually overdue.
       expect(find.text('Overdue'), findsWidgets);
+    });
+
+    testWidgets('a resolved claim says where its broken unit is, not just Resolved', (tester) async {
+      // The complaint: WC-1001 read "Resolved" for ever, even after its unit
+      // went out to the supplier.
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/summary': (_) => _summary(ready: 0, awaiting: 0, overdue: 0),
+        '/warranty/claims': (_) => page([
+              _claim(id: 'wc1', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-1', supplierState: 'to_send'),
+              _claim(id: 'wc2', number: 'WC-1002', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-2', supplierState: 'with_supplier'),
+              _claim(id: 'wc3', number: 'WC-1003', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-3', supplierState: 'received'),
+              _claim(id: 'wc4', number: 'WC-1004', status: 'resolved', resolution: 'repaired', replacementSerialNo: 'SN-4'),
+            ]),
+      });
+      await _pump(tester, const ClaimsListScreen(), overrides);
+
+      Finder chip(String label) => find.descendant(of: find.byType(StatusChip), matching: find.text(label));
+      expect(chip('Resolved'), findsNWidgets(4));
+      // Each one also says what its unit is doing.
+      expect(chip('Pending'), findsOneWidget);
+      expect(chip('At supplier'), findsOneWidget);
+      expect(chip('Replacement received'), findsOneWidget);
+      // A repaired unit went back to the customer: nothing to recover.
+      expect(chip('Resolved').evaluate().length, 4);
+    });
+
+    testWidgets('the supplier tab asks by the supplier side, not the status', (tester) async {
+      final asked = <Map<String, dynamic>>[];
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/summary': (_) => _summary(ready: 0, awaiting: 0, overdue: 0),
+        '/warranty/claims': (options) {
+          asked.add(Map<String, dynamic>.of(options.queryParameters));
+          return page(const []);
+        },
+      });
+
+      await _pump(tester, const ClaimsListScreen(), overrides);
+      final pill = find.widgetWithText(FilterPill, 'With supplier');
+      await tester.scrollUntilVisible(
+        pill,
+        150,
+        scrollable: find.descendant(of: find.byType(FilterBar), matching: find.byType(Scrollable)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(pill);
+      await tester.pumpAndSettle();
+
+      // A resolved claim whose unit is out would be missed by a status filter.
+      expect(asked.last['supplierState'], 'with_supplier');
+      expect(asked.last.containsKey('status'), isFalse);
     });
 
     testWidgets('a status tab asks the server for just those statuses', (tester) async {
@@ -386,6 +446,23 @@ void main() {
       expect(find.text('claim page wc9'), findsOneWidget);
     });
 
+    testWidgets('opens a claim with nothing written down: the problem is optional', (tester) async {
+      final posted = <String, Object?>{};
+      final overrides = await baseOverrides({...routes(), ..._openFlowRoutes(_eligibility(), posted)});
+
+      await _pumpNewClaim(tester, overrides);
+      // Straight to Open claim, without typing the problem.
+      await tester.tap(find.widgetWithText(FilledButton, 'Open claim'));
+      await tester.pumpAndSettle();
+
+      final body = posted['/warranty/claims'] as Map<String, Object?>?;
+      expect(body, isNotNull);
+      expect(body, containsPair('saleItemId', 'line-1'));
+      // An empty box sends no issue at all rather than an empty string.
+      expect(body!.containsKey('issue'), isFalse);
+      expect(find.text('What happens next?'), findsOneWidget);
+    });
+
     testWidgets('replacing an item without serials hands over any unit', (tester) async {
       final posted = <String, Object?>{};
       final overrides = await baseOverrides({
@@ -450,6 +527,28 @@ void main() {
       final viewer = actions(_claim(), canUpdate: false, canManage: false, canDelete: false);
       expect(viewer.primary, isNull);
       expect(viewer.more, isEmpty);
+    });
+
+    test('a swap from stock leaves the broken unit to send on, ahead of the slip', () {
+      // The customer is finished; their unit is not. This is the step that was
+      // missing: the claim is resolved, so the status machine offers nothing.
+      final held = actions(_claim(
+        status: 'resolved',
+        resolution: 'replaced',
+        replacementSerialNo: 'SN-NEW-2',
+        canSendToSupplier: true,
+      ));
+      expect(held.primary, ClaimAction.supplier);
+      // The slip is still reachable, just not the headline.
+      expect(held.more, contains(ClaimAction.slip));
+
+      // A role that cannot update warranty is offered the slip instead.
+      final readOnly = actions(
+        _claim(status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-NEW-2', canSendToSupplier: true),
+        canUpdate: false,
+      );
+      expect(readOnly.primary, ClaimAction.slip);
+      expect(readOnly.more, isNot(contains(ClaimAction.supplier)));
     });
 
     test('a handed-over claim offers its slip, and an owner may still delete it (the server undoes it)', () {

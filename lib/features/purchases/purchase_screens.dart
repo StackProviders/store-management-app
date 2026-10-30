@@ -128,7 +128,14 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     MoneyText(p.total, style: context.text.bodyLarge),
-                    p.isDraft ? const StatusChip('draft', dense: true) : StatusChip(p.paymentStatus, dense: true),
+                    // Free goods from a supplier settling a warranty claim:
+                    // a ৳0 "Paid" row would read like an ordinary purchase.
+                    if (p.isWarrantyReplacement)
+                      StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true)
+                    else if (p.isDraft)
+                      const StatusChip('draft', dense: true)
+                    else
+                      StatusChip(p.paymentStatus, dense: true),
                   ],
                 ),
                 onTap: () => context.push('/purchases/${p.id}'),
@@ -236,7 +243,12 @@ class PurchaseDetailScreen extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: Text(p.partyName, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-                  p.isDraft ? const StatusChip('draft') : StatusChip(p.paymentStatus),
+                  if (p.isWarrantyReplacement)
+                    StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info)
+                  else if (p.isDraft)
+                    const StatusChip('draft')
+                  else
+                    StatusChip(p.paymentStatus),
                 ]),
                 const SizedBox(height: Insets.md),
                 MoneyText(p.total, style: context.text.headlineMedium, weight: FontWeight.w800),

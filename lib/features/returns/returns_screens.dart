@@ -287,7 +287,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FilledButton.icon(
-                          onPressed: () => _receiveReplacement(context, ref, id, row),
+                          onPressed: () => receiveReplacementSheet(context, ref, id, row),
                           icon: const Icon(AppIcons.returnIn),
                           label: Text(context.l10n.receiveReplacement),
                         ),
@@ -375,9 +375,13 @@ Future<void> _shareExchangeSlip(BuildContext context, WidgetRef ref, Json row) a
 
 /// Find the sale/purchase (by invoice, reference or serial), pick lines and quantities.
 class NewReturnScreen extends ConsumerStatefulWidget {
-  const NewReturnScreen({super.key, required this.kind, this.initialQuery});
+  const NewReturnScreen({super.key, required this.kind, this.initialQuery, this.initialType});
   final ReturnKind kind;
   final String? initialQuery;
+
+  /// Supplier side: `replacement` opens on the warranty-exchange type, for the
+  /// "send to supplier" button on the warranty stock register.
+  final String? initialType;
 
   @override
   ConsumerState<NewReturnScreen> createState() => _NewReturnScreenState();
@@ -445,7 +449,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
   String _refundMode = 'credit';
 
   /// Supplier side: take the money back, or wait for a replacement unit.
-  String _purchaseReturnType = 'refund';
+  late String _purchaseReturnType = widget.initialType == 'replacement' ? 'replacement' : 'refund';
   DateTime? _expectedBack;
   final List<_ExchangeLine> _exchangeLines = [];
   final _received = TextEditingController();
@@ -979,10 +983,31 @@ class _ExchangeLineCard extends StatelessWidget {
   }
 }
 
+/// Scan serials straight into a comma-separated text box, skipping any the box
+/// already holds. Shared by the receive-replacement sheet and the register.
+Future<void> scanSerialsInto(BuildContext context, TextEditingController field) async {
+  await scanContinuous(context, title: context.l10n.scanSerials, onScan: (code) {
+    final already = field.text
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .where((s) => s.isNotEmpty)
+        .toSet();
+    if (already.contains(code.trim().toLowerCase())) return false;
+    final current = field.text.trim();
+    field.text = current.isEmpty ? code : '$current, $code';
+    field.selection = TextSelection.collapsed(offset: field.text.length);
+    return true;
+  });
+}
+
 /// Receive the units the supplier sent back for a replacement return. They
 /// arrive as a zero-cost purchase, and that stock arrival is what releases any
 /// warranty claim waiting for the item (server: receive-replacement).
-Future<void> _receiveReplacement(BuildContext context, WidgetRef ref, String returnId, Json row) async {
+///
+/// The server marks the whole return received at once, so the sheet always
+/// lists every line on it — not only the one the user tapped. Also used by the
+/// warranty stock register (`features/warranty/warranty_stock_screens.dart`).
+Future<void> receiveReplacementSheet(BuildContext context, WidgetRef ref, String returnId, Json row) async {
   final lines = row.objList('items');
   if (lines.isEmpty) return;
   final serials = <String, TextEditingController>{
@@ -996,6 +1021,8 @@ Future<void> _receiveReplacement(BuildContext context, WidgetRef ref, String ret
     builder: (sheetContext) => Padding(
       padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(sheetContext.l10n.receiveAddsToStock, style: sheetContext.text.bodyMedium),
+        const SizedBox(height: Insets.xs),
         Text(sheetContext.l10n.freeReplacementHint, style: sheetContext.text.bodySmall),
         const SizedBox(height: Insets.md),
         for (final line in lines) ...[
@@ -1005,13 +1032,24 @@ Future<void> _receiveReplacement(BuildContext context, WidgetRef ref, String ret
           ),
           const SizedBox(height: Insets.xs),
           AppTextField(
+            // The supplier's unit is a different one, so it carries a new
+            // serial: this is what goes into stock, not the broken unit's.
             controller: serials[line.str('id')]!,
-            label: sheetContext.l10n.serialNumbersLabel,
+            label: sheetContext.l10n.newSerialNumbers,
             hint: 'SN-1, SN-2',
+            textCapitalization: TextCapitalization.characters,
+            suffix: IconButton(
+              tooltip: sheetContext.l10n.scanSerials,
+              icon: const Icon(AppIcons.scan),
+              // Scan straight into the box, one unit after another, instead of
+              // typing a serial off the back of a carton.
+              onPressed: () => scanSerialsInto(sheetContext, serials[line.str('id')]!),
+            ),
           ),
           const SizedBox(height: Insets.md),
         ],
-        MoneyField(controller: cost, label: sheetContext.l10n.cost),
+        // Free by default: a warranty replacement usually costs nothing.
+        MoneyField(controller: cost, label: sheetContext.l10n.costOptional),
         const SizedBox(height: Insets.lg),
         FilledButton(
           onPressed: () => Navigator.of(sheetContext).pop(true),

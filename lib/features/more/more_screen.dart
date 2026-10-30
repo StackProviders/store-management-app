@@ -54,6 +54,7 @@ class MoreScreen extends ConsumerWidget {
         _Entry(l10n.priceChecker, AppIcons.priceTag, orange, '/price-checker', resource: 'items'),
         _Entry(l10n.warrantyChecker, AppIcons.warranty, s.success, '/warranty', resource: 'sales'),
         _Entry(l10n.warrantyService, AppIcons.shieldStar, s.violet, '/warranty/claims', resource: 'warranty'),
+        _Entry(l10n.warrantyStock, AppIcons.purchase, s.warning, '/warranty/stock', resource: 'purchase'),
       ],
       l10n.groupOnlineStore: [
         _Entry(l10n.onlineOrders, AppIcons.orders, pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders),

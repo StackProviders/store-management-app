@@ -18,6 +18,7 @@ import '../features/home/home_screen.dart';
 import '../features/items/item_detail_screen.dart';
 import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
+import '../features/items/serial_numbers_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
@@ -34,6 +35,7 @@ import '../features/staff/staff_screens.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
 import '../features/warranty/claim_screens.dart';
+import '../features/warranty/warranty_stock_screens.dart';
 import '../l10n/l10n.dart';
 import 'shell.dart';
 
@@ -117,6 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/serials', (s) => SerialNumbersScreen(itemId: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),
               ],
             ),
@@ -147,7 +150,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id/edit', (s) => PurchaseFormScreen(editId: s.pathParameters['id'])),
       ]),
       _page('/purchase-returns', (_) => const ReturnsListScreen(kind: ReturnKind.purchase), routes: [
-        _page('new', (s) => NewReturnScreen(kind: ReturnKind.purchase, initialQuery: s.uri.queryParameters['q'])),
+        _page(
+          'new',
+          (s) => NewReturnScreen(
+            kind: ReturnKind.purchase,
+            initialQuery: s.uri.queryParameters['q'],
+            initialType: s.uri.queryParameters['type'],
+          ),
+        ),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.purchase, id: s.pathParameters['id']!)),
       ]),
       _page('/payments', (s) => PaymentsScreen(initialType: s.uri.queryParameters['type'] ?? 'IN'), routes: [
@@ -183,6 +193,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/reports', (_) => const ReportsScreen()),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       _page('/warranty', (_) => const WarrantyScreen()),
+      _page('/warranty/stock', (s) => WarrantyStockScreen(initialStatus: s.uri.queryParameters['status'])),
       _page('/warranty/claims', (_) => const ClaimsListScreen(), routes: [
         _page('new', (s) => NewClaimScreen(initialQuery: s.uri.queryParameters['q'])),
         _page(':id', (s) => ClaimDetailScreen(id: s.pathParameters['id']!)),

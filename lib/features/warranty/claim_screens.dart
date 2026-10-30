@@ -32,11 +32,15 @@ enum ClaimTab {
   open('open,in_repair'),
   ready('ready_for_handover'),
   awaiting('awaiting_stock'),
-  supplier('with_supplier'),
+  // The supplier side is its own axis: a claim settled from stock keeps its
+  // own status while its broken unit is away, so filtering by status would
+  // miss exactly the units the shop is chasing.
+  supplier(null, supplierState: 'with_supplier'),
   closed('resolved,rejected,cancelled');
 
-  const ClaimTab(this.statuses);
-  final String statuses;
+  const ClaimTab(this.statuses, {this.supplierState});
+  final String? statuses;
+  final String? supplierState;
 
   String get label => switch (this) {
         ClaimTab.open => currentL10n.filterOpen,
@@ -46,6 +50,21 @@ enum ClaimTab {
         ClaimTab.closed => currentL10n.filterClosed,
       };
 }
+
+/// What the claim's defective unit is doing, said in one short chip. Empty
+/// when there is nothing to recover from a supplier.
+String? supplierStateLabel(BuildContext context, String state) => switch (state) {
+      'to_send' => context.l10n.filterPending,
+      'with_supplier' => context.l10n.filterAtSupplier,
+      'received' => context.l10n.replacementReceived,
+      _ => null,
+    };
+
+Tone supplierStateTone(String state) => switch (state) {
+      'to_send' => Tone.info,
+      'with_supplier' => Tone.warning,
+      _ => Tone.success,
+    };
 
 /// Statuses where the shop still owes the customer something (server:
 /// `CLAIM_ACTIVE_STATUSES`), as the comma list `GET /warranty/claims` takes.
@@ -106,7 +125,8 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                 (j) => j,
                 query: {
                   'search': _search,
-                  if (_tab != null) 'status': _tab!.statuses,
+                  if (_tab?.statuses != null) 'status': _tab!.statuses,
+                  if (_tab?.supplierState != null) 'supplierState': _tab!.supplierState,
                   'offset': offset,
                   'limit': limit,
                 },
@@ -147,6 +167,11 @@ class ClaimTile extends StatelessWidget {
     final who = claim.strOrNull('customerName') ?? claim.strOrNull('customerPhone') ?? context.l10n.customer;
     final promised = claim.date('promisedDate');
     final overdue = promised != null && _isActive(status) && promised.isBefore(DateTime.now());
+    final supplierState = claim.str('supplierState', 'none');
+    // On an active claim the status already says what to do; the second chip
+    // is for the supplier side a closed claim would otherwise hide.
+    final supplierLabel =
+        _isActive(status) && supplierState != 'with_supplier' ? null : supplierStateLabel(context, supplierState);
 
     return ListTile(
       contentPadding: contentPadding,
@@ -166,7 +191,20 @@ class ClaimTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           StatusChip(status, dense: true),
-          if (overdue)
+          // A claim settled from stock reads "Resolved" for the customer while
+          // its broken unit is still the shop's to recover. Say where it is,
+          // or the work looks finished when it is not.
+          if (supplierLabel != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: StatusChip(
+                supplierState,
+                label: supplierLabel,
+                tone: supplierStateTone(supplierState),
+                dense: true,
+              ),
+            )
+          else if (overdue)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: StatusChip('overdue', label: context.l10n.overdueLabel, dense: true),
@@ -323,10 +361,6 @@ class _NewClaimScreenState extends ConsumerState<NewClaimScreen> {
   Future<void> _submit() async {
     final line = _selected;
     if (line == null) return;
-    if (_issue.text.trim().length < 3) {
-      showInfo(context, context.l10n.describeProblem);
-      return;
-    }
     if (_needsOverride && _override.text.trim().isEmpty) {
       showInfo(context, context.l10n.overrideReasonNeeded);
       return;
@@ -336,7 +370,8 @@ class _NewClaimScreenState extends ConsumerState<NewClaimScreen> {
       'saleId': line.str('saleId'),
       'saleItemId': line.str('saleItemId'),
       if (line.strOrNull('serialNo') != null) 'serialNo': line.str('serialNo'),
-      'issue': _issue.text.trim(),
+      // Optional: a scanned unit with a serial often needs no words.
+      if (_issue.text.trim().isNotEmpty) 'issue': _issue.text.trim(),
       if (_photos.isNotEmpty) 'images': _photos,
       if (_accessories.text.trim().isNotEmpty) 'accessories': _accessories.text.trim(),
       if (_priority != 'normal') 'priority': _priority,
@@ -717,7 +752,7 @@ Future<bool> _claimAction(
     () => ref.read(apiClientProvider).create('$_claimsPath/$claimId/$action', body),
     success: success,
   );
-  if (ok) ref.notifyChanged(['warranty', 'items', 'sales', 'purchases', 'parties', 'notifications']);
+  if (ok) ref.notifyChanged(['warranty', 'items', 'sales', 'purchases', 'returns', 'parties', 'notifications']);
   return ok;
 }
 
@@ -870,6 +905,27 @@ class _ClaimDetail extends ConsumerWidget {
             ]),
           ),
         ],
+        // After a swap from stock the customer is gone but their broken unit is
+        // not: say so here, where the shop lands, instead of leaving them to
+        // find the register on their own.
+        if (claim.boolean('canSendToSupplier') && claim.date('handedOverAt') != null) ...[
+          const SizedBox(height: Insets.md),
+          SectionCard(
+            title: context.l10n.warrantyStock,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(context.l10n.unitLeftBehindHint, style: context.text.bodyMedium),
+              const SizedBox(height: Insets.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/warranty/stock?status=pending'),
+                  icon: const Icon(AppIcons.returnIn, size: 18),
+                  label: Text(context.l10n.openWarrantyStock),
+                ),
+              ),
+            ]),
+          ),
+        ],
         if (claim.strOrNull('supplierPartyId') != null) ...[
           const SizedBox(height: Insets.md),
           SectionCard(
@@ -987,6 +1043,10 @@ enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, re
   final next = claim.strList('nextStatuses').toSet();
   final available = claim.objOrNull('replacement')?.integer('available') ?? 0;
   final fromSupplier = canReceive && claim.strOrNull('purchaseReturnId') != null;
+  // The supplier side outlives the claim: once the customer has been settled
+  // from stock, the unit they handed back is still the shop's to exchange, and
+  // the server says so rather than the app guessing from the status.
+  final holdsUnit = claim.boolean('canSendToSupplier');
 
   var primary = !canUpdate
       ? null
@@ -1006,20 +1066,25 @@ enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, re
     _ => null,
   };
   if (target != null && !next.contains(target)) primary = null;
-  // A closed claim that handed a unit over: the customer's paper is what's left.
-  if (status == 'resolved' && claim.date('handedOverAt') != null) primary = ClaimAction.slip;
+  // A closed claim that handed a unit over: the customer's paper is what's
+  // left — unless their broken unit is still here, which is the next job.
+  if (status == 'resolved' && claim.date('handedOverAt') != null) {
+    primary = canUpdate && holdsUnit ? ClaimAction.supplier : ClaimAction.slip;
+  }
 
   final more = <ClaimAction>[
     if (canUpdate) ...[
       if (next.contains('awaiting_stock')) ClaimAction.queue,
       if (next.contains('in_repair')) ClaimAction.repair,
-      if (next.contains('with_supplier')) ClaimAction.supplier,
+      if (holdsUnit) ClaimAction.supplier,
       if (canManage && next.contains('resolved')) ClaimAction.refund,
       if (next.isNotEmpty) ClaimAction.note,
       if (next.contains('rejected')) ClaimAction.reject,
       if (next.contains('cancelled')) ClaimAction.cancel,
     ],
     // Deleting undoes whatever the claim did (server: undoWarrantyClaim).
+    // The slip stays reachable when sending the unit on took the primary spot.
+    if (status == 'resolved' && claim.date('handedOverAt') != null) ClaimAction.slip,
     if (canDelete) ClaimAction.delete,
   ]..remove(primary);
 
@@ -1130,7 +1195,7 @@ Future<void> _runClaimAction(BuildContext context, WidgetRef ref, Json claim, Cl
     case ClaimAction.completeRepair:
       await _repair(context, ref, id, done: true);
     case ClaimAction.supplier:
-      await _sendToSupplier(context, ref, id);
+      await sendClaimToSupplierSheet(context, ref, id);
     case ClaimAction.receive:
       await context.push('/purchase-returns/${claim.str('purchaseReturnId')}');
     case ClaimAction.refund:
@@ -1253,7 +1318,13 @@ Future<void> _repair(BuildContext context, WidgetRef ref, String id, {required b
   );
 }
 
-Future<void> _sendToSupplier(BuildContext context, WidgetRef ref, String id) async {
+/// Send a claim's defective unit to a supplier to be exchanged.
+///
+/// Works both for a claim the customer is still waiting on and for one already
+/// settled from stock — in that case the unit is simply the shop's to recover,
+/// and the claim keeps its status. Also used by the warranty stock register
+/// (`features/warranty/warranty_stock_screens.dart`).
+Future<void> sendClaimToSupplierSheet(BuildContext context, WidgetRef ref, String id) async {
   final supplier = await pickParty(context, type: 'supplier', title: context.l10n.pickSupplier);
   if (supplier == null || !context.mounted) return;
   final reference = TextEditingController();

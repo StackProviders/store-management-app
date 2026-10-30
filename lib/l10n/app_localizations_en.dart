@@ -3670,7 +3670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theUnit => 'The unit';
 
   @override
-  String get problemReported => 'Problem the customer reported';
+  String get problemReported => 'Problem the customer reported (optional)';
 
   @override
   String get problemHint => 'No power after 2 months';
@@ -3976,9 +3976,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serialNumbersLabel => 'Serial numbers';
 
   @override
-  String get describeProblem => 'Describe the problem the customer reported.';
-
-  @override
   String get overrideReasonNeeded =>
       'Say why you are accepting it outside warranty.';
 
@@ -4154,4 +4151,161 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get warrantyStock => 'Warranty stock';
+
+  @override
+  String get warrantyStockSubtitle => 'Units at a supplier to be exchanged';
+
+  @override
+  String get warrantyStockSearchHint =>
+      'Item, supplier, serial, claim or purchase';
+
+  @override
+  String get noWarrantyStock => 'No warranty units to track';
+
+  @override
+  String get warrantyStockEmptyHint =>
+      'Replace a customer\'s unit from your stock and the one they hand back lands here as pending. Send it to its supplier, and their replacement goes straight into your stock.';
+
+  @override
+  String get filterPending => 'Pending';
+
+  @override
+  String get filterCompleted => 'Completed';
+
+  @override
+  String get atTheSupplier => 'At the supplier';
+
+  @override
+  String get supplierTicket => 'Supplier ticket';
+
+  @override
+  String get turnaround => 'Turnaround';
+
+  @override
+  String get waitingCustomer => 'Waiting customer';
+
+  @override
+  String get receiveReplacementHint =>
+      'Receiving adds the new units to stock and completes this warranty.';
+
+  @override
+  String get openReturn => 'Open the return';
+
+  @override
+  String waitingFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String supplierRecoveryRate(String rate, String suppliers) {
+    return '$rate% of units due back have come back · $suppliers supplier(s) holding stock now';
+  }
+
+  @override
+  String openClaim(String claimNumber) {
+    return 'Open $claimNumber';
+  }
+
+  @override
+  String get filterAtSupplier => 'At supplier';
+
+  @override
+  String get inYourShop => 'In your shop';
+
+  @override
+  String get whereIsIt => 'Where it is';
+
+  @override
+  String get inHandSince => 'In hand since';
+
+  @override
+  String get sendToSupplierHint =>
+      'Send this unit to its supplier to be exchanged. The replacement they send back is added to your stock.';
+
+  @override
+  String get stepPendingHint =>
+      'This unit is on your shelf. Send it to its supplier to be exchanged.';
+
+  @override
+  String get stepSentHint =>
+      'The supplier has it. Receive their replacement when it arrives.';
+
+  @override
+  String get stepCompletedHint =>
+      'Done — the supplier\'s replacement is in your stock.';
+
+  @override
+  String get newSerialNumbers => 'New serial numbers';
+
+  @override
+  String get receiveAddsToStock => 'These units are added to your stock.';
+
+  @override
+  String get unitLeftBehindHint =>
+      'The unit this customer handed back is with you. Send it to its supplier to be exchanged, and their replacement goes into your stock.';
+
+  @override
+  String get openWarrantyStock => 'Open warranty stock';
+
+  @override
+  String get allSerialNumbers => 'All serial numbers';
+
+  @override
+  String get serialInStock => 'In stock';
+
+  @override
+  String get serialSold => 'Sold';
+
+  @override
+  String get serialDefective => 'Defective';
+
+  @override
+  String get serialReplaced => 'Replaced';
+
+  @override
+  String get serialScrapped => 'Written off';
+
+  @override
+  String get costOptional => 'Cost (optional)';
+
+  @override
+  String soldOn(String date) {
+    return 'Sold $date';
+  }
+
+  @override
+  String allSerialsWithOthers(String total, String others) {
+    return 'All $total serial numbers · $others not in stock';
+  }
+
+  @override
+  String get stockDoesNotMatchSerials =>
+      'Stock count does not match the serials';
+
+  @override
+  String get recountStock => 'Recount stock';
+
+  @override
+  String get stockCorrected => 'Stock corrected';
+
+  @override
+  String stockMismatchDetail(String stock, String serials) {
+    return 'The card says $stock, but only $serials unit(s) have a serial you can hand out. One serial is one unit, so $serials is what you can actually sell.';
+  }
+
+  @override
+  String setStockTo(String count) {
+    return 'Set stock to $count';
+  }
+
+  @override
+  String recountStockBody(String stock, String serials) {
+    return 'Stock goes from $stock to $serials, counted from the serial numbers. The change is recorded in this item\'s stock history.';
+  }
+
+  @override
+  String get warrantyReplacement => 'Warranty replacement';
 }

@@ -1075,7 +1075,7 @@
   "unitNotFound": "এই সিরিয়াল, ইনভয়েস, ফোন বা নামে কিছু পাওয়া যায়নি।",
   "selectTheUnit": "পণ্যটি বেছে নিন",
   "theUnit": "পণ্যটি",
-  "problemReported": "কাস্টমার যে সমস্যা বলেছে",
+  "problemReported": "কাস্টমার যে সমস্যা বলেছে (ঐচ্ছিক)",
   "problemHint": "২ মাস পর চালু হচ্ছে না",
   "accessories": "সাথে যা এসেছে",
   "accessoriesHint": "বক্স, চার্জার, ক্যাবল",
@@ -1168,7 +1168,6 @@
   "sentToSupplier": "সাপ্লায়ারে পাঠানো হয়েছে",
   "freeReplacementHint": "ফ্রি বদলিতে খরচ শূন্য; সাপ্লায়ার টাকা নিলে তখনই খরচ দিন।",
   "serialNumbersLabel": "সিরিয়াল নম্বর",
-  "describeProblem": "কাস্টমার কী সমস্যার কথা বলেছেন, লিখুন।",
   "overrideReasonNeeded": "ওয়ারেন্টির বাইরে কেন গ্রহণ করছেন, লিখুন।",
   "claimNextStep": "এরপর কী হবে?",
   "decideLater": "পরে ঠিক করব",
@@ -1210,5 +1209,117 @@
   "statusAwaitingReplacement": "বদলির অপেক্ষায়",
   "noReturnsAwaitingReplacement": "সাপ্লায়ারের কাছে কিছুই অপেক্ষায় নেই",
   "deleteSaleReturnsToo": "{count, plural, other{এর {count}টি ফেরতও বাতিল হবে: ফেরত নেওয়া পণ্য আবার স্টক থেকে বাদ যাবে এবং ফেরতের টাকা আবার কাস্টমারের হিসাবে যোগ হবে।}}",
-  "deleteSaleClaimsToo": "{count, plural, other{এর {count}টি ওয়ারেন্টি ক্লেইমও মুছে যাবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে।}}"
+  "deleteSaleClaimsToo": "{count, plural, other{এর {count}টি ওয়ারেন্টি ক্লেইমও মুছে যাবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে।}}",
+  "warrantyStock": "ওয়ারেন্টি স্টক",
+  "warrantyStockSubtitle": "সাপ্লায়ারের কাছে বদলের অপেক্ষায় থাকা পণ্য",
+  "warrantyStockSearchHint": "পণ্য, সাপ্লায়ার, সিরিয়াল, ক্লেইম বা ক্রয়",
+  "noWarrantyStock": "ট্র্যাক করার মতো ওয়ারেন্টি পণ্য নেই",
+  "warrantyStockEmptyHint": "কাস্টমারকে নিজের স্টক থেকে বদলে দিলে সে যে পণ্যটি ফেরত দেয় সেটি এখানে অপেক্ষমাণ হিসেবে আসবে। সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য সরাসরি আপনার স্টকে যোগ হবে।",
+  "filterPending": "অপেক্ষমাণ",
+  "filterCompleted": "সম্পন্ন",
+  "atTheSupplier": "সাপ্লায়ারের কাছে",
+  "supplierTicket": "সাপ্লায়ার টিকিট",
+  "turnaround": "সময় লেগেছে",
+  "waitingCustomer": "অপেক্ষমাণ কাস্টমার",
+  "receiveReplacementHint": "গ্রহণ করলে নতুন পণ্য স্টকে যোগ হবে এবং এই ওয়ারেন্টি সম্পন্ন হবে।",
+  "openReturn": "ফেরত দেখুন",
+  "waitingFor": "{name}-এর জন্য",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierRecoveryRate": "ফেরত পাওয়ার কথা এমন পণ্যের {rate}% ফিরে এসেছে · এখন {suppliers} জন সাপ্লায়ারের কাছে পণ্য আছে",
+  "@supplierRecoveryRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "suppliers": {
+        "type": "String"
+      }
+    }
+  },
+  "openClaim": "{claimNumber} দেখুন",
+  "@openClaim": {
+    "placeholders": {
+      "claimNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAtSupplier": "সাপ্লায়ারের কাছে",
+  "inYourShop": "আপনার দোকানে",
+  "whereIsIt": "কোথায় আছে",
+  "inHandSince": "হাতে আছে",
+  "sendToSupplierHint": "এই পণ্যটি বদলের জন্য সাপ্লায়ারের কাছে পাঠান। তারা যে বদলি পণ্য পাঠাবে সেটি আপনার স্টকে যোগ হবে।",
+  "stepPendingHint": "পণ্যটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান।",
+  "stepSentHint": "সাপ্লায়ারের কাছে আছে। বদলি পণ্য এলে গ্রহণ করুন।",
+  "stepCompletedHint": "সম্পন্ন — সাপ্লায়ারের বদলি পণ্য আপনার স্টকে আছে।",
+  "newSerialNumbers": "নতুন সিরিয়াল নম্বর",
+  "receiveAddsToStock": "এই পণ্যগুলো আপনার স্টকে যোগ হবে।",
+  "unitLeftBehindHint": "কাস্টমার যে পণ্যটি ফেরত দিয়েছে সেটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য আপনার স্টকে যোগ হবে।",
+  "openWarrantyStock": "ওয়ারেন্টি স্টক দেখুন",
+  "allSerialNumbers": "সব সিরিয়াল নম্বর",
+  "serialInStock": "স্টকে আছে",
+  "serialSold": "বিক্রি হয়েছে",
+  "serialDefective": "নষ্ট",
+  "serialReplaced": "বদলানো হয়েছে",
+  "serialScrapped": "বাতিল",
+  "costOptional": "খরচ (ঐচ্ছিক)",
+  "soldOn": "{date}-এ বিক্রি",
+  "@soldOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allSerialsWithOthers": "সব {total}টি সিরিয়াল · {others}টি স্টকে নেই",
+  "@allSerialsWithOthers": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "stockDoesNotMatchSerials": "স্টক সংখ্যা সিরিয়ালের সাথে মিলছে না",
+  "recountStock": "স্টক আবার গুনুন",
+  "stockCorrected": "স্টক ঠিক করা হয়েছে",
+  "stockMismatchDetail": "কার্ডে {stock} দেখাচ্ছে, কিন্তু সিরিয়াল আছে এমন পণ্য মাত্র {serials}টি। একটি সিরিয়াল মানে একটি পণ্য, তাই আসলে {serials}টি বিক্রি করতে পারবেন।",
+  "@stockMismatchDetail": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "serials": {
+        "type": "String"
+      }
+    }
+  },
+  "setStockTo": "স্টক {count} করুন",
+  "@setStockTo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recountStockBody": "সিরিয়াল নম্বর থেকে গুনে স্টক {stock} থেকে {serials} হবে। পরিবর্তনটি এই পণ্যের স্টক ইতিহাসে থাকবে।",
+  "@recountStockBody": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "serials": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyReplacement": "ওয়ারেন্টি বদলি"
 }

@@ -2179,7 +2179,7 @@
   "unitNotFound": "Nothing found for that serial, invoice, phone or name.",
   "selectTheUnit": "Select the unit",
   "theUnit": "The unit",
-  "problemReported": "Problem the customer reported",
+  "problemReported": "Problem the customer reported (optional)",
   "problemHint": "No power after 2 months",
   "accessories": "Accessories brought in",
   "accessoriesHint": "Box, charger, cable",
@@ -2349,7 +2349,6 @@
   "sentToSupplier": "Sent to the supplier",
   "freeReplacementHint": "A free replacement costs nothing; set a cost only if the supplier charged.",
   "serialNumbersLabel": "Serial numbers",
-  "describeProblem": "Describe the problem the customer reported.",
   "overrideReasonNeeded": "Say why you are accepting it outside warranty.",
   "claimNextStep": "What happens next?",
   "decideLater": "Decide later",
@@ -2457,5 +2456,117 @@
         "type": "int"
       }
     }
-  }
+  },
+  "warrantyStock": "Warranty stock",
+  "warrantyStockSubtitle": "Units at a supplier to be exchanged",
+  "warrantyStockSearchHint": "Item, supplier, serial, claim or purchase",
+  "noWarrantyStock": "No warranty units to track",
+  "warrantyStockEmptyHint": "Replace a customer's unit from your stock and the one they hand back lands here as pending. Send it to its supplier, and their replacement goes straight into your stock.",
+  "filterPending": "Pending",
+  "filterCompleted": "Completed",
+  "atTheSupplier": "At the supplier",
+  "supplierTicket": "Supplier ticket",
+  "turnaround": "Turnaround",
+  "waitingCustomer": "Waiting customer",
+  "receiveReplacementHint": "Receiving adds the new units to stock and completes this warranty.",
+  "openReturn": "Open the return",
+  "waitingFor": "For {name}",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierRecoveryRate": "{rate}% of units due back have come back · {suppliers} supplier(s) holding stock now",
+  "@supplierRecoveryRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "suppliers": {
+        "type": "String"
+      }
+    }
+  },
+  "openClaim": "Open {claimNumber}",
+  "@openClaim": {
+    "placeholders": {
+      "claimNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAtSupplier": "At supplier",
+  "inYourShop": "In your shop",
+  "whereIsIt": "Where it is",
+  "inHandSince": "In hand since",
+  "sendToSupplierHint": "Send this unit to its supplier to be exchanged. The replacement they send back is added to your stock.",
+  "stepPendingHint": "This unit is on your shelf. Send it to its supplier to be exchanged.",
+  "stepSentHint": "The supplier has it. Receive their replacement when it arrives.",
+  "stepCompletedHint": "Done — the supplier's replacement is in your stock.",
+  "newSerialNumbers": "New serial numbers",
+  "receiveAddsToStock": "These units are added to your stock.",
+  "unitLeftBehindHint": "The unit this customer handed back is with you. Send it to its supplier to be exchanged, and their replacement goes into your stock.",
+  "openWarrantyStock": "Open warranty stock",
+  "allSerialNumbers": "All serial numbers",
+  "serialInStock": "In stock",
+  "serialSold": "Sold",
+  "serialDefective": "Defective",
+  "serialReplaced": "Replaced",
+  "serialScrapped": "Written off",
+  "costOptional": "Cost (optional)",
+  "soldOn": "Sold {date}",
+  "@soldOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allSerialsWithOthers": "All {total} serial numbers · {others} not in stock",
+  "@allSerialsWithOthers": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "stockDoesNotMatchSerials": "Stock count does not match the serials",
+  "recountStock": "Recount stock",
+  "stockCorrected": "Stock corrected",
+  "stockMismatchDetail": "The card says {stock}, but only {serials} unit(s) have a serial you can hand out. One serial is one unit, so {serials} is what you can actually sell.",
+  "@stockMismatchDetail": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "serials": {
+        "type": "String"
+      }
+    }
+  },
+  "setStockTo": "Set stock to {count}",
+  "@setStockTo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recountStockBody": "Stock goes from {stock} to {serials}, counted from the serial numbers. The change is recorded in this item's stock history.",
+  "@recountStockBody": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "serials": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyReplacement": "Warranty replacement"
 }

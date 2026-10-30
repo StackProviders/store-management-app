@@ -3587,7 +3587,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get theUnit => 'পণ্যটি';
 
   @override
-  String get problemReported => 'কাস্টমার যে সমস্যা বলেছে';
+  String get problemReported => 'কাস্টমার যে সমস্যা বলেছে (ঐচ্ছিক)';
 
   @override
   String get problemHint => '২ মাস পর চালু হচ্ছে না';
@@ -3893,9 +3893,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get serialNumbersLabel => 'সিরিয়াল নম্বর';
 
   @override
-  String get describeProblem => 'কাস্টমার কী সমস্যার কথা বলেছেন, লিখুন।';
-
-  @override
   String get overrideReasonNeeded =>
       'ওয়ারেন্টির বাইরে কেন গ্রহণ করছেন, লিখুন।';
 
@@ -4056,4 +4053,160 @@ class AppLocalizationsBn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get warrantyStock => 'ওয়ারেন্টি স্টক';
+
+  @override
+  String get warrantyStockSubtitle =>
+      'সাপ্লায়ারের কাছে বদলের অপেক্ষায় থাকা পণ্য';
+
+  @override
+  String get warrantyStockSearchHint =>
+      'পণ্য, সাপ্লায়ার, সিরিয়াল, ক্লেইম বা ক্রয়';
+
+  @override
+  String get noWarrantyStock => 'ট্র্যাক করার মতো ওয়ারেন্টি পণ্য নেই';
+
+  @override
+  String get warrantyStockEmptyHint =>
+      'কাস্টমারকে নিজের স্টক থেকে বদলে দিলে সে যে পণ্যটি ফেরত দেয় সেটি এখানে অপেক্ষমাণ হিসেবে আসবে। সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য সরাসরি আপনার স্টকে যোগ হবে।';
+
+  @override
+  String get filterPending => 'অপেক্ষমাণ';
+
+  @override
+  String get filterCompleted => 'সম্পন্ন';
+
+  @override
+  String get atTheSupplier => 'সাপ্লায়ারের কাছে';
+
+  @override
+  String get supplierTicket => 'সাপ্লায়ার টিকিট';
+
+  @override
+  String get turnaround => 'সময় লেগেছে';
+
+  @override
+  String get waitingCustomer => 'অপেক্ষমাণ কাস্টমার';
+
+  @override
+  String get receiveReplacementHint =>
+      'গ্রহণ করলে নতুন পণ্য স্টকে যোগ হবে এবং এই ওয়ারেন্টি সম্পন্ন হবে।';
+
+  @override
+  String get openReturn => 'ফেরত দেখুন';
+
+  @override
+  String waitingFor(String name) {
+    return '$name-এর জন্য';
+  }
+
+  @override
+  String supplierRecoveryRate(String rate, String suppliers) {
+    return 'ফেরত পাওয়ার কথা এমন পণ্যের $rate% ফিরে এসেছে · এখন $suppliers জন সাপ্লায়ারের কাছে পণ্য আছে';
+  }
+
+  @override
+  String openClaim(String claimNumber) {
+    return '$claimNumber দেখুন';
+  }
+
+  @override
+  String get filterAtSupplier => 'সাপ্লায়ারের কাছে';
+
+  @override
+  String get inYourShop => 'আপনার দোকানে';
+
+  @override
+  String get whereIsIt => 'কোথায় আছে';
+
+  @override
+  String get inHandSince => 'হাতে আছে';
+
+  @override
+  String get sendToSupplierHint =>
+      'এই পণ্যটি বদলের জন্য সাপ্লায়ারের কাছে পাঠান। তারা যে বদলি পণ্য পাঠাবে সেটি আপনার স্টকে যোগ হবে।';
+
+  @override
+  String get stepPendingHint =>
+      'পণ্যটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান।';
+
+  @override
+  String get stepSentHint => 'সাপ্লায়ারের কাছে আছে। বদলি পণ্য এলে গ্রহণ করুন।';
+
+  @override
+  String get stepCompletedHint =>
+      'সম্পন্ন — সাপ্লায়ারের বদলি পণ্য আপনার স্টকে আছে।';
+
+  @override
+  String get newSerialNumbers => 'নতুন সিরিয়াল নম্বর';
+
+  @override
+  String get receiveAddsToStock => 'এই পণ্যগুলো আপনার স্টকে যোগ হবে।';
+
+  @override
+  String get unitLeftBehindHint =>
+      'কাস্টমার যে পণ্যটি ফেরত দিয়েছে সেটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য আপনার স্টকে যোগ হবে।';
+
+  @override
+  String get openWarrantyStock => 'ওয়ারেন্টি স্টক দেখুন';
+
+  @override
+  String get allSerialNumbers => 'সব সিরিয়াল নম্বর';
+
+  @override
+  String get serialInStock => 'স্টকে আছে';
+
+  @override
+  String get serialSold => 'বিক্রি হয়েছে';
+
+  @override
+  String get serialDefective => 'নষ্ট';
+
+  @override
+  String get serialReplaced => 'বদলানো হয়েছে';
+
+  @override
+  String get serialScrapped => 'বাতিল';
+
+  @override
+  String get costOptional => 'খরচ (ঐচ্ছিক)';
+
+  @override
+  String soldOn(String date) {
+    return '$date-এ বিক্রি';
+  }
+
+  @override
+  String allSerialsWithOthers(String total, String others) {
+    return 'সব $totalটি সিরিয়াল · $othersটি স্টকে নেই';
+  }
+
+  @override
+  String get stockDoesNotMatchSerials => 'স্টক সংখ্যা সিরিয়ালের সাথে মিলছে না';
+
+  @override
+  String get recountStock => 'স্টক আবার গুনুন';
+
+  @override
+  String get stockCorrected => 'স্টক ঠিক করা হয়েছে';
+
+  @override
+  String stockMismatchDetail(String stock, String serials) {
+    return 'কার্ডে $stock দেখাচ্ছে, কিন্তু সিরিয়াল আছে এমন পণ্য মাত্র $serialsটি। একটি সিরিয়াল মানে একটি পণ্য, তাই আসলে $serialsটি বিক্রি করতে পারবেন।';
+  }
+
+  @override
+  String setStockTo(String count) {
+    return 'স্টক $count করুন';
+  }
+
+  @override
+  String recountStockBody(String stock, String serials) {
+    return 'সিরিয়াল নম্বর থেকে গুনে স্টক $stock থেকে $serials হবে। পরিবর্তনটি এই পণ্যের স্টক ইতিহাসে থাকবে।';
+  }
+
+  @override
+  String get warrantyReplacement => 'ওয়ারেন্টি বদলি';
 }
