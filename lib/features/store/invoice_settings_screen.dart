@@ -95,6 +95,9 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final async = ref.watch(invoiceSettingsProvider);
+    // Everyone who can print an invoice may look at how it prints; only an
+    // owner or manager may change it (server: organization:update).
+    final canEdit = ref.watch(storeProvider)?.can('organization', 'update') ?? false;
     // Adopt the server's copy once; later refreshes must not throw away edits.
     if (_draft == null && async.hasValue) _adopt(async.value!);
     final draft = _draft;
@@ -102,7 +105,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
     return guardPop(
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.invoiceSettingsTitle)),
-        bottomNavigationBar: draft == null
+        bottomNavigationBar: draft == null || !canEdit
             ? null
             : BottomActionBar(
                 child: FilledButton(
@@ -129,32 +132,36 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                         icon: AppIcons.print,
                         title: l10n.invoicePaper,
                         subtitle: _paperLabel(l10n, draft.paper),
-                        onTap: () async {
-                          final picked = await pickOption<InvoicePaper>(
-                            context,
-                            title: l10n.invoicePaper,
-                            options: InvoicePaper.values,
-                            label: (p) => _paperLabel(l10n, p),
-                            selected: draft.paper,
-                          );
-                          if (picked != null) _edit(_current.copyWith(paper: picked));
-                        },
+                        onTap: !canEdit
+                            ? null
+                            : () async {
+                                final picked = await pickOption<InvoicePaper>(
+                                  context,
+                                  title: l10n.invoicePaper,
+                                  options: InvoicePaper.values,
+                                  label: (p) => _paperLabel(l10n, p),
+                                  selected: draft.paper,
+                                );
+                                if (picked != null) _edit(_current.copyWith(paper: picked));
+                              },
                       ),
                       SettingsRow(
                         icon: AppIcons.document,
                         iconColor: context.status.info,
                         title: l10n.invoiceDocumentName,
                         subtitle: _titleLabel(l10n, draft.documentTitle),
-                        onTap: () async {
-                          final picked = await pickOption<InvoiceDocumentTitle>(
-                            context,
-                            title: l10n.invoiceDocumentName,
-                            options: InvoiceDocumentTitle.values,
-                            label: (t) => _titleLabel(l10n, t),
-                            selected: draft.documentTitle,
-                          );
-                          if (picked != null) _edit(_current.copyWith(documentTitle: picked));
-                        },
+                        onTap: !canEdit
+                            ? null
+                            : () async {
+                                final picked = await pickOption<InvoiceDocumentTitle>(
+                                  context,
+                                  title: l10n.invoiceDocumentName,
+                                  options: InvoiceDocumentTitle.values,
+                                  label: (t) => _titleLabel(l10n, t),
+                                  selected: draft.documentTitle,
+                                );
+                                if (picked != null) _edit(_current.copyWith(documentTitle: picked));
+                              },
                       ),
                     ],
                   ),
@@ -171,6 +178,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                             AppTextField(
                               controller: _phone,
                               label: l10n.phone,
+                              enabled: canEdit,
                               keyboardType: TextInputType.phone,
                               onChanged: (_) => setState(() {}),
                             ),
@@ -178,6 +186,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                             AppTextField(
                               controller: _address,
                               label: l10n.address,
+                              enabled: canEdit,
                               maxLines: 2,
                               onChanged: (_) => setState(() {}),
                             ),
@@ -204,7 +213,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                           iconColor: context.palette.muted,
                           title: label,
                           value: value,
-                          onChanged: (v) => _edit(apply(v)),
+                          onChanged: canEdit ? (v) => _edit(apply(v)) : null,
                         ),
                     ],
                   ),
@@ -220,6 +229,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                               controller: _terms,
                               label: l10n.invoiceTermsLabel,
                               hint: l10n.invoiceTermsHint,
+                              enabled: canEdit,
                               maxLines: 2,
                               onChanged: (_) => setState(() {}),
                             ),
@@ -228,6 +238,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                               controller: _footer,
                               label: l10n.invoiceFooterLabel,
                               hint: l10n.invoiceFooterHint,
+                              enabled: canEdit,
                               maxLines: 2,
                               onChanged: (_) => setState(() {}),
                             ),

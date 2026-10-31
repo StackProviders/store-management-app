@@ -202,8 +202,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (draft.lines.isEmpty && draft.party == null) return false;
       final catalog = ref.read(catalogProvider);
       _lines.addAll(draft.lines.map((line) {
-        // Prefer the freshest prices/stock from the catalog cache.
-        final fresh = catalog.byId(line.item.id);
+        // Prefer the freshest prices/stock from the catalog cache. A one-off
+        // line has no catalog item behind it, so it restores as it was.
+        final fresh = line.isOneOff ? null : catalog.byId(line.item.id);
         return fresh == null
             ? line
             : CartLine(
@@ -424,10 +425,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final amount = parseMoney(price.text);
     final count = int.tryParse(quantity.text) ?? 1;
     if (label.isEmpty || amount <= 0 || count < 1) return;
+    // setState schedules the local cart autosave on its own; calling
+    // _saveDraft() here would post a draft sale to the server and clear the
+    // cart, which is a different thing entirely.
     setState(() {
       _lines.add(CartLine(item: CartLine.oneOffItem(label, amount), quantity: count, unitPrice: amount));
     });
-    await _saveDraft();
   }
 
   void _removeLine(CartLine line) {

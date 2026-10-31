@@ -110,6 +110,21 @@ tenant's invoice printed "Chowmatha Bazar, Nandigram, Bogura". They now come
 from `invoiceSettings.storeAddress` and `.storePhone`, and print nothing when
 those are empty.
 
+### Profit, after the fact
+
+Shipping the one-off line exposed an older defect. `saleProfit` measured
+revenue over the **whole invoice** but cost **per line**, and `lineCost`
+treats a missing purchase price as a cost of zero. So a 500 taka repair
+charge earned 500 taka of margin — and so did any catalog item whose cost had
+never been entered.
+
+`hasKnownCost` and `saleProfitOf` in `lib/sale-profit.ts` now count only the
+lines whose cost is known, sharing an invoice-level discount across the
+costed and uncosted lines in proportion to their line totals. An invoice
+where every line has a cost is byte-for-byte unaffected, which the tests
+assert directly. Stores with items missing a purchase price will see their
+reported profit **fall** to the truthful figure.
+
 ### Still to build
 
 A dedicated **invoice settings page on the web**. The settings are editable
