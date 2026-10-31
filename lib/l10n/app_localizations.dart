@@ -1610,6 +1610,12 @@ abstract class AppLocalizations {
   /// **'A4 invoice'**
   String get a4Invoice;
 
+  /// No description provided for @a5Invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'A5 invoice (medium)'**
+  String get a5Invoice;
+
   /// No description provided for @receipt80mm.
   ///
   /// In en, this message translates to:
@@ -1621,6 +1627,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'80 mm receipt (thermal printer)'**
   String get receipt80mmPrinter;
+
+  /// No description provided for @receipt58mm.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm receipt'**
+  String get receipt58mm;
+
+  /// No description provided for @receipt58mmPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm receipt (thermal printer)'**
+  String get receipt58mmPrinter;
 
   /// No description provided for @beepOnScan.
   ///
@@ -5426,6 +5444,198 @@ abstract class AppLocalizations {
   /// **'Settings saved'**
   String get settingsSaved;
 
+  /// No description provided for @invoiceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice settings'**
+  String get invoiceSettingsTitle;
+
+  /// No description provided for @invoiceSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How your invoices print. The web and the app read the same settings, so a sale looks the same from either.'**
+  String get invoiceSettingsHelp;
+
+  /// No description provided for @invoicePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get invoicePaper;
+
+  /// No description provided for @invoiceDocumentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Document name'**
+  String get invoiceDocumentName;
+
+  /// No description provided for @docTitleInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get docTitleInvoice;
+
+  /// No description provided for @docTitleCashMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash memo'**
+  String get docTitleCashMemo;
+
+  /// No description provided for @docTitleBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice / Cash memo'**
+  String get docTitleBoth;
+
+  /// No description provided for @storeContactSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Store contact'**
+  String get storeContactSection;
+
+  /// No description provided for @storeContactHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed under your store name. Leave empty to print nothing.'**
+  String get storeContactHelp;
+
+  /// No description provided for @invoiceShowsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the invoice'**
+  String get invoiceShowsSection;
+
+  /// No description provided for @showStoreLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Store logo'**
+  String get showStoreLogo;
+
+  /// No description provided for @showCustomerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer phone'**
+  String get showCustomerPhoneLabel;
+
+  /// No description provided for @showCustomerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer address'**
+  String get showCustomerAddressLabel;
+
+  /// No description provided for @showInvoiceBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice barcode'**
+  String get showInvoiceBarcode;
+
+  /// No description provided for @showAmountInWordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in words'**
+  String get showAmountInWordsLabel;
+
+  /// No description provided for @showPaidStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid / unpaid stamp'**
+  String get showPaidStamp;
+
+  /// No description provided for @showSignatureLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature lines'**
+  String get showSignatureLines;
+
+  /// No description provided for @showTotalQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total quantity'**
+  String get showTotalQuantityLabel;
+
+  /// No description provided for @invoiceNotesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed on every invoice'**
+  String get invoiceNotesSection;
+
+  /// No description provided for @invoiceTermsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get invoiceTermsLabel;
+
+  /// No description provided for @invoiceTermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods once sold are not returnable.'**
+  String get invoiceTermsHint;
+
+  /// No description provided for @invoiceFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer note'**
+  String get invoiceFooterLabel;
+
+  /// No description provided for @invoiceFooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your business.'**
+  String get invoiceFooterHint;
+
+  /// No description provided for @previewInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewInvoice;
+
+  /// No description provided for @addUsualUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the usual units'**
+  String get addUsualUnits;
+
+  /// No description provided for @addUsualUnitsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds the units most shops keep: pieces, boxes, kilograms, litres, metres and the rest.'**
+  String get addUsualUnitsHelp;
+
+  /// No description provided for @unitsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit added} other{{count} units added}}'**
+  String unitsAdded(int count);
+
+  /// No description provided for @unitsAlreadyThere.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have those units'**
+  String get unitsAlreadyThere;
+
+  /// No description provided for @quickLineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off item'**
+  String get quickLineTitle;
+
+  /// No description provided for @quickLineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes on this bill only. It is not saved to your items and no stock moves for it.'**
+  String get quickLineHelp;
+
+  /// No description provided for @quickLineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bill'**
+  String get quickLineAdd;
+
+  /// No description provided for @quickLineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off'**
+  String get quickLineBadge;
+
   /// No description provided for @saveSettings.
   ///
   /// In en, this message translates to:
@@ -6193,6 +6403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'INVOICE'**
   String get pdfInvoiceTitle;
+
+  /// No description provided for @pdfCashMemoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CASH MEMO'**
+  String get pdfCashMemoTitle;
+
+  /// No description provided for @pdfTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get pdfTerms;
 
   /// No description provided for @pdfPurchaseTitle.
   ///

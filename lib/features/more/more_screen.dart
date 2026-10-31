@@ -70,6 +70,7 @@ class MoreScreen extends ConsumerWidget {
         _Entry(l10n.categories, AppIcons.category, s.warning, '/categories', resource: 'categories'),
         _Entry(l10n.units, AppIcons.units, AppColors.teal, '/units', resource: 'units'),
         _Entry(l10n.itemSettings, AppIcons.filter, s.violet, '/item-settings', resource: 'items', action: 'update'),
+        _Entry(l10n.invoiceSettingsTitle, AppIcons.receipt, s.info, '/invoice-settings'),
       ],
       l10n.groupYou: [
         _Entry(l10n.account, AppIcons.person, brand, '/account'),

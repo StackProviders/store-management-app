@@ -316,7 +316,13 @@ class AppSettingsScreen extends ConsumerWidget {
     final device = ref.watch(deviceProfileProvider);
     final l10n = context.l10n;
     String languageName(String? code) => switch (code) { 'en' => 'English', 'bn' => 'বাংলা', _ => l10n.usePhoneLanguage };
-    String formatName(String format) => switch (format) { 'a4' => l10n.a4Invoice, 'roll80' => l10n.receipt80mmPrinter, _ => l10n.askEveryTime };
+    String formatName(String format) => switch (format) {
+          'a4' => l10n.a4Invoice,
+          'a5' => l10n.a5Invoice,
+          'roll80' => l10n.receipt80mmPrinter,
+          'roll58' => l10n.receipt58mmPrinter,
+          _ => l10n.askEveryTime,
+        };
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appSettings)),
       // Grouped cards, the same shape as More and Account. Every row keeps a
@@ -421,7 +427,7 @@ class AppSettingsScreen extends ConsumerWidget {
                   final choice = await pickOption<String>(
                     context,
                     title: l10n.invoiceFormatTitle,
-                    options: const ['ask', 'a4', 'roll80'],
+                    options: const ['ask', 'a5', 'a4', 'roll80', 'roll58'],
                     label: formatName,
                     selected: prefs.invoiceFormat,
                   );

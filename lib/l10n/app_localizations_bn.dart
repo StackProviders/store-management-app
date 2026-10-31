@@ -813,10 +813,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get a4Invoice => 'A4 ইনভয়েস';
 
   @override
+  String get a5Invoice => 'A5 ইনভয়েস (মাঝারি)';
+
+  @override
   String get receipt80mm => '৮০ মিমি রসিদ';
 
   @override
   String get receipt80mmPrinter => '৮০ মিমি রসিদ (থার্মাল প্রিন্টার)';
+
+  @override
+  String get receipt58mm => '৫৮ মিমি রসিদ';
+
+  @override
+  String get receipt58mmPrinter => '৫৮ মিমি রসিদ (থার্মাল প্রিন্টার)';
 
   @override
   String get beepOnScan => 'স্ক্যানে বিপ শব্দ';
@@ -2973,6 +2982,114 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsSaved => 'সেটিংস সেভ হয়েছে';
 
   @override
+  String get invoiceSettingsTitle => 'ইনভয়েস সেটিংস';
+
+  @override
+  String get invoiceSettingsHelp =>
+      'আপনার ইনভয়েস কীভাবে প্রিন্ট হবে। ওয়েব আর অ্যাপ একই সেটিংস পড়ে, তাই দুই জায়গাতেই একই রকম দেখাবে।';
+
+  @override
+  String get invoicePaper => 'কাগজ';
+
+  @override
+  String get invoiceDocumentName => 'ডকুমেন্টের নাম';
+
+  @override
+  String get docTitleInvoice => 'ইনভয়েস';
+
+  @override
+  String get docTitleCashMemo => 'ক্যাশ মেমো';
+
+  @override
+  String get docTitleBoth => 'ইনভয়েস / ক্যাশ মেমো';
+
+  @override
+  String get storeContactSection => 'দোকানের যোগাযোগ';
+
+  @override
+  String get storeContactHelp =>
+      'দোকানের নামের নিচে ছাপা হবে। খালি রাখলে কিছুই ছাপা হবে না।';
+
+  @override
+  String get invoiceShowsSection => 'ইনভয়েসে যা দেখাবে';
+
+  @override
+  String get showStoreLogo => 'দোকানের লোগো';
+
+  @override
+  String get showCustomerPhoneLabel => 'ক্রেতার ফোন';
+
+  @override
+  String get showCustomerAddressLabel => 'ক্রেতার ঠিকানা';
+
+  @override
+  String get showInvoiceBarcode => 'ইনভয়েস বারকোড';
+
+  @override
+  String get showAmountInWordsLabel => 'কথায় টাকার পরিমাণ';
+
+  @override
+  String get showPaidStamp => 'পরিশোধ / বাকি সিল';
+
+  @override
+  String get showSignatureLines => 'স্বাক্ষরের ঘর';
+
+  @override
+  String get showTotalQuantityLabel => 'মোট পরিমাণ';
+
+  @override
+  String get invoiceNotesSection => 'প্রতিটি ইনভয়েসে ছাপা হবে';
+
+  @override
+  String get invoiceTermsLabel => 'শর্তাবলি';
+
+  @override
+  String get invoiceTermsHint => 'বিক্রিত পণ্য ফেরত নেওয়া হয় না।';
+
+  @override
+  String get invoiceFooterLabel => 'নিচের নোট';
+
+  @override
+  String get invoiceFooterHint => 'আপনার কেনাকাটার জন্য ধন্যবাদ।';
+
+  @override
+  String get previewInvoice => 'প্রিভিউ';
+
+  @override
+  String get addUsualUnits => 'প্রচলিত ইউনিটগুলো যোগ করুন';
+
+  @override
+  String get addUsualUnitsHelp =>
+      'বেশিরভাগ দোকানে যে ইউনিটগুলো লাগে সেগুলো যোগ হবে: পিস, বক্স, কেজি, লিটার, মিটার ও আরও।';
+
+  @override
+  String unitsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ইউনিট যোগ হয়েছে',
+      one: '১টি ইউনিট যোগ হয়েছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unitsAlreadyThere => 'এই ইউনিটগুলো আগে থেকেই আছে';
+
+  @override
+  String get quickLineTitle => 'এককালীন পণ্য';
+
+  @override
+  String get quickLineHelp =>
+      'শুধু এই বিলে থাকবে। পণ্যের তালিকায় সেভ হবে না, স্টকেও কোনো পরিবর্তন হবে না।';
+
+  @override
+  String get quickLineAdd => 'বিলে যোগ করুন';
+
+  @override
+  String get quickLineBadge => 'এককালীন';
+
+  @override
   String get saveSettings => 'সেটিংস সেভ করুন';
 
   @override
@@ -3409,6 +3526,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pdfInvoiceTitle => 'ইনভয়েস';
+
+  @override
+  String get pdfCashMemoTitle => 'ক্যাশ মেমো';
+
+  @override
+  String get pdfTerms => 'শর্তাবলি';
 
   @override
   String get pdfPurchaseTitle => 'ক্রয় বিল';

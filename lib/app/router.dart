@@ -32,6 +32,7 @@ import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_list_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/staff/staff_screens.dart';
+import '../features/store/invoice_settings_screen.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
 import '../features/warranty/claim_screens.dart';
@@ -204,6 +205,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/categories', (_) => const CategoriesScreen()),
       _page('/units', (_) => const UnitsScreen()),
       _page('/item-settings', (_) => const ItemSettingsScreen()),
+      _page('/invoice-settings', (_) => const InvoiceSettingsScreen()),
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
       _page('/api-keys', (_) => const ApiKeysScreen()),

@@ -43,6 +43,15 @@ class CartLine {
   int? warrantyDays;
   final Map<String, String> customFields;
 
+  /// A line typed straight onto the bill: it has no catalog item, so it
+  /// moves no stock and is not saved to Items (docs/INVOICE_PLAN.md).
+  bool get isOneOff => item.id.isEmpty;
+
+  /// The synthetic item behind a one-off line. Stock management is off, so
+  /// nothing on the till treats it as something to count.
+  static Item oneOffItem(String name, int price) =>
+      Item(id: '', name: name, salePrice: price, stockManagement: false);
+
   bool get hasSecondary => item.hasSecondaryUnit;
   int get primaryPrice => item.salePrice;
   int get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
@@ -54,7 +63,9 @@ class CartLine {
   int get baseQuantity => (!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity;
 
   Map<String, dynamic> toPayload() => {
-        'itemId': item.id,
+        // A one-off line sends no itemId; the server keeps the name on the
+        // invoice and skips every stock write for it.
+        if (!isOneOff) 'itemId': item.id,
         'itemName': item.name,
         'quantity': quantity,
         'unitPrice': unitPrice,
@@ -377,6 +388,46 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (item == null || !mounted) return;
     _addItem(item);
     if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
+  }
+
+  /// A line typed onto this bill only: a name and a price, no catalog item,
+  /// no stock (docs/INVOICE_PLAN.md). For the odd repair charge, delivery fee
+  /// or one-time item a shop does not want in its catalog.
+  Future<void> _addOneOffLine() async {
+    final name = TextEditingController();
+    final price = TextEditingController();
+    final quantity = TextEditingController(text: '1');
+    final added = await showAppSheet<bool>(
+      context,
+      title: context.l10n.quickLineTitle,
+      subtitle: context.l10n.quickLineHelp,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AppTextField(controller: name, label: sheetContext.l10n.name, isRequired: true, autofocus: true, textCapitalization: TextCapitalization.words),
+          const SizedBox(height: Insets.md),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: MoneyField(controller: price, label: sheetContext.l10n.salePrice, isRequired: true)),
+            const SizedBox(width: Insets.sm),
+            Expanded(child: IntField(controller: quantity, label: sheetContext.l10n.quantity)),
+          ]),
+          const SizedBox(height: Insets.lg),
+          FilledButton(
+            onPressed: () => Navigator.pop(sheetContext, true),
+            child: Text(sheetContext.l10n.quickLineAdd),
+          ),
+        ]),
+      ),
+    );
+    if (added != true || !mounted) return;
+    final label = name.text.trim();
+    final amount = parseMoney(price.text);
+    final count = int.tryParse(quantity.text) ?? 1;
+    if (label.isEmpty || amount <= 0 || count < 1) return;
+    setState(() {
+      _lines.add(CartLine(item: CartLine.oneOffItem(label, amount), quantity: count, unitPrice: amount));
+    });
+    await _saveDraft();
   }
 
   void _removeLine(CartLine line) {
@@ -758,7 +809,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               ),
             ],
           ),
-          const SizedBox(height: Insets.md),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _addOneOffLine,
+              icon: const Icon(AppIcons.add, size: 18),
+              label: Text(context.l10n.quickLineTitle),
+            ),
+          ),
+          const SizedBox(height: Insets.xs),
           if (_lines.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
@@ -996,13 +1055,14 @@ class _LineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
                 ),
-                if (line.warrantyLabel != null || line.hasSecondary || overStock) ...[
+                if (line.isOneOff || line.warrantyLabel != null || line.hasSecondary || overStock) ...[
                   const SizedBox(height: Insets.sm),
                   Wrap(
                     spacing: Insets.sm,
                     runSpacing: Insets.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
+                      if (line.isOneOff) StatusChip('one-off', label: context.l10n.quickLineBadge, tone: Tone.neutral, dense: true),
                       if (line.warrantyLabel != null)
                         StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
                       if (line.hasSecondary)

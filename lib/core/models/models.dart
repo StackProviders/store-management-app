@@ -197,6 +197,147 @@ class ItemSettings {
       );
 }
 
+/// Paper an invoice prints on. A5 is the "medium" size most counters use;
+/// the rolls are thermal receipt printers.
+enum InvoicePaper { a4, a5, roll80, roll58 }
+
+/// What the document calls itself.
+enum InvoiceDocumentTitle { invoice, cashMemo, both }
+
+/// How this store's invoices are laid out, shared by the web and the app so
+/// one sale prints the same from either (`organization.metadata
+/// .invoiceSettings`, docs/INVOICE_PLAN.md §2).
+///
+/// Every default is what the invoice printed before this setting existed, so
+/// a store that has never opened the settings sees no change — except the
+/// paper, which the shop asked to be the medium size.
+class InvoiceSettings {
+  const InvoiceSettings({
+    this.paper = InvoicePaper.a5,
+    this.documentTitle = InvoiceDocumentTitle.invoice,
+    this.storePhone = '',
+    this.storeAddress = '',
+    this.showLogo = true,
+    this.showCustomerPhone = true,
+    this.showCustomerAddress = true,
+    this.showBarcode = true,
+    this.showAmountInWords = true,
+    this.showPaymentStatusStamp = true,
+    this.showSignatures = true,
+    this.showTotalQuantity = true,
+    this.footerNote = '',
+    this.termsNote = '',
+  });
+
+  final InvoicePaper paper;
+  final InvoiceDocumentTitle documentTitle;
+  /// The store's own contact line under its name; empty prints nothing.
+  final String storePhone;
+  final String storeAddress;
+
+  final bool showLogo;
+  final bool showCustomerPhone;
+  final bool showCustomerAddress;
+  final bool showBarcode;
+  final bool showAmountInWords;
+
+  /// The PAID / PARTIAL / UNPAID rubber stamp.
+  final bool showPaymentStatusStamp;
+  final bool showSignatures;
+  final bool showTotalQuantity;
+
+  /// Free text under the totals ("Goods once sold are not returnable").
+  final String footerNote;
+  final String termsNote;
+
+  static const defaults = InvoiceSettings();
+
+  factory InvoiceSettings.fromJson(Json json) => InvoiceSettings(
+        paper: switch (json.str('paper', 'a5')) {
+          'a4' => InvoicePaper.a4,
+          'roll80' => InvoicePaper.roll80,
+          'roll58' => InvoicePaper.roll58,
+          _ => InvoicePaper.a5,
+        },
+        documentTitle: switch (json.str('documentTitle', 'invoice')) {
+          'cash_memo' => InvoiceDocumentTitle.cashMemo,
+          'both' => InvoiceDocumentTitle.both,
+          _ => InvoiceDocumentTitle.invoice,
+        },
+        storePhone: json.str('storePhone', ''),
+        storeAddress: json.str('storeAddress', ''),
+        showLogo: json.boolean('showLogo', true),
+        showCustomerPhone: json.boolean('showCustomerPhone', true),
+        showCustomerAddress: json.boolean('showCustomerAddress', true),
+        showBarcode: json.boolean('showBarcode', true),
+        showAmountInWords: json.boolean('showAmountInWords', true),
+        showPaymentStatusStamp: json.boolean('showPaymentStatusStamp', true),
+        showSignatures: json.boolean('showSignatures', true),
+        showTotalQuantity: json.boolean('showTotalQuantity', true),
+        footerNote: json.str('footerNote', ''),
+        termsNote: json.str('termsNote', ''),
+      );
+
+  Json toJson() => {
+        'paper': switch (paper) {
+          InvoicePaper.a4 => 'a4',
+          InvoicePaper.a5 => 'a5',
+          InvoicePaper.roll80 => 'roll80',
+          InvoicePaper.roll58 => 'roll58',
+        },
+        'documentTitle': switch (documentTitle) {
+          InvoiceDocumentTitle.invoice => 'invoice',
+          InvoiceDocumentTitle.cashMemo => 'cash_memo',
+          InvoiceDocumentTitle.both => 'both',
+        },
+        'storePhone': storePhone,
+        'storeAddress': storeAddress,
+        'showLogo': showLogo,
+        'showCustomerPhone': showCustomerPhone,
+        'showCustomerAddress': showCustomerAddress,
+        'showBarcode': showBarcode,
+        'showAmountInWords': showAmountInWords,
+        'showPaymentStatusStamp': showPaymentStatusStamp,
+        'showSignatures': showSignatures,
+        'showTotalQuantity': showTotalQuantity,
+        'footerNote': footerNote,
+        'termsNote': termsNote,
+      };
+
+  InvoiceSettings copyWith({
+    InvoicePaper? paper,
+    InvoiceDocumentTitle? documentTitle,
+    String? storePhone,
+    String? storeAddress,
+    bool? showLogo,
+    bool? showCustomerPhone,
+    bool? showCustomerAddress,
+    bool? showBarcode,
+    bool? showAmountInWords,
+    bool? showPaymentStatusStamp,
+    bool? showSignatures,
+    bool? showTotalQuantity,
+    String? footerNote,
+    String? termsNote,
+  }) =>
+      InvoiceSettings(
+        paper: paper ?? this.paper,
+        documentTitle: documentTitle ?? this.documentTitle,
+        storePhone: storePhone ?? this.storePhone,
+        storeAddress: storeAddress ?? this.storeAddress,
+        showLogo: showLogo ?? this.showLogo,
+        showCustomerPhone: showCustomerPhone ?? this.showCustomerPhone,
+        showCustomerAddress: showCustomerAddress ?? this.showCustomerAddress,
+        showBarcode: showBarcode ?? this.showBarcode,
+        showAmountInWords: showAmountInWords ?? this.showAmountInWords,
+        showPaymentStatusStamp: showPaymentStatusStamp ?? this.showPaymentStatusStamp,
+        showSignatures: showSignatures ?? this.showSignatures,
+        showTotalQuantity: showTotalQuantity ?? this.showTotalQuantity,
+        footerNote: footerNote ?? this.footerNote,
+        termsNote: termsNote ?? this.termsNote,
+      );
+}
+
 /// GET /stores/current — everything permission-aware UI needs.
 class StoreContext {
   const StoreContext({
@@ -210,6 +351,7 @@ class StoreContext {
     required this.viewPurchasePrice,
     required this.manageAllSales,
     required this.itemSettings,
+    this.invoiceSettings = InvoiceSettings.defaults,
   });
 
   final String id;
@@ -228,6 +370,10 @@ class StoreContext {
   final bool manageAllSales;
   final ItemSettings itemSettings;
 
+  /// How this store's invoices print. Absent until the server starts sending
+  /// it, in which case the defaults apply (docs/INVOICE_PLAN.md §3 step 1).
+  final InvoiceSettings invoiceSettings;
+
   factory StoreContext.fromJson(Json json) {
     final store = json.obj('store');
     final rawPermissions = json.obj('permissions');
@@ -245,6 +391,7 @@ class StoreContext {
       viewPurchasePrice: json.obj('criteria').boolean('viewPurchasePrice'),
       manageAllSales: json.obj('criteria').boolean('manageAllSales'),
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
+      invoiceSettings: InvoiceSettings.fromJson(json.obj('invoiceSettings')),
     );
   }
 

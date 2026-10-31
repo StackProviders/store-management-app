@@ -114,17 +114,55 @@ void main() {
   group('documents', () {
     testWidgets('an English invoice with Latin names is all vector text', (tester) async {
       _useLanguage('en');
-      final pdf = await _build(tester, () => buildInvoicePdf(_invoice()), 'invoice_a4_en');
+      final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a4), 'invoice_a4_en');
       expect(_images(pdf), 0);
     });
 
-    testWidgets('Bangla text is drawn shaped, on A4 and the 80 mm receipt', (tester) async {
+    testWidgets('every paper renders, in both languages', (tester) async {
+      for (final language in ['en', 'bn']) {
+        _useLanguage(language);
+        final invoice = language == 'bn'
+            ? _invoice(partyName: 'মোঃ রহিম উদ্দিন', item: 'স্মার্টফোন চার্জার (দ্রুত)')
+            : _invoice();
+        for (final format in InvoiceFormat.values) {
+          final pdf = await _build(tester, () => buildInvoicePdf(invoice, format: format), 'invoice_${format.name}_$language');
+          expect(pdf, isNotEmpty, reason: '${format.name} in $language');
+        }
+      }
+    });
+
+    testWidgets('Bangla text is drawn shaped, on the sheet and the 80 mm receipt', (tester) async {
       _useLanguage('bn');
       final invoice = _invoice(partyName: 'মোঃ রহিম উদ্দিন', item: 'স্মার্টফোন চার্জার (দ্রুত)');
-      final a4 = await _build(tester, () => buildInvoicePdf(invoice), 'invoice_a4_bn');
+      final a4 = await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.a4), 'invoice_a4_bn');
       final roll = await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.roll80), 'invoice_roll_bn');
       expect(_images(a4), greaterThan(10));
       expect(_images(roll), greaterThan(10));
+    });
+
+    testWidgets('a cash memo is titled and trimmed by the store settings', (tester) async {
+      _useLanguage('en');
+      const settings = InvoiceSettings(
+        documentTitle: InvoiceDocumentTitle.cashMemo,
+        showSignatures: false,
+        showPaymentStatusStamp: false,
+        showBarcode: false,
+        storePhone: '01711-000000',
+        storeAddress: 'Bogura',
+        footerNote: 'Goods once sold are not returnable.',
+      );
+      final memo = await _build(
+        tester,
+        () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a5, settings: settings),
+        'cash_memo_a5_en',
+      );
+      final roll = await _build(
+        tester,
+        () => buildInvoicePdf(_invoice(), format: InvoiceFormat.roll58, settings: settings),
+        'cash_memo_roll58_en',
+      );
+      expect(memo, isNotEmpty);
+      expect(roll, isNotEmpty);
     });
 
     testWidgets('a receipt and a statement in Bangla', (tester) async {

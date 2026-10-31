@@ -22,13 +22,31 @@ final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref,
   return Sale.fromJson(json);
 });
 
+/// The paper a format prints on, in the app's language.
+String invoiceFormatLabel(AppLocalizations l10n, InvoiceFormat format) => switch (format) {
+      InvoiceFormat.a4 => l10n.a4Invoice,
+      InvoiceFormat.a5 => l10n.a5Invoice,
+      InvoiceFormat.roll80 => l10n.receipt80mm,
+      InvoiceFormat.roll58 => l10n.receipt58mm,
+    };
+
+IconData _formatIcon(InvoiceFormat format) => format.isRoll ? AppIcons.receipt : AppIcons.document;
+
 Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print}) async {
   final invoice = await runWithProgress(context, () => ref.read(apiClientProvider).getJson(path));
   if (invoice == null || !context.mounted) return;
-  // App settings → Invoice format; "ask" shows the choice every time.
+  final store = ref.read(storeProvider);
+  // How this store lays its invoices out; shared with the web
+  // (docs/INVOICE_PLAN.md). Absent until the server sends it, so defaults.
+  final settings = store?.invoiceSettings ?? InvoiceSettings.defaults;
+  // App settings → Invoice format picks the paper on this device;
+  // "store" follows the store's own setting and "ask" chooses every time.
   final preferred = switch (ref.read(appPrefsProvider).invoiceFormat) {
     'a4' => InvoiceFormat.a4,
+    'a5' => InvoiceFormat.a5,
     'roll80' => InvoiceFormat.roll80,
+    'roll58' => InvoiceFormat.roll58,
+    'store' => InvoiceFormatX.of(settings.paper),
     _ => null,
   };
   final format = preferred ??
@@ -36,15 +54,15 @@ Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String pat
         context,
         title: print ? context.l10n.printAs : context.l10n.shareAs,
         options: InvoiceFormat.values,
-        label: (f) => f == InvoiceFormat.a4 ? context.l10n.a4Invoice : context.l10n.receipt80mm,
-        icon: (f) => f == InvoiceFormat.a4 ? AppIcons.document : AppIcons.expense,
+        label: (f) => invoiceFormatLabel(context.l10n, f),
+        icon: _formatIcon,
       );
   if (format == null) return;
   try {
     if (print) {
-      await printInvoice(invoice, format: format);
+      await printInvoice(invoice, format: format, settings: settings);
     } else {
-      await shareInvoice(invoice, format: format);
+      await shareInvoice(invoice, format: format, settings: settings);
     }
   } catch (error) {
     if (context.mounted) showError(context, error);

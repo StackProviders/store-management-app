@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../l10n/l10n.dart';
+import '../models/models.dart';
 import '../utils/amount_words.dart';
 import '../utils/dates.dart';
 import '../utils/json.dart';
@@ -12,7 +13,29 @@ import '../utils/money.dart';
 import '../widgets/form_fields.dart' show paymentMethodLabel;
 import 'pdf_kit.dart';
 
-enum InvoiceFormat { a4, roll80 }
+/// The papers an invoice can be printed on. A5 is the medium sheet most
+/// counters use; the rolls are thermal receipt printers
+/// (docs/INVOICE_PLAN.md).
+enum InvoiceFormat { a4, a5, roll80, roll58 }
+
+extension InvoiceFormatX on InvoiceFormat {
+  bool get isRoll => this == InvoiceFormat.roll80 || this == InvoiceFormat.roll58;
+
+  PdfPageFormat get page => switch (this) {
+        InvoiceFormat.a4 => PdfPageFormat.a4,
+        InvoiceFormat.a5 => PdfPageFormat.a5,
+        InvoiceFormat.roll80 => PdfPageFormat.roll80,
+        InvoiceFormat.roll58 => PdfPageFormat.roll57,
+      };
+
+  /// The paper this store prints on by default.
+  static InvoiceFormat of(InvoicePaper paper) => switch (paper) {
+        InvoicePaper.a4 => InvoiceFormat.a4,
+        InvoicePaper.a5 => InvoiceFormat.a5,
+        InvoicePaper.roll80 => InvoiceFormat.roll80,
+        InvoicePaper.roll58 => InvoiceFormat.roll58,
+      };
+}
 
 /// Store logo for document headers; null when offline or missing.
 Future<pw.ImageProvider?> loadPdfLogo(String? url) async {
@@ -27,25 +50,38 @@ Future<pw.ImageProvider?> loadPdfLogo(String? url) async {
 /// Builds an invoice/receipt PDF from the server's InvoiceData
 /// (`GET /sales/:id/invoice`, same shape as web lib/invoice-utils.ts), in the
 /// app's language: A4 for printing and sharing, or an 80 mm thermal receipt.
-Future<Uint8List> buildInvoicePdf(Json invoice, {InvoiceFormat format = InvoiceFormat.a4}) async {
+Future<Uint8List> buildInvoicePdf(
+  Json invoice, {
+  InvoiceFormat format = InvoiceFormat.a5,
+  InvoiceSettings settings = InvoiceSettings.defaults,
+}) async {
   final kit = await PdfKit.load();
-  final logo = await loadPdfLogo(invoice.strOrNull('orgLogo'));
-  final view = _InvoiceView.from(invoice);
+  final view = _InvoiceView.from(invoice, settings: settings);
+  final logo = settings.showLogo ? await loadPdfLogo(invoice.strOrNull('orgLogo')) : null;
   return kit.render(
     title: '${view.title} ${view.reference}',
     author: view.storeName,
-    compose: (doc) => doc.addPage(format == InvoiceFormat.roll80 ? _roll(kit, view, logo) : _a4(kit, view, logo)),
+    compose: (doc) => doc.addPage(format.isRoll ? _roll(kit, view, logo, format) : _sheet(kit, view, logo, format)),
   );
 }
 
-Future<void> printInvoice(Json invoice, {InvoiceFormat format = InvoiceFormat.a4}) => Printing.layoutPdf(
+Future<void> printInvoice(
+  Json invoice, {
+  InvoiceFormat format = InvoiceFormat.a5,
+  InvoiceSettings settings = InvoiceSettings.defaults,
+}) =>
+    Printing.layoutPdf(
       name: invoice.str('referenceNumber', 'invoice'),
-      format: format == InvoiceFormat.roll80 ? PdfPageFormat.roll80 : PdfPageFormat.a4,
-      onLayout: (_) => buildInvoicePdf(invoice, format: format),
+      format: format.page,
+      onLayout: (_) => buildInvoicePdf(invoice, format: format, settings: settings),
     );
 
-Future<void> shareInvoice(Json invoice, {InvoiceFormat format = InvoiceFormat.a4}) async {
-  final bytes = await buildInvoicePdf(invoice, format: format);
+Future<void> shareInvoice(
+  Json invoice, {
+  InvoiceFormat format = InvoiceFormat.a5,
+  InvoiceSettings settings = InvoiceSettings.defaults,
+}) async {
+  final bytes = await buildInvoicePdf(invoice, format: format, settings: settings);
   await Printing.sharePdf(bytes: bytes, filename: '${invoice.str('referenceNumber', 'invoice')}.pdf');
 }
 
@@ -81,9 +117,10 @@ class _InvoiceView {
     required this.paymentStatus,
     required this.paymentMethod,
     required this.notes,
+    required this.settings,
   });
 
-  factory _InvoiceView.from(Json invoice) {
+  factory _InvoiceView.from(Json invoice, {required InvoiceSettings settings}) {
     final l10n = currentL10n;
     final lines = [
       for (final line in invoice.objList('items'))
@@ -120,6 +157,7 @@ class _InvoiceView {
       paymentStatus: invoice.str('paymentStatus'),
       paymentMethod: method == null ? null : paymentMethodLabel(method),
       notes: invoice.strOrNull('notes'),
+      settings: settings,
     );
   }
 
@@ -142,6 +180,7 @@ class _InvoiceView {
   final String paymentStatus;
   final String? paymentMethod;
   final String? notes;
+  final InvoiceSettings settings;
 
   bool get isPurchase => type.startsWith('purchase');
   int get due => (total - paid).clamp(0, total);
@@ -155,7 +194,13 @@ class _InvoiceView {
       'purchase' => l10n.pdfPurchaseTitle,
       'sale-return' => l10n.pdfSalesReturnTitle,
       'purchase-return' => l10n.pdfPurchaseReturnTitle,
-      _ => l10n.pdfInvoiceTitle,
+      // Only a sale is a cash memo; a purchase bill or a return keeps its
+      // own name whatever the store calls its sales documents.
+      _ => switch (settings.documentTitle) {
+          InvoiceDocumentTitle.cashMemo => l10n.pdfCashMemoTitle,
+          InvoiceDocumentTitle.both => '${l10n.pdfInvoiceTitle} / ${l10n.pdfCashMemoTitle}',
+          InvoiceDocumentTitle.invoice => l10n.pdfInvoiceTitle,
+        },
     };
   }
 
@@ -177,94 +222,194 @@ class _InvoiceView {
   double get tracking => bangla ? 0 : 1.4;
 
   /// Code 128 only carries printable ASCII.
-  bool get hasBarcode => reference.isNotEmpty && RegExp(r'^[\x20-\x7E]+$').hasMatch(reference);
+  bool get hasBarcode =>
+      settings.showBarcode && reference.isNotEmpty && RegExp(r'^[\x20-\x7E]+$').hasMatch(reference);
+
+  /// The store's own contact line under its name, when there is one to print.
+  String? get storeContact {
+    final parts = [settings.storePhone.trim(), settings.storeAddress.trim()].where((p) => p.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  /// Free text the store prints on every document (terms, a returns policy).
+  List<String> get footerNotes => [
+        if (settings.termsNote.trim().isNotEmpty) settings.termsNote.trim(),
+        if (settings.footerNote.trim().isNotEmpty) settings.footerNote.trim(),
+      ];
 }
 
-// ── A4 ─────────────────────────────────────────────────────────────────────
+// -- Sheet: A4 and the A5 medium invoice ------------------------------------
 
-const _colNo = 26.0;
-const _colQty = 58.0;
-const _colRate = 80.0;
-const _colAmount = 88.0;
+/// What differs between the full sheet and the medium one.
+///
+/// The A5 invoice is a tighter layout rather than a shrunken A4: narrower
+/// number columns, smaller margins, and type sized so a line's serial and
+/// warranty still read at arm's length on half a page.
+class _Sheet {
+  const _Sheet({
+    required this.margin,
+    required this.storeName,
+    required this.title,
+    required this.body,
+    required this.small,
+    required this.micro,
+    required this.colNo,
+    required this.colQty,
+    required this.colRate,
+    required this.colAmount,
+    required this.logo,
+    required this.gap,
+    required this.totals,
+    required this.barcode,
+    required this.signatureGap,
+  });
 
-pw.MultiPage _a4(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo) {
+  final pw.EdgeInsets margin;
+  final double storeName;
+  final double title;
+  final double body;
+  final double small;
+  final double micro;
+  final double colNo;
+  final double colQty;
+  final double colRate;
+  final double colAmount;
+  final double logo;
+  final double gap;
+  final double totals;
+  final double barcode;
+  final double signatureGap;
+
+  static const a4 = _Sheet(
+    margin: pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
+    storeName: 20,
+    title: 10.5,
+    body: 10,
+    small: 9.5,
+    micro: 8,
+    colNo: 26,
+    colQty: 58,
+    colRate: 80,
+    colAmount: 88,
+    logo: 54,
+    gap: 14,
+    totals: 236,
+    barcode: 150,
+    signatureGap: 56,
+  );
+
+  static const a5 = _Sheet(
+    margin: pw.EdgeInsets.fromLTRB(24, 20, 24, 16),
+    storeName: 15,
+    title: 8.5,
+    body: 8.5,
+    small: 8,
+    micro: 7,
+    colNo: 18,
+    colQty: 44,
+    colRate: 58,
+    colAmount: 66,
+    logo: 40,
+    gap: 10,
+    totals: 184,
+    barcode: 108,
+    signatureGap: 34,
+  );
+}
+
+pw.MultiPage _sheet(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat format) {
   final l10n = currentL10n;
+  final m = format == InvoiceFormat.a5 ? _Sheet.a5 : _Sheet.a4;
   return pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
+    pageFormat: format.page,
+    margin: m.margin,
     header: (context) => context.pageNumber == 1
         ? pw.SizedBox()
         : pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 12),
+            padding: pw.EdgeInsets.only(bottom: m.gap - 2),
             child: pw.Row(children: [
-              pw.Expanded(child: kit.text(v.storeName, size: 9, bold: true, color: PdfInk.muted)),
-              kit.text('${v.title} · ${v.reference}', size: 9, color: PdfInk.muted),
+              pw.Expanded(child: kit.text(v.storeName, size: m.micro + 1, bold: true, color: PdfInk.muted)),
+              kit.text('${v.title} - ${v.reference}', size: m.micro + 1, color: PdfInk.muted),
             ]),
           ),
     footer: (context) => pw.Column(children: [
       pw.Container(height: 0.6, color: PdfInk.line),
       pw.SizedBox(height: 6),
       pw.Row(children: [
-        pw.Expanded(child: kit.text(v.isPurchase ? v.storeName : l10n.pdfThanksShopping, size: 8.5, color: PdfInk.muted)),
-        kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)), size: 8.5, color: PdfInk.muted),
+        pw.Expanded(child: kit.text(v.isPurchase ? v.storeName : l10n.pdfThanksShopping, size: m.micro + 0.5, color: PdfInk.muted)),
+        kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)), size: m.micro + 0.5, color: PdfInk.muted),
       ]),
     ]),
     build: (context) => [
-      _a4Header(kit, v, logo),
-      pw.SizedBox(height: 14),
+      _sheetHeader(kit, v, logo, m),
+      pw.SizedBox(height: m.gap),
       pw.Container(height: 2, color: PdfInk.brand),
-      pw.SizedBox(height: 14),
-      _a4Party(kit, v),
-      pw.SizedBox(height: 16),
-      _tableHeader(kit),
-      for (var i = 0; i < v.lines.length; i++) _tableRow(kit, i, v.lines[i]),
-      pw.SizedBox(height: 14),
-      _a4Summary(kit, v),
+      pw.SizedBox(height: m.gap),
+      _sheetParty(kit, v, m),
+      pw.SizedBox(height: m.gap + 2),
+      _tableHeader(kit, m),
+      for (var i = 0; i < v.lines.length; i++) _tableRow(kit, i, v.lines[i], m),
+      pw.SizedBox(height: m.gap),
+      _sheetSummary(kit, v, m),
       if (v.notes != null) ...[
-        pw.SizedBox(height: 14),
-        pw.Container(
-          width: double.infinity,
-          padding: const pw.EdgeInsets.all(10),
-          decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfInk.line, width: 0.8), borderRadius: pw.BorderRadius.circular(6)),
-          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            kit.text(v.caps(l10n.notes), size: 8, bold: true, color: PdfInk.muted, letterSpacing: v.tracking / 2),
-            pw.SizedBox(height: 3),
-            kit.text(v.notes!, size: 9.5),
-          ]),
-        ),
+        pw.SizedBox(height: m.gap),
+        _noteBox(kit, v, m, l10n.notes, v.notes!),
       ],
-      pw.SizedBox(height: 56),
-      pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-        _signature(kit, v.isPurchase ? l10n.pdfSupplierSignature : l10n.pdfCustomerSignature),
-        _signature(kit, l10n.pdfAuthorizedSignature),
-      ]),
+      for (final note in v.footerNotes) ...[
+        pw.SizedBox(height: m.gap - 4),
+        _noteBox(kit, v, m, l10n.pdfTerms, note),
+      ],
+      if (v.settings.showSignatures) ...[
+        pw.SizedBox(height: m.signatureGap),
+        pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
+          _signature(kit, v.isPurchase ? l10n.pdfSupplierSignature : l10n.pdfCustomerSignature),
+          _signature(kit, l10n.pdfAuthorizedSignature),
+        ]),
+      ],
     ],
   );
 }
 
-pw.Widget _a4Header(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo) {
+/// Free text the store prints on every document (terms, a thank-you note).
+pw.Widget _noteBox(PdfKit kit, _InvoiceView v, _Sheet m, String label, String body) => pw.Container(
+      width: double.infinity,
+      padding: pw.EdgeInsets.all(m.gap - 4),
+      decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfInk.line, width: 0.8), borderRadius: pw.BorderRadius.circular(6)),
+      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        kit.text(v.caps(label), size: m.micro, bold: true, color: PdfInk.muted, letterSpacing: v.tracking / 2),
+        pw.SizedBox(height: 3),
+        kit.text(body, size: m.small),
+      ]),
+    );
+
+pw.Widget _sheetHeader(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, _Sheet m) {
   final l10n = currentL10n;
   pw.Widget meta(String label, String value, {bool bold = false}) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 2),
         child: pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
-          kit.text(label, size: 9, color: PdfInk.muted),
+          kit.text(label, size: m.micro + 1, color: PdfInk.muted),
           pw.SizedBox(width: 6),
-          kit.text(value, size: 9.5, bold: bold),
+          kit.text(value, size: m.small, bold: bold),
         ]),
       );
   return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-    if (logo != null) pw.Container(width: 54, height: 54, margin: const pw.EdgeInsets.only(right: 12), child: pw.Image(logo, fit: pw.BoxFit.contain)),
+    if (logo != null)
+      pw.Container(width: m.logo, height: m.logo, margin: const pw.EdgeInsets.only(right: 12), child: pw.Image(logo, fit: pw.BoxFit.contain)),
     pw.Expanded(
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        kit.text(v.storeName, size: 20, bold: true, color: PdfInk.text),
+        kit.text(v.storeName, size: m.storeName, bold: true, color: PdfInk.text),
+        if (v.storeContact != null) ...[
+          pw.SizedBox(height: 2),
+          kit.text(v.storeContact!, size: m.micro + 1, color: PdfInk.muted),
+        ],
         pw.SizedBox(height: 4),
-        kit.text(v.title, size: 10.5, bold: true, color: PdfInk.brand, letterSpacing: v.tracking),
+        kit.text(v.title, size: m.title, bold: true, color: PdfInk.brand, letterSpacing: v.tracking),
       ]),
     ),
     pw.SizedBox(width: 16),
     pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
       if (v.hasBarcode) ...[
-        pw.BarcodeWidget(barcode: pw.Barcode.code128(), data: v.reference, width: 150, height: 32, drawText: false),
+        pw.BarcodeWidget(barcode: pw.Barcode.code128(), data: v.reference, width: m.barcode, height: m.logo * 0.6, drawText: false),
         pw.SizedBox(height: 6),
       ],
       meta(l10n.pdfInvoiceNo, v.reference, bold: true),
@@ -274,55 +419,59 @@ pw.Widget _a4Header(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo) {
   ]);
 }
 
-pw.Widget _a4Party(PdfKit kit, _InvoiceView v) {
+pw.Widget _sheetParty(PdfKit kit, _InvoiceView v, _Sheet m) {
   return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
     pw.Expanded(
       child: pw.Container(
-        padding: const pw.EdgeInsets.fromLTRB(12, 9, 12, 10),
+        padding: pw.EdgeInsets.fromLTRB(12, m.gap - 5, 12, m.gap - 4),
         decoration: pw.BoxDecoration(color: PdfInk.brandTint, borderRadius: pw.BorderRadius.circular(6)),
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          kit.text(v.caps(v.partyLabel), size: 8, bold: true, color: PdfInk.brand, letterSpacing: v.tracking / 2),
+          kit.text(v.caps(v.partyLabel), size: m.micro, bold: true, color: PdfInk.brand, letterSpacing: v.tracking / 2),
           pw.SizedBox(height: 3),
-          kit.text(v.partyName, size: 12.5, bold: true),
-          if (v.phone != null) ...[pw.SizedBox(height: 2), kit.text(v.phone!, size: 9.5)],
-          if (v.address != null) ...[pw.SizedBox(height: 1), kit.text(v.address!, size: 9.5, color: PdfInk.muted)],
+          kit.text(v.partyName, size: m.body + 2.5, bold: true),
+          if (v.phone != null) ...[pw.SizedBox(height: 2), kit.text(v.phone!, size: m.small)],
+          if (v.address != null) ...[pw.SizedBox(height: 1), kit.text(v.address!, size: m.small, color: PdfInk.muted)],
         ]),
       ),
     ),
-    if (v.showStatus) ...[pw.SizedBox(width: 20), pw.Padding(padding: const pw.EdgeInsets.only(top: 8, right: 6), child: _stamp(kit, v))],
+    if (v.showStatus && v.settings.showPaymentStatusStamp) ...[
+      pw.SizedBox(width: 20),
+      pw.Padding(padding: const pw.EdgeInsets.only(top: 8, right: 6), child: _stamp(kit, v, m)),
+    ],
   ]);
 }
 
 /// The payment status as a rubber stamp, like the web invoice.
-pw.Widget _stamp(PdfKit kit, _InvoiceView v) {
+pw.Widget _stamp(PdfKit kit, _InvoiceView v, _Sheet m) {
   final (label, color) = v.status;
   return pw.Transform.rotate(
     angle: -0.07,
     child: pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      padding: pw.EdgeInsets.symmetric(horizontal: m.gap, vertical: 5),
       decoration: pw.BoxDecoration(border: pw.Border.all(color: color, width: 1.8), borderRadius: pw.BorderRadius.circular(5)),
-      child: kit.text(v.caps(label), size: 13, bold: true, color: color, letterSpacing: v.tracking),
+      child: kit.text(v.caps(label), size: m.body + 3, bold: true, color: color, letterSpacing: v.tracking),
     ),
   );
 }
 
-pw.Widget _tableHeader(PdfKit kit) {
+pw.Widget _tableHeader(PdfKit kit, _Sheet m) {
   final l10n = currentL10n;
-  pw.Widget cell(String text, {pw.TextAlign align = pw.TextAlign.left}) => kit.text(text, size: 9, bold: true, color: PdfColors.white, align: align);
+  pw.Widget cell(String text, {pw.TextAlign align = pw.TextAlign.left}) =>
+      kit.text(text, size: m.micro + 1, bold: true, color: PdfColors.white, align: align);
   return pw.Container(
     padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
     decoration: const pw.BoxDecoration(color: PdfInk.brand, borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(4))),
     child: pw.Row(children: [
-      pw.SizedBox(width: _colNo, child: cell('#')),
+      pw.SizedBox(width: m.colNo, child: cell('#')),
       pw.Expanded(child: cell(l10n.pdfDescription)),
-      pw.SizedBox(width: _colQty, child: cell(l10n.pdfQty, align: pw.TextAlign.right)),
-      pw.SizedBox(width: _colRate, child: cell(l10n.pdfRate, align: pw.TextAlign.right)),
-      pw.SizedBox(width: _colAmount, child: cell(l10n.pdfLineAmount, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colQty, child: cell(l10n.pdfQty, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colRate, child: cell(l10n.pdfRate, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colAmount, child: cell(l10n.pdfLineAmount, align: pw.TextAlign.right)),
     ]),
   );
 }
 
-pw.Widget _tableRow(PdfKit kit, int index, _Line line) {
+pw.Widget _tableRow(PdfKit kit, int index, _Line line, _Sheet m) {
   return pw.Container(
     padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
     decoration: pw.BoxDecoration(
@@ -330,42 +479,44 @@ pw.Widget _tableRow(PdfKit kit, int index, _Line line) {
       border: const pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6)),
     ),
     child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.SizedBox(width: _colNo, child: kit.text(formatNumber(index + 1), size: 9.5, color: PdfInk.muted)),
+      pw.SizedBox(width: m.colNo, child: kit.text(formatNumber(index + 1), size: m.small, color: PdfInk.muted)),
       pw.Expanded(
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          kit.text(line.name, size: 10, bold: true),
-          for (final detail in line.details) pw.Padding(padding: const pw.EdgeInsets.only(top: 1.5), child: kit.text(detail, size: 8.5, color: PdfInk.muted)),
+          kit.text(line.name, size: m.body, bold: true),
+          for (final detail in line.details)
+            pw.Padding(padding: const pw.EdgeInsets.only(top: 1.5), child: kit.text(detail, size: m.micro + 0.5, color: PdfInk.muted)),
         ]),
       ),
-      pw.SizedBox(width: _colQty, child: kit.text(line.quantity, size: 9.5, align: pw.TextAlign.right)),
-      pw.SizedBox(width: _colRate, child: kit.text(formatMoney(line.rate), size: 9.5, align: pw.TextAlign.right)),
-      pw.SizedBox(width: _colAmount, child: kit.text(formatMoney(line.amount), size: 10, bold: true, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colQty, child: kit.text(line.quantity, size: m.small, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colRate, child: kit.text(formatMoney(line.rate), size: m.small, align: pw.TextAlign.right)),
+      pw.SizedBox(width: m.colAmount, child: kit.text(formatMoney(line.amount), size: m.body, bold: true, align: pw.TextAlign.right)),
     ]),
   );
 }
 
-pw.Widget _a4Summary(PdfKit kit, _InvoiceView v) {
+pw.Widget _sheetSummary(PdfKit kit, _InvoiceView v, _Sheet m) {
   final l10n = currentL10n;
   pw.Widget labelled(String label, String value) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 8),
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          kit.text(v.caps(label), size: 8, bold: true, color: PdfInk.muted, letterSpacing: v.tracking / 2),
+          kit.text(v.caps(label), size: m.micro, bold: true, color: PdfInk.muted, letterSpacing: v.tracking / 2),
           pw.SizedBox(height: 2),
-          kit.text(value, size: 10),
+          kit.text(value, size: m.body),
         ]),
       );
   return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
     pw.Expanded(
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        labelled(l10n.pdfInWords, v.amountInWordsLine),
+        if (v.settings.showAmountInWords) labelled(l10n.pdfInWords, v.amountInWordsLine),
         if (v.paymentMethod != null) labelled(l10n.pdfPaymentMethod, v.paymentMethod!),
-        labelled(l10n.pdfTotalQty, formatNumber(v.totalQuantity)),
+        if (v.settings.showTotalQuantity) labelled(l10n.pdfTotalQty, formatNumber(v.totalQuantity)),
       ]),
     ),
     pw.SizedBox(width: 24),
-    pw.SizedBox(width: 236, child: _totals(kit, v, compact: false)),
+    pw.SizedBox(width: m.totals, child: _totals(kit, v, compact: false)),
   ]);
 }
+
 
 pw.Widget _totals(PdfKit kit, _InvoiceView v, {required bool compact}) {
   final l10n = currentL10n;
@@ -413,65 +564,92 @@ pw.Widget _signature(PdfKit kit, String label) => pw.Container(
       child: kit.text(label, size: 9, color: PdfInk.muted, align: pw.TextAlign.center),
     );
 
-// ── 80 mm receipt ──────────────────────────────────────────────────────────
+// -- Thermal roll: 80 mm and 58 mm ------------------------------------------
 
 /// One page as long as the receipt: a paper roll has no page breaks (and
 /// MultiPage can't lay out on an endless page).
-pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo) {
+///
+/// 58 mm is a little over half the width of 80 mm, so it drops the barcode
+/// and the customer's address and shrinks the type rather than wrapping
+/// every line. Thermal heads print grey and colour faint, so a roll stays
+/// black throughout.
+pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat format) {
   final l10n = currentL10n;
+  final narrow = format == InvoiceFormat.roll58;
+  final base = narrow ? 8.0 : 9.0;
+  final name = narrow ? 8.5 : 9.5;
+  final tiny = narrow ? 7.0 : 8.0;
   pw.Widget dashed() => pw.Container(
         margin: const pw.EdgeInsets.symmetric(vertical: 6),
         decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(width: 0.7, style: pw.BorderStyle.dashed))),
       );
   return pw.Page(
-    pageFormat: PdfPageFormat.roll80,
-    margin: const pw.EdgeInsets.fromLTRB(10, 12, 10, 14),
+    pageFormat: format.page,
+    margin: narrow ? const pw.EdgeInsets.fromLTRB(6, 10, 6, 12) : const pw.EdgeInsets.fromLTRB(10, 12, 10, 14),
     build: (context) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
       if (logo != null)
-        pw.Center(child: pw.Container(width: 40, height: 40, margin: const pw.EdgeInsets.only(bottom: 4), child: pw.Image(logo, fit: pw.BoxFit.contain))),
-      kit.text(v.storeName, size: 14, bold: true, align: pw.TextAlign.center),
+        pw.Center(
+          child: pw.Container(
+            width: narrow ? 32 : 40,
+            height: narrow ? 32 : 40,
+            margin: const pw.EdgeInsets.only(bottom: 4),
+            child: pw.Image(logo, fit: pw.BoxFit.contain),
+          ),
+        ),
+      kit.text(v.storeName, size: narrow ? 11.5 : 14, bold: true, align: pw.TextAlign.center),
+      if (v.storeContact != null) ...[
+        pw.SizedBox(height: 1),
+        kit.text(v.storeContact!, size: tiny, align: pw.TextAlign.center),
+      ],
       pw.SizedBox(height: 2),
-      kit.text(v.title, size: 9, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
+      kit.text(v.title, size: base, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
       pw.SizedBox(height: 6),
-      kit.text('${l10n.pdfInvoiceNo}: ${v.reference}', size: 9, bold: true, align: pw.TextAlign.center),
-      kit.text(formatDateTime(v.date), size: 9, align: pw.TextAlign.center),
-      if (v.hasBarcode)
+      kit.text('${l10n.pdfInvoiceNo}: ${v.reference}', size: base, bold: true, align: pw.TextAlign.center),
+      kit.text(formatDateTime(v.date), size: base, align: pw.TextAlign.center),
+      // A Code 128 of a useful length does not fit 58 mm legibly.
+      if (v.hasBarcode && !narrow)
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 5),
           child: pw.Center(child: pw.BarcodeWidget(barcode: pw.Barcode.code128(), data: v.reference, width: 160, height: 26, drawText: false)),
         ),
       dashed(),
-      kit.text(v.caps(v.partyLabel), size: 7.5, bold: true, letterSpacing: v.tracking / 2),
-      kit.text(v.partyName, size: 10, bold: true),
-      if (v.phone != null) kit.text(v.phone!, size: 9),
-      if (v.address != null) kit.text(v.address!, size: 9),
+      kit.text(v.caps(v.partyLabel), size: tiny - 0.5, bold: true, letterSpacing: v.tracking / 2),
+      kit.text(v.partyName, size: name, bold: true),
+      if (v.phone != null) kit.text(v.phone!, size: base),
+      if (v.address != null && !narrow) kit.text(v.address!, size: base),
       dashed(),
       pw.Row(children: [
-        pw.Expanded(child: kit.text(l10n.pdfDescription, size: 8.5, bold: true)),
-        kit.text(l10n.pdfLineAmount, size: 8.5, bold: true),
+        pw.Expanded(child: kit.text(l10n.pdfDescription, size: tiny + 0.5, bold: true)),
+        kit.text(l10n.pdfLineAmount, size: tiny + 0.5, bold: true),
       ]),
       pw.SizedBox(height: 2),
       for (final line in v.lines)
         pw.Padding(
           padding: const pw.EdgeInsets.symmetric(vertical: 3),
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            kit.text(line.name, size: 9.5, bold: true),
+            kit.text(line.name, size: name, bold: true),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: kit.text('${line.quantity} × ${formatMoney(line.rate)}', size: 9)),
-              kit.text(formatMoney(line.amount), size: 9.5, bold: true),
+              pw.Expanded(child: kit.text('${line.quantity} × ${formatMoney(line.rate)}', size: base)),
+              kit.text(formatMoney(line.amount), size: name, bold: true),
             ]),
-            for (final detail in line.details) kit.text(detail, size: 8),
+            for (final detail in line.details) kit.text(detail, size: tiny),
           ]),
         ),
       dashed(),
       _totals(kit, v, compact: true),
       pw.SizedBox(height: 6),
-      kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: 8.5),
-      if (v.paymentMethod != null) kit.text('${l10n.pdfPaymentMethod}: ${v.paymentMethod}', size: 8.5),
-      if (v.notes != null) ...[pw.SizedBox(height: 4), kit.text(v.notes!, size: 8.5)],
+      if (v.settings.showAmountInWords) kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: tiny + 0.5),
+      if (v.paymentMethod != null) kit.text('${l10n.pdfPaymentMethod}: ${v.paymentMethod}', size: tiny + 0.5),
+      if (v.settings.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatNumber(v.totalQuantity)}', size: tiny + 0.5),
+      if (v.notes != null) ...[pw.SizedBox(height: 4), kit.text(v.notes!, size: tiny + 0.5)],
       dashed(),
-      if (v.showStatus) kit.text(v.caps(v.status.$1), size: 10.5, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
-      if (!v.isPurchase) ...[pw.SizedBox(height: 4), kit.text(l10n.pdfThanksShopping, size: 9, align: pw.TextAlign.center)],
+      if (v.showStatus && v.settings.showPaymentStatusStamp)
+        kit.text(v.caps(v.status.$1), size: narrow ? 9.5 : 10.5, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
+      for (final note in v.footerNotes) ...[
+        pw.SizedBox(height: 4),
+        kit.text(note, size: tiny, align: pw.TextAlign.center),
+      ],
+      if (!v.isPurchase) ...[pw.SizedBox(height: 4), kit.text(l10n.pdfThanksShopping, size: base, align: pw.TextAlign.center)],
     ]),
   );
 }

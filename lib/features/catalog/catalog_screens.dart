@@ -7,6 +7,7 @@ import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/json.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -155,6 +156,22 @@ Future<void> _editCategory(BuildContext context, WidgetRef ref, Category? catego
 
 // ── Units ──────────────────────────────────────────────────────────────────
 
+/// Adds the units most shops keep (`POST /units/defaults`). The server skips
+/// the ones this store already has, by short name, and answers how many it
+/// actually added — so tapping twice is harmless and says so.
+Future<void> _addDefaultUnits(BuildContext context, WidgetRef ref) async {
+  final result = await runWithProgress(context, () => ref.read(apiClientProvider).post('/units/defaults'));
+  if (result == null || !context.mounted) return;
+  final added = Json.from(result as Map).integer('added');
+  await ref.read(catalogProvider.notifier).sync(full: true);
+  if (!context.mounted) return;
+  if (added > 0) {
+    showSuccess(context, context.l10n.unitsAdded(added));
+  } else {
+    showInfo(context, context.l10n.unitsAlreadyThere);
+  }
+}
+
 class UnitsScreen extends ConsumerWidget {
   const UnitsScreen({super.key});
 
@@ -177,14 +194,35 @@ class UnitsScreen extends ConsumerWidget {
         onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
         child: catalog.units.isEmpty
             ? ListView(children: [
-                const SizedBox(height: 100),
-                EmptyState(icon: AppIcons.units, title: context.l10n.noUnitsYet, message: context.l10n.noUnitsHelp),
+                const SizedBox(height: 80),
+                EmptyState(
+                  icon: AppIcons.units,
+                  title: context.l10n.noUnitsYet,
+                  message: context.l10n.noUnitsHelp,
+                  action: (store?.can('units', 'create') ?? false)
+                      ? FilledButton.icon(
+                          onPressed: () => _addDefaultUnits(context, ref),
+                          icon: const Icon(AppIcons.add),
+                          label: Text(context.l10n.addUsualUnits),
+                        )
+                      : null,
+                ),
               ])
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 96),
-                itemCount: catalog.units.length,
+                itemCount: catalog.units.length + ((store?.can('units', 'create') ?? false) ? 1 : 0),
                 separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
                 itemBuilder: (context, index) {
+                  // Last row: the usual units a shop keeps, for a store made
+                  // before new ones were seeded with them.
+                  if (index == catalog.units.length) {
+                    return ListTile(
+                      leading: IconTile(AppIcons.add, color: context.colors.primary, size: 40),
+                      title: Text(context.l10n.addUsualUnits, style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700)),
+                      subtitle: Text(context.l10n.addUsualUnitsHelp),
+                      onTap: () => _addDefaultUnits(context, ref),
+                    );
+                  }
                   final unit = catalog.units[index];
                   return ListTile(
                     leading: CircleAvatar(child: Text(unit.shortName.length > 3 ? unit.shortName.substring(0, 3) : unit.shortName)),

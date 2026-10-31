@@ -815,10 +815,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a4Invoice => 'A4 invoice';
 
   @override
+  String get a5Invoice => 'A5 invoice (medium)';
+
+  @override
   String get receipt80mm => '80 mm receipt';
 
   @override
   String get receipt80mmPrinter => '80 mm receipt (thermal printer)';
+
+  @override
+  String get receipt58mm => '58 mm receipt';
+
+  @override
+  String get receipt58mmPrinter => '58 mm receipt (thermal printer)';
 
   @override
   String get beepOnScan => 'Beep on scan';
@@ -3055,6 +3064,114 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaved => 'Settings saved';
 
   @override
+  String get invoiceSettingsTitle => 'Invoice settings';
+
+  @override
+  String get invoiceSettingsHelp =>
+      'How your invoices print. The web and the app read the same settings, so a sale looks the same from either.';
+
+  @override
+  String get invoicePaper => 'Paper';
+
+  @override
+  String get invoiceDocumentName => 'Document name';
+
+  @override
+  String get docTitleInvoice => 'Invoice';
+
+  @override
+  String get docTitleCashMemo => 'Cash memo';
+
+  @override
+  String get docTitleBoth => 'Invoice / Cash memo';
+
+  @override
+  String get storeContactSection => 'Store contact';
+
+  @override
+  String get storeContactHelp =>
+      'Printed under your store name. Leave empty to print nothing.';
+
+  @override
+  String get invoiceShowsSection => 'Show on the invoice';
+
+  @override
+  String get showStoreLogo => 'Store logo';
+
+  @override
+  String get showCustomerPhoneLabel => 'Customer phone';
+
+  @override
+  String get showCustomerAddressLabel => 'Customer address';
+
+  @override
+  String get showInvoiceBarcode => 'Invoice barcode';
+
+  @override
+  String get showAmountInWordsLabel => 'Amount in words';
+
+  @override
+  String get showPaidStamp => 'Paid / unpaid stamp';
+
+  @override
+  String get showSignatureLines => 'Signature lines';
+
+  @override
+  String get showTotalQuantityLabel => 'Total quantity';
+
+  @override
+  String get invoiceNotesSection => 'Printed on every invoice';
+
+  @override
+  String get invoiceTermsLabel => 'Terms';
+
+  @override
+  String get invoiceTermsHint => 'Goods once sold are not returnable.';
+
+  @override
+  String get invoiceFooterLabel => 'Footer note';
+
+  @override
+  String get invoiceFooterHint => 'Thank you for your business.';
+
+  @override
+  String get previewInvoice => 'Preview';
+
+  @override
+  String get addUsualUnits => 'Add the usual units';
+
+  @override
+  String get addUsualUnitsHelp =>
+      'Adds the units most shops keep: pieces, boxes, kilograms, litres, metres and the rest.';
+
+  @override
+  String unitsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units added',
+      one: '1 unit added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unitsAlreadyThere => 'You already have those units';
+
+  @override
+  String get quickLineTitle => 'One-off item';
+
+  @override
+  String get quickLineHelp =>
+      'Goes on this bill only. It is not saved to your items and no stock moves for it.';
+
+  @override
+  String get quickLineAdd => 'Add to bill';
+
+  @override
+  String get quickLineBadge => 'One-off';
+
+  @override
   String get saveSettings => 'Save settings';
 
   @override
@@ -3491,6 +3608,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfInvoiceTitle => 'INVOICE';
+
+  @override
+  String get pdfCashMemoTitle => 'CASH MEMO';
+
+  @override
+  String get pdfTerms => 'Terms';
 
   @override
   String get pdfPurchaseTitle => 'PURCHASE BILL';
