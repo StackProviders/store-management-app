@@ -310,8 +310,9 @@ Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false
       '/items/i3': (_) => itemDetail(),
       '/items/i3/transactions': (_) => {
             'data': [
-              {'id': 't1', 'type': 'sale', 'quantity': -1, 'referenceNumber': 'INV-1046', 'createdAt': _ago(hours: 4).toIso8601String(), 'partyName': 'Walk-in customer'},
-              {'id': 't2', 'type': 'purchase', 'quantity': 10, 'referenceNumber': 'PUR-221', 'createdAt': _ago(days: 3).toIso8601String(), 'partyName': 'Smart Tech Distribution'},
+              // `change`, the field the server sends (prisma InventoryTransaction).
+              {'id': 't1', 'type': 'sale', 'change': -1, 'referenceNumber': 'INV-1046', 'createdAt': _ago(hours: 4).toIso8601String(), 'partyName': 'Walk-in customer'},
+              {'id': 't2', 'type': 'purchase', 'change': 10, 'referenceNumber': 'PUR-221', 'createdAt': _ago(days: 3).toIso8601String(), 'partyName': 'Smart Tech Distribution'},
             ],
           },
       '/parties/p3': (_) => partyDetail(),

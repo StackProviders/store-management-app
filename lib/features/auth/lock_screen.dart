@@ -63,7 +63,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final length = ref.watch(_pinLengthProvider);
     final l10n = context.l10n;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      value: heroOverlay,
       child: Scaffold(
         body: DecoratedBox(
           decoration: BoxDecoration(gradient: context.palette.hero),

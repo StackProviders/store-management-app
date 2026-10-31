@@ -28,8 +28,13 @@ final _tabs = [
   _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
 ];
 
-/// Height the floating tab bar takes at the bottom of tab screens (lists pad by this).
-const kFloatingNavHeight = 68.0 + 12.0;
+/// Room a tab screen's content must leave at the bottom so its last row
+/// clears the floating tab bar, including the gesture inset under it.
+double floatingNavHeight(BuildContext context) => context.scaled(68) + 12;
+
+/// Bottom padding for a scroll view inside a tab, clearing the tab bar and
+/// the system gesture area below it.
+double tabScrollInset(BuildContext context) => floatingNavHeight(context) + MediaQuery.paddingOf(context).bottom + Insets.xl;
 
 /// Floating, translucent tab bar on phones; navigation rail on tablets and
 /// desktop (docs/UI_UX.md §3). Each tab keeps its own navigation stack.
@@ -120,7 +125,7 @@ class _FloatingNavBar extends StatelessWidget {
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
               child: Container(
-                height: 68,
+                height: context.scaled(68),
                 decoration: BoxDecoration(
                   color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
                   borderRadius: BorderRadius.circular(26),

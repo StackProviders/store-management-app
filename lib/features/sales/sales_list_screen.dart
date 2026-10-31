@@ -271,43 +271,39 @@ class SaleTile extends ConsumerWidget {
     final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
     final profit = showProfit ? sale.profit : null;
 
-    return ListTile(
+    final row = AppListRow(
       onLongPress: () => _actions(context, ref),
-      tileColor: sale.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
+      onTap: () => context.push('/sales/${sale.id}'),
       leading: AppAvatar(label: sale.partyName, size: 44, square: true),
-      title: HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-      isThreeLine: profit != null,
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HighlightText(
-              [
-                sale.invoiceNumber,
-                if (sale.isExchange) context.l10n.exchangeInvoice,
-                timeAgo(sale.date),
-                if (sale.returnedAmount > 0) context.l10n.returnedAmount(formatMoney(sale.returnedAmount)),
-                if (highlight != null && sale.firstItemName != null)
-                  sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
-                else if (sale.itemCount > 0)
-                  context.l10n.itemCount(sale.itemCount),
-              ].join(' · '),
-              query: highlight,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (profit != null) ...[
-              const SizedBox(height: 3),
-              SaleProfitLabel(profit),
-            ],
+      title: HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HighlightText(
+            [
+              sale.invoiceNumber,
+              if (sale.isExchange) context.l10n.exchangeInvoice,
+              timeAgo(sale.date),
+              if (sale.returnedAmount > 0) context.l10n.returnedAmount(formatMoney(sale.returnedAmount)),
+              if (highlight != null && sale.firstItemName != null)
+                sale.itemCount > 1 ? '${sale.firstItemName} +${sale.itemCount - 1}' : sale.firstItemName!
+              else if (sale.itemCount > 0)
+                context.l10n.itemCount(sale.itemCount),
+            ].join(' · '),
+            query: highlight,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (profit != null) ...[
+            const SizedBox(height: 3),
+            SaleProfitLabel(profit),
           ],
-        ),
+        ],
       ),
       trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         children: [
           MoneyText(
             sale.total,
@@ -323,8 +319,11 @@ class SaleTile extends ConsumerWidget {
               : StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true),
         ],
       ),
-      onTap: () => context.push('/sales/${sale.id}'),
     );
+    if (!sale.isDraft) return row;
+    // A draft is not money yet: tint the whole row so it reads differently
+    // from the invoices around it.
+    return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
   }
 }
 

@@ -47,44 +47,42 @@ class ItemDetailScreen extends ConsumerWidget {
     final item = ref.watch(itemDetailProvider(id));
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(item.value?.name ?? l10n.item, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          if (item.hasValue && (store?.can('items', 'update') ?? false)) ...[
-            TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/items/$id/edit')),
-            const SizedBox(width: Insets.sm),
-          ],
-          if (item.hasValue && (store?.can('items', 'delete') ?? false))
-            TonalIconButton(
-              tooltip: l10n.delete,
-              icon: AppIcons.delete,
-              onPressed: () async {
-                final ok = await confirmAction(
-                  context,
-                  title: l10n.deleteItemTitle(item.value!.name),
-                  message: l10n.deleteItemBody,
-                  confirmLabel: l10n.delete,
-                  destructive: true,
-                );
-                if (!ok || !context.mounted) return;
-                final done = await runTask(context, () => ref.read(apiClientProvider).delete('/items/$id'), success: l10n.itemDeleted);
-                if (done) {
-                  ref.notifyChanged(['items']);
-                  await ref.read(catalogProvider.notifier).sync();
-                  if (context.mounted) context.pop();
-                }
-              },
-            ),
-          const SizedBox(width: Insets.lg),
+    return DetailScaffold(
+      title: item.value?.name ?? l10n.item,
+      actions: [
+        if (item.hasValue && (store?.can('items', 'update') ?? false)) ...[
+          TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/items/$id/edit')),
+          const SizedBox(width: Insets.sm),
         ],
-      ),
+        if (item.hasValue && (store?.can('items', 'delete') ?? false))
+          TonalIconButton(
+            tooltip: l10n.delete,
+            icon: AppIcons.delete,
+            onPressed: () async {
+              final ok = await confirmAction(
+                context,
+                title: l10n.deleteItemTitle(item.value!.name),
+                message: l10n.deleteItemBody,
+                confirmLabel: l10n.delete,
+                destructive: true,
+              );
+              if (!ok || !context.mounted) return;
+              final done = await runTask(context, () => ref.read(apiClientProvider).delete('/items/$id'), success: l10n.itemDeleted);
+              if (done) {
+                ref.notifyChanged(['items']);
+                await ref.read(catalogProvider.notifier).sync();
+                if (context.mounted) context.pop();
+              }
+            },
+          ),
+        const SizedBox(width: Insets.lg),
+      ],
       body: AsyncValueView<Item>(
         value: item,
         onRetry: () => ref.invalidate(itemDetailProvider(id)),
         data: (item) => _ItemBody(item: item, store: store),
       ),
-      bottomNavigationBar: item.hasValue && item.value!.tracksStock && (store?.can('items', 'update') ?? false)
+      bottomBar: item.hasValue && item.value!.tracksStock && (store?.can('items', 'update') ?? false)
           ? BottomActionBar(
               child: GradientButton(
                 onPressed: () => showStockAdjustment(context, ref, item.value!),
@@ -190,11 +188,12 @@ class _ItemBody extends ConsumerWidget {
               ),
               if (store?.can('items', 'update') ?? false) ...[
                 const SizedBox(height: Insets.md),
-                Card(
-                  child: SwitchListTile(
-                    secondary: const Icon(AppIcons.store),
-                    title: Text(l10n.showInOnlineStore),
-                    subtitle: Text(l10n.publishesToStorefront),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                  child: SettingsSwitchRow(
+                    icon: AppIcons.store,
+                    title: l10n.showInOnlineStore,
+                    subtitle: l10n.publishesToStorefront,
                     value: item.publishOnline,
                     onChanged: (value) async {
                       final ok = await runTask(

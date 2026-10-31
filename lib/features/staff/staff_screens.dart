@@ -328,10 +328,9 @@ Future<void> showLeaveForm(BuildContext context, WidgetRef ref, {String? staffId
             Text(sheetContext.l10n.addLeave, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: Insets.lg),
             if (staffId == null) ...[
-              DropdownButtonFormField<String>(
-                icon: const Icon(AppIcons.expandMore, size: 16),
-                initialValue: selectedStaff,
-                decoration: InputDecoration(labelText: sheetContext.l10n.staffMember),
+              AppDropdownField<String>(
+                label: sheetContext.l10n.staffMember,
+                value: selectedStaff,
                 items: [for (final s in staff) DropdownMenuItem(value: s.id, child: Text(s.name))],
                 onChanged: (v) => setSheet(() => selectedStaff = v),
               ),
@@ -549,10 +548,9 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
             if (_members.isEmpty)
               Card(child: ListTile(leading: const Icon(AppIcons.info), title: Text(context.l10n.everyMemberHasStaff)))
             else
-              DropdownButtonFormField<String>(
-                icon: const Icon(AppIcons.expandMore, size: 16),
-                initialValue: _userId,
-                decoration: InputDecoration(labelText: context.l10n.storeMember),
+              AppDropdownField<String>(
+                label: context.l10n.storeMember,
+                value: _userId,
                 items: [for (final m in _members) DropdownMenuItem(value: m.str('userId'), child: Text('${m.str('name')} · ${humanize(m.str('role'))}'))],
                 onChanged: (v) => setState(() => _userId = v),
               ),
@@ -566,10 +564,9 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
             Expanded(child: MoneyField(controller: _salary, label: context.l10n.salary)),
             const SizedBox(width: Insets.sm),
             Expanded(
-              child: DropdownButtonFormField<String>(
-                icon: const Icon(AppIcons.expandMore, size: 16),
-                initialValue: _salaryType,
-                decoration: InputDecoration(labelText: context.l10n.per),
+              child: AppDropdownField<String>(
+                label: context.l10n.per,
+                value: _salaryType,
                 items: [for (final t in const ['daily', 'weekly', 'monthly', 'yearly']) DropdownMenuItem(value: t, child: Text(_salaryTypeLabel(t)))],
                 onChanged: (v) => setState(() => _salaryType = v ?? _salaryType),
               ),

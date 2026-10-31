@@ -145,7 +145,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l10n = context.l10n;
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      // Gradient at the top (white status-bar icons), the sign-in panel at
+      // the bottom (icons that read on the canvas).
+      value: heroOverlay.copyWith(
+        systemNavigationBarIconBrightness: context.isDark ? Brightness.light : Brightness.dark,
+      ),
       child: Scaffold(
         body: SingleChildScrollView(
           child: Column(

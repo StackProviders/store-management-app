@@ -531,10 +531,9 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
             Expanded(child: IntField(controller: _count, label: context.l10n.numberOfPayments, onChanged: (_) => setState(() {}))),
             const SizedBox(width: Insets.sm),
             Expanded(
-              child: DropdownButtonFormField<String>(
-                icon: const Icon(AppIcons.expandMore, size: 16),
-                initialValue: _frequency,
-                decoration: InputDecoration(labelText: context.l10n.every),
+              child: AppDropdownField<String>(
+                label: context.l10n.every,
+                value: _frequency,
                 items: [for (final f in _frequencies) DropdownMenuItem(value: f, child: Text(_frequencyLabel(f)))],
                 onChanged: (v) => setState(() => _frequency = v ?? _frequency),
               ),

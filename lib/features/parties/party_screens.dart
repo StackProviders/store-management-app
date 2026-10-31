@@ -194,34 +194,36 @@ class PartyTile extends ConsumerWidget {
   Widget _tile(BuildContext context, VoidCallback onLongPress) {
     final owes = party.balance > 0;
     final balanceColor = owes ? (party.isCustomer ? context.status.warning : context.status.danger) : context.status.success;
-    return ListTile(
+    return AppListRow(
       onLongPress: onLongPress,
+      onTap: () => context.push('/parties/${party.id}'),
+      crossAxisAlignment: CrossAxisAlignment.center,
       leading: AppAvatar(imageUrl: party.image, label: party.name, size: 46),
-      title: Text(party.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Row(children: [
-          if (party.phone != null) ...[Icon(AppIcons.call, size: 13, color: context.palette.subtle), const SizedBox(width: 4)],
-          Flexible(child: Text(party.phone ?? party.address ?? partyTypeLabel(party.type), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        ]),
-      ),
+      title: Text(party.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Row(children: [
+        if (party.phone != null) ...[Icon(AppIcons.call, size: 13, color: context.palette.subtle), const SizedBox(width: 4)],
+        Flexible(child: Text(party.phone ?? party.address ?? partyTypeLabel(party.type), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ]),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (party.balance != 0)
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                MoneyText(party.balance.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
-                Text(
-                  owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
-                  style: context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
-                ),
-              ],
-            )
-          else
-            Text(context.l10n.settled, style: context.text.labelMedium?.copyWith(color: context.palette.subtle)),
+          Flexible(
+            child: party.balance != 0
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MoneyText(party.balance.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
+                      Text(
+                        owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  )
+                : Text(context.l10n.settled, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelMedium?.copyWith(color: context.palette.subtle)),
+          ),
           if (party.phone != null) ...[
             const SizedBox(width: Insets.sm),
             Tooltip(
@@ -235,7 +237,6 @@ class PartyTile extends ConsumerWidget {
           ],
         ],
       ),
-      onTap: () => context.push('/parties/${party.id}'),
     );
   }
 }
@@ -262,44 +263,55 @@ class PartyDetailScreen extends ConsumerWidget {
     final activity = ref.watch(_partyActivityProvider(id));
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(party.value?.name ?? l10n.party),
-        actions: [
-          if (party.hasValue) ...[
-            TonalIconButton(
-              tooltip: l10n.shareStatement,
-              icon: AppIcons.export,
-              onPressed: () => _shareStatement(context, ref, party.value!, store),
-            ),
-            const SizedBox(width: Insets.sm),
-          ],
-          if (party.hasValue && (store?.can('parties', 'update') ?? false)) ...[
-            TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/parties/$id/edit')),
-            const SizedBox(width: Insets.sm),
-          ],
-          if (party.hasValue && (store?.can('parties', 'delete') ?? false))
-            TonalIconButton(
-              tooltip: l10n.delete,
-              icon: AppIcons.delete,
-              onPressed: () async {
-                final ok = await confirmAction(
-                  context,
-                  title: l10n.deleteItemTitle(party.value!.name),
-                  message: l10n.deletePartyBody,
-                  confirmLabel: l10n.delete,
-                  destructive: true,
-                );
-                if (!ok || !context.mounted) return;
-                if (await runTask(context, () => ref.read(apiClientProvider).delete('/parties/$id'), success: l10n.partyDeleted)) {
-                  ref.notifyChanged(['parties']);
-                  if (context.mounted) context.pop();
-                }
-              },
-            ),
-          const SizedBox(width: Insets.lg),
+    return DetailScaffold(
+      title: party.value?.name ?? l10n.party,
+      actions: [
+        if (party.hasValue) ...[
+          TonalIconButton(
+            tooltip: l10n.shareStatement,
+            icon: AppIcons.export,
+            onPressed: () => _shareStatement(context, ref, party.value!, store),
+          ),
+          const SizedBox(width: Insets.sm),
         ],
-      ),
+        if (party.hasValue && (store?.can('parties', 'update') ?? false)) ...[
+          TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/parties/$id/edit')),
+          const SizedBox(width: Insets.sm),
+        ],
+        if (party.hasValue && (store?.can('parties', 'delete') ?? false))
+          TonalIconButton(
+            tooltip: l10n.delete,
+            icon: AppIcons.delete,
+            onPressed: () async {
+              final ok = await confirmAction(
+                context,
+                title: l10n.deleteItemTitle(party.value!.name),
+                message: l10n.deletePartyBody,
+                confirmLabel: l10n.delete,
+                destructive: true,
+              );
+              if (!ok || !context.mounted) return;
+              if (await runTask(context, () => ref.read(apiClientProvider).delete('/parties/$id'), success: l10n.partyDeleted)) {
+                ref.notifyChanged(['parties']);
+                if (context.mounted) context.pop();
+              }
+            },
+          ),
+        const SizedBox(width: Insets.lg),
+      ],
+      // The one money action lives in the bottom bar, like every other
+      // detail screen; Call and WhatsApp stay on the hero where they are
+      // about reaching the person, not about money
+      // (docs/UI_REDESIGN.md C4).
+      bottomBar: party.hasValue && (store?.can('payment', 'create') ?? false)
+          ? BottomActionBar(
+              child: GradientButton(
+                onPressed: () => context.push('/payments/new?type=${party.value!.isCustomer ? 'IN' : 'OUT'}&partyId=${party.value!.id}'),
+                icon: party.value!.isCustomer ? AppIcons.moneyIn : AppIcons.moneyOut,
+                label: party.value!.isCustomer ? l10n.collectPayment : l10n.makePayment,
+              ),
+            )
+          : null,
       body: AsyncValueView<Party>(
         value: party,
         onRetry: () => ref.invalidate(partyDetailProvider(id)),
@@ -364,14 +376,6 @@ class PartyDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (store?.can('payment', 'create') ?? false) ...[
-                const SizedBox(height: Insets.md),
-                GradientButton(
-                  onPressed: () => context.push('/payments/new?type=${p.isCustomer ? 'IN' : 'OUT'}&partyId=${p.id}'),
-                  icon: p.isCustomer ? AppIcons.moneyIn : AppIcons.moneyOut,
-                  label: p.isCustomer ? l10n.collectPayment : l10n.makePayment,
-                ),
-              ],
               if (p.email != null || p.address != null) ...[
                 const SizedBox(height: Insets.md),
                 SectionCard(
@@ -390,23 +394,30 @@ class PartyDetailScreen extends ConsumerWidget {
                 loading: () => const SkeletonBox(height: 120),
                 error: (e, _) => ErrorView(error: e, compact: true, onRetry: () => ref.invalidate(_partyActivityProvider(id))),
                 data: (rows) => rows.isEmpty
-                    ? Card(child: ListTile(title: Text(l10n.noTransactionsYet)))
-                    : Card(
+                    ? AppCard(child: Text(l10n.noTransactionsYet, style: context.text.bodyMedium))
+                    : AppCard(
+                        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
                         child: Column(children: [
-                          for (final row in rows)
-                            ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: context.colors.primary.withValues(alpha: 0.1),
-                                child: Icon(_activityIcon(row.str('type')), color: context.colors.primary, size: 20),
+                          for (final (i, row) in rows.indexed) ...[
+                            if (i > 0) Divider(indent: 64, endIndent: Insets.lg, height: 1, color: context.palette.hairline),
+                            AppListRow(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              leading: IconTile(_activityIcon(row.str('type')), size: 40),
+                              title: Text(
+                                '${_activityLabel(l10n, row.str('type'))} · ${row.str('reference')}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              title: Text('${_activityLabel(l10n, row.str('type'))} · ${row.str('reference')}'),
-                              subtitle: Text(formatDateTime(row.date('date'))),
+                              subtitle: Text(formatDateTime(row.date('date')), maxLines: 1, overflow: TextOverflow.ellipsis),
                               trailing: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  MoneyText(row.integer('amount'), style: context.text.bodyLarge),
-                                  if (row.strOrNull('status') != null) StatusChip(row.str('status'), dense: true),
+                                  MoneyText(row.integer('amount'), style: context.text.titleSmall, weight: FontWeight.w800),
+                                  if (row.strOrNull('status') != null) ...[
+                                    const SizedBox(height: 4),
+                                    StatusChip(row.str('status'), dense: true),
+                                  ],
                                 ],
                               ),
                               onTap: () {
@@ -420,6 +431,7 @@ class PartyDetailScreen extends ConsumerWidget {
                                 if (route != null) context.push(route);
                               },
                             ),
+                          ],
                         ]),
                       ),
               ),
@@ -635,7 +647,8 @@ class _HeroAction extends StatelessWidget {
         onTap: onTap,
         haptic: true,
         child: Container(
-          height: 46,
+          height: context.scaled(46),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(Radii.md),
@@ -644,7 +657,9 @@ class _HeroAction extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, color: Colors.white, size: 18),
             const SizedBox(width: Insets.sm),
-            Text(label, style: context.text.labelLarge?.copyWith(color: Colors.white)),
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelLarge?.copyWith(color: Colors.white)),
+            ),
           ]),
         ),
       );

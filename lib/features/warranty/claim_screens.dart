@@ -438,7 +438,7 @@ class _NewClaimScreenState extends ConsumerState<NewClaimScreen> {
             ),
           ),
           if (_searching)
-            const Padding(padding: EdgeInsets.all(Insets.xl), child: Center(child: CircularProgressIndicator())),
+            const InlineSpinner(),
           if (_notFound != null)
             Padding(
               padding: const EdgeInsets.all(Insets.lg),

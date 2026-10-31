@@ -100,6 +100,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.hero,
     required this.heroForeground,
     required this.shadow,
+    required this.cardShadow,
   });
 
   /// Screen background.
@@ -130,6 +131,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Soft, wide shadow for floating pieces (nav bar, FAB, sticky bars).
   final List<BoxShadow> shadow;
 
+  /// The shadow a resting card casts. Light mode gives cards a plane of their
+  /// own above the tinted canvas; dark mode leaves this empty and separates
+  /// surfaces by colour instead, because a shadow on near-black is invisible.
+  final List<BoxShadow> cardShadow;
+
   static const light = AppPalette(
     canvas: Color(0xFFF2F5F4),
     card: Colors.white,
@@ -149,16 +155,23 @@ class AppPalette extends ThemeExtension<AppPalette> {
       BoxShadow(color: Color(0x14102A22), blurRadius: 24, offset: Offset(0, 8)),
       BoxShadow(color: Color(0x0A102A22), blurRadius: 4, offset: Offset(0, 1)),
     ],
+    cardShadow: [
+      BoxShadow(color: Color(0x0E0F2A20), blurRadius: 14, offset: Offset(0, 4)),
+      BoxShadow(color: Color(0x080F2A20), blurRadius: 2, offset: Offset(0, 1)),
+    ],
   );
 
+  // Dark surfaces step far enough apart to be told apart on an OLED panel:
+  // the canvas is off-black rather than black, and each level above it is a
+  // visible lift (audit: cards used to vanish into the page).
   static const dark = AppPalette(
-    canvas: Color(0xFF080C0B),
-    card: Color(0xFF111816),
-    cardRaised: Color(0xFF19221F),
-    field: Color(0xFF161E1B),
-    hairline: Color(0xFF223029),
-    muted: Color(0xFF9AABA4),
-    subtle: Color(0xFF64756E),
+    canvas: Color(0xFF0A0F0E),
+    card: Color(0xFF151D1A),
+    cardRaised: Color(0xFF1D2724),
+    field: Color(0xFF19221F),
+    hairline: Color(0xFF28352F),
+    muted: Color(0xFF9FB0A9),
+    subtle: Color(0xFF6B7C75),
     hero: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -167,6 +180,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ),
     heroForeground: Colors.white,
     shadow: [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8))],
+    cardShadow: [],
   );
 
   @override
@@ -186,6 +200,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       hero: t < 0.5 ? hero : other.hero,
       heroForeground: Color.lerp(heroForeground, other.heroForeground, t)!,
       shadow: t < 0.5 ? shadow : other.shadow,
+      cardShadow: t < 0.5 ? cardShadow : other.cardShadow,
     );
   }
 }
@@ -196,11 +211,83 @@ extension ThemeX on BuildContext {
   TextTheme get text => Theme.of(this).textTheme;
   StatusColors get status => Theme.of(this).extension<StatusColors>() ?? StatusColors.light;
   AppPalette get palette => Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
-  bool get isWide => MediaQuery.sizeOf(this).width >= 600;
+  /// Tablet and up: the navigation rail replaces the tab bar, and grids
+  /// replace horizontal rails (docs/ARCHITECTURE.md §14).
+  bool get isWide => MediaQuery.sizeOf(this).width >= Layout.compact;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// A narrow phone (a 5" Android at 320–360 dp): rows and headers tighten.
+  bool get isNarrow => MediaQuery.sizeOf(this).width < Layout.narrow;
 
   /// Motion is off when the OS asks for it (docs/UI_UX.md §2 Motion).
   bool get reduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
+
+  /// How much larger than normal the user's text is (1.0 = default). Capped,
+  /// because above 2× no layout maths helps.
+  double get textScale => (MediaQuery.textScalerOf(this).scale(16) / 16).clamp(1.0, 2.0);
+
+  /// Height for a box that wraps text. Any constant height in a layout has to
+  /// grow with the user's text size or it clips (docs/UI_UX.md §7).
+  double scaled(double value) => value * textScale;
+}
+
+/// Status- and navigation-bar icon colours for a page of this [brightness].
+/// Both bars are transparent (the window is edge to edge, see
+/// `app/system_ui.dart`), so the icons have to contrast with the app's own
+/// background rather than with a system colour.
+SystemUiOverlayStyle systemOverlayFor(Brightness brightness) {
+  final onDark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: onDark ? Brightness.dark : Brightness.light,
+    statusBarIconBrightness: onDark ? Brightness.light : Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: onDark ? Brightness.light : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+    systemStatusBarContrastEnforced: false,
+  );
+}
+
+/// White system-bar icons, for the pages that put the brand gradient behind
+/// them (Home's header, the lock and welcome screens, the scanner).
+const heroOverlay = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarBrightness: Brightness.dark,
+  statusBarIconBrightness: Brightness.light,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarDividerColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarContrastEnforced: false,
+  systemStatusBarContrastEnforced: false,
+);
+
+/// Durations and curves. One set, so screens animate at the same speed.
+abstract final class Motion {
+  static const fast = Duration(milliseconds: 150);
+  static const base = Duration(milliseconds: 240);
+  static const slow = Duration(milliseconds: 380);
+  static const easeOut = Curves.easeOutCubic;
+  static const emphasized = Curves.easeOutQuint;
+}
+
+/// Widths, gutters and touch targets (docs/UI_UX.md §2 Shape and spacing).
+abstract final class Layout {
+  /// Side gutter on every screen.
+  static const gutter = Insets.lg;
+
+  /// Below this, a phone is cramped: drop secondary columns.
+  static const narrow = 360.0;
+
+  /// Tablet and desktop breakpoints (docs/ARCHITECTURE.md §14).
+  static const compact = 600.0;
+  static const medium = 1024.0;
+
+  /// The smallest a tappable thing may be.
+  static const minTarget = 48.0;
+
+  /// Full-width primary actions at the bottom of a screen.
+  static const primaryAction = 54.0;
 }
 
 abstract final class Insets {
@@ -318,7 +405,9 @@ ThemeData buildTheme(Brightness brightness) {
       titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4),
       iconTheme: IconThemeData(color: ink, size: 22),
       actionsIconTheme: IconThemeData(color: ink, size: 22),
-      systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      // Transparent bars with icons that read against the app's own canvas
+      // (the window is edge to edge; see app/system_ui.dart).
+      systemOverlayStyle: systemOverlayFor(brightness),
     ),
     iconTheme: IconThemeData(color: ink, size: 22),
     // Back / close glyphs from the app's icon set, not Material's.
@@ -327,11 +416,13 @@ ThemeData buildTheme(Brightness brightness) {
       closeButtonIconBuilder: (_) => const Icon(AppIcons.close, size: 20),
     ),
     cardTheme: CardThemeData(
-      elevation: 0,
+      // Light mode lifts cards off the canvas with a soft shadow; dark mode
+      // relies on the surface step instead (AppPalette.cardShadow).
+      elevation: isDark ? 0 : 1.5,
       margin: EdgeInsets.zero,
       color: palette.card,
       surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.transparent,
+      shadowColor: isDark ? Colors.transparent : const Color(0x1A0F2A20),
       shape: RoundedRectangleBorder(borderRadius: Radii.card, side: BorderSide(color: palette.hairline.withValues(alpha: isDark ? 0.9 : 0.7))),
     ),
     listTileTheme: ListTileThemeData(

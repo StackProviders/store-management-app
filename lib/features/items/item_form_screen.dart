@@ -307,6 +307,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             AppTextField(
               controller: _name,
               label: l10n.name,
+              isRequired: true,
               errorText: _fieldErrors['name'],
               textCapitalization: TextCapitalization.words,
               validator: (v) => requiredText(v, l10n.itemNameRequired),
@@ -336,7 +337,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ),
             SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
             Row(children: [
-              Expanded(child: MoneyField(controller: _sale, label: l10n.salePrice, validator: (v) => requiredText(v))),
+              Expanded(child: MoneyField(controller: _sale, label: l10n.salePrice, isRequired: true, validator: (v) => requiredText(v))),
               if (showCost) ...[
                 const SizedBox(width: Insets.sm),
                 Expanded(child: MoneyField(controller: _purchase, label: l10n.purchasePrice)),
@@ -353,12 +354,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ],
             if (settings.taxRate) ...[const SizedBox(height: Insets.md), IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
             SectionLabel(l10n.units, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            Row(children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
-                child: DropdownButtonFormField<String?>(
-                  icon: const Icon(AppIcons.expandMore, size: 16),
-                  initialValue: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
-                  decoration: InputDecoration(labelText: l10n.unitField),
+                child: AppDropdownField<String?>(
+                  label: l10n.unitField,
+                  value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
                   items: [
                     DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
                     for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text('${u.fullName} (${u.shortName})')),
@@ -368,10 +368,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ),
               const SizedBox(width: Insets.sm),
               Expanded(
-                child: DropdownButtonFormField<String?>(
-                  icon: const Icon(AppIcons.expandMore, size: 16),
-                  initialValue: catalog.units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
-                  decoration: InputDecoration(labelText: l10n.secondaryUnit),
+                child: AppDropdownField<String?>(
+                  label: l10n.secondaryUnit,
+                  value: catalog.units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
                   items: [
                     DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
                     for (final u in catalog.units.where((u) => u.id != _unitId))
@@ -448,10 +447,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ],
             if (settings.warrantyEnabled && isProduct) ...[
               SectionLabel(l10n.warranty, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-              DropdownButtonFormField<String?>(
-                icon: const Icon(AppIcons.expandMore, size: 16),
-                initialValue: _warranty?.label,
-                decoration: InputDecoration(labelText: l10n.defaultWarranty),
+              AppDropdownField<String?>(
+                label: l10n.defaultWarranty,
+                value: _warranty?.label,
                 items: [
                   DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
                   for (final w in {...settings.warrantyOptions.map((w) => w.label), if (_warranty != null) _warranty!.label})

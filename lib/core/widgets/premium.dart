@@ -101,6 +101,7 @@ class AppCard extends StatelessWidget {
     this.radius = Radii.lg,
     this.border = true,
     this.shadow = false,
+    this.flat = false,
   });
 
   final Widget child;
@@ -110,17 +111,28 @@ class AppCard extends StatelessWidget {
   final Color? color;
   final double radius;
   final bool border;
+
+  /// The wide, floating shadow (sticky bars, sheets) instead of the resting one.
   final bool shadow;
+
+  /// No shadow at all: for a card nested inside another surface, where a
+  /// second plane would read as a mistake.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final shape = BorderRadius.circular(radius);
     final card = DecoratedBox(
       decoration: BoxDecoration(
-        color: color ?? context.palette.card,
+        color: color ?? palette.card,
         borderRadius: shape,
-        border: border ? Border.all(color: context.palette.hairline.withValues(alpha: 0.8)) : null,
-        boxShadow: shadow ? context.palette.shadow : null,
+        border: border ? Border.all(color: palette.hairline.withValues(alpha: 0.8)) : null,
+        boxShadow: shadow
+            ? palette.shadow
+            : flat
+                ? null
+                : palette.cardShadow,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -623,16 +635,30 @@ class SummaryStrip extends StatelessWidget {
               const SizedBox(height: Insets.md),
               Divider(color: context.palette.hairline),
               const SizedBox(height: Insets.md),
-              IntrinsicHeight(
-                child: Row(
+              // Side by side while the labels fit; stacked once the user's
+              // text size (or a long Bangla label) makes three columns a
+              // row of ellipses.
+              if (context.textScale > 1.3 || context.isNarrow && stats.length > 2)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < stats.length; i++) ...[
-                      if (i > 0) VerticalDivider(width: Insets.xl, color: context.palette.hairline),
-                      Expanded(child: _SummaryStatCell(stats[i])),
+                      if (i > 0) Padding(padding: const EdgeInsets.symmetric(vertical: Insets.sm), child: Divider(height: 1, color: context.palette.hairline)),
+                      _SummaryStatCell(stats[i], inline: true),
                     ],
                   ],
+                )
+              else
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < stats.length; i++) ...[
+                        if (i > 0) VerticalDivider(width: Insets.xl, color: context.palette.hairline),
+                        Expanded(child: _SummaryStatCell(stats[i])),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ],
         ),
@@ -642,45 +668,58 @@ class SummaryStrip extends StatelessWidget {
 }
 
 class _SummaryStatCell extends StatelessWidget {
-  const _SummaryStatCell(this.stat);
+  const _SummaryStatCell(this.stat, {this.inline = false});
   final SummaryStat stat;
+
+  /// Label and figure on one line (the stacked layout), instead of above it.
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
     final tappable = stat.onTap != null;
     final accent = stat.color ?? context.colors.primary;
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                stat.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.labelMedium?.copyWith(
-                  color: stat.selected ? accent : context.palette.muted,
-                  fontWeight: stat.selected ? FontWeight.w800 : null,
-                ),
-              ),
-            ),
-            // Tappable figures hint at it; the active one shows how to clear it.
-            if (tappable) ...[
-              const SizedBox(width: 3),
-              Icon(stat.selected ? AppIcons.close : AppIcons.chevronRight, size: 11, color: stat.selected ? accent : context.palette.subtle),
-            ],
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          formatMoneyCompact(stat.amount),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: stat.color),
-        ),
-      ],
+    final label = Text(
+      stat.label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: context.text.labelMedium?.copyWith(
+        color: stat.selected ? accent : context.palette.muted,
+        fontWeight: stat.selected ? FontWeight.w800 : null,
+      ),
     );
+    // Tappable figures hint at it; the active one shows how to clear it.
+    final hint = tappable
+        ? Icon(stat.selected ? AppIcons.close : AppIcons.chevronRight, size: 11, color: stat.selected ? accent : context.palette.subtle)
+        : null;
+    final amount = Text(
+      formatMoneyCompact(stat.amount),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: stat.color),
+    );
+    final content = inline
+        ? Row(
+            children: [
+              Flexible(child: label),
+              if (hint != null) ...[const SizedBox(width: 3), hint],
+              const SizedBox(width: Insets.md),
+              Flexible(child: Align(alignment: Alignment.centerRight, child: amount)),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(child: label),
+                  if (hint != null) ...[const SizedBox(width: 3), hint],
+                ],
+              ),
+              const SizedBox(height: 2),
+              amount,
+            ],
+          );
     if (!tappable) return content;
     return Semantics(
       button: true,

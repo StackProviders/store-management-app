@@ -79,7 +79,7 @@ class _SerialNumbersScreenState extends ConsumerState<SerialNumbersScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.allSerialNumbers)),
       body: detail.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(itemDetailProvider(widget.itemId))),
         data: (item) {
           final all = [...item.serialNumbers]..sort((a, b) => a.serialNo.compareTo(b.serialNo));

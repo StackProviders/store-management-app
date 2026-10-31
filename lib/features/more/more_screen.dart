@@ -88,7 +88,7 @@ class MoreScreen extends ConsumerWidget {
         actions: const [NotificationBell(), SizedBox(width: Insets.lg)],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, kFloatingNavHeight + MediaQuery.paddingOf(context).bottom + Insets.xl),
+        padding: EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, tabScrollInset(context)),
         children: [
           if (session.user != null)
             FadeSlideIn(
@@ -129,23 +129,29 @@ class MoreScreen extends ConsumerWidget {
                       const SizedBox(height: Insets.lg),
                       Row(
                         children: [
-                          if (store != null)
+                          if (store != null) ...[
                             InfoPill(
                               icon: AppIcons.shieldStar,
                               label: roleLabel(store.role),
                               color: Colors.white,
                               background: Colors.white.withValues(alpha: 0.16),
                             ),
-                          const SizedBox(width: Insets.sm),
-                          Flexible(
-                            child: InfoPill(
-                              icon: AppIcons.store,
-                              label: session.activeStore?.name ?? '',
-                              color: Colors.white,
-                              background: Colors.white.withValues(alpha: 0.16),
+                            const SizedBox(width: Insets.sm),
+                          ],
+                          // The store name takes whatever is left rather than
+                          // being squeezed to "Shaki…" by a spacer.
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: InfoPill(
+                                icon: AppIcons.store,
+                                label: session.activeStore?.name ?? '',
+                                color: Colors.white,
+                                background: Colors.white.withValues(alpha: 0.16),
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: Insets.sm),
                           InfoPill(
                             icon: AppIcons.swap,
                             label: l10n.switchStore,

@@ -196,7 +196,9 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         slivers: [
           if (widget.header != null) SliverToBoxAdapter(child: widget.header),
           if (showSkeleton)
-            const SliverFillRemaining(hasScrollBody: false, child: SkeletonList())
+            // Not SliverFillRemaining: the skeleton measures the space it is
+            // given, and that sliver asks its child for intrinsics instead.
+            const SliverToBoxAdapter(child: SkeletonList())
           else if (_error != null && _items.isEmpty)
             SliverFillRemaining(hasScrollBody: false, child: ErrorView(error: _error!, onRetry: _refresh))
           else if (_items.isEmpty)
@@ -266,6 +268,7 @@ class ListRowCard extends StatelessWidget {
           color: context.palette.card,
           borderRadius: BorderRadius.circular(Radii.lg - 2),
           border: Border.all(color: context.palette.hairline.withValues(alpha: 0.7)),
+          boxShadow: context.palette.cardShadow,
         ),
         child: Material(
           type: MaterialType.transparency,

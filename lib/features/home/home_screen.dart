@@ -44,7 +44,7 @@ final _sellerTodayProvider = FutureProvider.autoDispose<(Json, List<Sale>)>((ref
 });
 
 /// Bottom padding so the last card clears the floating tab bar.
-double _bottomPad(BuildContext context) => kFloatingNavHeight + MediaQuery.paddingOf(context).bottom + Insets.xl;
+double _bottomPad(BuildContext context) => tabScrollInset(context);
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -55,7 +55,7 @@ class HomeScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Theme-coloured status-bar icons (error state); the header and the
       // loading skeleton switch them to white over the gradient.
-      value: (context.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
+      value: systemOverlayFor(Theme.of(context).brightness),
       child: Scaffold(
         body: AsyncValueView<StoreContext>(
           value: storeAsync,
@@ -352,9 +352,9 @@ class _HomeScrollState extends State<_HomeScroll> {
   Widget build(BuildContext context) {
     final statusBar = MediaQuery.paddingOf(context).top;
     final palette = context.palette;
-    final onPage = context.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    final onPage = systemOverlayFor(Theme.of(context).brightness);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (_covered ? onPage : SystemUiOverlayStyle.light).copyWith(statusBarColor: Colors.transparent),
+      value: _covered ? onPage : heroOverlay,
       child: Stack(
         children: [
           NotificationListener<ScrollNotification>(
@@ -485,7 +485,9 @@ class _Dashboard extends ConsumerWidget {
         ))
       else
         SizedBox(
-          height: 118,
+          // Scales with the user's text size: a fixed box clipped the name
+          // and the stock chip (docs/UI_REDESIGN.md D2).
+          height: context.scaled(118),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -691,8 +693,26 @@ class _KpiStrip extends StatelessWidget {
         }),
       );
     }
+    // Side-scrolling tiles while they fit; a two-column grid once the user's
+    // text size makes a 168-wide tile too cramped to read
+    // (docs/UI_REDESIGN.md D1).
+    if (context.textScale > 1.3) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = (constraints.maxWidth - Insets.sm) / 2;
+            return Wrap(
+              spacing: Insets.sm,
+              runSpacing: Insets.sm,
+              children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
+            );
+          },
+        ),
+      );
+    }
     return SizedBox(
-      height: 150,
+      height: context.scaled(150),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -709,7 +729,7 @@ class _KpiStripSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 150,
+        height: context.scaled(150),
         child: Shimmer(
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -739,16 +759,21 @@ class _HomeSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // White status-bar icons over the gradient.
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-      child: Column(
-        children: [
-          Container(
-            height: 300 + MediaQuery.paddingOf(context).top,
-            decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
-          ),
-          const SizedBox(height: Insets.lg),
-          const _KpiStripSkeleton(),
-        ],
+      value: heroOverlay,
+      // Scroll view, not a plain column: at 200% text the placeholder is
+      // taller than a short phone and would otherwise overflow.
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          children: [
+            Container(
+              height: context.scaled(300) + MediaQuery.paddingOf(context).top,
+              decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
+            ),
+            const SizedBox(height: Insets.lg),
+            const _KpiStripSkeleton(),
+          ],
+        ),
       ),
     );
   }
@@ -777,7 +802,7 @@ class _SalesBarChart extends StatelessWidget {
           CountUpMoney(total, compact: true, style: context.text.headlineSmall),
           const SizedBox(height: Insets.md),
           SizedBox(
-            height: 170,
+            height: context.scaled(170),
             child: BarChart(BarChartData(
               maxY: maxY,
               gridData: FlGridData(
@@ -877,7 +902,7 @@ class _TrendChart extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            height: 180,
+            height: context.scaled(180),
             child: LineChart(LineChartData(
               minY: 0,
               maxY: maxY,

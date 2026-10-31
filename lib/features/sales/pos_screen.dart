@@ -438,10 +438,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ),
                   if (_settings.warrantyEnabled) ...[
                     const SizedBox(height: Insets.md),
-                    DropdownButtonFormField<String>(
-                      icon: const Icon(AppIcons.expandMore, size: 16),
-                      initialValue: warrantyOptions.any((w) => w.label == warranty) ? warranty : null,
-                      decoration: InputDecoration(labelText: sheetContext.l10n.warranty),
+                    AppDropdownField<String>(
+                      label: sheetContext.l10n.warranty,
+                      value: warrantyOptions.any((w) => w.label == warranty) ? warranty : null,
                       items: [
                         for (final option in warrantyOptions) DropdownMenuItem(value: option.label, child: Text(option.label)),
                       ],
@@ -973,61 +972,79 @@ class _LineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final item = line.item;
     final overStock = item.tracksStock && line.baseQuantity > item.currentStock;
+    // The amount and the quantity control share the right-hand column, so a
+    // line takes one block instead of two and more of the cart fits on screen
+    // — the till is the screen where that counts most.
     return AppCard(
       onTap: onEdit,
-      padding: const EdgeInsets.all(Insets.md + 2),
-      child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 48),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
-                        Text('${formatMoney(line.unitPrice)} / ${line.unitName ?? 'unit'}', style: context.text.bodySmall),
-                        if (line.warrantyLabel != null) Text(context.l10n.warrantyWithLabel(line.warrantyLabel!), style: context.text.bodySmall?.copyWith(color: context.status.info)),
-                      ],
-                    ),
+      padding: const EdgeInsets.all(Insets.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 46),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(
+                  '${formatMoney(line.unitPrice)} / ${line.unitName ?? 'unit'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall,
+                ),
+                if (line.warrantyLabel != null || line.hasSecondary || overStock) ...[
+                  const SizedBox(height: Insets.sm),
+                  Wrap(
+                    spacing: Insets.sm,
+                    runSpacing: Insets.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (line.warrantyLabel != null)
+                        StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
+                      if (line.hasSecondary)
+                        ActionChip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: const Icon(AppIcons.swap, size: 16),
+                          label: Text(line.unitName ?? ''),
+                          onPressed: onUnitToggle,
+                        ),
+                      if (overStock) StatusChip('low', label: context.l10n.onlyInStock(stockAmount(item, item.currentStock)), dense: true),
+                    ],
                   ),
-                  MoneyText(line.total, style: context.text.titleMedium, weight: FontWeight.w800),
                 ],
-              ),
-              const SizedBox(height: Insets.md),
-              Row(
-                children: [
-                  if (item.serialNoTracking)
-                    ActionChip(
-                      avatar: const Icon(AppIcons.qrCode, size: 18),
-                      label: Text(line.serials.isEmpty ? context.l10n.pickSerial : context.l10n.serialCount(line.serials.length)),
-                      onPressed: onSerials,
-                    )
-                  else
-                    _Stepper(
-                      value: line.quantity,
-                      onChanged: (v) {
-                        line.quantity = v;
-                        onChanged();
-                      },
-                    ),
-                  const SizedBox(width: Insets.sm),
-                  if (line.hasSecondary)
-                    ActionChip(
-                      avatar: const Icon(AppIcons.swap, size: 18),
-                      label: Text(line.unitName ?? ''),
-                      onPressed: onUnitToggle,
-                    ),
-                  const Spacer(),
-                  if (overStock) StatusChip('low', label: context.l10n.onlyInStock(stockAmount(item, item.currentStock)), dense: true),
-                ],
-              ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Insets.sm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MoneyText(line.total, style: context.text.titleMedium, weight: FontWeight.w800),
+              const SizedBox(height: Insets.sm),
+              if (item.serialNoTracking)
+                ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  avatar: const Icon(AppIcons.qrCode, size: 16),
+                  label: Text(line.serials.isEmpty ? context.l10n.pickSerial : context.l10n.serialCount(line.serials.length)),
+                  onPressed: onSerials,
+                )
+              else
+                _Stepper(
+                  value: line.quantity,
+                  onChanged: (v) {
+                    line.quantity = v;
+                    onChanged();
+                  },
+                ),
             ],
           ),
+        ],
+      ),
     );
   }
 }
@@ -1186,8 +1203,8 @@ class _Stepper extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             opacity: onTap == null ? 0.35 : 1,
             child: Container(
-              width: 34,
-              height: 34,
+              width: 32,
+              height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: primary ? context.colors.primary : context.palette.card,
@@ -1209,7 +1226,7 @@ class _Stepper extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             onTap: () => _type(context),
             child: SizedBox(
-              width: 40,
+              width: 34,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
                 transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),

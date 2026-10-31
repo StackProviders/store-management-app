@@ -269,12 +269,16 @@ class _SaleBody extends ConsumerWidget {
                 const SizedBox(height: Insets.lg),
                 PaidProgress(paid: sale.receivedAmount, total: sale.total, onHero: true),
                 const SizedBox(height: Insets.sm),
-                Row(
+                // Wraps rather than clipping when the user's text is large
+                // (docs/UI_REDESIGN.md D5).
+                Wrap(
+                  spacing: Insets.md,
+                  runSpacing: 2,
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text('${l10n.received} ${formatMoney(sale.receivedAmount)}', style: context.text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                    const Spacer(),
                     if (sale.due > 0)
-                      Text('${l10n.due} ${formatMoney(sale.due)}', style: context.text.labelMedium?.copyWith(color: const Color(0xFFFDE68A), fontWeight: FontWeight.w700)),
+                      Text('${l10n.due} ${formatMoney(sale.due)}', style: context.text.labelMedium?.copyWith(color: _returnedColor, fontWeight: FontWeight.w700)),
                   ],
                 ),
                 if (sale.returnedAmount > 0) ...[

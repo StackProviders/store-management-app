@@ -15,8 +15,10 @@ import 'package:store_management_app/core/widgets/filters.dart';
 import 'package:store_management_app/features/warranty/warranty_stock_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
+import 'finders.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
+
 
 DateTime _days(int days) => DateTime.now().add(Duration(days: days));
 
@@ -420,7 +422,7 @@ void main() {
       // Scan the new unit in rather than typing a serial off a carton.
       expect(find.byTooltip('Scan serials'), findsOneWidget);
       // A warranty replacement is normally free, so the cost says it is optional.
-      expect(find.widgetWithText(TextFormField, 'Cost (optional)'), findsOneWidget);
+      expect(fieldWithLabel('Cost (optional)'), findsOneWidget);
       expect(find.text('New serial numbers'), findsOneWidget);
       expect(find.text('These units are added to your stock.'), findsOneWidget);
     });

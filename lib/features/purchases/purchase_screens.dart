@@ -118,28 +118,36 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
                 icon: AppIcons.purchase,
                 title: _search.isNotEmpty || _paymentStatus != null || !_range.isAll ? context.l10n.noPurchasesMatch : context.l10n.noPurchasesYet,
               ),
-              itemBuilder: (context, p, _) => ListTile(
-                tileColor: p.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
-                leading: AppAvatar(label: p.partyName, size: 42),
-                title: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${p.referenceNumber ?? '—'} · ${formatDate(p.date)} · ${context.l10n.itemCount(p.itemCount)}'),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    MoneyText(p.total, style: context.text.bodyLarge),
-                    // Free goods from a supplier settling a warranty claim:
-                    // a ৳0 "Paid" row would read like an ordinary purchase.
-                    if (p.isWarrantyReplacement)
-                      StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true)
-                    else if (p.isDraft)
-                      const StatusChip('draft', dense: true)
-                    else
-                      StatusChip(p.paymentStatus, dense: true),
-                  ],
-                ),
-                onTap: () => context.push('/purchases/${p.id}'),
-              ),
+              itemBuilder: (context, p, _) {
+                final row = AppListRow(
+                  leading: AppAvatar(label: p.partyName, size: 44, square: true),
+                  title: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    '${p.referenceNumber ?? '—'} · ${formatDate(p.date)} · ${context.l10n.itemCount(p.itemCount)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MoneyText(p.total, style: context.text.titleSmall, weight: FontWeight.w800),
+                      const SizedBox(height: 4),
+                      // Free goods from a supplier settling a warranty claim:
+                      // a ৳0 "Paid" row would read like an ordinary purchase.
+                      if (p.isWarrantyReplacement)
+                        StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true)
+                      else if (p.isDraft)
+                        const StatusChip('draft', dense: true)
+                      else
+                        StatusChip(p.paymentStatus, dense: true),
+                    ],
+                  ),
+                  onTap: () => context.push('/purchases/${p.id}'),
+                );
+                if (!p.isDraft) return row;
+                return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
+              },
             ),
           ),
         ],

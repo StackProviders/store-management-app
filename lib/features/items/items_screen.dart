@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/shell.dart';
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
@@ -248,7 +249,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                                 ),
                         ])
                       : ListView.builder(
-                          padding: EdgeInsets.only(top: Insets.xs, bottom: 120 + MediaQuery.paddingOf(context).bottom),
+                          padding: EdgeInsets.only(top: Insets.xs, bottom: tabScrollInset(context)),
                           itemCount: items.length,
                           itemBuilder: (context, index) {
                             final row = ListRowCard(child: ItemTile(item: items[index], showCost: store?.viewPurchasePrice ?? false));
@@ -279,47 +280,44 @@ class ItemTile extends StatelessWidget {
         : item.isLowStock
             ? context.status.warning
             : context.status.success;
-    return ListTile(
+    return AppListRow(
       leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
-      title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: Wrap(
-          spacing: Insets.sm,
-          runSpacing: 2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (item.tracksStock)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                // A long unit name (or large text) shortens rather than
-                // spilling out of the row (docs/UI_UX.md §7).
-                Flexible(
-                  child: Text(
-                    item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock(stockAmount(item, item.currentStock)),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
-                  ),
+      title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Wrap(
+        spacing: Insets.sm,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (item.tracksStock)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
+              const SizedBox(width: 5),
+              // A long unit name (or large text) shortens rather than
+              // spilling out of the row (docs/UI_UX.md §7).
+              Flexible(
+                child: Text(
+                  item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock(stockAmount(item, item.currentStock)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
                 ),
-              ]),
-            if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
-            // One serial per unit: says at a glance why this row answers the
-            // Tracking filter, and that its stock moves serial by serial.
-            if (item.serialNoTracking)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(AppIcons.qrCode, size: 13, color: context.palette.muted),
-                const SizedBox(width: 3),
-                Text(context.l10n.serialTag, style: context.text.bodySmall),
-              ]),
-            if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
-          ],
-        ),
+              ),
+            ]),
+          if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
+          // One serial per unit: says at a glance why this row answers the
+          // Tracking filter, and that its stock moves serial by serial.
+          if (item.serialNoTracking)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(AppIcons.qrCode, size: 13, color: context.palette.muted),
+              const SizedBox(width: 3),
+              Text(context.l10n.serialTag, style: context.text.bodySmall),
+            ]),
+          if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
+        ],
       ),
       trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
         children: [
           MoneyText(item.salePrice, style: context.text.titleSmall, weight: FontWeight.w800),
           if (item.status != 'active') ...[const SizedBox(height: 4), StatusChip(item.status, dense: true)],

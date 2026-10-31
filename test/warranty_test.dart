@@ -13,8 +13,10 @@ import 'package:store_management_app/core/widgets/filters.dart';
 import 'package:store_management_app/features/warranty/claim_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
+import 'finders.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
+
 
 DateTime _ago(int days) => DateTime.now().subtract(Duration(days: days));
 
@@ -235,10 +237,7 @@ Map<String, Object Function(RequestOptions)> _openFlowRoutes(Map<String, Object>
     };
 
 Future<void> _describeAndOpen(WidgetTester tester) async {
-  await tester.enterText(
-    find.widgetWithText(TextField, 'Problem the customer reported (optional)'),
-    'No power',
-  );
+  await tester.enterText(fieldWithLabel('Problem the customer reported (optional)'), 'No power');
   await tester.tap(find.widgetWithText(FilledButton, 'Open claim'));
   await tester.pumpAndSettle();
 }

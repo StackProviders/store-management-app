@@ -240,7 +240,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
             ),
           ),
           const SizedBox(height: Insets.lg),
-          if (_loading) const Center(child: CircularProgressIndicator()),
+          if (_loading) const InlineSpinner(),
           if (_error != null) ErrorView(error: _error!, compact: true),
           if (_results != null && _results!.isEmpty && !_loading)
             EmptyState(icon: AppIcons.warranty, title: context.l10n.noWarrantyFound, message: context.l10n.checkSerialOrInvoice),

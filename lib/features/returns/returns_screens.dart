@@ -663,7 +663,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
               ]),
             ),
           ),
-          if (_searching) const Padding(padding: EdgeInsets.all(Insets.xl), child: Center(child: CircularProgressIndicator())),
+          if (_searching) const InlineSpinner(),
           if (_notFound != null) Padding(padding: const EdgeInsets.all(Insets.lg), child: Text(_notFound!, style: TextStyle(color: context.colors.error))),
           if (parent != null) ...[
             const SizedBox(height: Insets.md),

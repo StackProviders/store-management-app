@@ -130,14 +130,16 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                 return page;
               },
               empty: EmptyState(icon: AppIcons.expense, title: context.l10n.noExpensesInPeriod),
-              itemBuilder: (context, e, _) => ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: context.status.danger.withValues(alpha: 0.1),
-                  child: Icon(expenseIcon(e.category), color: context.status.danger, size: 20),
+              itemBuilder: (context, e, _) => AppListRow(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                leading: IconTile(expenseIcon(e.category), color: context.status.danger, size: 44),
+                title: Text(e.description ?? expenseLabel(e.category), maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  '${expenseLabel(e.category)} · ${formatDate(e.expenseDate)}${e.vendorName == null ? '' : ' · ${e.vendorName}'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                title: Text(e.description ?? expenseLabel(e.category), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${expenseLabel(e.category)} · ${formatDate(e.expenseDate)}${e.vendorName == null ? '' : ' · ${e.vendorName}'}'),
-                trailing: MoneyText(e.amount, style: context.text.bodyLarge),
+                trailing: MoneyText(e.amount, style: context.text.titleSmall, weight: FontWeight.w800),
                 onTap: () => context.push('/expenses/${e.id}'),
               ),
             ),

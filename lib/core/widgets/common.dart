@@ -231,6 +231,92 @@ class StatusChip extends StatelessWidget {
   }
 }
 
+/// The app's data row: thumbnail, title, a secondary line, and a figure with
+/// its status on the right.
+///
+/// It replaces `ListTile` for rows that carry money. `ListTile` sizes its
+/// `trailing` to the height the title and subtitle happened to need, so an
+/// amount above a status chip is clipped as soon as the user turns text size
+/// up (docs/UI_REDESIGN.md D3/D4). This lays out as a plain row, so every
+/// column is free to be as tall as it needs, and the amount lines up with the
+/// title rather than floating in the middle of the row.
+class AppListRow extends StatelessWidget {
+  const AppListRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.padding = const EdgeInsets.fromLTRB(14, 8, 14, 8),
+    this.crossAxisAlignment = CrossAxisAlignment.start,
+    this.semanticLabel,
+  });
+
+  final Widget? leading;
+  final Widget title;
+  final Widget? subtitle;
+
+  /// Right-hand column (amount, chip, chevron); laid out end-aligned.
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final EdgeInsetsGeometry padding;
+  final CrossAxisAlignment crossAxisAlignment;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: padding,
+      child: Row(
+        crossAxisAlignment: crossAxisAlignment,
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: Insets.md)],
+          Expanded(
+            child: DefaultTextStyle.merge(
+              style: context.text.titleSmall!.copyWith(fontWeight: FontWeight.w700),
+              child: subtitle == null
+                  ? title
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        title,
+                        const SizedBox(height: 3),
+                        DefaultTextStyle.merge(style: context.text.bodySmall!, child: subtitle!),
+                      ],
+                    ),
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: Insets.sm),
+            // The figure never squeezes the name to nothing, and never grows
+            // past its own half of the row.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.42),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [trailing!],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    if (onTap == null && onLongPress == null) {
+      return semanticLabel == null ? row : Semantics(label: semanticLabel, child: row);
+    }
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: InkWell(onTap: onTap, onLongPress: onLongPress, child: row),
+    );
+  }
+}
+
 /// A titled card section used on detail screens and forms.
 class SectionCard extends StatelessWidget {
   const SectionCard({super.key, this.title, this.trailing, required this.child, this.padding = const EdgeInsets.all(Insets.lg)});
@@ -435,33 +521,48 @@ class Shimmer extends StatelessWidget {
 
 /// Card-row skeletons matching the app's list rows. A plain column (not a
 /// scroll view), so it also works inside slivers that measure their child.
+///
+/// It shows [count] rows, or as many as the space it is given can hold —
+/// a fixed seven rows did not fit a 360×640 phone and overflowed every
+/// detail screen's loading state (docs/UI_REDESIGN.md D7).
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.count = 7, this.padding = const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.lg)});
   final int count;
   final EdgeInsets padding;
 
+  /// One card row plus the gap under it.
+  static const _rowExtent = 72.0 + Insets.sm;
+
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: Shimmer(
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < count; i++) ...[
-                if (i > 0) const SizedBox(height: Insets.sm),
-                _skeletonRow(context),
-              ],
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxHeight - padding.vertical;
+        final fits = available.isFinite ? (available / _rowExtent).floor() : count;
+        final rows = fits.clamp(1, count);
+        return ClipRect(
+          child: Shimmer(
+            child: Padding(
+              padding: padding,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < rows; i++) ...[
+                    if (i > 0) const SizedBox(height: Insets.sm),
+                    _skeletonRow(context),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _skeletonRow(BuildContext context) => Container(
-          padding: const EdgeInsets.all(Insets.md + 2),
+          height: 72,
+          padding: const EdgeInsets.symmetric(horizontal: Insets.md + 2),
           decoration: BoxDecoration(color: context.palette.card, borderRadius: BorderRadius.circular(Radii.lg)),
           child: const Row(
             children: [
@@ -469,17 +570,33 @@ class SkeletonList extends StatelessWidget {
               SizedBox(width: Insets.md),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [SkeletonBox(width: 150), SizedBox(height: 8), SkeletonBox(width: 96, height: 11)],
                 ),
               ),
               Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [SkeletonBox(width: 72), SizedBox(height: 8), SkeletonBox(width: 44, height: 11)],
               ),
             ],
           ),
         );
+}
+
+/// The spinner shown while a search or a lookup is in flight, inside a list
+/// that already has its own shape. Screen-level loading uses [SkeletonList].
+class InlineSpinner extends StatelessWidget {
+  const InlineSpinner({super.key, this.padding = const EdgeInsets.all(Insets.xl)});
+
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: padding,
+        child: const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.4))),
+      );
 }
 
 /// Loading / error / data for an [AsyncValue].
@@ -641,6 +758,188 @@ class SectionLabel extends StatelessWidget {
           ?trailing,
         ],
       ),
+    );
+  }
+}
+
+/// A detail screen whose heading lives in the page itself.
+///
+/// The app bar starts empty and fades the record's name in only once that
+/// heading has scrolled past, so the name is never printed twice at the same
+/// time (docs/UI_REDESIGN.md C3). [body] must be the screen's scroll view.
+class DetailScaffold extends StatefulWidget {
+  const DetailScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.actions = const [],
+    this.bottomBar,
+    this.revealAt = 64,
+  });
+
+  /// Shown in the app bar once the page has scrolled past [revealAt].
+  final String title;
+  final Widget body;
+  final List<Widget> actions;
+  final Widget? bottomBar;
+  final double revealAt;
+
+  @override
+  State<DetailScaffold> createState() => _DetailScaffoldState();
+}
+
+class _DetailScaffoldState extends State<DetailScaffold> {
+  bool _showTitle = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) return false;
+    final showTitle = notification.metrics.pixels > widget.revealAt;
+    if (showTitle != _showTitle) setState(() => _showTitle = showTitle);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: AnimatedOpacity(
+          duration: Motion.fast,
+          opacity: _showTitle ? 1 : 0,
+          child: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        actions: widget.actions,
+      ),
+      body: NotificationListener<ScrollNotification>(onNotification: _onScroll, child: widget.body),
+      bottomNavigationBar: widget.bottomBar,
+    );
+  }
+}
+
+/// A group of related rows on one card under a small label.
+///
+/// More, Account and Devices already looked like this; App settings and
+/// search did not, and the same kind of row read as two different things
+/// depending on which screen you were on (docs/UI_REDESIGN.md C1, C2).
+class SettingsSection extends StatelessWidget {
+  const SettingsSection({
+    super.key,
+    this.title,
+    required this.children,
+    this.trailing,
+    this.padding = const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+  });
+
+  final String? title;
+  final List<Widget> children;
+
+  /// Action beside the section's label ("Manage", "See all").
+  final Widget? trailing;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null) SectionLabel(title!, trailing: trailing, padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  // A divider lines up with the text of the row above it, so
+                  // it clears that row's icon tile. A child that is not a row
+                  // (a segmented control, say) has no icon to clear.
+                  if (i > 0)
+                    Divider(
+                      indent: _hasLeadingTile(children[i - 1]) ? 64 : Insets.lg,
+                      endIndent: Insets.lg,
+                      height: 1,
+                      color: context.palette.hairline,
+                    ),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _hasLeadingTile(Widget child) => child is SettingsRow || child is SettingsSwitchRow;
+
+/// One row inside a [SettingsSection]: tinted icon tile, label, optional
+/// secondary line, and a control or chevron on the right. Every row keeps
+/// the same leading slot — including the ones whose control is a radio —
+/// so the labels line up down the card.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({
+    super.key,
+    this.icon,
+    this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.destructive = false,
+  });
+
+  final IconData? icon;
+  final Color? iconColor;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = destructive ? context.status.danger : (iconColor ?? context.colors.primary);
+    return ListTile(
+      onTap: onTap,
+      leading: icon == null
+          ? const SizedBox(width: 36)
+          : IconTile(icon!, color: tone, size: 36),
+      title: Text(title, style: destructive ? TextStyle(color: tone, fontWeight: FontWeight.w700) : null),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: trailing ?? (onTap == null ? null : Icon(AppIcons.chevronRight, size: 16, color: context.palette.subtle)),
+    );
+  }
+}
+
+/// A [SettingsRow] whose control is a switch; tapping the row toggles it.
+class SettingsSwitchRow extends StatelessWidget {
+  const SettingsSwitchRow({
+    super.key,
+    this.icon,
+    this.iconColor,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData? icon;
+  final Color? iconColor;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsRow(
+      icon: icon,
+      iconColor: iconColor,
+      title: title,
+      subtitle: subtitle,
+      onTap: () => onChanged(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
     );
   }
 }

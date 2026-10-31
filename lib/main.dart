@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/system_ui.dart';
 import 'core/auth/device_profile.dart';
 import 'core/auth/token_store.dart';
 import 'core/network/api_exception.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   };
 
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  await configureSystemChrome();
 
   final tokens = TokenStore();
   final results = await Future.wait<Object>([

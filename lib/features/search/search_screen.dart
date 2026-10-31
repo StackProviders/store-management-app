@@ -13,6 +13,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/highlight_text.dart';
+import '../../core/widgets/paged_list.dart' show ListRowCard;
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../items/items_screen.dart' show ItemTile;
@@ -271,6 +272,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
       sections
         ..add(SectionLabel(
           '${_kindLabel(context, kind)} · $total',
+          padding: EdgeInsets.fromLTRB(Insets.lg, sections.isEmpty ? Insets.sm : Insets.lg, Insets.lg, Insets.xs),
           trailing: total > rows.length ? TextButton(onPressed: () => _select(kind), child: Text(l10n.seeAll)) : null,
         ))
         ..addAll(rows);
@@ -347,36 +349,45 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     );
   }
 
-  Widget _itemRow(Item item) => ItemTile(item: item, showCost: ref.read(storeProvider)?.viewPurchasePrice ?? false, highlight: _query);
+  /// Results sit on the same rounded cards as every other list in the app;
+  /// they used to be bare rows on the canvas (docs/UI_REDESIGN.md C2).
+  Widget _itemRow(Item item) => ListRowCard(
+        child: ItemTile(item: item, showCost: ref.read(storeProvider)?.viewPurchasePrice ?? false, highlight: _query),
+      );
 
   Widget _row(BuildContext context, Object row) {
     return switch (row) {
-      final Sale sale => SaleTile(sale: sale, highlight: _query),
-      final Party party => ListTile(
-          leading: AppAvatar(imageUrl: party.image, label: party.name, size: 42),
-          title: HighlightText(party.name, query: _query, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: HighlightText([humanize(party.type), ?party.phone].join(' · '), query: _query, maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: party.balance == 0 ? null : MoneyText(party.balance.abs(), style: context.text.bodyMedium),
-          onTap: () => context.push('/parties/${party.id}'),
+      final Sale sale => ListRowCard(child: SaleTile(sale: sale, highlight: _query)),
+      final Party party => ListRowCard(
+          child: AppListRow(
+            leading: AppAvatar(imageUrl: party.image, label: party.name, size: 44, square: true),
+            title: HighlightText(party.name, query: _query, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: HighlightText([humanize(party.type), ?party.phone].join(' · '), query: _query, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: party.balance == 0 ? null : MoneyText(party.balance.abs(), style: context.text.titleSmall, weight: FontWeight.w800),
+            onTap: () => context.push('/parties/${party.id}'),
+          ),
         ),
-      final Purchase purchase => ListTile(
-          leading: AppAvatar(label: purchase.partyName, size: 42),
-          title: HighlightText(purchase.partyName, query: _query, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: HighlightText(
-            [purchase.referenceNumber ?? '—', formatDate(purchase.date), ?purchase.firstItemName].join(' · '),
-            query: _query,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+      final Purchase purchase => ListRowCard(
+          child: AppListRow(
+            leading: AppAvatar(label: purchase.partyName, size: 44, square: true),
+            title: HighlightText(purchase.partyName, query: _query, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: HighlightText(
+              [purchase.referenceNumber ?? '—', formatDate(purchase.date), ?purchase.firstItemName].join(' · '),
+              query: _query,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MoneyText(purchase.total, style: context.text.titleSmall, weight: FontWeight.w800),
+                const SizedBox(height: 4),
+                purchase.isDraft ? const StatusChip('draft', dense: true) : StatusChip(purchase.paymentStatus, dense: true),
+              ],
+            ),
+            onTap: () => context.push('/purchases/${purchase.id}'),
           ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              MoneyText(purchase.total, style: context.text.bodyLarge),
-              purchase.isDraft ? const StatusChip('draft', dense: true) : StatusChip(purchase.paymentStatus, dense: true),
-            ],
-          ),
-          onTap: () => context.push('/purchases/${purchase.id}'),
         ),
       _ => const SizedBox.shrink(),
     };

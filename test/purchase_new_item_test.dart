@@ -9,8 +9,10 @@ import 'package:store_management_app/features/items/item_form_screen.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
+import 'finders.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
+
 
 const _name = 'Ericson 60uF Capacitor';
 
@@ -84,8 +86,8 @@ void main() {
 
     expect(find.text('New product'), findsOneWidget, reason: 'the item form opened');
     expect(find.text(_name), findsOneWidget, reason: 'named as searched');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Sale price'), '450');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Purchase price'), '300');
+    await tester.enterText(fieldWithLabel('Sale price'), '450');
+    await tester.enterText(fieldWithLabel('Purchase price'), '300');
     await tester.tap(find.widgetWithText(FilledButton, 'Create item'));
     await tester.pumpAndSettle();
 

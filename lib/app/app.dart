@@ -17,6 +17,7 @@ import '../core/widgets/offline_banner.dart';
 import '../features/auth/app_lock.dart';
 import '../l10n/l10n.dart';
 import 'router.dart';
+import 'system_ui.dart';
 import 'theme.dart';
 
 class StoreManagementApp extends ConsumerStatefulWidget {
@@ -112,7 +113,7 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
       onGenerateTitle: (context) => context.l10n.appTitle,
       builder: (context, child) {
         _applyLanguage(context);
-        return OfflineBanner(child: child ?? const SizedBox.shrink());
+        return AppSystemUi(child: OfflineBanner(child: child ?? const SizedBox.shrink()));
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

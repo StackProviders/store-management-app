@@ -54,13 +54,30 @@ Screens use `AppIcons.<meaning>` only, never Material `Icons`.
 buttons) · 20 (cards, rows) · 26–28 (hero cards, sheets). Touch targets ≥ 48 dp;
 primary actions 54–56 dp, full width at the bottom.
 
-**Depth:** flat cards with hairlines on a tinted canvas; soft wide shadows only
-on floating pieces (tab bar, create button, sticky bars, gradient buttons).
+**Depth:** three planes. The canvas is tinted; cards sit on it with a hairline
+and a soft resting shadow (`AppPalette.cardShadow`, light mode only — on
+near-black a shadow is invisible, so the dark theme separates surfaces by
+colour instead); floating pieces (tab bar, create button, sticky bars) get the
+wider `AppPalette.shadow`.
+
+**Scaling:** any constant height that wraps text is written
+`context.scaled(x)`, and lists of figures reflow (`SummaryStrip`) once
+`context.textScale` passes 1.3. `AppSystemUi` caps the OS text size at 200%
+and grows the app bar with it. `test/screens/layout_test.dart` is the net.
 
 **Building blocks:** `AppCard`, `HeroCard`, `IconTile`, `InfoPill`,
 `TonalIconButton`, `SectionHeader`, `CountUpMoney`, `TrendBadge`,
 `PillSegments`, `GradientButton`, `SummaryStrip`, `PaidProgress`,
-`SuccessBadge`, `ListRowCard`, `Shimmer`/`SkeletonList`, `showAppSheet`.
+`SuccessBadge`, `ListRowCard`, `Shimmer`/`SkeletonList`, `InlineSpinner`,
+`showAppSheet`, and:
+
+| Part | Use |
+| --- | --- |
+| `AppListRow` | Every data row: thumbnail · title · secondary line · figure + status. Replaces `ListTile`, whose `trailing` clips an amount above a chip at large text. |
+| `SettingsSection` + `SettingsRow` / `SettingsSwitchRow` | Grouped cards of settings-like rows. Every row keeps a leading tile so labels line up. |
+| `DetailScaffold` | A detail screen whose heading is in the page; the app bar fades the name in only once it has scrolled away. |
+| `LabeledField` | A field's label, always above it. `AppTextField`, `MoneyField`, `IntField`, `DateField`, `AppDropdownField` and `PhotoPickerField` all use it. |
+| `Motion` / `Layout` | The durations, curves, breakpoints and touch targets everything else quotes. |
 
 **Motion:** entrance fade + 6% lift, staggered 35 ms per row (`FadeSlideIn`,
 first page only); press-scale 0.97 on tappable cards (`Pressable`); count-up
@@ -178,6 +195,7 @@ attachments) → bottom action bar (primary action, e.g. **Collect due** /
 ### 5.5 Forms
 
 - Full-screen, sectioned, with sticky **Save** at the bottom. Advanced fields sit in collapsible sections ("More pricing", "Stock", "Custom fields").
+- **Every field's label sits above it** (`LabeledField`) and stays there. Material's floating label moves while you type, notches the outline and renders differently on a disabled field — two dropdowns side by side did not line up. A required field is marked `*`.
 - Numeric fields use the number keyboard and show the ৳ prefix. Money is formatted as you type.
 - Inline validation on blur. Server `422` errors land on the same fields.
 - Leaving with unsaved changes asks "Discard changes?"
@@ -202,7 +220,7 @@ Scans that aren't found offer "Search instead" or "Create item with this code".
 ## 7. Accessibility and localization
 
 - Every icon button has a tooltip / semantics label. Status isn't conveyed by color alone (chip text and icon too).
-- Supports system text scaling up to 200% without clipping (test the goldens at 1.0 and 1.6).
+- Supports system text scaling up to 200% without clipping. `test/screens/layout_test.dart` enforces it: every main screen at 1.0 / 1.3 / 1.6 / 2.0× and at 412 / 360 / 320 dp wide, in both languages, failing on any layout exception. Run it before calling a screen done.
 - Contrast meets WCAG AA in both themes.
 - Languages: **English** and **বাংলা** (ARB). Numbers, dates and currency follow the locale. Invoice PDFs embed Noto Sans Bengali so Bangla names render correctly.
 - RTL isn't required (en/bn are both LTR), but use `EdgeInsetsDirectional` anyway.

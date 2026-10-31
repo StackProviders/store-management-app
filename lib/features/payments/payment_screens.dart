@@ -87,14 +87,24 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
                 'limit': limit,
               }),
               empty: EmptyState(icon: AppIcons.payments, title: l10n.noPaymentsYet),
-              itemBuilder: (context, p, _) => ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: (p.isIn ? context.status.success : context.status.danger).withValues(alpha: 0.12),
-                  child: Icon(p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut, color: p.isIn ? context.status.success : context.status.danger),
+              itemBuilder: (context, p, _) => AppListRow(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                leading: IconTile(
+                  p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut,
+                  color: p.isIn ? context.status.success : context.status.danger,
+                  size: 44,
                 ),
-                title: Text(p.partyName ?? l10n.party, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${paymentMethodLabel(p.paymentMethod)} · ${formatDate(p.paymentDate)}${p.receiptNo == null ? '' : ' · #${p.receiptNo}'}'),
-                trailing: MoneyText(p.amount, style: context.text.bodyLarge),
+                title: Text(p.partyName ?? l10n.party, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  '${paymentMethodLabel(p.paymentMethod)} · ${formatDate(p.paymentDate)}${p.receiptNo == null ? '' : ' · #${p.receiptNo}'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: MoneyText(
+                  p.amount,
+                  style: context.text.titleSmall?.copyWith(color: p.isIn ? context.status.success : context.status.danger),
+                  weight: FontWeight.w800,
+                ),
                 onTap: () => context.push('/payments/${p.id}'),
               ),
             ),
@@ -671,7 +681,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           const SizedBox(height: Insets.md),
           DateField(label: l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date), lastDate: DateTime.now()),
           if (_loadingDue)
-            const Padding(padding: EdgeInsets.only(top: Insets.xl), child: Center(child: CircularProgressIndicator(strokeWidth: 2.4)))
+            const InlineSpinner(padding: EdgeInsets.only(top: Insets.xl))
           else if (_dueInvoices.isNotEmpty) ...[
             SectionLabel(
               _type == 'IN' ? l10n.payForSales : l10n.payForPurchases,

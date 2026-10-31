@@ -94,11 +94,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.account)),
       body: ListView(
-        padding: const EdgeInsets.all(Insets.lg),
+        padding: const EdgeInsets.only(bottom: Insets.xxl),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Insets.lg),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+            child: AppCard(
               child: Column(children: [
                 Stack(children: [
                   AppAvatar(imageUrl: user.image, label: user.name, size: 84),
@@ -131,39 +131,40 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   ),
                 ]),
                 const SizedBox(height: Insets.md),
-                Text(user.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                Text(user.email, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+                Text(user.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                Text(user.email, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant), textAlign: TextAlign.center),
               ]),
             ),
           ),
-          const SizedBox(height: Insets.md),
-          Card(
-            child: Column(children: [
-              ListTile(leading: const Icon(AppIcons.badge), title: Text(context.l10n.name), subtitle: Text(user.name), trailing: const Icon(AppIcons.edit), onTap: () => _editName(user)),
-              ListTile(leading: const Icon(AppIcons.email), title: Text(context.l10n.email), subtitle: Text(user.email), trailing: const Icon(AppIcons.edit), onTap: _changeEmail),
-              ListTile(leading: const Icon(AppIcons.devices), title: Text(context.l10n.signedInDevices), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/devices')),
-              ListTile(leading: const Icon(AppIcons.settings), title: Text(context.l10n.appSettings), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/settings')),
-            ]),
+          SettingsSection(
+            children: [
+              SettingsRow(icon: AppIcons.badge, title: context.l10n.name, subtitle: user.name, trailing: const Icon(AppIcons.edit, size: 18), onTap: () => _editName(user)),
+              SettingsRow(icon: AppIcons.email, iconColor: context.status.info, title: context.l10n.email, subtitle: user.email, trailing: const Icon(AppIcons.edit, size: 18), onTap: _changeEmail),
+              SettingsRow(icon: AppIcons.devices, iconColor: context.status.violet, title: context.l10n.signedInDevices, onTap: () => context.push('/devices')),
+              SettingsRow(icon: AppIcons.settings, iconColor: context.palette.muted, title: context.l10n.appSettings, onTap: () => context.push('/settings')),
+            ],
           ),
-          SectionLabel(context.l10n.signInMethods, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
           const _LinkedAccounts(),
-          const SizedBox(height: Insets.md),
-          Card(
-            child: Column(children: [
-              ListTile(
-                leading: const Icon(AppIcons.logout),
-                title: Text(context.l10n.signOut),
+          SettingsSection(
+            children: [
+              SettingsRow(
+                icon: AppIcons.logout,
+                iconColor: context.palette.muted,
+                title: context.l10n.signOut,
+                trailing: const SizedBox.shrink(),
                 onTap: () async {
                   final ok = await confirmAction(context, title: context.l10n.signOutThisDevice, confirmLabel: context.l10n.signOut);
                   if (ok) await signOutEverywhere(ref);
                 },
               ),
-              ListTile(
-                leading: Icon(AppIcons.personRemove, color: context.status.danger),
-                title: Text(context.l10n.deleteAccount, style: TextStyle(color: context.status.danger)),
+              SettingsRow(
+                icon: AppIcons.personRemove,
+                destructive: true,
+                title: context.l10n.deleteAccount,
+                trailing: const SizedBox.shrink(),
                 onTap: _deleteAccount,
               ),
-            ]),
+            ],
           ),
         ],
       ),
@@ -189,22 +190,27 @@ class _LinkedAccounts extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(_accountsProvider);
     return accounts.when(
-      loading: () => const Card(child: Padding(padding: EdgeInsets.all(Insets.lg), child: SkeletonBox(height: 40))),
-      error: (error, _) => Card(child: ErrorView(error: error, compact: true, onRetry: () => ref.invalidate(_accountsProvider))),
-      data: (list) => Card(
-        child: Column(children: [
-          ListTile(
-            leading: const Icon(AppIcons.mail),
-            title: Text(context.l10n.emailSignInCode),
-            subtitle: Text(context.l10n.emailCodeAlwaysAvailable),
+      loading: () => const Padding(padding: EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0), child: AppCard(child: SkeletonBox(height: 40))),
+      error: (error, _) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+        child: ErrorView(error: error, compact: true, onRetry: () => ref.invalidate(_accountsProvider)),
+      ),
+      data: (list) => SettingsSection(
+        title: context.l10n.signInMethods,
+        children: [
+          SettingsRow(
+            icon: AppIcons.mail,
+            title: context.l10n.emailSignInCode,
+            subtitle: context.l10n.emailCodeAlwaysAvailable,
           ),
           for (final account in list.where((a) => a.str('providerId') != 'email-otp'))
             Builder(builder: (context) {
               final (label, icon) = _describe(account.str('providerId'));
-              return ListTile(
-                leading: Icon(icon),
-                title: Text(label),
-                subtitle: Text(context.l10n.linkedOn(formatDate(account.date('createdAt')))),
+              return SettingsRow(
+                icon: icon,
+                iconColor: context.status.info,
+                title: label,
+                subtitle: context.l10n.linkedOn(formatDate(account.date('createdAt'))),
                 trailing: TextButton(
                   onPressed: () async {
                     final ok = await confirmAction(
@@ -226,7 +232,7 @@ class _LinkedAccounts extends ConsumerWidget {
                 ),
               );
             }),
-        ]),
+        ],
       ),
     );
   }
@@ -257,22 +263,25 @@ class DevicesScreen extends ConsumerWidget {
         value: devices,
         onRetry: () => ref.invalidate(_devicesProvider),
         data: (list) => ListView(
-          padding: const EdgeInsets.all(Insets.lg),
+          padding: const EdgeInsets.only(bottom: Insets.xxl),
           children: [
-            Text(
-              context.l10n.devicesHelp,
-              style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+              child: Text(
+                context.l10n.devicesHelp,
+                style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+              ),
             ),
-            const SizedBox(height: Insets.md),
-            Card(
-              child: Column(children: [
+            SettingsSection(
+              children: [
                 for (final d in list)
-                  ListTile(
-                    leading: Icon(_icon(d.platform)),
-                    title: Text(d.current ? context.l10n.thisDevice(d.name ?? d.platform) : d.name ?? d.platform),
-                    subtitle: Text([?d.osVersion, if (d.appVersion != null) context.l10n.appVersionShort(d.appVersion!), context.l10n.activeAgo(timeAgo(d.lastUsedAt))].join(' · ')),
+                  SettingsRow(
+                    icon: _icon(d.platform),
+                    iconColor: d.current ? context.colors.primary : context.palette.muted,
+                    title: d.current ? context.l10n.thisDevice(d.name ?? d.platform) : d.name ?? d.platform,
+                    subtitle: [?d.osVersion, if (d.appVersion != null) context.l10n.appVersionShort(d.appVersion!), context.l10n.activeAgo(timeAgo(d.lastUsedAt))].join(' · '),
                     trailing: d.current
-                        ? null
+                        ? const SizedBox.shrink()
                         : TextButton(
                             onPressed: () async {
                               final ok = await confirmAction(context, title: context.l10n.signOutDeviceTitle(d.name ?? context.l10n.thisDeviceLower), confirmLabel: context.l10n.signOut, destructive: true);
@@ -284,7 +293,7 @@ class DevicesScreen extends ConsumerWidget {
                             child: Text(context.l10n.signOut),
                           ),
                   ),
-              ]),
+              ],
             ),
           ],
         ),
@@ -310,130 +319,171 @@ class AppSettingsScreen extends ConsumerWidget {
     String formatName(String format) => switch (format) { 'a4' => l10n.a4Invoice, 'roll80' => l10n.receipt80mmPrinter, _ => l10n.askEveryTime };
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appSettings)),
+      // Grouped cards, the same shape as More and Account. Every row keeps a
+      // leading tile — the theme choice included — so the labels line up
+      // (docs/UI_REDESIGN.md C1).
       body: ListView(
+        padding: const EdgeInsets.only(bottom: Insets.xxl),
         children: [
-          SectionLabel(l10n.security),
-          SwitchListTile(
-            secondary: const Icon(AppIcons.lock),
-            title: Text(l10n.appLock),
-            subtitle: Text(lock.biometricAvailable ? l10n.appLockBiometric : l10n.appLockPin),
-            value: lock.enabled,
-            onChanged: (enable) async {
-              if (enable) {
-                final pin = await askNewPin(context);
-                if (pin != null) await ref.read(appLockProvider.notifier).enable(pin: pin);
-              } else {
-                await ref.read(appLockProvider.notifier).disable();
-              }
-            },
-          ),
-          if (lock.enabled) ...[
-            ListTile(
-              leading: const Icon(AppIcons.timer),
-              title: Text(l10n.lockAfter),
-              subtitle: Text(lock.timeoutMinutes == 0 ? l10n.lockImmediately : l10n.lockAfterMinutes(lock.timeoutMinutes)),
-              onTap: () async {
-                final minutes = await pickOption<int>(
-                  context,
+          SettingsSection(
+            title: l10n.security,
+            children: [
+              SettingsSwitchRow(
+                icon: AppIcons.lock,
+                title: l10n.appLock,
+                subtitle: lock.biometricAvailable ? l10n.appLockBiometric : l10n.appLockPin,
+                value: lock.enabled,
+                onChanged: (enable) async {
+                  if (enable) {
+                    final pin = await askNewPin(context);
+                    if (pin != null) await ref.read(appLockProvider.notifier).enable(pin: pin);
+                  } else {
+                    await ref.read(appLockProvider.notifier).disable();
+                  }
+                },
+              ),
+              if (lock.enabled)
+                SettingsRow(
+                  icon: AppIcons.timer,
+                  iconColor: context.status.info,
                   title: l10n.lockAfter,
-                  options: const [0, 1, 5, 15, 30, 60],
-                  label: (m) => m == 0 ? l10n.lockImmediately : l10n.minutesCount(m),
-                  selected: lock.timeoutMinutes,
-                );
-                if (minutes != null) await ref.read(appLockProvider.notifier).setTimeout(minutes);
-              },
-            ),
-            ListTile(
-              leading: const Icon(AppIcons.pin),
-              title: Text(l10n.changePin),
-              onTap: () async {
-                final pin = await askNewPin(context);
-                if (pin != null) {
-                  await ref.read(appLockProvider.notifier).setPin(pin);
-                  if (context.mounted) showSuccess(context, l10n.pinChanged);
-                }
-              },
-            ),
-          ],
-          SectionLabel(l10n.appearance),
-          RadioGroup<ThemeMode>(
-            groupValue: theme,
-            onChanged: (mode) => ref.read(themeModeProvider.notifier).set(mode ?? ThemeMode.system),
-            child: Column(children: [
-              RadioListTile(value: ThemeMode.system, title: Text(l10n.themeSystem)),
-              RadioListTile(value: ThemeMode.light, title: Text(l10n.themeLight)),
-              RadioListTile(value: ThemeMode.dark, title: Text(l10n.themeDark)),
-            ]),
+                  subtitle: lock.timeoutMinutes == 0 ? l10n.lockImmediately : l10n.lockAfterMinutes(lock.timeoutMinutes),
+                  onTap: () async {
+                    final minutes = await pickOption<int>(
+                      context,
+                      title: l10n.lockAfter,
+                      options: const [0, 1, 5, 15, 30, 60],
+                      label: (m) => m == 0 ? l10n.lockImmediately : l10n.minutesCount(m),
+                      selected: lock.timeoutMinutes,
+                    );
+                    if (minutes != null) await ref.read(appLockProvider.notifier).setTimeout(minutes);
+                  },
+                ),
+              if (lock.enabled)
+                SettingsRow(
+                  icon: AppIcons.pin,
+                  iconColor: context.status.violet,
+                  title: l10n.changePin,
+                  onTap: () async {
+                    final pin = await askNewPin(context);
+                    if (pin != null) {
+                      await ref.read(appLockProvider.notifier).setPin(pin);
+                      if (context.mounted) showSuccess(context, l10n.pinChanged);
+                    }
+                  },
+                ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(AppIcons.language),
-            title: Text(l10n.language),
-            subtitle: Text(languageName(prefs.language)),
-            onTap: () async {
-              final choice = await pickOption<String>(
-                context,
+          SettingsSection(
+            title: l10n.appearance,
+            children: [
+              // Three options read faster as one control than as three rows
+              // of radio buttons, and it keeps the card the same width.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.md),
+                child: PillSegments<ThemeMode>(
+                  expand: true,
+                  segments: [
+                    (ThemeMode.system, l10n.themeSystem),
+                    (ThemeMode.light, l10n.themeLight),
+                    (ThemeMode.dark, l10n.themeDark),
+                  ],
+                  selected: theme,
+                  onChanged: (mode) => ref.read(themeModeProvider.notifier).set(mode),
+                ),
+              ),
+              SettingsRow(
+                icon: AppIcons.language,
+                iconColor: context.status.info,
                 title: l10n.language,
-                options: const ['system', 'en', 'bn'],
-                label: (o) => languageName(o == 'system' ? null : o),
-                selected: prefs.language ?? 'system',
-              );
-              if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice == 'system' ? null : choice);
-            },
+                subtitle: languageName(prefs.language),
+                onTap: () async {
+                  final choice = await pickOption<String>(
+                    context,
+                    title: l10n.language,
+                    options: const ['system', 'en', 'bn'],
+                    label: (o) => languageName(o == 'system' ? null : o),
+                    selected: prefs.language ?? 'system',
+                  );
+                  if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice == 'system' ? null : choice);
+                },
+              ),
+            ],
           ),
-          SectionLabel(l10n.invoicesAndScanning),
-          ListTile(
-            leading: const Icon(AppIcons.print),
-            title: Text(l10n.invoiceFormat),
-            subtitle: Text(formatName(prefs.invoiceFormat)),
-            onTap: () async {
-              final choice = await pickOption<String>(
-                context,
-                title: l10n.invoiceFormatTitle,
-                options: const ['ask', 'a4', 'roll80'],
-                label: formatName,
-                selected: prefs.invoiceFormat,
-              );
-              if (choice != null) await ref.read(appPrefsProvider.notifier).setInvoiceFormat(choice);
-            },
+          SettingsSection(
+            title: l10n.invoicesAndScanning,
+            children: [
+              SettingsRow(
+                icon: AppIcons.print,
+                title: l10n.invoiceFormat,
+                subtitle: formatName(prefs.invoiceFormat),
+                onTap: () async {
+                  final choice = await pickOption<String>(
+                    context,
+                    title: l10n.invoiceFormatTitle,
+                    options: const ['ask', 'a4', 'roll80'],
+                    label: formatName,
+                    selected: prefs.invoiceFormat,
+                  );
+                  if (choice != null) await ref.read(appPrefsProvider.notifier).setInvoiceFormat(choice);
+                },
+              ),
+              SettingsSwitchRow(
+                icon: AppIcons.sound,
+                iconColor: context.status.warning,
+                title: l10n.beepOnScan,
+                value: prefs.scanSound,
+                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanSound(v),
+              ),
+              SettingsSwitchRow(
+                icon: AppIcons.vibrate,
+                iconColor: context.status.warning,
+                title: l10n.vibrateOnScan,
+                value: prefs.scanVibrate,
+                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
+              ),
+              SettingsSwitchRow(
+                icon: AppIcons.zoomIn,
+                iconColor: context.status.info,
+                title: l10n.autoZoomOnScan,
+                subtitle: l10n.autoZoomOnScanHint,
+                value: prefs.scanAutoZoom,
+                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(AppIcons.sound),
-            title: Text(l10n.beepOnScan),
-            value: prefs.scanSound,
-            onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanSound(v),
+          SettingsSection(
+            title: l10n.data,
+            children: [
+              SettingsRow(
+                icon: AppIcons.sync,
+                iconColor: AppColors.teal,
+                title: l10n.syncCatalogNow,
+                subtitle: [l10n.itemsSavedOnDevice(catalog.items.length), if (catalog.lastSyncedAt != null) timeAgo(catalog.lastSyncedAt)].join(' · '),
+                trailing: catalog.syncing
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(AppIcons.refresh, size: 18),
+                onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(AppIcons.vibrate),
-            title: Text(l10n.vibrateOnScan),
-            value: prefs.scanVibrate,
-            onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
+          SettingsSection(
+            title: l10n.about,
+            children: [
+              SettingsRow(
+                icon: AppIcons.update,
+                title: l10n.updateCheck,
+                subtitle: '${l10n.version} ${device.appVersion}',
+                onTap: () => showUpdateSheet(context, ref),
+              ),
+              SettingsRow(
+                icon: AppIcons.cloud,
+                iconColor: context.palette.muted,
+                title: l10n.server,
+                subtitle: Env.webOrigin,
+              ),
+            ],
           ),
-          SwitchListTile(
-            secondary: const Icon(AppIcons.zoomIn),
-            title: Text(l10n.autoZoomOnScan),
-            subtitle: Text(l10n.autoZoomOnScanHint),
-            isThreeLine: true,
-            value: prefs.scanAutoZoom,
-            onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
-          ),
-          SectionLabel(l10n.data),
-          ListTile(
-            leading: const Icon(AppIcons.sync),
-            title: Text(l10n.syncCatalogNow),
-            subtitle: Text([l10n.itemsSavedOnDevice(catalog.items.length), if (catalog.lastSyncedAt != null) timeAgo(catalog.lastSyncedAt)].join(' · ')),
-            trailing: catalog.syncing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
-            onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
-          ),
-          SectionLabel(l10n.about),
-          ListTile(
-            leading: const Icon(AppIcons.update),
-            title: Text(l10n.updateCheck),
-            subtitle: Text('${l10n.version} ${device.appVersion}'),
-            trailing: const Icon(AppIcons.chevronRight),
-            onTap: () => showUpdateSheet(context, ref),
-          ),
-          ListTile(leading: const Icon(AppIcons.cloud), title: Text(l10n.server), subtitle: Text(Env.webOrigin)),
-          const SizedBox(height: Insets.xxl),
         ],
       ),
     );

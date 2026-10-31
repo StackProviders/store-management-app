@@ -17,6 +17,55 @@ import '../utils/money.dart';
 import 'feedback.dart';
 import 'premium.dart';
 
+/// A field's label, always visible above it.
+///
+/// Material's floating label is compact, but it moves while you type, it
+/// notches the outline, and it renders at a different size and colour on a
+/// disabled field — two dropdowns side by side did not line up because of it
+/// (docs/UI_REDESIGN.md C6). A label that stays put is also still readable
+/// once the field has something in it, which is what matters at a counter.
+class LabeledField extends StatelessWidget {
+  const LabeledField({super.key, required this.label, required this.child, this.isRequired = false, this.trailing});
+
+  final String label;
+  final Widget child;
+
+  /// Marks the field with the same `*` the server rejects it for.
+  final bool isRequired;
+
+  /// A small action beside the label ("Manage units", "Scan").
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 6),
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (isRequired)
+                Text(' *', style: context.text.labelMedium?.copyWith(color: context.status.danger, fontWeight: FontWeight.w800)),
+              if (trailing != null) ...[const Spacer(), trailing!],
+            ],
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -36,6 +85,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.onChanged,
     this.helperText,
+    this.isRequired = false,
   });
 
   final TextEditingController controller;
@@ -54,27 +104,72 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
   final String? helperText;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      validator: validator,
-      keyboardType: keyboardType,
-      textInputAction: maxLines > 1 ? TextInputAction.newline : textInputAction,
-      maxLines: maxLines,
-      autofocus: autofocus,
-      enabled: enabled,
-      onChanged: onChanged,
-      textCapitalization: textCapitalization,
-      inputFormatters: inputFormatters,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        helperText: helperText,
-        errorText: errorText,
-        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
-        suffixIcon: suffix,
+    return LabeledField(
+      label: label,
+      isRequired: isRequired,
+      child: TextFormField(
+        controller: controller,
+        validator: validator,
+        keyboardType: keyboardType,
+        textInputAction: maxLines > 1 ? TextInputAction.newline : textInputAction,
+        maxLines: maxLines,
+        autofocus: autofocus,
+        enabled: enabled,
+        onChanged: onChanged,
+        textCapitalization: textCapitalization,
+        inputFormatters: inputFormatters,
+        decoration: InputDecoration(
+          hintText: hint,
+          helperText: helperText,
+          errorText: errorText,
+          prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+          suffixIcon: suffix,
+        ),
+      ),
+    );
+  }
+}
+
+/// Single-choice dropdown with the same label treatment as every other field.
+class AppDropdownField<T> extends StatelessWidget {
+  const AppDropdownField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.isRequired = false,
+    this.trailing,
+    this.helperText,
+  });
+
+  final String label;
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+
+  /// Null disables the field (it keeps its label and height either way).
+  final ValueChanged<T?>? onChanged;
+  final bool isRequired;
+  final Widget? trailing;
+  final String? helperText;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabeledField(
+      label: label,
+      isRequired: isRequired,
+      trailing: trailing,
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        isExpanded: true,
+        icon: const Icon(AppIcons.expandMore, size: 16),
+        items: items,
+        onChanged: onChanged,
+        decoration: InputDecoration(helperText: helperText),
       ),
     );
   }
@@ -93,6 +188,7 @@ class MoneyField extends StatelessWidget {
     this.autofocus = false,
     this.enabled = true,
     this.textInputAction = TextInputAction.next,
+    this.isRequired = false,
   });
 
   final TextEditingController controller;
@@ -104,24 +200,32 @@ class MoneyField extends StatelessWidget {
   final bool autofocus;
   final bool enabled;
   final TextInputAction textInputAction;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      autofocus: autofocus,
-      enabled: enabled,
-      validator: validator,
-      textInputAction: textInputAction,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
-      onChanged: onChanged == null ? null : (value) => onChanged!(parseMoney(value)),
-      style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixText: '৳ ',
-        errorText: errorText,
-        helperText: helperText,
+    return LabeledField(
+      label: label,
+      isRequired: isRequired,
+      child: TextFormField(
+        controller: controller,
+        autofocus: autofocus,
+        enabled: enabled,
+        validator: validator,
+        textInputAction: textInputAction,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
+        onChanged: onChanged == null ? null : (value) => onChanged!(parseMoney(value)),
+        style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
+        decoration: InputDecoration(
+          prefixText: '৳ ',
+          // No label inside any more, so the taka sign has to be shown
+          // unconditionally rather than only while the field has focus.
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          hintText: '0',
+          errorText: errorText,
+          helperText: helperText,
+        ),
       ),
     );
   }
@@ -211,7 +315,17 @@ class _DiscountFieldState extends State<DiscountField> {
 
 /// Integer input (quantities, days, stock).
 class IntField extends StatelessWidget {
-  const IntField({super.key, required this.controller, required this.label, this.validator, this.onChanged, this.suffixText, this.helperText, this.enabled = true});
+  const IntField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.validator,
+    this.onChanged,
+    this.suffixText,
+    this.helperText,
+    this.enabled = true,
+    this.isRequired = false,
+  });
 
   final TextEditingController controller;
   final String label;
@@ -220,17 +334,27 @@ class IntField extends StatelessWidget {
   final String? suffixText;
   final String? helperText;
   final bool enabled;
+  final bool isRequired;
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      enabled: enabled,
-      validator: validator,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-      onChanged: onChanged == null ? null : (value) => onChanged!(int.tryParse(value) ?? 0),
-      decoration: InputDecoration(labelText: label, suffixText: suffixText, helperText: helperText),
+    return LabeledField(
+      label: label,
+      isRequired: isRequired,
+      child: TextFormField(
+        controller: controller,
+        enabled: enabled,
+        validator: validator,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
+        onChanged: onChanged == null ? null : (value) => onChanged!(int.tryParse(value) ?? 0),
+        decoration: InputDecoration(
+          hintText: '0',
+          suffixText: suffixText,
+          helperText: helperText,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+        ),
+      ),
     );
   }
 }
@@ -256,26 +380,33 @@ class DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () async {
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: value ?? DateTime.now(),
-          firstDate: firstDate ?? DateTime(2015),
-          lastDate: lastDate ?? DateTime(DateTime.now().year + 30),
-        );
-        if (picked != null) onChanged(picked);
-      },
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: const Icon(AppIcons.event),
-          suffixIcon: clearable && value != null
-              ? IconButton(icon: const Icon(AppIcons.close), onPressed: () => onChanged(null))
-              : null,
+    return LabeledField(
+      label: label,
+      child: InkWell(
+        borderRadius: Radii.field,
+        onTap: () async {
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: value ?? DateTime.now(),
+            firstDate: firstDate ?? DateTime(2015),
+            lastDate: lastDate ?? DateTime(DateTime.now().year + 30),
+          );
+          if (picked != null) onChanged(picked);
+        },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            prefixIcon: const Icon(AppIcons.event),
+            suffixIcon: clearable && value != null
+                ? IconButton(icon: const Icon(AppIcons.close), onPressed: () => onChanged(null))
+                : null,
+          ),
+          child: Text(
+            value == null ? context.l10n.selectDate : formatDate(value),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: value == null ? TextStyle(color: context.palette.subtle) : null,
+          ),
         ),
-        child: Text(value == null ? context.l10n.selectDate : formatDate(value)),
       ),
     );
   }
@@ -449,86 +580,82 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
   @override
   Widget build(BuildContext context) {
     final canAdd = widget.urls.length + _uploading < widget.maxPhotos;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.label ?? context.l10n.photos, style: context.text.labelLarge),
-        const SizedBox(height: Insets.sm),
-        SizedBox(
-          height: 88,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final (index, url) in widget.urls.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(right: Insets.sm),
-                  child: Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: CachedNetworkImage(imageUrl: url, width: 88, height: 88, fit: BoxFit.cover, memCacheWidth: 240),
+    return LabeledField(
+      label: widget.label ?? context.l10n.photos,
+      child: SizedBox(
+        height: 88,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: [
+            for (final (index, url) in widget.urls.indexed)
+              Padding(
+                padding: const EdgeInsets.only(right: Insets.sm),
+                child: Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: CachedNetworkImage(imageUrl: url, width: 88, height: 88, fit: BoxFit.cover, memCacheWidth: 240),
+                    ),
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: InkWell(
+                        onTap: () => widget.onChanged([...widget.urls]..removeAt(index)),
+                        child: Container(
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                          padding: const EdgeInsets.all(3),
+                          child: const Icon(AppIcons.close, size: 16, color: Colors.white),
+                        ),
                       ),
+                    ),
+                    if (index == 0 && widget.maxPhotos > 1)
                       Positioned(
-                        top: 2,
-                        right: 2,
-                        child: InkWell(
-                          onTap: () => widget.onChanged([...widget.urls]..removeAt(index)),
-                          child: Container(
-                            decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                            padding: const EdgeInsets.all(3),
-                            child: const Icon(AppIcons.close, size: 16, color: Colors.white),
-                          ),
+                        left: 4,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                          decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+                          child: Text(context.l10n.cover, style: const TextStyle(color: Colors.white, fontSize: 10)),
                         ),
                       ),
-                      if (index == 0 && widget.maxPhotos > 1)
-                        Positioned(
-                          left: 4,
-                          bottom: 4,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                            child: Text(context.l10n.cover, style: const TextStyle(color: Colors.white, fontSize: 10)),
-                          ),
-                        ),
+                  ],
+                ),
+              ),
+            for (var i = 0; i < _uploading; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: Insets.sm),
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.colors.surfaceContainerHighest),
+                  child: const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+                ),
+              ),
+            if (canAdd)
+              InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: _add,
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: context.colors.outlineVariant),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(AppIcons.addPhoto, color: context.colors.primary),
+                      const SizedBox(height: 4),
+                      Text(context.l10n.add, style: context.text.labelSmall),
                     ],
                   ),
                 ),
-              for (var i = 0; i < _uploading; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: Insets.sm),
-                  child: Container(
-                    width: 88,
-                    height: 88,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.colors.surfaceContainerHighest),
-                    child: const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
-                  ),
-                ),
-              if (canAdd)
-                InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: _add,
-                  child: Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: context.colors.outlineVariant),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(AppIcons.addPhoto, color: context.colors.primary),
-                        const SizedBox(height: 4),
-                        Text(context.l10n.add, style: context.text.labelSmall),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+              ),
+          ],
         ),
-      ],
+    ),
     );
   }
 }

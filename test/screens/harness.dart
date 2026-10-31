@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/auth/device_profile.dart';
@@ -41,8 +42,13 @@ Future<void> loadAppFonts() async {
     'MaterialIcons': ['${Platform.environment['FLUTTER_ROOT'] ?? r'C:\Users\mdmin\develop\flutter'}/bin/cache/artifacts/material_fonts/materialicons-regular.otf'],
   };
   for (final entry in families.entries) {
+    // The Material glyphs live in the SDK cache, whose path differs per
+    // machine and CI runner; a family whose files aren't there is skipped
+    // rather than failing the run.
+    final present = entry.value.where((path) => File(path).existsSync()).toList();
+    if (present.isEmpty) continue;
     final loader = FontLoader(entry.key);
-    for (final path in entry.value) {
+    for (final path in present) {
       loader.addFont(bytes(path));
     }
     await loader.load();
@@ -192,7 +198,10 @@ Future<void> shoot(
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             setCurrentL10n(context.l10n);
-            return child!;
+            // The same app-wide rules the real app applies (text-size
+            // ceiling, app-bar height, scroll behaviour), so a screenshot
+            // shows what a phone shows.
+            return AppSystemUi(child: child!);
           },
           home: screen,
         ),
