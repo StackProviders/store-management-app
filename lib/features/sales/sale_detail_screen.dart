@@ -167,6 +167,10 @@ class SaleDetailScreen extends ConsumerWidget {
           message: [
             context.l10n.deleteSaleBody,
             if (sale.claims.isNotEmpty) context.l10n.deleteSaleClaimsToo(sale.claims.length),
+            // Units a claim has already sent on: those are the supplier's now,
+            // so the server leaves them out of what comes back to the shelf.
+            if (sale.claims.where((c) => c.unitLeftTheShop).isNotEmpty)
+              context.l10n.deleteSaleSupplierUnits(sale.claims.where((c) => c.unitLeftTheShop).length),
             // A claim's refund is one of these returns; the claim line covers it.
             if (sale.returns.where((r) => r.claimId == null).isNotEmpty)
               context.l10n.deleteSaleReturnsToo(sale.returns.where((r) => r.claimId == null).length),

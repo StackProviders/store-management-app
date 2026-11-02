@@ -7664,6 +7664,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Its warranty claim is deleted too: a replacement it handed out goes back into stock and a refund it made is charged back.} other{Its {count} warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.}}'**
   String deleteSaleClaimsToo(int count);
 
+  /// No description provided for @deleteSaleSupplierUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One unit has gone to a supplier, so it does not come back into stock — their replacement is what you hold, and it stays on its own purchase.} other{{count} units have gone to a supplier, so they do not come back into stock — their replacements are what you hold, and they stay on their own purchases.}}'**
+  String deleteSaleSupplierUnits(int count);
+
   /// No description provided for @warrantyStock.
   ///
   /// In en, this message translates to:

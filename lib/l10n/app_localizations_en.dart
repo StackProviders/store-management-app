@@ -4337,6 +4337,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String deleteSaleSupplierUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count units have gone to a supplier, so they do not come back into stock — their replacements are what you hold, and they stay on their own purchases.',
+      one: 'One unit has gone to a supplier, so it does not come back into stock — their replacement is what you hold, and it stays on its own purchase.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get warrantyStock => 'Warranty stock';
 
   @override

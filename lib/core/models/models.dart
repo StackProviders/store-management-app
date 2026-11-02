@@ -1002,6 +1002,7 @@ class SaleClaimRef {
     required this.itemName,
     this.resolution,
     this.serialNo,
+    this.supplierState = 'none',
     this.createdAt,
   });
 
@@ -1012,7 +1013,16 @@ class SaleClaimRef {
   final String itemName;
   final String? resolution;
   final String? serialNo;
+
+  /// `none | to_send | with_supplier | received` — where the claim's unit
+  /// stands with the supplier.
+  final String supplierState;
   final DateTime? createdAt;
+
+  /// Whether the unit has gone to a supplier, so deleting the invoice will not
+  /// put it back on the shelf: the server counts the supplier's replacement
+  /// instead, and that arrives on its own purchase.
+  bool get unitLeftTheShop => supplierState == 'with_supplier' || supplierState == 'received';
 
   factory SaleClaimRef.fromJson(Json json) => SaleClaimRef(
         id: json.str('id'),
@@ -1022,6 +1032,7 @@ class SaleClaimRef {
         itemName: json.str('itemName'),
         resolution: json.strOrNull('resolution'),
         serialNo: json.strOrNull('serialNo'),
+        supplierState: json.str('supplierState', 'none'),
         createdAt: json.date('createdAt'),
       );
 }

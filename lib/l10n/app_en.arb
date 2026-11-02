@@ -2557,6 +2557,14 @@
       }
     }
   },
+  "deleteSaleSupplierUnits": "{count, plural, =1{One unit has gone to a supplier, so it does not come back into stock — their replacement is what you hold, and it stays on its own purchase.} other{{count} units have gone to a supplier, so they do not come back into stock — their replacements are what you hold, and they stay on their own purchases.}}",
+  "@deleteSaleSupplierUnits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "warrantyStock": "Warranty stock",
   "warrantyStockSubtitle": "Units at a supplier to be exchanged",
   "warrantyStockSearchHint": "Item, supplier, serial, claim or purchase",

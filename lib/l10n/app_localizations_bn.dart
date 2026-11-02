@@ -4239,6 +4239,17 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String deleteSaleSupplierUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countটি পণ্য সাপ্লায়ারের কাছে চলে গেছে, তাই সেগুলো আর স্টকে ফিরবে না — আপনার হাতে আছে তাদের পাঠানো বদলি পণ্য, যা নিজের ক্রয়ের হিসাবেই থাকবে।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get warrantyStock => 'ওয়ারেন্টি স্টক';
 
   @override
