@@ -2,5 +2,7 @@
   "APP_ENV": "dev",
   "API_BASE_URL": "http://localhost:3000/api/mobile/v1",
   "GOOGLE_SERVER_CLIENT_ID": "your-web-oauth-client-id.apps.googleusercontent.com",
-  "SENTRY_DSN": ""
+  "SENTRY_DSN": "",
+  "VISUAL_MODEL_MANIFEST_URL": "",
+  "VISUAL_MODEL_HOSTS": ""
 }

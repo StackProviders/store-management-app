@@ -4504,4 +4504,165 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warrantyReplacement => 'Warranty replacement';
+
+  @override
+  String get aiVisualSearch => 'AI visual search';
+
+  @override
+  String get aiVisualSearchBlurb =>
+      'Find products by taking a photo. Search works offline after setup.';
+
+  @override
+  String aiModelDownloadSize(String size) {
+    return 'Downloads $size once';
+  }
+
+  @override
+  String get aiModelNeedsInternet =>
+      'Needs internet for the download. After that, searching works offline.';
+
+  @override
+  String get aiDownloadModel => 'Download AI model';
+
+  @override
+  String get aiResumeDownload => 'Resume download';
+
+  @override
+  String get aiStatusNotInstalled => 'Not installed';
+
+  @override
+  String get aiStatusChecking => 'Checking…';
+
+  @override
+  String get aiStatusDownloading => 'Downloading';
+
+  @override
+  String get aiStatusVerifying => 'Verifying';
+
+  @override
+  String get aiStatusInstalling => 'Installing';
+
+  @override
+  String get aiStatusStarting => 'Starting up';
+
+  @override
+  String get aiStatusIndexing => 'Indexing products';
+
+  @override
+  String get aiStatusReady => 'Ready';
+
+  @override
+  String get aiStatusUpdateAvailable => 'Update available';
+
+  @override
+  String get aiStatusFailed => 'Failed';
+
+  @override
+  String aiDownloadProgress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String aiIndexProgress(int done, int total) {
+    return '$done of $total photos';
+  }
+
+  @override
+  String aiIndexedPhotos(int count) {
+    return '$count product photos indexed';
+  }
+
+  @override
+  String aiIndexRemaining(int count) {
+    return '$count left';
+  }
+
+  @override
+  String aiIndexFailedPhotos(int count) {
+    return '$count couldn\'t be read';
+  }
+
+  @override
+  String get aiKeepUsing => 'You can keep using the app while this runs.';
+
+  @override
+  String get aiIndexDataNote =>
+      'Product photos are downloaded once, at a small size.';
+
+  @override
+  String get aiSearchOnline => 'Search on the server instead';
+
+  @override
+  String get aiSearchOnDevice => 'Search on this device';
+
+  @override
+  String get aiNoMatchTitle => 'No matching product';
+
+  @override
+  String get aiNoMatchBody =>
+      'Nothing in this shop looked close enough. Try another angle, or search by name or code.';
+
+  @override
+  String get aiNothingIndexed => 'No product photos indexed yet';
+
+  @override
+  String get aiNothingIndexedBody =>
+      'Add photos to your products, index them, and photo search will find them.';
+
+  @override
+  String get aiIndexNow => 'Index product photos';
+
+  @override
+  String get aiPauseIndexing => 'Pause';
+
+  @override
+  String get aiRebuildIndex => 'Rebuild index';
+
+  @override
+  String get aiUpdateModel => 'Update AI model';
+
+  @override
+  String get aiRemoveModel => 'Remove AI model';
+
+  @override
+  String get aiRemoveModelConfirm =>
+      'Remove the AI model? Photo search will go back to the server, and you can download it again later.';
+
+  @override
+  String aiModelVersion(String version, String size) {
+    return 'Version $version · $size';
+  }
+
+  @override
+  String get aiFailedNetwork =>
+      'The download stopped. Check your connection and try again.';
+
+  @override
+  String get aiFailedServer =>
+      'The AI model couldn\'t be fetched. Try again later.';
+
+  @override
+  String get aiFailedManifest =>
+      'The AI model settings for this app couldn\'t be read.';
+
+  @override
+  String get aiFailedStorage =>
+      'Not enough free space on this device for the AI model.';
+
+  @override
+  String get aiFailedCorrupted =>
+      'The download didn\'t match its checksum, so it was discarded. Try again.';
+
+  @override
+  String get aiFailedRuntime => 'This device can\'t run the AI model.';
+
+  @override
+  String get aiFailedPhoto =>
+      'That photo couldn\'t be read. Try taking it again.';
+
+  @override
+  String get aiFailedSearch => 'The search didn\'t finish. Try again.';
+
+  @override
+  String get aiSearching => 'Looking for matches…';
 }

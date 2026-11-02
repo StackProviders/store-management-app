@@ -19,6 +19,14 @@ barcode scanners on POS / Items / Price checker (`HardwareScanListener`),
 party statements and payment receipts as PDFs, and a full Bangla translation
 with Bangla digits.
 
+**On-device visual search** (`core/visual_search/` + `features/visual_search/`,
+docs/VISUAL_SEARCH.md): an optional ONNX model the shop downloads on request,
+and a per-store vector index of product photos, so "find by photo" runs on the
+phone and offline. It follows the same split as in-app updates (engine in
+`core/`, sheet in `features/`) and the same file-based local storage as the
+catalog cache: packed float32 vectors plus a small JSON index per store, not a
+database. Nothing about it runs until the user opens photo search.
+
 ## 1. Principles
 
 1. **The server owns business rules.** Totals, stock, serials, invoice numbers and permissions are decided by `/api/mobile/v1`. The app shows previews and validates early, but never trusts its own math for persistence.

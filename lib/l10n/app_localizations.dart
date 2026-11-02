@@ -7933,6 +7933,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warranty replacement'**
   String get warrantyReplacement;
+
+  /// No description provided for @aiVisualSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'AI visual search'**
+  String get aiVisualSearch;
+
+  /// No description provided for @aiVisualSearchBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Find products by taking a photo. Search works offline after setup.'**
+  String get aiVisualSearchBlurb;
+
+  /// No description provided for @aiModelDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads {size} once'**
+  String aiModelDownloadSize(String size);
+
+  /// No description provided for @aiModelNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet for the download. After that, searching works offline.'**
+  String get aiModelNeedsInternet;
+
+  /// No description provided for @aiDownloadModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download AI model'**
+  String get aiDownloadModel;
+
+  /// No description provided for @aiResumeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get aiResumeDownload;
+
+  /// No description provided for @aiStatusNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get aiStatusNotInstalled;
+
+  /// No description provided for @aiStatusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get aiStatusChecking;
+
+  /// No description provided for @aiStatusDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get aiStatusDownloading;
+
+  /// No description provided for @aiStatusVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get aiStatusVerifying;
+
+  /// No description provided for @aiStatusInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing'**
+  String get aiStatusInstalling;
+
+  /// No description provided for @aiStatusStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting up'**
+  String get aiStatusStarting;
+
+  /// No description provided for @aiStatusIndexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing products'**
+  String get aiStatusIndexing;
+
+  /// No description provided for @aiStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiStatusReady;
+
+  /// No description provided for @aiStatusUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get aiStatusUpdateAvailable;
+
+  /// No description provided for @aiStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get aiStatusFailed;
+
+  /// No description provided for @aiDownloadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String aiDownloadProgress(String received, String total);
+
+  /// No description provided for @aiIndexProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} photos'**
+  String aiIndexProgress(int done, int total);
+
+  /// No description provided for @aiIndexedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} product photos indexed'**
+  String aiIndexedPhotos(int count);
+
+  /// No description provided for @aiIndexRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String aiIndexRemaining(int count);
+
+  /// No description provided for @aiIndexFailedPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} couldn\'t be read'**
+  String aiIndexFailedPhotos(int count);
+
+  /// No description provided for @aiKeepUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep using the app while this runs.'**
+  String get aiKeepUsing;
+
+  /// No description provided for @aiIndexDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photos are downloaded once, at a small size.'**
+  String get aiIndexDataNote;
+
+  /// No description provided for @aiSearchOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on the server instead'**
+  String get aiSearchOnline;
+
+  /// No description provided for @aiSearchOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on this device'**
+  String get aiSearchOnDevice;
+
+  /// No description provided for @aiNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching product'**
+  String get aiNoMatchTitle;
+
+  /// No description provided for @aiNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this shop looked close enough. Try another angle, or search by name or code.'**
+  String get aiNoMatchBody;
+
+  /// No description provided for @aiNothingIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'No product photos indexed yet'**
+  String get aiNothingIndexed;
+
+  /// No description provided for @aiNothingIndexedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos to your products, index them, and photo search will find them.'**
+  String get aiNothingIndexedBody;
+
+  /// No description provided for @aiIndexNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Index product photos'**
+  String get aiIndexNow;
+
+  /// No description provided for @aiPauseIndexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get aiPauseIndexing;
+
+  /// No description provided for @aiRebuildIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild index'**
+  String get aiRebuildIndex;
+
+  /// No description provided for @aiUpdateModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Update AI model'**
+  String get aiUpdateModel;
+
+  /// No description provided for @aiRemoveModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove AI model'**
+  String get aiRemoveModel;
+
+  /// No description provided for @aiRemoveModelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the AI model? Photo search will go back to the server, and you can download it again later.'**
+  String get aiRemoveModelConfirm;
+
+  /// No description provided for @aiModelVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} · {size}'**
+  String aiModelVersion(String version, String size);
+
+  /// No description provided for @aiFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped. Check your connection and try again.'**
+  String get aiFailedNetwork;
+
+  /// No description provided for @aiFailedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model couldn\'t be fetched. Try again later.'**
+  String get aiFailedServer;
+
+  /// No description provided for @aiFailedManifest.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI model settings for this app couldn\'t be read.'**
+  String get aiFailedManifest;
+
+  /// No description provided for @aiFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on this device for the AI model.'**
+  String get aiFailedStorage;
+
+  /// No description provided for @aiFailedCorrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The download didn\'t match its checksum, so it was discarded. Try again.'**
+  String get aiFailedCorrupted;
+
+  /// No description provided for @aiFailedRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t run the AI model.'**
+  String get aiFailedRuntime;
+
+  /// No description provided for @aiFailedPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo couldn\'t be read. Try taking it again.'**
+  String get aiFailedPhoto;
+
+  /// No description provided for @aiFailedSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'The search didn\'t finish. Try again.'**
+  String get aiFailedSearch;
+
+  /// No description provided for @aiSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for matches…'**
+  String get aiSearching;
 }
 
 class _AppLocalizationsDelegate

@@ -92,7 +92,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `/items/services` | Services segment + detail + form | ✅ Same as products without stock or serial fields |
 | `/items/categories` (+ detail, create, edit) | **Categories** | ✅ CRUD · ✅ item count · ✅ sort order (➕ drag to reorder) · ✅ items in category |
 | `/items/units` (+ detail, create, edit) | **Units** | ✅ CRUD (full / short name) · ✅ usage count · ✅ unit setup dialog for primary/secondary |
-| Visual search (find item by photo) | **Camera search** ➕ | ✅ Take a photo → `/items/visual-search` → ranked matches. Available in Items, POS and Price checker. |
+| Visual search (find item by photo) | **Camera search** ➕ | ✅ Take a photo → ranked matches, from Items, POS and the price checker · ➕ **on-device search**: an optional AI model the shop downloads once (never at install, sign-in or first run) and then matches photos offline, with the server search still offered beside every failure and "no match" (docs/VISUAL_SEARCH.md) |
 
 ## 5. Parties (Phase 3)
 

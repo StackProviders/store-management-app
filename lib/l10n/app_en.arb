@@ -2676,5 +2676,109 @@
       }
     }
   },
-  "warrantyReplacement": "Warranty replacement"
+  "warrantyReplacement": "Warranty replacement",
+
+  "aiVisualSearch": "AI visual search",
+  "aiVisualSearchBlurb": "Find products by taking a photo. Search works offline after setup.",
+  "aiModelDownloadSize": "Downloads {size} once",
+  "@aiModelDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aiModelNeedsInternet": "Needs internet for the download. After that, searching works offline.",
+  "aiDownloadModel": "Download AI model",
+  "aiResumeDownload": "Resume download",
+  "aiStatusNotInstalled": "Not installed",
+  "aiStatusChecking": "Checking…",
+  "aiStatusDownloading": "Downloading",
+  "aiStatusVerifying": "Verifying",
+  "aiStatusInstalling": "Installing",
+  "aiStatusStarting": "Starting up",
+  "aiStatusIndexing": "Indexing products",
+  "aiStatusReady": "Ready",
+  "aiStatusUpdateAvailable": "Update available",
+  "aiStatusFailed": "Failed",
+  "aiDownloadProgress": "{received} of {total}",
+  "@aiDownloadProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "aiIndexProgress": "{done} of {total} photos",
+  "@aiIndexProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiIndexedPhotos": "{count} product photos indexed",
+  "@aiIndexedPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiIndexRemaining": "{count} left",
+  "@aiIndexRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiIndexFailedPhotos": "{count} couldn't be read",
+  "@aiIndexFailedPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiKeepUsing": "You can keep using the app while this runs.",
+  "aiIndexDataNote": "Product photos are downloaded once, at a small size.",
+  "aiSearchOnline": "Search on the server instead",
+  "aiSearchOnDevice": "Search on this device",
+  "aiNoMatchTitle": "No matching product",
+  "aiNoMatchBody": "Nothing in this shop looked close enough. Try another angle, or search by name or code.",
+  "aiNothingIndexed": "No product photos indexed yet",
+  "aiNothingIndexedBody": "Add photos to your products, index them, and photo search will find them.",
+  "aiIndexNow": "Index product photos",
+  "aiPauseIndexing": "Pause",
+  "aiRebuildIndex": "Rebuild index",
+  "aiUpdateModel": "Update AI model",
+  "aiRemoveModel": "Remove AI model",
+  "aiRemoveModelConfirm": "Remove the AI model? Photo search will go back to the server, and you can download it again later.",
+  "aiModelVersion": "Version {version} · {size}",
+  "@aiModelVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aiFailedNetwork": "The download stopped. Check your connection and try again.",
+  "aiFailedServer": "The AI model couldn't be fetched. Try again later.",
+  "aiFailedManifest": "The AI model settings for this app couldn't be read.",
+  "aiFailedStorage": "Not enough free space on this device for the AI model.",
+  "aiFailedCorrupted": "The download didn't match its checksum, so it was discarded. Try again.",
+  "aiFailedRuntime": "This device can't run the AI model.",
+  "aiFailedPhoto": "That photo couldn't be read. Try taking it again.",
+  "aiFailedSearch": "The search didn't finish. Try again.",
+  "aiSearching": "Looking for matches…"
 }

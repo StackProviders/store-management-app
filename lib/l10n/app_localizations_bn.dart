@@ -4404,4 +4404,161 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get warrantyReplacement => 'ওয়ারেন্টি বদলি';
+
+  @override
+  String get aiVisualSearch => 'এআই ছবি সার্চ';
+
+  @override
+  String get aiVisualSearchBlurb =>
+      'ছবি তুলে পণ্য খুঁজুন। একবার সেটআপ হলে ইন্টারনেট ছাড়াই কাজ করে।';
+
+  @override
+  String aiModelDownloadSize(String size) {
+    return 'একবার $size ডাউনলোড হবে';
+  }
+
+  @override
+  String get aiModelNeedsInternet =>
+      'ডাউনলোডের জন্য ইন্টারনেট লাগবে। এরপর সার্চ অফলাইনেই চলবে।';
+
+  @override
+  String get aiDownloadModel => 'এআই মডেল ডাউনলোড করুন';
+
+  @override
+  String get aiResumeDownload => 'ডাউনলোড চালিয়ে যান';
+
+  @override
+  String get aiStatusNotInstalled => 'ইনস্টল করা নেই';
+
+  @override
+  String get aiStatusChecking => 'দেখা হচ্ছে…';
+
+  @override
+  String get aiStatusDownloading => 'ডাউনলোড হচ্ছে';
+
+  @override
+  String get aiStatusVerifying => 'যাচাই হচ্ছে';
+
+  @override
+  String get aiStatusInstalling => 'ইনস্টল হচ্ছে';
+
+  @override
+  String get aiStatusStarting => 'চালু হচ্ছে';
+
+  @override
+  String get aiStatusIndexing => 'পণ্যের ছবি প্রস্তুত হচ্ছে';
+
+  @override
+  String get aiStatusReady => 'তৈরি';
+
+  @override
+  String get aiStatusUpdateAvailable => 'আপডেট আছে';
+
+  @override
+  String get aiStatusFailed => 'ব্যর্থ';
+
+  @override
+  String aiDownloadProgress(String received, String total) {
+    return '$total-এর মধ্যে $received';
+  }
+
+  @override
+  String aiIndexProgress(int done, int total) {
+    return '$totalটি ছবির মধ্যে $doneটি';
+  }
+
+  @override
+  String aiIndexedPhotos(int count) {
+    return '$countটি পণ্যের ছবি প্রস্তুত';
+  }
+
+  @override
+  String aiIndexRemaining(int count) {
+    return 'আরও $countটি বাকি';
+  }
+
+  @override
+  String aiIndexFailedPhotos(int count) {
+    return '$countটি ছবি পড়া যায়নি';
+  }
+
+  @override
+  String get aiKeepUsing =>
+      'এটি চলার সময়েও অ্যাপ স্বাভাবিকভাবে ব্যবহার করতে পারবেন।';
+
+  @override
+  String get aiIndexDataNote => 'পণ্যের ছবি একবারই, ছোট আকারে ডাউনলোড হয়।';
+
+  @override
+  String get aiSearchOnline => 'সার্ভারে খুঁজুন';
+
+  @override
+  String get aiSearchOnDevice => 'এই ফোনেই খুঁজুন';
+
+  @override
+  String get aiNoMatchTitle => 'মিলে যাওয়া পণ্য নেই';
+
+  @override
+  String get aiNoMatchBody =>
+      'এই দোকানের কোনো পণ্যের সাথে যথেষ্ট মিল পাওয়া যায়নি। অন্য দিক থেকে ছবি তুলুন, বা নাম বা কোড দিয়ে খুঁজুন।';
+
+  @override
+  String get aiNothingIndexed => 'কোনো পণ্যের ছবি প্রস্তুত নেই';
+
+  @override
+  String get aiNothingIndexedBody =>
+      'পণ্যে ছবি যোগ করুন, প্রস্তুত করুন, তারপর ছবি দিয়েই পণ্য খুঁজে পাবেন।';
+
+  @override
+  String get aiIndexNow => 'পণ্যের ছবি প্রস্তুত করুন';
+
+  @override
+  String get aiPauseIndexing => 'থামান';
+
+  @override
+  String get aiRebuildIndex => 'আবার প্রস্তুত করুন';
+
+  @override
+  String get aiUpdateModel => 'এআই মডেল আপডেট করুন';
+
+  @override
+  String get aiRemoveModel => 'এআই মডেল মুছে ফেলুন';
+
+  @override
+  String get aiRemoveModelConfirm =>
+      'এআই মডেল মুছে ফেলবেন? ছবি দিয়ে খোঁজা আবার সার্ভারের মাধ্যমে হবে, আর পরে আবার ডাউনলোড করতে পারবেন।';
+
+  @override
+  String aiModelVersion(String version, String size) {
+    return 'ভার্সন $version · $size';
+  }
+
+  @override
+  String get aiFailedNetwork =>
+      'ডাউনলোড থেমে গেছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get aiFailedServer => 'এআই মডেল আনা যায়নি। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get aiFailedManifest => 'এআই মডেলের সেটিংস পড়া যায়নি।';
+
+  @override
+  String get aiFailedStorage => 'এআই মডেলের জন্য ফোনে যথেষ্ট জায়গা নেই।';
+
+  @override
+  String get aiFailedCorrupted =>
+      'ডাউনলোড করা ফাইলটি মেলেনি, তাই বাদ দেওয়া হয়েছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get aiFailedRuntime => 'এই ফোনে এআই মডেলটি চলে না।';
+
+  @override
+  String get aiFailedPhoto => 'ছবিটি পড়া যায়নি। আবার তুলুন।';
+
+  @override
+  String get aiFailedSearch => 'খোঁজা শেষ হয়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get aiSearching => 'মিল খোঁজা হচ্ছে…';
 }

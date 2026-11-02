@@ -18,7 +18,13 @@ Future<void> wipeLocalData(SharedPreferences prefs) async {
   try {
     final dir = await getApplicationSupportDirectory();
     await for (final entity in dir.list()) {
-      if (entity is File && entity.uri.pathSegments.last.startsWith('catalog_')) await entity.delete();
+      final name = entity.uri.pathSegments.where((s) => s.isNotEmpty).last;
+      if (entity is File && name.startsWith('catalog_')) await entity.delete();
+      // Visual-search vectors describe this user's products, so they go with
+      // the rest of the store data. The downloaded AI model (`ai_models/`)
+      // stays: it belongs to the device, cost the shop its mobile data, and
+      // holds nothing about anybody (docs/VISUAL_SEARCH.md §3.2).
+      if (entity is Directory && name == 'visual_search') await entity.delete(recursive: true);
     }
   } catch (_) {}
   try {

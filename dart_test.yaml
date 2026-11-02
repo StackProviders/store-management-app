@@ -3,3 +3,9 @@ tags:
   #   flutter test --tags screenshots --run-skipped --update-goldens
   screenshots:
     skip: "Design screenshots; run with --tags screenshots --run-skipped --update-goldens"
+
+  # Dart-side performance numbers (test/visual_search_bench_test.dart). Host
+  # numbers only: regenerate with
+  #   flutter test --tags benchmarks --run-skipped test/visual_search_bench_test.dart
+  benchmarks:
+    skip: "Performance numbers; run with --tags benchmarks --run-skipped"

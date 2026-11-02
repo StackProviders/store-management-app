@@ -1,22 +1,19 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../app/theme.dart';
+import '../../features/visual_search/server_visual_search.dart';
+import '../../features/visual_search/visual_search_sheet.dart';
 import '../../l10n/l10n.dart';
 import '../catalog.dart';
-import '../device_caps.dart';
 import '../models/models.dart';
 import '../providers.dart';
 import '../scan_lookup.dart';
-import '../utils/json.dart';
 import '../utils/money.dart';
 import '../utils/stock.dart';
+import '../visual_search/visual_search.dart';
 import 'common.dart';
-import 'feedback.dart';
 import 'paged_list.dart';
 import 'scanner.dart';
 
@@ -94,74 +91,18 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
   }
 }
 
-/// "Find item by photo": camera or gallery → server image embedding →
-/// ranked matches → the picked item (FEATURES.md §4 camera search).
-Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) async {
-  final sources = DeviceCaps.photoSources;
-  final source = sources.length == 1
-      ? sources.single
-      : await pickOption<ImageSource>(
-          context,
-          title: context.l10n.findByPhoto,
-          options: sources,
-          label: (s) => s == ImageSource.camera ? context.l10n.takePhoto : context.l10n.chooseFromGallery,
-          icon: (s) => s == ImageSource.camera ? AppIcons.camera : AppIcons.gallery,
-        );
-  if (source == null || !context.mounted) return null;
-  final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
-  if (photo == null || !context.mounted) return null;
-  final matches = await runWithProgress(context, () => ref.read(apiClientProvider).visualSearch(File(photo.path)));
-  if (matches == null || !context.mounted) return null;
-  final catalog = ref.read(catalogProvider);
-  final results = [
-    for (final match in matches)
-      if (match.objOrNull('item') case final Json itemJson)
-        (item: catalog.byId(itemJson.str('id')) ?? Item.fromJson(itemJson), score: match.dbl('score')),
-  ];
-  if (results.isEmpty) {
-    showInfo(context, context.l10n.noSimilarItems);
-    return null;
-  }
-  final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
-  return showModalBottomSheet<Item>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (sheetContext) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
-            child: Text(sheetContext.l10n.similarItems, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-          ),
-          Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final result in results)
-                  ListTile(
-                    leading: AppAvatar(imageUrl: result.item.image, label: result.item.name, square: true, size: 48),
-                    title: Text(result.item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    subtitle: Text([
-                      sheetContext.l10n.percentMatch((result.score.clamp(0, 1) * 100).round()),
-                      if (result.item.itemCode != null) result.item.itemCode!,
-                      if (result.item.tracksStock) sheetContext.l10n.stockQuantity('${result.item.currentStock}'),
-                      if (showCost && result.item.purchasePrice != null) sheetContext.l10n.costAmount(formatMoney(result.item.purchasePrice!)),
-                    ].join(' · ')),
-                    trailing: MoneyText(result.item.salePrice, style: sheetContext.text.bodyLarge),
-                    onTap: () => Navigator.pop(sheetContext, result.item),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Insets.md),
-        ],
-      ),
-    ),
-  );
+/// "Find item by photo" (FEATURES.md §4 camera search), from the Items list,
+/// POS and the price checker.
+///
+/// Builds that carry the optional on-device model
+/// (`VISUAL_MODEL_MANIFEST_URL`, docs/VISUAL_SEARCH.md) open the visual-search
+/// sheet, which installs the model on request and then searches offline, and
+/// which still offers the server search beside every failure. Builds without
+/// it go straight to the server search, exactly as before.
+Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) {
+  return ref.read(visualSearchConfiguredProvider)
+      ? showVisualSearchSheet(context)
+      : findItemByPhotoOnServer(context, ref);
 }
 
 /// Pick an item from the on-device catalog (instant), by scan, or by search.

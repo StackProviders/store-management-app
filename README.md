@@ -26,6 +26,7 @@ first and for Windows/macOS desktop later.
 | [docs/FEATURES.md](docs/FEATURES.md) | Web → mobile feature parity matrix, screen by screen, with roles |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Folder layout, state management, networking, offline cache, conventions |
 | [docs/UI_UX.md](docs/UI_UX.md) | Design system, navigation, quick actions, screen blueprints, accessibility |
+| [docs/VISUAL_SEARCH.md](docs/VISUAL_SEARCH.md) | On-device photo search: the optional AI model, how to host it, the index, and what is still unverified |
 | `../store-management/docs/mobile-api/README.md` | Server architecture and security checklist for the Mobile API |
 | `../store-management/docs/mobile-api/API_CONTRACT.md` | Every endpoint and payload |
 | `../store-management/docs/mobile-api/AUTH.md` | Token design, device sessions, revocation |
@@ -130,6 +131,8 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | `API_BASE_URL` | `https://app.shakibelectro.com/api/mobile/v1` (prod, also the built-in default) | Mobile API root |
 | `GOOGLE_SERVER_CLIENT_ID` | `xxxx.apps.googleusercontent.com` | The **web** OAuth client ID (ID-token audience the server verifies) |
 | `SENTRY_DSN` | *(empty in dev)* | Crash reporting |
+| `VISUAL_MODEL_MANIFEST_URL` | *(empty)* | HTTPS manifest for the optional on-device visual-search model. Empty turns the on-device path off: photo search keeps using the server ([docs/VISUAL_SEARCH.md](docs/VISUAL_SEARCH.md)) |
+| `VISUAL_MODEL_HOSTS` | *(empty)* | Extra hosts the model download may come from, comma separated. The manifest's own host always counts |
 
 `env/*.json` is git-ignored except `env/example.json`. Never commit real keys.
 
@@ -254,6 +257,8 @@ lib/
   features/<feature>/       screens and their providers, one file per feature area
   l10n/                     app_en.arb, app_bn.arb and the generated AppLocalizations
 tool/make_icons.py          app icon generator
+tool/make_visual_model_manifest.py
+                          builds the visual-search model manifest from the artifact you host
 ```
 
 Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (see "As built" for where the

@@ -10,6 +10,9 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
+import '../../core/visual_search/embedding_index.dart';
+import '../../core/visual_search/model_manager.dart';
+import '../../core/visual_search/visual_search.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -17,6 +20,27 @@ import '../../l10n/l10n.dart';
 import '../auth/app_lock.dart';
 import '../auth/lock_screen.dart';
 import '../update/update_sheet.dart';
+import '../visual_search/visual_search_sheet.dart';
+
+/// One line on the state of on-device photo search, for the App settings row.
+String _visualSearchSubtitle(BuildContext context, WidgetRef ref) {
+  final l10n = context.l10n;
+  final model = ref.watch(visualModelProvider);
+  final index = ref.watch(visualIndexProvider);
+  return switch (model.phase) {
+    VisualModelPhase.ready || VisualModelPhase.updateAvailable => [
+        if (model.phase == VisualModelPhase.updateAvailable) l10n.aiStatusUpdateAvailable,
+        if (index.busy) l10n.aiStatusIndexing else l10n.aiStatusReady,
+        if (index.indexed > 0) l10n.aiIndexedPhotos(index.indexed),
+      ].join(' · '),
+    VisualModelPhase.downloading => l10n.aiStatusDownloading,
+    VisualModelPhase.verifying => l10n.aiStatusVerifying,
+    VisualModelPhase.installing => l10n.aiStatusInstalling,
+    VisualModelPhase.checking => l10n.aiStatusChecking,
+    VisualModelPhase.failed => l10n.aiStatusFailed,
+    VisualModelPhase.unavailable || VisualModelPhase.notInstalled => l10n.aiStatusNotInstalled,
+  };
+}
 
 /// Signs out on this device: server session, then PIN lock and every local
 /// cache (the session controller wipes them whenever a session ends).
@@ -471,6 +495,16 @@ class AppSettingsScreen extends ConsumerWidget {
                     : const Icon(AppIcons.refresh, size: 18),
                 onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
               ),
+              // Only where a model is configured for this build. Opening the
+              // row reads one preference key; it downloads nothing.
+              if (ref.watch(visualSearchConfiguredProvider))
+                SettingsRow(
+                  icon: AppIcons.sparkle,
+                  iconColor: context.status.violet,
+                  title: l10n.aiVisualSearch,
+                  subtitle: _visualSearchSubtitle(context, ref),
+                  onTap: () => showVisualModelSheet(context),
+                ),
             ],
           ),
           SettingsSection(

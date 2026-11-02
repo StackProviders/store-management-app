@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/update/app_updater.dart';
+import '../../core/utils/bytes.dart';
 import '../../core/widgets/premium.dart';
 import '../../l10n/l10n.dart';
 
@@ -22,12 +23,6 @@ Future<void> showUpdateSheet(BuildContext context, WidgetRef ref) {
       child: UpdatePanel(),
     ),
   );
-}
-
-String formatBytes(int bytes) {
-  if (bytes >= 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  if (bytes >= 1024) return '${(bytes / 1024).round()} KB';
-  return '$bytes B';
 }
 
 /// Everything the updater can show: release notes, progress, the install
