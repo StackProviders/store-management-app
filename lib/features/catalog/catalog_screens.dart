@@ -160,7 +160,7 @@ Future<void> _editCategory(BuildContext context, WidgetRef ref, Category? catego
 /// the ones this store already has, by short name, and answers how many it
 /// actually added — so tapping twice is harmless and says so.
 Future<void> _addDefaultUnits(BuildContext context, WidgetRef ref) async {
-  final result = await runWithProgress(context, () => ref.read(apiClientProvider).post('/units/defaults'));
+  final result = await runWithProgress(context, () => ref.read(apiClientProvider).create('/units/defaults', const {}));
   if (result == null || !context.mounted) return;
   final added = Json.from(result as Map).integer('added');
   await ref.read(catalogProvider.notifier).sync(full: true);

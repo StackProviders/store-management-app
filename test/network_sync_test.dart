@@ -258,5 +258,24 @@ void main() {
         expect(syncScopeResources[scope], isNotEmpty, reason: scope);
       }
     });
+
+    test('changeResources covers every resource a scope maps to', () {
+      for (final resource in syncScopeResources.values.expand((r) => r)) {
+        expect(changeResources, contains(resource), reason: resource);
+      }
+    });
+
+    test('bumpAll moves every resource, so each screen reloads', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final tracker = container.read(changesProvider.notifier);
+      tracker.bump(['sales']);
+      final before = container.read(changesProvider);
+      tracker.bumpAll();
+      final after = container.read(changesProvider);
+      for (final resource in changeResources) {
+        expect(after[resource], (before[resource] ?? 0) + 1, reason: resource);
+      }
+    });
   });
 }

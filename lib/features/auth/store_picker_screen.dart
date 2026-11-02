@@ -69,8 +69,13 @@ class StorePickerScreen extends ConsumerWidget {
                         ? Icon(AppIcons.checkCircleFilled, color: context.colors.primary)
                         : const Icon(AppIcons.chevronRight),
                     onTap: () async {
+                      // Held before the await: the new store refreshes the
+                      // router, which rebuilds the stack from this page's own
+                      // URL, so by then there is nothing to pop back to —
+                      // hence `go` to the new store's home, not `pop`.
+                      final router = GoRouter.of(context);
                       await ref.read(sessionProvider.notifier).selectStore(store.id);
-                      if (switching && context.mounted) Navigator.of(context).pop();
+                      if (switching) router.go('/home');
                     },
                   ),
                 ),

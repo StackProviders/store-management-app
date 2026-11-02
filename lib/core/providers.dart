@@ -142,13 +142,19 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> selectStore(String storeId) async {
+    final switched = _tokens.activeStoreId != storeId;
     await _tokens.saveActiveStore(storeId);
+    // Both in the same turn, so a screen watching the store and the change
+    // counters rebuilds once.
+    if (switched) ref.read(changesProvider.notifier).bumpAll();
     state = _stateFromTokens();
   }
 
   Future<void> setStores(List<StoreSummary> stores, {String? select}) async {
+    final switched = select != null && _tokens.activeStoreId != select;
     await _tokens.saveStores(stores);
     if (select != null) await _tokens.saveActiveStore(select);
+    if (switched) ref.read(changesProvider.notifier).bumpAll();
     state = _stateFromTokens();
   }
 
@@ -233,6 +239,27 @@ final storeProvider = Provider<StoreContext?>((ref) => ref.watch(storeContextPro
 
 // ── Change signals: lists reload when a resource they show was modified ───
 
+/// Every resource [ChangeTracker] counts. `syncScopeResources` (live_sync.dart)
+/// maps the server's scopes onto these names; `network_sync_test.dart` keeps
+/// the two in step.
+const changeResources = <String>[
+  'items',
+  'parties',
+  'sales',
+  'purchases',
+  'returns',
+  'warranty',
+  'payments',
+  'expenses',
+  'loans',
+  'staff',
+  'onlineOrders',
+  'notifications',
+  'members',
+  'apiKeys',
+  'store',
+];
+
 class ChangeTracker extends Notifier<Map<String, int>> {
   @override
   Map<String, int> build() => const {};
@@ -244,6 +271,10 @@ class ChangeTracker extends Notifier<Map<String, int>> {
     }
     state = next;
   }
+
+  /// Nothing on screen belongs to the store the app is now in: move every
+  /// resource at once so each list, summary and detail reloads for it.
+  void bumpAll() => bump(changeResources);
 }
 
 final changesProvider = NotifierProvider<ChangeTracker, Map<String, int>>(ChangeTracker.new);
