@@ -3049,6 +3049,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newCustomField => 'New custom field';
 
   @override
+  String get editCustomField => 'Edit custom field';
+
+  @override
+  String get customFieldType => 'Type';
+
+  @override
+  String get fieldTypeText => 'Text';
+
+  @override
+  String get fieldTypeNumber => 'Number';
+
+  @override
+  String get fieldTypeOption => 'Option';
+
+  @override
+  String get fieldOptions => 'Options';
+
+  @override
+  String get addOption => 'Add option';
+
+  @override
+  String get optionsHint => 'e.g. Green, Red, White, Black';
+
+  @override
+  String get optionNeeded => 'Add at least one option';
+
+  @override
+  String removeOption(String option) {
+    return 'Remove $option';
+  }
+
+  @override
+  String notAnOption(String value) {
+    return 'Was \"$value\", which is not one of the options';
+  }
+
+  @override
+  String get enterNumber => 'Enter a number';
+
+  @override
   String get fieldName => 'Field name';
 
   @override

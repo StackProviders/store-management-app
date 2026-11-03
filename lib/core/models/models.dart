@@ -87,14 +87,53 @@ const presetWarrantyPeriods = <WarrantyPeriod>[
   WarrantyPeriod(id: '2_years', label: '2 Years', days: 730),
 ];
 
+/// How a custom field's value is typed (`itemSettings.customFields[].type`).
+/// A field saved before types existed is text.
+enum CustomFieldType {
+  text,
+  number,
+  option;
+
+  static CustomFieldType parse(String value) => values.where((t) => t.name == value).firstOrNull ?? text;
+}
+
 class CustomFieldSetting {
-  const CustomFieldSetting({required this.name, this.printInInvoice = false});
+  const CustomFieldSetting({required this.name, this.printInInvoice = false, this.type = CustomFieldType.text, this.options = const []});
   final String name;
   final bool printInInvoice;
+  final CustomFieldType type;
 
-  factory CustomFieldSetting.fromJson(Json json) =>
-      CustomFieldSetting(name: json.str('name'), printInInvoice: json.boolean('printInInvoice'));
-  Json toJson() => {'name': name, 'printInInvoice': printInInvoice};
+  /// The choices of an option field, in the order they are offered.
+  final List<String> options;
+
+  bool get isOption => type == CustomFieldType.option;
+
+  /// [value] as one of [options], spelled as the setting spells it; null
+  /// when it is none of them.
+  String? optionFor(String value) {
+    final wanted = value.trim().toLowerCase();
+    return options.where((o) => o.toLowerCase() == wanted).firstOrNull;
+  }
+
+  CustomFieldSetting copyWith({String? name, bool? printInInvoice, CustomFieldType? type, List<String>? options}) => CustomFieldSetting(
+        name: name ?? this.name,
+        printInInvoice: printInInvoice ?? this.printInInvoice,
+        type: type ?? this.type,
+        options: options ?? this.options,
+      );
+
+  factory CustomFieldSetting.fromJson(Json json) => CustomFieldSetting(
+        name: json.str('name'),
+        printInInvoice: json.boolean('printInInvoice'),
+        type: CustomFieldType.parse(json.str('type')),
+        options: json.strList('options'),
+      );
+  Json toJson() => {
+        'name': name,
+        'printInInvoice': printInInvoice,
+        'type': type.name,
+        'options': isOption ? options : const <String>[],
+      };
 }
 
 /// Store-wide item form settings (organization metadata.itemSettings).
@@ -111,7 +150,13 @@ class ItemSettings {
     this.warrantyPeriodIds = const [],
     this.customWarrantyPeriods = const [],
     this.customFields = const [],
+    this.raw = const {},
   });
+
+  /// The record as the server sent it. Saving lays the fields above over it,
+  /// so settings this class does not model (the warranty claim rules the
+  /// web and the claims screens use) survive a save from the app.
+  final Json raw;
 
   final bool serialNoTracking;
   final bool mrpPrice;
@@ -144,10 +189,12 @@ class ItemSettings {
           .map((p) => WarrantyPeriod(id: 'custom_${p.str('label')}', label: p.str('label'), days: p.integer('days')))
           .toList(),
       customFields: json.objList('customFields').map(CustomFieldSetting.fromJson).toList(),
+      raw: json,
     );
   }
 
   Json toJson() => {
+        ...raw,
         'serialNoTracking': serialNoTracking,
         'mrpPrice': mrpPrice,
         'wholesalePrice': wholesalePrice,
@@ -155,6 +202,7 @@ class ItemSettings {
         'description': description,
         'category': category,
         'warranty': {
+          ...raw.obj('warranty'),
           'enabled': warrantyEnabled,
           'printInInvoice': warrantyPrintInInvoice,
           'periodIds': warrantyPeriodIds,
@@ -194,6 +242,7 @@ class ItemSettings {
         warrantyPeriodIds: warrantyPeriodIds ?? this.warrantyPeriodIds,
         customWarrantyPeriods: customWarrantyPeriods ?? this.customWarrantyPeriods,
         customFields: customFields ?? this.customFields,
+        raw: raw,
       );
 }
 

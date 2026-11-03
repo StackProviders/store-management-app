@@ -13,6 +13,7 @@ import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/pickers.dart';
 import 'package:store_management_app/features/items/item_form_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
@@ -39,7 +40,7 @@ StoreContext _store({String role = 'owner'}) {
     itemSettings: ItemSettings.fromJson(const {
       'warranty': {'enabled': true},
       'customFields': [
-        {'name': 'Colors'},
+        {'name': 'Colors', 'type': 'option', 'options': ['Green', 'Red']},
       ],
     }),
   );
@@ -220,6 +221,17 @@ void main() {
 
     expect(find.text('Warranty'), findsOneWidget);
     expect(find.text('Colors'), findsOneWidget);
+    // An option field is a dropdown of its choices, saved on the line.
+    final colors = find.ancestor(of: find.text('Colors'), matching: find.byType(LabeledField));
+    await tester.tap(find.descendant(of: colors, matching: find.byType(DropdownButtonFormField<String>)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Red').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Samsung Galaxy A35'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.ancestor(of: find.text('Colors'), matching: find.byType(LabeledField)), matching: find.text('Red')), findsOneWidget);
   });
 
   group('a searched name that matches nothing', () {

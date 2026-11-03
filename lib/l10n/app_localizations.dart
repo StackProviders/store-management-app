@@ -5414,6 +5414,78 @@ abstract class AppLocalizations {
   /// **'New custom field'**
   String get newCustomField;
 
+  /// No description provided for @editCustomField.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit custom field'**
+  String get editCustomField;
+
+  /// No description provided for @customFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get customFieldType;
+
+  /// No description provided for @fieldTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get fieldTypeText;
+
+  /// No description provided for @fieldTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get fieldTypeNumber;
+
+  /// No description provided for @fieldTypeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Option'**
+  String get fieldTypeOption;
+
+  /// No description provided for @fieldOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get fieldOptions;
+
+  /// No description provided for @addOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get addOption;
+
+  /// No description provided for @optionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Green, Red, White, Black'**
+  String get optionsHint;
+
+  /// No description provided for @optionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one option'**
+  String get optionNeeded;
+
+  /// No description provided for @removeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {option}'**
+  String removeOption(String option);
+
+  /// No description provided for @notAnOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Was \"{value}\", which is not one of the options'**
+  String notAnOption(String value);
+
+  /// No description provided for @enterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get enterNumber;
+
   /// No description provided for @fieldName.
   ///
   /// In en, this message translates to:

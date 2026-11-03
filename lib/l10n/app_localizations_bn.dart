@@ -2967,6 +2967,46 @@ class AppLocalizationsBn extends AppLocalizations {
   String get newCustomField => 'নতুন নিজস্ব ঘর';
 
   @override
+  String get editCustomField => 'নিজস্ব ঘর এডিট';
+
+  @override
+  String get customFieldType => 'ধরন';
+
+  @override
+  String get fieldTypeText => 'লেখা';
+
+  @override
+  String get fieldTypeNumber => 'সংখ্যা';
+
+  @override
+  String get fieldTypeOption => 'অপশন';
+
+  @override
+  String get fieldOptions => 'অপশনগুলো';
+
+  @override
+  String get addOption => 'অপশন যোগ করুন';
+
+  @override
+  String get optionsHint => 'যেমন: সবুজ, লাল, সাদা, কালো';
+
+  @override
+  String get optionNeeded => 'অন্তত একটি অপশন যোগ করুন';
+
+  @override
+  String removeOption(String option) {
+    return '$option সরান';
+  }
+
+  @override
+  String notAnOption(String value) {
+    return 'আগে ছিল \"$value\", যা অপশনের মধ্যে নেই';
+  }
+
+  @override
+  String get enterNumber => 'একটি সংখ্যা লিখুন';
+
+  @override
   String get fieldName => 'ঘরের নাম';
 
   @override

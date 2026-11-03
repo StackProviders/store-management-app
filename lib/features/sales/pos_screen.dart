@@ -18,6 +18,7 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/hardware_scanner.dart';
@@ -620,7 +621,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
     String? warranty = line.warrantyLabel;
-    final customControllers = {for (final f in _settings.customFields) f.name: TextEditingController(text: line.customFields[f.name] ?? '')};
+    final customControllers = {for (final f in _settings.customFields) f: TextEditingController(text: line.customFields[f.name] ?? '')};
     final maxPrice = line.item.maxSalePrice;
     final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
 
@@ -663,7 +664,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ],
                   for (final entry in customControllers.entries) ...[
                     const SizedBox(height: Insets.md),
-                    AppTextField(controller: entry.value, label: entry.key),
+                    CustomFieldInput(field: entry.key, controller: entry.value),
                   ],
                   const SizedBox(height: Insets.xl),
                   FilledButton(
@@ -686,7 +687,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       line.warrantyLabel = option == null || option.days == 0 ? null : option.label;
       line.warrantyDays = option == null || option.days == 0 ? null : option.days;
       for (final entry in customControllers.entries) {
-        line.customFields[entry.key] = entry.value.text.trim();
+        line.customFields[entry.key.name] = customFieldValue(entry.key, entry.value.text);
       }
     });
   }

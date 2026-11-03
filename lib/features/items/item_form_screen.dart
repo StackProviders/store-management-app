@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
@@ -184,7 +185,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     final customFields = <String, dynamic>{..._existingCustomFields};
     final values = [
       for (final field in settings.customFields)
-        if ((_customControllers[field.name]?.text.trim() ?? '').isNotEmpty) {'name': field.name, 'value': _customControllers[field.name]!.text.trim()},
+        if (customFieldValue(field, _customControllers[field.name]?.text ?? '') case final value when value.isNotEmpty) {'name': field.name, 'value': value},
     ];
     customFields['customFieldValues'] = values;
     customFields['warranty'] = (_warranty == null || _warranty!.days == 0) ? null : {'label': _warranty!.label, 'days': _warranty!.days};
@@ -469,7 +470,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             if (settings.customFields.isNotEmpty) ...[
               SectionLabel(l10n.customFields, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               for (final field in settings.customFields) ...[
-                AppTextField(controller: _customController(field.name), label: field.name),
+                CustomFieldInput(field: field, controller: _customController(field.name)),
                 const SizedBox(height: Insets.md),
               ],
             ],

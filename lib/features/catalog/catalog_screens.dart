@@ -9,9 +9,11 @@ import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import 'custom_field_sheet.dart';
 
 // ── Categories ─────────────────────────────────────────────────────────────
 
@@ -364,24 +366,8 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                 ? null
                 : TextButton.icon(
                     onPressed: () async {
-                      final controller = TextEditingController();
-                      final name = await showDialog<String>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          title: Text(dialogContext.l10n.newCustomField),
-                          content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(labelText: dialogContext.l10n.fieldName, hintText: dialogContext.l10n.fieldNameHint)),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
-                            FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: Text(dialogContext.l10n.add)),
-                          ],
-                        ),
-                      );
-                      if (name == null || name.isEmpty) return;
-                      if (current.customFields.any((f) => f.name.toLowerCase() == name.toLowerCase())) {
-                        if (context.mounted) showInfo(context, context.l10n.fieldNamesUnique);
-                        return;
-                      }
-                      update(current.copyWith(customFields: [...current.customFields, CustomFieldSetting(name: name)]));
+                      final added = await editCustomField(context, taken: current.customFields.map((f) => f.name));
+                      if (added != null) update(current.copyWith(customFields: [...current.customFields, added]));
                     },
                     icon: const Icon(AppIcons.add),
                     label: Text(context.l10n.add),
@@ -390,7 +376,15 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
           for (final field in current.customFields)
             ListTile(
               title: Text(field.name),
-              subtitle: Text(field.printInInvoice ? context.l10n.printedOnInvoice : context.l10n.notPrinted),
+              subtitle: Text(
+                [
+                  customFieldTypeLabel(context, field.type),
+                  if (field.isOption) field.options.join(', '),
+                  field.printInInvoice ? context.l10n.printedOnInvoice : context.l10n.notPrinted,
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               leading: Checkbox(
                 value: field.printInInvoice,
                 onChanged: (v) {
@@ -401,15 +395,26 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                   }
                   update(current.copyWith(
                     customFields: [
-                      for (final f in current.customFields) f == field ? CustomFieldSetting(name: f.name, printInInvoice: v ?? false) : f,
+                      for (final f in current.customFields) f == field ? f.copyWith(printInInvoice: v ?? false) : f,
                     ],
                   ));
                 },
               ),
               trailing: IconButton(
+                tooltip: context.l10n.delete,
                 icon: const Icon(AppIcons.delete),
                 onPressed: () => update(current.copyWith(customFields: current.customFields.where((f) => f != field).toList())),
               ),
+              onTap: () async {
+                final edited = await editCustomField(
+                  context,
+                  field: field,
+                  taken: current.customFields.where((f) => f != field).map((f) => f.name),
+                );
+                if (edited != null) {
+                  update(current.copyWith(customFields: [for (final f in current.customFields) f == field ? edited : f]));
+                }
+              },
             ),
         ],
       ),
