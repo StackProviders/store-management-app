@@ -21,11 +21,14 @@ import 'category_picker.dart';
 /// Create / edit a product or service. Field visibility follows the store's
 /// item settings, exactly like the web item form.
 class ItemFormScreen extends ConsumerStatefulWidget {
-  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode, this.initialName, this.returnCreated = false});
+  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode, this.initialName, this.initialSalePrice, this.returnCreated = false});
   final String? editId;
   final String initialType;
   final String? initialCode;
   final String? initialName;
+
+  /// Taka, from a bill line being saved to Items.
+  final int? initialSalePrice;
 
   /// Opened from an item picker: pop with the created [Item] instead of
   /// opening its detail page, so the caller can use it straight away.
@@ -76,6 +79,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     super.initState();
     if (widget.initialCode != null) _code.text = widget.initialCode!;
     if (widget.initialName != null) _name.text = widget.initialName!;
+    if ((widget.initialSalePrice ?? 0) > 0) _sale.text = '${widget.initialSalePrice}';
     if (_isEdit) {
       _load();
     } else {

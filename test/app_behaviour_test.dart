@@ -160,7 +160,21 @@ void main() {
       expect(restored.party?.balance, 500);
       expect(restored.walkInAddress, 'Dhaka');
       expect(restored.discount, 500);
+      expect(restored.discountPercent, isNull);
     });
+
+    test('keeps a discount typed in %', () {
+      final restored = PosDraft.fromJson(const PosDraft(lines: [], discountPercent: 15).toJson());
+      expect(restored.discountPercent, 15);
+    });
+  });
+
+  test('a percentage of an amount stays in whole taka', () {
+    expect(percentOf(50650, 10), 5065);
+    expect(percentOf(7600, 50), 3800);
+    expect(percentOf(105, 10), 11, reason: '10.5 rounds up');
+    expect(percentOf(104, 10), 10);
+    expect(percentOf(999, 0), 0);
   });
 
   group('documents', () {
@@ -479,7 +493,7 @@ void main() {
       expect(find.text(formatMoney(50000)), findsOneWidget);
     });
 
-    testWidgets('quick picks show while it has focus', (tester) async {
+    testWidgets('quick picks show while it has focus, and a percentage switches to %', (tester) async {
       await openTill(tester);
       expect(find.text('10%'), findsNothing);
 
@@ -490,8 +504,63 @@ void main() {
       await tester.tap(find.text('10%'));
       await tester.pumpAndSettle();
 
+      expect(typed(tester), '10');
+      expect(find.text('−${formatMoney(5065)}'), findsOneWidget, reason: 'what 10% comes to, under the label');
+      expect(find.text(formatMoney(subtotal - 5065)), findsOneWidget);
+    });
+
+    Future<void> switchTo(WidgetTester tester, String mode) async {
+      await tester.tap(find.byTooltip(mode));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('in % the number typed is a percentage', (tester) async {
+      await openTill(tester);
+      await switchTo(tester, 'Discount in percent');
+      // ৳300 is no whole percentage of ৳50,650, so the field starts empty.
+      expect(typed(tester), '');
+      expect(find.text(formatMoney(subtotal)), findsWidgets);
+
+      await tester.enterText(field(), '50');
+      await tester.pumpAndSettle();
+      expect(find.text(formatMoney(25325)), findsOneWidget, reason: 'half of ৳50,650 off');
+    });
+
+    testWidgets('a percentage stops at 100', (tester) async {
+      await openTill(tester);
+      await switchTo(tester, 'Discount in percent');
+      await tester.enterText(field(), '150');
+      await tester.pumpAndSettle();
+      expect(typed(tester), '100');
+      expect(find.text(formatMoney(0)), findsOneWidget);
+    });
+
+    testWidgets('switching keeps a discount that converts exactly', (tester) async {
+      await openTill(tester);
+      await tester.enterText(field(), '5065');
+      await tester.pumpAndSettle();
+
+      await switchTo(tester, 'Discount in percent');
+      expect(typed(tester), '10');
+      await switchTo(tester, 'Discount in taka');
       expect(typed(tester), '5065');
       expect(find.text(formatMoney(subtotal - 5065)), findsOneWidget);
+    });
+
+    testWidgets('a percentage follows the cart', (tester) async {
+      await openTill(tester);
+      await switchTo(tester, 'Discount in percent');
+      await tester.enterText(field(), '10');
+      await tester.pumpAndSettle();
+
+      // One more ৳450 cable: 10% of ৳51,100.
+      final more = find.byIcon(AppIcons.add).last;
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('−${formatMoney(5110)}'), findsOneWidget);
+      expect(find.text(formatMoney(51100 - 5110)), findsOneWidget);
     });
 
     testWidgets('more than the subtotal snaps back to it', (tester) async {

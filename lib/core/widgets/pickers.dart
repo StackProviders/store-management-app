@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers.dart';
 import '../scan_lookup.dart';
 import '../utils/money.dart';
+import '../utils/search_text.dart';
 import '../utils/stock.dart';
 import '../visual_search/visual_search.dart';
 import 'common.dart';
@@ -107,7 +108,9 @@ Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) {
 
 /// Pick an item from the on-device catalog (instant), by scan, or by search.
 /// [allowCreate] adds "New", which creates the item and picks it.
-Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = true, String? title, bool allowCreate = false}) {
+/// [onAddTyped] offers a searched name that matches no item, for the caller
+/// to put on the bill as it is; the picker closes first.
+Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = true, String? title, bool allowCreate = false, ValueChanged<String>? onAddTyped}) {
   return showModalBottomSheet<Item>(
     context: context,
     isScrollControlled: true,
@@ -120,18 +123,25 @@ Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = tr
         allowCreate: allowCreate,
         title: title ?? context.l10n.selectItem,
         onPicked: (item) => Navigator.pop(context, item),
+        onAddTyped: onAddTyped == null
+            ? null
+            : (name) {
+                Navigator.pop(context);
+                onAddTyped(name);
+              },
       ),
     ),
   );
 }
 
 class ItemPickerPanel extends ConsumerStatefulWidget {
-  const ItemPickerPanel({super.key, this.type, this.activeOnly = true, this.allowCreate = false, required this.title, required this.onPicked});
+  const ItemPickerPanel({super.key, this.type, this.activeOnly = true, this.allowCreate = false, required this.title, required this.onPicked, this.onAddTyped});
   final String? type;
   final bool activeOnly;
   final bool allowCreate;
   final String title;
   final ValueChanged<Item> onPicked;
+  final ValueChanged<String>? onAddTyped;
 
   @override
   ConsumerState<ItemPickerPanel> createState() => _ItemPickerPanelState();
@@ -185,6 +195,14 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
     final store = ref.watch(storeProvider);
     final showCost = store?.viewPurchasePrice ?? false;
     final canCreate = widget.allowCreate && (store?.can('items', 'create') ?? false);
+    // A name the catalog does not have yet. A scanned code that matched
+    // nothing is not a name, so it gets "Create item" only.
+    final typed = _query.trim();
+    final canAddTyped = widget.onAddTyped != null &&
+        typed.isNotEmpty &&
+        typed != _unmatchedCode &&
+        !results.any((item) => normalizeSearch(item.name.trim()) == normalizeSearch(typed));
+    final addTyped = canAddTyped ? _AddTypedTile(name: typed, onTap: () => widget.onAddTyped!(typed)) : null;
     return Column(
       children: [
         Padding(
@@ -221,6 +239,21 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
         Expanded(
           child: !catalog.loaded
               ? const SkeletonList()
+              : results.isEmpty && addTyped != null
+                  ? ListView(children: [
+                      addTyped,
+                      Padding(
+                        padding: const EdgeInsets.only(top: Insets.xl),
+                        child: EmptyState(
+                          icon: AppIcons.searchOff,
+                          title: context.l10n.noMatchFor(_query),
+                          message: catalog.error,
+                          action: canCreate
+                              ? OutlinedButton.icon(onPressed: _create, icon: const Icon(AppIcons.addItem), label: Text(context.l10n.createItem))
+                              : null,
+                        ),
+                      ),
+                    ])
               : results.isEmpty
                   ? EmptyState(
                       icon: AppIcons.searchOff,
@@ -231,9 +264,13 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                           : null,
                     )
                   : ListView.separated(
-                      itemCount: results.length,
+                      itemCount: results.length + (addTyped == null ? 0 : 1),
                       separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
                       itemBuilder: (context, index) {
+                        if (addTyped != null) {
+                          if (index == 0) return addTyped;
+                          index--;
+                        }
                         final item = results[index];
                         return ListTile(
                           leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42),
@@ -257,6 +294,29 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                     ),
         ),
       ],
+    );
+  }
+}
+
+/// "Add "name" to the cart": the searched name as an additional bill line.
+class _AddTypedTile extends StatelessWidget {
+  const _AddTypedTile({required this.name, required this.onTap});
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const IconTile(AppIcons.add, size: 42, radius: Radii.md),
+      title: Text(
+        context.l10n.addTypedToCart(name),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: FontWeight.w700, color: context.colors.primary),
+      ),
+      subtitle: Text(context.l10n.addTypedToCartHelp),
+      trailing: Icon(AppIcons.chevronRight, size: 16, color: context.palette.muted),
+      onTap: onTap,
     );
   }
 }

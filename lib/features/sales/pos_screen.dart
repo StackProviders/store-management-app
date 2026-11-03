@@ -43,13 +43,14 @@ class CartLine {
   int? warrantyDays;
   final Map<String, String> customFields;
 
-  /// A line typed straight onto the bill: it has no catalog item, so it
-  /// moves no stock and is not saved to Items (docs/INVOICE_PLAN.md).
-  bool get isOneOff => item.id.isEmpty;
+  /// An additional item: a line typed straight onto the bill. It has no
+  /// catalog item, so it moves no stock until it is saved to Items
+  /// (docs/INVOICE_PLAN.md).
+  bool get isAdditional => item.id.isEmpty;
 
-  /// The synthetic item behind a one-off line. Stock management is off, so
-  /// nothing on the till treats it as something to count.
-  static Item oneOffItem(String name, int price) =>
+  /// The synthetic item behind an additional line. Stock management is off,
+  /// so nothing on the till treats it as something to count.
+  static Item additionalItem(String name, int price) =>
       Item(id: '', name: name, salePrice: price, stockManagement: false);
 
   bool get hasSecondary => item.hasSecondaryUnit;
@@ -63,9 +64,9 @@ class CartLine {
   int get baseQuantity => (!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity;
 
   Map<String, dynamic> toPayload() => {
-        // A one-off line sends no itemId; the server keeps the name on the
-        // invoice and skips every stock write for it.
-        if (!isOneOff) 'itemId': item.id,
+        // An additional line sends no itemId; the server keeps the name on
+        // the invoice and skips every stock write for it.
+        if (!isAdditional) 'itemId': item.id,
         'itemName': item.name,
         'quantity': quantity,
         'unitPrice': unitPrice,
@@ -100,7 +101,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   final _walkInPhone = TextEditingController();
   final _walkInAddress = TextEditingController();
   final _discountController = TextEditingController();
+  /// The discount in taka, while it is typed in taka.
   int _discount = 0;
+
+  /// The discount as a percentage of the subtotal, while it is typed in %.
+  /// Kept as the percentage so the amount follows the cart as it changes.
+  int? _discountPercent;
   String _invoiceNumber = '';
   DateTime? _invoiceDate;
   bool _loadingEdit = false;
@@ -116,7 +122,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   bool get _isEdit => widget.editId != null;
   int get _subtotal => _lines.fold(0, (sum, l) => sum + l.total);
-  int get _total => (_subtotal - _discount).clamp(0, 1 << 52);
+  int get _discountAmount => (_discountPercent == null ? _discount : percentOf(_subtotal, _discountPercent!)).clamp(0, _subtotal);
+  int get _total => (_subtotal - _discountAmount).clamp(0, 1 << 52);
   ItemSettings get _settings => ref.read(storeProvider)?.itemSettings ?? const ItemSettings();
 
   @override
@@ -187,6 +194,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       walkInPhone: _walkInPhone.text,
       walkInAddress: _walkInAddress.text,
       discount: _discount,
+      discountPercent: _discountPercent,
     ).toJson());
     if (encoded == _lastDraft) return;
     _lastDraft = encoded;
@@ -202,9 +210,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (draft.lines.isEmpty && draft.party == null) return false;
       final catalog = ref.read(catalogProvider);
       _lines.addAll(draft.lines.map((line) {
-        // Prefer the freshest prices/stock from the catalog cache. A one-off
-        // line has no catalog item behind it, so it restores as it was.
-        final fresh = line.isOneOff ? null : catalog.byId(line.item.id);
+        // Prefer the freshest prices/stock from the catalog cache. An
+        // additional line has no catalog item behind it, so it restores as it was.
+        final fresh = line.isAdditional ? null : catalog.byId(line.item.id);
         return fresh == null
             ? line
             : CartLine(
@@ -223,7 +231,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInPhone.text = draft.walkInPhone;
       _walkInAddress.text = draft.walkInAddress;
       _discount = draft.discount;
-      _discountController.text = _discount == 0 ? '' : '$_discount';
+      _discountPercent = draft.discountPercent;
+      final typed = _discountPercent ?? _discount;
+      _discountController.text = typed == 0 ? '' : '$typed';
       _lastDraft = raw;
       return true;
     } catch (_) {
@@ -246,8 +256,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       final catalog = ref.read(catalogProvider);
       _lines.clear();
       for (final line in sale.lines) {
-        final item = catalog.byId(line.itemId ?? '') ??
-            Item(id: line.itemId ?? '', name: line.itemName, salePrice: line.primaryUnitPrice ?? line.price, conversionRate: line.conversionRate);
+        final itemId = line.itemId ?? '';
+        // Built through additionalItem, a line without an item keeps stock
+        // management off; a bare Item would read as tracked and out of stock.
+        final item = itemId.isEmpty
+            ? CartLine.additionalItem(line.itemName, line.price)
+            : catalog.byId(itemId) ?? Item(id: itemId, name: line.itemName, salePrice: line.primaryUnitPrice ?? line.price, conversionRate: line.conversionRate);
         _lines.add(CartLine(
           item: item,
           quantity: line.quantity,
@@ -296,7 +310,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     return item.salePrice;
   }
 
-  void _addItem(Item item, {String? serial}) {
+  void _addItem(Item item, {String? serial, int quantity = 1}) {
     HapticFeedback.selectionClick();
     setState(() {
       final existing = _lines.where((l) => l.item.id == item.id).firstOrNull;
@@ -305,23 +319,30 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           if (!existing.serials.contains(serial)) existing.serials.add(serial);
           existing.quantity = existing.serials.length;
         } else {
-          existing.quantity++;
+          existing.quantity += quantity;
         }
         if (!existing.useSecondaryUnit) existing.unitPrice = _priceFor(item, existing.quantity);
         return;
       }
-      final warranty = item.defaultWarranty;
-      _lines.add(CartLine(
-        item: item,
-        unitPrice: _priceFor(item, 1),
-        serials: serial == null ? null : [serial],
-        warrantyLabel: warranty != null && warranty.days > 0 ? warranty.label : null,
-        warrantyDays: warranty != null && warranty.days > 0 ? warranty.days : null,
-        customFields: {
-          for (final field in _settings.customFields) field.name: item.customFieldValues[field.name] ?? '',
-        },
-      ));
+      _lines.add(_lineFor(item, quantity: serial == null ? quantity : 1, serial: serial));
     });
+  }
+
+  /// A new cart line for a catalog item, with its default warranty and
+  /// custom field values. [unitPrice] defaults to the item's price.
+  CartLine _lineFor(Item item, {int quantity = 1, int? unitPrice, String? serial}) {
+    final warranty = item.defaultWarranty;
+    return CartLine(
+      item: item,
+      quantity: quantity,
+      unitPrice: unitPrice ?? _priceFor(item, quantity),
+      serials: serial == null ? null : [serial],
+      warrantyLabel: warranty != null && warranty.days > 0 ? warranty.label : null,
+      warrantyDays: warranty != null && warranty.days > 0 ? warranty.days : null,
+      customFields: {
+        for (final field in _settings.customFields) field.name: item.customFieldValues[field.name] ?? '',
+      },
+    );
   }
 
   /// Resolves a scanned code: item code (local), else serial number (server).
@@ -385,52 +406,188 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _pickItem() async {
-    final item = await pickItem(context);
+    // A searched name that matches nothing comes back as a new additional
+    // line, its name already filled in.
+    final item = await pickItem(context, onAddTyped: (name) => _editAdditionalLine(name: name));
     if (item == null || !mounted) return;
     _addItem(item);
     if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
   }
 
-  /// A line typed onto this bill only: a name and a price, no catalog item,
-  /// no stock (docs/INVOICE_PLAN.md). For the odd repair charge, delivery fee
-  /// or one-time item a shop does not want in its catalog.
-  Future<void> _addOneOffLine() async {
-    final name = TextEditingController();
-    final price = TextEditingController();
-    final quantity = TextEditingController(text: '1');
-    final added = await showAppSheet<bool>(
+  /// An additional item: a line typed onto this bill with a name, a price and
+  /// a quantity, and no catalog item, so no stock moves (docs/INVOICE_PLAN.md).
+  /// For the odd repair charge, delivery fee or anything not in Items. [line]
+  /// edits one already in the cart; otherwise a new one starts from [name].
+  /// Either way the sheet can also save it to Items.
+  Future<void> _editAdditionalLine({CartLine? line, String name = ''}) async {
+    final nameController = TextEditingController(text: line?.item.name ?? name);
+    final price = TextEditingController(text: line == null ? '' : '${line.unitPrice}');
+    final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
+    final form = GlobalKey<FormState>();
+    final canSave = ref.read(storeProvider)?.can('items', 'create') ?? false;
+    final catalog = ref.read(catalogProvider);
+    // A name brought from the search leaves the price as the next thing to type.
+    final focusPrice = line == null && nameController.text.isNotEmpty;
+    Item? suggested;
+
+    final action = await showAppSheet<_AdditionalLineAction>(
       context,
-      title: context.l10n.quickLineTitle,
-      subtitle: context.l10n.quickLineHelp,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AppTextField(controller: name, label: sheetContext.l10n.name, isRequired: true, autofocus: true, textCapitalization: TextCapitalization.words),
-          const SizedBox(height: Insets.md),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: MoneyField(controller: price, label: sheetContext.l10n.salePrice, isRequired: true)),
-            const SizedBox(width: Insets.sm),
-            Expanded(child: IntField(controller: quantity, label: sheetContext.l10n.quantity)),
-          ]),
-          const SizedBox(height: Insets.lg),
-          FilledButton(
-            onPressed: () => Navigator.pop(sheetContext, true),
-            child: Text(sheetContext.l10n.quickLineAdd),
+      title: line == null ? context.l10n.additionalItem : context.l10n.editAdditionalItem,
+      subtitle: context.l10n.additionalItemHelp,
+      builder: (sheetContext) {
+        final l10n = sheetContext.l10n;
+        void submit(_AdditionalLineAction action) {
+          if (form.currentState!.validate()) Navigator.pop(sheetContext, action);
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.lg),
+          child: Form(
+            key: form,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              AppTextField(
+                controller: nameController,
+                label: l10n.name,
+                isRequired: true,
+                autofocus: line == null && !focusPrice,
+                textCapitalization: TextCapitalization.words,
+                validator: requiredText,
+              ),
+              // What the shop already sells under this name, in either
+              // script ("ফ্যান" finds "Fan"): the real item counts its stock.
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: nameController,
+                builder: (context, value, _) {
+                  final typed = value.text.trim();
+                  final matches = typed.runes.length < 2 ? const <Item>[] : catalog.search(typed, activeOnly: true, limit: 3, closeOnly: true);
+                  return AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: matches.isEmpty
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(top: Insets.sm),
+                            child: _ItemSuggestions(
+                              items: matches,
+                              onPick: (item) {
+                                suggested = item;
+                                Navigator.pop(sheetContext, _AdditionalLineAction.useItem);
+                              },
+                            ),
+                          ),
+                  );
+                },
+              ),
+              const SizedBox(height: Insets.md),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: MoneyField(
+                    controller: price,
+                    label: l10n.salePrice,
+                    isRequired: true,
+                    autofocus: focusPrice,
+                    validator: (v) => parseMoney(v ?? '') > 0 ? null : l10n.enterPrice,
+                  ),
+                ),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: IntField(
+                    controller: quantity,
+                    label: l10n.quantity,
+                    isRequired: true,
+                    validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l10n.enterQuantity,
+                  ),
+                ),
+              ]),
+              const SizedBox(height: Insets.xl),
+              FilledButton(
+                onPressed: () => submit(_AdditionalLineAction.apply),
+                child: Text(line == null ? l10n.additionalItemAdd : l10n.apply),
+              ),
+              if (canSave) ...[
+                const SizedBox(height: Insets.sm),
+                OutlinedButton.icon(
+                  onPressed: () => submit(_AdditionalLineAction.saveToItems),
+                  icon: const Icon(AppIcons.items, size: 18),
+                  label: Text(l10n.saveToItems),
+                ),
+                const SizedBox(height: Insets.xs),
+                Text(
+                  l10n.saveToItemsHelp,
+                  textAlign: TextAlign.center,
+                  style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.muted),
+                ),
+              ],
+            ]),
           ),
-        ]),
-      ),
+        );
+      },
     );
-    if (added != true || !mounted) return;
-    final label = name.text.trim();
+    if (action == null || !mounted) return;
+    if (action == _AdditionalLineAction.useItem) {
+      final count = int.tryParse(quantity.text) ?? 1;
+      await _useCatalogItem(suggested!, quantity: count < 1 ? 1 : count, replacing: line);
+      return;
+    }
     final amount = parseMoney(price.text);
-    final count = int.tryParse(quantity.text) ?? 1;
-    if (label.isEmpty || amount <= 0 || count < 1) return;
+    final updated = CartLine(
+      item: CartLine.additionalItem(nameController.text.trim(), amount),
+      quantity: int.tryParse(quantity.text) ?? 1,
+      unitPrice: amount,
+      warrantyLabel: line?.warrantyLabel,
+      warrantyDays: line?.warrantyDays,
+      customFields: line == null ? null : Map.of(line.customFields),
+    );
     // setState schedules the local cart autosave on its own; calling
     // _saveDraft() here would post a draft sale to the server and clear the
     // cart, which is a different thing entirely.
     setState(() {
-      _lines.add(CartLine(item: CartLine.oneOffItem(label, amount), quantity: count, unitPrice: amount));
+      final index = line == null ? -1 : _lines.indexOf(line);
+      if (index < 0) {
+        _lines.add(updated);
+      } else {
+        _lines[index] = updated;
+      }
     });
+    if (action == _AdditionalLineAction.saveToItems) await _saveToItems(updated);
+  }
+
+  /// A suggested catalog item instead of the additional line being typed.
+  /// An edited line [replacing] is swapped for it where it stands; when the
+  /// cart already has the item, that line takes the quantity instead.
+  Future<void> _useCatalogItem(Item item, {required int quantity, CartLine? replacing}) async {
+    // A serial-tracked item takes its quantity from the serials picked next.
+    final count = item.serialNoTracking ? 1 : quantity;
+    final inCart = _lines.any((l) => l.item.id == item.id);
+    final index = replacing == null ? -1 : _lines.indexOf(replacing);
+    if (index >= 0 && !inCart) {
+      unawaited(HapticFeedback.selectionClick());
+      setState(() => _lines[index] = _lineFor(item, quantity: count));
+    } else {
+      if (index >= 0) setState(() => _lines.removeAt(index));
+      _addItem(item, quantity: count);
+    }
+    if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
+  }
+
+  /// Opens the item form filled in from an additional line. Once the item is
+  /// created the line becomes that item, so from here on this sale counts it
+  /// from stock like any other.
+  Future<void> _saveToItems(CartLine line) async {
+    final created = await context.push<Item>(Uri(path: '/items/new', queryParameters: {
+      'pick': '1',
+      'name': line.item.name,
+      'price': '${line.unitPrice}',
+    }).toString());
+    if (created == null || !mounted) return;
+    final index = _lines.indexOf(line);
+    if (index < 0) return;
+    // The price already agreed at the till stays on the bill.
+    final linked = _lineFor(created, quantity: line.quantity, unitPrice: line.unitPrice);
+    setState(() => _lines[index] = linked);
+    showSuccess(context, context.l10n.savedToItemsLinked(created.name));
+    if (created.serialNoTracking) await _editSerials(linked);
   }
 
   void _removeLine(CartLine line) {
@@ -456,6 +613,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _editLine(CartLine line) async {
+    // Warranty and custom fields belong to catalog items: an additional line
+    // edits the same name, price and quantity it was added with.
+    if (line.isAdditional) return _editAdditionalLine(line: line);
     final price = TextEditingController(text: '${line.unitPrice}');
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
@@ -551,7 +711,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         },
         if (_walkInAddress.text.trim().isNotEmpty) 'billingAddress': _walkInAddress.text.trim(),
         'items': _lines.map((l) => l.toPayload()).toList(),
-        'discount': _discount,
+        // Always taka: a percentage is worked out here, and the server
+        // checks the amount like any other.
+        'discount': _discountAmount,
         'paymentMethod': method,
         'receivedAmount': received,
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
@@ -676,6 +838,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInAddress.clear();
       _discountController.clear();
       _discount = 0;
+      _discountPercent = null;
       _saveKey.reset();
     });
     _clearDraft();
@@ -815,9 +978,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: _addOneOffLine,
+              onPressed: _editAdditionalLine,
               icon: const Icon(AppIcons.add, size: 18),
-              label: Text(context.l10n.quickLineTitle),
+              label: Text(context.l10n.additionalItem),
             ),
           ),
           const SizedBox(height: Insets.xs),
@@ -863,10 +1026,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     controller: _discountController,
                     max: _subtotal,
                     onChanged: (value) => setState(() => _discount = value),
-                    quickPicks: [
-                      for (final pct in [5, 10, 15]) ('$pct%', (_subtotal * pct / 100).round()),
-                      (context.l10n.roundDown, _subtotal % 10),
-                    ],
+                    percent: _discountPercent,
+                    onPercentChanged: (value) => setState(() => _discountPercent = value),
+                    percentPicks: const [5, 10, 15],
+                    quickPicks: [(context.l10n.roundDown, _subtotal % 10)],
                   ),
                 ]),
             ),
@@ -912,6 +1075,7 @@ class PosDraft {
     this.walkInPhone = '',
     this.walkInAddress = '',
     this.discount = 0,
+    this.discountPercent,
   });
 
   final List<CartLine> lines;
@@ -921,11 +1085,15 @@ class PosDraft {
   final String walkInAddress;
   final int discount;
 
+  /// Set when the discount was typed in %.
+  final int? discountPercent;
+
   Json toJson() => {
         'v': 1,
         'party': party?.toJson(),
         'walkIn': {'name': walkInName, 'phone': walkInPhone, 'address': walkInAddress},
         'discount': discount,
+        'discountPercent': discountPercent,
         'lines': [
           for (final line in lines)
             {
@@ -950,6 +1118,7 @@ class PosDraft {
       walkInPhone: walkIn.str('phone'),
       walkInAddress: walkIn.str('address'),
       discount: json.integer('discount'),
+      discountPercent: json.intOrNull('discountPercent'),
       lines: [
         for (final line in json.objList('lines'))
           CartLine(
@@ -1053,19 +1222,19 @@ class _LineCard extends StatelessWidget {
                 Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
-                  '${formatMoney(line.unitPrice)} / ${line.unitName ?? 'unit'}',
+                  '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
                 ),
-                if (line.isOneOff || line.warrantyLabel != null || line.hasSecondary || overStock) ...[
+                if (line.isAdditional || line.warrantyLabel != null || line.hasSecondary || overStock) ...[
                   const SizedBox(height: Insets.sm),
                   Wrap(
                     spacing: Insets.sm,
                     runSpacing: Insets.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (line.isOneOff) StatusChip('one-off', label: context.l10n.quickLineBadge, tone: Tone.neutral, dense: true),
+                      if (line.isAdditional) StatusChip('additional', label: context.l10n.additionalItemBadge, tone: Tone.neutral, dense: true),
                       if (line.warrantyLabel != null)
                         StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
                       if (line.hasSecondary)
@@ -1133,6 +1302,9 @@ class _LineItemInfo extends StatelessWidget {
       ?item.itemCode,
       if (item.tracksStock) l10n.stockOnHand(stockAmount(item, item.currentStock)),
     ];
+    // A purchase price of 0 is one nobody entered: against it the whole
+    // sale price would read as profit.
+    final cost = item.purchasePrice ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1156,13 +1328,13 @@ class _LineItemInfo extends StatelessWidget {
             ),
           ],
         ),
-        if (showCost && item.purchasePrice != null) ...[
+        if (showCost && cost > 0) ...[
           const SizedBox(height: Insets.md),
           // Rebuilds as the price is typed: the profit on the price being
           // entered is the point of showing the cost here at all.
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: price,
-            builder: (context, value, _) => _CostCard(cost: item.purchasePrice!, unitPrice: parseMoney(value.text)),
+            builder: (context, value, _) => _CostCard(cost: cost, unitPrice: parseMoney(value.text)),
           ),
         ],
       ],
@@ -1298,6 +1470,73 @@ class _Stepper extends StatelessWidget {
             ),
           ),
           round(AppIcons.add, () => onChanged(value + 1), primary: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// How the additional item sheet closed: keep the line, keep it and save it
+/// to Items, or take a suggested catalog item instead.
+enum _AdditionalLineAction { apply, saveToItems, useItem }
+
+/// Catalog items that match the name typed for an additional line, so a
+/// shop that already sells the thing puts the real item on the bill.
+class _ItemSuggestions extends StatelessWidget {
+  const _ItemSuggestions({required this.items, required this.onPick});
+  final List<Item> items;
+  final ValueChanged<Item> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: context.palette.field,
+      shape: RoundedRectangleBorder(borderRadius: Radii.field, side: BorderSide(color: context.palette.hairline)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, 2),
+            child: Row(children: [
+              Icon(AppIcons.items, size: 14, color: context.colors.primary),
+              const SizedBox(width: Insets.xs),
+              Expanded(child: Text(l10n.alreadyInItems, style: context.text.labelMedium?.copyWith(color: context.palette.muted))),
+            ]),
+          ),
+          for (final item in items)
+            Semantics(
+              button: true,
+              hint: l10n.useItemHint(item.name),
+              child: InkWell(
+                onTap: () => onPick(item),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+                  child: Row(children: [
+                    AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 36),
+                    const SizedBox(width: Insets.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(
+                            [formatMoney(item.salePrice), if (item.tracksStock) l10n.stockQuantity(stockAmount(item, item.currentStock))].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Insets.sm),
+                    Text(l10n.useItem, style: context.text.labelLarge?.copyWith(color: context.colors.primary)),
+                  ]),
+                ),
+              ),
+            ),
         ],
       ),
     );

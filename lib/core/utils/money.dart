@@ -88,6 +88,10 @@ Money parseMoney(String input) {
   return int.tryParse(digits) ?? 0;
 }
 
+/// [percent]% of [amount] in whole taka, half a taka rounding up, worked
+/// in integers so no fraction of a taka is ever carried.
+Money percentOf(Money amount, int percent) => (amount * percent + 50) ~/ 100;
+
 String formatPercent(num value, {int digits = 1}) {
   _ensure();
   final sign = value > 0 ? '+' : '';

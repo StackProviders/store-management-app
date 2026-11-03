@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -114,6 +115,9 @@ class AppTextField extends StatelessWidget {
       child: TextFormField(
         controller: controller,
         validator: validator,
+        // Once a submit has flagged the field, typing re-checks it, so the
+        // error clears as soon as the value is fixed.
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         keyboardType: keyboardType,
         textInputAction: maxLines > 1 ? TextInputAction.newline : textInputAction,
         maxLines: maxLines,
@@ -212,6 +216,7 @@ class MoneyField extends StatelessWidget {
         autofocus: autofocus,
         enabled: enabled,
         validator: validator,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: textInputAction,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
@@ -234,13 +239,38 @@ class MoneyField extends StatelessWidget {
 /// Discount typed in place on a totals card: label on the left, amount on the
 /// right. Amounts over [max] snap back to it. [quickPicks] (label, amount)
 /// show under the field while it has focus.
+///
+/// With [onPercentChanged], a small ৳ / % switch sits beside the field. In %
+/// the field takes a percentage of [max] (0 to 100), the amount it comes to
+/// shows under the label, and [percentPicks] offer the usual ones (picking
+/// one switches to % by itself). The caller keeps the percentage, so the
+/// amount follows the subtotal as the cart changes.
 class DiscountField extends StatefulWidget {
-  const DiscountField({super.key, required this.controller, required this.max, required this.onChanged, this.quickPicks = const []});
+  const DiscountField({
+    super.key,
+    required this.controller,
+    required this.max,
+    required this.onChanged,
+    this.quickPicks = const [],
+    this.percent,
+    this.onPercentChanged,
+    this.percentPicks = const [],
+  });
 
   final TextEditingController controller;
   final int max;
+
+  /// The discount in taka, while it is typed in taka.
   final ValueChanged<int> onChanged;
   final List<(String, int)> quickPicks;
+
+  /// The percentage off while the field is in %; null while in taka.
+  final int? percent;
+
+  /// The new percentage, or null on going back to taka. Without it there
+  /// is no switch and the field is taka only.
+  final ValueChanged<int?>? onPercentChanged;
+  final List<int> percentPicks;
 
   @override
   State<DiscountField> createState() => _DiscountFieldState();
@@ -248,6 +278,8 @@ class DiscountField extends StatefulWidget {
 
 class _DiscountFieldState extends State<DiscountField> {
   final _focus = FocusNode();
+
+  bool get _inPercent => widget.percent != null;
 
   @override
   void initState() {
@@ -261,39 +293,87 @@ class _DiscountFieldState extends State<DiscountField> {
     super.dispose();
   }
 
+  void _write(int value) {
+    final text = value == 0 ? '' : '$value';
+    widget.controller.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+
   void _apply(int amount, {bool rewrite = false}) {
     final applied = amount.clamp(0, widget.max);
-    if (rewrite || applied != amount) {
-      final text = applied == 0 ? '' : '$applied';
-      widget.controller.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
-    }
+    if (rewrite || applied != amount) _write(applied);
     widget.onChanged(applied);
+  }
+
+  void _applyPercent(int percent, {bool rewrite = false}) {
+    final applied = percent.clamp(0, 100);
+    if (rewrite || applied != percent) _write(applied);
+    widget.onPercentChanged!(applied);
+  }
+
+  /// Keeps the discount across the switch where it can be kept exactly: a
+  /// percentage becomes its taka amount, and a taka amount becomes a
+  /// percentage only when it is a whole one (৳5,065 of ৳50,650 is 10%).
+  void _switchTo({required bool percent}) {
+    if (percent == _inPercent) return;
+    unawaited(HapticFeedback.selectionClick());
+    if (percent) {
+      final amount = parseMoney(widget.controller.text).clamp(0, widget.max);
+      final whole = widget.max > 0 && amount * 100 % widget.max == 0 ? amount * 100 ~/ widget.max : 0;
+      _applyPercent(whole, rewrite: true);
+    } else {
+      final amount = percentOf(widget.max, widget.percent!);
+      widget.onPercentChanged!(null);
+      _apply(amount, rewrite: true);
+    }
+    _focus.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
     final style = moneyStyle(context.text.bodyMedium, weight: FontWeight.w600);
+    final inPercent = _inPercent;
+    final canSwitch = widget.onPercentChanged != null;
+    final amountOff = inPercent ? percentOf(widget.max, widget.percent!) : 0;
+    final percentPicks = canSwitch ? widget.percentPicks : const <int>[];
+    final quickPicks = inPercent ? const <(String, int)>[] : widget.quickPicks;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text(context.l10n.discount, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
-          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.l10n.discount, style: context.text.bodyMedium?.copyWith(color: context.palette.muted)),
+                // What the percentage comes to, as the cart stands now.
+                if (amountOff > 0)
+                  Text('−${formatMoney(amountOff)}', style: moneyStyle(context.text.bodySmall, weight: FontWeight.w600).copyWith(color: context.status.success)),
+              ],
+            ),
+          ),
+          const SizedBox(width: Insets.sm),
+          if (canSwitch) ...[
+            _DiscountModeSwitch(percent: inPercent, onChanged: (percent) => _switchTo(percent: percent)),
+            const SizedBox(width: Insets.sm),
+          ],
           SizedBox(
-            width: 132,
+            width: canSwitch ? 112 : 132,
             child: TextField(
               controller: widget.controller,
               focusNode: _focus,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
-              onChanged: (value) => _apply(parseMoney(value)),
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(inPercent ? 3 : 11)],
+              onChanged: (value) => inPercent ? _applyPercent(int.tryParse(value) ?? 0) : _apply(parseMoney(value)),
               style: style,
               decoration: InputDecoration(
                 isDense: true,
                 hintText: '0',
-                prefixText: '৳ ',
+                prefixText: inPercent ? null : '৳ ',
                 prefixStyle: style,
+                suffixText: inPercent ? '%' : null,
+                suffixStyle: style,
                 // No label here, so this only keeps the ৳ visible while empty.
                 floatingLabelBehavior: FloatingLabelBehavior.always,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -301,14 +381,79 @@ class _DiscountFieldState extends State<DiscountField> {
             ),
           ),
         ]),
-        if (_focus.hasFocus && widget.quickPicks.isNotEmpty)
+        if (_focus.hasFocus && (percentPicks.isNotEmpty || quickPicks.isNotEmpty))
           Padding(
             padding: const EdgeInsets.only(top: Insets.sm),
             child: Wrap(alignment: WrapAlignment.end, spacing: Insets.sm, runSpacing: Insets.xs, children: [
-              for (final (label, amount) in widget.quickPicks) ActionChip(label: Text(label), onPressed: () => _apply(amount, rewrite: true)),
+              for (final pick in percentPicks)
+                ChoiceChip(
+                  label: Text('${formatNumber(pick)}%'),
+                  selected: widget.percent == pick,
+                  showCheckmark: false,
+                  onSelected: (_) => _applyPercent(pick, rewrite: true),
+                ),
+              for (final (label, amount) in quickPicks) ActionChip(label: Text(label), onPressed: () => _apply(amount, rewrite: true)),
             ]),
           ),
       ]),
+    );
+  }
+}
+
+/// Two small segments, ৳ and %, for how a discount is typed.
+class _DiscountModeSwitch extends StatelessWidget {
+  const _DiscountModeSwitch({required this.percent, required this.onChanged});
+  final bool percent;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(String glyph, {required bool value, required String label}) {
+      final selected = percent == value;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: label,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => onChanged(value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOut,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: ShapeDecoration(shape: const StadiumBorder(), color: selected ? context.colors.primary : Colors.transparent),
+                child: Text(
+                  glyph,
+                  style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: selected ? context.colors.onPrimary : context.palette.muted),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // A fixed little control: very large text would push the field off the row.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: ShapeDecoration(
+          shape: StadiumBorder(side: BorderSide(color: context.palette.hairline)),
+          color: context.palette.field,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          segment('৳', value: false, label: context.l10n.discountInTaka),
+          segment('%', value: true, label: context.l10n.discountInPercent),
+        ]),
+      ),
     );
   }
 }
@@ -345,6 +490,7 @@ class IntField extends StatelessWidget {
         controller: controller,
         enabled: enabled,
         validator: validator,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
         onChanged: onChanged == null ? null : (value) => onChanged!(int.tryParse(value) ?? 0),

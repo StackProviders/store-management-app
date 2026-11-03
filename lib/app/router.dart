@@ -116,6 +116,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     initialType: s.uri.queryParameters['type'] ?? 'product',
                     initialCode: s.uri.queryParameters['code'],
                     initialName: s.uri.queryParameters['name'],
+                    initialSalePrice: int.tryParse(s.uri.queryParameters['price'] ?? ''),
                     returnCreated: s.uri.queryParameters['pick'] == '1',
                   ),
                 ),

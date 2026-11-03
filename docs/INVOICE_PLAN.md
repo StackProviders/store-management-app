@@ -101,7 +101,7 @@ Two things turned out to be cheaper than the plan assumed:
 | --- | --- |
 | app | **Invoice settings screen** (`/invoice-settings`, in More → Store) over `GET`/`PUT /invoice-settings`, guarded against leaving with unsaved edits |
 | app | **"Add the usual units"** on the Units screen and in its empty state, calling `POST /units/defaults` and saying how many were actually added |
-| app | **POS one-off line**: name, price, quantity, straight onto the bill. `CartLine.isOneOff` sends no `itemId`, so no stock moves; the line wears a "One-off" chip |
+| app | **POS additional item** (first shipped as the "one-off line"): name, price, quantity, straight onto the bill. `CartLine.isAdditional` sends no `itemId`, so no stock moves; the line wears an "Additional" chip. Tapping it edits the same three fields (warranty and custom fields stay with catalog lines). A search that matches no item offers *Add "name" to the cart*. While a name is typed, the sheet lists up to three catalog items it matches, in either script ("চার্জার" finds "Charger"), and tapping one puts that item on the bill instead. **Save to Items** opens the item form filled from the line, then swaps the line for the created item so the sale counts its stock |
 | web | The invoice renderer now honours the settings: paper-independent toggles for the barcode, the paid stamp, the total quantity, and the customer's phone and address |
 
 Fixing the web renderer also fixed a real bug: the store's address and phone

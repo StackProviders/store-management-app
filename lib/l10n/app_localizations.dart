@@ -1748,6 +1748,18 @@ abstract class AppLocalizations {
   /// **'Discount'**
   String get discount;
 
+  /// No description provided for @discountInTaka.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount in taka'**
+  String get discountInTaka;
+
+  /// No description provided for @discountInPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount in percent'**
+  String get discountInPercent;
+
   /// No description provided for @total.
   ///
   /// In en, this message translates to:
@@ -5612,29 +5624,89 @@ abstract class AppLocalizations {
   /// **'You already have those units'**
   String get unitsAlreadyThere;
 
-  /// No description provided for @quickLineTitle.
+  /// No description provided for @additionalItem.
   ///
   /// In en, this message translates to:
-  /// **'One-off item'**
-  String get quickLineTitle;
+  /// **'Additional item'**
+  String get additionalItem;
 
-  /// No description provided for @quickLineHelp.
+  /// No description provided for @editAdditionalItem.
   ///
   /// In en, this message translates to:
-  /// **'Goes on this bill only. It is not saved to your items and no stock moves for it.'**
-  String get quickLineHelp;
+  /// **'Edit additional item'**
+  String get editAdditionalItem;
 
-  /// No description provided for @quickLineAdd.
+  /// No description provided for @additionalItemHelp.
   ///
   /// In en, this message translates to:
-  /// **'Add to bill'**
-  String get quickLineAdd;
+  /// **'For anything that isn\'t in your Items, like a repair charge or a delivery fee. It goes on this bill only and moves no stock.'**
+  String get additionalItemHelp;
 
-  /// No description provided for @quickLineBadge.
+  /// No description provided for @additionalItemAdd.
   ///
   /// In en, this message translates to:
-  /// **'One-off'**
-  String get quickLineBadge;
+  /// **'Add to cart'**
+  String get additionalItemAdd;
+
+  /// No description provided for @additionalItemBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional'**
+  String get additionalItemBadge;
+
+  /// No description provided for @enterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price'**
+  String get enterPrice;
+
+  /// No description provided for @saveToItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Items'**
+  String get saveToItems;
+
+  /// No description provided for @saveToItemsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it in your Items to sell it again and track its stock.'**
+  String get saveToItemsHelp;
+
+  /// No description provided for @addTypedToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{name}\" to the cart'**
+  String addTypedToCart(String name);
+
+  /// No description provided for @addTypedToCartHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'As an additional item, without saving it to your Items'**
+  String get addTypedToCartHelp;
+
+  /// No description provided for @savedToItemsLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in your Items now, and this sale uses it'**
+  String savedToItemsLinked(String name);
+
+  /// No description provided for @alreadyInItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your Items'**
+  String get alreadyInItems;
+
+  /// No description provided for @useItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useItem;
+
+  /// No description provided for @useItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put {name} in the cart instead'**
+  String useItemHint(String name);
 
   /// No description provided for @saveSettings.
   ///

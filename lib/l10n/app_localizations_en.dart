@@ -890,6 +890,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discount => 'Discount';
 
   @override
+  String get discountInTaka => 'Discount in taka';
+
+  @override
+  String get discountInPercent => 'Discount in percent';
+
+  @override
   String get total => 'Total';
 
   @override
@@ -3159,17 +3165,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitsAlreadyThere => 'You already have those units';
 
   @override
-  String get quickLineTitle => 'One-off item';
+  String get additionalItem => 'Additional item';
 
   @override
-  String get quickLineHelp =>
-      'Goes on this bill only. It is not saved to your items and no stock moves for it.';
+  String get editAdditionalItem => 'Edit additional item';
 
   @override
-  String get quickLineAdd => 'Add to bill';
+  String get additionalItemHelp =>
+      'For anything that isn\'t in your Items, like a repair charge or a delivery fee. It goes on this bill only and moves no stock.';
 
   @override
-  String get quickLineBadge => 'One-off';
+  String get additionalItemAdd => 'Add to cart';
+
+  @override
+  String get additionalItemBadge => 'Additional';
+
+  @override
+  String get enterPrice => 'Enter a price';
+
+  @override
+  String get saveToItems => 'Save to Items';
+
+  @override
+  String get saveToItemsHelp =>
+      'Keep it in your Items to sell it again and track its stock.';
+
+  @override
+  String addTypedToCart(String name) {
+    return 'Add \"$name\" to the cart';
+  }
+
+  @override
+  String get addTypedToCartHelp =>
+      'As an additional item, without saving it to your Items';
+
+  @override
+  String savedToItemsLinked(String name) {
+    return '$name is in your Items now, and this sale uses it';
+  }
+
+  @override
+  String get alreadyInItems => 'Already in your Items';
+
+  @override
+  String get useItem => 'Use';
+
+  @override
+  String useItemHint(String name) {
+    return 'Put $name in the cart instead';
+  }
 
   @override
   String get saveSettings => 'Save settings';

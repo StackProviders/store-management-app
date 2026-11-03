@@ -888,6 +888,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get discount => 'ছাড়';
 
   @override
+  String get discountInTaka => 'টাকায় ছাড়';
+
+  @override
+  String get discountInPercent => 'শতাংশে ছাড়';
+
+  @override
   String get total => 'মোট';
 
   @override
@@ -3077,17 +3083,55 @@ class AppLocalizationsBn extends AppLocalizations {
   String get unitsAlreadyThere => 'এই ইউনিটগুলো আগে থেকেই আছে';
 
   @override
-  String get quickLineTitle => 'এককালীন পণ্য';
+  String get additionalItem => 'অতিরিক্ত পণ্য';
 
   @override
-  String get quickLineHelp =>
-      'শুধু এই বিলে থাকবে। পণ্যের তালিকায় সেভ হবে না, স্টকেও কোনো পরিবর্তন হবে না।';
+  String get editAdditionalItem => 'অতিরিক্ত পণ্য এডিট';
 
   @override
-  String get quickLineAdd => 'বিলে যোগ করুন';
+  String get additionalItemHelp =>
+      'পণ্যের তালিকায় নেই এমন কিছুর জন্য, যেমন মেরামত বা ডেলিভারি চার্জ। শুধু এই বিলে থাকবে, স্টকে কোনো পরিবর্তন হবে না।';
 
   @override
-  String get quickLineBadge => 'এককালীন';
+  String get additionalItemAdd => 'কার্টে যোগ করুন';
+
+  @override
+  String get additionalItemBadge => 'অতিরিক্ত';
+
+  @override
+  String get enterPrice => 'দাম লিখুন';
+
+  @override
+  String get saveToItems => 'পণ্যের তালিকায় সেভ করুন';
+
+  @override
+  String get saveToItemsHelp =>
+      'তালিকায় রাখলে আবার বিক্রি করতে পারবেন, স্টকের হিসাবও থাকবে।';
+
+  @override
+  String addTypedToCart(String name) {
+    return '\"$name\" কার্টে যোগ করুন';
+  }
+
+  @override
+  String get addTypedToCartHelp =>
+      'অতিরিক্ত পণ্য হিসেবে, পণ্যের তালিকায় সেভ না করে';
+
+  @override
+  String savedToItemsLinked(String name) {
+    return '$name এখন পণ্যের তালিকায় আছে, এই বিক্রিতেও সেটিই যুক্ত হলো';
+  }
+
+  @override
+  String get alreadyInItems => 'পণ্যের তালিকায় আগে থেকেই আছে';
+
+  @override
+  String get useItem => 'এটি নিন';
+
+  @override
+  String useItemHint(String name) {
+    return 'এর বদলে $name কার্টে নিন';
+  }
 
   @override
   String get saveSettings => 'সেটিংস সেভ করুন';
