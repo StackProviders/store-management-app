@@ -10,6 +10,7 @@ import 'models/models.dart';
 import 'network/api_exception.dart';
 import 'providers.dart';
 import 'utils/json.dart';
+import 'utils/search_text.dart';
 
 /// On-device copy of the store's catalog (items, categories, units) for
 /// instant search, barcode lookup and the price checker — even offline.
@@ -79,32 +80,218 @@ class CatalogState {
     return '';
   }
 
-  /// Token search: every word must appear in name or code. Ranked so exact
-  /// code hits and name prefixes come first.
-  List<Item> search(String query, {String? type, bool activeOnly = false, int limit = 60}) {
-    final tokens = query.trim().toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
-    final results = <(Item, int)>[];
+  /// Search by name or code that forgives how people type at a counter.
+  /// Every word of [query] has to match the item: as written, as the same
+  /// sound in the other script ("ফ্যান" finds "Fan", "samsung" finds
+  /// "স্যামসাং"), within a typo ("chargr"), or inside a word.
+  ///
+  /// Items whose words share only their consonants with the query ("tep"
+  /// and "Type") are a last resort, listed only when nothing closer is
+  /// found. [closeOnly] leaves out those and the inside-a-word matches too,
+  /// for suggesting the item someone means rather than everything it
+  /// could be.
+  List<Item> search(String query, {String? type, bool activeOnly = false, int limit = 60, bool closeOnly = false}) {
+    final search = _SearchQuery(query);
+    final results = <(Item, _Match)>[];
     for (final item in items) {
       if (type != null && item.type != type) continue;
       if (activeOnly && item.status != 'active') continue;
-      if (tokens.isEmpty) {
-        results.add((item, 0));
-        continue;
-      }
-      final haystack = item.searchText;
-      if (!tokens.every(haystack.contains)) continue;
-      var score = 1;
-      final code = (item.itemCode ?? '').toLowerCase();
-      if (code == tokens.join(' ')) score += 100;
-      if (item.name.toLowerCase().startsWith(tokens.first)) score += 10;
-      results.add((item, score));
+      final match = search.isEmpty ? const _Match(0, _Strength.exact) : search.match(item);
+      if (match == null || (closeOnly && match.weakest < _Strength.close)) continue;
+      results.add((item, match));
+    }
+    if (results.any((r) => r.$2.weakest > _Strength.consonants)) {
+      results.removeWhere((r) => r.$2.weakest <= _Strength.consonants);
     }
     results.sort((a, b) {
-      final byScore = b.$2.compareTo(a.$2);
+      final byScore = b.$2.score.compareTo(a.$2.score);
       return byScore != 0 ? byScore : a.$1.name.toLowerCase().compareTo(b.$1.name.toLowerCase());
     });
     return results.take(limit).map((r) => r.$1).toList();
   }
+}
+
+/// How closely one query word matches an item, strongest first.
+abstract final class _Strength {
+  static const exact = 100; // the same word
+  static const prefix = 80; // the start of a word
+  static const sameSound = 75; // the same word in the other script
+  static const soundPrefix = 70; // the start of that word
+  static const nearSound = 60; // a vowel or so apart in the other script
+  static const nearSoundPrefix = 52; // the same, on the start of a longer word
+  static const typo = 50; // an edit or two from the start of a word
+  static const inside = 40; // inside a word: "phone" in "Headphone"
+  static const consonants = 20; // the same consonants, vowels apart
+
+  /// The weakest match a suggestion may rest on.
+  static const close = typo;
+}
+
+class _Match {
+  const _Match(this.score, this.weakest);
+  final int score;
+
+  /// The strength of the query word that matched least well.
+  final int weakest;
+}
+
+/// What search compares an item by, worked out once per item: the catalog
+/// is searched on every keystroke, its items only change on a sync.
+class _ItemKeys {
+  _ItemKeys._(Item item)
+      : name = normalizeSearch(item.name),
+        code = normalizeSearch(item.itemCode ?? '') {
+    final nameWords = searchWords(name);
+    nameWordCount = nameWords.length;
+    words = [...nameWords, ...searchWords(code)];
+    spellings = words.map(romanize).toList();
+    skeletons = spellings.map(skeletonOf).toList();
+    banglaSpellings = [
+      for (var k = 0; k < words.length; k++)
+        if (words[k].runes.any((c) => c >= 0x0980 && c <= 0x09FF)) spellings[k],
+    ];
+    // Capitals in the name as typed: "LED" also reads as এলইডি.
+    acronyms = [
+      for (final word in searchWords(item.name))
+        if (word == word.toUpperCase()) ?acronymSpelling(word),
+    ];
+    nameSpelling = spellings.take(nameWordCount).join(' ');
+    nameConsonants = skeletons.take(nameWordCount).join();
+    // The name run together from each word on, for "powerbank" and "typec".
+    runTogether = [for (var k = 0; k < nameWordCount; k++) nameWords.skip(k).join()];
+  }
+
+  factory _ItemKeys.of(Item item) => _cache[item] ??= _ItemKeys._(item);
+  static final _cache = Expando<_ItemKeys>('search keys');
+
+  final String name;
+  final String code;
+  late final int nameWordCount;
+  late final List<String> words;
+  late final List<String> spellings;
+  late final List<String> skeletons;
+  late final List<String> banglaSpellings;
+  late final List<String> acronyms;
+  late final String nameSpelling;
+  late final String nameConsonants;
+  late final List<String> runTogether;
+}
+
+class _SearchQuery {
+  _SearchQuery(String text) : normalized = normalizeSearch(text).trim() {
+    words = searchWords(normalized);
+    compact = compactSearch(normalized);
+    spellings = words.map(romanize).toList();
+    skeletons = spellings.map(skeletonOf).toList();
+    // "led" typed in English may mean an item written এলইডি (and only that:
+    // "tep" spelled out as letters is not "TP" spelled out).
+    acronyms = [for (final word in words) word.runes.length <= 4 ? acronymSpelling(word) : null];
+    consonants = skeletons.join();
+  }
+
+  final String normalized;
+  late final List<String> words;
+  late final String compact;
+  late final List<String> spellings;
+  late final List<String> skeletons;
+  late final List<String?> acronyms;
+  late final String consonants;
+
+  bool get isEmpty => words.isEmpty;
+
+  /// Null when [item] does not match.
+  _Match? match(Item item) {
+    final keys = _ItemKeys.of(item);
+    var strengths = [for (var i = 0; i < words.length; i++) _strength(i, keys)];
+    // A phrase whose consonants run on in the name ("পাওয়ার ব্যাংক" for
+    // "Power Bank") is close even where one word alone is not.
+    if (words.length > 1 && consonants.length >= 5 && keys.nameConsonants.contains(consonants)) {
+      strengths = [for (final s in strengths) s > _Strength.nearSound ? s : _Strength.nearSound];
+    }
+    // Typed without its spaces or dashes, from the start of a word: "typec"
+    // is Type-C, nearer than the one-letter typo that makes it Type-B.
+    final weakest = strengths.reduce((a, b) => a < b ? a : b);
+    if (weakest < _Strength.prefix && compact.runes.length >= 4 && keys.runTogether.any((rest) => rest.startsWith(compact))) {
+      strengths = [_Strength.prefix];
+    } else if (weakest == 0) {
+      return null;
+    }
+
+    var score = strengths.fold(0, (sum, s) => sum + s);
+    if (keys.code.isNotEmpty && keys.code == normalized) score += 300;
+    if (keys.name == normalized) {
+      score += 200;
+    } else if (keys.name.startsWith(normalized)) {
+      score += 60;
+    } else if (keys.nameSpelling == spellings.join(' ')) {
+      // The same name in the other script.
+      score += 100;
+    }
+    // Of two names that match as well, the one with fewer other words is nearer.
+    score -= 2 * (keys.nameWordCount - words.length).clamp(0, 50);
+    return _Match(score, strengths.reduce((a, b) => a < b ? a : b));
+  }
+
+  int _strength(int i, _ItemKeys keys) {
+    final word = words[i];
+    var best = 0;
+    for (final other in keys.words) {
+      if (other == word) return _Strength.exact;
+      if (other.startsWith(word)) best = _Strength.prefix;
+    }
+    if (best > 0) return best;
+
+    // The same sound in the other script. A lone letter ("ফ") is not enough.
+    final spelling = spellings[i];
+    if (spelling.runes.length >= 2) {
+      final acronym = acronyms[i];
+      if (acronym != null && keys.banglaSpellings.any((other) => other.startsWith(acronym))) return _Strength.sameSound;
+      final skeleton = skeletons[i];
+      final allowed = _soundEdits(spelling);
+      for (final other in [...keys.spellings, ...keys.acronyms]) {
+        if (other == spelling) return _Strength.sameSound;
+        if (other.startsWith(spelling)) {
+          best = _Strength.soundPrefix;
+          continue;
+        }
+        if (allowed == 0 || best >= _Strength.nearSound) continue;
+        // Near means the vowels differ and the consonants agree: "মাউস"
+        // is "mouse", not "MARCEL" or the start of "music".
+        final otherSkeleton = skeletonOf(other);
+        if (otherSkeleton == skeleton && editDistance(spelling, other, allowed) <= allowed) {
+          best = _Strength.nearSound;
+        } else if (spelling.runes.length >= 5 && otherSkeleton.startsWith(skeleton) && prefixDistance(spelling, other, allowed) <= allowed) {
+          best = _Strength.nearSoundPrefix;
+        }
+      }
+      if (best > 0) return best;
+    }
+
+    // A typo, past the first letter ("glass" is not "classic"). Not for
+    // numbers, where one digit off is another model.
+    final length = word.runes.length;
+    if (length >= 4 && !word.contains(_digit)) {
+      final allowed = length >= 8 ? 2 : 1;
+      final first = word.runes.first;
+      if (keys.words.any((other) => other.runes.first == first && prefixDistance(word, other, allowed) <= allowed)) return _Strength.typo;
+    }
+
+    if (length >= 2 && (keys.name.contains(word) || keys.code.contains(word))) return _Strength.inside;
+
+    final skeleton = skeletons[i];
+    if (skeleton.length >= 2 && keys.skeletons.any((other) => other.startsWith(skeleton))) return _Strength.consonants;
+    return 0;
+  }
+
+  /// Vowels a spelling may be off by: none in a short word, where one
+  /// vowel is the difference between "fan" and "phone"; two in a long one
+  /// (রাউটার is "rautar", router "router").
+  static int _soundEdits(String spelling) {
+    final length = spelling.runes.length;
+    return length <= 3 ? 0 : (length <= 5 ? 1 : 2);
+  }
+
+  static final _digit = RegExp('[0-9]');
 }
 
 class CatalogController extends Notifier<CatalogState> {

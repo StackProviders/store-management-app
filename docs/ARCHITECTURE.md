@@ -7,7 +7,7 @@ principle but takes simpler routes in a few places:
 
 | Plan | As built | Why |
 | --- | --- | --- |
-| Drift (SQLite) per-store DB + FTS5 | `core/catalog.dart`: the `/catalog/sync` delta result kept in memory and persisted as `catalog_<storeId>.json`; token search in Dart | No codegen step; a shop catalog (thousands of items) searches in milliseconds in memory |
+| Drift (SQLite) per-store DB + FTS5 | `core/catalog.dart`: the `/catalog/sync` delta result kept in memory and persisted as `catalog_<storeId>.json`; token search in Dart that also matches across scripts (`core/utils/search_text.dart`: each word gets a rough romanization and its consonant skeleton, so "ফ্যান" finds "Fan" and "samsung" finds "স্যামসাং"), forgives a typo or two and a missing space, and reads Bangla digits | No codegen step; a shop catalog (thousands of items) searches in milliseconds in memory |
 | freezed DTOs, `features/<x>/{data,application,presentation}` | Hand-written models in `core/models/models.dart` with lenient JSON readers; one screens file per feature | Same contract, much less boilerplate |
 | Interceptor chain (§4) | One `ApiClient` with an interceptor that adds headers, refreshes single-flight (proactive + on 401), retries reads once, and reports blocking errors | Same behaviour in one place |
 | `IdempotencyInterceptor` | `IdempotencyKey.forBody(body)` per form: same body → same key; edited body → new key | Retries replay instead of duplicating; edits never hit `409 IDEMPOTENCY_MISMATCH` |
