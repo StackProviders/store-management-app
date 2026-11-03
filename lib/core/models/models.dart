@@ -483,6 +483,76 @@ class Category {
   Json toJson() => {'id': id, 'name': name, 'sortOrder': sortOrder, 'itemCount': itemCount};
 }
 
+/// One combination of an item's option fields with its own stock count
+/// ("Green / M"), for an item whose stock is counted by option
+/// (docs/VARIANT_STOCK_PLAN.md). The item's `currentStock` is always the sum
+/// of its active combinations, so every list and report keeps reading one
+/// number.
+class ItemVariant {
+  const ItemVariant({
+    required this.id,
+    required this.options,
+    required this.label,
+    this.stock = 0,
+    this.status = 'active',
+    this.unassigned = false,
+  });
+
+  final String id;
+
+  /// Field name to the option chosen, e.g. `{'Color': 'Green'}`.
+  final Map<String, String> options;
+
+  /// "Green / M", in the order of the item's fields.
+  final String label;
+  final int stock;
+
+  /// `active | archived`. An archived combination is no longer offered, but
+  /// documents that named it still read back.
+  final String status;
+
+  /// The bucket that takes stock put back by a document recorded before the
+  /// item was counted by option. A shop clears it with a stock adjustment; it
+  /// is never offered as something to sell or buy.
+  final bool unassigned;
+
+  bool get isActive => status == 'active';
+
+  /// Whether this combination can be sold or bought right now.
+  bool get isSellable => isActive && !unassigned;
+
+  bool get isOutOfStock => stock <= 0;
+
+  /// The option this combination has for [field], or null when it has none.
+  String? option(String field) {
+    final wanted = field.trim().toLowerCase();
+    for (final entry in options.entries) {
+      if (entry.key.trim().toLowerCase() == wanted) return entry.value;
+    }
+    return null;
+  }
+
+  factory ItemVariant.fromJson(Json json) => ItemVariant(
+        id: json.str('id'),
+        options: {
+          for (final entry in json.obj('options').entries) entry.key: (entry.value ?? '').toString(),
+        },
+        label: json.str('label'),
+        stock: json.integer('stock'),
+        status: json.str('status', 'active'),
+        unassigned: json.boolean('unassigned'),
+      );
+
+  Json toJson() => {
+        'id': id,
+        'options': options,
+        'label': label,
+        'stock': stock,
+        'status': status,
+        'unassigned': unassigned,
+      };
+}
+
 class SerialNumberInfo {
   const SerialNumberInfo({
     required this.serialNo,
@@ -491,9 +561,14 @@ class SerialNumberInfo {
     this.soldAt,
     this.salePrice,
     this.purchasePrice,
+    this.variantId,
   });
   final String serialNo;
   final bool isSold;
+
+  /// The combination this unit is, for an item counted by option. Scanning it
+  /// at the till picks the combination.
+  final String? variantId;
 
   /// `in_stock | sold | defective | with_supplier | scrapped | replaced`.
   /// Units written before the field existed read back as `in_stock`, which is
@@ -516,6 +591,7 @@ class SerialNumberInfo {
         soldAt: json.date('soldAt'),
         salePrice: json.intOrNull('salePrice'),
         purchasePrice: json.intOrNull('purchasePrice'),
+        variantId: json.strOrNull('variantId'),
       );
 }
 
@@ -557,6 +633,8 @@ class Item {
     this.serialNumbers = const [],
     this.reservedStock = 0,
     this.openClaims = 0,
+    this.variantFields = const [],
+    this.variants = const [],
   });
 
   final String id;
@@ -600,8 +678,47 @@ class Item {
   /// Warranty claims still open on this item, claimed or owed (detail only).
   final int openClaims;
 
+  /// The option custom fields this item's stock is counted by, in order
+  /// (`['Color', 'Size']`). Empty: one stock count, as for every other item
+  /// (docs/VARIANT_STOCK_PLAN.md).
+  final List<String> variantFields;
+
+  /// Every combination on record, archived ones too (old documents name them).
+  final List<ItemVariant> variants;
+
   bool get isService => type == 'service';
   bool get tracksStock => !isService && stockManagement;
+
+  /// True when this item's stock is counted per combination of its option
+  /// fields, so every movement of it must say which combination.
+  bool get countsByOption => variantFields.isNotEmpty;
+
+  /// The combinations to offer when selling, buying or adjusting: active, and
+  /// never the Unassigned bucket.
+  List<ItemVariant> get sellableVariants => variants.where((v) => v.isSellable).toList();
+
+  /// Those with something on the shelf, for picking at the till.
+  List<ItemVariant> get inStockVariants => sellableVariants.where((v) => v.stock > 0).toList();
+
+  /// The Unassigned bucket, when stock has landed in it: units put back by a
+  /// document recorded before the item was counted by option.
+  ItemVariant? get unassignedVariant =>
+      variants.where((v) => v.unassigned && v.stock != 0).firstOrNull;
+
+  ItemVariant? variantById(String? id) =>
+      id == null ? null : variants.where((v) => v.id == id).firstOrNull;
+
+  /// What [variantId] holds, or the item's own stock when it is not counted by
+  /// option. This is the number to check before selling a line.
+  int stockOf(String? variantId) {
+    if (!countsByOption) return currentStock;
+    return variantById(variantId)?.stock ?? 0;
+  }
+
+  /// Serials of one combination that can still be sold.
+  List<SerialNumberInfo> serialsOf(String? variantId) => serialNumbers
+      .where((s) => s.isAvailable && (!countsByOption || variantId == null || s.variantId == variantId))
+      .toList();
   bool get isLowStock => tracksStock && minStockAlert > 0 && currentStock <= minStockAlert && currentStock > 0;
   bool get isOutOfStock => tracksStock && currentStock <= 0;
 
@@ -701,6 +818,8 @@ class Item {
       serialNumbers: json.objList('serialNumbers').map(SerialNumberInfo.fromJson).toList(),
       reservedStock: json.integer('reservedStock'),
       openClaims: json.integer('openClaims'),
+      variantFields: json.strList('variantFields'),
+      variants: json.objList('variants').map(ItemVariant.fromJson).toList(),
     );
   }
 
@@ -733,6 +852,8 @@ class Item {
         'updatedAt': updatedAt?.toUtc().toIso8601String(),
         'description': description,
         'customFields': customFields,
+        'variantFields': variantFields,
+        'variants': variants.map((v) => v.toJson()).toList(),
       };
 }
 
@@ -800,6 +921,8 @@ class SaleLine {
     required this.price,
     required this.total,
     this.serialNo,
+    this.variantId,
+    this.variantLabel,
     this.warrantyLabel,
     this.warrantyDays,
     this.unit,
@@ -822,6 +945,10 @@ class SaleLine {
   final int price;
   final int total;
   final String? serialNo;
+  /// The combination this line sold or bought, and its label as it read then
+  /// ("Green / M"), for an item counted by option.
+  final String? variantId;
+  final String? variantLabel;
   final String? warrantyLabel;
   final int? warrantyDays;
   final String? unit;
@@ -849,6 +976,8 @@ class SaleLine {
       price: json.integer('price'),
       total: json.integer('total'),
       serialNo: json.strOrNull('serialNo'),
+      variantId: json.strOrNull('variantId'),
+      variantLabel: json.strOrNull('variantLabel'),
       warrantyLabel: json.strOrNull('warrantyLabel'),
       warrantyDays: json.intOrNull('warrantyDays'),
       unit: json.strOrNull('unit'),
@@ -1095,6 +1224,8 @@ class PurchaseLine {
     required this.costPrice,
     required this.total,
     this.serialNo,
+    this.variantId,
+    this.variantLabel,
     this.useSecondaryUnit = false,
     this.conversionRate,
     this.unit,
@@ -1110,6 +1241,10 @@ class PurchaseLine {
   final int costPrice;
   final int total;
   final String? serialNo;
+  /// The combination this line sold or bought, and its label as it read then
+  /// ("Green / M"), for an item counted by option.
+  final String? variantId;
+  final String? variantLabel;
   final bool useSecondaryUnit;
   final int? conversionRate;
   final Unit? unit;
@@ -1131,6 +1266,8 @@ class PurchaseLine {
       costPrice: json.integer('costPrice'),
       total: json.integer('total'),
       serialNo: json.strOrNull('serialNo'),
+      variantId: json.strOrNull('variantId'),
+      variantLabel: json.strOrNull('variantLabel'),
       useSecondaryUnit: json.boolean('useSecondaryUnit'),
       conversionRate: json.intOrNull('conversionRate'),
       unit: unitJson == null ? null : Unit.fromJson(unitJson),

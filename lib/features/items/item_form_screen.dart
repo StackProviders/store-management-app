@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
+import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
@@ -18,6 +19,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import 'category_picker.dart';
+import 'variant_stock_editor.dart';
 
 /// Create / edit a product or service. Field visibility follows the store's
 /// item settings, exactly like the web item form.
@@ -68,6 +70,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   List<String> _soldSerials = [];
   WarrantyPeriod? _warranty;
   Map<String, dynamic> _existingCustomFields = {};
+
+  /// Counting this item's stock by option, if the shop turns it on
+  /// (docs/VARIANT_STOCK_PLAN.md).
+  final _variants = VariantStockDraft();
+
+  /// What the item holds today: what sharing stock out has to add up to.
+  int _stockOnHand = 0;
   String? _codeError;
   Map<String, String> _fieldErrors = {};
   bool _loading = false;
@@ -122,6 +131,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _serials.addAll(item.availableSerials);
       _soldSerials = item.serialNumbers.where((s) => s.isSold).map((s) => s.serialNo).toList();
       _existingCustomFields = Map.of(item.customFields ?? const {});
+      _stockOnHand = item.currentStock;
+      _variants.loadFrom(item);
       final w = item.defaultWarranty;
       if (w != null) _warranty = WarrantyPeriod(id: 'item', label: w.label, days: w.days);
       for (final entry in item.customFieldValues.entries) {
@@ -191,6 +202,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     customFields['warranty'] = (_warranty == null || _warranty!.days == 0) ? null : {'label': _warranty!.label, 'days': _warranty!.days};
 
     final isProduct = _type == 'product';
+    // An item counted by option takes its stock from its combinations, so the
+    // opening-stock box is replaced by the share-out in the editor.
+    final byOption = isProduct && _stockManagement && _variants.on;
+    final variantPayload = isProduct && _stockManagement ? _variants.payload() : (_variants.wasOn ? {'variantFields': <String>[]} : null);
     return {
       'name': _name.text.trim(),
       'itemCode': _code.text.trim().isEmpty ? null : _code.text.trim(),
@@ -207,13 +222,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       'conversionRate': _secondaryUnitId == null ? null : int.tryParse(_conversion.text),
       'images': _images,
       'stockManagement': isProduct && _stockManagement,
-      if (isProduct && !_serialTracking) 'openingStock': int.tryParse(_opening.text) ?? 0,
+      if (isProduct && !_serialTracking && !byOption) 'openingStock': int.tryParse(_opening.text) ?? 0,
       'minStockAlert': int.tryParse(_minAlert.text) ?? 0,
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
       'publishOnline': _publishOnline,
-      if (isProduct && _serialTracking) 'serialNumbers': _serials,
+      if (isProduct && _serialTracking)
+        'serialNumbers': byOption ? _variants.serialPayload(_serials) : _serials,
+      ...?variantPayload,
     };
   }
 
@@ -233,6 +250,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     if (!_form.currentState!.validate() || _codeError != null) return;
     if (_secondaryUnitId != null && (int.tryParse(_conversion.text) ?? 0) < 1) {
       showInfo(context, context.l10n.enterConversion);
+      return;
+    }
+    if (_variantProblem() case final problem?) {
+      showInfo(context, problem);
       return;
     }
     final store = ref.read(storeProvider);
@@ -271,6 +292,28 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     } else {
       context.pushReplacement('/items/$id');
     }
+  }
+
+  /// What still has to be chosen before an item counted by option can save.
+  /// The server refuses the same things; saying it here keeps the shop from
+  /// losing a form to a 400.
+  String? _variantProblem() {
+    final l10n = context.l10n;
+    if (_type != 'product' || !_stockManagement || !_variants.on) return null;
+    if (_variants.combinations.isEmpty) return l10n.chooseCombination(variantFieldList(_variants.fields));
+    if (_variants.combinations.length > maxVariants) return l10n.combinationsCount(maxVariants);
+    if (_serialTracking) {
+      final pending = _variants.serialsWithout(_serials);
+      if (pending.isNotEmpty) return l10n.serialsNeedCombination(pending.length);
+      return null;
+    }
+    // Sharing out: every unit on the shelf has to be placed, because no
+    // document can say which combination it was.
+    if (_variants.sharingOut && _isEdit && _variants.placed != _stockOnHand) {
+      final left = _stockOnHand - _variants.placed;
+      return left > 0 ? l10n.stockLeftToPlace(left) : l10n.stockOverPlaced(-left);
+    }
+    return null;
   }
 
   @override
@@ -421,14 +464,26 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 ]),
               ),
               const SizedBox(height: Insets.md),
-              if (_stockManagement && !_serialTracking)
+              if (_stockManagement && !_serialTracking && !_variants.on)
                 Row(children: [
                   Expanded(child: IntField(controller: _opening, label: l10n.openingStock, suffixText: stockUnit, helperText: _isEdit ? l10n.openingStockHelp : null)),
                   const SizedBox(width: Insets.sm),
                   Expanded(child: IntField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit)),
                 ])
               else if (_stockManagement)
-                IntField(controller: _minAlert, label: l10n.lowStockAlertAt),
+                IntField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit),
+              if (_stockManagement) ...[
+                const SizedBox(height: Insets.md),
+                VariantStockEditor(
+                  draft: _variants,
+                  optionFields: settings.customFields.where((f) => f.isOption).toList(),
+                  serialTracking: _serialTracking,
+                  serials: _serials,
+                  stockOnHand: _isEdit ? _stockOnHand : (int.tryParse(_opening.text) ?? 0),
+                  stockUnit: stockUnit,
+                  onChanged: () => setState(() {}),
+                ),
+              ],
               if (_serialTracking) ...[
                 const SizedBox(height: Insets.md),
                 SectionCard(

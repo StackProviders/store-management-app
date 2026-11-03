@@ -45,9 +45,42 @@ combination of its option fields (Color x Size). `FEATURES.md` and
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Typed custom fields: settings schema and checks, the web and app editors, typed inputs in item forms and the sale line | **Done** |
-| 2 | Variant stock on the server: models, `adjustStock`, its 17 callers, item writes with variants, serializers, API contract, tests | Next |
-| 3 | App: item form and detail, POS, purchases, stock adjust, returns | After 2 |
-| 4 | Web: the same screens | After 2, alongside 3 |
+| 2 | Variant stock on the server: models, `adjustStock`, its callers, item writes with variants, serializers, API contract, tests | **Done** |
+| 3 | App: item form and detail, POS, purchases, stock adjust | **Done** |
+| 4 | Web: the same screens | Next |
+
+The server and the app are in place, so a shop can count stock by option from
+the app today. The web item form, till and purchase form still write without a
+combination, which the server refuses for an item counted by option
+(`400 Choose Color for …`) — Phase 4 is what makes those screens pick one. A
+store that has not turned counting on is untouched either way.
+
+### Phase 2, as built (server)
+
+| Where | What |
+| --- | --- |
+| `lib/item-variants.ts` | Keys, labels, and the checks that need no database: which option fields an item may split by (1 to 3, each once), and what one combination's options must say |
+| `queries/item-variant-stock.ts` | `resolveStockVariant`: the combination a movement moves — the one named, else the one its serials are, else the Unassigned bucket when undoing. `resolveLineVariant` for the callers that write a line first; `withVariantCustomFields` merges the options into the line's own custom fields so invoices print "Color: Green" |
+| `queries/item-variant-writes.ts` | `writeItemVariants`: the combinations written with the item, the share-out when counting starts or is re-cut, and a serial-tracked item's combinations recounted from their serials |
+| `queries/inventory.ts` | `adjustStock` moves the combination and the item's total in one transaction, refuses a sale the combination cannot cover, brings an archived one back when stock arrives, and stamps every `InventoryTransaction` with it. `recountStockFromSerials` recounts each combination from its own serials |
+| `queries/sales.ts`, `purchases.ts`, `sales-returns.ts`, `purchase-returns.ts`, `warranty-claims.ts` and the two reversal modules | Every document line carries the combination: a sale and a purchase say which, a return takes it from the line it came from, a claim is opened and served for the combination that was sold, and a purchase binds each serial it receives to its line's combination. Undo paths pass `allowUnassigned`, so a document recorded before the item was counted by option can still be edited or deleted |
+| `queries/warranty-queue.ts` | Stock arriving in one combination releases the claims waiting for it, and a claim that named none takes what arrived |
+| mobile API | Item writes take `variantFields`, `variants` and serials with options; sale, purchase, purchase-return and claim bodies take `variantId`; items, lines, serials and the claim's replacement come back with theirs. `GET /serials/lookup` returns the unit's combination |
+| tests | `tests/unit/item-variants.test.ts`: the field and option rules, which combination a line moves (named, from serials, conflicting, missing, undone), and that a movement keeps the combination and the total in step |
+
+### Phase 3, as built (app)
+
+| Where | What |
+| --- | --- |
+| `lib/core/item_variants.dart` | The same keys, labels and combinations as the server, so both agree on what one combination is |
+| `lib/core/models/models.dart` | `ItemVariant`; `Item.variantFields/variants` with `countsByOption`, `sellableVariants`, `stockOf`, `serialsOf` and the Unassigned bucket; `variantId` on a serial, a sale line and a purchase line |
+| `lib/core/widgets/variant_picker.dart` | The picker every screen uses: a row of chips per field, each carrying what that choice holds, plus `pickVariant` as a sheet and `VariantBadge` for showing a line's combination |
+| `lib/features/items/variant_stock_editor.dart` | The item form's card: pick the option fields, then the choices this item comes in; the combinations follow. Stock is typed in only while it is being shared out, with a live count of what is left to place, and a serial-tracked item gives each unit its combination (all of them at once for a box of one colour) |
+| item form, item detail | The editor replaces the opening-stock box for an item counted by option; the detail page shows what each combination holds, and says when stock is sitting in the Unassigned bucket |
+| POS | Adding an item asks for the combination (one tap when it comes in one), a **scanned serial fills it in** and says so, one line per combination, the line's chip changes it, serial picking is narrowed to that combination, and the over-stock warning counts against the combination. The device's saved cart keeps it |
+| purchases | A line says which combination it buys before anything is scanned, so each serial received is bound to it; the line shows and can change it |
+| stock adjustment | The combination comes first; a reduction offers only its units and counts against its stock |
+| tests | `test/item_variants_test.dart`: combinations, an item's stock per combination, the form's share-out and stop, serials needing one, and what a bill line sends |
 
 ### Phase 1, as built
 

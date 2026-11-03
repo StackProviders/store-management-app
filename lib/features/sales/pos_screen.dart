@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
+import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
@@ -24,6 +25,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
 import 'sale_detail_screen.dart';
@@ -31,7 +33,7 @@ import 'sale_detail_screen.dart';
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
 /// one serial per unit.
 class CartLine {
-  CartLine({required this.item, this.quantity = 1, required this.unitPrice, this.useSecondaryUnit = false, List<String>? serials, this.warrantyLabel, this.warrantyDays, Map<String, String>? customFields})
+  CartLine({required this.item, this.quantity = 1, required this.unitPrice, this.useSecondaryUnit = false, List<String>? serials, this.warrantyLabel, this.warrantyDays, Map<String, String>? customFields, this.variantId})
       : serials = serials ?? [],
         customFields = customFields ?? {};
 
@@ -40,6 +42,11 @@ class CartLine {
   int unitPrice;
   bool useSecondaryUnit;
   final List<String> serials;
+
+  /// The combination this line sells, for an item counted by option. One line
+  /// sells one combination, so a bill with Green and Black has two lines
+  /// (docs/VARIANT_STOCK_PLAN.md).
+  String? variantId;
   String? warrantyLabel;
   int? warrantyDays;
   final Map<String, String> customFields;
@@ -53,6 +60,16 @@ class CartLine {
   /// so nothing on the till treats it as something to count.
   static Item additionalItem(String name, int price) =>
       Item(id: '', name: name, salePrice: price, stockManagement: false);
+
+  /// The combination picked, while the catalog still has it.
+  ItemVariant? get variant => item.variantById(variantId);
+
+  /// True when this line still has to say which combination it sells.
+  bool get needsVariant => !isAdditional && item.countsByOption && variant == null;
+
+  /// What the shelf holds for this line: the combination's stock, or the
+  /// item's own when it is not counted by option.
+  int get stockOnHand => item.countsByOption ? item.stockOf(variantId) : item.currentStock;
 
   bool get hasSecondary => item.hasSecondaryUnit;
   int get primaryPrice => item.salePrice;
@@ -72,6 +89,7 @@ class CartLine {
         'quantity': quantity,
         'unitPrice': unitPrice,
         if (serials.isNotEmpty) 'serialNo': serials.join(','),
+        'variantId': ?variantId,
         'unit': ?unitName,
         'primaryUnit': ?item.unit?.shortName,
         'secondaryUnit': ?item.secondaryUnit?.shortName,
@@ -81,7 +99,13 @@ class CartLine {
         if (hasSecondary) 'secondaryUnitPrice': secondaryPrice,
         if (warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
         'warrantyDays': ?warrantyDays,
-        if (customFields.values.any((v) => v.isNotEmpty)) 'customFields': {for (final e in customFields.entries) if (e.value.isNotEmpty) e.key: e.value},
+        if (customFields.values.any((v) => v.isNotEmpty) || variant != null)
+          'customFields': {
+            for (final e in customFields.entries)
+              if (e.value.isNotEmpty) e.key: e.value,
+            // The combination's options print like any other custom field.
+            ...?variant?.options,
+          },
       };
 }
 
@@ -269,6 +293,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           unitPrice: line.price,
           useSecondaryUnit: line.useSecondaryUnit,
           serials: line.serials,
+          variantId: line.variantId,
           warrantyLabel: line.warrantyLabel,
           warrantyDays: line.warrantyDays,
           customFields: Map.of(line.customFields),
@@ -311,10 +336,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     return item.salePrice;
   }
 
-  void _addItem(Item item, {String? serial, int quantity = 1}) {
+  void _addItem(Item item, {String? serial, int quantity = 1, String? variantId}) {
     HapticFeedback.selectionClick();
     setState(() {
-      final existing = _lines.where((l) => l.item.id == item.id).firstOrNull;
+      // An item counted by option is one line per combination: the same phone
+      // in Green and in Black are two lines, each moving its own stock.
+      final existing = _lines
+          .where((l) => l.item.id == item.id && (!item.countsByOption || l.variantId == variantId))
+          .firstOrNull;
       if (existing != null) {
         if (serial != null) {
           if (!existing.serials.contains(serial)) existing.serials.add(serial);
@@ -325,25 +354,47 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         if (!existing.useSecondaryUnit) existing.unitPrice = _priceFor(item, existing.quantity);
         return;
       }
-      _lines.add(_lineFor(item, quantity: serial == null ? quantity : 1, serial: serial));
+      _lines.add(_lineFor(item, quantity: serial == null ? quantity : 1, serial: serial, variantId: variantId));
     });
   }
 
   /// A new cart line for a catalog item, with its default warranty and
   /// custom field values. [unitPrice] defaults to the item's price.
-  CartLine _lineFor(Item item, {int quantity = 1, int? unitPrice, String? serial}) {
+  CartLine _lineFor(Item item, {int quantity = 1, int? unitPrice, String? serial, String? variantId}) {
     final warranty = item.defaultWarranty;
     return CartLine(
       item: item,
       quantity: quantity,
       unitPrice: unitPrice ?? _priceFor(item, quantity),
       serials: serial == null ? null : [serial],
+      variantId: variantId,
       warrantyLabel: warranty != null && warranty.days > 0 ? warranty.label : null,
       warrantyDays: warranty != null && warranty.days > 0 ? warranty.days : null,
       customFields: {
         for (final field in _settings.customFields) field.name: item.customFieldValues[field.name] ?? '',
       },
     );
+  }
+
+  /// Adds [item] to the cart, asking which combination first when its stock
+  /// is counted by option — nothing can be sold until that is known. Returns
+  /// false when the shop backed out of that choice.
+  Future<bool> _addItemAsked(Item item, {int quantity = 1}) async {
+    String? variantId;
+    if (item.countsByOption) {
+      // One tap when the item comes in one combination, a sheet otherwise.
+      final only = item.sellableVariants;
+      final picked = only.length == 1
+          ? only.first
+          : await pickVariant(context, item, storeFields: _settings.customFields);
+      if (picked == null) return false;
+      variantId = picked.id;
+    }
+    _addItem(item, quantity: quantity, variantId: variantId);
+    if (item.serialNoTracking && mounted) {
+      await _editSerials(_lines.lastWhere((l) => l.item.id == item.id && l.variantId == variantId));
+    }
+    return true;
   }
 
   /// Resolves a scanned code: item code (local), else serial number (server).
@@ -363,16 +414,20 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final item = match.item;
     final serial = match.serial;
     if (serial == null) {
-      _addItem(item);
-      // A tracked item needs a serial: open the serial picker for it.
-      if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
-      return true;
+      // Scanning an item code says nothing about the combination, so ask.
+      return _addItemAsked(item);
     }
     if (match.sold) {
       showInfo(context, context.l10n.serialAlreadySold(serial));
       return false;
     }
-    _addItem(item, serial: serial);
+    // A scanned unit knows what it is: the serial carries its combination, so
+    // the line is filled in without asking (docs/VARIANT_STOCK_PLAN.md).
+    _addItem(item, serial: serial, variantId: match.variantId);
+    if (item.countsByOption && match.variantId != null && mounted) {
+      final variant = item.variantById(match.variantId);
+      if (variant != null) showInfo(context, context.l10n.serialIsCombination(serial, variant.label));
+    }
     return true;
   }
 
@@ -402,8 +457,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   Future<void> _visualSearch() async {
     final item = await findItemByPhoto(context, ref);
     if (item == null || !mounted) return;
-    _addItem(item);
-    if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
+    await _addItemAsked(item);
   }
 
   Future<void> _pickItem() async {
@@ -411,8 +465,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // line, its name already filled in.
     final item = await pickItem(context, onAddTyped: (name) => _editAdditionalLine(name: name));
     if (item == null || !mounted) return;
-    _addItem(item);
-    if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
+    await _addItemAsked(item);
   }
 
   /// An additional item: a line typed onto this bill with a name, a price and
@@ -562,14 +615,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final count = item.serialNoTracking ? 1 : quantity;
     final inCart = _lines.any((l) => l.item.id == item.id);
     final index = replacing == null ? -1 : _lines.indexOf(replacing);
-    if (index >= 0 && !inCart) {
+    if (index >= 0 && !inCart && !item.countsByOption) {
       unawaited(HapticFeedback.selectionClick());
       setState(() => _lines[index] = _lineFor(item, quantity: count));
-    } else {
-      if (index >= 0) setState(() => _lines.removeAt(index));
-      _addItem(item, quantity: count);
+      if (item.serialNoTracking) await _editSerials(_lines[index]);
+      return;
     }
-    if (item.serialNoTracking) await _editSerials(_lines.firstWhere((l) => l.item.id == item.id));
+    if (index >= 0) setState(() => _lines.removeAt(index));
+    await _addItemAsked(item, quantity: count);
   }
 
   /// Opens the item form filled in from an additional line. Once the item is
@@ -603,7 +656,19 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _editSerials(CartLine line) async {
-    final selected = await pickSerials(context, line.item, selected: line.serials);
+    // Only the combination's own units: a serial of another one would be
+    // refused by the server, and is not what the shop is holding.
+    if (line.needsVariant) {
+      final picked = await _editVariant(line);
+      if (!picked) return;
+    }
+    if (!mounted) return;
+    final selected = await pickSerials(
+      context,
+      line.item,
+      selected: line.serials,
+      variantId: line.item.countsByOption ? line.variantId : null,
+    );
     if (selected == null) return;
     setState(() {
       line.serials
@@ -611,6 +676,24 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         ..addAll(selected);
       line.quantity = selected.isEmpty ? 1 : selected.length;
     });
+  }
+
+  /// Changes which combination a line sells. The serials picked for the old
+  /// one are not this one's units, so they go.
+  Future<bool> _editVariant(CartLine line) async {
+    final picked = await pickVariant(
+      context,
+      line.item,
+      selectedId: line.variantId,
+      storeFields: _settings.customFields,
+    );
+    if (picked == null || !mounted) return false;
+    setState(() {
+      line.variantId = picked.id;
+      line.serials.clear();
+      if (line.item.serialNoTracking) line.quantity = 1;
+    });
+    return true;
   }
 
   Future<void> _editLine(CartLine line) async {
@@ -725,6 +808,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String? _validateCart() {
     if (_lines.isEmpty) return context.l10n.addAtLeastOneItem;
     for (final line in _lines) {
+      if (line.needsVariant) {
+        return context.l10n.chooseCombination(variantFieldList(line.item.variantFields));
+      }
       if (line.item.serialNoTracking && line.serials.length != line.quantity) {
         return context.l10n.pickSerialsFor(line.quantity, line.item.name);
       }
@@ -1006,6 +1092,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   onDismissed: (_) => _removeLine(line),
                   child: _LineCard(
                     line: line,
+                    onVariant: () => _editVariant(line),
                     onChanged: () => setState(() {
                       if (!line.useSecondaryUnit) line.unitPrice = _priceFor(line.item, line.quantity);
                     }),
@@ -1103,6 +1190,7 @@ class PosDraft {
               'unitPrice': line.unitPrice,
               'useSecondaryUnit': line.useSecondaryUnit,
               'serials': line.serials,
+              'variantId': line.variantId,
               'warrantyLabel': line.warrantyLabel,
               'warrantyDays': line.warrantyDays,
               'customFields': line.customFields,
@@ -1128,6 +1216,7 @@ class PosDraft {
             unitPrice: line.integer('unitPrice'),
             useSecondaryUnit: line.boolean('useSecondaryUnit'),
             serials: line.strList('serials'),
+            variantId: line.strOrNull('variantId'),
             warrantyLabel: line.strOrNull('warrantyLabel'),
             warrantyDays: line.intOrNull('warrantyDays'),
             customFields: {for (final e in line.obj('customFields').entries) e.key: e.value?.toString() ?? ''},
@@ -1193,17 +1282,19 @@ class _CustomerCardState extends State<_CustomerCard> {
 }
 
 class _LineCard extends StatelessWidget {
-  const _LineCard({required this.line, required this.onChanged, required this.onUnitToggle, required this.onEdit, required this.onSerials});
+  const _LineCard({required this.line, required this.onChanged, required this.onUnitToggle, required this.onEdit, required this.onSerials, required this.onVariant});
   final CartLine line;
   final VoidCallback onChanged;
   final VoidCallback onUnitToggle;
   final VoidCallback onEdit;
   final VoidCallback onSerials;
+  final VoidCallback onVariant;
 
   @override
   Widget build(BuildContext context) {
     final item = line.item;
-    final overStock = item.tracksStock && line.baseQuantity > item.currentStock;
+    // Stock is the combination's own, for an item counted by option.
+    final overStock = item.tracksStock && line.baseQuantity > line.stockOnHand;
     // The amount and the quantity control share the right-hand column, so a
     // line takes one block instead of two and more of the cart fits on screen
     // — the till is the screen where that counts most.
@@ -1228,7 +1319,7 @@ class _LineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
                 ),
-                if (line.isAdditional || line.warrantyLabel != null || line.hasSecondary || overStock) ...[
+                if (line.isAdditional || line.warrantyLabel != null || line.hasSecondary || overStock || item.countsByOption) ...[
                   const SizedBox(height: Insets.sm),
                   Wrap(
                     spacing: Insets.sm,
@@ -1236,6 +1327,17 @@ class _LineCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       if (line.isAdditional) StatusChip('additional', label: context.l10n.additionalItemBadge, tone: Tone.neutral, dense: true),
+                      if (item.countsByOption)
+                        ActionChip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: Icon(
+                            line.needsVariant ? AppIcons.warning : AppIcons.swap,
+                            size: 16,
+                            color: line.needsVariant ? context.status.warning : null,
+                          ),
+                          label: Text(line.variant?.label ?? context.l10n.chooseCombination(variantFieldList(item.variantFields))),
+                          onPressed: onVariant,
+                        ),
                       if (line.warrantyLabel != null)
                         StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
                       if (line.hasSecondary)
@@ -1245,7 +1347,14 @@ class _LineCard extends StatelessWidget {
                           label: Text(line.unitName ?? ''),
                           onPressed: onUnitToggle,
                         ),
-                      if (overStock) StatusChip('low', label: context.l10n.onlyInStock(stockAmount(item, item.currentStock)), dense: true),
+                      if (overStock)
+                        StatusChip(
+                          'low',
+                          label: line.variant == null
+                              ? context.l10n.onlyInStock(stockAmount(item, line.stockOnHand))
+                              : context.l10n.onlyCombinationInStock(stockAmount(item, line.stockOnHand), line.variant!.label),
+                          dense: true,
+                        ),
                     ],
                   ),
                 ],
@@ -1301,7 +1410,10 @@ class _LineItemInfo extends StatelessWidget {
     final item = line.item;
     final facts = [
       ?item.itemCode,
-      if (item.tracksStock) l10n.stockOnHand(stockAmount(item, item.currentStock)),
+      // The combination's own stock, for an item counted by option: what the
+      // shop can hand over on this line.
+      if (item.tracksStock) l10n.stockOnHand(stockAmount(item, line.stockOnHand)),
+      ?line.variant?.label,
     ];
     // A purchase price of 0 is one nobody entered: against it the whole
     // sale price would read as profit.

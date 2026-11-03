@@ -13,6 +13,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import 'serial_picker.dart';
 
@@ -51,12 +52,23 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   String _mode = 'add';
   late bool _showCost;
 
+  /// The combination being adjusted, for an item counted by option: stock
+  /// moves into or out of one combination at a time, and new serials join it
+  /// (docs/VARIANT_STOCK_PLAN.md).
+  String? _variantId;
+
   Item get _item => widget.item;
   bool get _reducing => _mode == 'reduce';
   bool get _tracksSerials => _item.serialNoTracking;
 
   /// Units on the shelf that carry a serial — what a reduction can pick from.
-  List<String> get _inStock => _item.availableSerials;
+  /// For an item counted by option only the chosen combination's units: a
+  /// serial of another one would be refused.
+  List<String> get _inStock =>
+      _item.serialsOf(_item.countsByOption ? _variantId : null).map((s) => s.serialNo).toList();
+
+  /// What the side of the sheet being used counts against.
+  int get _stockHere => _item.countsByOption ? _item.stockOf(_variantId) : _item.currentStock;
 
   int get _quantity => _tracksSerials ? _serials.length : (int.tryParse(_qty.text) ?? 0);
 
@@ -92,6 +104,7 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
       selected: _serials,
       title: context.l10n.serialsToRemove,
       actionLabel: context.l10n.removeSerialsCount,
+      variantId: _item.countsByOption ? _variantId : null,
     );
     if (picked == null || !mounted) return;
     setState(() => _serials
@@ -125,9 +138,14 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
       showInfo(context, _tracksSerials ? l10n.pickSerialsToAdjust : l10n.enterQuantity);
       return;
     }
+    if (_item.countsByOption && _variantId == null) {
+      showInfo(context, l10n.chooseCombinationFirst);
+      return;
+    }
     final body = {
       'mode': _mode,
       'quantity': quantity,
+      if (_variantId != null) 'variantId': _variantId,
       if (_reason.text.trim().isNotEmpty) 'reason': _reason.text.trim(),
       if (_mode == 'add' && _price.text.isNotEmpty) 'pricePerUnit': parseMoney(_price.text),
       if (_serials.isNotEmpty) 'serialNumbers': [..._serials],
@@ -164,6 +182,20 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
                   onSelectionChanged: (s) => _setMode(s.first),
                 ),
                 const SizedBox(height: Insets.lg),
+                if (_item.countsByOption) ...[
+                  VariantPicker(
+                    item: _item,
+                    selectedId: _variantId,
+                    storeFields: ref.read(storeProvider)?.itemSettings.customFields ?? const [],
+                    onSelected: (variant) => setState(() {
+                      _variantId = variant?.id;
+                      // Serials picked from another combination are not on
+                      // this one's shelf.
+                      if (_tracksSerials) _serials.clear();
+                    }),
+                  ),
+                  const SizedBox(height: Insets.lg),
+                ],
                 if (_tracksSerials)
                   _reducing ? _removeSerials(context) : _addSerials(context)
                 else
@@ -263,8 +295,9 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   /// Items counted by the piece: the number, and one tap to clear the shelf.
   Widget _quantityField(BuildContext context) {
     final l10n = context.l10n;
-    final stock = _item.currentStock;
+    final stock = _stockHere;
     final over = _reducing && _quantity > stock;
+    final variant = _item.variantById(_variantId);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
@@ -296,7 +329,12 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
           Icon(AppIcons.warning, size: 15, color: context.status.warning),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(l10n.onlyInStock(stockAmount(_item, stock)), style: context.text.bodySmall?.copyWith(color: context.status.warning)),
+            child: Text(
+              variant == null
+                  ? l10n.onlyInStock(stockAmount(_item, stock))
+                  : l10n.onlyCombinationInStock(stockAmount(_item, stock), variant.label),
+              style: context.text.bodySmall?.copyWith(color: context.status.warning),
+            ),
           ),
         ]),
       ],

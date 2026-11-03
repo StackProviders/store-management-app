@@ -170,6 +170,10 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 _ItemClaimsCard(item: item),
               ],
+              if (item.countsByOption) ...[
+                const SizedBox(height: Insets.md),
+                _VariantStockCard(item: item),
+              ],
               const SizedBox(height: Insets.md),
               SectionCard(
                 title: l10n.pricing,
@@ -383,6 +387,67 @@ class _StockMismatchCard extends ConsumerWidget {
               label: Text(l10n.setStockTo(formatNumber(counted))),
             ),
           ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// What each combination of this item holds (docs/VARIANT_STOCK_PLAN.md). The
+/// item's own stock figure above is their sum, so this card is where a shop
+/// sees that the Green ones are gone while the Black ones sit there.
+class _VariantStockCard extends StatelessWidget {
+  const _VariantStockCard({required this.item});
+
+  final Item item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final unassigned = item.unassignedVariant;
+    return SectionCard(
+      title: l10n.stockByOption,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(
+          item.variantFields.join(' · '),
+          style: context.text.bodySmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: Insets.sm),
+        for (final variant in item.sellableVariants)
+          KeyValueRow(
+            variant.label,
+            null,
+            valueWidget: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (item.serialNoTracking) ...[
+                Text(
+                  l10n.serialsInStockCount(item.serialsOf(variant.id).length),
+                  style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+                ),
+                const SizedBox(width: Insets.sm),
+              ],
+              Text(
+                stockAmount(item, variant.stock),
+                style: context.text.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: variant.isOutOfStock ? context.status.warning : context.colors.onSurface,
+                ),
+              ),
+            ]),
+          ),
+        // Units put back by a document recorded before this item was counted
+        // by option: they are in stock but under no combination.
+        if (unassigned != null) ...[
+          const SizedBox(height: Insets.sm),
+          Row(children: [
+            Icon(AppIcons.warning, size: 15, color: context.status.warning),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.unassignedStockNote(unassigned.stock),
+                style: context.text.bodySmall?.copyWith(color: context.status.warning, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
         ],
       ]),
     );

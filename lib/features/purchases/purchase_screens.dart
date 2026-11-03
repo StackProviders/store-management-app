@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
+import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
@@ -18,6 +19,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
@@ -271,7 +273,13 @@ class PurchaseDetailScreen extends ConsumerWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: AppAvatar(imageUrl: line.image, label: line.itemName, size: 40, square: true),
-                    title: Text(line.itemName),
+                    title: Row(children: [
+                      Expanded(child: Text(line.itemName)),
+                      if (line.variantLabel case final label? when label.isNotEmpty) ...[
+                        const SizedBox(width: Insets.sm),
+                        VariantBadge(label, dense: true),
+                      ],
+                    ]),
                     subtitle: Text([
                       '${line.quantity}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
                       if (line.serials.isNotEmpty) 'S/N: ${line.serials.join(', ')}',
@@ -334,18 +342,28 @@ class PurchaseDetailScreen extends ConsumerWidget {
 // ── Form ───────────────────────────────────────────────────────────────────
 
 class _PurchaseLine {
-  _PurchaseLine({required this.item, required this.costPrice, this.quantity = 1, this.useSecondaryUnit = false, List<String>? serials}) : serials = serials ?? [];
+  _PurchaseLine({required this.item, required this.costPrice, this.quantity = 1, this.useSecondaryUnit = false, List<String>? serials, this.variantId}) : serials = serials ?? [];
   final Item item;
   int costPrice;
   int quantity;
   bool useSecondaryUnit;
   final List<String> serials;
+
+  /// The combination being bought, for an item counted by option. The units
+  /// arriving do not exist yet, so the line says what they are and each
+  /// serial received is bound to it (docs/VARIANT_STOCK_PLAN.md).
+  String? variantId;
   late final costController = TextEditingController(text: '$costPrice');
   late final qtyController = TextEditingController(text: '$quantity');
 
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
   int get total => quantity * costPrice;
+
+  ItemVariant? get variant => item.variantById(variantId);
+
+  /// True while this line still has to say which combination it buys.
+  bool get needsVariant => item.countsByOption && variant == null;
 }
 
 class PurchaseFormScreen extends ConsumerStatefulWidget {
@@ -387,7 +405,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         _supplier?.id,
         _reference.text,
         _date.toIso8601String(),
-        for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials],
+        for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials, l.variantId],
         _discount,
         _paid.text,
         _notes.text,
@@ -406,6 +424,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
               quantity: l.quantity,
               useSecondaryUnit: l.useSecondaryUnit,
               serials: l.serials,
+              variantId: l.variantId,
             )));
       if (p.partyId != null) _supplier = Party(id: p.partyId!, type: 'supplier', name: p.partyName);
       _reference.text = p.referenceNumber ?? '';
@@ -421,8 +440,26 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     if (mounted) setState(() => _loading = false);
   }
 
-  void _add(Item item) {
-    final existing = _lines.where((l) => l.item.id == item.id).firstOrNull;
+  Future<void> _add(Item item) async {
+    // An item counted by option is bought one combination per line: the
+    // server has to know which units are arriving before any stock moves.
+    String? variantId;
+    if (item.countsByOption) {
+      final options = item.sellableVariants;
+      final picked = options.length == 1
+          ? options.first
+          : await pickVariant(
+              context,
+              item,
+              subtitle: context.l10n.oneLinePerCombination(variantFieldList(item.variantFields)),
+              storeFields: ref.read(storeProvider)?.itemSettings.customFields ?? const [],
+            );
+      if (picked == null || !mounted) return;
+      variantId = picked.id;
+    }
+    final existing = _lines
+        .where((l) => l.item.id == item.id && (!item.countsByOption || l.variantId == variantId))
+        .firstOrNull;
     setState(() {
       if (existing != null) {
         if (!item.serialNoTracking) {
@@ -430,11 +467,29 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           existing.qtyController.text = '${existing.quantity}';
         }
       } else {
-        _lines.add(_PurchaseLine(item: item, costPrice: item.purchasePrice ?? 0, quantity: item.serialNoTracking ? 0 : 1));
+        _lines.add(_PurchaseLine(
+          item: item,
+          costPrice: item.purchasePrice ?? 0,
+          quantity: item.serialNoTracking ? 0 : 1,
+          variantId: variantId,
+        ));
       }
     });
-    final line = _lines.firstWhere((l) => l.item.id == item.id);
-    if (item.serialNoTracking) _receiveSerials(line);
+    final line = existing ?? _lines.last;
+    if (item.serialNoTracking) await _receiveSerials(line);
+  }
+
+  /// Changes which combination a line buys. The units scanned in stay: they
+  /// are new stock, and they are bound to whatever the line says.
+  Future<void> _editVariant(_PurchaseLine line) async {
+    final picked = await pickVariant(
+      context,
+      line.item,
+      selectedId: line.variantId,
+      storeFields: ref.read(storeProvider)?.itemSettings.customFields ?? const [],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => line.variantId = picked.id);
   }
 
   /// Continuous scan of new serial numbers (bulk receive).
@@ -482,6 +537,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       showInfo(context, context.l10n.addItemsWithQuantity);
       return;
     }
+    if (_lines.where((l) => l.needsVariant).firstOrNull case final line?) {
+      showInfo(context, context.l10n.chooseCombination(variantFieldList(line.item.variantFields)));
+      return;
+    }
     final body = {
       if (_reference.text.trim().isNotEmpty) 'invoiceNumber': _reference.text.trim(),
       'invoiceDate': _date.toUtc().toIso8601String(),
@@ -492,6 +551,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             'itemId': l.item.id,
             'quantity': l.quantity,
             'unitPrice': l.costPrice,
+            'variantId': ?l.variantId,
             if (l.serials.isNotEmpty) 'serialNo': l.serials.join(','),
             if (l.hasSecondary) 'conversionRate': l.item.conversionRate,
             'useSecondaryUnit': l.useSecondaryUnit,
@@ -552,7 +612,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           OutlinedButton.icon(
             onPressed: () async {
               final item = await pickItem(context, type: 'product', activeOnly: false, allowCreate: true);
-              if (item != null) _add(item);
+              if (item != null) await _add(item);
             },
             icon: const Icon(AppIcons.add),
             label: Text(context.l10n.addItem),
@@ -568,6 +628,23 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                     Expanded(child: Text(line.item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
                     IconButton(onPressed: () => setState(() => _lines.remove(line)), icon: const Icon(AppIcons.close)),
                   ]),
+                  if (line.item.countsByOption)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Insets.sm),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ActionChip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: Icon(
+                            line.needsVariant ? AppIcons.warning : AppIcons.swap,
+                            size: 16,
+                            color: line.needsVariant ? context.status.warning : null,
+                          ),
+                          label: Text(line.variant?.label ?? context.l10n.chooseCombination(variantFieldList(line.item.variantFields))),
+                          onPressed: () => _editVariant(line),
+                        ),
+                      ),
+                    ),
                   Row(children: [
                     Expanded(
                       child: MoneyField(

@@ -4749,4 +4749,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSearching => 'Looking for matches…';
+
+  @override
+  String get stockByOption => 'Stock by option';
+
+  @override
+  String get countStockByOption => 'Count stock by option';
+
+  @override
+  String get countStockByOptionHelp =>
+      'Keep a stock count per colour, size and the like. Pick the option fields, then the choices this item comes in.';
+
+  @override
+  String get needOptionFieldFirst =>
+      'Add an option custom field, like Color, in item settings first.';
+
+  @override
+  String optionsItemComesIn(String field) {
+    return '$field this item comes in';
+  }
+
+  @override
+  String combinationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count combinations',
+      one: '1 combination',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chooseCombination(String fields) {
+    return 'Choose $fields';
+  }
+
+  @override
+  String useCombination(String label) {
+    return 'Use $label';
+  }
+
+  @override
+  String get combinationLabel => 'Combination';
+
+  @override
+  String get chooseCombinationFirst => 'Choose the combination first';
+
+  @override
+  String shareOutStock(int total) {
+    return 'Share out all $total in stock across the combinations.';
+  }
+
+  @override
+  String stockLeftToPlace(int left) {
+    return '$left still to place';
+  }
+
+  @override
+  String stockOverPlaced(int over) {
+    return '$over more than this item holds';
+  }
+
+  @override
+  String get allStockPlaced => 'All stock placed';
+
+  @override
+  String get serialCombinationsTitle => 'Which combination is each unit?';
+
+  @override
+  String serialsNeedCombination(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serials still need a combination',
+      one: '1 serial still needs a combination',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unassignedStockNote(int count) {
+    return '$count on hand are not under any combination yet — adjust stock to place them.';
+  }
+
+  @override
+  String onlyCombinationInStock(String amount, String label) {
+    return 'Only $amount of $label in stock';
+  }
+
+  @override
+  String combinationOutOfStock(String label) {
+    return '$label is out of stock';
+  }
+
+  @override
+  String serialIsCombination(String serial, String label) {
+    return '$serial is $label';
+  }
+
+  @override
+  String oneLinePerCombination(String fields) {
+    return 'One line per combination. Add another line for a different $fields.';
+  }
+
+  @override
+  String combinationPicked(String label) {
+    return '$label picked';
+  }
 }

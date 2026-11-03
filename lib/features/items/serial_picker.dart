@@ -15,13 +15,16 @@ import '../../l10n/l10n.dart';
 ///
 /// [title] and [actionLabel] let a caller say what the serials are for — the
 /// POS and returns pick units to sell, the stock sheet picks units to take off
-/// the shelf.
+/// the shelf. [variantId] narrows the list to one combination of an item
+/// counted by option, because a line takes its units from one of them
+/// (docs/VARIANT_STOCK_PLAN.md).
 Future<List<String>?> pickSerials(
   BuildContext context,
   Item item, {
   List<String> selected = const [],
   String? title,
   String Function(int count)? actionLabel,
+  String? variantId,
 }) {
   return showModalBottomSheet<List<String>>(
     context: context,
@@ -29,7 +32,7 @@ Future<List<String>?> pickSerials(
     useSafeArea: true,
     builder: (_) => FractionallySizedBox(
       heightFactor: 0.85,
-      child: SerialPicker(item: item, selected: selected, title: title, actionLabel: actionLabel),
+      child: SerialPicker(item: item, selected: selected, title: title, actionLabel: actionLabel, variantId: variantId),
     ),
   );
 }
@@ -37,11 +40,14 @@ Future<List<String>?> pickSerials(
 /// Choose / scan serial numbers for a tracked item (from its unsold serials).
 /// The list comes from the server: the on-device catalog carries no serials.
 class SerialPicker extends ConsumerStatefulWidget {
-  const SerialPicker({super.key, required this.item, required this.selected, this.title, this.actionLabel});
+  const SerialPicker({super.key, required this.item, required this.selected, this.title, this.actionLabel, this.variantId});
   final Item item;
   final List<String> selected;
   final String? title;
   final String Function(int count)? actionLabel;
+
+  /// Only this combination's units, for an item counted by option.
+  final String? variantId;
 
   @override
   ConsumerState<SerialPicker> createState() => _SerialPickerState();
@@ -62,7 +68,8 @@ class _SerialPickerState extends ConsumerState<SerialPicker> {
   Future<void> _load() async {
     try {
       final detail = Item.fromJson(await ref.read(apiClientProvider).getJson('/items/${widget.item.id}'));
-      setState(() => _available = {...detail.availableSerials, ..._selected}.toList()..sort());
+      final offered = detail.serialsOf(widget.variantId).map((s) => s.serialNo);
+      setState(() => _available = {...offered, ..._selected}.toList()..sort());
     } catch (error) {
       setState(() => _error = error);
     }

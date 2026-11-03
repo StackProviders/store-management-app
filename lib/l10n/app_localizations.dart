@@ -8347,6 +8347,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looking for matches…'**
   String get aiSearching;
+
+  /// No description provided for @stockByOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by option'**
+  String get stockByOption;
+
+  /// No description provided for @countStockByOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Count stock by option'**
+  String get countStockByOption;
+
+  /// No description provided for @countStockByOptionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a stock count per colour, size and the like. Pick the option fields, then the choices this item comes in.'**
+  String get countStockByOptionHelp;
+
+  /// No description provided for @needOptionFieldFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an option custom field, like Color, in item settings first.'**
+  String get needOptionFieldFirst;
+
+  /// No description provided for @optionsItemComesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} this item comes in'**
+  String optionsItemComesIn(String field);
+
+  /// No description provided for @combinationsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 combination} other{{count} combinations}}'**
+  String combinationsCount(int count);
+
+  /// No description provided for @chooseCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {fields}'**
+  String chooseCombination(String fields);
+
+  /// No description provided for @useCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {label}'**
+  String useCombination(String label);
+
+  /// No description provided for @combinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Combination'**
+  String get combinationLabel;
+
+  /// No description provided for @chooseCombinationFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the combination first'**
+  String get chooseCombinationFirst;
+
+  /// No description provided for @shareOutStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Share out all {total} in stock across the combinations.'**
+  String shareOutStock(int total);
+
+  /// No description provided for @stockLeftToPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} still to place'**
+  String stockLeftToPlace(int left);
+
+  /// No description provided for @stockOverPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{over} more than this item holds'**
+  String stockOverPlaced(int over);
+
+  /// No description provided for @allStockPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'All stock placed'**
+  String get allStockPlaced;
+
+  /// No description provided for @serialCombinationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which combination is each unit?'**
+  String get serialCombinationsTitle;
+
+  /// No description provided for @serialsNeedCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 serial still needs a combination} other{{count} serials still need a combination}}'**
+  String serialsNeedCombination(int count);
+
+  /// No description provided for @unassignedStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on hand are not under any combination yet — adjust stock to place them.'**
+  String unassignedStockNote(int count);
+
+  /// No description provided for @onlyCombinationInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} of {label} in stock'**
+  String onlyCombinationInStock(String amount, String label);
+
+  /// No description provided for @combinationOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} is out of stock'**
+  String combinationOutOfStock(String label);
+
+  /// No description provided for @serialIsCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'{serial} is {label}'**
+  String serialIsCombination(String serial, String label);
+
+  /// No description provided for @oneLinePerCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'One line per combination. Add another line for a different {fields}.'**
+  String oneLinePerCombination(String fields);
+
+  /// No description provided for @combinationPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} picked'**
+  String combinationPicked(String label);
 }
 
 class _AppLocalizationsDelegate

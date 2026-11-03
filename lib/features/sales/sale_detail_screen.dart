@@ -13,6 +13,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 
@@ -353,7 +354,14 @@ class _SaleBody extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(line.itemName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Row(children: [
+                              Expanded(child: Text(line.itemName, style: const TextStyle(fontWeight: FontWeight.w700))),
+                              // The combination sold, as its label read then.
+                              if (line.variantLabel case final label? when label.isNotEmpty) ...[
+                                const SizedBox(width: Insets.sm),
+                                VariantBadge(label, dense: true),
+                              ],
+                            ]),
                             Text('${line.quantity}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
                             if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
                             if (line.warrantyLabel != null)

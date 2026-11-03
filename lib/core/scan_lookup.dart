@@ -11,7 +11,7 @@ import 'utils/json.dart';
 /// What a scanned code refers to: an item by its item code, or an item
 /// through one of its serial numbers.
 class ScanMatch {
-  const ScanMatch(this.item, {this.serial, this.sold = false});
+  const ScanMatch(this.item, {this.serial, this.sold = false, this.variantId});
 
   final Item item;
 
@@ -20,6 +20,11 @@ class ScanMatch {
 
   /// Whether that serial has already been sold.
   final bool sold;
+
+  /// The combination the scanned unit is, for an item counted by option: the
+  /// till fills the line in with it instead of asking
+  /// (docs/VARIANT_STOCK_PLAN.md).
+  final String? variantId;
 }
 
 /// Resolves a scanned (or typed) code the same way on every screen: an item
@@ -66,5 +71,10 @@ Future<ScanMatch?> lookUpScannedCode(
     item = catalog().byId(itemId);
   }
   if (item == null) return null;
-  return ScanMatch(item, serial: serial.strOrNull('serialNo') ?? value, sold: serial.boolean('isSold'));
+  return ScanMatch(
+    item,
+    serial: serial.strOrNull('serialNo') ?? value,
+    sold: serial.boolean('isSold'),
+    variantId: serial.strOrNull('variantId'),
+  );
 }

@@ -203,6 +203,13 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(fieldWithLabel('Sale price'), '1200');
+    // The custom fields sit below the stock section, past the first screen.
+    await tester.scrollUntilVisible(
+      find.byType(DropdownButtonFormField<String>),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     final color = find.byType(DropdownButtonFormField<String>).last;
     await tester.ensureVisible(color);
     await tester.pumpAndSettle();

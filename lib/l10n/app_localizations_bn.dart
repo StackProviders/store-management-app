@@ -4645,4 +4645,112 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get aiSearching => 'মিল খোঁজা হচ্ছে…';
+
+  @override
+  String get stockByOption => 'অপশন অনুযায়ী স্টক';
+
+  @override
+  String get countStockByOption => 'অপশন অনুযায়ী স্টক গণনা';
+
+  @override
+  String get countStockByOptionHelp =>
+      'রঙ, সাইজ ইত্যাদির জন্য আলাদা স্টক রাখুন। আগে অপশন ফিল্ড বাছুন, তারপর এই পণ্যটি যে যে অপশনে আসে সেগুলো।';
+
+  @override
+  String get needOptionFieldFirst =>
+      'আগে আইটেম সেটিংসে রঙের মতো একটি অপশন কাস্টম ফিল্ড যোগ করুন।';
+
+  @override
+  String optionsItemComesIn(String field) {
+    return 'এই পণ্যটি যে $field-এ আসে';
+  }
+
+  @override
+  String combinationsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি কম্বিনেশন',
+      one: '১টি কম্বিনেশন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chooseCombination(String fields) {
+    return '$fields বাছুন';
+  }
+
+  @override
+  String useCombination(String label) {
+    return '$label নিন';
+  }
+
+  @override
+  String get combinationLabel => 'কম্বিনেশন';
+
+  @override
+  String get chooseCombinationFirst => 'আগে কম্বিনেশন বাছুন';
+
+  @override
+  String shareOutStock(int total) {
+    return 'স্টকে থাকা $total সব কম্বিনেশনে ভাগ করে দিন।';
+  }
+
+  @override
+  String stockLeftToPlace(int left) {
+    return 'আরও $left বসাতে হবে';
+  }
+
+  @override
+  String stockOverPlaced(int over) {
+    return 'পণ্যটিতে যা আছে তার চেয়ে $over বেশি';
+  }
+
+  @override
+  String get allStockPlaced => 'সব স্টক বসানো হয়েছে';
+
+  @override
+  String get serialCombinationsTitle => 'প্রতিটি ইউনিট কোন কম্বিনেশনের?';
+
+  @override
+  String serialsNeedCombination(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি সিরিয়ালের কম্বিনেশন বাকি',
+      one: '১টি সিরিয়ালের কম্বিনেশন বাকি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unassignedStockNote(int count) {
+    return 'স্টকে থাকা $count এখনো কোনো কম্বিনেশনে নেই — স্টক অ্যাডজাস্ট করে বসিয়ে দিন।';
+  }
+
+  @override
+  String onlyCombinationInStock(String amount, String label) {
+    return '$label-এর স্টকে মাত্র $amount আছে';
+  }
+
+  @override
+  String combinationOutOfStock(String label) {
+    return '$label স্টকে নেই';
+  }
+
+  @override
+  String serialIsCombination(String serial, String label) {
+    return '$serial হলো $label';
+  }
+
+  @override
+  String oneLinePerCombination(String fields) {
+    return 'প্রতি কম্বিনেশনে একটি লাইন। অন্য $fields-এর জন্য নতুন লাইন যোগ করুন।';
+  }
+
+  @override
+  String combinationPicked(String label) {
+    return '$label বাছা হয়েছে';
+  }
 }
