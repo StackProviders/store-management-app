@@ -509,10 +509,14 @@ void main() {
       const shipped = VisualModelConfig(manifestUrl: '', allowedHosts: {}, builtIn: builtInVisualModelManifest);
       expect(shipped.enabled, isTrue);
       expect(shipped.remote, isFalse);
-      expect(builtInVisualModelManifest.sizeBytes, 44427534);
+      expect(builtInVisualModelManifest.sizeBytes, 88459888);
       expect(builtInVisualModelManifest.embeddingDimension, 384);
       expect(builtInVisualModelManifest.sha256, hasLength(64));
       expect(Uri.parse(builtInVisualModelManifest.downloadUrl).scheme, 'https');
+      // Not the fp16 export. It runs on Windows x64 and an Android x86_64
+      // emulator and takes the process down on arm64 phones, so the shipped
+      // default is the full-precision reference (docs/VISUAL_SEARCH.md 10).
+      expect(builtInVisualModelManifest.downloadUrl, isNot(contains('fp16')));
     });
   });
 
@@ -1491,6 +1495,69 @@ void main() {
 
   // ── Surviving a native crash ───────────────────────────────────
 
+  group('recovering from a device that cannot run the model', () {
+    /// Installs the model, then leaves behind what a native crash leaves:
+    /// a mark nobody cleared, because the process never came back.
+    Future<ProviderContainer> afterACrash(_ModelHost host) async {
+      final first = await container(host: host);
+      await first.read(visualModelProvider.notifier).download();
+      expect(first.read(visualModelProvider).phase, VisualModelPhase.ready);
+      first.dispose();
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('visual_model_native_in_flight', true);
+      return container(host: host);
+    }
+
+    test('a model that killed the app is refused on the next launch', () async {
+      SharedPreferences.setMockInitialValues({});
+      final ref = await afterACrash(_ModelHost());
+      addTearDown(ref.dispose);
+
+      final state = ref.read(visualModelProvider);
+      expect(state.phase, VisualModelPhase.failed);
+      expect(state.failure, ModelFailure.runtime);
+      // Nothing may drive it: that is what stopped the app crashing on a loop.
+      expect(ref.read(installedVisualModelProvider), isNull);
+      expect(ref.read(onnxEmbedderProvider), isNull);
+    });
+
+    test('checking again records a replacement artifact without un-refusing the old one', () async {
+      SharedPreferences.setMockInitialValues({});
+      final host = _ModelHost();
+      final ref = await afterACrash(host);
+      addTearDown(ref.dispose);
+
+      // What switching fp16 for fp32 on the server looks like from here.
+      host.manifest = _manifestJson(version: '1.1.0');
+      await ref.read(visualModelProvider.notifier).check();
+
+      final state = ref.read(visualModelProvider);
+      expect(state.available?.version, '1.1.0', reason: 'the new artifact is what a retry would fetch');
+      expect(state.phase, VisualModelPhase.failed, reason: 'the installed one is still the one that crashed');
+      expect(state.failure, ModelFailure.runtime);
+      expect(ref.read(installedVisualModelProvider), isNull);
+    });
+
+    test('retrying fetches the manifest again rather than re-downloading what crashed', () async {
+      SharedPreferences.setMockInitialValues({});
+      final host = _ModelHost();
+      final ref = await afterACrash(host);
+      addTearDown(ref.dispose);
+
+      host.manifest = _manifestJson(version: '1.1.0');
+      host.requests.clear();
+      await ref.read(visualModelProvider.notifier).download();
+
+      expect(host.requests, contains(_manifestUrl), reason: 'the hand-me-down manifest is the one that failed');
+      final state = ref.read(visualModelProvider);
+      expect(state.phase, VisualModelPhase.ready);
+      expect(state.installed?.manifest.version, '1.1.0');
+      // Asking for it again overrules the verdict, so the model works now.
+      expect(ref.read(installedVisualModelProvider), isNotNull);
+    });
+  });
+
   group('hosted manifest', () {
     test('a server that cannot be reached falls back to the built-in model', () async {
       // Exactly the shape of a manifest nobody has deployed yet: the host
@@ -1553,6 +1620,20 @@ void main() {
       expect(await health.reconcile(), 1);
       expect(health.pending, isFalse, reason: 'the mark is spent');
       expect(health.givenUp, isTrue, reason: 'now recorded as a death');
+    });
+
+    test('the verdict never blinks while it is being written down', () async {
+      // reconcile() spends the mark and raises the count. Done in the wrong
+      // order there is a moment where the mark is gone and the count has not
+      // risen, and a synchronous reader — which is what decides whether to
+      // load the model at launch — sees a healthy device and loads it again.
+      SharedPreferences.setMockInitialValues({'visual_model_native_in_flight': true});
+      final health = NativeModelHealth(await SharedPreferences.getInstance());
+
+      final running = health.reconcile();
+      expect(health.givenUp, isTrue, reason: 'still given up part-way through');
+      await running;
+      expect(health.givenUp, isTrue);
     });
 
     test('a run that comes back leaves nothing behind', () async {

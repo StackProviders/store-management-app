@@ -100,8 +100,8 @@ five synthetic product images:
 
 | Artifact | Bytes | Cosine vs fp32 (mean / min) | Verdict |
 | --- | --- | --- | --- |
-| `onnx/model.onnx` (fp32) | 88,459,888 | reference | exact, but 84 MiB over a metered connection |
-| `onnx/model_fp16.onnx` | 44,427,534 | **0.999902 / 0.999846** | **recommended**: half the download, the 0.5 threshold still holds |
+| `onnx/model.onnx` (fp32) | 88,459,888 | reference | **shipped**: needs no fp16 kernels, so it runs everywhere the others were tried. 84 MiB over a metered connection is the price |
+| `onnx/model_fp16.onnx` | 44,427,534 | **0.999902 / 0.999846** | ~~recommended~~ **do not ship**: numerically excellent, but it crashes the process on arm64 phones (§10.3). Fine on Windows x64 and Android x86_64 |
 | `onnx/model_quantized.onnx` (int8) | 24,451,943 | 0.940234 / 0.907671 | rejected by default: a ~6% shift invalidates the calibrated threshold |
 
 SHA-256 of those exact files, computed here after download:
@@ -473,30 +473,34 @@ called production-ready until they are.
    number above is from a desktop x64 CPU and will not hold on a phone. Measure
    model initialisation, single-image latency, indexing throughput, RAM while
    indexing, and the effect on POS responsiveness.
-3. **The fp16 graph is a problem on real phones. Unresolved.** This was listed
-   here as untried on `arm64-v8a`, and 2.7.0 shipped it anyway — verified only
-   on an x86_64 emulator, which is the one ABI that was already known to work.
-   On an arm64 phone, downloading the model and letting indexing start takes
-   the **whole process down**: not an exception, a native crash, so nothing in
-   Dart sees it and the app simply disappears. Reopening it ran the same
-   inference and killed it again.
+3. ~~**Verify the fp16 graph on the target ABIs.**~~ **Answered, the hard way.**
+   This was listed here as untried on `arm64-v8a`, and 2.7.0 shipped fp16
+   anyway — verified only on an x86_64 emulator, the one ABI already known to
+   work. Three results settle it:
 
-   What is fixed: `native_health.dart` writes a mark to disk before native
-   code is given any work and clears it when the work returns. A mark found at
-   the next launch means the process never came back, and the model is then
-   refused until the user asks for it again — so a crash can no longer become
-   a loop. The sheet shows the existing runtime failure and the server search
-   beside it.
+   | Where | ONNX Runtime | fp16 |
+   | --- | --- | --- |
+   | Windows x64 | desktop build | works |
+   | Android x86_64 (emulator) | `onnxruntime-android` 1.28 | works |
+   | Android arm64 phone | `onnxruntime-android` 1.28 | **kills the process** |
 
-   What is **not** fixed: why it crashes. The artifact is the prime suspect
-   (fp16 on ONNX Runtime 1.28 / arm64), but that is inference from what
-   changed, not a read of a crash log. The fp32 artifact is the measured
-   reference and is verified against the host — `X-Linked-Size: 88459888`,
-   `X-Linked-ETag` `83141175…4179ea`, both matching §2.4 — so switching to it
-   is one edit of the hosted manifest, no release. If the cause is memory
-   rather than the graph, fp32 is the *worse* choice, which is why a logcat
-   from a phone that crashes should settle it before the switch is called a
-   fix.
+   Same file, same runtime version, same Dart. Only the architecture differs,
+   which points at the fp16 kernels the arm64 build reaches for and nothing
+   else. It is a native crash, so no exception reaches Dart: the app simply
+   disappears, and before 2.7.1 it did so again on every reopen.
+
+   **The default is now fp32** (`builtInVisualModelManifest`, and the hosted
+   manifest, both at version 1.1.0). It needs no fp16 kernels at all, and it
+   is the reference every other variant in §2.4 was scored against. The cost
+   is 88 MB instead of 44 MB; a model that closes the app is not cheaper.
+
+   Two things make this recoverable rather than terminal, and both are worth
+   keeping: `native_health.dart` refuses a model that has killed the process,
+   so a crash cannot become a loop; and the artifact is chosen by a manifest
+   on the server, so the next time an artifact turns out to be wrong it is a
+   file edit rather than a release. Whether fp32 actually runs on arm64 is
+   still unconfirmed by measurement — it is reasoned from the table above.
+
 4. **Validate match quality on real store photos** and confirm the threshold.
    0.5 is the server's calibrated value, for this catalog and this model, so it
    is the right starting point rather than a guess — but it was calibrated

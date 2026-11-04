@@ -166,8 +166,11 @@ class VisualModelController extends Notifier<VisualModelState> {
     // usable. Report it as the runtime failure it is and leave the server
     // search working; "Remove AI model", or downloading again, clears this.
     final health = ref.read(nativeModelHealthProvider);
+    // Read before reconciling, not after: reconcile() is what turns the mark
+    // into a number, and asking it afterwards invites the same race it fixes.
+    final givenUp = health.givenUp;
     unawaited(health.reconcile());
-    if (health.givenUp) {
+    if (givenUp) {
       return VisualModelState(
         phase: VisualModelPhase.failed,
         installed: installation,
@@ -249,7 +252,11 @@ class VisualModelController extends Notifier<VisualModelState> {
     if (state.phase == VisualModelPhase.unavailable || state.busy) return;
     final prefs = ref.read(preferencesProvider);
     final installed = state.installed;
-    if (installed != null && !force) {
+    final health = ref.read(nativeModelHealthProvider);
+    // The once-a-day throttle exists so an installed, working model costs no
+    // background data. A model this device has died on is neither: checking is
+    // the only way a replacement artifact can reach it, so it always checks.
+    if (installed != null && !force && !health.givenUp) {
       final last = DateTime.tryParse(prefs.getString(_checkedKey) ?? '');
       if (last != null && DateTime.now().difference(last) < _checkInterval) return;
     }
@@ -261,11 +268,19 @@ class VisualModelController extends Notifier<VisualModelState> {
       if (!ref.mounted) return;
       final current = state.installed;
       final newer = current != null && compareVersions(manifest.version, current.manifest.version) > 0;
+      // A model this device has already died on stays refused — a check must
+      // not quietly hand it back as "ready" — but the manifest is recorded
+      // anyway. That is how a *different* artifact reaches the retry button,
+      // and it is the only way the user is ever offered one that might work.
+      final givenUp = health.givenUp;
       state = state.copyWith(
-        phase: current == null
-            ? VisualModelPhase.notInstalled
-            : (newer ? VisualModelPhase.updateAvailable : VisualModelPhase.ready),
+        phase: givenUp
+            ? VisualModelPhase.failed
+            : (current == null
+                ? VisualModelPhase.notInstalled
+                : (newer ? VisualModelPhase.updateAvailable : VisualModelPhase.ready)),
         available: manifest,
+        failure: givenUp ? ModelFailure.runtime : null,
       );
     } catch (error) {
       if (!ref.mounted) return;
@@ -330,8 +345,14 @@ class VisualModelController extends Notifier<VisualModelState> {
     _cancelRequested = false;
     // Asking for the model again is the user overruling a previous verdict
     // that it kills this device, so the count of deaths starts over.
+    final afterRuntimeFailure = state.failure == ModelFailure.runtime;
     await ref.read(nativeModelHealthProvider).forgive();
-    var manifest = state.available;
+    // After a runtime failure the manifest is read again rather than reused.
+    // That failure means this device could not run the artifact, and the
+    // answer to it is a *different* artifact — which arrives as a change to
+    // the hosted manifest. Reusing the copy already in hand would download
+    // the very file that just brought the app down.
+    var manifest = afterRuntimeFailure ? null : state.available;
     if (manifest == null) {
       state = state.copyWith(phase: VisualModelPhase.checking, failure: null);
       try {

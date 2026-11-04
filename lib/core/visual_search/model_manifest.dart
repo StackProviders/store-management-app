@@ -305,10 +305,19 @@ class ModelManifest {
 
 /// The model this build offers when nothing is configured.
 ///
+/// fp32, not fp16, and that is the whole point of version 1.1.0. The half
+/// precision artifact runs on Windows x64 and on an Android x86_64 emulator
+/// and takes the **process** down on arm64 phones — a native crash, below
+/// anything Dart can catch (docs/VISUAL_SEARCH.md §10). fp32 needs no fp16
+/// kernels from the runtime, which is the one thing that differs between the
+/// machines where it works and the ones where it does not. It costs 88 MB
+/// instead of 44 MB; a model that crashes the app is not cheaper.
+///
 /// Not an invented default. These are the artifact measured in
-/// docs/VISUAL_SEARCH.md §2.4, re-confirmed against the host it is fetched
-/// from: it reports `X-Linked-Size: 44427534`, and for an LFS object the
-/// `X-Linked-ETag` *is* the SHA-256 — the one below. The weights are
+/// docs/VISUAL_SEARCH.md §2.4 — the fp32 *reference* every other variant was
+/// scored against — re-confirmed against the host it is fetched from: it
+/// reports `X-Linked-Size: 88459888`, and for an LFS object the
+/// `X-Linked-ETag` *is* the SHA-256, the one below. The weights are
 /// Apache-2.0 and come straight from the model repo, so photo search needs
 /// nothing hosted by this project to work.
 ///
@@ -317,10 +326,10 @@ class ModelManifest {
 /// `VISUAL_MODEL_MANIFEST_URL` overrides it.
 const ModelManifest builtInVisualModelManifest = ModelManifest(
   modelId: 'dinov2-small',
-  version: '1.0.0',
-  downloadUrl: 'https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model_fp16.onnx',
-  sha256: '4e9ea6fe106e2225e28ee3c1c3d53b5b92aa4af62142f6ed6b66b6a92213cf04',
-  sizeBytes: 44427534,
+  version: '1.1.0',
+  downloadUrl: 'https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model.onnx',
+  sha256: '83141175ec78b4ff9a2bb58a4c7c264ba0054d1c2e122e5a8114b79a8d4179ea',
+  sizeBytes: 88459888,
   embeddingDimension: 384,
   inputWidth: 224,
   inputHeight: 224,

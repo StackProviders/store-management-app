@@ -61,10 +61,14 @@ class NativeModelHealth {
   /// recorded death. Called once per launch, before anything treats the
   /// installed model as usable.
   Future<int> reconcile() async {
-    if (!(_prefs.getBool(_markKey) ?? false)) return deaths;
-    await _prefs.remove(_markKey);
+    if (!pending) return deaths;
+    // The death is written down *before* the mark is spent. Done the other way
+    // round there is a window — short, but synchronous readers land in it —
+    // where the mark is gone and the count has not risen yet, and [givenUp]
+    // answers false for a device that has just been killed by this model.
     final total = deaths + 1;
     await _prefs.setInt(_deathsKey, total);
+    await _prefs.remove(_markKey);
     return total;
   }
 
