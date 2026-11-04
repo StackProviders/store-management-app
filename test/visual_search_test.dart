@@ -22,6 +22,7 @@ import 'package:store_management_app/core/visual_search/image_preprocessor.dart'
 import 'package:store_management_app/core/visual_search/model_integrity.dart';
 import 'package:store_management_app/core/visual_search/model_manager.dart';
 import 'package:store_management_app/core/visual_search/model_manifest.dart';
+import 'package:store_management_app/core/visual_search/native_health.dart';
 import 'package:store_management_app/core/visual_search/onnx_embedder.dart';
 import 'package:store_management_app/core/visual_search/visual_search.dart';
 
@@ -1487,6 +1488,139 @@ void main() {
   });
 
   // ── 8. Searching ───────────────────────────────────────────────────────
+
+  // ── Surviving a native crash ───────────────────────────────────
+
+  group('hosted manifest', () {
+    test('a server that cannot be reached falls back to the built-in model', () async {
+      // Exactly the shape of a manifest nobody has deployed yet: the host
+      // answers, but not with a manifest.
+      final host = _ModelHost()..manifestStatus = 404;
+      final ref = await container(
+        host: host,
+        config: const VisualModelConfig(
+          manifestUrl: _manifestUrl,
+          allowedHosts: {'models.test'},
+          builtIn: builtInVisualModelManifest,
+        ),
+      );
+      addTearDown(ref.dispose);
+
+      await ref.read(visualModelProvider.notifier).check();
+
+      final state = ref.read(visualModelProvider);
+      expect(state.phase, VisualModelPhase.notInstalled);
+      expect(state.failure, isNull, reason: 'photo search does not depend on the host being up');
+      expect(state.available?.modelId, builtInVisualModelManifest.modelId);
+      expect(host.requests, contains(_manifestUrl), reason: 'it did try the server first');
+    });
+
+    test('a hosted manifest that is refused is reported, not quietly replaced', () async {
+      // Deployed, readable, and pointing somewhere the app will not download
+      // from. That is a mistake someone needs to see.
+      final host = _ModelHost(
+        manifest: {..._manifestJson(), 'downloadUrl': 'https://elsewhere.test/model.onnx'},
+      );
+      final ref = await container(
+        host: host,
+        config: const VisualModelConfig(
+          manifestUrl: _manifestUrl,
+          allowedHosts: {'models.test'},
+          builtIn: builtInVisualModelManifest,
+        ),
+      );
+      addTearDown(ref.dispose);
+
+      await ref.read(visualModelProvider.notifier).check();
+
+      final state = ref.read(visualModelProvider);
+      expect(state.phase, VisualModelPhase.failed);
+      expect(state.failure, ModelFailure.manifest);
+    });
+  });
+
+  group('native health', () {
+    test('a mark left by a process that never came back blocks the model', () async {
+      SharedPreferences.setMockInitialValues({'visual_model_native_in_flight': true});
+      final prefs = await SharedPreferences.getInstance();
+      final health = NativeModelHealth(prefs);
+
+      // The decision has to be available synchronously, before reconcile runs:
+      // waiting would mean loading the model and dying again.
+      expect(health.pending, isTrue);
+      expect(health.givenUp, isTrue);
+
+      expect(await health.reconcile(), 1);
+      expect(health.pending, isFalse, reason: 'the mark is spent');
+      expect(health.givenUp, isTrue, reason: 'now recorded as a death');
+    });
+
+    test('a run that comes back leaves nothing behind', () async {
+      SharedPreferences.setMockInitialValues({});
+      final health = NativeModelHealth(await SharedPreferences.getInstance());
+
+      expect(await health.guard(() async => 'done'), 'done');
+      expect(health.pending, isFalse);
+      expect(health.givenUp, isFalse);
+    });
+
+    test('the mark is on disk while the native call is in flight', () async {
+      SharedPreferences.setMockInitialValues({});
+      final health = NativeModelHealth(await SharedPreferences.getInstance());
+
+      await health.guard(() async {
+        // This is what a crash here would leave behind.
+        expect(health.pending, isTrue);
+      });
+      expect(health.pending, isFalse);
+    });
+
+    test('a failure that still returns is not a death', () async {
+      SharedPreferences.setMockInitialValues({});
+      final health = NativeModelHealth(await SharedPreferences.getInstance());
+
+      await expectLater(health.guard(() async => throw StateError('refused')), throwsStateError);
+      expect(health.pending, isFalse, reason: 'the process came back, so Dart handled it');
+      expect(health.givenUp, isFalse);
+    });
+
+    test('asking again forgives', () async {
+      SharedPreferences.setMockInitialValues({'visual_model_native_deaths': 3});
+      final health = NativeModelHealth(await SharedPreferences.getInstance());
+      expect(health.givenUp, isTrue);
+
+      await health.forgive();
+      expect(health.deaths, 0);
+      expect(health.givenUp, isFalse);
+    });
+  });
+
+  // ── Choosing for someone ────────────────────────────────────────
+
+  group('certain match', () {
+    VisualMatch match(String id, double score) => VisualMatch(item: _item(id), score: score);
+
+    test('a photo of the product itself picks it', () {
+      expect(certainMatch([match('a', 0.99), match('b', 0.40)])?.id, 'a');
+    });
+
+    test('a good match that is not certain is still offered, not chosen', () {
+      expect(certainMatch([match('a', 0.93), match('b', 0.20)]), isNull);
+    });
+
+    test('two products this close are not settled by a coin toss', () {
+      // Exactly the shape a shelf of similar handsets produces.
+      expect(certainMatch([match('a', 0.97), match('b', 0.96)]), isNull);
+    });
+
+    test('a single certain match needs no runner-up to beat', () {
+      expect(certainMatch([match('a', 0.98)])?.id, 'a');
+    });
+
+    test('nothing at all picks nothing', () {
+      expect(certainMatch(const []), isNull);
+    });
+  });
 
   group('search', () {
     Future<ProviderContainer> searchable(List<Item> items, {_FakeImageLoader? loader, HttpClientAdapter? api}) async {

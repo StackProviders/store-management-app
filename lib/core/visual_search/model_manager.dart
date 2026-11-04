@@ -11,6 +11,7 @@ import '../providers.dart';
 import '../utils/version.dart';
 import 'model_integrity.dart';
 import 'model_manifest.dart';
+import 'native_health.dart';
 
 /// Installs the optional visual-search model, and nothing else
 /// (docs/VISUAL_SEARCH.md §3.3).
@@ -159,6 +160,22 @@ class VisualModelController extends Notifier<VisualModelState> {
     final installation = stored == null ? null : _readInstallation(stored);
     if (installation == null) return const VisualModelState();
 
+    // This model has already taken the process down on this device. Loading it
+    // again would do it once more, before the user could reach any control to
+    // stop it — the sheet starts indexing by itself the moment a model is
+    // usable. Report it as the runtime failure it is and leave the server
+    // search working; "Remove AI model", or downloading again, clears this.
+    final health = ref.read(nativeModelHealthProvider);
+    unawaited(health.reconcile());
+    if (health.givenUp) {
+      return VisualModelState(
+        phase: VisualModelPhase.failed,
+        installed: installation,
+        available: installation.manifest,
+        failure: ModelFailure.runtime,
+      );
+    }
+
     // Confirm the file is still there (and the right size) in the background;
     // the sheet shows "Ready" meanwhile, which is true unless the OS deleted it.
     Future<void>(() => _confirmOnDisk(installation));
@@ -260,34 +277,46 @@ class VisualModelController extends Notifier<VisualModelState> {
   }
 
   Future<ModelManifest> _fetchManifest() async {
-    // Nothing hosted: use the manifest this build carries. There is nothing to
-    // fetch and nothing to re-validate — it was written here, not received.
+    final builtIn = _config.builtIn;
     if (!_config.remote) {
-      final builtIn = _config.builtIn;
+      // Nothing hosted: use the manifest this build carries. Nothing to fetch
+      // and nothing to re-validate — it was written here, not received.
       if (builtIn == null) {
         throw const ModelManifestException(ModelRejection.malformed, 'no manifest configured');
       }
       return builtIn;
     }
 
-    final response = await _client.get<dynamic>(
-      _config.manifestUrl,
-      options: Options(responseType: ResponseType.json),
-    );
-    final body = response.data;
-    final json = body is Map
-        ? Map<String, dynamic>.from(body)
-        : (body is String ? Map<String, dynamic>.from(jsonDecode(body) as Map) : null);
-    if (json == null) {
-      throw const ModelManifestException(ModelRejection.malformed, 'manifest is not a JSON object');
+    try {
+      final response = await _client.get<dynamic>(
+        _config.manifestUrl,
+        options: Options(responseType: ResponseType.json),
+      );
+      final body = response.data;
+      final json = body is Map
+          ? Map<String, dynamic>.from(body)
+          : (body is String ? Map<String, dynamic>.from(jsonDecode(body) as Map) : null);
+      if (json == null) {
+        throw const ModelManifestException(ModelRejection.malformed, 'manifest is not a JSON object');
+      }
+      final device = ref.read(deviceProfileProvider);
+      return ModelManifest.parse(
+        json,
+        allowedHosts: _config.allowedHosts,
+        appVersion: device.appVersion,
+        platform: device.platform,
+      );
+    } catch (error) {
+      // The hosted manifest only gets to *change* which model is used. It is
+      // not something photo search depends on being reachable: no server, a
+      // captive portal, or a file nobody has deployed yet all fall back to the
+      // manifest compiled into this build. A hosted manifest that is present
+      // but refused (wrong host, bad checksum, unsupported preprocessing) is
+      // a different thing and is reported, so a mistake there is visible
+      // rather than silently ignored.
+      if (builtIn != null && error is! ModelManifestException) return builtIn;
+      rethrow;
     }
-    final device = ref.read(deviceProfileProvider);
-    return ModelManifest.parse(
-      json,
-      allowedHosts: _config.allowedHosts,
-      appVersion: device.appVersion,
-      platform: device.platform,
-    );
   }
 
   /// Download → verify → install. The only path that writes a model, and the
@@ -299,6 +328,9 @@ class VisualModelController extends Notifier<VisualModelState> {
   Future<void> download() async {
     if (state.phase == VisualModelPhase.unavailable || state.busy) return;
     _cancelRequested = false;
+    // Asking for the model again is the user overruling a previous verdict
+    // that it kills this device, so the count of deaths starts over.
+    await ref.read(nativeModelHealthProvider).forgive();
     var manifest = state.available;
     if (manifest == null) {
       state = state.copyWith(phase: VisualModelPhase.checking, failure: null);
@@ -391,6 +423,7 @@ class VisualModelController extends Notifier<VisualModelState> {
   /// Deletes the installed model and its files. Only the user asks for this.
   Future<void> removeModel() async {
     _download?.cancel();
+    await ref.read(nativeModelHealthProvider).forgive();
     final installation = state.installed;
     final prefs = ref.read(preferencesProvider);
     await prefs.remove(_installedKey);

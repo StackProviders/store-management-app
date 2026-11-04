@@ -471,7 +471,7 @@ void main() {
         index: const VisualIndexState(phase: IndexPhase.ready, indexed: 1),
       );
       await tester.pump(const Duration(milliseconds: 400));
-      expect(picks, 0, reason: 'a match is offered, never chosen for the user');
+      expect(picks, 0, reason: 'the list only ever offers; choosing happens in certainMatch(), upstream of this widget');
     });
   });
 

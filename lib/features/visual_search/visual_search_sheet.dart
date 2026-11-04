@@ -111,6 +111,10 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
     try {
       final matches = await ref.read(visualSearchProvider).search(bytes);
       if (!mounted) return;
+      if (certainMatch(matches) case final certain?) {
+        Navigator.pop(context, certain);
+        return;
+      }
       setState(() {
         _results = matches;
         _searching = false;

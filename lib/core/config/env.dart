@@ -27,6 +27,17 @@ abstract final class Env {
     return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
   }
 
+  /// The manifest the app actually asks for: the configured one, or the one
+  /// this build's own server publishes at `/visual-model/manifest.json`.
+  ///
+  /// Deriving it rather than leaving it empty is what makes a model
+  /// changeable: a bad artifact, or one a device cannot run, is then a file
+  /// edited on the server instead of a new build in the stores. It is not a
+  /// dependency — the manifest compiled into the app answers whenever this
+  /// cannot be fetched — only a say over which model, kept server-side.
+  static String get visualModelManifest =>
+      visualModelEnabled ? visualModelManifestUrl : '$webOrigin/visual-model/manifest.json';
+
   /// Every host a model download may come from: the manifest's, plus the
   /// configured extras. Lowercased, so comparisons are case-insensitive.
   static Set<String> get visualModelHosts => {

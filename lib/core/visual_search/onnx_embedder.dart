@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'image_preprocessor.dart';
 import 'model_manager.dart';
 import 'model_manifest.dart';
+import 'native_health.dart';
 
 /// Runs the installed model, and only when something asks it to
 /// (docs/VISUAL_SEARCH.md §3.4).
@@ -127,11 +128,16 @@ class _OnnxSession implements EmbedderSession {
 }
 
 class OnnxEmbedder {
-  OnnxEmbedder({required this.installation, EmbedderRuntime? runtime})
+  OnnxEmbedder({required this.installation, EmbedderRuntime? runtime, this.health})
       : _runtime = runtime ?? _OnnxRuntimeAdapter();
 
   final ModelInstallation installation;
   final EmbedderRuntime _runtime;
+
+  /// Records that native code is being driven, so a crash inside it is still
+  /// known about after the process dies (`native_health.dart`). Null in tests
+  /// that drive a fake runtime, which cannot crash the process.
+  final NativeModelHealth? health;
 
   /// How long the native session is kept alive after the last embedding.
   /// Long enough that a photo search followed by a second one does not reload
@@ -248,6 +254,14 @@ class OnnxEmbedder {
   }
 
   Future<EmbedderSession> _create() async {
+    final recorder = health;
+    return recorder == null ? _createSession() : recorder.guard(_createSession);
+  }
+
+  /// Creating the session and probing it: the one place an artifact this
+  /// device's runtime cannot execute brings the whole process down, which is
+  /// why the caller above writes a mark to disk around it.
+  Future<EmbedderSession> _createSession() async {
     EmbedderSession session;
     try {
       session = await _runtime.createSession(installation.path, provider: manifest.provider);
@@ -333,7 +347,11 @@ final embedderRuntimeProvider = Provider<EmbedderRuntime?>((ref) => null);
 final onnxEmbedderProvider = Provider<OnnxEmbedder?>((ref) {
   final installation = ref.watch(installedVisualModelProvider);
   if (installation == null) return null;
-  final embedder = OnnxEmbedder(installation: installation, runtime: ref.watch(embedderRuntimeProvider));
+  final embedder = OnnxEmbedder(
+    installation: installation,
+    runtime: ref.watch(embedderRuntimeProvider),
+    health: ref.read(nativeModelHealthProvider),
+  );
   ref.onDispose(() => unawaited(embedder.dispose()));
   return embedder;
 });

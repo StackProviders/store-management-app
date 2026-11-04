@@ -172,6 +172,30 @@ class VisualSearchService {
   }
 }
 
+/// Cosine at or above which a photo is taken to be of that exact product.
+const double certainMatchScore = 0.95;
+
+/// How far ahead of the runner-up the best match has to be before the app
+/// chooses for someone instead of showing them the candidates.
+const double certainMatchLead = 0.05;
+
+/// The one product a photo can only be, or null when a person should look.
+///
+/// Choosing on a similarity score is how the wrong product ends up on a bill,
+/// so this is deliberately hard to satisfy: the photo has to be all but the
+/// product's own picture, **and** the next candidate has to be a clear step
+/// behind. Real catalogs make that second condition earn its place — a shelf
+/// of similar handsets scores 0.70–0.87 against each other, and without a
+/// required lead two near-identical products would be settled by a coin toss
+/// nobody sees.
+Item? certainMatch(List<VisualMatch> matches) {
+  if (matches.isEmpty) return null;
+  final best = matches.first;
+  if (best.score < certainMatchScore) return null;
+  final runnerUp = matches.length > 1 ? matches[1].score : 0.0;
+  return best.score - runnerUp >= certainMatchLead ? best.item : null;
+}
+
 final visualSearchProvider = Provider<VisualSearchService>(VisualSearchService.new);
 
 /// Whether this build offers on-device visual search at all. False keeps photo

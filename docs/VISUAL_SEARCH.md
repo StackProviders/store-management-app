@@ -276,7 +276,7 @@ Build-time, through the existing `--dart-define-from-file=env/<env>.json`:
 
 | Key | Meaning |
 | --- | --- |
-| `VISUAL_MODEL_MANIFEST_URL` | HTTPS URL of a manifest JSON. **Empty (the default) uses the manifest this build carries** (`builtInVisualModelManifest`), so photo search works with nothing hosted. Set it to point installed apps at a different model without shipping a release. |
+| `VISUAL_MODEL_MANIFEST_URL` | HTTPS URL of a manifest JSON. **Empty (the default) derives it** from the API host — `<web origin>/visual-model/manifest.json` — so which model is used is a file on your own server, changeable without a release. Whenever that cannot be fetched, the manifest compiled into the build (`builtInVisualModelManifest`) answers instead, so nothing has to be deployed for photo search to work. A manifest that *is* fetched but refused (wrong host, bad checksum) is reported rather than silently replaced. |
 | `VISUAL_MODEL_HOSTS` | Comma-separated extra hosts the download may come from. The manifest host is always allowed. |
 
 The manifest (schema, not real values — generate yours with the tool):
@@ -364,7 +364,14 @@ a model down.
    (`itemCode`), sale price, stock and the match percentage.
 
 Tapping a row picks the product, exactly as the text and barcode paths do.
-**Nothing is added to a cart on a similarity score.** Photo search sits beside
+One exception, added on request: when the best match is at or above
+`certainMatchScore` (0.95) **and** at least `certainMatchLead` (0.05) ahead of
+the runner-up, it is picked without showing the list — the photo is then
+effectively the product's own picture. Both conditions matter: on a real
+catalog a shelf of similar handsets scores 0.70–0.87 against each other, so
+without the required lead two near-identical products would be decided by a
+coin toss nobody sees. Below that bar nothing is chosen for anyone, and
+**nothing is added to a cart on a similarity score.** Photo search sits beside
 the existing search field and the barcode scanner in the same picker, and the
 server search stays one tap away.
 
@@ -466,11 +473,30 @@ called production-ready until they are.
    number above is from a desktop x64 CPU and will not hold on a phone. Measure
    model initialisation, single-image latency, indexing throughput, RAM while
    indexing, and the effect on POS responsiveness.
-3. **Verify the fp16 graph on the target ABIs.** It loads and runs correctly
-   under ONNX Runtime 1.31 on x64; ONNX Runtime 1.28 on `arm64-v8a` and
-   `armeabi-v7a` has not been tried. A session that fails to create is reported
-   and leaves the server search working, but the artifact choice would then have
-   to change to fp32.
+3. **The fp16 graph is a problem on real phones. Unresolved.** This was listed
+   here as untried on `arm64-v8a`, and 2.7.0 shipped it anyway — verified only
+   on an x86_64 emulator, which is the one ABI that was already known to work.
+   On an arm64 phone, downloading the model and letting indexing start takes
+   the **whole process down**: not an exception, a native crash, so nothing in
+   Dart sees it and the app simply disappears. Reopening it ran the same
+   inference and killed it again.
+
+   What is fixed: `native_health.dart` writes a mark to disk before native
+   code is given any work and clears it when the work returns. A mark found at
+   the next launch means the process never came back, and the model is then
+   refused until the user asks for it again — so a crash can no longer become
+   a loop. The sheet shows the existing runtime failure and the server search
+   beside it.
+
+   What is **not** fixed: why it crashes. The artifact is the prime suspect
+   (fp16 on ONNX Runtime 1.28 / arm64), but that is inference from what
+   changed, not a read of a crash log. The fp32 artifact is the measured
+   reference and is verified against the host — `X-Linked-Size: 88459888`,
+   `X-Linked-ETag` `83141175…4179ea`, both matching §2.4 — so switching to it
+   is one edit of the hosted manifest, no release. If the cause is memory
+   rather than the graph, fp32 is the *worse* choice, which is why a logcat
+   from a phone that crashes should settle it before the switch is called a
+   fix.
 4. **Validate match quality on real store photos** and confirm the threshold.
    0.5 is the server's calibrated value, for this catalog and this model, so it
    is the right starting point rather than a guess — but it was calibrated

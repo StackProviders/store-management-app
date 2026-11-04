@@ -76,11 +76,20 @@ class VisualModelConfig {
   /// The manifest this build carries, used when no URL is configured.
   final ModelManifest? builtIn;
 
-  factory VisualModelConfig.fromEnv() => VisualModelConfig(
-        manifestUrl: Env.visualModelManifestUrl,
-        allowedHosts: Env.visualModelHosts,
-        builtIn: builtInVisualModelManifest,
-      );
+  factory VisualModelConfig.fromEnv() {
+    final url = Env.visualModelManifest;
+    return VisualModelConfig(
+      manifestUrl: url,
+      allowedHosts: {
+        ...Env.visualModelHosts,
+        ?Uri.tryParse(url)?.host.toLowerCase(),
+        // Where the built-in artifact lives, so a hosted manifest may point at
+        // the same place without having to name the host again.
+        ?Uri.tryParse(builtInVisualModelManifest.downloadUrl)?.host.toLowerCase(),
+      }..removeWhere((host) => host.isEmpty),
+      builtIn: builtInVisualModelManifest,
+    );
+  }
 
   /// A manifest is hosted somewhere and should be fetched. It wins over
   /// [builtIn], which is how a different model reaches apps already installed.
