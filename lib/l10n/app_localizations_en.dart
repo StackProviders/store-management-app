@@ -4694,6 +4694,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add photos to your products, index them, and photo search will find them.';
 
   @override
+  String get aiIndexForOffline =>
+      'Photo search works now. Index photos on this device to use it without internet too.';
+
+  @override
   String get aiIndexNow => 'Index product photos';
 
   @override

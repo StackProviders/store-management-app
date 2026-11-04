@@ -406,6 +406,24 @@ class ApiClient {
     if (data is List) return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
     return const [];
   }
+
+  /// Photo search from a vector this device already computed
+  /// (docs/VISUAL_SEARCH.md, API_CONTRACT `/items/visual-search`).
+  ///
+  /// The preferred path when the on-device model is installed: it sends a few
+  /// kilobytes instead of a photo, asks nothing heavy of the server, and ranks
+  /// against every item the catalog has indexed — including products this
+  /// device has never displayed, which a local index cannot cover.
+  Future<List<Json>> visualSearchByEmbedding(List<double> embedding) async {
+    final data = await _send(
+      'POST',
+      '/items/visual-search',
+      body: {'embedding': embedding.toList()},
+      receiveTimeout: const Duration(seconds: 30),
+    );
+    if (data is List) return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return const [];
+  }
 }
 
 /// The `Idempotency-Key` for one user action (docs/ARCHITECTURE.md §8).

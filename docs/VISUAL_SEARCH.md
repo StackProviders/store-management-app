@@ -276,7 +276,7 @@ Build-time, through the existing `--dart-define-from-file=env/<env>.json`:
 
 | Key | Meaning |
 | --- | --- |
-| `VISUAL_MODEL_MANIFEST_URL` | HTTPS URL of the manifest JSON. **Empty (the default) turns the feature off**: photo search keeps using the server endpoint exactly as before. |
+| `VISUAL_MODEL_MANIFEST_URL` | HTTPS URL of a manifest JSON. **Empty (the default) uses the manifest this build carries** (`builtInVisualModelManifest`), so photo search works with nothing hosted. Set it to point installed apps at a different model without shipping a release. |
 | `VISUAL_MODEL_HOSTS` | Comma-separated extra hosts the download may come from. The manifest host is always allowed. |
 
 The manifest (schema, not real values — generate yours with the tool):
@@ -340,8 +340,21 @@ a model down.
 1. The photo comes from the camera or the gallery (`image_picker`, capped at
    1024 px, the same as everywhere else in the app).
 2. Decode → the §2.3 pipeline → inference → L2-normalise.
-3. Dot product against every stored vector, grouped by product, **max over that
-   product's images** — so any angle of a product finds it.
+3. The vector is scored **two ways at once**, and the better score for a
+   product wins:
+   - **The server** (`POST /items/visual-search` with `{ embedding }`) ranks it
+     against every item the catalog has indexed, including products this phone
+     has never displayed. It needs no model on the server — only the dot
+     product — so it is ready the moment the model finishes installing, with
+     no local indexing to wait for.
+   - **The local index** scores it against whatever was indexed here, which
+     costs no network at all.
+
+   Either side may come back empty (offline, or nothing indexed here yet) and
+   the other still answers. Both score vectors from the same model, so the two
+   numbers are comparable and taking the max is meaningful. Within each side,
+   scoring is grouped by product, **max over that product's images** — so any
+   angle of a product finds it.
 4. Scores below the model's threshold are dropped: a photo of something the shop
    does not stock comes back empty rather than with the least bad row in the
    catalog.
@@ -431,11 +444,24 @@ What was measured, and where:
 None of these can be done from this repository, and the feature should not be
 called production-ready until they are.
 
-1. **Host the artifact and the manifest.** The app ships with no model URL on
-   purpose: no URL or checksum here is invented, and the feature stays off until
-   one is configured. Choose fp16 (recommended) or fp32, upload it to a host you
-   control, run `tool/make_visual_model_manifest.py`, and set
-   `VISUAL_MODEL_MANIFEST_URL`.
+1. ~~**Host the artifact and the manifest.**~~ **Done — nothing to host.**
+   The app carries the manifest (`builtInVisualModelManifest` in
+   `model_manifest.dart`) and the weights come straight from the model repo:
+   `https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model_fp16.onnx`,
+   Apache-2.0. Its size and checksum are the ones measured in §2.4,
+   re-confirmed against the host, which reports `X-Linked-Size: 44427534` and
+   an `X-Linked-ETag` of `4e9ea6fe…213cf04` — for an LFS object that header
+   *is* the SHA-256, and it is the one recorded there.
+
+   Shipping the manifest turns the **offer** on, not a download: nothing is
+   fetched until someone taps **Download AI model**, exactly as §1 requires.
+
+   To move to a different model later without an app release, host a manifest
+   and set `VISUAL_MODEL_MANIFEST_URL` — it overrides the built-in one. A
+   ready copy of this one sits in the web app at
+   `store-management/public/visual-model/manifest.json` (served before sign-in:
+   `proxy.ts` excludes that path), so switching is a one-line env change.
+
 2. **Benchmark on real Android phones, mid-range included.** Every inference
    number above is from a desktop x64 CPU and will not hold on a phone. Measure
    model initialisation, single-image latency, indexing throughput, RAM while

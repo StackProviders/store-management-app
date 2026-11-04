@@ -8252,6 +8252,12 @@ abstract class AppLocalizations {
   /// **'Add photos to your products, index them, and photo search will find them.'**
   String get aiNothingIndexedBody;
 
+  /// No description provided for @aiIndexForOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo search works now. Index photos on this device to use it without internet too.'**
+  String get aiIndexForOffline;
+
   /// No description provided for @aiIndexNow.
   ///
   /// In en, this message translates to:

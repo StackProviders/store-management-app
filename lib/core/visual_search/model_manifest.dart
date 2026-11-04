@@ -60,10 +60,11 @@ const double defaultMatchThreshold = 0.5;
 /// Read from [Env] in the running app; a provider so tests (and a future
 /// remote switch) can supply their own without a rebuild.
 class VisualModelConfig {
-  const VisualModelConfig({required this.manifestUrl, required this.allowedHosts});
+  const VisualModelConfig({required this.manifestUrl, required this.allowedHosts, this.builtIn});
 
-  /// Nothing configured: on-device search is off and photo search stays on the
-  /// server, exactly as it behaved before the feature existed.
+  /// On-device search off altogether: photo search stays on the server,
+  /// exactly as it behaved before the feature existed. Nothing configures this
+  /// any more — it is what tests use to exercise the server-only path.
   static const disabled = VisualModelConfig(manifestUrl: '', allowedHosts: {});
 
   final String manifestUrl;
@@ -72,15 +73,23 @@ class VisualModelConfig {
   /// included.
   final Set<String> allowedHosts;
 
+  /// The manifest this build carries, used when no URL is configured.
+  final ModelManifest? builtIn;
+
   factory VisualModelConfig.fromEnv() => VisualModelConfig(
         manifestUrl: Env.visualModelManifestUrl,
         allowedHosts: Env.visualModelHosts,
+        builtIn: builtInVisualModelManifest,
       );
 
-  bool get enabled {
+  /// A manifest is hosted somewhere and should be fetched. It wins over
+  /// [builtIn], which is how a different model reaches apps already installed.
+  bool get remote {
     final uri = Uri.tryParse(manifestUrl);
     return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
   }
+
+  bool get enabled => remote || builtIn != null;
 }
 
 /// The pixel pipeline this app implements (`image_preprocessor.dart`): shortest
@@ -284,6 +293,30 @@ class ModelManifest {
         provider: json.str('provider', 'CPU'),
       );
 }
+
+/// The model this build offers when nothing is configured.
+///
+/// Not an invented default. These are the artifact measured in
+/// docs/VISUAL_SEARCH.md §2.4, re-confirmed against the host it is fetched
+/// from: it reports `X-Linked-Size: 44427534`, and for an LFS object the
+/// `X-Linked-ETag` *is* the SHA-256 — the one below. The weights are
+/// Apache-2.0 and come straight from the model repo, so photo search needs
+/// nothing hosted by this project to work.
+///
+/// Shipping it turns the **offer** on, not a download: nothing is fetched
+/// until someone taps "Download AI model", exactly as §1 of that doc requires.
+/// `VISUAL_MODEL_MANIFEST_URL` overrides it.
+const ModelManifest builtInVisualModelManifest = ModelManifest(
+  modelId: 'dinov2-small',
+  version: '1.0.0',
+  downloadUrl: 'https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model_fp16.onnx',
+  sha256: '4e9ea6fe106e2225e28ee3c1c3d53b5b92aa4af62142f6ed6b66b6a92213cf04',
+  sizeBytes: 44427534,
+  embeddingDimension: 384,
+  inputWidth: 224,
+  inputHeight: 224,
+  preprocessingVersion: visualPreprocessingVersion,
+);
 
 /// The model this device has on disk, ready to load.
 class ModelInstallation {

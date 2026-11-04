@@ -378,7 +378,7 @@ void main() {
       expect(find.text(l10n.takePhoto), findsNothing, reason: 'no camera until there is a model');
     });
 
-    testWidgets('a ready model with an empty index offers to index', (tester) async {
+    testWidgets('a ready model with an empty index still searches, and offers to index for offline', (tester) async {
       await pump(
         tester,
         const VisualSearchPanel(),
@@ -387,8 +387,13 @@ void main() {
       );
 
       final l10n = lookupAppLocalizations(const Locale('en'));
-      expect(find.text(l10n.aiNothingIndexed), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, l10n.aiIndexNow), findsOneWidget);
+      // An empty local index is not a dead end: the vector this device
+      // computes is ranked by the server, so taking a photo is offered
+      // straight after the model installs, with nothing to wait for.
+      expect(find.text(l10n.takePhoto), findsOneWidget);
+      // Indexing is what adds offline cover, so it is offered, not demanded.
+      expect(find.text(l10n.aiIndexForOffline), findsOneWidget);
+      expect(find.widgetWithText(TextButton, l10n.aiIndexNow), findsOneWidget);
     });
 
     testWidgets('indexing shows progress and says the app stays usable', (tester) async {

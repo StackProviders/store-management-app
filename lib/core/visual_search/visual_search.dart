@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../catalog.dart';
 import '../models/models.dart';
+import '../providers.dart';
+import '../utils/json.dart';
+import '../widgets/common.dart' show thumbnailUrl;
 import 'embedding_index.dart';
 import 'model_manager.dart';
 import 'onnx_embedder.dart';
@@ -21,11 +24,21 @@ class VisualMatch {
   final double score;
 }
 
-/// Matches a photo against the active store's index (docs/VISUAL_SEARCH.md §3).
+/// Matches a photo against the catalog (docs/VISUAL_SEARCH.md §3 and §6).
 ///
-/// Everything here is local: embedding the photo, scoring it and resolving the
-/// products all read on-device data, so it works with no network at all once
-/// the model is installed and the index is built.
+/// The photo is always embedded **here**, on the device — that is the whole
+/// point of the on-device model, and it is why the server never has to run one
+/// on a request. The resulting vector is then scored two ways and the better
+/// score for a product wins, because the two cover different gaps:
+///
+/// - **The server index** holds every item the catalog has indexed, including
+///   products this phone has never displayed, and is ready the moment the
+///   model finishes installing — no local indexing to wait for.
+/// - **The local index** holds whatever was indexed here and answers with no
+///   network at all, so photo search keeps working on a dead connection.
+///
+/// Both score the same vector against vectors from the same model, so the
+/// numbers are directly comparable and taking the max is meaningful.
 class VisualSearchService {
   const VisualSearchService(this._ref);
 
@@ -34,11 +47,14 @@ class VisualSearchService {
   /// Candidates returned by default.
   static const int defaultLimit = 10;
 
-  /// Whether a photo can be matched right now: a model is installed and the
-  /// index holds at least one vector.
+  /// Whether a photo can be matched right now.
+  ///
+  /// An installed model is enough: with one, the vector can always be ranked
+  /// by the server, so searching no longer waits for the local index to be
+  /// built. The local index only adds offline cover.
   bool get ready {
     if (!_ref.read(visualModelConfigProvider).enabled) return false;
-    return _ref.read(installedVisualModelProvider) != null && _ref.read(visualIndexProvider).searchable;
+    return _ref.read(installedVisualModelProvider) != null;
   }
 
   /// Embeds [photo] and returns the best products, strongest first.
@@ -52,21 +68,107 @@ class VisualSearchService {
     if (embedder == null) throw const EmbedException(EmbedFailure.session, 'no model installed');
 
     final query = await embedder.embedEncodedImage(photo);
-    final store = await _ref.read(visualIndexProvider.notifier).store();
-    if (store == null) return const [];
 
-    final scores = await store.bestScoresByItem(query);
-    final threshold = embedder.manifest.matchThreshold;
-    final catalog = _ref.read(catalogProvider);
-    final matches = <VisualMatch>[];
-    for (final entry in scores.entries) {
-      if (entry.value < threshold) continue;
-      final item = catalog.byId(entry.key);
-      if (item == null) continue;
-      matches.add(VisualMatch(item: item, score: entry.value));
+    // Asked together: the server call is a few kilobytes and the local scan is
+    // arithmetic, so neither waits on the other. Either may come back empty —
+    // no network, or nothing indexed here yet — and the other still answers.
+    final sides = await Future.wait([_serverMatches(query), _localMatches(query)]);
+
+    final best = <String, VisualMatch>{};
+    for (final side in sides) {
+      for (final entry in side.entries) {
+        final current = best[entry.key];
+        if (current == null || entry.value.score > current.score) best[entry.key] = entry.value;
+      }
     }
+
+    final threshold = embedder.manifest.matchThreshold;
+    final matches = [
+      for (final match in best.values)
+        if (match.score >= threshold) match,
+    ];
     matches.sort((a, b) => b.score.compareTo(a.score));
     return matches.length > limit ? matches.sublist(0, limit) : matches;
+  }
+
+  /// Vectors for an item's photos, to send with a create or update so the
+  /// item can be found by photo (API_CONTRACT `/items`, "Visual search").
+  ///
+  /// An item saved without these has no vector at all and photo search can
+  /// never return it — which is why the web item form computes them in the
+  /// browser and why the app computes them here. The server deliberately does
+  /// not do it: it has no model on the request path.
+  ///
+  /// Best-effort on purpose. A photo that cannot be fetched or embedded is
+  /// left out instead of failing the save, and [sources] lines up with
+  /// [vectors] so a partial result is still correct. With no model installed
+  /// this returns nothing and the item saves exactly as it always did.
+  Future<({List<List<double>> vectors, List<String> sources})> embedItemImages(List<String> urls) async {
+    const empty = (vectors: <List<double>>[], sources: <String>[]);
+    final embedder = _ref.read(onnxEmbedderProvider);
+    if (embedder == null || urls.isEmpty) return empty;
+
+    final loader = _ref.read(productImageLoaderProvider);
+    final vectors = <List<double>>[];
+    final sources = <String>[];
+    for (final url in urls) {
+      try {
+        // The same size the indexer reads, so a photo already fetched for one
+        // is already cached for the other.
+        final bytes = await loader.load(thumbnailUrl(url, indexImageWidth));
+        vectors.add((await embedder.embedEncodedImage(bytes)).toList());
+        sources.add(url);
+      } catch (_) {
+        continue;
+      }
+    }
+    return (vectors: vectors, sources: sources);
+  }
+
+  /// Ranked by the server, against every indexed item in the store.
+  ///
+  /// A failure here is not an error the user should see: it means offline, or
+  /// a server that could not rank, and the local index is still about to be
+  /// consulted. Returning nothing lets the search carry on with what is here.
+  Future<Map<String, VisualMatch>> _serverMatches(Float32List query) async {
+    try {
+      final rows = await _ref.read(apiClientProvider).visualSearchByEmbedding(query);
+      final catalog = _ref.read(catalogProvider);
+      final out = <String, VisualMatch>{};
+      for (final row in rows) {
+        if (row.objOrNull('item') case final Json itemJson) {
+          final id = itemJson.str('id');
+          if (id.isEmpty) continue;
+          // Prefer the cached row (it carries this store's full detail); fall
+          // back to the server's copy for a product this device has not cached.
+          out[id] = VisualMatch(item: catalog.byId(id) ?? Item.fromJson(itemJson), score: row.dbl('score'));
+        }
+      }
+      return out;
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Ranked against the index built on this device. Products that have left
+  /// the catalog since they were indexed are skipped, so a deleted item can
+  /// never be offered.
+  Future<Map<String, VisualMatch>> _localMatches(Float32List query) async {
+    try {
+      final store = await _ref.read(visualIndexProvider.notifier).store();
+      if (store == null) return const {};
+      final scores = await store.bestScoresByItem(query);
+      final catalog = _ref.read(catalogProvider);
+      final out = <String, VisualMatch>{};
+      for (final entry in scores.entries) {
+        final item = catalog.byId(entry.key);
+        if (item == null) continue;
+        out[entry.key] = VisualMatch(item: item, score: entry.value);
+      }
+      return out;
+    } catch (_) {
+      return const {};
+    }
   }
 }
 

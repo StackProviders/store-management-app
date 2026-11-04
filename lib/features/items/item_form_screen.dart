@@ -11,6 +11,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/visual_search/visual_search.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
@@ -263,6 +264,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     final id = await runWithProgress<String?>(
       context,
       () async {
+        // Vectors for this item's photos, so photo search can find it. The web
+        // item form sends the same two keys; an item saved without them is
+        // invisible to photo search until something re-indexes it. Costs
+        // nothing on a build with no model installed.
+        final embeddings = await ref.read(visualSearchProvider).embedItemImages(_images);
+        if (embeddings.sources.isNotEmpty) {
+          body['imageEmbeddings'] = embeddings.vectors;
+          body['imageEmbeddingSources'] = embeddings.sources;
+        }
         if (_isEdit) {
           await api.patch('/items/${widget.editId}', body: body);
           return widget.editId;

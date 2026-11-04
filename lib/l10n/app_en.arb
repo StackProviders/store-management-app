@@ -2784,6 +2784,7 @@
   "aiNoMatchBody": "Nothing in this shop looked close enough. Try another angle, or search by name or code.",
   "aiNothingIndexed": "No product photos indexed yet",
   "aiNothingIndexedBody": "Add photos to your products, index them, and photo search will find them.",
+  "aiIndexForOffline": "Photo search works now. Index photos on this device to use it without internet too.",
   "aiIndexNow": "Index product photos",
   "aiPauseIndexing": "Pause",
   "aiRebuildIndex": "Rebuild index",

@@ -166,23 +166,29 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
         ..add(const SizedBox(height: Insets.lg));
     }
 
-    if (!index.searchable) {
-      children.add(EmptyState(
-        icon: AppIcons.gallery,
-        title: l10n.aiNothingIndexed,
-        message: index.phase == IndexPhase.indexing ? l10n.aiKeepUsing : l10n.aiNothingIndexedBody,
-        action: index.phase == IndexPhase.indexing
-            ? null
-            : FilledButton.icon(
-                onPressed: () => ref.read(visualIndexProvider.notifier).start(),
-                icon: const Icon(AppIcons.sparkle),
-                label: Text(l10n.aiIndexNow),
-              ),
-      ));
-      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
-    }
-
     children.add(_CaptureRow(onPick: _searching ? null : _capture));
+
+    // An empty local index is no longer a dead end. The vector this phone
+    // computes is also ranked by the server, which holds the whole catalog's
+    // index, so searching works the moment the model is installed. Indexing
+    // here is what adds offline cover, so it is offered, not demanded.
+    if (!index.searchable && index.phase != IndexPhase.indexing) {
+      children
+        ..add(const SizedBox(height: Insets.lg))
+        ..add(SectionCard(
+          child: Row(
+            children: [
+              Icon(AppIcons.sparkle, size: 20, color: context.colors.primary),
+              const SizedBox(width: Insets.md),
+              Expanded(child: Text(l10n.aiIndexForOffline, style: context.text.bodySmall)),
+              TextButton(
+                onPressed: () => ref.read(visualIndexProvider.notifier).start(),
+                child: Text(l10n.aiIndexNow),
+              ),
+            ],
+          ),
+        ));
+    }
 
     if (_searching) {
       children

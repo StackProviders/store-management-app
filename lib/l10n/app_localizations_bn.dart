@@ -4594,6 +4594,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'পণ্যে ছবি যোগ করুন, প্রস্তুত করুন, তারপর ছবি দিয়েই পণ্য খুঁজে পাবেন।';
 
   @override
+  String get aiIndexForOffline =>
+      'ছবি দিয়ে খোঁজা এখনই কাজ করছে। ইন্টারনেট ছাড়াও ব্যবহার করতে এই ডিভাইসে ছবি প্রস্তুত করুন।';
+
+  @override
   String get aiIndexNow => 'পণ্যের ছবি প্রস্তুত করুন';
 
   @override

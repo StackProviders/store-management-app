@@ -260,6 +260,16 @@ class VisualModelController extends Notifier<VisualModelState> {
   }
 
   Future<ModelManifest> _fetchManifest() async {
+    // Nothing hosted: use the manifest this build carries. There is nothing to
+    // fetch and nothing to re-validate — it was written here, not received.
+    if (!_config.remote) {
+      final builtIn = _config.builtIn;
+      if (builtIn == null) {
+        throw const ModelManifestException(ModelRejection.malformed, 'no manifest configured');
+      }
+      return builtIn;
+    }
+
     final response = await _client.get<dynamic>(
       _config.manifestUrl,
       options: Options(responseType: ResponseType.json),

@@ -11,8 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:store_management_app/core/auth/device_profile.dart';
+import 'package:store_management_app/core/auth/token_store.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/network/api_client.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/visual_search/embedding_index.dart';
 import 'package:store_management_app/core/visual_search/embedding_store.dart';
@@ -287,6 +289,48 @@ Item _item(String id, {String? image, List<String> images = const [], String typ
       images: images,
     );
 
+
+/// The mobile API answering `POST /items/visual-search` with a ranked list,
+/// the way the server does once it has the device's vector.
+class _SearchApi implements HttpClientAdapter {
+  _SearchApi(this.scores);
+
+  /// item id → score the server reports.
+  final Map<String, double> scores;
+  final requests = <String>[];
+  int calls = 0;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    calls++;
+    requests.add('${options.method} ${options.path}');
+    final rows = [
+      for (final entry in scores.entries)
+        {
+          'item': {'id': entry.key, 'name': 'Item ${entry.key}', 'type': 'product', 'salePrice': 100},
+          'score': entry.value,
+        },
+    ];
+    return ResponseBody.fromString(jsonEncode({'data': rows}), 200, headers: {
+      Headers.contentTypeHeader: ['application/json'],
+    });
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// A server that is simply not reachable.
+class _FailingApi implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    throw const SocketException('offline');
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 String _indexUrl(String name) => 'https://ik.imagekit.io/shop/tr:w-$indexImageWidth/$name';
 
 Float32List _unit(List<double> values) {
@@ -358,6 +402,7 @@ void main() {
     ProductImageLoader? loader,
     List<Item> items = const [],
     VisualModelConfig config = _config,
+    HttpClientAdapter? api,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     if (host != null) VisualModelController.dioFactory = () => Dio()..httpClientAdapter = host;
@@ -370,6 +415,8 @@ void main() {
         catalogProvider.overrideWith(() => _StubCatalog(items)),
         if (runtime != null) embedderRuntimeProvider.overrideWithValue(runtime),
         if (loader != null) productImageLoaderProvider.overrideWithValue(loader),
+        if (api != null)
+          apiClientProvider.overrideWithValue(ApiClient(tokens: TokenStore(), device: _device, adapter: api)),
       ],
     );
   }
@@ -449,10 +496,22 @@ void main() {
       expect(back.path, '/x/model.onnx');
     });
 
-    test('a config with no manifest url is disabled', () {
+    test('a hosted manifest wins, and the build carries one when none is set', () {
+      // Nothing hosted and nothing built in: the server search is all there is.
       expect(VisualModelConfig.disabled.enabled, isFalse);
       expect(const VisualModelConfig(manifestUrl: 'http://x/m.json', allowedHosts: {}).enabled, isFalse);
+      // A real https manifest is fetched.
       expect(_config.enabled, isTrue);
+      expect(_config.remote, isTrue);
+      // The shipping config needs nothing hosted: it falls back to the model
+      // this build carries, whose values are the measured ones.
+      const shipped = VisualModelConfig(manifestUrl: '', allowedHosts: {}, builtIn: builtInVisualModelManifest);
+      expect(shipped.enabled, isTrue);
+      expect(shipped.remote, isFalse);
+      expect(builtInVisualModelManifest.sizeBytes, 44427534);
+      expect(builtInVisualModelManifest.embeddingDimension, 384);
+      expect(builtInVisualModelManifest.sha256, hasLength(64));
+      expect(Uri.parse(builtInVisualModelManifest.downloadUrl).scheme, 'https');
     });
   });
 
@@ -465,6 +524,22 @@ void main() {
       expect(ref.read(visualModelProvider).phase, VisualModelPhase.unavailable);
       expect(ref.read(visualSearchConfiguredProvider), isFalse);
       expect(ref.read(installedVisualModelProvider), isNull);
+    });
+
+    test('with nothing hosted, the built-in manifest is offered without a request', () async {
+      final host = _ModelHost();
+      final ref = await container(
+        host: host,
+        config: const VisualModelConfig(manifestUrl: '', allowedHosts: {}, builtIn: builtInVisualModelManifest),
+      );
+      addTearDown(ref.dispose);
+
+      await ref.read(visualModelProvider.notifier).check();
+
+      expect(ref.read(visualModelProvider).phase, VisualModelPhase.notInstalled);
+      expect(ref.read(visualModelProvider).available?.modelId, 'dinov2-small');
+      // There is no manifest to fetch, so checking costs no network at all.
+      expect(host.requests, isEmpty);
     });
 
     test('nothing is downloaded until the user asks', () async {
@@ -1414,17 +1489,59 @@ void main() {
   // ── 8. Searching ───────────────────────────────────────────────────────
 
   group('search', () {
-    Future<ProviderContainer> searchable(List<Item> items, {_FakeImageLoader? loader}) async {
+    Future<ProviderContainer> searchable(List<Item> items, {_FakeImageLoader? loader, HttpClientAdapter? api}) async {
       final ref = await container(
         host: _ModelHost(),
         runtime: _FakeRuntime(),
         loader: loader ?? _FakeImageLoader(),
         items: items,
+        api: api,
       );
       await ref.read(visualModelProvider.notifier).download();
       await ref.read(visualIndexProvider.notifier).start();
       return ref;
     }
+
+    test('finds a product the server has indexed but this device has not', () async {
+      // 'b' has no photo, so nothing about it can be indexed on this device.
+      // The server has a vector for it anyway (someone added it from the web),
+      // and that is the gap a local-only search can never close.
+      final server = _SearchApi({'b': 0.91});
+      final ref = await searchable(
+        [_item('a', image: 'https://ik.imagekit.io/shop/a.jpg'), _item('b')],
+        api: server,
+      );
+      addTearDown(ref.dispose);
+      expect(ref.read(visualIndexProvider).indexed, 1);
+
+      final matches = await ref.read(visualSearchProvider).search(await productPng(_indexUrl('a.jpg')));
+
+      expect(server.requests.single, 'POST /items/visual-search');
+      expect(matches.map((m) => m.item.id), contains('b'));
+      expect(matches.firstWhere((m) => m.item.id == 'b').score, closeTo(0.91, 1e-6));
+    });
+
+    test('keeps the better of the two scores for the same product', () async {
+      // The local index holds the exact photo (1.0). The server reports the
+      // same product far less confidently; the stronger evidence must win.
+      final server = _SearchApi({'a': 0.62});
+      final ref = await searchable([_item('a', image: 'https://ik.imagekit.io/shop/a.jpg')], api: server);
+      addTearDown(ref.dispose);
+
+      final matches = await ref.read(visualSearchProvider).search(await productPng(_indexUrl('a.jpg')));
+
+      expect(matches.single.item.id, 'a');
+      expect(matches.single.score, closeTo(1.0, 1e-4));
+    });
+
+    test('a server that cannot answer leaves the local index in charge', () async {
+      // Offline, or a 500: photo search must still work against what is here.
+      final ref = await searchable([_item('a', image: 'https://ik.imagekit.io/shop/a.jpg')], api: _FailingApi());
+      addTearDown(ref.dispose);
+
+      final matches = await ref.read(visualSearchProvider).search(await productPng(_indexUrl('a.jpg')));
+      expect(matches.single.item.id, 'a');
+    });
 
     test('ranks the photographed product first', () async {
       final loader = _FakeImageLoader();
@@ -1447,7 +1564,7 @@ void main() {
       }
     });
 
-    test('is ready once the index is built, and searching touches no network', () async {
+    test('a model makes it ready, and the local index answers on its own', () async {
       final ref = await searchable([_item('a', image: 'https://ik.imagekit.io/shop/a.jpg')]);
       addTearDown(ref.dispose);
       expect(ref.read(visualSearchProvider).ready, isTrue);
