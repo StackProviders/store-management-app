@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/sms_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
@@ -18,6 +19,8 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
+import '../sms/sms_actions.dart';
+import '../sms/sms_providers.dart';
 
 // ── List ───────────────────────────────────────────────────────────────────
 
@@ -539,6 +542,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     });
   }
 
+  /// Telling the customer is opt-in, every time: an SMS costs money.
+  bool _sendSms = false;
+
   Future<void> _save() async {
     final amount = parseMoney(_amount.text);
     if (_party == null) {
@@ -572,16 +578,31 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       if (_dueLoaded && (_isEdit || allocations.isNotEmpty)) 'allocations': allocations,
     };
     final api = ref.read(apiClientProvider);
+    String? paymentId;
     final ok = await runTask(context, () async {
       if (_isEdit) {
         await api.patch('/payments/${widget.editId}', body: body..remove('type'));
       } else {
-        await api.create('/payments', body, idempotencyKey: _key.forBody(body));
+        final created = await api.create('/payments', body, idempotencyKey: _key.forBody(body)) as Map;
+        paymentId = created['id']?.toString();
       }
     }, success: _type == 'IN' ? context.l10n.paymentReceived : context.l10n.paymentRecorded);
     if (!ok || !mounted) return;
     markSaved();
     ref.notifyChanged(['payments', 'parties', 'sales', 'purchases']);
+
+    // Money is in the ledger; telling the customer is a separate step on top
+    // of it, so nothing here can undo the payment. It happens only if they
+    // asked for it before saving.
+    final party = _party;
+    if (_sendSms && paymentId != null && party != null) {
+      await sendSmsNow(
+        context,
+        ref,
+        SmsTarget.payment(paymentId: paymentId!, partyId: party.id, partyName: party.name),
+      );
+    }
+    if (!mounted) return;
     context.pop();
   }
 
@@ -734,6 +755,20 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           AppTextField(controller: _note, label: l10n.note, maxLines: 2),
           const SizedBox(height: Insets.md),
           PhotoPickerField(urls: _photo, purpose: 'payments', maxPhotos: 1, label: l10n.receiptPhoto, onChanged: (v) => setState(() => _photo = v)),
+          // Only for money coming in from a customer this store would text,
+          // and only on a new payment: an edit has already been told about.
+          if (!_isEdit &&
+              _type == 'IN' &&
+              smsRecipient(_party?.phone).ok &&
+              (ref.watch(smsSettingsProvider).value?.canSend('payment_received') ?? false))
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
+              title: Text(l10n.smsTellCustomer, style: context.text.titleSmall),
+              subtitle: Text(l10n.smsPaymentHelp, style: context.text.bodySmall),
+              value: _sendSms,
+              onChanged: (v) => setState(() => _sendSms = v),
+            ),
         ],
       ),
       bottomNavigationBar: BottomActionBar(

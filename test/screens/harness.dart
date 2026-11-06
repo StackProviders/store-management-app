@@ -56,6 +56,9 @@ Future<void> loadAppFonts() async {
 }
 
 /// Answers API calls from [routes] (path → body, or a function of the request).
+///
+/// A handler that returns `(status, body)` answers with that status, so a test
+/// can exercise what the user sees when the server refuses.
 class FakeServer implements HttpClientAdapter {
   FakeServer(this.routes);
   final Map<String, Object Function(RequestOptions)> routes;
@@ -68,7 +71,9 @@ class FakeServer implements HttpClientAdapter {
       return ResponseBody.fromString(jsonEncode({'error': {'code': 'NOT_FOUND', 'message': 'No fake for $path'}}), 404,
           headers: {Headers.contentTypeHeader: ['application/json']});
     }
-    return ResponseBody.fromString(jsonEncode(handler(options)), 200, headers: {Headers.contentTypeHeader: ['application/json']});
+    final answer = handler(options);
+    final (status, body) = answer is (int, Object) ? answer : (200, answer);
+    return ResponseBody.fromString(jsonEncode(body), status, headers: {Headers.contentTypeHeader: ['application/json']});
   }
 
   @override

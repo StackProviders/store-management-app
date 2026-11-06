@@ -15,6 +15,8 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
+import '../../core/utils/dates.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
@@ -28,6 +30,8 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
+import '../sms/sms_actions.dart';
+import '../sms/sms_providers.dart';
 import 'sale_detail_screen.dart';
 
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
@@ -311,6 +315,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _invoiceNumber = sale.invoiceNumber;
       _invoiceDate = sale.invoiceDate;
       _editReceived = sale.receivedAmount;
+      _editDueDate = sale.dueDate;
       _editMethod = sale.paymentMethod ?? 'cash';
       _editNotes = sale.notes ?? '';
     } catch (error) {
@@ -320,6 +325,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   int? _editReceived;
+  /// The promise already on a bill being edited, if it has one.
+  DateTime? _editDueDate;
   String? _editMethod;
   String? _editNotes;
 
@@ -550,7 +557,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     controller: quantity,
                     label: l10n.quantity,
                     isRequired: true,
-                    validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : l10n.enterQuantity,
+                    validator: (v) => (parseWholeNumber(v ?? '') ?? 0) > 0 ? null : l10n.enterQuantity,
                   ),
                 ),
               ]),
@@ -580,14 +587,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
     if (action == null || !mounted) return;
     if (action == _AdditionalLineAction.useItem) {
-      final count = int.tryParse(quantity.text) ?? 1;
+      final count = parseWholeNumber(quantity.text) ?? 1;
       await _useCatalogItem(suggested!, quantity: count < 1 ? 1 : count, replacing: line);
       return;
     }
     final amount = parseMoney(price.text);
     final updated = CartLine(
       item: CartLine.additionalItem(nameController.text.trim(), amount),
-      quantity: int.tryParse(quantity.text) ?? 1,
+      quantity: parseWholeNumber(quantity.text) ?? 1,
       unitPrice: amount,
       warrantyLabel: line?.warrantyLabel,
       warrantyDays: line?.warrantyDays,
@@ -782,7 +789,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   // ── Save ─────────────────────────────────────────────────────────────
 
-  Map<String, dynamic> _payload({required String status, required int received, required String method, String? notes, String? imageUrl}) => {
+  Map<String, dynamic> _payload({
+    required String status,
+    required int received,
+    required String method,
+    String? notes,
+    String? imageUrl,
+    DateTime? dueDate,
+  }) =>
+      {
         if (_invoiceNumber.isNotEmpty) 'invoiceNumber': _invoiceNumber,
         if (_invoiceDate != null) 'invoiceDate': _invoiceDate!.toUtc().toIso8601String(),
         if (_party != null) ...{
@@ -802,6 +817,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         'receivedAmount': received,
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
         'imageUrl': ?imageUrl,
+        // UTC on the wire, chosen in the store's timezone. Always sent on an
+        // edit, so clearing the promise clears it on the server too.
+        if (dueDate != null || _isEdit) 'dueDate': dueDate?.toUtc().toIso8601String(),
         'status': status,
       };
 
@@ -823,7 +841,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       showInfo(context, context.l10n.addAtLeastOneItem);
       return;
     }
-    await _submit(_payload(status: 'draft', received: 0, method: 'cash'));
+    // An edit keeps the promise it already had: a draft save is not the
+    // place to throw one away (`_payload` sends `dueDate` on every edit, so
+    // leaving it out here would clear it).
+    await _submit(_payload(status: 'draft', received: 0, method: 'cash', dueDate: _editDueDate));
   }
 
   Future<void> _checkout() async {
@@ -832,22 +853,38 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       showInfo(context, problem);
       return;
     }
-    final result = await showModalBottomSheet<_CheckoutResult>(
+    // Asked before the sheet opens, so the switch is there from the first
+    // frame rather than appearing under the cashier's thumb.
+    final smsOffered = _party != null && await smsAvailable(ref, kind: 'sale_due', phone: _party!.phone);
+    if (!mounted) return;
+    final result = await showModalBottomSheet<CheckoutResult>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _CheckoutSheet(
+      builder: (_) => CheckoutSheet(
         total: _total,
         initialReceived: _editReceived ?? _total,
         initialMethod: _editMethod ?? 'cash',
         initialNotes: _editNotes ?? '',
         hasParty: _party != null,
+        smsOffered: smsOffered,
+        initialDueDate: _editDueDate,
       ),
     );
     if (result == null) return;
-    await _submit(_payload(status: 'completed', received: result.received, method: result.method, notes: result.notes, imageUrl: result.imageUrl));
+    await _submit(
+      _payload(
+        status: 'completed',
+        received: result.received,
+        method: result.method,
+        notes: result.notes,
+        imageUrl: result.imageUrl,
+        dueDate: result.dueDate,
+      ),
+      sendSms: result.sendSms,
+    );
   }
 
-  Future<void> _submit(Map<String, dynamic> body) async {
+  Future<void> _submit(Map<String, dynamic> body, {bool sendSms = false}) async {
     final api = ref.read(apiClientProvider);
     final id = await runWithProgress<String?>(context, () async {
       if (_isEdit) {
@@ -866,13 +903,61 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       return;
     }
     final total = _total;
+    // Who to text about it, read before the cart is cleared. A walk-in with
+    // no saved customer has nobody to text.
+    final customer = _party;
+    final received = body['receivedAmount'] as int? ?? 0;
     // The sale is on the server: the cart and its draft are done.
     _reset();
-    await _showSuccess(id, total, body['status'] == 'draft');
+
+    // Told to text the customer at the counter: do it now, before the
+    // success sheet, so the gateway's answer is the next thing they see. The
+    // sale is already saved — nothing here can undo it.
+    var smsSent = false;
+    if (sendSms && customer != null) {
+      smsSent = await sendSmsNow(
+        context,
+        ref,
+        SmsTarget.sale(
+          saleId: id,
+          partyId: customer.id,
+          partyName: customer.name,
+          paidInFull: received >= total,
+        ),
+      );
+      if (!mounted) return;
+    }
+    await _showSuccess(
+      id,
+      total,
+      body['status'] == 'draft',
+      customer: customer,
+      paidInFull: received >= total,
+      smsSent: smsSent,
+    );
   }
 
-  Future<void> _showSuccess(String saleId, int total, bool draft) async {
+  Future<void> _showSuccess(
+    String saleId,
+    int total,
+    bool draft, {
+    Party? customer,
+    bool paidInFull = false,
+    bool smsSent = false,
+  }) async {
     unawaited(HapticFeedback.heavyImpact());
+    // A draft is not a bill yet, so there is nothing to tell a customer.
+    final smsTarget = draft || customer == null
+        ? null
+        : SmsTarget.sale(
+            saleId: saleId,
+            partyId: customer.id,
+            partyName: customer.name,
+            paidInFull: paidInFull,
+          );
+    final offerSms =
+        !smsSent && smsTarget != null && await smsAvailable(ref, kind: smsTarget.kind, phone: customer?.phone);
+    if (!mounted) return;
     final action = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
@@ -889,6 +974,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               const SizedBox(height: Insets.xs),
               Center(child: CountUpMoney(total, style: sheetContext.text.headlineMedium)),
               const SizedBox(height: Insets.xl),
+              if (offerSms) ...[
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(sheetContext, 'sms'),
+                  icon: const Icon(AppIcons.sms, size: 18),
+                  label: Text(sheetContext.l10n.smsTellCustomer),
+                ),
+                const SizedBox(height: Insets.sm),
+              ],
               if (!draft) ...[
                 GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: sheetContext.l10n.shareInvoice),
                 const SizedBox(height: Insets.sm),
@@ -908,6 +1001,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
     if (!mounted) return;
     switch (action) {
+      case 'sms':
+        await offerTransactionSms(context, ref, target: smsTarget!, phone: customer?.phone);
       case 'share':
       case 'print':
         await shareOrPrintInvoice(context, ref, '/sales/$saleId/invoice', print: action == 'print');
@@ -1526,11 +1621,11 @@ class _Stepper extends StatelessWidget {
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: [DigitsInputFormatter.whole],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, int.tryParse(controller.text)), child: Text(dialogContext.l10n.ok)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, parseWholeNumber(controller.text)), child: Text(dialogContext.l10n.ok)),
         ],
       ),
     );
@@ -1656,33 +1751,73 @@ class _ItemSuggestions extends StatelessWidget {
   }
 }
 
-class _CheckoutResult {
-  const _CheckoutResult({required this.received, required this.method, this.notes, this.imageUrl});
+/// What the cashier settled on in [CheckoutSheet]. Public, with the sheet,
+/// so the layout net and the counter tests can drive it directly.
+class CheckoutResult {
+  const CheckoutResult({
+    required this.received,
+    required this.method,
+    this.notes,
+    this.imageUrl,
+    this.dueDate,
+    this.sendSms = false,
+  });
   final int received;
   final String method;
   final String? notes;
   final String? imageUrl;
+
+  /// When the customer promised to settle what is left, if a promise was taken.
+  final DateTime? dueDate;
+
+  /// The cashier ticked "text the customer" before confirming.
+  final bool sendSms;
 }
 
-class _CheckoutSheet extends StatefulWidget {
-  const _CheckoutSheet({required this.total, required this.initialReceived, required this.initialMethod, required this.initialNotes, required this.hasParty});
+class CheckoutSheet extends StatefulWidget {
+  const CheckoutSheet({
+    super.key,
+    required this.total,
+    required this.initialReceived,
+    required this.initialMethod,
+    required this.initialNotes,
+    required this.hasParty,
+    required this.smsOffered,
+    this.initialDueDate,
+  });
   final int total;
   final int initialReceived;
   final String initialMethod;
   final String initialNotes;
   final bool hasParty;
 
+  /// Whether this store would text this customer about a sale left unpaid:
+  /// the switch is only worth showing when the answer is yes.
+  final bool smsOffered;
+
+  /// A promise already on the bill, when editing one.
+  final DateTime? initialDueDate;
+
   @override
-  State<_CheckoutSheet> createState() => _CheckoutSheetState();
+  State<CheckoutSheet> createState() => CheckoutSheetState();
 }
 
-class _CheckoutSheetState extends State<_CheckoutSheet> {
+class CheckoutSheetState extends State<CheckoutSheet> {
   late String _method = normalizePaymentMethod(widget.initialMethod);
   late final _received = TextEditingController(text: '${widget.initialReceived}');
   late final _notes = TextEditingController(text: widget.initialNotes);
   List<String> _photos = const [];
   // Note and photo start folded away; a note carried over from a draft opens them.
   late bool _extrasOpen = widget.initialNotes.trim().isNotEmpty;
+
+  /// The promised payment date starts folded away and switched off: most
+  /// sales are settled on the spot, and a date nobody asked for would be a
+  /// promise the shop never took. A bill that already has one opens with it.
+  late bool _dueDateOn = widget.initialDueDate != null;
+  late DateTime _dueDate = widget.initialDueDate ?? nextStoreNoon();
+
+  /// Telling the customer is opt-in, every time: an SMS costs the shop money.
+  bool _sendSms = false;
 
   int get _receivedValue => parseMoney(_received.text);
 
@@ -1740,6 +1875,30 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                         )
                       : const SizedBox.shrink(),
             ),
+            // Both of these are about an unpaid bill, so they appear with
+            // one — and go away again if the cashier takes full payment.
+            if (due > 0) ...[
+              const SizedBox(height: Insets.sm),
+              DueDateSection(
+                on: _dueDateOn,
+                value: _dueDate,
+                onToggle: (v) => setState(() => _dueDateOn = v),
+                onChanged: (v) => setState(() => _dueDate = v),
+              ),
+              if (widget.smsOffered)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
+                  title: Text(context.l10n.smsTellCustomer, style: context.text.titleSmall),
+                  subtitle: Text(
+                    _dueDateOn ? context.l10n.smsSaleWithDateHelp : context.l10n.smsSaleHelp,
+                    style: context.text.bodySmall,
+                  ),
+                  value: _sendSms,
+                  onChanged: (v) => setState(() => _sendSms = v),
+                ),
+            ],
             const SizedBox(height: Insets.md),
             _ExtrasToggle(
               open: _extrasOpen,
@@ -1769,11 +1928,14 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
             GradientButton(
               onPressed: () => Navigator.pop(
                 context,
-                _CheckoutResult(
+                CheckoutResult(
                   received: received.clamp(0, widget.total),
                   method: _method,
                   notes: _notes.text,
                   imageUrl: _photos.isEmpty ? null : _photos.first,
+                  // A promise only means something while something is owed.
+                  dueDate: due > 0 && _dueDateOn ? _dueDate : null,
+                  sendSms: due > 0 && widget.smsOffered && _sendSms,
                 ),
               ),
               icon: AppIcons.check,
@@ -1782,6 +1944,65 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Payment date": off and folded away by default, because most bills are
+/// settled on the spot and a date nobody asked for would be a promise the
+/// shop never took.
+///
+/// Switched on, it offers midday in the shop's own timezone — the next one,
+/// so the default is never a moment already gone — and both the date and the
+/// time can be changed.
+class DueDateSection extends StatelessWidget {
+  const DueDateSection({
+    super.key,
+    required this.on,
+    required this.value,
+    required this.onToggle,
+    required this.onChanged,
+  });
+  final bool on;
+  final DateTime value;
+  final ValueChanged<bool> onToggle;
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          secondary: IconTile(AppIcons.event, size: 36, color: context.status.warning),
+          title: Text(l10n.salePaymentDate, style: context.text.titleSmall),
+          // Folded away, the subtitle still says what was promised, so
+          // nothing is hidden by surprise.
+          subtitle: Text(on ? formatStoreDateTime(value) : l10n.salePaymentDateHelp, style: context.text.bodySmall),
+          value: on,
+          onChanged: onToggle,
+        ),
+        AnimatedCrossFade(
+          duration: const Duration(milliseconds: 200),
+          sizeCurve: Curves.easeOutCubic,
+          crossFadeState: on ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          firstChild: const SizedBox(width: double.infinity),
+          secondChild: Padding(
+            padding: const EdgeInsets.only(top: Insets.xs, bottom: Insets.xs),
+            child: DateTimeField(
+              // The section header above already says "Payment date"; the
+              // field says whose promise it is.
+              label: l10n.salePromisedToPay,
+              value: value,
+              firstDate: DateTime.now().subtract(const Duration(days: 1)),
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

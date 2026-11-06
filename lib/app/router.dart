@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/app_gate.dart';
+import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../features/account/account_screens.dart';
 import '../features/auth/app_lock.dart';
@@ -20,6 +21,7 @@ import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
 import '../features/items/serial_numbers_screen.dart';
 import '../features/more/more_screen.dart';
+import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
 import '../features/parties/party_screens.dart';
@@ -31,6 +33,7 @@ import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_list_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/sms/sms_settings_screen.dart';
 import '../features/staff/staff_screens.dart';
 import '../features/store/invoice_settings_screen.dart';
 import '../features/store/store_screens.dart';
@@ -200,13 +203,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('new', (s) => NewClaimScreen(initialQuery: s.uri.queryParameters['q'])),
         _page(':id', (s) => ClaimDetailScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/notifications', (_) => const NotificationsScreen()),
+      _page('/notifications', (_) => const NotificationsScreen(), routes: [
+        // `extra` carries the row that was tapped, so the page draws at once;
+        // opened cold from a deep link it loads the notification itself.
+        _page(
+          ':id',
+          (s) => NotificationDetailScreen(
+            id: s.pathParameters['id']!,
+            initial: s.extra is AppNotification ? s.extra! as AppNotification : null,
+          ),
+        ),
+      ]),
       _page('/search', (_) => const GlobalSearchScreen()),
       _page('/invitations/:id', (s) => InvitationScreen(id: s.pathParameters['id']!)),
       _page('/categories', (_) => const CategoriesScreen()),
       _page('/units', (_) => const UnitsScreen()),
       _page('/item-settings', (_) => const ItemSettingsScreen()),
       _page('/invoice-settings', (_) => const InvoiceSettingsScreen()),
+      _page('/sms-settings', (_) => const SmsSettingsScreen()),
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
       _page('/api-keys', (_) => const ApiKeysScreen()),

@@ -24,11 +24,22 @@ final unreadCountProvider = FutureProvider.autoDispose<int>((ref) async {
   return json.integer('count');
 });
 
-final _notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) async {
+/// The list, shared with the details page so opening one costs no request.
+final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) async {
   ref.watch(activeStoreIdProvider);
   ref.watch(changesProvider.select((c) => c['notifications'] ?? 0));
   final json = await ref.read(apiClientProvider).getJson('/notifications', query: {'limit': 50});
   return json.objList('data').map(AppNotification.fromJson).toList();
+});
+
+/// One notification by id, for the details page opened cold (a deep link).
+/// Null once it has been read and removed, or if it belongs elsewhere.
+final notificationProvider = FutureProvider.autoDispose.family<AppNotification?, String>((ref, id) async {
+  final list = await ref.watch(notificationsProvider.future);
+  for (final notification in list) {
+    if (notification.id == id) return notification;
+  }
+  return null;
 });
 
 /// Maps a web path from a notification to the app route (ARCHITECTURE.md §10).
@@ -77,7 +88,7 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifications = ref.watch(_notificationsProvider);
+    final notifications = ref.watch(notificationsProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.notifications),
@@ -86,7 +97,7 @@ class NotificationsScreen extends ConsumerWidget {
             onPressed: () async {
               try {
                 await ref.read(apiClientProvider).post('/notifications/read-all');
-                ref.invalidate(_notificationsProvider);
+                ref.invalidate(notificationsProvider);
                 ref.notifyChanged(['notifications']);
               } catch (error) {
                 if (context.mounted) showError(context, error);
@@ -97,10 +108,10 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(_notificationsProvider.future),
+        onRefresh: () => ref.refresh(notificationsProvider.future),
         child: AsyncValueView(
           value: notifications,
-          onRetry: () => ref.invalidate(_notificationsProvider),
+          onRetry: () => ref.invalidate(notificationsProvider),
           data: (list) => list.isEmpty
               ? ListView(children: [
                   const SizedBox(height: 120),
@@ -140,9 +151,8 @@ class NotificationsScreen extends ConsumerWidget {
                             ref.notifyChanged(['notifications']);
                           }).catchError((_) {}));
                         }
-                        final route = appRouteForWebLink(n.link);
-                        if (route != null && context.mounted) await context.push(route);
-                        ref.invalidate(_notificationsProvider);
+                        if (context.mounted) await context.push('/notifications/${n.id}', extra: n);
+                        ref.invalidate(notificationsProvider);
                       },
                     );
                   },

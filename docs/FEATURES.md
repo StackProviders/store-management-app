@@ -28,7 +28,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | 2 | Store management | ✅ | Store settings, members, invitations, leave/delete, API keys, item settings. |
 | 3 | Home | ✅ | Owner/manager dashboard and seller home, charts, quick grid, global search ➕, update-available prompt. |
 | 4 | Items / catalog | ✅ | On-device catalog (offline search/scan), forms, serial manager, stock adjustment, photo search in Items, POS, Price checker and item picker, "create item with this code" on unknown scans, USB/Bluetooth scanners ➕, stock counted by option (Color × Size) ➕ ahead of the web (docs/VARIANT_STOCK_PLAN.md). |
-| 5 | Parties | ✅ | Swipe call / collect, long-press actions, statement PDF ➕. Import from phone contacts: — (needs a contacts plugin). |
+| 5 | Parties | ✅ | Swipe call / collect, long-press actions, statement PDF ➕, customer SMS ➕ (§17). Import from phone contacts: — (needs a contacts plugin). |
 | 6 | Sales (POS) | ✅ | Hardware scanner input, cart autosave and restore ➕, keep-or-discard on leave, invoice PDF A4 / 80 mm, returns, warranty checker. |
 | 7 | Purchases | ✅ | Bulk serial receive, PDF, returns. |
 | 8 | Payments | ✅ | Due-invoice allocation, receipt PDF ➕. |
@@ -39,6 +39,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | 13 | Tools, notifications | ✅ | In-app notifications with deep links. FCM push: ⏳ needs a Firebase project (`PLAN.md` open question 4) and `features.push` on the server. |
 | 14 | Mobile-only | ✅ | App shortcuts, FAB sheet, offline banner, idempotent saves, Bangla UI with Bangla digits, dark mode. Bluetooth ESC/POS printing: ⏳ (printer models, open question 3). Offline sale outbox: — (out of scope, §15). Desktop: — (Phase 11). |
 | 15 | Live data | ✅ | Real-time updates from other devices and the web (`/sync` long-poll, "Live" badge on Home), conditional GETs (`304` when unchanged), lists refresh in place, last-known data offline with its age shown. |
+| 17 | Customer SMS ➕ | ✅ | Text a customer about what they owe, a bill they just ran up, or a payment just taken (bulksmsbd), each with a preview-and-confirm sheet showing the resolved message, its recipient and its billable parts. One control panel: a master switch, a switch per message, and editable English and Bangla wording with placeholder insertion. Bangla by default. Audited per party. Mobile-only: the web has no SMS feature. Needs `BULKSMSBD_API_KEY` / `BULKSMSBD_SENDER_ID` in the server env. |
 | 16 | Look and feel | ✅ | Mobile-first design system (UI_UX.md §2): gradient hero headers, floating glass tab bar, card rows, count-up numbers, shimmer loading, Phosphor icons, Plus Jakarta Sans + Hind Siliguri, premium launcher icon, banking-style lock screen. |
 
 ---
@@ -195,3 +196,71 @@ Legend: ✅ parity · ➕ mobile-only improvement
 - Visual-search **re-indexing** (`reindexItemImagesAction`): an admin/batch task, stays on web.
 - Developer docs page content (`/developers`): the app only manages API keys.
 - Offline **creation** of sales (an outbox for queued sales). Planned as an optional Phase 10 item after the online flow is solid, because invoice numbering and stock checks are server-side.
+
+## 17. Customer SMS ➕ (mobile-only)
+
+The web app has no SMS feature; this is the app's own, with its endpoints added
+to the mobile API (`../store-management/docs/mobile-api/API_CONTRACT.md` §15).
+Bangla is the default language, and the shipped Bangla wording is what a
+Bangladeshi shopkeeper would send rather than a translation of the English.
+
+| Mobile | Capabilities | Perm |
+| --- | --- | --- |
+| **Party detail → Due reminder** card | ✅ Text a customer their balance · ✅ last-send line (sent / failed, with the gateway's reason) · ✅ full history per party, each row labelled with which message it was. Hidden unless the customer owes money and the store has that message on; a customer with no usable phone number keeps the card but not the button, and says why | `parties:update` |
+| **Parties list** long-press → Send SMS | ✅ The same sheet from the list | `parties:update` |
+| **At the counter** (checkout sheet) | ✅ A **Payment date** switch, folded away and off by default, that takes when the customer promised to settle — offering the next midday in the shop's own timezone, with both the date and the time editable · ✅ a **Text the customer** switch, off by default, that sends the message on confirm with no second approval step · both appear only while the bill is unpaid, and the message switch only where this store would really text this customer | `sales:create` · `parties:update` |
+| **After a sale** (POS success sheet) | ✅ "Text the customer" when the sale left a due and nothing was sent at the counter · ✅ opt-in receipt for a sale paid in full · the message names the bill total, what was paid and what is still owed, and `{due}` is that bill's own balance so the three figures agree · offered only for a saved customer with a usable number, never for a walk-in or a draft | `parties:update` |
+| **When collecting a payment** | ✅ A **Text the customer** switch on the payment form, off by default, for money coming in from a customer this store would text; on save it sends what was taken and what is still owed | `parties:update` |
+| **Preview and confirm sheet** | ✅ The message as the **server** resolved it · ✅ editable before sending · ✅ English / বাংলা toggle · ✅ live character count, part count and a unicode badge naming the character that forced it · ✅ the recipient number as the gateway will dial it | `parties:update` |
+| **More → Customer SMS** | ✅ A master switch, then one switch per moment in the shop's day (due reminder, sale with a due, paid-in-full receipt, payment received) that reads as **disabled** while the master is off · ✅ default language · ✅ English and Bangla wording behind a disclosure — a sale left unpaid keeps two, with and without a promised date, under its one switch · ✅ tap-to-insert placeholders scoped to what that message can fill, and a live worked example · ✅ server-side validation (422 lands on the field) · read-only for a member who may not edit | read: `parties:read` · edit: `organization:update` |
+| **Sale detail** | ✅ Shows what the customer promised, in the shop's own timezone | `sales:read` |
+| **Notifications** | ✅ An owner or manager is told when a customer promises a payment date, and again on the day it comes due: who, how much, by when, and the number to ring, in the store's own language (Bangla by default) · ✅ tapping one opens a **details page** with that bill's customer, balance and promise, and Call / Customer / Collect payment one tap away | owner · manager |
+| **On the promised day** | ✅ The shop is notified, and the customer is texted that it is due today — once per bill, skipped if it was settled meanwhile, and switchable off (`Due today reminder`). The only message the app sends without someone tapping Send | — |
+
+**Notifications were invisible, and are not any more.** Store-wide
+notifications are written with `userId: undefined`, which Prisma leaves out of
+the document entirely; the read filter asked for `userId: null`, and on
+MongoDB that does not match a missing field. Every store-wide notification
+ever written was therefore hidden in the app — months of low-stock alerts, and
+then the promised-payment ones — and the bell badge sat at zero. Fixed in
+`queries/notifications.ts`, which now matches both shapes so the history
+appears without a migration. The same trap would have made the day-of sweep
+find nothing; both are pinned by tests.
+
+**A promised payment date.** Taking one at the counter is a switch that starts
+folded away and off: most bills are settled on the spot, and a date nobody
+asked for would be a promise the shop never took. Switched on it offers the
+**next midday in the shop's timezone** — today's if midday has not passed,
+tomorrow's if it has, so the default is never a moment already gone — and both
+the date and the time can be changed. It travels as UTC and is chosen and shown
+as the shop's wall clock (`core/utils/dates.dart`), so "12:00" means midday in
+the shop even on a phone set to another timezone (an emulator on UTC, say).
+A sale that carries one uses the dated SMS wording, and tells the store's
+owners and managers that a promise was made.
+
+**A failed SMS never touches the money.** The sale or the payment is saved by
+its own request and committed first; the message is a separate request on top
+of it, offered after the fact. Dismissing the sheet changes nothing, and a
+gateway that is down, an unwhitelisted IP or an empty SMS balance cannot fail
+or undo work at the counter. Every attempt is recorded either way.
+
+**Money and alphabet.** An SMS of GSM-7 characters carries 160 per part; any
+Bangla letter (or a `৳`) makes the whole message unicode at 70 per part, and
+the gateway charges per part. `lib/core/utils/sms_text.dart` mirrors the
+server's measurement so the counter keeps up with typing, and the same cases
+are pinned in both repos' tests. `{due}` is `Tk 1,25,000` in English and
+`৳১,২৫,০০০` in Bangla for exactly this reason.
+
+**Not sending twice.** A sale or a payment gets one message, ever; a due
+reminder may be repeated but not with the same words inside two minutes. Every
+send also carries an `Idempotency-Key`, so a retried request replays one
+response.
+
+**Numbers typed in বাংলা.** Every numeric field normalises Bangla digits
+(০-৯) to 0-9 as they arrive (`DigitsInputFormatter`), and every number read
+back out of a field is parsed with `parseWholeNumber` / `parseDecimal`, which
+read both scripts. Before this, a phone set to বাংলা typed amounts that never
+appeared (`FilteringTextInputFormatter.digitsOnly` is `[0-9]` only), and the
+three fields that had no formatter at all — a party's opening balance, a custom
+warranty period, a loan's interest — accepted Bangla digits, displayed them,
+and then failed their own validator or silently saved 0.

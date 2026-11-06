@@ -1000,6 +1000,7 @@ class Sale {
     required this.id,
     required this.invoiceNumber,
     this.invoiceDate,
+    this.dueDate,
     this.createdAt,
     this.partyId,
     required this.partyName,
@@ -1033,6 +1034,11 @@ class Sale {
   final String id;
   final String invoiceNumber;
   final DateTime? invoiceDate;
+
+  /// When the customer promised to settle the balance, if a promise was
+  /// taken. UTC; read and shown in the store's timezone
+  /// (`core/utils/dates.dart`).
+  final DateTime? dueDate;
   final DateTime? createdAt;
   final String? partyId;
   final String partyName;
@@ -1093,6 +1099,7 @@ class Sale {
         id: json.str('id'),
         invoiceNumber: json.str('invoiceNumber'),
         invoiceDate: json.date('invoiceDate'),
+        dueDate: json.date('dueDate'),
         createdAt: json.date('createdAt'),
         partyId: json.strOrNull('partyId'),
         partyName: json.str('partyName', 'Cash Customer'),
@@ -1914,4 +1921,282 @@ class StoreMember {
       image: user.strOrNull('image'),
     );
   }
+}
+
+/// Which customer SMS this store sends, and how each is worded
+/// (`GET /sms/settings`, API_CONTRACT §15). The server holds the same record
+/// in `organization.metadata.smsSettings`; keep the two in step.
+///
+/// Two levels of switch: [enabled] is the store's master, and [events] turns
+/// each message on or off under it. The settings screen shows the per-message
+/// switches as disabled while the master is off, so "on" never quietly means
+/// "on, but nothing happens".
+class SmsSettings {
+  const SmsSettings({
+    this.enabled = true,
+    this.defaultLanguage = 'bn',
+    this.events = const {},
+    this.templates = const {},
+    this.configured = false,
+    this.placeholders = const {},
+    this.kinds = smsKinds,
+    this.templateMaxLength = 480,
+  });
+
+  /// The master switch. Off means this store sends no customer SMS at all.
+  final bool enabled;
+
+  /// `en` or `bn`: which template is used, and which the confirm sheet opens on.
+  final String defaultLanguage;
+
+  /// Event name (`dueReminder`, `saleDue`, `salePaid`, `paymentReceived`) → on.
+  final Map<String, bool> events;
+
+  /// Template field (`saleDueBn`) → its text.
+  final Map<String, String> templates;
+
+  /// Read-only: whether the server has gateway credentials at all. False
+  /// means nobody can send until the API key is set in the server env.
+  final bool configured;
+
+  /// Message kind → the placeholders the server can fill for it. A sale
+  /// message can name the bill total; a due reminder cannot.
+  final Map<String, List<String>> placeholders;
+
+  /// The message kinds the server knows, in the order to show them.
+  final List<String> kinds;
+  final int templateMaxLength;
+
+  /// The kinds this app knows about, if the server sends none.
+  static const smsKinds = [
+    'due_reminder',
+    'sale_due',
+    'sale_due_dated',
+    'sale_paid',
+    'payment_due_today',
+    'payment_received',
+  ];
+
+  /// `sale_due_dated` → `saleDueDated`, the key its templates live under.
+  static String base(String kind) => switch (kind) {
+        'sale_due' => 'saleDue',
+        'sale_due_dated' => 'saleDueDated',
+        'sale_paid' => 'salePaid',
+        'payment_due_today' => 'dueToday',
+        'payment_received' => 'paymentReceived',
+        _ => 'dueReminder',
+      };
+
+  /// The switch a kind answers to.
+  ///
+  /// A sale left unpaid has two wordings — with and without a promised
+  /// payment date — but it is one moment in the shop's day, so it has one
+  /// switch (server: `eventKey` in `lib/zod-schema/sms-settings-schema.ts`).
+  static String eventOf(String kind) => switch (kind) {
+        'sale_due' || 'sale_due_dated' => 'saleDue',
+        'sale_paid' => 'salePaid',
+        'payment_due_today' => 'dueToday',
+        'payment_received' => 'paymentReceived',
+        _ => 'dueReminder',
+      };
+
+  /// The kinds the server knows, grouped by the switch that governs them, in
+  /// the order the server listed them.
+  List<(String event, List<String> kinds)> get eventGroups {
+    final groups = <String, List<String>>{};
+    for (final kind in kinds) {
+      (groups[eventOf(kind)] ??= []).add(kind);
+    }
+    return [for (final entry in groups.entries) (entry.key, entry.value)];
+  }
+
+  static String templateField(String kind, String language) => '${base(kind)}${language == 'bn' ? 'Bn' : 'En'}';
+
+  String template(String kind, String language) => templates[templateField(kind, language)] ?? '';
+
+  /// Whether this one message is switched on, ignoring the master.
+  bool eventOn(String kind) => events[eventOf(kind)] ?? false;
+
+  /// Whether [kind] can actually be sent: the server is set up, the master is
+  /// on, and this message is on.
+  bool canSend(String kind) => enabled && configured && eventOn(kind);
+
+  /// Whether anything at all can be sent (the SMS card and menu entries).
+  bool get anyEnabled => enabled && configured && events.values.any((on) => on);
+
+  List<String> placeholdersFor(String kind) => placeholders[kind] ?? const [];
+
+  factory SmsSettings.fromJson(Json json) {
+    final rawEvents = json.obj('events');
+    final rawTemplates = json.obj('templates');
+    final rawPlaceholders = json.obj('placeholders');
+    final kinds = json.strList('kinds');
+    return SmsSettings(
+      enabled: json.boolean('enabled', true),
+      defaultLanguage: json.str('defaultLanguage', 'bn') == 'en' ? 'en' : 'bn',
+      events: {for (final e in rawEvents.entries) e.key: e.value == true},
+      templates: {for (final e in rawTemplates.entries) e.key: e.value?.toString() ?? ''},
+      configured: json.boolean('configured'),
+      placeholders: {for (final e in rawPlaceholders.entries) e.key: rawPlaceholders.strList(e.key)},
+      kinds: kinds.isEmpty ? smsKinds : kinds,
+      templateMaxLength: json.integer('templateMaxLength', 480),
+    );
+  }
+
+  /// The whole record, as `PUT /sms/settings` expects it. The read-only
+  /// fields the server adds (`configured`, `placeholders`) are left out.
+  Json toJson() => {
+        'enabled': enabled,
+        'defaultLanguage': defaultLanguage,
+        'events': events,
+        'templates': templates,
+      };
+
+  SmsSettings copyWith({
+    bool? enabled,
+    String? defaultLanguage,
+    Map<String, bool>? events,
+    Map<String, String>? templates,
+  }) =>
+      SmsSettings(
+        enabled: enabled ?? this.enabled,
+        defaultLanguage: defaultLanguage ?? this.defaultLanguage,
+        events: events ?? this.events,
+        templates: templates ?? this.templates,
+        configured: configured,
+        placeholders: placeholders,
+        kinds: kinds,
+        templateMaxLength: templateMaxLength,
+      );
+
+  SmsSettings withEvent(String kind, bool on) => copyWith(events: {...events, eventOf(kind): on});
+
+  SmsSettings withTemplate(String kind, String language, String text) =>
+      copyWith(templates: {...templates, templateField(kind, language): text});
+}
+
+/// Exactly what the server would send about one party, sale or payment
+/// (`GET /sms/…/preview`): the resolved text, the number it goes to, and what
+/// it will cost in parts. The app shows this before sending and never renders
+/// the message itself.
+class SmsPreview {
+  const SmsPreview({
+    required this.kind,
+    required this.partyId,
+    required this.partyName,
+    required this.due,
+    required this.language,
+    required this.body,
+    required this.to,
+    required this.toDisplay,
+    required this.encoding,
+    required this.segments,
+    required this.canSend,
+    this.reason,
+    this.unicodeTrigger,
+    this.alreadySentAt,
+  });
+
+  /// `due_reminder` · `sale_due` · `sale_paid` · `payment_received`.
+  final String kind;
+  final String partyId;
+  final String partyName;
+
+  /// What `{due}` meant for this message, BDT major units.
+  final int due;
+  final String language;
+  final String body;
+
+  /// Normalised recipient; null when the saved number is unusable.
+  final String? to;
+  final String? toDisplay;
+  final String encoding;
+  final int segments;
+  final bool canSend;
+
+  /// `disabled` · `event_off` · `not_configured` · `not_customer` ·
+  /// `no_due` · `phone_missing` · `phone_invalid`.
+  final String? reason;
+
+  /// The character that forced unicode, when one did.
+  final String? unicodeTrigger;
+
+  /// When this sale or payment was already texted about, if it was.
+  final DateTime? alreadySentAt;
+
+  factory SmsPreview.fromJson(Json json) {
+    final party = json.obj('party');
+    return SmsPreview(
+      kind: json.str('kind', 'due_reminder'),
+      partyId: party.str('id'),
+      partyName: party.str('name'),
+      due: party.integer('due'),
+      language: json.str('language', 'bn'),
+      body: json.str('body'),
+      to: json.strOrNull('to'),
+      toDisplay: json.strOrNull('toDisplay'),
+      encoding: json.str('encoding', 'gsm7'),
+      segments: json.integer('segments', 1),
+      canSend: json.boolean('canSend'),
+      reason: json.strOrNull('reason'),
+      unicodeTrigger: json.strOrNull('unicodeTrigger'),
+      alreadySentAt: json.date('alreadySentAt'),
+    );
+  }
+}
+
+
+/// One SMS this store sent, as the server recorded it
+/// (`GET /sms/parties/:id/messages`). The audit trail behind the "last sent"
+/// line on a party.
+class SmsMessageLog {
+  const SmsMessageLog({
+    required this.id,
+    required this.kind,
+    required this.language,
+    required this.toDisplay,
+    required this.body,
+    required this.segments,
+    required this.status,
+    this.dueAmount = 0,
+    this.encoding = 'gsm7',
+    this.errorMessage,
+    this.sentByName,
+    this.createdAt,
+  });
+
+  final String id;
+
+  /// Which message this was: `due_reminder` · `sale_due` · `sale_paid` ·
+  /// `payment_received`.
+  final String kind;
+  final String language;
+  final String toDisplay;
+  final String body;
+  final int segments;
+
+  /// `sent` · `simulated` (the server's dry-run mode) · `failed`.
+  final String status;
+  final int dueAmount;
+  final String encoding;
+  final String? errorMessage;
+  final String? sentByName;
+  final DateTime? createdAt;
+
+  bool get delivered => status == 'sent' || status == 'simulated';
+
+  factory SmsMessageLog.fromJson(Json json) => SmsMessageLog(
+        id: json.str('id'),
+        kind: json.str('kind', 'due_reminder'),
+        language: json.str('language', 'bn'),
+        toDisplay: json.str('toDisplay', json.str('to')),
+        body: json.str('body'),
+        segments: json.integer('segments', 1),
+        status: json.str('status', 'sent'),
+        dueAmount: json.integer('dueAmount'),
+        encoding: json.str('encoding', 'gsm7'),
+        errorMessage: json.strOrNull('errorMessage'),
+        sentByName: json.objOrNull('sentBy')?.strOrNull('name'),
+        createdAt: json.date('createdAt'),
+      );
 }

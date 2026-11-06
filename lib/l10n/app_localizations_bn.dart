@@ -4757,4 +4757,271 @@ class AppLocalizationsBn extends AppLocalizations {
   String combinationPicked(String label) {
     return '$label বাছা হয়েছে';
   }
+
+  @override
+  String get smsSendTitle => 'বাকির রিমাইন্ডার পাঠান';
+
+  @override
+  String get smsSendButton => 'এসএমএস পাঠান';
+
+  @override
+  String get smsMessageLabel => 'মেসেজ';
+
+  @override
+  String smsTo(String phone) {
+    return 'প্রাপক $phone';
+  }
+
+  @override
+  String smsDueLine(String amount) {
+    return 'বাকি $amount';
+  }
+
+  @override
+  String smsCharacterCount(int count, int perPart) {
+    return '$count / $perPart অক্ষর';
+  }
+
+  @override
+  String smsPartCount(int count) {
+    return '$countটি এসএমএস';
+  }
+
+  @override
+  String get smsUnicodeBadge => 'ইউনিকোড';
+
+  @override
+  String smsUnicodeBecause(String character) {
+    return '“$character” অক্ষরটি থাকায় মেসেজটি ইউনিকোড হয়েক্ষে, তাই প্রতি পার্টে ১৬০ নয়, ৭০ অক্ষর ধরেখ4';
+  }
+
+  @override
+  String get smsBlockedPhoneMissing =>
+      'এই কাস্টমারের কোনো ফোন নম্বর সেভ করা নেই।';
+
+  @override
+  String get smsBlockedPhoneInvalid =>
+      'এই ফোন নম্বরটি সঠিক বাংলাদেশি মোবাইল নম্বর নয়।';
+
+  @override
+  String get smsBlockedNoDue => 'এই কাস্টমারকে জানানোর মতো কোনো বাকি নেই।';
+
+  @override
+  String get smsBlockedNotCustomer => 'এই মেসেজগুলো কেবল কাস্টমারকে পাঠানো হয়।';
+
+  @override
+  String get smsBlockedDisabled => 'এই দোকানের কাস্টমার এসএমএস বন্ধ করা আছে।';
+
+  @override
+  String get smsBlockedNotConfigured => 'সার্ভারে এখনো এসএমএস সেটআপ করা হয়নি।';
+
+  @override
+  String get smsAddPhoneAction => 'ফোন নম্বর যোগ করুন';
+
+  @override
+  String get smsOpenSettingsAction => 'এসএমএস সেটিংস খুলুন';
+
+  @override
+  String get smsSettingsTitle => 'কাস্টমার এসএমএস';
+
+  @override
+  String get smsSettingsHelp =>
+      'আপনার কাস্টমারকে তাঁর বিল, পেমেন্ট আর বাকির কথা যেভাবে জানানো হয়। দোকানের নাম, কাস্টমারের নাম আর টাকার অঙ্ক পাঠানোর সময় বসিয়ে দেওয়া হয়।';
+
+  @override
+  String get smsNotConfiguredTitle => 'এখনো সেটআপ হয়নি';
+
+  @override
+  String get smsNotConfiguredBody =>
+      'সার্ভারে এসএমএস গেটওয়ের কি দেওয়া নেই, তাই কিছু পাঠানো যাবে না। আপনার লেখা সেভ হয়ে আছে।';
+
+  @override
+  String get smsEnabledLabel => 'কাস্টমারকে এসএমএস পাঠানো';
+
+  @override
+  String get smsEnabledHelp =>
+      'মূল স্থুয়ি। বন্ধ থাকলে নিচে যাই সেট করা হোক, কিছুই যাবে না।';
+
+  @override
+  String get smsDefaultLanguage => 'ডিফল্ট ভাষা';
+
+  @override
+  String smsTemplateFor(String language) {
+    return '$language মেসেজ';
+  }
+
+  @override
+  String get smsInsertHint => 'ট্যাপ করে বসান:';
+
+  @override
+  String get smsExampleLabel => 'উদাহরণ';
+
+  @override
+  String smsTooLong(int max) {
+    return 'মেসেজ $max অক্ষরের মধ্যে রাখুন।';
+  }
+
+  @override
+  String get smsPlaceholderStore => 'আপনার দোকানের নাম';
+
+  @override
+  String get smsPlaceholderName => 'কাস্টমারের নাম';
+
+  @override
+  String get smsPlaceholderDue => 'বাকি টাকার পরিমাণ';
+
+  @override
+  String get smsPlaceholderDate => 'আজের তারিখ';
+
+  @override
+  String get smsPlaceholderStorePhone => 'ইনভয়েস সেটিংসের দোকানের ফোন';
+
+  @override
+  String get smsDueReminderSection => 'বাকির রিমাইন্ডার';
+
+  @override
+  String get smsNeverSent => 'এখনো কোনো রিমাইন্ডার পাঠানো হয়নি';
+
+  @override
+  String smsLastSent(String when) {
+    return 'শেষ পাঠানো $when';
+  }
+
+  @override
+  String smsLastFailed(String when) {
+    return '$when শেষ বার পাঠাতে ব্যর্থ হয়েছে';
+  }
+
+  @override
+  String smsHistoryLink(int count) {
+    return '$countটি রিমাইন্ডার পাঠানো হয়েছে';
+  }
+
+  @override
+  String get smsHistoryTitle => 'পাঠানো রিমাইন্ডার';
+
+  @override
+  String get smsStatusSent => 'পাঠানো হয়েছে';
+
+  @override
+  String get smsStatusSimulated => 'পরীক্ষা';
+
+  @override
+  String get smsStatusFailed => 'ব্যর্থ';
+
+  @override
+  String get smsSent => 'রিমাইন্ডার পাঠানো হয়েছে';
+
+  @override
+  String get smsSimulated => 'পরীক্ষা মোড: আসলে কিছু পাঠানো হয়নি';
+
+  @override
+  String get smsSaleTitle => 'এই বিলের কথা কাস্টমারকে জানান';
+
+  @override
+  String get smsPaymentTitle => 'এই পেমেন্টের কথা কাস্টমারকে জানান';
+
+  @override
+  String get smsTellCustomer => 'কাস্টমারকে এসএমএস করুন';
+
+  @override
+  String get smsPaidLine => 'সম্পূর্ণ পরিশোধিত';
+
+  @override
+  String get smsEventsSection => 'কোন মেসেজ পাঠাবেন';
+
+  @override
+  String get smsEventsDisabledNote =>
+      'এগুলো ব্যবহার করতে উপরের এসএমএস পাঠানো চালু করুন।';
+
+  @override
+  String get smsEventDueReminder => 'বাকির রিমাইন্ডার';
+
+  @override
+  String get smsEventDueReminderHelp =>
+      'বাকি আছে এমন কাস্টমারের পাতায় ট্যাপ করলে পাঠানো হয়।';
+
+  @override
+  String get smsEventSaleDue => 'বাকি রেখে বিক্রয়';
+
+  @override
+  String get smsEventSaleDueHelp =>
+      'বাকি রেখে বিক্রয়ের পর অফার করা হয়: মোট, জমা, বাকি।';
+
+  @override
+  String get smsEventSalePaid => 'সম্পূর্ণ পরিশোধের রিসিপ্ট';
+
+  @override
+  String get smsEventSalePaidHelp =>
+      'বাকি নেই এমন বিক্রয়ের পর অফার হয়। প্রতিটি বিক্রয়ে একটি এসএমএস খরচ হবে।';
+
+  @override
+  String get smsEventPayment => 'পেমেন্ট পেলে';
+
+  @override
+  String get smsEventPaymentHelp =>
+      'টাকা নেওয়ার পর অফার হয়: কত নিলেন, কত বাকি আছে।';
+
+  @override
+  String get smsEditWording => 'মেসেজের লেখা বদলান';
+
+  @override
+  String get smsHideWording => 'লেখা লুকান';
+
+  @override
+  String get smsBlockedEventOff => 'এসএমএস সেটিংসে এই মেসেজটি বন্ধ আছে।';
+
+  @override
+  String get smsPlaceholderTotal => 'বিলের মোট';
+
+  @override
+  String get smsPlaceholderReceived => 'কাস্টমার যত জমা দিয়েছেন';
+
+  @override
+  String get smsPlaceholderInvoice => 'ইনভয়স নম্বর';
+
+  @override
+  String get smsPlaceholderReference => 'রিসিপ্ট বা রেফারেন্স নম্বর';
+
+  @override
+  String get salePaymentDate => 'পেমেন্টের তারিখ';
+
+  @override
+  String get salePaymentDateHelp => 'কাস্টমার পরে দিলে তারিখ নিয়ে রাখুন';
+
+  @override
+  String salePromisedOn(String when) {
+    return '$when-এ দেওয়ার কথা';
+  }
+
+  @override
+  String get salePromisedToPay => 'কাস্টমার দিতে চেয়েছেন';
+
+  @override
+  String get smsSaleHelp => 'মোট, জমা আর বাকি কত — জানিয়ে দেবে';
+
+  @override
+  String get smsSaleWithDateHelp => 'বাকি কত আর কোন তারিখে দেবেন — জানিয়ে দেবে';
+
+  @override
+  String get smsPaymentHelp => 'কত নিলেন আর কত বাকি — জানিয়ে দেবে';
+
+  @override
+  String get smsEventSaleDueDated => 'পেমেন্টের তারিখ সহ';
+
+  @override
+  String get notificationTitle => 'নোটিফিকেশন';
+
+  @override
+  String get notificationGone => 'এই নোটিফিকেশনটি আর নেই';
+
+  @override
+  String get notificationOpen => 'খুলুন';
+
+  @override
+  String get smsEventDueToday => 'আজ পেমেন্টের রিমাইন্ডার';
+
+  @override
+  String get smsEventDueTodayHelp =>
+      'কাস্টমার যেদিন দেওয়ার কথা, সেদিন নিজে থেকেই যায় — প্রতি বিলে একবার';
 }

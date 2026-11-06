@@ -8485,6 +8485,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label} picked'**
   String combinationPicked(String label);
+
+  /// No description provided for @smsSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send due reminder'**
+  String get smsSendTitle;
+
+  /// No description provided for @smsSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send SMS'**
+  String get smsSendButton;
+
+  /// No description provided for @smsMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get smsMessageLabel;
+
+  /// No description provided for @smsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {phone}'**
+  String smsTo(String phone);
+
+  /// No description provided for @smsDueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {amount}'**
+  String smsDueLine(String amount);
+
+  /// No description provided for @smsCharacterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {perPart} characters'**
+  String smsCharacterCount(int count, int perPart);
+
+  /// No description provided for @smsPartCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No SMS} =1{1 SMS} other{{count} SMS}}'**
+  String smsPartCount(int count);
+
+  /// No description provided for @smsUnicodeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Unicode'**
+  String get smsUnicodeBadge;
+
+  /// No description provided for @smsUnicodeBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'“{character}” makes this a unicode message, so each part holds 70 characters instead of 160.'**
+  String smsUnicodeBecause(String character);
+
+  /// No description provided for @smsBlockedPhoneMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no phone number saved.'**
+  String get smsBlockedPhoneMissing;
+
+  /// No description provided for @smsBlockedPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is not a valid Bangladeshi mobile number.'**
+  String get smsBlockedPhoneInvalid;
+
+  /// No description provided for @smsBlockedNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing due to tell this customer about.'**
+  String get smsBlockedNoDue;
+
+  /// No description provided for @smsBlockedNotCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'These messages are only sent to customers.'**
+  String get smsBlockedNotCustomer;
+
+  /// No description provided for @smsBlockedDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer SMS is turned off for this store.'**
+  String get smsBlockedDisabled;
+
+  /// No description provided for @smsBlockedNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS sending is not set up on the server yet.'**
+  String get smsBlockedNotConfigured;
+
+  /// No description provided for @smsAddPhoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone number'**
+  String get smsAddPhoneAction;
+
+  /// No description provided for @smsOpenSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SMS settings'**
+  String get smsOpenSettingsAction;
+
+  /// No description provided for @smsSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer SMS'**
+  String get smsSettingsTitle;
+
+  /// No description provided for @smsSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What your customers are told about their bills, their payments and what they owe. The store name, their name and the amounts are filled in as each message is sent.'**
+  String get smsSettingsHelp;
+
+  /// No description provided for @smsNotConfiguredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet'**
+  String get smsNotConfiguredTitle;
+
+  /// No description provided for @smsNotConfiguredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The SMS gateway key is missing on the server, so nothing can be sent. Your wording is still saved.'**
+  String get smsNotConfiguredBody;
+
+  /// No description provided for @smsEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send customer SMS'**
+  String get smsEnabledLabel;
+
+  /// No description provided for @smsEnabledHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The master switch. Off sends nothing at all, whatever is set below.'**
+  String get smsEnabledHelp;
+
+  /// No description provided for @smsDefaultLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Default language'**
+  String get smsDefaultLanguage;
+
+  /// No description provided for @smsTemplateFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} message'**
+  String smsTemplateFor(String language);
+
+  /// No description provided for @smsInsertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to insert:'**
+  String get smsInsertHint;
+
+  /// No description provided for @smsExampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get smsExampleLabel;
+
+  /// No description provided for @smsTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the message under {max} characters.'**
+  String smsTooLong(int max);
+
+  /// No description provided for @smsPlaceholderStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store\'s name'**
+  String get smsPlaceholderStore;
+
+  /// No description provided for @smsPlaceholderName.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s name'**
+  String get smsPlaceholderName;
+
+  /// No description provided for @smsPlaceholderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'What they owe, with the currency'**
+  String get smsPlaceholderDue;
+
+  /// No description provided for @smsPlaceholderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s date'**
+  String get smsPlaceholderDate;
+
+  /// No description provided for @smsPlaceholderStorePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store phone from invoice settings'**
+  String get smsPlaceholderStorePhone;
+
+  /// No description provided for @smsDueReminderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminder'**
+  String get smsDueReminderSection;
+
+  /// No description provided for @smsNeverSent.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder sent yet'**
+  String get smsNeverSent;
+
+  /// No description provided for @smsLastSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent {when}'**
+  String smsLastSent(String when);
+
+  /// No description provided for @smsLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt {when} failed'**
+  String smsLastFailed(String when);
+
+  /// No description provided for @smsHistoryLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reminder sent} other{{count} reminders sent}}'**
+  String smsHistoryLink(int count);
+
+  /// No description provided for @smsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent reminders'**
+  String get smsHistoryTitle;
+
+  /// No description provided for @smsStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get smsStatusSent;
+
+  /// No description provided for @smsStatusSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get smsStatusSimulated;
+
+  /// No description provided for @smsStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get smsStatusFailed;
+
+  /// No description provided for @smsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder sent'**
+  String get smsSent;
+
+  /// No description provided for @smsSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode: nothing was actually sent'**
+  String get smsSimulated;
+
+  /// No description provided for @smsSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the customer about this bill'**
+  String get smsSaleTitle;
+
+  /// No description provided for @smsPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the customer about this payment'**
+  String get smsPaymentTitle;
+
+  /// No description provided for @smsTellCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Text the customer'**
+  String get smsTellCustomer;
+
+  /// No description provided for @smsPaidLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get smsPaidLine;
+
+  /// No description provided for @smsEventsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Which messages to send'**
+  String get smsEventsSection;
+
+  /// No description provided for @smsEventsDisabledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Send customer SMS above to use these.'**
+  String get smsEventsDisabledNote;
+
+  /// No description provided for @smsEventDueReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminder'**
+  String get smsEventDueReminder;
+
+  /// No description provided for @smsEventDueReminderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent when you tap it on a customer who owes you.'**
+  String get smsEventDueReminderHelp;
+
+  /// No description provided for @smsEventSaleDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale with a due'**
+  String get smsEventSaleDue;
+
+  /// No description provided for @smsEventSaleDueHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered after a sale that left a balance: total, paid, still owing.'**
+  String get smsEventSaleDueHelp;
+
+  /// No description provided for @smsEventSalePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid-in-full receipt'**
+  String get smsEventSalePaid;
+
+  /// No description provided for @smsEventSalePaidHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered after a sale with nothing left to pay. Costs an SMS on every such sale.'**
+  String get smsEventSalePaidHelp;
+
+  /// No description provided for @smsEventPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get smsEventPayment;
+
+  /// No description provided for @smsEventPaymentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered after you collect money: what you took, what is left.'**
+  String get smsEventPaymentHelp;
+
+  /// No description provided for @smsEditWording.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the wording'**
+  String get smsEditWording;
+
+  /// No description provided for @smsHideWording.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the wording'**
+  String get smsHideWording;
+
+  /// No description provided for @smsBlockedEventOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This message is turned off in SMS settings.'**
+  String get smsBlockedEventOff;
+
+  /// No description provided for @smsPlaceholderTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill total'**
+  String get smsPlaceholderTotal;
+
+  /// No description provided for @smsPlaceholderReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'What the customer paid'**
+  String get smsPlaceholderReceived;
+
+  /// No description provided for @smsPlaceholderInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'The invoice number'**
+  String get smsPlaceholderInvoice;
+
+  /// No description provided for @smsPlaceholderReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt or reference number'**
+  String get smsPlaceholderReference;
+
+  /// No description provided for @salePaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date'**
+  String get salePaymentDate;
+
+  /// No description provided for @salePaymentDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a date if the customer will pay later'**
+  String get salePaymentDateHelp;
+
+  /// No description provided for @salePromisedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised {when}'**
+  String salePromisedOn(String when);
+
+  /// No description provided for @salePromisedToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer promised to pay'**
+  String get salePromisedToPay;
+
+  /// No description provided for @smsSaleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells them the total, what they paid, and what is left'**
+  String get smsSaleHelp;
+
+  /// No description provided for @smsSaleWithDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells them what is left and the date they promised'**
+  String get smsSaleWithDateHelp;
+
+  /// No description provided for @smsPaymentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells them what you took and what is still owed'**
+  String get smsPaymentHelp;
+
+  /// No description provided for @smsEventSaleDueDated.
+  ///
+  /// In en, this message translates to:
+  /// **'With a payment date'**
+  String get smsEventSaleDueDated;
+
+  /// No description provided for @notificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notificationTitle;
+
+  /// No description provided for @notificationGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification is no longer here'**
+  String get notificationGone;
+
+  /// No description provided for @notificationOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get notificationOpen;
+
+  /// No description provided for @smsEventDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today reminder'**
+  String get smsEventDueToday;
+
+  /// No description provided for @smsEventDueTodayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent automatically on the day a customer promised to pay, once per bill'**
+  String get smsEventDueTodayHelp;
 }
 
 class _AppLocalizationsDelegate

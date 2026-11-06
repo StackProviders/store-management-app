@@ -95,6 +95,8 @@ Map<String, Object> saleDetail() => {
         'total': 15800,
         'receivedAmount': 10000,
         'due': 5800,
+        // A bill left part-paid with a promise taken at the counter.
+        'dueDate': '2026-11-12T06:00:00.000Z',
         'status': 'completed',
         'paymentStatus': 'partial',
         'paymentMethod': 'bkash',
@@ -324,4 +326,81 @@ Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false
       '/parties/p3/transactions': (_) => partyActivity(),
       '/parties': (_) => page(parties()),
       '/catalog/sync': (_) => {'data': {'serverTime': DateTime.now().toIso8601String(), 'items': items(), 'categories': categories(), 'units': <Object>[], 'ids': items().map((e) => e['id']).toList()}},
+      '/sms/settings': (_) => smsSettings(),
+      '/sms/parties/p3/preview': (_) => smsPreview(),
+      '/sms/parties/p3/messages': (_) => {'data': [smsMessage()]},
+    };
+
+/// Customer SMS (API_CONTRACT §15): a store with every message on and both
+/// templates worded, and a server that can send.
+Map<String, Object> smsSettings({bool enabled = true, bool configured = true, Map<String, Object>? events}) => {
+      'data': {
+        'enabled': enabled,
+        'configured': configured,
+        'defaultLanguage': 'en',
+        'events': {
+          'dueReminder': true,
+          'saleDue': true,
+          'salePaid': true,
+          'dueToday': true,
+          'paymentReceived': true,
+          ...?events,
+        },
+        'templates': {
+          'dueReminderEn': 'Dear {name}, your due at {store} is {due}. Please clear it at your earliest convenience. Thank you.',
+          'dueReminderBn': 'প্রিয় {name}, {store}-এ আপনার বাকি {due}। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।',
+          'saleDueEn': '{store}: bill {total}, paid {received}, due {due}. Thank you.',
+          'saleDueBn': '{store}: বিল {total}, জমা {received}, বাকি {due}। ধন্যবাদ।',
+          'saleDueDatedEn': '{store}: bill {total}, paid {received}, due {due}. Please pay by {payDate}. Thank you.',
+          'saleDueDatedBn': '{store}: bn dated {due} {payDate}',
+          'salePaidEn': '{store}: bill {total} paid in full. Thank you.',
+          'salePaidBn': '{store}: বিল {total} সম্পূর্ণ পরিশোধিত। ধন্যবাদ।',
+          'dueTodayEn': '{store}: {due} is due today, as agreed. Please pay today. Thank you.',
+          'dueTodayBn': '{store}: bn due today {due}',
+          'paymentReceivedEn': '{store}: {received} received, thank you. Due now {due}.',
+          'paymentReceivedBn': '{store}: {received} জমা হয়েছে, ধন্যবাদ। এখন বাকি {due}।',
+        },
+        'kinds': ['due_reminder', 'sale_due', 'sale_due_dated', 'sale_paid', 'payment_due_today', 'payment_received'],
+        'placeholders': {
+          'due_reminder': ['store', 'name', 'due', 'date', 'storePhone'],
+          'sale_due': ['store', 'name', 'total', 'received', 'due', 'invoice', 'date', 'storePhone'],
+          'sale_due_dated': ['store', 'name', 'total', 'received', 'due', 'invoice', 'date', 'payDate', 'storePhone'],
+          'sale_paid': ['store', 'name', 'total', 'invoice', 'date', 'storePhone'],
+          'payment_due_today': ['store', 'name', 'due', 'invoice', 'date', 'payDate', 'storePhone'],
+          'payment_received': ['store', 'name', 'received', 'due', 'reference', 'date', 'storePhone'],
+        },
+        'templateMaxLength': 480,
+      },
+    };
+
+Map<String, Object> smsPreview() => {
+      'data': {
+        'kind': 'due_reminder',
+        'party': {'id': 'p3', 'name': 'Dhaka Gadget House', 'type': 'customer', 'due': 32000},
+        'to': '8801911889900',
+        'toDisplay': '01911-889900',
+        'language': 'en',
+        'body': 'Dear Dhaka Gadget House, your due at Shakib Electronics is Tk 32,000. Please clear it at your earliest convenience. Thank you.',
+        'encoding': 'gsm7',
+        'characters': 128,
+        'segments': 1,
+        'charactersPerSegment': 160,
+        'canSend': true,
+      },
+    };
+
+Map<String, Object?> smsMessage() => {
+      'id': 'sm1',
+      'kind': 'due_reminder',
+      'partyId': 'p3',
+      'language': 'bn',
+      'to': '8801911889900',
+      'toDisplay': '01911-889900',
+      'body': 'প্রিয় Dhaka Gadget House, আপনার বাকি ৳৩২,০০০।',
+      'encoding': 'unicode',
+      'segments': 2,
+      'dueAmount': 32000,
+      'status': 'sent',
+      'sentBy': {'id': 'u1', 'name': 'Rahim Uddin'},
+      'createdAt': _ago(hours: 5).toIso8601String(),
     };

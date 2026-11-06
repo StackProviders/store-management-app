@@ -23,6 +23,7 @@ import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/item_form_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/features/more/more_screen.dart';
+import 'package:store_management_app/features/notifications/notification_detail_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
@@ -30,6 +31,9 @@ import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
 import 'package:store_management_app/features/search/search_screen.dart';
+import 'package:store_management_app/features/sms/send_sms_sheet.dart';
+import 'package:store_management_app/features/sms/sms_providers.dart';
+import 'package:store_management_app/features/sms/sms_settings_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 import 'fixtures.dart';
@@ -112,6 +116,76 @@ void main() {
         'item detail': (const ItemDetailScreen(id: 'i3'), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
         'item form': (const ItemFormScreen(initialType: 'product'), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
         'search': (const GlobalSearchScreen(), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
+        'sms settings': (const SmsSettingsScreen(), await baseOverrides(routes())),
+        'notification detail': (
+          const NotificationDetailScreen(id: 'n1'),
+          await baseOverrides({
+            ...routes(),
+            '/notifications': (_) => {
+              'data': {
+                'metadata': {'total': 1, 'limit': 50, 'offset': 0, 'hasMore': false},
+                'data': [
+                  {
+                    'id': 'n1',
+                    'title': 'পেমেন্টের তারিখ দেওয়া হয়েছে',
+                    'message': 'Nusrat Jahan ১২ নভেম্বর ২০২৬, দুপুর ১২:০০-এর মধ্যে ৳৫,৮০০ দেবেন বলেছেন। ইনভয়েস INV-1043 · 01819-556677',
+                    'type': 'info',
+                    'isRead': false,
+                    'link': '/sales/64b0000000000000000000a3',
+                    'createdAt': DateTime.now().toIso8601String(),
+                  },
+                ],
+              },
+            },
+            '/sales/64b0000000000000000000a3': (_) => saleDetail(),
+          }),
+        ),
+        // The counter's own sheet, with an unpaid bill so the promised date
+        // and the message switch are both on screen.
+        'checkout': (
+          const Scaffold(
+            body: CheckoutSheet(
+              total: 3000,
+              initialReceived: 500,
+              initialMethod: 'cash',
+              initialNotes: '',
+              hasParty: true,
+              smsOffered: true,
+            ),
+          ),
+          await baseOverrides(routes()),
+        ),
+        // The wording editor, which the settings screen keeps collapsed: its
+        // chips, example and counter have to survive big text on their own.
+        'sms template': (
+          Scaffold(
+            body: SingleChildScrollView(
+              child: SmsTemplateEditor(
+                language: 'bn',
+                title: 'বাংলা message',
+                controller: TextEditingController(text: '{store}: বিল {total}, জমা {received}, বাকি {due}। ধন্যবাদ।'),
+                placeholders: const ['store', 'name', 'total', 'received', 'due', 'invoice', 'date', 'storePhone'],
+                maxLength: 480,
+                enabled: true,
+                storeName: 'Shakib Electronics',
+                storePhone: '01712345678',
+                onChanged: () {},
+              ),
+            ),
+          ),
+          await baseOverrides(routes()),
+        ),
+        // The sheet's own scroll view, as showAppSheet gives it.
+        'sms sheet': (
+          Scaffold(
+            body: SingleChildScrollView(
+              child: SendSmsSheetBody(
+                target: SmsTarget.dueReminder(partyId: 'p3', partyName: 'Dhaka Gadget House'),
+              ),
+            ),
+          ),
+          await baseOverrides(routes()),
+        ),
         'pos': (
           const PosScreen(),
           [...await baseOverrides(routes(), prefs: posDraftPrefs()), catalogProvider.overrideWith(FakeCatalog.new)],
@@ -135,6 +209,11 @@ void main() {
         'item form',
         'search',
         'pos',
+        'sms settings',
+        'sms sheet',
+        'sms template',
+        'checkout',
+        'notification detail',
       ]) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
@@ -147,7 +226,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'sales', 'items', 'sale detail', 'party detail', 'more', 'pos']) {
+      for (final name in ['home', 'sales', 'items', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -158,7 +237,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'more', 'pos', 'sales', 'settings']) {
+    for (final name in ['home', 'more', 'pos', 'sales', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

@@ -156,3 +156,46 @@ class DateRangeValue {
         thisYear(),
       ];
 }
+
+// ── The store's clock ─────────────────────────────────────────────────────
+// A promised payment time means a time in the shop, not on whatever timezone
+// the phone happens to be set to. The shops are in Bangladesh, which the
+// server also treats as fixed +06:00 with no DST (`lib/sms/templates.ts`,
+// `lib/api/mobile/validate.ts`). So: such a moment travels as UTC, and is
+// chosen and shown as the shop's wall clock. On a phone set to Dhaka the two
+// agree anyway; on one set to anything else — a traveller, an emulator on UTC
+// — the shop's reading is still what everyone sees.
+
+/// Bangladesh Standard Time. Fixed: there is no daylight saving.
+const storeUtcOffset = Duration(hours: 6);
+
+/// A UTC moment as the shop's wall clock, for a picker or for display.
+///
+/// The returned value carries the shop's hour and minute in its own fields,
+/// so the ordinary formatters print the shop's reading whatever the device is
+/// set to.
+DateTime storeWallClock(DateTime moment) => moment.toUtc().add(storeUtcOffset);
+
+/// The shop's wall clock back to the UTC moment it names.
+DateTime fromStoreWallClock(DateTime wallClock) =>
+    DateTime.utc(wallClock.year, wallClock.month, wallClock.day, wallClock.hour, wallClock.minute)
+        .subtract(storeUtcOffset);
+
+/// The next 12:00 noon in the shop's day, as UTC.
+///
+/// The default a shop offers when it takes a promise to pay: midday, today if
+/// midday has not passed and tomorrow if it has, so the default is never a
+/// moment already gone.
+DateTime nextStoreNoon([DateTime? from]) {
+  final now = storeWallClock(from ?? DateTime.now());
+  final noonToday = DateTime.utc(now.year, now.month, now.day, 12);
+  final wall = now.isBefore(noonToday) ? noonToday : noonToday.add(const Duration(days: 1));
+  return wall.subtract(storeUtcOffset);
+}
+
+/// A promised moment as the shop reads it: `12 Nov 2026, 12:00 PM`.
+String formatStoreDateTime(DateTime? moment) =>
+    moment == null ? '—' : formatDateTime(storeWallClock(moment));
+
+/// Just the shop's date part of a moment.
+String formatStoreDate(DateTime? moment) => moment == null ? '—' : formatDate(storeWallClock(moment));

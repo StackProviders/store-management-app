@@ -16,7 +16,8 @@ principle but takes simpler routes in a few places:
 
 Added beyond the plan: global search (`/search`), hardware (USB/Bluetooth)
 barcode scanners on POS / Items / Price checker (`HardwareScanListener`),
-party statements and payment receipts as PDFs, and a full Bangla translation
+party statements and payment receipts as PDFs, due-reminder SMS
+(`features/sms/`, docs/FEATURES.md §17), and a full Bangla translation
 with Bangla digits.
 
 **On-device visual search** (`core/visual_search/` + `features/visual_search/`,
@@ -89,6 +90,7 @@ lib/
     staff/         staff, salary payments, leaves
     online_orders/
     reports/
+    sms/           preview-and-send sheet, SMS control panel, party card
     tools/         price_checker, warranty_checker
     notifications/
     store_settings/ members, invitations, api_keys, store profile
@@ -248,7 +250,12 @@ the cache are for display. The server validates stock when a sale is saved.
 - `typedef Money = int;` in BDT major units, the same as the server. Format with `NumberFormat.currency(locale: 'en_BD' or 'bn_BD', symbol: '৳', decimalDigits: 0)`.
 - Quantities are `int` (the server rounds). Unit conversion follows `unit-switcher.tsx` / `lib/item-form-utils.ts`.
 - Dates are sent as UTC ISO strings. Date-only filters are `yyyy-MM-dd` in **Asia/Dhaka** (the store timezone from `StoreContext`).
-- Bangla digits are shown when the locale is `bn` (`intl` handles this).
+- Bangla digits are shown when the locale is `bn` (`intl` handles this). The
+  other direction is explicit: an editable numeric field normalises ০-৯ to
+  0-9 as they are typed (`core/utils/digit_input.dart`) and every number read
+  out of a field goes through `parseWholeNumber` / `parseDecimal`
+  (`core/utils/money.dart`), never `int.tryParse`, so a Bangla keyboard and a
+  pasted ৳২,৫০০ both work.
 
 ## 10. Deep links and notification routing
 

@@ -391,6 +391,16 @@ class _SaleBody extends ConsumerWidget {
             KeyValueRow(l10n.received, formatMoney(sale.receivedAmount)),
             if (sale.due > 0)
               KeyValueRow(l10n.due, null, valueWidget: Text(formatMoney(sale.due), style: moneyStyle(context.text.titleMedium).copyWith(color: context.status.danger))),
+              // What the customer promised, in the shop's own timezone.
+              if (sale.dueDate != null)
+                KeyValueRow(
+                  l10n.salePromisedToPay,
+                  null,
+                  valueWidget: Text(
+                    formatStoreDateTime(sale.dueDate),
+                    style: context.text.titleSmall?.copyWith(color: context.status.warning, fontWeight: FontWeight.w700),
+                  ),
+                ),
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
             // The server sends `profit` only to owner and manager
             // (viewPurchasePrice), so the row is simply absent for everyone else.

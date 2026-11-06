@@ -4861,4 +4861,293 @@ class AppLocalizationsEn extends AppLocalizations {
   String combinationPicked(String label) {
     return '$label picked';
   }
+
+  @override
+  String get smsSendTitle => 'Send due reminder';
+
+  @override
+  String get smsSendButton => 'Send SMS';
+
+  @override
+  String get smsMessageLabel => 'Message';
+
+  @override
+  String smsTo(String phone) {
+    return 'To $phone';
+  }
+
+  @override
+  String smsDueLine(String amount) {
+    return 'Due $amount';
+  }
+
+  @override
+  String smsCharacterCount(int count, int perPart) {
+    return '$count / $perPart characters';
+  }
+
+  @override
+  String smsPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SMS',
+      one: '1 SMS',
+      zero: 'No SMS',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smsUnicodeBadge => 'Unicode';
+
+  @override
+  String smsUnicodeBecause(String character) {
+    return '“$character” makes this a unicode message, so each part holds 70 characters instead of 160.';
+  }
+
+  @override
+  String get smsBlockedPhoneMissing =>
+      'This customer has no phone number saved.';
+
+  @override
+  String get smsBlockedPhoneInvalid =>
+      'This phone number is not a valid Bangladeshi mobile number.';
+
+  @override
+  String get smsBlockedNoDue =>
+      'There is nothing due to tell this customer about.';
+
+  @override
+  String get smsBlockedNotCustomer =>
+      'These messages are only sent to customers.';
+
+  @override
+  String get smsBlockedDisabled => 'Customer SMS is turned off for this store.';
+
+  @override
+  String get smsBlockedNotConfigured =>
+      'SMS sending is not set up on the server yet.';
+
+  @override
+  String get smsAddPhoneAction => 'Add a phone number';
+
+  @override
+  String get smsOpenSettingsAction => 'Open SMS settings';
+
+  @override
+  String get smsSettingsTitle => 'Customer SMS';
+
+  @override
+  String get smsSettingsHelp =>
+      'What your customers are told about their bills, their payments and what they owe. The store name, their name and the amounts are filled in as each message is sent.';
+
+  @override
+  String get smsNotConfiguredTitle => 'Not set up yet';
+
+  @override
+  String get smsNotConfiguredBody =>
+      'The SMS gateway key is missing on the server, so nothing can be sent. Your wording is still saved.';
+
+  @override
+  String get smsEnabledLabel => 'Send customer SMS';
+
+  @override
+  String get smsEnabledHelp =>
+      'The master switch. Off sends nothing at all, whatever is set below.';
+
+  @override
+  String get smsDefaultLanguage => 'Default language';
+
+  @override
+  String smsTemplateFor(String language) {
+    return '$language message';
+  }
+
+  @override
+  String get smsInsertHint => 'Tap to insert:';
+
+  @override
+  String get smsExampleLabel => 'Example';
+
+  @override
+  String smsTooLong(int max) {
+    return 'Keep the message under $max characters.';
+  }
+
+  @override
+  String get smsPlaceholderStore => 'Your store\'s name';
+
+  @override
+  String get smsPlaceholderName => 'The customer\'s name';
+
+  @override
+  String get smsPlaceholderDue => 'What they owe, with the currency';
+
+  @override
+  String get smsPlaceholderDate => 'Today\'s date';
+
+  @override
+  String get smsPlaceholderStorePhone =>
+      'Your store phone from invoice settings';
+
+  @override
+  String get smsDueReminderSection => 'Due reminder';
+
+  @override
+  String get smsNeverSent => 'No reminder sent yet';
+
+  @override
+  String smsLastSent(String when) {
+    return 'Last sent $when';
+  }
+
+  @override
+  String smsLastFailed(String when) {
+    return 'Last attempt $when failed';
+  }
+
+  @override
+  String smsHistoryLink(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders sent',
+      one: '1 reminder sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smsHistoryTitle => 'Sent reminders';
+
+  @override
+  String get smsStatusSent => 'Sent';
+
+  @override
+  String get smsStatusSimulated => 'Test';
+
+  @override
+  String get smsStatusFailed => 'Failed';
+
+  @override
+  String get smsSent => 'Reminder sent';
+
+  @override
+  String get smsSimulated => 'Test mode: nothing was actually sent';
+
+  @override
+  String get smsSaleTitle => 'Tell the customer about this bill';
+
+  @override
+  String get smsPaymentTitle => 'Tell the customer about this payment';
+
+  @override
+  String get smsTellCustomer => 'Text the customer';
+
+  @override
+  String get smsPaidLine => 'Paid in full';
+
+  @override
+  String get smsEventsSection => 'Which messages to send';
+
+  @override
+  String get smsEventsDisabledNote =>
+      'Turn on Send customer SMS above to use these.';
+
+  @override
+  String get smsEventDueReminder => 'Due reminder';
+
+  @override
+  String get smsEventDueReminderHelp =>
+      'Sent when you tap it on a customer who owes you.';
+
+  @override
+  String get smsEventSaleDue => 'Sale with a due';
+
+  @override
+  String get smsEventSaleDueHelp =>
+      'Offered after a sale that left a balance: total, paid, still owing.';
+
+  @override
+  String get smsEventSalePaid => 'Paid-in-full receipt';
+
+  @override
+  String get smsEventSalePaidHelp =>
+      'Offered after a sale with nothing left to pay. Costs an SMS on every such sale.';
+
+  @override
+  String get smsEventPayment => 'Payment received';
+
+  @override
+  String get smsEventPaymentHelp =>
+      'Offered after you collect money: what you took, what is left.';
+
+  @override
+  String get smsEditWording => 'Edit the wording';
+
+  @override
+  String get smsHideWording => 'Hide the wording';
+
+  @override
+  String get smsBlockedEventOff =>
+      'This message is turned off in SMS settings.';
+
+  @override
+  String get smsPlaceholderTotal => 'The bill total';
+
+  @override
+  String get smsPlaceholderReceived => 'What the customer paid';
+
+  @override
+  String get smsPlaceholderInvoice => 'The invoice number';
+
+  @override
+  String get smsPlaceholderReference => 'The receipt or reference number';
+
+  @override
+  String get salePaymentDate => 'Payment date';
+
+  @override
+  String get salePaymentDateHelp =>
+      'Take a date if the customer will pay later';
+
+  @override
+  String salePromisedOn(String when) {
+    return 'Promised $when';
+  }
+
+  @override
+  String get salePromisedToPay => 'Customer promised to pay';
+
+  @override
+  String get smsSaleHelp =>
+      'Tells them the total, what they paid, and what is left';
+
+  @override
+  String get smsSaleWithDateHelp =>
+      'Tells them what is left and the date they promised';
+
+  @override
+  String get smsPaymentHelp =>
+      'Tells them what you took and what is still owed';
+
+  @override
+  String get smsEventSaleDueDated => 'With a payment date';
+
+  @override
+  String get notificationTitle => 'Notification';
+
+  @override
+  String get notificationGone => 'This notification is no longer here';
+
+  @override
+  String get notificationOpen => 'Open';
+
+  @override
+  String get smsEventDueToday => 'Due today reminder';
+
+  @override
+  String get smsEventDueTodayHelp =>
+      'Sent automatically on the day a customer promised to pay, once per bill';
 }

@@ -159,6 +159,7 @@ abstract final class AppIcons {
   static const IconData share = IconData(0xe408, fontFamily: _regular); // shareNetwork regular
   static const IconData shield = IconData(0xe40a, fontFamily: _regular); // shield regular
   static const IconData shieldStar = IconData(0xec34, fontFamily: _regular); // shieldStar regular
+  static const IconData sms = IconData(0xe17a, fontFamily: _regular); // chatText regular
   static const IconData sound = IconData(0xe44a, fontFamily: _regular); // speakerHigh regular
   static const IconData sparkle = IconData(0xe6a2, fontFamily: _fill); // sparkle fill
   static const IconData stockValue = IconData(0xe00c, fontFamily: _regular); // archive regular

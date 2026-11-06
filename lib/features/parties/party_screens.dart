@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,7 @@ import '../../core/network/api_client.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -17,6 +19,9 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
+import '../sms/party_due_sms_card.dart';
+import '../sms/sms_actions.dart';
+import '../sms/sms_providers.dart';
 import 'customer_after_sales.dart';
 import 'supplier_units_section.dart';
 
@@ -113,24 +118,27 @@ class PartyTile extends ConsumerWidget {
 
   String get _paymentRoute => '/payments/new?type=${party.isCustomer ? 'IN' : 'OUT'}&partyId=${party.id}';
 
-  Future<void> _actions(BuildContext context, bool canPay, bool canEdit) async {
+  Future<void> _actions(BuildContext context, WidgetRef ref, bool canPay, bool canEdit, bool canSms) async {
     final action = await pickOption<String>(
       context,
       title: party.name,
       options: [
         if (party.phone != null) ...['call', 'whatsapp'],
+        if (canSms) 'sms',
         if (canPay) 'pay',
         if (canEdit) 'edit',
       ],
       label: (o) => switch (o) {
         'call' => context.l10n.callNumber(party.phone ?? ''),
         'whatsapp' => context.l10n.whatsapp,
+        'sms' => context.l10n.smsSendButton,
         'pay' => party.isCustomer ? context.l10n.collectPayment : context.l10n.makePayment,
         _ => context.l10n.edit,
       },
       icon: (o) => switch (o) {
         'call' => AppIcons.call,
         'whatsapp' => AppIcons.whatsapp,
+        'sms' => AppIcons.sms,
         'pay' => AppIcons.payments,
         _ => AppIcons.edit,
       },
@@ -141,6 +149,8 @@ class PartyTile extends ConsumerWidget {
         await callPhone(party.phone!);
       case 'whatsapp':
         await openWhatsApp(party.phone!);
+      case 'sms':
+        await sendSms(context, ref, SmsTarget.dueReminder(partyId: party.id, partyName: party.name));
       case 'pay':
         await context.push(_paymentRoute);
       case 'edit':
@@ -153,7 +163,13 @@ class PartyTile extends ConsumerWidget {
     final store = ref.watch(storeProvider);
     final canPay = store?.can('payment', 'create') ?? false;
     final canEdit = store?.can('parties', 'update') ?? false;
-    final tile = _tile(context, () => _actions(context, canPay, canEdit));
+    // A reminder only makes sense for a customer who owes money, and only
+    // once the store has SMS set up (the sheet itself explains a bad number).
+    final canSms = canEdit &&
+        party.isCustomer &&
+        party.balance > 0 &&
+        (ref.watch(smsSettingsProvider).value?.canSend('due_reminder') ?? false);
+    final tile = _tile(context, () => _actions(context, ref, canPay, canEdit, canSms));
     if (party.phone == null && !canPay) return tile;
     return Dismissible(
       key: ValueKey('party-swipe-${party.id}'),
@@ -387,6 +403,7 @@ class PartyDetailScreen extends ConsumerWidget {
                   ]),
                 ),
               ],
+              PartyDueSmsCard(party: p),
               if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),
               if (!p.isCustomer && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
@@ -518,7 +535,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
         'name': _name.text.trim(),
         'image': _image.isEmpty ? null : _image.first,
         'contactInfo': {'phone': _phone.text.trim(), 'email': _email.text.trim(), 'address': _address.text.trim()},
-        'balance': int.tryParse(_balance.text.trim()) ?? 0,
+        'balance': parseWholeNumber(_balance.text) ?? 0,
         'status': _status,
       };
 
@@ -613,12 +630,15 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
             TextFormField(
               controller: _balance,
               keyboardType: const TextInputType.numberWithOptions(signed: true),
+              // An opening balance may be negative (an advance), and a Bangla
+              // keyboard types ০-৯; both arrive as digits this can parse.
+              inputFormatters: [DigitsInputFormatter.wholeSigned, LengthLimitingTextInputFormatter(12)],
               decoration: InputDecoration(
                 labelText: _isEdit ? l10n.balance : l10n.openingBalance,
                 prefixText: '৳ ',
                 helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
               ),
-              validator: (v) => int.tryParse((v ?? '0').trim().isEmpty ? '0' : v!.trim()) == null ? l10n.wholeNumber : null,
+              validator: (v) => (v ?? '').trim().isEmpty || parseWholeNumber(v!) != null ? null : l10n.wholeNumber,
             ),
             const SizedBox(height: Insets.md),
             SwitchListTile(
