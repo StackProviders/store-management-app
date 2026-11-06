@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -473,16 +475,16 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
         'type': _type,
         'totalAmount': parseMoney(_amount.text),
         'frequency': _frequency,
-        'installmentCount': int.tryParse(_count.text) ?? 0,
+        'installmentCount': parseWholeNumber(_count.text) ?? 0,
         'startDate': _start.toUtc().toIso8601String(),
         if (!_interestOnly && parseMoney(_per.text) > 0) 'perInstallment': parseMoney(_per.text),
-        if (_interestOnly) ...{'interestType': _interestType, 'interestValue': double.tryParse(_interest.text) ?? 0},
+        if (_interestOnly) ...{'interestType': _interestType, 'interestValue': parseDecimal(_interest.text) ?? 0},
         if (_attachments.isNotEmpty) 'attachments': _attachments,
         if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
       };
 
   Future<void> _save() async {
-    if (_title.text.trim().isEmpty || parseMoney(_amount.text) <= 0 || (int.tryParse(_count.text) ?? 0) <= 0) {
+    if (_title.text.trim().isEmpty || parseMoney(_amount.text) <= 0 || (parseWholeNumber(_count.text) ?? 0) <= 0) {
       showInfo(context, context.l10n.loanFormMissing);
       return;
     }
@@ -501,11 +503,11 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
     final schedule = buildLoanSchedule(
       type: _type,
       totalAmount: parseMoney(_amount.text),
-      count: (int.tryParse(_count.text) ?? 0).clamp(0, 1000),
+      count: (parseWholeNumber(_count.text) ?? 0).clamp(0, 1000),
       frequency: _frequency,
       start: _start,
       interestType: _interestType,
-      interestValue: double.tryParse(_interest.text) ?? 0,
+      interestValue: parseDecimal(_interest.text) ?? 0,
       perInstallment: parseMoney(_per.text),
     );
     final scheduleTotal = schedule.fold<int>(0, (s, e) => s + e.amount);
@@ -546,6 +548,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
                 child: TextField(
                   controller: _interest,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [DigitsInputFormatter.decimalNumber, LengthLimitingTextInputFormatter(10)],
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: context.l10n.interestPerPeriod, suffixText: _interestType == 'percent' ? '%' : '৳'),
                 ),

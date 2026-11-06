@@ -14,6 +14,7 @@ import '../../l10n/l10n.dart';
 import '../device_caps.dart';
 import '../providers.dart';
 import '../utils/dates.dart';
+import '../utils/digit_input.dart';
 import '../utils/money.dart';
 import 'feedback.dart';
 import 'premium.dart';
@@ -219,7 +220,7 @@ class MoneyField extends StatelessWidget {
         autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: textInputAction,
         keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
+        inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(11)],
         onChanged: onChanged == null ? null : (value) => onChanged!(parseMoney(value)),
         style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
         decoration: InputDecoration(
@@ -364,8 +365,8 @@ class _DiscountFieldState extends State<DiscountField> {
               focusNode: _focus,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(inPercent ? 3 : 11)],
-              onChanged: (value) => inPercent ? _applyPercent(int.tryParse(value) ?? 0) : _apply(parseMoney(value)),
+              inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(inPercent ? 3 : 11)],
+              onChanged: (value) => inPercent ? _applyPercent(parseWholeNumber(value) ?? 0) : _apply(parseMoney(value)),
               style: style,
               decoration: InputDecoration(
                 isDense: true,
@@ -492,8 +493,8 @@ class IntField extends StatelessWidget {
         validator: validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(9)],
-        onChanged: onChanged == null ? null : (value) => onChanged!(int.tryParse(value) ?? 0),
+        inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(9)],
+        onChanged: onChanged == null ? null : (value) => onChanged!(parseWholeNumber(value) ?? 0),
         decoration: InputDecoration(
           hintText: '0',
           suffixText: suffixText,
@@ -556,6 +557,95 @@ class DateField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A moment in the **store's** timezone: the date on the left, the time on
+/// the right, each opening its own picker.
+///
+/// [value] is UTC, as everything else that crosses the API is; what the user
+/// picks and reads is the shop's wall clock (`core/utils/dates.dart`), so a
+/// promised "12:00" means noon in the shop even on a phone set elsewhere.
+class DateTimeField extends StatelessWidget {
+  const DateTimeField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.firstDate,
+    this.lastDate,
+    this.enabled = true,
+  });
+
+  final String label;
+  final DateTime value;
+  final ValueChanged<DateTime> onChanged;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final wall = storeWallClock(value);
+    return LabeledField(
+      label: label,
+      child: Row(children: [
+        Expanded(
+          flex: 3,
+          child: _Slot(
+            icon: AppIcons.event,
+            text: formatDate(wall),
+            enabled: enabled,
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: wall,
+                firstDate: firstDate == null ? DateTime(2015) : storeWallClock(firstDate!),
+                lastDate: lastDate == null ? DateTime(DateTime.now().year + 5) : storeWallClock(lastDate!),
+              );
+              if (picked == null) return;
+              onChanged(fromStoreWallClock(DateTime.utc(picked.year, picked.month, picked.day, wall.hour, wall.minute)));
+            },
+          ),
+        ),
+        const SizedBox(width: Insets.sm),
+        Expanded(
+          flex: 2,
+          child: _Slot(
+            icon: AppIcons.timer,
+            text: formatTime(wall),
+            enabled: enabled,
+            onTap: () async {
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay(hour: wall.hour, minute: wall.minute),
+              );
+              if (picked == null) return;
+              onChanged(fromStoreWallClock(DateTime.utc(wall.year, wall.month, wall.day, picked.hour, picked.minute)));
+            },
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// One tappable half of a [DateTimeField].
+class _Slot extends StatelessWidget {
+  const _Slot({required this.icon, required this.text, required this.enabled, required this.onTap});
+  final IconData icon;
+  final String text;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: Radii.field,
+        onTap: enabled ? onTap : null,
+        child: InputDecorator(
+          decoration: InputDecoration(prefixIcon: Icon(icon), enabled: enabled),
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      );
 }
 
 /// Horizontal single-select chips (payment method, type, status…).

@@ -8,6 +8,7 @@ import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/network/api_exception.dart';
 import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/digit_input.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/widgets/common.dart';
@@ -44,6 +45,115 @@ void main() {
       expect(parseMoney('৳ 1,250'), 1250);
       expect(parseMoney(''), 0);
       expect(parseMoney('abc'), 0);
+    });
+  });
+
+  // A phone set to বাংলা types ০-৯ on its number row, and an amount
+  // pasted out of an invoice or an SMS this app sent carries them too. A
+  // numeric field that drops them leaves the shop owner typing into a box
+  // where nothing appears; one that keeps them shows a number its own
+  // validator then rejects.
+  group('numbers typed in Bangla', () {
+    test('reads Bangla digits as the numbers they are', () {
+      expect(toWesternDigits('১,২৫০'), '1,250');
+      expect(parseMoney('৳২,৫০০'), 2500);
+      expect(parseWholeNumber('১০০'), 100);
+      expect(parseDecimal('১২.৫'), 12.5);
+    });
+
+    test('tells an empty field from one that holds no number', () {
+      expect(parseWholeNumber(''), isNull);
+      expect(parseWholeNumber('   '), isNull);
+      expect(parseWholeNumber('abc'), isNull);
+      expect(parseWholeNumber('0'), 0);
+      expect(parseDecimal('.'), isNull);
+    });
+
+    test('keeps a minus, so an advance balance survives', () {
+      expect(parseWholeNumber('-500'), -500);
+      expect(parseWholeNumber('-৫০০'), -500);
+      expect(parseDecimal('-2.5'), -2.5);
+    });
+
+    test('an amount field rewrites Bangla digits as they are typed', () {
+      const formatter = DigitsInputFormatter.whole;
+      final result = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '২৫০০', selection: TextSelection.collapsed(offset: 4)),
+      );
+      expect(result.text, '2500');
+      expect(result.selection.baseOffset, 4);
+    });
+
+    test('an amount field drops what it cannot hold', () {
+      const formatter = DigitsInputFormatter.whole;
+      expect(
+        formatter
+            .formatEditUpdate(
+              TextEditingValue.empty,
+              const TextEditingValue(text: '৳২,৫০০', selection: TextSelection.collapsed(offset: 6)),
+            )
+            .text,
+        '2500',
+      );
+      // A minus and a decimal point only where the field allows them.
+      expect(
+        formatter.formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: '-12.5')).text,
+        '125',
+      );
+      expect(
+        DigitsInputFormatter.wholeSigned
+            .formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: '-500'))
+            .text,
+        '-500',
+      );
+      expect(
+        DigitsInputFormatter.decimalNumber
+            .formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: '12.5.7'))
+            .text,
+        '12.57',
+      );
+    });
+  });
+
+  // A promised payment time means a time in the shop, not on whatever
+  // timezone the phone is set to. The emulator runs on UTC, so this is the
+  // difference between "noon" and "6 pm" to a customer.
+  group("the store's clock", () {
+    test('reads a UTC moment as the shop reads it', () {
+      // 06:00 UTC is midday in Dhaka.
+      final wall = storeWallClock(DateTime.utc(2026, 11, 12, 6));
+      expect(wall.hour, 12);
+      expect(wall.day, 12);
+      // And just before midnight Dhaka is still the same day there.
+      expect(storeWallClock(DateTime.utc(2026, 11, 12, 17, 30)).day, 12);
+      expect(storeWallClock(DateTime.utc(2026, 11, 12, 18, 30)).day, 13);
+    });
+
+    test('turns the shop wall clock back into the moment it names', () {
+      final utc = fromStoreWallClock(DateTime(2026, 11, 12, 12));
+      expect(utc.isUtc, isTrue);
+      expect(utc, DateTime.utc(2026, 11, 12, 6));
+      // Round trip.
+      expect(storeWallClock(utc).hour, 12);
+    });
+
+    test('offers the next midday in the shop, never one already gone', () {
+      // 09:00 Dhaka: midday today is still ahead.
+      final morning = nextStoreNoon(DateTime.utc(2026, 11, 12, 3));
+      expect(storeWallClock(morning), DateTime.utc(2026, 11, 12, 12));
+
+      // 15:00 Dhaka: midday has passed, so tomorrow.
+      final afternoon = nextStoreNoon(DateTime.utc(2026, 11, 12, 9));
+      expect(storeWallClock(afternoon), DateTime.utc(2026, 11, 13, 12));
+
+      // Exactly midday counts as passed, so the promise is never "now".
+      expect(storeWallClock(nextStoreNoon(DateTime.utc(2026, 11, 12, 6))), DateTime.utc(2026, 11, 13, 12));
+    });
+
+    test('shows a promised moment in the shop reading, whatever the device', () {
+      expect(formatStoreDateTime(DateTime.utc(2026, 11, 12, 6)), contains('12:00'));
+      expect(formatStoreDateTime(null), '\u2014');
     });
   });
 

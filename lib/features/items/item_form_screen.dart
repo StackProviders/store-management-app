@@ -215,16 +215,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       'salePrice': parseMoney(_sale.text),
       if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': parseMoney(_purchase.text),
       if (settings.mrpPrice) 'mrp': parseMoney(_mrp.text),
-      if (settings.wholesalePrice) ...{'wholesalePrice': parseMoney(_wholesale.text), 'minWholesaleQty': int.tryParse(_minWholesale.text) ?? 0},
-      if (settings.taxRate) 'taxRate': (int.tryParse(_tax.text) ?? 0).clamp(0, 100),
+      if (settings.wholesalePrice) ...{'wholesalePrice': parseMoney(_wholesale.text), 'minWholesaleQty': parseWholeNumber(_minWholesale.text) ?? 0},
+      if (settings.taxRate) 'taxRate': (parseWholeNumber(_tax.text) ?? 0).clamp(0, 100),
       'categoryIds': _categoryIds.toList(),
       'unitId': _unitId,
       'secondaryUnitId': _secondaryUnitId,
-      'conversionRate': _secondaryUnitId == null ? null : int.tryParse(_conversion.text),
+      'conversionRate': _secondaryUnitId == null ? null : parseWholeNumber(_conversion.text),
       'images': _images,
       'stockManagement': isProduct && _stockManagement,
-      if (isProduct && !_serialTracking && !byOption) 'openingStock': int.tryParse(_opening.text) ?? 0,
-      'minStockAlert': int.tryParse(_minAlert.text) ?? 0,
+      if (isProduct && !_serialTracking && !byOption) 'openingStock': parseWholeNumber(_opening.text) ?? 0,
+      'minStockAlert': parseWholeNumber(_minAlert.text) ?? 0,
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
@@ -249,7 +249,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Future<void> _save() async {
     setState(() => _fieldErrors = {});
     if (!_form.currentState!.validate() || _codeError != null) return;
-    if (_secondaryUnitId != null && (int.tryParse(_conversion.text) ?? 0) < 1) {
+    if (_secondaryUnitId != null && (parseWholeNumber(_conversion.text) ?? 0) < 1) {
       showInfo(context, context.l10n.enterConversion);
       return;
     }
@@ -489,7 +489,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   optionFields: settings.customFields.where((f) => f.isOption).toList(),
                   serialTracking: _serialTracking,
                   serials: _serials,
-                  stockOnHand: _isEdit ? _stockOnHand : (int.tryParse(_opening.text) ?? 0),
+                  stockOnHand: _isEdit ? _stockOnHand : (parseWholeNumber(_opening.text) ?? 0),
                   stockUnit: stockUnit,
                   onChanged: () => setState(() {}),
                 ),

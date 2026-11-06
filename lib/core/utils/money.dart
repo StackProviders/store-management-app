@@ -80,12 +80,45 @@ double niceStep(double max, {int ticks = 3}) {
   return 10 * magnitude;
 }
 
+/// Bangla digits (০১২৩৪৫৬৭৮৯) rewritten as 0-9, everything else untouched.
+///
+/// Numbers are *shown* in Bangla digits when the app is in বাংলা, but anything
+/// read back from a text field has to be understood whatever the keyboard
+/// produced: a Bangla keyboard's number row emits ০-৯, and so does a
+/// number pasted out of an invoice or an SMS this app sent. Every parser
+/// below starts here, and editable numeric fields normalise through
+/// `DigitsInputFormatter` (core/utils/digit_input.dart) so the field itself
+/// always holds 0-9 and can never show a number its own validator rejects.
+String toWesternDigits(String input) =>
+    input.replaceAllMapped(RegExp('[০-৯]'), (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
+
 /// Parses user input like "1,250", "৳ 1250" or "১,২৫০" into whole taka.
-Money parseMoney(String input) {
-  final ascii = input.replaceAllMapped(RegExp('[০-৯]'), (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
-  final digits = ascii.replaceAll(RegExp(r'[^0-9\-]'), '');
-  if (digits.isEmpty || digits == '-') return 0;
-  return int.tryParse(digits) ?? 0;
+Money parseMoney(String input) => parseWholeNumber(input) ?? 0;
+
+/// A whole number from a text field, or null when there is no number in it.
+///
+/// Unlike `int.tryParse` this reads Bangla digits, ignores grouping commas,
+/// spaces and a ৳, and keeps a leading minus. Null (rather than 0) so a
+/// validator can tell "empty" from "not a number".
+int? parseWholeNumber(String input) {
+  final digits = toWesternDigits(input).replaceAll(RegExp(r'[^0-9-]'), '');
+  final negative = digits.startsWith('-');
+  final body = digits.replaceAll('-', '');
+  if (body.isEmpty) return null;
+  final value = int.tryParse(body);
+  if (value == null) return null;
+  return negative ? -value : value;
+}
+
+/// A decimal from a text field (interest rates, conversion factors), or null.
+/// Reads Bangla digits and ignores grouping commas.
+double? parseDecimal(String input) {
+  final cleaned = toWesternDigits(input).replaceAll(',', '').replaceAll(RegExp(r'[^0-9.\-]'), '');
+  final body = cleaned.startsWith('-') ? cleaned.substring(1) : cleaned;
+  if (body.isEmpty || body == '.') return null;
+  final value = double.tryParse(body);
+  if (value == null) return null;
+  return cleaned.startsWith('-') ? -value : value;
 }
 
 /// [percent]% of [amount] in whole taka, half a taka rounding up, worked

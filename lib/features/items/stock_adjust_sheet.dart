@@ -70,7 +70,7 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   /// What the side of the sheet being used counts against.
   int get _stockHere => _item.countsByOption ? _item.stockOf(_variantId) : _item.currentStock;
 
-  int get _quantity => _tracksSerials ? _serials.length : (int.tryParse(_qty.text) ?? 0);
+  int get _quantity => _tracksSerials ? _serials.length : (parseWholeNumber(_qty.text) ?? 0);
 
   @override
   void initState() {

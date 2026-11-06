@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +8,9 @@ import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
@@ -445,13 +448,18 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: label, decoration: InputDecoration(labelText: dialogContext.l10n.label, hintText: dialogContext.l10n.customWarrantyHint)),
           const SizedBox(height: Insets.sm),
-          TextField(controller: days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: dialogContext.l10n.days)),
+          TextField(
+            controller: days,
+            keyboardType: TextInputType.number,
+            inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(5)],
+            decoration: InputDecoration(labelText: dialogContext.l10n.days),
+          ),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
           FilledButton(
             onPressed: () {
-              final d = int.tryParse(days.text) ?? 0;
+              final d = parseWholeNumber(days.text) ?? 0;
               if (label.text.trim().isEmpty || d < 1) return;
               Navigator.pop(dialogContext, WarrantyPeriod(id: 'custom_${label.text.trim()}', label: label.text.trim(), days: d));
             },

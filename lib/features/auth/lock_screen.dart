@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
@@ -223,7 +224,7 @@ Future<String?> askNewPin(BuildContext context) async {
               obscureText: true,
               maxLength: 4,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [DigitsInputFormatter.whole],
               decoration: InputDecoration(labelText: sheetContext.l10n.fourDigitPin, counterText: ''),
               validator: (v) => (v ?? '').length == 4 ? null : sheetContext.l10n.enterFourDigits,
             ),
@@ -233,7 +234,7 @@ Future<String?> askNewPin(BuildContext context) async {
               obscureText: true,
               maxLength: 4,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [DigitsInputFormatter.whole],
               decoration: InputDecoration(labelText: sheetContext.l10n.repeatPin, counterText: ''),
               validator: (v) => v == first.text ? null : sheetContext.l10n.pinsDontMatch,
             ),
