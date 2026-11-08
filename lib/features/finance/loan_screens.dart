@@ -547,8 +547,14 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
               Expanded(
                 child: TextField(
                   controller: _interest,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [DigitsInputFormatter.decimalNumber, LengthLimitingTextInputFormatter(10)],
+                  // A rate may be 2.5%; a flat amount may not be 2.5 taka, because
+                  // the ledger keeps money in whole taka and would round it away
+                  // without telling anyone.
+                  keyboardType: TextInputType.numberWithOptions(decimal: _interestType == 'percent'),
+                  inputFormatters: [
+                    _interestType == 'percent' ? DigitsInputFormatter.decimalNumber : DigitsInputFormatter.whole,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: context.l10n.interestPerPeriod, suffixText: _interestType == 'percent' ? '%' : '৳'),
                 ),
@@ -557,7 +563,15 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
               SegmentedButton<String>(
                 segments: const [ButtonSegment(value: 'percent', label: Text('%')), ButtonSegment(value: 'amount', label: Text('৳'))],
                 selected: {_interestType},
-                onSelectionChanged: (s) => setState(() => _interestType = s.first),
+                onSelectionChanged: (s) => setState(() {
+                  _interestType = s.first;
+                  // Switching from % to ৳ leaves whatever was typed in the box,
+                  // and the formatter only guards new keystrokes — so a rate of
+                  // 2.5 would quietly become an amount of 2.5 taka.
+                  if (_interestType != 'percent' && _interest.text.contains('.')) {
+                    _interest.text = _interest.text.split('.').first;
+                  }
+                }),
               ),
             ])
           else
