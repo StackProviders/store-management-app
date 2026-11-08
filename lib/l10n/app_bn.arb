@@ -896,9 +896,21 @@
   "optionsHint": "যেমন: সবুজ, লাল, সাদা, কালো",
   "optionNeeded": "অন্তত একটি অপশন যোগ করুন",
   "removeOption": "{option} সরান",
-  "@removeOption": {"placeholders": {"option": {"type": "String"}}},
+  "@removeOption": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
   "notAnOption": "আগে ছিল \"{value}\", যা অপশনের মধ্যে নেই",
-  "@notAnOption": {"placeholders": {"value": {"type": "String"}}},
+  "@notAnOption": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "enterNumber": "একটি সংখ্যা লিখুন",
   "fieldName": "ঘরের নাম",
   "fieldNameHint": "যেমন: রং, মডেল",
@@ -934,7 +946,13 @@
   "addUsualUnits": "প্রচলিত ইউনিটগুলো যোগ করুন",
   "addUsualUnitsHelp": "বেশিরভাগ দোকানে যে ইউনিটগুলো লাগে সেগুলো যোগ হবে: পিস, বক্স, কেজি, লিটার, মিটার ও আরও।",
   "unitsAdded": "{count, plural, =1{১টি ইউনিট যোগ হয়েছে} other{{count}টি ইউনিট যোগ হয়েছে}}",
-  "@unitsAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@unitsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "unitsAlreadyThere": "এই ইউনিটগুলো আগে থেকেই আছে",
   "additionalItem": "অতিরিক্ত পণ্য",
   "editAdditionalItem": "অতিরিক্ত পণ্য এডিট",
@@ -945,14 +963,32 @@
   "saveToItems": "পণ্যের তালিকায় সেভ করুন",
   "saveToItemsHelp": "তালিকায় রাখলে আবার বিক্রি করতে পারবেন, স্টকের হিসাবও থাকবে।",
   "addTypedToCart": "\"{name}\" কার্টে যোগ করুন",
-  "@addTypedToCart": {"placeholders": {"name": {"type": "String"}}},
+  "@addTypedToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "addTypedToCartHelp": "অতিরিক্ত পণ্য হিসেবে, পণ্যের তালিকায় সেভ না করে",
   "savedToItemsLinked": "{name} এখন পণ্যের তালিকায় আছে, এই বিক্রিতেও সেটিই যুক্ত হলো",
-  "@savedToItemsLinked": {"placeholders": {"name": {"type": "String"}}},
+  "@savedToItemsLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "alreadyInItems": "পণ্যের তালিকায় আগে থেকেই আছে",
   "useItem": "এটি নিন",
   "useItemHint": "এর বদলে {name} কার্টে নিন",
-  "@useItemHint": {"placeholders": {"name": {"type": "String"}}},
+  "@useItemHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "saveSettings": "সেটিংস সেভ করুন",
   "customWarranty": "নিজস্ব ওয়ারেন্টি",
   "label": "নাম",
@@ -1404,7 +1440,6 @@
     }
   },
   "warrantyReplacement": "ওয়ারেন্টি বদলি",
-
   "aiVisualSearch": "এআই ছবি সার্চ",
   "aiVisualSearchBlurb": "ছবি তুলে পণ্য খুঁজুন। একবার সেটআপ হলে ইন্টারনেট ছাড়াই কাজ করে।",
   "aiModelDownloadSize": "একবার {size} ডাউনলোড হবে",
@@ -1583,6 +1618,7 @@
   "notifKindSubscription": "সাবস্ক্রিপশন",
   "notifKindDailyReport": "দিনের হিসাব",
   "notifKindWeeklyReport": "সপ্তাহের হিসাব",
+  "notifKindMonthlyReport": "মাসিক হিসাব",
   "notifKindWarranty": "ওয়ারেন্টি ও সার্ভিস",
   "notifKindBroadcast": "দোকানের নোটিশ",
   "notifKindCustom": "অন্য রিমাইন্ডার",

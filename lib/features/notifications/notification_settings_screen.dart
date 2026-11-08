@@ -85,6 +85,7 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
         'subscription_expiry' => l10n.notifKindSubscription,
         'daily_report' => l10n.notifKindDailyReport,
         'weekly_report' => l10n.notifKindWeeklyReport,
+        'monthly_report' => l10n.notifKindMonthlyReport,
         'warranty' => l10n.notifKindWarranty,
         'broadcast' => l10n.notifKindBroadcast,
         'system' => l10n.notifKindSystem,

@@ -109,6 +109,7 @@ const _kindChannels = <String, String>{
   'subscription_expiry': 'account',
   'daily_report': 'reports',
   'weekly_report': 'reports',
+  'monthly_report': 'reports',
   'warranty': 'warranty',
   'broadcast': 'general',
   'custom': 'general',

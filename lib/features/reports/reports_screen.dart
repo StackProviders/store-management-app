@@ -27,14 +27,21 @@ final _reportProvider = FutureProvider.autoDispose.family<Json, String>((ref, qu
 final _filterOptionsProvider = FutureProvider.autoDispose<Json>((ref) => ref.read(apiClientProvider).getJson('/reports/filter-options'));
 
 class ReportsScreen extends ConsumerStatefulWidget {
-  const ReportsScreen({super.key});
+  const ReportsScreen({super.key, this.initialRange});
+
+  /// The days to open on, when a daily or monthly summary sent you here.
+  ///
+  /// Without it the screen opens on this month, which for a notification about
+  /// yesterday or about last month shows different figures from the message
+  /// that was tapped.
+  final DateRangeValue? initialRange;
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
 }
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
-  DateRangeValue _range = DateRangeValue.thisMonth();
+  late DateRangeValue _range = widget.initialRange ?? DateRangeValue.thisMonth();
   String _groupBy = 'day';
   String? _partyId;
   String? _categoryId;

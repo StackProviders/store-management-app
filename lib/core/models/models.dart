@@ -2326,6 +2326,7 @@ class NotificationPrefsView {
     'subscription_expiry',
     'daily_report',
     'weekly_report',
+    'monthly_report',
     'warranty',
     'broadcast',
     'custom',

@@ -210,6 +210,24 @@ void main() {
       expect(appRouteForWebLink(null), isNull);
       expect(appRouteForWebLink('/nothing/here'), isNull);
     });
+
+    test('keeps the days a report summary counted', () {
+      // The figures in a daily or monthly summary are for a particular range.
+      // Drop it and the screen opens on this month instead, showing different
+      // numbers from the message that was just tapped.
+      expect(
+        appRouteForWebLink('/reports?from=2026-10-01&to=2026-10-31'),
+        '/reports?from=2026-10-01&to=2026-10-31',
+      );
+    });
+
+    test('ignores a range it cannot trust', () {
+      // The link is written by the server but travels through FCM, so a date
+      // is checked rather than passed straight into an API query.
+      expect(appRouteForWebLink('/reports?from=yesterday&to=today'), '/reports');
+      expect(appRouteForWebLink('/reports?from=2026-10-01'), '/reports');
+      expect(appRouteForWebLink("/reports?from=2026-10-01'&to=2026-10-31"), '/reports');
+    });
   });
 
   group('notification channels', () {

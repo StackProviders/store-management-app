@@ -5129,6 +5129,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notifKindWeeklyReport => 'সপ্তাহের হিসাব';
 
   @override
+  String get notifKindMonthlyReport => 'মাসিক হিসাব';
+
+  @override
   String get notifKindWarranty => 'ওয়ারেন্টি ও সার্ভিস';
 
   @override

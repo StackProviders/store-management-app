@@ -1845,9 +1845,21 @@
   "optionsHint": "e.g. Green, Red, White, Black",
   "optionNeeded": "Add at least one option",
   "removeOption": "Remove {option}",
-  "@removeOption": {"placeholders": {"option": {"type": "String"}}},
+  "@removeOption": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
   "notAnOption": "Was \"{value}\", which is not one of the options",
-  "@notAnOption": {"placeholders": {"value": {"type": "String"}}},
+  "@notAnOption": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "enterNumber": "Enter a number",
   "fieldName": "Field name",
   "fieldNameHint": "e.g. Color, Model",
@@ -1883,7 +1895,13 @@
   "addUsualUnits": "Add the usual units",
   "addUsualUnitsHelp": "Adds the units most shops keep: pieces, boxes, kilograms, litres, metres and the rest.",
   "unitsAdded": "{count, plural, =1{1 unit added} other{{count} units added}}",
-  "@unitsAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@unitsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "unitsAlreadyThere": "You already have those units",
   "additionalItem": "Additional item",
   "editAdditionalItem": "Edit additional item",
@@ -1894,14 +1912,32 @@
   "saveToItems": "Save to Items",
   "saveToItemsHelp": "Keep it in your Items to sell it again and track its stock.",
   "addTypedToCart": "Add \"{name}\" to the cart",
-  "@addTypedToCart": {"placeholders": {"name": {"type": "String"}}},
+  "@addTypedToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "addTypedToCartHelp": "As an additional item, without saving it to your Items",
   "savedToItemsLinked": "{name} is in your Items now, and this sale uses it",
-  "@savedToItemsLinked": {"placeholders": {"name": {"type": "String"}}},
+  "@savedToItemsLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "alreadyInItems": "Already in your Items",
   "useItem": "Use",
   "useItemHint": "Put {name} in the cart instead",
-  "@useItemHint": {"placeholders": {"name": {"type": "String"}}},
+  "@useItemHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "saveSettings": "Save settings",
   "customWarranty": "Custom warranty",
   "label": "Label",
@@ -2706,7 +2742,6 @@
     }
   },
   "warrantyReplacement": "Warranty replacement",
-
   "aiVisualSearch": "AI visual search",
   "aiVisualSearchBlurb": "Find products by taking a photo. Search works offline after setup.",
   "aiModelDownloadSize": "Downloads {size} once",
@@ -2816,51 +2851,174 @@
   "countStockByOptionHelp": "Keep a stock count per colour, size and the like. Pick the option fields, then the choices this item comes in.",
   "needOptionFieldFirst": "Add an option custom field, like Color, in item settings first.",
   "optionsItemComesIn": "{field} this item comes in",
-  "@optionsItemComesIn": {"placeholders": {"field": {"type": "String"}}},
+  "@optionsItemComesIn": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
   "combinationsCount": "{count, plural, =1{1 combination} other{{count} combinations}}",
-  "@combinationsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@combinationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chooseCombination": "Choose {fields}",
-  "@chooseCombination": {"placeholders": {"fields": {"type": "String"}}},
+  "@chooseCombination": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "useCombination": "Use {label}",
-  "@useCombination": {"placeholders": {"label": {"type": "String"}}},
+  "@useCombination": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "combinationLabel": "Combination",
   "chooseCombinationFirst": "Choose the combination first",
   "shareOutStock": "Share out all {total} in stock across the combinations.",
-  "@shareOutStock": {"placeholders": {"total": {"type": "int"}}},
+  "@shareOutStock": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "stockLeftToPlace": "{left} still to place",
-  "@stockLeftToPlace": {"placeholders": {"left": {"type": "int"}}},
+  "@stockLeftToPlace": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
   "stockOverPlaced": "{over} more than this item holds",
-  "@stockOverPlaced": {"placeholders": {"over": {"type": "int"}}},
+  "@stockOverPlaced": {
+    "placeholders": {
+      "over": {
+        "type": "int"
+      }
+    }
+  },
   "allStockPlaced": "All stock placed",
   "serialCombinationsTitle": "Which combination is each unit?",
   "serialsNeedCombination": "{count, plural, =1{1 serial still needs a combination} other{{count} serials still need a combination}}",
-  "@serialsNeedCombination": {"placeholders": {"count": {"type": "int"}}},
+  "@serialsNeedCombination": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "unassignedStockNote": "{count} on hand are not under any combination yet — adjust stock to place them.",
-  "@unassignedStockNote": {"placeholders": {"count": {"type": "int"}}},
+  "@unassignedStockNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onlyCombinationInStock": "Only {amount} of {label} in stock",
-  "@onlyCombinationInStock": {"placeholders": {"amount": {"type": "String"}, "label": {"type": "String"}}},
+  "@onlyCombinationInStock": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "combinationOutOfStock": "{label} is out of stock",
-  "@combinationOutOfStock": {"placeholders": {"label": {"type": "String"}}},
+  "@combinationOutOfStock": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "serialIsCombination": "{serial} is {label}",
-  "@serialIsCombination": {"placeholders": {"serial": {"type": "String"}, "label": {"type": "String"}}},
+  "@serialIsCombination": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "oneLinePerCombination": "One line per combination. Add another line for a different {fields}.",
-  "@oneLinePerCombination": {"placeholders": {"fields": {"type": "String"}}},
+  "@oneLinePerCombination": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "combinationPicked": "{label} picked",
-  "@combinationPicked": {"placeholders": {"label": {"type": "String"}}},
+  "@combinationPicked": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "smsSendTitle": "Send due reminder",
   "smsSendButton": "Send SMS",
   "smsMessageLabel": "Message",
   "smsTo": "To {phone}",
-  "@smsTo": {"placeholders": {"phone": {"type": "String"}}},
+  "@smsTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "smsDueLine": "Due {amount}",
-  "@smsDueLine": {"placeholders": {"amount": {"type": "String"}}},
+  "@smsDueLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "smsCharacterCount": "{count} / {perPart} characters",
-  "@smsCharacterCount": {"placeholders": {"count": {"type": "int"}, "perPart": {"type": "int"}}},
+  "@smsCharacterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "perPart": {
+        "type": "int"
+      }
+    }
+  },
   "smsPartCount": "{count, plural, =0{No SMS} =1{1 SMS} other{{count} SMS}}",
-  "@smsPartCount": {"placeholders": {"count": {"type": "int"}}},
+  "@smsPartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "smsUnicodeBadge": "Unicode",
   "smsUnicodeBecause": "“{character}” makes this a unicode message, so each part holds 70 characters instead of 160.",
-  "@smsUnicodeBecause": {"placeholders": {"character": {"type": "String"}}},
+  "@smsUnicodeBecause": {
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
   "smsBlockedPhoneMissing": "This customer has no phone number saved.",
   "smsBlockedPhoneInvalid": "This phone number is not a valid Bangladeshi mobile number.",
   "smsBlockedNoDue": "There is nothing due to tell this customer about.",
@@ -2877,11 +3035,23 @@
   "smsEnabledHelp": "The master switch. Off sends nothing at all, whatever is set below.",
   "smsDefaultLanguage": "Default language",
   "smsTemplateFor": "{language} message",
-  "@smsTemplateFor": {"placeholders": {"language": {"type": "String"}}},
+  "@smsTemplateFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
   "smsInsertHint": "Tap to insert:",
   "smsExampleLabel": "Example",
   "smsTooLong": "Keep the message under {max} characters.",
-  "@smsTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "@smsTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "smsPlaceholderStore": "Your store's name",
   "smsPlaceholderName": "The customer's name",
   "smsPlaceholderDue": "What they owe, with the currency",
@@ -2890,11 +3060,29 @@
   "smsDueReminderSection": "Due reminder",
   "smsNeverSent": "No reminder sent yet",
   "smsLastSent": "Last sent {when}",
-  "@smsLastSent": {"placeholders": {"when": {"type": "String"}}},
+  "@smsLastSent": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "smsLastFailed": "Last attempt {when} failed",
-  "@smsLastFailed": {"placeholders": {"when": {"type": "String"}}},
+  "@smsLastFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "smsHistoryLink": "{count, plural, =1{1 reminder sent} other{{count} reminders sent}}",
-  "@smsHistoryLink": {"placeholders": {"count": {"type": "int"}}},
+  "@smsHistoryLink": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "smsHistoryTitle": "Sent reminders",
   "smsStatusSent": "Sent",
   "smsStatusSimulated": "Test",
@@ -2925,7 +3113,13 @@
   "salePaymentDate": "Payment date",
   "salePaymentDateHelp": "Take a date if the customer will pay later",
   "salePromisedOn": "Promised {when}",
-  "@salePromisedOn": {"placeholders": {"when": {"type": "String"}}},
+  "@salePromisedOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "salePromisedToPay": "Customer promised to pay",
   "smsSaleHelp": "Tells them the total, what they paid, and what is left",
   "smsSaleWithDateHelp": "Texts them on the day they promised, not now",
@@ -2968,6 +3162,7 @@
   "notifKindSubscription": "Subscription",
   "notifKindDailyReport": "Daily summary",
   "notifKindWeeklyReport": "Weekly summary",
+  "notifKindMonthlyReport": "Monthly summary",
   "notifKindWarranty": "Warranty and service",
   "notifKindBroadcast": "Notices from the shop",
   "notifKindCustom": "Other reminders",

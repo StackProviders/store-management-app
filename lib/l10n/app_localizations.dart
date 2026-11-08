@@ -9146,6 +9146,12 @@ abstract class AppLocalizations {
   /// **'Weekly summary'**
   String get notifKindWeeklyReport;
 
+  /// No description provided for @notifKindMonthlyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly summary'**
+  String get notifKindMonthlyReport;
+
   /// No description provided for @notifKindWarranty.
   ///
   /// In en, this message translates to:

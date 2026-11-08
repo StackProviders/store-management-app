@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/app_gate.dart';
 import '../core/models/models.dart';
 import '../core/providers.dart';
+import '../core/utils/dates.dart';
 import '../features/account/account_screens.dart';
 import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
@@ -69,6 +70,17 @@ String? appRedirect({required String location, required SessionStatus session, r
   }
   if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked') return '/home';
   return null;
+}
+
+/// The days a report notification asked for, when it carried any.
+///
+/// Both dates or neither: half a range is not a range, and the screen's own
+/// default is a better answer than a window with one end missing.
+DateRangeValue? _reportRange(GoRouterState state) {
+  final from = DateTime.tryParse(state.uri.queryParameters['from'] ?? '');
+  final to = DateTime.tryParse(state.uri.queryParameters['to'] ?? '');
+  if (from == null || to == null) return null;
+  return DateRangeValue(from: from, to: to);
 }
 
 GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) =>
@@ -196,7 +208,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/online-orders', (_) => const OnlineOrdersScreen(), routes: [
         _page(':id', (s) => OnlineOrderDetailScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/reports', (_) => const ReportsScreen()),
+      _page('/reports', (state) => ReportsScreen(initialRange: _reportRange(state))),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       _page('/warranty', (_) => const WarrantyScreen()),
       _page('/warranty/stock', (s) => WarrantyStockScreen(initialStatus: s.uri.queryParameters['status'])),

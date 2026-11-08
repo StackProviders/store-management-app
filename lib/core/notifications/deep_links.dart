@@ -13,9 +13,20 @@ import '../utils/json.dart';
 /// Returns null for a path this build has no screen for, which the callers
 /// read as "open the notifications list instead" — better than a dead tap or
 /// an error page for a feature the web has and the app does not yet.
+/// `yyyy-MM-dd`, or null for anything else.
+///
+/// The link arrives from the server but travels through FCM, so it is checked
+/// rather than trusted: a malformed date would otherwise be handed straight
+/// to the report API as a query.
+String? _dateKey(String? value) {
+  if (value == null) return null;
+  return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) ? value : null;
+}
+
 String? appRouteForWebLink(String? link) {
   if (link == null || link.isEmpty) return null;
-  final path = Uri.tryParse(link)?.path ?? link;
+  final uri = Uri.tryParse(link);
+  final path = uri?.path ?? link;
   final patterns = <RegExp, String Function(Match)>{
     RegExp(r'^/sales/([a-f\d]{24})'): (m) => '/sales/${m[1]}',
     RegExp(r'^/purchase/([a-f\d]{24})'): (m) => '/purchases/${m[1]}',
@@ -38,7 +49,15 @@ String? appRouteForWebLink(String? link) {
   if (path.startsWith('/expenses/loans')) return '/loans';
   if (path.startsWith('/warranty/claims')) return '/warranty/claims';
   if (path.startsWith('/notifications')) return '/notifications';
-  if (path.startsWith('/reports')) return '/reports';
+  if (path.startsWith('/reports')) {
+    // The only route that keeps its query: a report notification names the
+    // days it counted, and the screen must open on those days or it shows a
+    // different figure from the message that sent you there.
+    final from = _dateKey(uri?.queryParameters['from']);
+    final to = _dateKey(uri?.queryParameters['to']);
+    if (from == null || to == null) return '/reports';
+    return Uri(path: '/reports', queryParameters: {'from': from, 'to': to}).toString();
+  }
   return null;
 }
 

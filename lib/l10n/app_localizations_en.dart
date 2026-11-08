@@ -5258,6 +5258,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifKindWeeklyReport => 'Weekly summary';
 
   @override
+  String get notifKindMonthlyReport => 'Monthly summary';
+
+  @override
   String get notifKindWarranty => 'Warranty and service';
 
   @override
