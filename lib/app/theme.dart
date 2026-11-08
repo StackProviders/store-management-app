@@ -308,13 +308,30 @@ abstract final class Radii {
   static const field = BorderRadius.all(Radius.circular(md));
 }
 
-const _fontFamily = 'PlusJakartaSans';
-const _fontFallback = ['HindSiliguri'];
+const _latinFirst = 'PlusJakartaSans';
+const _banglaFirst = 'HindSiliguri';
 
-TextTheme _textTheme(Color ink, Color muted) {
+/// Which typeface leads, for a given app language.
+///
+/// PlusJakartaSans carries no Bengali at all — not one letter, not a digit,
+/// not the Taka sign — so in Bangla every word of a sentence is drawn by the
+/// fallback while the spaces, brackets and the colon in a time like ৯:৫৫ are
+/// still drawn by PlusJakartaSans. Two typefaces alternating inside one
+/// sentence is what makes a Bangla notification look wrong, and it is worst
+/// exactly where the eye is most exacting: between digits.
+///
+/// HindSiliguri covers Latin letters, Western digits and punctuation as well,
+/// so in Bangla it can carry the whole line on its own. English keeps
+/// PlusJakartaSans, which is the face the app was designed in.
+String _family(Locale? locale) => locale?.languageCode == 'bn' ? _banglaFirst : _latinFirst;
+
+List<String> _fallback(Locale? locale) =>
+    locale?.languageCode == 'bn' ? const [_latinFirst] : const [_banglaFirst];
+
+TextTheme _textTheme(Color ink, Color muted, Locale? locale) {
   TextStyle style(double size, FontWeight weight, {double spacing = 0, double height = 1.3, Color? color}) => TextStyle(
-        fontFamily: _fontFamily,
-        fontFamilyFallback: _fontFallback,
+        fontFamily: _family(locale),
+        fontFamilyFallback: _fallback(locale),
         fontSize: size,
         fontWeight: weight,
         letterSpacing: spacing,
@@ -340,7 +357,7 @@ TextTheme _textTheme(Color ink, Color muted) {
   );
 }
 
-ThemeData buildTheme(Brightness brightness) {
+ThemeData buildTheme(Brightness brightness, {Locale? locale}) {
   final isDark = brightness == Brightness.dark;
   final palette = isDark ? AppPalette.dark : AppPalette.light;
   final ink = isDark ? const Color(0xFFEDF4F1) : const Color(0xFF0E1A16);
@@ -365,14 +382,14 @@ ThemeData buildTheme(Brightness brightness) {
     error: isDark ? AppColors.dangerDark : AppColors.danger,
     surfaceTint: Colors.transparent,
   );
-  final text = _textTheme(ink, palette.muted);
+  final text = _textTheme(ink, palette.muted, locale);
 
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     brightness: brightness,
-    fontFamily: _fontFamily,
-    fontFamilyFallback: _fontFallback,
+    fontFamily: _family(locale),
+    fontFamilyFallback: _fallback(locale),
     textTheme: text,
     visualDensity: VisualDensity.standard,
     splashFactory: InkSparkle.splashFactory,

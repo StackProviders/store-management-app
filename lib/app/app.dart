@@ -112,8 +112,9 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     return MaterialApp.router(
       title: 'My Store',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      // The locale picks the typeface as well as the words: see `buildTheme`.
+      theme: buildTheme(Brightness.light, locale: locale),
+      darkTheme: buildTheme(Brightness.dark, locale: locale),
       themeMode: themeMode,
       locale: locale,
       routerConfig: router,
