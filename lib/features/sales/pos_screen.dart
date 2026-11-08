@@ -796,6 +796,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? notes,
     String? imageUrl,
     DateTime? dueDate,
+    bool notifyCustomerOnDue = false,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty) 'invoiceNumber': _invoiceNumber,
@@ -820,6 +821,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         // UTC on the wire, chosen in the store's timezone. Always sent on an
         // edit, so clearing the promise clears it on the server too.
         if (dueDate != null || _isEdit) 'dueDate': dueDate?.toUtc().toIso8601String(),
+        // Only meaningful alongside a date; the server reads it when the
+        // promise comes due.
+        if (dueDate != null) 'notifyCustomerOnDue': notifyCustomerOnDue,
         'status': status,
       };
 
@@ -879,8 +883,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         notes: result.notes,
         imageUrl: result.imageUrl,
         dueDate: result.dueDate,
+        notifyCustomerOnDue: result.textOnDueDate,
       ),
-      sendSms: result.sendSms,
+      sendSms: result.textNow,
     );
   }
 
@@ -933,7 +938,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       body['status'] == 'draft',
       customer: customer,
       paidInFull: received >= total,
-      smsSent: smsSent,
+      // Already handled, either way: sent just now, or booked for the day the
+      // customer promised. Offering "text them" again here is how the same
+      // customer ends up with two messages about one bill.
+      smsSent: smsSent || body['notifyCustomerOnDue'] == true,
     );
   }
 
@@ -1772,6 +1780,18 @@ class CheckoutResult {
 
   /// The cashier ticked "text the customer" before confirming.
   final bool sendSms;
+
+  /// Text the customer **on the promised day**, rather than now.
+  ///
+  /// A customer who has just been handed a bill with a date on it does not
+  /// need a text about it today; they need one on the day. So when a date was
+  /// taken, the counter sends nothing and the server's chase does it at that
+  /// moment instead (`queries/due-promises.ts`).
+  bool get textOnDueDate => sendSms && dueDate != null;
+
+  /// Text the customer now, at the counter: no date was taken, so the day the
+  /// message would otherwise wait for never comes.
+  bool get textNow => sendSms && dueDate == null;
 }
 
 class CheckoutSheet extends StatefulWidget {

@@ -5126,7 +5126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'Tells them what is left and the date they promised';
+      'Texts them on the day they promised, not now';
 
   @override
   String get smsPaymentHelp =>
@@ -5150,4 +5150,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smsEventDueTodayHelp =>
       'Sent automatically on the day a customer promised to pay, once per bill';
+
+  @override
+  String get notificationSettingsTitle => 'Notifications';
+
+  @override
+  String get notificationsKindsSection => 'What to tell me about';
+
+  @override
+  String get notificationsQuietSection => 'Quiet hours';
+
+  @override
+  String get notificationsPushToggle => 'Notify my phone';
+
+  @override
+  String get notificationsPushHelp =>
+      'Alerts arrive even when the app is closed.';
+
+  @override
+  String get notificationsKindOffForStore => 'Turned off for the whole store';
+
+  @override
+  String get notificationsQuietToggle => 'Hold alerts overnight';
+
+  @override
+  String get notificationsQuietHelp =>
+      'Nothing buzzes between these times. Money arriving still does.';
+
+  @override
+  String get notificationsQuietFrom => 'From';
+
+  @override
+  String get notificationsQuietTo => 'Until';
+
+  @override
+  String get notificationsPushAskTitle => 'Turn on notifications';
+
+  @override
+  String get notificationsPushAskBody =>
+      'Be told when a customer owes you money today, an order comes in, or stock runs low.';
+
+  @override
+  String get notificationsPushEnable => 'Turn on';
+
+  @override
+  String get notificationsPushOnTitle => 'Notifications are on';
+
+  @override
+  String get notificationsPushOnBody =>
+      'This phone is registered and will receive alerts.';
+
+  @override
+  String get notificationsPushConnecting => 'Connecting this phone…';
+
+  @override
+  String get notificationsPushDeniedTitle => 'Notifications are blocked';
+
+  @override
+  String get notificationsPushDeniedBody =>
+      'Turn them back on for My Store in your phone\'s Settings, under Notifications.';
+
+  @override
+  String get notificationsPushUnavailableTitle =>
+      'Notifications are not available';
+
+  @override
+  String get notificationsPushNotSetUp =>
+      'This build has no notification service set up, so alerts only appear inside the app.';
+
+  @override
+  String get notificationsPushNoPlatform =>
+      'This device cannot receive push notifications.';
+
+  @override
+  String get notificationsStoreOffTitle => 'Turned off for this store';
+
+  @override
+  String get notificationsStoreOffBody =>
+      'The owner has turned notifications off for the whole store, so nothing is sent.';
+
+  @override
+  String get notificationsNoSchedulerTitle => 'Reminders are not running';
+
+  @override
+  String get notificationsNoSchedulerBody =>
+      'This server has no scheduler set up yet, so reminders and daily summaries will not arrive.';
+
+  @override
+  String get notifKindPaymentReminder => 'Payments due';
+
+  @override
+  String get notifKindPaymentReceived => 'Payments received';
+
+  @override
+  String get notifKindOrderStatus => 'Online orders';
+
+  @override
+  String get notifKindLowStock => 'Low stock';
+
+  @override
+  String get notifKindSubscription => 'Subscription';
+
+  @override
+  String get notifKindDailyReport => 'Daily summary';
+
+  @override
+  String get notifKindWeeklyReport => 'Weekly summary';
+
+  @override
+  String get notifKindWarranty => 'Warranty and service';
+
+  @override
+  String get notifKindBroadcast => 'Notices from the shop';
+
+  @override
+  String get notifKindCustom => 'Other reminders';
+
+  @override
+  String get notifKindSystem => 'Problems the app notices';
 }

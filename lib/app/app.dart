@@ -8,6 +8,7 @@ import '../core/app_gate.dart';
 import '../core/app_prefs.dart';
 import '../core/catalog.dart';
 import '../core/device_caps.dart';
+import '../core/notifications/push_controller.dart';
 import '../core/providers.dart';
 import '../core/sync/live_sync.dart';
 import '../core/update/app_updater.dart';
@@ -80,6 +81,9 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
       lock.onForeground();
       // Back from "Install unknown apps" settings or the system installer.
       unawaited(ref.read(appUpdateProvider.notifier).onResumed());
+      // The user may have turned notifications on or off in system settings
+      // while the app was away; the settings screen must not claim otherwise.
+      unawaited(ref.read(pushProvider.notifier).refresh());
       if (DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {
         _lastSync = DateTime.now();
         unawaited(ref.read(appGateProvider.notifier).check());
@@ -101,6 +105,9 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     ref.listen(catalogProvider, (_, _) {});
     // Live updates from other devices and the web (long-poll on /sync).
     ref.listen(liveSyncProvider, (_, _) {});
+    // Push: starts with the session, routes a tapped notification, and keeps
+    // the FCM token registered (docs/NOTIFICATIONS.md).
+    ref.listen(pushProvider, (_, _) {});
 
     return MaterialApp.router(
       title: 'My Store',

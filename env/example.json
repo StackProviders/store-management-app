@@ -4,5 +4,17 @@
   "GOOGLE_SERVER_CLIENT_ID": "your-web-oauth-client-id.apps.googleusercontent.com",
   "SENTRY_DSN": "",
   "VISUAL_MODEL_MANIFEST_URL": "",
-  "VISUAL_MODEL_HOSTS": ""
+  "VISUAL_MODEL_HOSTS": "",
+
+  "//firebase": "Push notifications (docs/NOTIFICATIONS.md). These are the PUBLIC client values from the Firebase console (Project settings -> Your apps); they identify the project and do not authorise sending. Leave them empty and push is simply off: the app never asks for notification permission and everything still works through the in-app bell. The Admin service account that can send lives only in the server's environment.",
+  "FIREBASE_API_KEY": "",
+  "FIREBASE_APP_ID": "",
+  "FIREBASE_PROJECT_ID": "",
+  "FIREBASE_SENDER_ID": "",
+  "FIREBASE_STORAGE_BUCKET": "",
+
+  "//firebase-ios": "Only needed when iOS is registered as its own Firebase app; empty falls back to the Android values.",
+  "FIREBASE_IOS_API_KEY": "",
+  "FIREBASE_IOS_APP_ID": "",
+  "FIREBASE_IOS_BUNDLE_ID": ""
 }

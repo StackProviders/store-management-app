@@ -22,6 +22,7 @@ import '../features/items/items_screen.dart';
 import '../features/items/serial_numbers_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/notifications/notification_detail_screen.dart';
+import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
 import '../features/parties/party_screens.dart';
@@ -221,6 +222,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/item-settings', (_) => const ItemSettingsScreen()),
       _page('/invoice-settings', (_) => const InvoiceSettingsScreen()),
       _page('/sms-settings', (_) => const SmsSettingsScreen()),
+      _page('/notification-settings', (_) => const NotificationSettingsScreen()),
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
       _page('/api-keys', (_) => const ApiKeysScreen()),
