@@ -2200,3 +2200,155 @@ class SmsMessageLog {
         createdAt: json.date('createdAt'),
       );
 }
+
+/// What this member wants to be told about in this store, and when
+/// (docs/NOTIFICATIONS.md). Mirrors the server's
+/// `lib/notifications/preferences.ts`; keep the two in step.
+class NotificationPrefs {
+  const NotificationPrefs({
+    this.push = true,
+    this.inApp = true,
+    this.kinds = const {},
+    this.quietHoursEnabled = false,
+    this.quietStart = '22:00',
+    this.quietEnd = '07:00',
+    this.timezone = 'Asia/Dhaka',
+    this.language = 'bn',
+  });
+
+  /// The transport master. Off: nothing is pushed, and everything still
+  /// reaches the bell — that is the shop's record of what it was told.
+  final bool push;
+  final bool inApp;
+
+  /// Notification kind (`payment_reminder`, `low_stock`, …) → on.
+  final Map<String, bool> kinds;
+
+  /// Hours in which push waits instead of buzzing. Money arriving and a
+  /// failing job come through anyway (the server decides, per kind).
+  final bool quietHoursEnabled;
+  final String quietStart;
+  final String quietEnd;
+
+  /// The zone quiet hours are read in.
+  final String timezone;
+
+  /// `en` or `bn`: which language the server writes these in.
+  final String language;
+
+  bool wants(String kind) => kinds[kind] ?? true;
+
+  factory NotificationPrefs.fromJson(Json json) {
+    final quiet = json.obj('quietHours');
+    return NotificationPrefs(
+      push: json.boolean('push', true),
+      inApp: json.boolean('inapp', true),
+      kinds: {
+        for (final entry in json.obj('kinds').entries)
+          if (entry.value is bool) entry.key: entry.value as bool,
+      },
+      quietHoursEnabled: quiet.boolean('enabled'),
+      quietStart: quiet.str('start', '22:00'),
+      quietEnd: quiet.str('end', '07:00'),
+      timezone: json.str('timezone', 'Asia/Dhaka'),
+      language: json.str('language', 'bn'),
+    );
+  }
+
+  Json toJson() => {
+        'push': push,
+        'inapp': inApp,
+        'kinds': kinds,
+        'quietHours': {'enabled': quietHoursEnabled, 'start': quietStart, 'end': quietEnd},
+        'timezone': timezone,
+        'language': language,
+      };
+
+  NotificationPrefs copyWith({
+    bool? push,
+    bool? inApp,
+    Map<String, bool>? kinds,
+    bool? quietHoursEnabled,
+    String? quietStart,
+    String? quietEnd,
+    String? timezone,
+    String? language,
+  }) =>
+      NotificationPrefs(
+        push: push ?? this.push,
+        inApp: inApp ?? this.inApp,
+        kinds: kinds ?? this.kinds,
+        quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
+        quietStart: quietStart ?? this.quietStart,
+        quietEnd: quietEnd ?? this.quietEnd,
+        timezone: timezone ?? this.timezone,
+        language: language ?? this.language,
+      );
+}
+
+/// `GET /notifications/preferences`: the member's own switches, the store's
+/// switches above them, and what this server can actually do.
+class NotificationPrefsView {
+  const NotificationPrefsView({
+    required this.preferences,
+    this.storeEnabled = true,
+    this.storeKinds = const {},
+    this.customerSms = false,
+    this.kinds = defaultKinds,
+    this.pushAvailable = false,
+    this.schedulesAvailable = false,
+  });
+
+  final NotificationPrefs preferences;
+
+  /// The owner's master switch. Off: nothing leaves this store at all.
+  final bool storeEnabled;
+
+  /// Kind → whether the store allows it. A kind the owner turned off is shown
+  /// as unavailable rather than as the member's own choice.
+  final Map<String, bool> storeKinds;
+  final bool customerSms;
+
+  /// The kinds the server knows, in the order to show them.
+  final List<String> kinds;
+
+  /// Whether the server has Firebase credentials at all.
+  final bool pushAvailable;
+
+  /// Whether the server has a scheduler (Inngest) for reminders and reports.
+  final bool schedulesAvailable;
+
+  static const defaultKinds = [
+    'payment_reminder',
+    'payment_received',
+    'order_status',
+    'low_stock',
+    'subscription_expiry',
+    'daily_report',
+    'weekly_report',
+    'warranty',
+    'broadcast',
+    'custom',
+    'system',
+  ];
+
+  bool storeAllows(String kind) => storeEnabled && (storeKinds[kind] ?? true);
+
+  factory NotificationPrefsView.fromJson(Json json) {
+    final store = json.obj('store');
+    final capabilities = json.obj('capabilities');
+    final kinds = json.strList('kinds');
+    return NotificationPrefsView(
+      preferences: NotificationPrefs.fromJson(json.obj('preferences')),
+      storeEnabled: store.boolean('enabled', true),
+      storeKinds: {
+        for (final entry in store.obj('kinds').entries)
+          if (entry.value is bool) entry.key: entry.value as bool,
+      },
+      customerSms: store.boolean('customerSms'),
+      kinds: kinds.isEmpty ? defaultKinds : kinds,
+      pushAvailable: capabilities.boolean('push'),
+      schedulesAvailable: capabilities.boolean('schedules'),
+    );
+  }
+}

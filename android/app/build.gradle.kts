@@ -17,12 +17,24 @@ val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.stackprovider.store_management_app"
-    compileSdk = flutter.compileSdkVersion
+    // Pinned above Flutter's default (36 on Flutter 3.47) because
+    // flutter_local_notifications 23 and androidx.core 1.19 are built against
+    // 37 and refuse to be consumed by a lower one. compileSdk only says which
+    // APIs the code may compile against and is backward compatible, so
+    // `minSdk` and `targetSdk` below are untouched and no device is affected.
+    // AGP 9.1.0 warns that 36 is its highest *recommended* value; that is a
+    // recommendation, not a limit. Drop this line once Flutter's own default
+    // reaches 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications needs library desugaring to back-port
+        // java.time onto older Android. Required even though this app does not
+        // schedule local notifications itself (push is scheduled server-side).
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -67,6 +79,8 @@ kotlin {
 dependencies {
     // AppCompat launch themes (styles.xml) for local_auth's biometric prompt.
     implementation("androidx.appcompat:appcompat:1.7.1")
+    // Paired with isCoreLibraryDesugaringEnabled above.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 
 flutter {

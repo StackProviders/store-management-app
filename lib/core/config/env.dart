@@ -8,6 +8,39 @@ abstract final class Env {
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
 
+  /// Firebase **client** configuration for push (docs/NOTIFICATIONS.md).
+  ///
+  /// These are the values a `google-services.json` or `GoogleService-Info.plist`
+  /// holds, and they are public by design: an API key here identifies the
+  /// Firebase project, it does not authorise sending. The thing that can send
+  /// — the Admin service account — never leaves the server
+  /// (`../store-management/lib/services/firebase/admin.ts`).
+  ///
+  /// They are read from `env/*.json` rather than from a bundled
+  /// `google-services.json` so that a build with no Firebase project still
+  /// compiles and runs: [pushConfigured] is then false and the app simply
+  /// never asks for notification permission.
+  static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+  /// The project's cloud-messaging sender id (a number).
+  static const firebaseSenderId = String.fromEnvironment('FIREBASE_SENDER_ID');
+  static const firebaseStorageBucket = String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
+
+  /// iOS needs its own app id, key and bundle id; left empty, the Android
+  /// values are used, which is right for a project with one app registered.
+  static const firebaseIosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
+  static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  static const firebaseIosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
+
+  /// Whether this build has enough to talk to Firebase Cloud Messaging.
+  static bool get pushConfigured =>
+      firebaseApiKey.isNotEmpty &&
+      firebaseAppId.isNotEmpty &&
+      firebaseProjectId.isNotEmpty &&
+      firebaseSenderId.isNotEmpty;
+
   /// HTTPS manifest for the optional on-device visual-search model
   /// (docs/VISUAL_SEARCH.md §4). Empty — the default — turns the on-device
   /// path off entirely: photo search keeps going to the server.

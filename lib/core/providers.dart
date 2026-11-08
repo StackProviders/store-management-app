@@ -10,6 +10,7 @@ import 'local_data.dart';
 import 'models/models.dart';
 import 'network/api_client.dart';
 import 'network/api_exception.dart';
+import 'notifications/notification_service.dart';
 import 'utils/json.dart';
 
 /// Overridden in main() with instances loaded before the first frame.
@@ -19,6 +20,15 @@ final preferencesProvider = Provider<SharedPreferences>((ref) => throw Unimpleme
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(tokens: ref.watch(tokenStoreProvider), device: ref.watch(deviceProfileProvider));
+});
+
+/// Push notifications (docs/NOTIFICATIONS.md). Lives here, beside the API
+/// client it needs, so the session controller can hand the device's token
+/// back before signing out without the two files importing each other.
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  final service = NotificationService(api: ref.watch(apiClientProvider));
+  ref.onDispose(() => unawaited(service.dispose()));
+  return service;
 });
 
 // ── Session ────────────────────────────────────────────────────────────────
@@ -165,6 +175,14 @@ class SessionController extends Notifier<SessionState> {
 
   /// Signs out on the server (best effort) and wipes local data.
   Future<void> signOut() async {
+    // While the session is still valid, so the server can actually record it:
+    // a phone handed back to a shop assistant must stop receiving the owner's
+    // notifications.
+    try {
+      await ref.read(notificationServiceProvider).unregister();
+    } catch (_) {
+      // Offline, or push was never on. Signing out still proceeds.
+    }
     try {
       await _api.post('/auth/sign-out', noStore: true);
     } catch (_) {

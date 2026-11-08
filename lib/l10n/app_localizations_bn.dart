@@ -5001,7 +5001,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get smsSaleHelp => 'মোট, জমা আর বাকি কত — জানিয়ে দেবে';
 
   @override
-  String get smsSaleWithDateHelp => 'বাকি কত আর কোন তারিখে দেবেন — জানিয়ে দেবে';
+  String get smsSaleWithDateHelp =>
+      'যেদিন দেওয়ার কথা, সেইদিন এসএমএস যাবে — এখন নয়';
 
   @override
   String get smsPaymentHelp => 'কত নিলেন আর কত বাকি — জানিয়ে দেবে';
@@ -5024,4 +5025,118 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get smsEventDueTodayHelp =>
       'কাস্টমার যেদিন দেওয়ার কথা, সেদিন নিজে থেকেই যায় — প্রতি বিলে একবার';
+
+  @override
+  String get notificationSettingsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get notificationsKindsSection => 'কী জানাতে হবে';
+
+  @override
+  String get notificationsQuietSection => 'নীরব সময়';
+
+  @override
+  String get notificationsPushToggle => 'ফোনে জানান';
+
+  @override
+  String get notificationsPushHelp => 'অ্যাপ বন্ধ থাকলেও খবর পৌঁছাবে।';
+
+  @override
+  String get notificationsKindOffForStore => 'পুরো দোকানের জন্য বন্ধ';
+
+  @override
+  String get notificationsQuietToggle => 'রাতে চুপ থাকুক';
+
+  @override
+  String get notificationsQuietHelp =>
+      'এই সময়ে কিছু বাজবে না। তবে টাকা জমা হলে জানানো হবে।';
+
+  @override
+  String get notificationsQuietFrom => 'থেকে';
+
+  @override
+  String get notificationsQuietTo => 'পর্যন্ত';
+
+  @override
+  String get notificationsPushAskTitle => 'নোটিফিকেশন চালু করুন';
+
+  @override
+  String get notificationsPushAskBody =>
+      'আজ কার পেমেন্ট পাওয়ার কথা, নতুন অর্ডার এল কি না, স্টক কমে গেল কি না — সব জেনে যান।';
+
+  @override
+  String get notificationsPushEnable => 'চালু করুন';
+
+  @override
+  String get notificationsPushOnTitle => 'নোটিফিকেশন চালু আছে';
+
+  @override
+  String get notificationsPushOnBody => 'এই ফোনে খবর পৌঁছাবে।';
+
+  @override
+  String get notificationsPushConnecting => 'ফোন যুক্ত হচ্ছে…';
+
+  @override
+  String get notificationsPushDeniedTitle => 'নোটিফিকেশন বন্ধ করা আছে';
+
+  @override
+  String get notificationsPushDeniedBody =>
+      'ফোনের Settings → Notifications-এ গিয়ে My Store-এর জন্য আবার চালু করুন।';
+
+  @override
+  String get notificationsPushUnavailableTitle => 'নোটিফিকেশন পাওয়া যাচ্ছে না';
+
+  @override
+  String get notificationsPushNotSetUp =>
+      'এই বিল্ডে নোটিফিকেশন সেবা সেট করা নেই, তাই খবর শুধু অ্যাপের ভিতরেই দেখাবে।';
+
+  @override
+  String get notificationsPushNoPlatform => 'এই ডিভাইসে পুশ নোটিফিকেশন আসে না।';
+
+  @override
+  String get notificationsStoreOffTitle => 'এই দোকানের জন্য বন্ধ';
+
+  @override
+  String get notificationsStoreOffBody =>
+      'মালিক পুরো দোকানের নোটিফিকেশন বন্ধ রেখেছেন, তাই কিছু পাঠানো হচ্ছে না।';
+
+  @override
+  String get notificationsNoSchedulerTitle => 'রিমাইন্ডার চালু নেই';
+
+  @override
+  String get notificationsNoSchedulerBody =>
+      'সার্ভারে শিডিউলার সেট করা নেই, তাই রিমাইন্ডার ও দিনের হিসাব আসবে না।';
+
+  @override
+  String get notifKindPaymentReminder => 'পেমেন্টের তাগিদ';
+
+  @override
+  String get notifKindPaymentReceived => 'পেমেন্ট জমা';
+
+  @override
+  String get notifKindOrderStatus => 'অনলাইন অর্ডার';
+
+  @override
+  String get notifKindLowStock => 'স্টক কম';
+
+  @override
+  String get notifKindSubscription => 'সাবস্ক্রিপশন';
+
+  @override
+  String get notifKindDailyReport => 'দিনের হিসাব';
+
+  @override
+  String get notifKindWeeklyReport => 'সপ্তাহের হিসাব';
+
+  @override
+  String get notifKindWarranty => 'ওয়ারেন্টি ও সার্ভিস';
+
+  @override
+  String get notifKindBroadcast => 'দোকানের নোটিশ';
+
+  @override
+  String get notifKindCustom => 'অন্য রিমাইন্ডার';
+
+  @override
+  String get notifKindSystem => 'অ্যাপ যে সমস্যা ধরেছে';
 }

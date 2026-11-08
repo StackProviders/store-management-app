@@ -13,12 +13,20 @@ dependencies:
   crypto: ^3.0.7
   device_info_plus: ^13.3.0
   dio: ^5.11.1
+  # Push notifications (docs/NOTIFICATIONS.md). The app holds only the public
+  # FCM client config, passed in through env/*.json; the Firebase Admin
+  # service account stays on the server.
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
   fl_chart: ^1.2.0
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
   flutter_cache_manager: ^3.4.1
   flutter_image_compress: ^2.5.1
+  # Shows a notification while the app is in the foreground, where FCM does
+  # not, and owns the Android notification channels.
+  flutter_local_notifications: ^23.0.0
   flutter_localizations:
     sdk: flutter
   flutter_onnxruntime: ^1.9.0

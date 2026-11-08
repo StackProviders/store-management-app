@@ -9,6 +9,10 @@
          (lib/core/update). Google Play restricts this permission, so a Play
          build would have to drop it. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Push notifications (docs/NOTIFICATIONS.md). Android 13+ asks the user;
+         the app handles a refusal by simply not pushing, so a shop that says no
+         keeps the in-app bell and everything else. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- Tokens live in the Android Keystore and must never be restored onto
          another phone, so backups and device-to-device transfer are off
@@ -52,6 +56,23 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_paths" />
         </provider>
+        <!-- Where a push without its own channel lands. The channels are
+             created on first launch (lib/core/notifications/channels.dart) and
+             the server names one per notification kind; this is the fallback
+             for anything a build has not been taught yet. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="general" />
+        <!-- Which of Firebase's two addressing schemes this build uses, and
+             they are mutually exclusive: "true" makes `register()` work and
+             disables `getToken()` app-wide ("API disabled"), "false" does the
+             reverse. It must agree with `pushUsesInstallationId` in
+             lib/core/notifications/firebase_options.dart, which explains why
+             this is off; a build where the two disagree registers no device
+             and goes quiet without any visible error. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -20,6 +20,17 @@ party statements and payment receipts as PDFs, due-reminder SMS
 (`features/sms/`, docs/FEATURES.md §17), and a full Bangla translation
 with Bangla digits.
 
+**Push notifications** (`core/notifications/` + the settings screen in
+`features/notifications/`, docs/NOTIFICATIONS.md): FCM, one
+`NotificationService` that owns the whole lifecycle, and a per-member
+preference screen. The Firebase *client* config comes from `env/*.json` like
+every other per-environment value rather than from a bundled
+`google-services.json`, so a build with no Firebase project still compiles and
+simply has push off. The deep-link map moved from the notifications feature
+into `core/notifications/deep_links.dart`, because a tap on a killed app is
+routed before any screen exists; `features/notifications/notifications_screen.dart`
+re-exports `appRouteForWebLink` so its old import sites still work.
+
 **On-device visual search** (`core/visual_search/` + `features/visual_search/`,
 docs/VISUAL_SEARCH.md): an optional ONNX model the shop downloads on request,
 and a per-store vector index of product photos, so "find by photo" runs on the
@@ -274,7 +285,16 @@ Notifications carry web paths. `deep_links.dart` maps them:
 | anything else | `/notifications` |
 
 Push payloads may name another store (`storeId`). The app switches store first,
-then navigates.
+then navigates — unless the user is not a member of it, in which case the
+notifications list opens instead: the deep link would be refused anyway, and
+silently switching someone's store on a message they cannot read is worse than
+doing nothing.
+
+The map lives in `core/notifications/deep_links.dart` rather than in the
+notifications feature, because a tap that opens a killed app is routed before
+any screen exists. A tap that arrives before the router does is held in
+`NotificationService.pendingRoute` and flushed once the controller starts. See
+docs/NOTIFICATIONS.md.
 
 ## 11. Error handling and resilience
 

@@ -76,6 +76,7 @@ class MoreScreen extends ConsumerWidget {
       l10n.groupYou: [
         _Entry(l10n.account, AppIcons.person, brand, '/account'),
         _Entry(l10n.notifications, AppIcons.bell, s.danger, '/notifications'),
+        _Entry(l10n.notificationSettingsTitle, AppIcons.bellOff, s.warning, '/notification-settings'),
         _Entry(l10n.signedInDevices, AppIcons.devices, s.info, '/devices'),
         _Entry(l10n.appSettings, AppIcons.settings, context.palette.muted, '/settings'),
       ],

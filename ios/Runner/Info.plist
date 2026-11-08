@@ -43,6 +43,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Must agree with `pushUsesInstallationId` in
+	     lib/core/notifications/firebase_options.dart: it picks between
+	     register()/onRegistered and getToken()/onTokenRefresh, and each
+	     disables the other. -->
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

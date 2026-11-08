@@ -8909,7 +8909,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsSaleWithDateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tells them what is left and the date they promised'**
+  /// **'Texts them on the day they promised, not now'**
   String get smsSaleWithDateHelp;
 
   /// No description provided for @smsPaymentHelp.
@@ -8953,6 +8953,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent automatically on the day a customer promised to pay, once per bill'**
   String get smsEventDueTodayHelp;
+
+  /// No description provided for @notificationSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationSettingsTitle;
+
+  /// No description provided for @notificationsKindsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'What to tell me about'**
+  String get notificationsKindsSection;
+
+  /// No description provided for @notificationsQuietSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notificationsQuietSection;
+
+  /// No description provided for @notificationsPushToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify my phone'**
+  String get notificationsPushToggle;
+
+  /// No description provided for @notificationsPushHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts arrive even when the app is closed.'**
+  String get notificationsPushHelp;
+
+  /// No description provided for @notificationsKindOffForStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off for the whole store'**
+  String get notificationsKindOffForStore;
+
+  /// No description provided for @notificationsQuietToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold alerts overnight'**
+  String get notificationsQuietToggle;
+
+  /// No description provided for @notificationsQuietHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing buzzes between these times. Money arriving still does.'**
+  String get notificationsQuietHelp;
+
+  /// No description provided for @notificationsQuietFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get notificationsQuietFrom;
+
+  /// No description provided for @notificationsQuietTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get notificationsQuietTo;
+
+  /// No description provided for @notificationsPushAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get notificationsPushAskTitle;
+
+  /// No description provided for @notificationsPushAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Be told when a customer owes you money today, an order comes in, or stock runs low.'**
+  String get notificationsPushAskBody;
+
+  /// No description provided for @notificationsPushEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get notificationsPushEnable;
+
+  /// No description provided for @notificationsPushOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on'**
+  String get notificationsPushOnTitle;
+
+  /// No description provided for @notificationsPushOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is registered and will receive alerts.'**
+  String get notificationsPushOnBody;
+
+  /// No description provided for @notificationsPushConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting this phone…'**
+  String get notificationsPushConnecting;
+
+  /// No description provided for @notificationsPushDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked'**
+  String get notificationsPushDeniedTitle;
+
+  /// No description provided for @notificationsPushDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn them back on for My Store in your phone\'s Settings, under Notifications.'**
+  String get notificationsPushDeniedBody;
+
+  /// No description provided for @notificationsPushUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are not available'**
+  String get notificationsPushUnavailableTitle;
+
+  /// No description provided for @notificationsPushNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no notification service set up, so alerts only appear inside the app.'**
+  String get notificationsPushNotSetUp;
+
+  /// No description provided for @notificationsPushNoPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot receive push notifications.'**
+  String get notificationsPushNoPlatform;
+
+  /// No description provided for @notificationsStoreOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off for this store'**
+  String get notificationsStoreOffTitle;
+
+  /// No description provided for @notificationsStoreOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has turned notifications off for the whole store, so nothing is sent.'**
+  String get notificationsStoreOffBody;
+
+  /// No description provided for @notificationsNoSchedulerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not running'**
+  String get notificationsNoSchedulerTitle;
+
+  /// No description provided for @notificationsNoSchedulerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no scheduler set up yet, so reminders and daily summaries will not arrive.'**
+  String get notificationsNoSchedulerBody;
+
+  /// No description provided for @notifKindPaymentReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments due'**
+  String get notifKindPaymentReminder;
+
+  /// No description provided for @notifKindPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get notifKindPaymentReceived;
+
+  /// No description provided for @notifKindOrderStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Online orders'**
+  String get notifKindOrderStatus;
+
+  /// No description provided for @notifKindLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get notifKindLowStock;
+
+  /// No description provided for @notifKindSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get notifKindSubscription;
+
+  /// No description provided for @notifKindDailyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get notifKindDailyReport;
+
+  /// No description provided for @notifKindWeeklyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary'**
+  String get notifKindWeeklyReport;
+
+  /// No description provided for @notifKindWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty and service'**
+  String get notifKindWarranty;
+
+  /// No description provided for @notifKindBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices from the shop'**
+  String get notifKindBroadcast;
+
+  /// No description provided for @notifKindCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reminders'**
+  String get notifKindCustom;
+
+  /// No description provided for @notifKindSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems the app notices'**
+  String get notifKindSystem;
 }
 
 class _AppLocalizationsDelegate

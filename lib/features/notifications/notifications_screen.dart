@@ -13,6 +13,12 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 
+/// The deep-link map moved to `core/notifications/deep_links.dart` when push
+/// arrived: a tap on a killed app is handled before any screen exists. It is
+/// re-exported here because this is where the rest of the app, and the tests,
+/// have always imported it from.
+export '../../core/notifications/deep_links.dart' show appRouteForWebLink;
+
 /// Unread badge count; refreshed every 60s while a store is active.
 final unreadCountProvider = FutureProvider.autoDispose<int>((ref) async {
   final storeId = ref.watch(activeStoreIdProvider);
@@ -41,34 +47,6 @@ final notificationProvider = FutureProvider.autoDispose.family<AppNotification?,
   }
   return null;
 });
-
-/// Maps a web path from a notification to the app route (ARCHITECTURE.md §10).
-String? appRouteForWebLink(String? link) {
-  if (link == null || link.isEmpty) return null;
-  final path = Uri.tryParse(link)?.path ?? link;
-  final patterns = <RegExp, String Function(Match)>{
-    RegExp(r'^/sales/([a-f\d]{24})'): (m) => '/sales/${m[1]}',
-    RegExp(r'^/purchase/([a-f\d]{24})'): (m) => '/purchases/${m[1]}',
-    RegExp(r'^/parties/([a-f\d]{24})'): (m) => '/parties/${m[1]}',
-    RegExp(r'^/items/products/(?:edit/)?([a-f\d]{24})'): (m) => '/items/${m[1]}',
-    RegExp(r'^/expenses/loans/([a-f\d]{24})'): (m) => '/loans/${m[1]}',
-    RegExp(r'^/online-orders/([a-f\d]{24})'): (m) => '/online-orders/${m[1]}',
-    RegExp(r'^/staff/([a-f\d]{24})'): (m) => '/staff/${m[1]}',
-    RegExp(r'^/accept-invitation/([A-Za-z0-9_-]+)'): (m) => '/invitations/${m[1]}',
-    RegExp(r'^/payment/(?:in|out)/([a-f\d]{24})'): (m) => '/payments/${m[1]}',
-    RegExp(r'^/expenses/([a-f\d]{24})'): (m) => '/expenses/${m[1]}',
-    RegExp(r'^/warranty/claims/([a-f\d]{24})'): (m) => '/warranty/claims/${m[1]}',
-  };
-  for (final entry in patterns.entries) {
-    final match = entry.key.firstMatch(path);
-    if (match != null) return entry.value(match);
-  }
-  if (path.startsWith('/items')) return '/items';
-  if (path.startsWith('/online-orders')) return '/online-orders';
-  if (path.startsWith('/expenses/loans')) return '/loans';
-  if (path.startsWith('/warranty/claims')) return '/warranty/claims';
-  return null;
-}
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
