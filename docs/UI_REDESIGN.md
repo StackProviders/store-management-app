@@ -4,7 +4,7 @@ A full pass over the app's interface: one design system instead of several
 local styles, every screen built from the same parts, and the layout defects
 that only show up on a small phone or at large text removed.
 
-The brand stays (emerald, Plus Jakarta Sans + Hind Siliguri, Phosphor icons) —
+The brand stays (emerald, Plus Jakarta Sans + Noto Sans Bengali, Phosphor icons) —
 it has to match the web app. What changes is how consistently it is applied,
 how the surfaces are built, and how the layouts behave outside the one phone
 size the screens were drawn for.

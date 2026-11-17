@@ -63,7 +63,7 @@ flutter:
     - assets/branding/logo.png
 
   # Bundled (no runtime font downloads). Licenses next to the files:
-  # Plus Jakarta Sans + Hind Siliguri (OFL 1.1), Phosphor icons (MIT).
+  # Plus Jakarta Sans + Noto Sans Bengali (OFL 1.1), Phosphor icons (MIT).
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -77,16 +77,18 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
-    # Bangla text and the Taka sign (৳).
-    - family: HindSiliguri
+    # Bangla text and the Taka sign (৳). The Google Fonts build, which carries
+    # Latin, Western digits and punctuation too, so it can draw a whole
+    # Bangla line on its own (see lib/app/theme.dart).
+    - family: NotoSansBengali
       fonts:
-        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/NotoSansBengali-Regular.ttf
           weight: 400
-        - asset: assets/fonts/HindSiliguri-Medium.ttf
+        - asset: assets/fonts/NotoSansBengali-Medium.ttf
           weight: 500
-        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+        - asset: assets/fonts/NotoSansBengali-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/HindSiliguri-Bold.ttf
+        - asset: assets/fonts/NotoSansBengali-Bold.ttf
           weight: 700
     - family: PhosphorRegular
       fonts:

@@ -43,7 +43,7 @@ first and for Windows/macOS desktop later.
 | Local data | `drift` (SQLite) for the catalog/party cache and outbox · `flutter_secure_storage` for tokens · `shared_preferences` for UI prefs |
 | Scanning | `mobile_scanner` (barcode / QR / IMEI) |
 | Charts | `fl_chart` |
-| Look and motion | Bundled Plus Jakarta Sans + Hind Siliguri, Phosphor icon fonts (`lib/app/icons.dart`), `flutter_animate` |
+| Look and motion | Bundled Plus Jakarta Sans + Noto Sans Bengali, Phosphor icon fonts (`lib/app/icons.dart`), `flutter_animate` |
 | Live data | ETag cache (`core/network/http_cache.dart`) + `/sync` long-poll (`core/sync/live_sync.dart`) |
 | Invoices | `pdf` + `printing` (print / save PDF) + `share_plus` (WhatsApp, etc.) |
 | Media | `image_picker` + `flutter_image_compress` + `cached_network_image` (ImageKit transforms) |

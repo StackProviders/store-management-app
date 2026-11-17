@@ -53,9 +53,9 @@ Map<String, Object?> _invoice({String partyName = 'Karim Traders', String item =
 /// otherwise render with a placeholder font. Nothing from the Flutter SDK's
 /// cache, which CI runners don't have.
 Future<void> _loadBanglaFont() async {
-  final loader = FontLoader('HindSiliguri');
+  final loader = FontLoader('NotoSansBengali');
   for (final weight in ['Regular', 'Bold']) {
-    final bytes = File('assets/fonts/HindSiliguri-$weight.ttf').readAsBytesSync();
+    final bytes = File('assets/fonts/NotoSansBengali-$weight.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();

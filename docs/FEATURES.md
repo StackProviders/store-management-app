@@ -40,7 +40,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | 14 | Mobile-only | ✅ | App shortcuts, FAB sheet, offline banner, idempotent saves, Bangla UI with Bangla digits, dark mode. Bluetooth ESC/POS printing: ⏳ (printer models, open question 3). Offline sale outbox: — (out of scope, §15). Desktop: — (Phase 11). |
 | 15 | Live data | ✅ | Real-time updates from other devices and the web (`/sync` long-poll, "Live" badge on Home), conditional GETs (`304` when unchanged), lists refresh in place, last-known data offline with its age shown. |
 | 17 | Customer SMS ➕ | ✅ | Text a customer about what they owe, a bill they just ran up, or a payment just taken (bulksmsbd), each with a preview-and-confirm sheet showing the resolved message, its recipient and its billable parts. One control panel: a master switch, a switch per message, and editable English and Bangla wording with placeholder insertion. Bangla by default. Audited per party. Mobile-only: the web has no SMS feature. Needs `BULKSMSBD_API_KEY` / `BULKSMSBD_SENDER_ID` in the server env. |
-| 16 | Look and feel | ✅ | Mobile-first design system (UI_UX.md §2): gradient hero headers, floating glass tab bar, card rows, count-up numbers, shimmer loading, Phosphor icons, Plus Jakarta Sans + Hind Siliguri, premium launcher icon, banking-style lock screen. |
+| 16 | Look and feel | ✅ | Mobile-first design system (UI_UX.md §2): gradient hero headers, floating glass tab bar, card rows, count-up numbers, shimmer loading, Phosphor icons, Plus Jakarta Sans + Noto Sans Bengali, premium launcher icon, banking-style lock screen. |
 
 ---
 

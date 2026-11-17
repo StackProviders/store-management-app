@@ -34,8 +34,10 @@ Status chips are dot pills (`StatusChip`): `paid` success · `partial` warning �
 `unpaid` danger · `draft` warning · online orders pending→warning,
 confirmed/processing→info, shipped→primary, delivered→success.
 
-**Typography:** Plus Jakarta Sans (Latin and digits) with **Hind Siliguri**
-fallback for Bangla and the ৳ sign, both bundled (no runtime downloads). Tight
+**Typography:** Plus Jakarta Sans (Latin and digits) with **Noto Sans Bengali**
+for Bangla and the ৳ sign, both bundled (no runtime downloads). In Bangla,
+Noto Sans Bengali leads and draws the whole line (it covers Latin, Western
+digits and punctuation too), so one typeface carries a sentence. Tight
 negative tracking on large numbers; money is always tabular.
 
 | Use | Style |

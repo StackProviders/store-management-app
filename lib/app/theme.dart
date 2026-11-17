@@ -309,7 +309,7 @@ abstract final class Radii {
 }
 
 const _latinFirst = 'PlusJakartaSans';
-const _banglaFirst = 'HindSiliguri';
+const _banglaFirst = 'NotoSansBengali';
 
 /// Which typeface leads, for a given app language.
 ///
@@ -320,9 +320,10 @@ const _banglaFirst = 'HindSiliguri';
 /// sentence is what makes a Bangla notification look wrong, and it is worst
 /// exactly where the eye is most exacting: between digits.
 ///
-/// HindSiliguri covers Latin letters, Western digits and punctuation as well,
-/// so in Bangla it can carry the whole line on its own. English keeps
-/// PlusJakartaSans, which is the face the app was designed in.
+/// NotoSansBengali (the Google Fonts build, not the Bengali-only Noto build)
+/// covers Latin letters, Western digits and punctuation as well, so in Bangla
+/// it can carry the whole line on its own. English keeps PlusJakartaSans,
+/// which is the face the app was designed in.
 String _family(Locale? locale) => locale?.languageCode == 'bn' ? _banglaFirst : _latinFirst;
 
 List<String> _fallback(Locale? locale) =>

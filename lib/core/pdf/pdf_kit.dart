@@ -14,7 +14,7 @@ import 'package:pdf/widgets.dart' as pw;
 /// out and drawn by Flutter's own text engine (the one the app's screens use)
 /// at print resolution and placed in the page as an image. Everything else,
 /// including numbers, ৳ and Bangla digits, stays crisp, searchable vector
-/// text. Fonts are bundled (Hind Siliguri, Bangla + Latin), so documents look
+/// text. Fonts are bundled (Noto Sans Bengali, Bangla + Latin), so documents look
 /// the same offline.
 ///
 /// Build documents with [render]: it lays the document out once to learn
@@ -28,7 +28,7 @@ class PdfKit {
   final pw.Font _symbols;
 
   /// Font family of the shaped text; the same font as the vector text.
-  static const _family = 'HindSiliguri';
+  static const _family = 'NotoSansBengali';
 
   /// Raster scale: 4 px per point ≈ 288 dpi, sharp on laser and thermal printers.
   static const _scale = 4.0;
@@ -47,7 +47,7 @@ class PdfKit {
 
   static Future<(pw.Font, pw.Font, pw.Font)> _loadFonts() async {
     Future<pw.Font> font(String name) async => pw.Font.ttf(await rootBundle.load('assets/fonts/$name.ttf'));
-    return (await font('HindSiliguri-Regular'), await font('HindSiliguri-Bold'), await font('PlusJakartaSans-Regular'));
+    return (await font('NotoSansBengali-Regular'), await font('NotoSansBengali-Bold'), await font('PlusJakartaSans-Regular'));
   }
 
   pw.ThemeData get theme => pw.ThemeData.withFont(base: _regular, bold: _bold, fontFallback: [_symbols]);

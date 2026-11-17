@@ -34,7 +34,7 @@ Future<void> loadAppFonts() async {
   Future<ByteData> bytes(String path) async => ByteData.sublistView(Uint8List.fromList(await File(path).readAsBytes()));
   final families = <String, List<String>>{
     'PlusJakartaSans': ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'].map((w) => 'assets/fonts/PlusJakartaSans-$w.ttf').toList(),
-    'HindSiliguri': ['Regular', 'Medium', 'SemiBold', 'Bold'].map((w) => 'assets/fonts/HindSiliguri-$w.ttf').toList(),
+    'NotoSansBengali': ['Regular', 'Medium', 'SemiBold', 'Bold'].map((w) => 'assets/fonts/NotoSansBengali-$w.ttf').toList(),
     'PhosphorRegular': ['assets/fonts/phosphor/Phosphor-Regular.ttf'],
     'PhosphorFill': ['assets/fonts/phosphor/Phosphor-Fill.ttf'],
     'PhosphorBold': ['assets/fonts/phosphor/Phosphor-Bold.ttf'],
