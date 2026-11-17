@@ -5655,4 +5655,257 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifKindSystem => 'Problems the app notices';
+
+  @override
+  String get adminConsole => 'Admin console';
+
+  @override
+  String get adminConsoleHelp =>
+      'Every store, user and device on this platform';
+
+  @override
+  String get adminPlatform => 'Platform';
+
+  @override
+  String get adminOverview => 'Overview';
+
+  @override
+  String get adminStores => 'Stores';
+
+  @override
+  String get adminUsers => 'Users';
+
+  @override
+  String get adminAudit => 'Audit log';
+
+  @override
+  String get adminAuditHelp => 'What administrators changed, and when';
+
+  @override
+  String get adminSearchStores => 'Search stores';
+
+  @override
+  String get adminSearchUsers => 'Name or email';
+
+  @override
+  String adminNewThisWeek(String count) {
+    return '$count new this week';
+  }
+
+  @override
+  String get adminSalesToday => 'Sales today';
+
+  @override
+  String get adminSalesLast30 => 'Sales, 30 days';
+
+  @override
+  String get adminDevicesSignedIn => 'Devices';
+
+  @override
+  String adminActiveToday(String count) {
+    return '$count active today';
+  }
+
+  @override
+  String adminSuspendedCount(String count) {
+    return '$count suspended';
+  }
+
+  @override
+  String adminWaitingCount(String count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get adminOpenStore => 'Open this store';
+
+  @override
+  String get adminOpenStoreHelp => 'Work inside it with an owner\'s access';
+
+  @override
+  String adminOpenStoreTitle(String store) {
+    return 'Open $store as an administrator?';
+  }
+
+  @override
+  String get adminOpenStoreBody =>
+      'You are not a member of this shop. Everything you change there is their real data, and it is recorded.';
+
+  @override
+  String adminAccessBanner(String store) {
+    return 'Admin access: $store';
+  }
+
+  @override
+  String get adminAccessBannerHelp => 'You are not a member of this store';
+
+  @override
+  String get adminExitStore => 'Leave';
+
+  @override
+  String get adminLeftStore => 'Left the store';
+
+  @override
+  String get adminOwnerLabel => 'Owner';
+
+  @override
+  String get adminNoOwner => 'No owner';
+
+  @override
+  String get adminEditStore => 'Edit store';
+
+  @override
+  String get adminStoreUpdated => 'Store updated';
+
+  @override
+  String get adminDeleteStore => 'Delete this store';
+
+  @override
+  String get adminDeleteStoreBody =>
+      'Items, invoices, parties, reports and members all go with it. This cannot be undone.';
+
+  @override
+  String get adminStoreDeleted => 'Store deleted';
+
+  @override
+  String adminLastSale(String date) {
+    return 'Last sale $date';
+  }
+
+  @override
+  String get adminNoSales => 'No sales yet';
+
+  @override
+  String adminCreatedOn(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String adminStoresCount(String count) {
+    return '$count stores';
+  }
+
+  @override
+  String get adminStatMembers => 'Members';
+
+  @override
+  String get adminStatProducts => 'Products';
+
+  @override
+  String get adminStatParties => 'Parties';
+
+  @override
+  String get adminStatInvoices => 'Invoices';
+
+  @override
+  String get adminStatRevenue => 'Revenue';
+
+  @override
+  String get adminStatApiKeys => 'API keys';
+
+  @override
+  String get adminPlatformAdmin => 'Administrator';
+
+  @override
+  String get adminShopUser => 'Shop user';
+
+  @override
+  String get adminMakeAdmin => 'Make administrator';
+
+  @override
+  String adminMakeAdminBody(String name) {
+    return '$name will be able to open, change and delete every store on this platform.';
+  }
+
+  @override
+  String get adminRemoveAdmin => 'Remove administrator';
+
+  @override
+  String get adminRoleUpdated => 'Role updated';
+
+  @override
+  String get adminSuspend => 'Suspend account';
+
+  @override
+  String get adminSuspendBody =>
+      'They are signed out everywhere and cannot sign in again until you restore the account.';
+
+  @override
+  String get adminSuspendReason => 'Reason (optional)';
+
+  @override
+  String get adminSuspendDays => 'Days (empty = no end date)';
+
+  @override
+  String get adminSuspended => 'Account suspended';
+
+  @override
+  String get adminRestore => 'Restore account';
+
+  @override
+  String get adminRestored => 'Account restored';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return 'Suspended until $date';
+  }
+
+  @override
+  String get adminSuspendedLabel => 'Suspended';
+
+  @override
+  String get adminSignOutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get adminSignOutEverywhereBody =>
+      'Ends every web session and app device for this account.';
+
+  @override
+  String get adminSignedOutEverywhere => 'Signed out everywhere';
+
+  @override
+  String adminSessionsActive(String count) {
+    return '$count active sessions';
+  }
+
+  @override
+  String adminJoinedOn(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get adminFilterAdmins => 'Admins';
+
+  @override
+  String get adminFilterSuspended => 'Suspended';
+
+  @override
+  String get adminSortNewest => 'Newest';
+
+  @override
+  String get adminSortName => 'Name';
+
+  @override
+  String get adminSortMembers => 'Members';
+
+  @override
+  String get adminNoStoresFound => 'No stores found';
+
+  @override
+  String get adminNoUsersFound => 'No users found';
+
+  @override
+  String get adminNoEvents => 'Nothing recorded yet';
+
+  @override
+  String get adminEmailNotVerified => 'Email not verified';
+
+  @override
+  String get adminEventsAdmin => 'Admin';
+
+  @override
+  String get adminEventsSecurity => 'Security';
+
+  @override
+  String get adminThisIsYou => 'This is you';
 }

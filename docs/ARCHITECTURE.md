@@ -107,6 +107,7 @@ lib/
     store_settings/ members, invitations, api_keys, store profile
     account/       profile, email, linked accounts, devices, delete account
     settings/      app settings (theme, language, lock, printer)
+    admin/         platform console: all stores, users, audit (docs/FEATURES.md 18)
 ```
 
 Each `features/<name>/` follows the same shape:
@@ -223,6 +224,12 @@ extension StoreContextX on StoreContext {
 - `PermissionGate(resource:, action:, child:)` hides widgets.
 - Routes declare `requires: (resource, action)`. The redirect sends forbidden routes to `/home` with a snackbar.
 - The server enforces all of this as well. The client checks exist only so the UI stays clean.
+- **Platform admins** (`user.platformAdmin` from `/me`) may open any store from
+  the admin console. The server grants an owner's role for a store they are not
+  a member of and marks the context `adminAccess`; the store joins the session's
+  list as `viaAdmin`, so every screen behaves as it does for the shop's owner
+  and `AdminAccessBar` names the store until they leave. Leaving removes that
+  store's local data (docs/FEATURES.md 18).
 - **Switching stores:** set the active store → swap the Drift DB file → invalidate every store-scoped provider (they all `ref.watch(activeStoreIdProvider)`) → navigate to `/home`. The previous store's cache stays on disk, so switching back is instant.
 
 ## 7. Local database and catalog sync (Drift)

@@ -148,6 +148,10 @@ Future<List<Object>> baseOverrides(
   StoreContext? store,
   Map<String, Object> prefs = const {},
   AppGateController Function()? gate,
+  /// A different signed-in user (a platform admin, a store opened from the
+  /// admin console). Riverpod refuses two overrides of one provider, so this
+  /// replaces the default [FakeSession] rather than being added beside it.
+  SessionController Function()? session,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
@@ -162,7 +166,7 @@ Future<List<Object>> baseOverrides(
     tokenStoreProvider.overrideWithValue(TokenStore()),
     deviceProfileProvider.overrideWithValue(device),
     apiClientProvider.overrideWithValue(api),
-    sessionProvider.overrideWith(FakeSession.new),
+    sessionProvider.overrideWith(session ?? FakeSession.new),
     storeContextProvider.overrideWith(() => FakeStoreContext(store ?? demoStore())),
     liveSyncProvider.overrideWith(FakeLiveSync.new),
     appGateProvider.overrideWith(gate ?? FakeGate.new),

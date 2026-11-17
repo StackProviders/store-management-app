@@ -355,6 +355,21 @@ class AppSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: Insets.xxl),
         children: [
+          // Only for whoever runs the service (API_CONTRACT 16). The flag comes
+          // from `/me`; every console call is checked again on the server, so
+          // this decides what is shown and nothing more.
+          if (ref.watch(platformAdminProvider))
+            SettingsSection(
+              title: l10n.adminPlatform,
+              children: [
+                SettingsRow(
+                  icon: AppIcons.shieldStar,
+                  title: l10n.adminConsole,
+                  subtitle: l10n.adminConsoleHelp,
+                  onTap: () => context.push('/admin'),
+                ),
+              ],
+            ),
           SettingsSection(
             title: l10n.security,
             children: [

@@ -9,6 +9,7 @@ import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
+import '../core/widgets/feedback.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../l10n/l10n.dart';
 import 'theme.dart';
@@ -78,7 +79,7 @@ class AppShell extends ConsumerWidget {
               ],
             ),
             VerticalDivider(width: 1, color: context.palette.hairline),
-            Expanded(child: shell),
+            Expanded(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])),
           ],
         ),
       );
@@ -87,7 +88,10 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       // Content scrolls under the translucent bar.
       extendBody: true,
-      body: shell,
+      // The admin bar takes the top of the screen rather than floating over a
+      // tab: in someone else's store it should be the first thing read, and it
+      // pushes the screens down instead of covering their headers.
+      body: Column(children: [const AdminAccessBar(), Expanded(child: shell)]),
       floatingActionButton: AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
@@ -100,6 +104,77 @@ class AppShell extends ConsumerWidget {
         labels: [for (final i in visible) _tabs[i].label(l10n)],
       ),
     );
+  }
+}
+
+/// Up for as long as the app is working inside a store the signed-in user is
+/// not a member of, because a platform admin opened it from the console
+/// (API_CONTRACT 16.1).
+///
+/// It reads two sources on purpose: the store the session was handed
+/// (`adminStoreProvider`, known at once) and the server's own answer in the
+/// store context (`adminAccess`, authoritative). Either one puts the bar up, so
+/// it cannot be missing while the app is editing somebody else's shop.
+class AdminAccessBar extends ConsumerWidget {
+  const AdminAccessBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entered = ref.watch(adminStoreProvider);
+    final store = ref.watch(storeProvider);
+    if (entered == null && !(store?.adminAccess ?? false)) return const SizedBox.shrink();
+
+    final l10n = context.l10n;
+    final name = entered?.name ?? store?.name ?? '';
+    return Material(
+      color: context.status.violet,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, 6, Insets.sm, 6),
+          child: Row(
+            children: [
+              const Icon(AppIcons.shieldStar, size: 18, color: Colors.white),
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.adminAccessBanner(name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      l10n.adminAccessBannerHelp,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _leave(context, ref),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                child: Text(l10n.adminExitStore, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Back to the user's own store (or the picker, if they have none). The
+  /// router follows the session, so nothing here needs to know which.
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    final router = GoRouter.of(context);
+    await ref.read(sessionProvider.notifier).exitAdminStores();
+    if (context.mounted) showInfo(context, context.l10n.adminLeftStore);
+    router.go('/home');
   }
 }
 

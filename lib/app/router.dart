@@ -7,6 +7,7 @@ import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../core/utils/dates.dart';
 import '../features/account/account_screens.dart';
+import '../features/admin/admin_screens.dart';
 import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
 import '../features/auth/lock_screen.dart';
@@ -67,7 +68,11 @@ String? appRedirect({required String location, required SessionStatus session, r
   if (session == SessionStatus.signedOut) return onAuth ? null : '/welcome';
   if (locked) return location == '/lock' ? null : '/lock';
   if (session == SessionStatus.needsStore) {
-    return location.startsWith('/stores') || location.startsWith('/invitations') ? null : '/stores';
+    // The admin console is store-less by nature, and a platform admin may own
+    // no shop at all: sending them to the store picker would leave them with
+    // nowhere to go (API_CONTRACT 16).
+    final allowed = location.startsWith('/stores') || location.startsWith('/invitations') || location.startsWith('/admin');
+    return allowed ? null : '/stores';
   }
   if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked') return '/home';
   return null;
@@ -260,6 +265,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/account', (_) => const AccountScreen()),
       _page('/devices', (_) => const DevicesScreen()),
       _page('/settings', (_) => const AppSettingsScreen()),
+      // Platform console. Reachable only from App settings, and only for a
+      // platform admin; the server answers everyone else with a 404.
+      _page('/admin', (_) => const AdminHomeScreen(), routes: [
+        _page('stores', (_) => const AdminStoresScreen(), routes: [
+          _page(':id', (s) => AdminStoreDetailScreen(id: s.pathParameters['id']!)),
+        ]),
+        _page('users', (_) => const AdminUsersScreen(), routes: [
+          _page(':id', (s) => AdminUserDetailScreen(id: s.pathParameters['id']!)),
+        ]),
+        _page('audit', (_) => const AdminAuditScreen()),
+      ]),
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(),

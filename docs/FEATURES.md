@@ -40,6 +40,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | 14 | Mobile-only | ✅ | App shortcuts, FAB sheet, offline banner, idempotent saves, Bangla UI with Bangla digits, dark mode. Bluetooth ESC/POS printing: ⏳ (printer models, open question 3). Offline sale outbox: — (out of scope, §15). Desktop: — (Phase 11). |
 | 15 | Live data | ✅ | Real-time updates from other devices and the web (`/sync` long-poll, "Live" badge on Home), conditional GETs (`304` when unchanged), lists refresh in place, last-known data offline with its age shown. |
 | 17 | Customer SMS ➕ | ✅ | Text a customer about what they owe, a bill they just ran up, or a payment just taken (bulksmsbd), each with a preview-and-confirm sheet showing the resolved message, its recipient and its billable parts. One control panel: a master switch, a switch per message, and editable English and Bangla wording with placeholder insertion. Bangla by default. Audited per party. Mobile-only: the web has no SMS feature. Needs `BULKSMSBD_API_KEY` / `BULKSMSBD_SENDER_ID` in the server env. |
+| 18 | Platform administration | ✅ | Mobile-only, and new ground: the web dashboard has no admin screen. Console in App settings for a better-auth `admin` user (all stores, all users, audit log), and owner-level access to any store with a banner up for as long as it lasts. Needs `PLATFORM_ADMIN_USER_IDS` in the server env to make the first administrator. |
 | 16 | Look and feel | ✅ | Mobile-first design system (UI_UX.md §2): gradient hero headers, floating glass tab bar, card rows, count-up numbers, shimmer loading, Phosphor icons, Plus Jakarta Sans + Noto Sans Bengali, premium launcher icon, banking-style lock screen. |
 
 ---
@@ -264,3 +265,64 @@ appeared (`FilteringTextInputFormatter.digitsOnly` is `[0-9]` only), and the
 three fields that had no formatter at all — a party's opening balance, a custom
 warranty period, a loan's interest — accepted Bangla digits, displayed them,
 and then failed their own validator or silently saved 0.
+
+## 18. Platform administration (mobile-only)
+
+Who runs the service, as opposed to who runs a shop. The web dashboard has no
+such screen: better-auth's `admin()` plugin was configured but nothing used it,
+so this is the first place the role means anything. Server contract:
+`../store-management/docs/mobile-api/API_CONTRACT.md` §16.
+
+**Who is an administrator.** A user whose better-auth `user.role` is `admin`
+(`lib/platform-admin.ts` on the server). Everyone who signs up is `CLIENT`.
+Store roles — owner, manager, seller, viewer — say nothing about it: a shop
+owner is not an administrator of this service. `GET /me` reports
+`user.platformAdmin`, and that is what puts **App settings → Platform → Admin
+console** on the screen. Nothing else about the app changes.
+
+**The console** (`features/admin/admin_screens.dart`, `/admin`):
+
+| Screen | What it holds |
+| --- | --- |
+| Overview | Stores, users, devices, sales today and over 30 days, products, pending invitations |
+| Stores | Every store with its owner, member, product and invoice counts. Search, and sort by newest / name / members |
+| Store | Profile and totals, the member list with role changes and removals, rename, and delete (type the name) |
+| Users | Every account, filtered to all / admins / suspended. Search by name or email |
+| User | Their stores, their app devices, active sessions; grant or withdraw administration, suspend or restore, sign out everywhere |
+| Audit log | What administrators changed and when (`SecurityEvent`), newest first |
+
+**Opening any store.** "Open this store" on a store's page is the whole point
+of the feature: the server grants an owner's role for a store the admin is not
+a member of (`X-Store-Id` + `viaPlatformAdmin`), so the app that follows is the
+ordinary app — POS, items, parties, reports, store settings, deletes — with an
+owner's permissions. The store joins the session's store list marked `viaAdmin`,
+so the switcher goes back and forth, and a **violet bar across the top of every
+tab** names the store and says "You are not a member of this store" until the
+admin taps Leave. `GET /stores/current` reports the same thing as
+`adminAccess: true`, so the bar cannot be missing while the app is editing
+somebody else's shop.
+
+Leaving takes the store out of the session and removes what this device kept of
+it: the cached store context, the drafts started in it, its catalog file, its
+photo-search vectors, and (because those files are keyed by a hash, not by
+store) the whole conditional-GET cache. The admin's own store revalidates on the
+next screen.
+
+**What it does not do.** API keys stay the shop's own — they belong to the user
+who created them, so an admin sees and creates only their own in that store.
+An admin is not a member, so there is nothing to "leave" in Store settings, and
+no invitation is accepted on their behalf.
+
+**Guard rails.** Self-protection is on the server, and the app shows what it
+decides: an admin cannot ban their own account or sign themselves out from
+another account's page, the only administrator cannot withdraw their own role
+(`409 LAST_ADMIN`), and a store cannot be left without an owner
+(`409 LAST_OWNER`). Deleting a store needs its name typed, and says in the
+sheet that items, invoices, parties, reports and members all go with it. Every
+admin write is recorded as a `SecurityEvent` — including the moment a store was
+opened — and the audit log is in the console.
+
+**Reachability.** A platform admin may own no shop at all. The router therefore
+allows `/admin*` while the session has no active store, and the store picker
+carries an "Admin console" button, so an admin is never stranded on the picker
+with nothing to pick.

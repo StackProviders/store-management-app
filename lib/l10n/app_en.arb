@@ -3296,5 +3296,170 @@
   "notifKindWarranty": "Warranty and service",
   "notifKindBroadcast": "Notices from the shop",
   "notifKindCustom": "Other reminders",
-  "notifKindSystem": "Problems the app notices"
+  "notifKindSystem": "Problems the app notices",
+  "adminConsole": "Admin console",
+  "adminConsoleHelp": "Every store, user and device on this platform",
+  "adminPlatform": "Platform",
+  "adminOverview": "Overview",
+  "adminStores": "Stores",
+  "adminUsers": "Users",
+  "adminAudit": "Audit log",
+  "adminAuditHelp": "What administrators changed, and when",
+  "adminSearchStores": "Search stores",
+  "adminSearchUsers": "Name or email",
+  "adminNewThisWeek": "{count} new this week",
+  "@adminNewThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSalesToday": "Sales today",
+  "adminSalesLast30": "Sales, 30 days",
+  "adminDevicesSignedIn": "Devices",
+  "adminActiveToday": "{count} active today",
+  "@adminActiveToday": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSuspendedCount": "{count} suspended",
+  "@adminSuspendedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminWaitingCount": "{count} waiting",
+  "@adminWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminOpenStore": "Open this store",
+  "adminOpenStoreHelp": "Work inside it with an owner's access",
+  "adminOpenStoreTitle": "Open {store} as an administrator?",
+  "@adminOpenStoreTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "adminOpenStoreBody": "You are not a member of this shop. Everything you change there is their real data, and it is recorded.",
+  "adminAccessBanner": "Admin access: {store}",
+  "@adminAccessBanner": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAccessBannerHelp": "You are not a member of this store",
+  "adminExitStore": "Leave",
+  "adminLeftStore": "Left the store",
+  "adminOwnerLabel": "Owner",
+  "adminNoOwner": "No owner",
+  "adminEditStore": "Edit store",
+  "adminStoreUpdated": "Store updated",
+  "adminDeleteStore": "Delete this store",
+  "adminDeleteStoreBody": "Items, invoices, parties, reports and members all go with it. This cannot be undone.",
+  "adminStoreDeleted": "Store deleted",
+  "adminLastSale": "Last sale {date}",
+  "@adminLastSale": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoSales": "No sales yet",
+  "adminCreatedOn": "Created {date}",
+  "@adminCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStoresCount": "{count} stores",
+  "@adminStoresCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStatMembers": "Members",
+  "adminStatProducts": "Products",
+  "adminStatParties": "Parties",
+  "adminStatInvoices": "Invoices",
+  "adminStatRevenue": "Revenue",
+  "adminStatApiKeys": "API keys",
+  "adminPlatformAdmin": "Administrator",
+  "adminShopUser": "Shop user",
+  "adminMakeAdmin": "Make administrator",
+  "adminMakeAdminBody": "{name} will be able to open, change and delete every store on this platform.",
+  "@adminMakeAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRemoveAdmin": "Remove administrator",
+  "adminRoleUpdated": "Role updated",
+  "adminSuspend": "Suspend account",
+  "adminSuspendBody": "They are signed out everywhere and cannot sign in again until you restore the account.",
+  "adminSuspendReason": "Reason (optional)",
+  "adminSuspendDays": "Days (empty = no end date)",
+  "adminSuspended": "Account suspended",
+  "adminRestore": "Restore account",
+  "adminRestored": "Account restored",
+  "adminSuspendedUntil": "Suspended until {date}",
+  "@adminSuspendedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSuspendedLabel": "Suspended",
+  "adminSignOutEverywhere": "Sign out everywhere",
+  "adminSignOutEverywhereBody": "Ends every web session and app device for this account.",
+  "adminSignedOutEverywhere": "Signed out everywhere",
+  "adminSessionsActive": "{count} active sessions",
+  "@adminSessionsActive": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminJoinedOn": "Joined {date}",
+  "@adminJoinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFilterAdmins": "Admins",
+  "adminFilterSuspended": "Suspended",
+  "adminSortNewest": "Newest",
+  "adminSortName": "Name",
+  "adminSortMembers": "Members",
+  "adminNoStoresFound": "No stores found",
+  "adminNoUsersFound": "No users found",
+  "adminNoEvents": "Nothing recorded yet",
+  "adminEmailNotVerified": "Email not verified",
+  "adminEventsAdmin": "Admin",
+  "adminEventsSecurity": "Security",
+  "adminThisIsYou": "This is you"
 }

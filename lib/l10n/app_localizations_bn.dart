@@ -5514,4 +5514,257 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get notifKindSystem => 'অ্যাপ যে সমস্যা ধরেছে';
+
+  @override
+  String get adminConsole => 'অ্যাডমিন কনসোল';
+
+  @override
+  String get adminConsoleHelp =>
+      'এই প্ল্যাটফর্মের সব দোকান, ব্যবহারকারী ও ডিভাইস';
+
+  @override
+  String get adminPlatform => 'প্ল্যাটফর্ম';
+
+  @override
+  String get adminOverview => 'সারসংক্ষেপ';
+
+  @override
+  String get adminStores => 'দোকান';
+
+  @override
+  String get adminUsers => 'ব্যবহারকারী';
+
+  @override
+  String get adminAudit => 'অডিট লগ';
+
+  @override
+  String get adminAuditHelp => 'অ্যাডমিনরা কী বদলেছেন, কখন';
+
+  @override
+  String get adminSearchStores => 'দোকান খুঁজুন';
+
+  @override
+  String get adminSearchUsers => 'নাম বা ইমেইল';
+
+  @override
+  String adminNewThisWeek(String count) {
+    return 'এই সপ্তাহে নতুন $count';
+  }
+
+  @override
+  String get adminSalesToday => 'আজকের বিক্রি';
+
+  @override
+  String get adminSalesLast30 => '৩০ দিনের বিক্রি';
+
+  @override
+  String get adminDevicesSignedIn => 'ডিভাইস';
+
+  @override
+  String adminActiveToday(String count) {
+    return 'আজ সক্রিয় $count';
+  }
+
+  @override
+  String adminSuspendedCount(String count) {
+    return '$count স্থগিত';
+  }
+
+  @override
+  String adminWaitingCount(String count) {
+    return '$count অপেক্ষমাণ';
+  }
+
+  @override
+  String get adminOpenStore => 'এই দোকানে ঢুকুন';
+
+  @override
+  String get adminOpenStoreHelp => 'মালিকের মতো সব অ্যাক্সেস নিয়ে কাজ করুন';
+
+  @override
+  String adminOpenStoreTitle(String store) {
+    return '$store-এ অ্যাডমিন হিসেবে ঢুকবেন?';
+  }
+
+  @override
+  String get adminOpenStoreBody =>
+      'আপনি এই দোকানের সদস্য নন। সেখানে যা বদলাবেন তা তাদের আসল তথ্য, এবং তা রেকর্ড হয়।';
+
+  @override
+  String adminAccessBanner(String store) {
+    return 'অ্যাডমিন অ্যাক্সেস: $store';
+  }
+
+  @override
+  String get adminAccessBannerHelp => 'আপনি এই দোকানের সদস্য নন';
+
+  @override
+  String get adminExitStore => 'বেরিয়ে যান';
+
+  @override
+  String get adminLeftStore => 'দোকান থেকে বেরিয়ে এসেছেন';
+
+  @override
+  String get adminOwnerLabel => 'মালিক';
+
+  @override
+  String get adminNoOwner => 'মালিক নেই';
+
+  @override
+  String get adminEditStore => 'দোকান সম্পাদনা';
+
+  @override
+  String get adminStoreUpdated => 'দোকান হালনাগাদ হয়েছে';
+
+  @override
+  String get adminDeleteStore => 'এই দোকান মুছুন';
+
+  @override
+  String get adminDeleteStoreBody =>
+      'পণ্য, ইনভয়েস, পার্টি, রিপোর্ট ও সদস্য সব মুছে যাবে। এটি ফেরানো যাবে না।';
+
+  @override
+  String get adminStoreDeleted => 'দোকান মুছে ফেলা হয়েছে';
+
+  @override
+  String adminLastSale(String date) {
+    return 'শেষ বিক্রি $date';
+  }
+
+  @override
+  String get adminNoSales => 'এখনও কোনো বিক্রি নেই';
+
+  @override
+  String adminCreatedOn(String date) {
+    return 'তৈরি $date';
+  }
+
+  @override
+  String adminStoresCount(String count) {
+    return '$count দোকান';
+  }
+
+  @override
+  String get adminStatMembers => 'সদস্য';
+
+  @override
+  String get adminStatProducts => 'পণ্য';
+
+  @override
+  String get adminStatParties => 'পার্টি';
+
+  @override
+  String get adminStatInvoices => 'ইনভয়েস';
+
+  @override
+  String get adminStatRevenue => 'আয়';
+
+  @override
+  String get adminStatApiKeys => 'এপিআই কী';
+
+  @override
+  String get adminPlatformAdmin => 'অ্যাডমিনিস্ট্রেটর';
+
+  @override
+  String get adminShopUser => 'দোকান ব্যবহারকারী';
+
+  @override
+  String get adminMakeAdmin => 'অ্যাডমিন বানান';
+
+  @override
+  String adminMakeAdminBody(String name) {
+    return '$name এই প্ল্যাটফর্মের যেকোনো দোকান খুলতে, বদলাতে ও মুছতে পারবেন।';
+  }
+
+  @override
+  String get adminRemoveAdmin => 'অ্যাডমিন সরান';
+
+  @override
+  String get adminRoleUpdated => 'ভূমিকা হালনাগাদ হয়েছে';
+
+  @override
+  String get adminSuspend => 'অ্যাকাউন্ট স্থগিত করুন';
+
+  @override
+  String get adminSuspendBody =>
+      'সব জায়গা থেকে সাইন আউট হবে, আর আপনি ফেরত না আনা পর্যন্ত আবার ঢুকতে পারবে না।';
+
+  @override
+  String get adminSuspendReason => 'কারণ (ঐচ্ছিক)';
+
+  @override
+  String get adminSuspendDays => 'দিন (খালি = সীমা নেই)';
+
+  @override
+  String get adminSuspended => 'অ্যাকাউন্ট স্থগিত হয়েছে';
+
+  @override
+  String get adminRestore => 'অ্যাকাউন্ট ফেরান';
+
+  @override
+  String get adminRestored => 'অ্যাকাউন্ট ফেরানো হয়েছে';
+
+  @override
+  String adminSuspendedUntil(String date) {
+    return '$date পর্যন্ত স্থগিত';
+  }
+
+  @override
+  String get adminSuspendedLabel => 'স্থগিত';
+
+  @override
+  String get adminSignOutEverywhere => 'সব জায়গা থেকে সাইন আউট';
+
+  @override
+  String get adminSignOutEverywhereBody =>
+      'এই অ্যাকাউন্টের সব ওয়েব সেশন ও অ্যাপ ডিভাইস বন্ধ হবে।';
+
+  @override
+  String get adminSignedOutEverywhere => 'সব জায়গা থেকে সাইন আউট হয়েছে';
+
+  @override
+  String adminSessionsActive(String count) {
+    return '$countটি সক্রিয় সেশন';
+  }
+
+  @override
+  String adminJoinedOn(String date) {
+    return 'যোগ $date';
+  }
+
+  @override
+  String get adminFilterAdmins => 'অ্যাডমিন';
+
+  @override
+  String get adminFilterSuspended => 'স্থগিত';
+
+  @override
+  String get adminSortNewest => 'নতুন আগে';
+
+  @override
+  String get adminSortName => 'নাম';
+
+  @override
+  String get adminSortMembers => 'সদস্য';
+
+  @override
+  String get adminNoStoresFound => 'কোনো দোকান পাওয়া যায়নি';
+
+  @override
+  String get adminNoUsersFound => 'কোনো ব্যবহারকারী পাওয়া যায়নি';
+
+  @override
+  String get adminNoEvents => 'এখনও কিছু রেকর্ড হয়নি';
+
+  @override
+  String get adminEmailNotVerified => 'ইমেইল যাচাই হয়নি';
+
+  @override
+  String get adminEventsAdmin => 'অ্যাডমিন';
+
+  @override
+  String get adminEventsSecurity => 'নিরাপত্তা';
+
+  @override
+  String get adminThisIsYou => 'এটি আপনি';
 }

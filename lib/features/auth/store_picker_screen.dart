@@ -86,6 +86,17 @@ class StorePickerScreen extends ConsumerWidget {
               icon: const Icon(AppIcons.addStore),
               label: Text(l10n.createNewStore),
             ),
+            // A platform admin may run no shop of their own, and this screen is
+            // where the app holds them until they pick one: the console has to
+            // be reachable from here too (API_CONTRACT 16).
+            if (ref.watch(platformAdminProvider)) ...[
+              const SizedBox(height: Insets.sm),
+              OutlinedButton.icon(
+                onPressed: () => context.push('/admin'),
+                icon: const Icon(AppIcons.shieldStar),
+                label: Text(l10n.adminConsole),
+              ),
+            ],
             invitations.when(
               data: (list) => list.isEmpty
                   ? const SizedBox.shrink()
