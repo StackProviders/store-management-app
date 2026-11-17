@@ -45,7 +45,8 @@
   "@percentMatch": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -53,6 +54,7 @@
   "customRange": "Custom range…",
   "rangeAllTime": "All time",
   "rangeToday": "Today",
+  "rangeYesterday": "Yesterday",
   "rangeLast7Days": "Last 7 days",
   "rangeLast30Days": "Last 30 days",
   "rangeThisMonth": "This month",
@@ -150,7 +152,8 @@
   "@resendCodeIn": {
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -320,7 +323,8 @@
   "@invoicesReceived": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "amount": {
         "type": "String"
@@ -347,10 +351,12 @@
   "@searchShowingFirst": {
     "placeholders": {
       "shown": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -365,7 +371,8 @@
   "@lockAfterMinutes": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -373,7 +380,8 @@
   "@minutesCount": {
     "placeholders": {
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -405,7 +413,8 @@
   "@itemsSavedOnDevice": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -434,7 +443,8 @@
   "@itemCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -452,7 +462,8 @@
   "@serialCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -555,7 +566,8 @@
   "@pickSerialsFor": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "name": {
         "type": "String"
@@ -600,7 +612,8 @@
   "@useSerials": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -620,7 +633,8 @@
   "@invoicesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -693,7 +707,8 @@
   "@productsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -701,7 +716,8 @@
   "@servicesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -805,7 +821,8 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -819,7 +836,8 @@
   "@serialNumbersInStock": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -846,7 +864,8 @@
   "@serialsEqualQuantity": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -856,7 +875,8 @@
   "@chooseFromStock": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -864,7 +884,8 @@
   "@removeSerialsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -872,10 +893,12 @@
   "@serialsSelectedOf": {
     "placeholders": {
       "selected": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -883,7 +906,8 @@
   "@selectAllCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -893,7 +917,8 @@
   "@allCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -912,6 +937,27 @@
   "flash": "Flash",
   "switchCamera": "Switch camera",
   "pointCameraHint": "Point the camera at a barcode or QR code",
+  "scanNotFound": "Not found",
+  "scanAlreadySold": "Already sold",
+  "scanAlreadyAdded": "Already added",
+  "scanNotForThisItem": "Not this item's serial",
+  "scanLookupFailed": "Could not check this code",
+  "serialAlreadyAdded": "Serial {serial} is already on the list",
+  "@serialAlreadyAdded": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "serialNotForThisItem": "Serial {serial} is not one of this item's",
+  "@serialNotForThisItem": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
   "scannedItemsAppearHere": "Scanned items appear here",
   "lastScanned": "Last: {code}",
   "@lastScanned": {
@@ -1001,7 +1047,8 @@
   "@paymentsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1139,10 +1186,12 @@
   "@paidOfTotal": {
     "placeholders": {
       "paid": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1245,7 +1294,8 @@
   "@andMore": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1286,7 +1336,8 @@
   "@daysCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1297,7 +1348,8 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1341,7 +1393,8 @@
   "@billsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1448,7 +1501,8 @@
         "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1487,7 +1541,8 @@
   "@leaveDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1554,12 +1609,44 @@
   "@returnsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "netRevenue": "Net revenue",
   "trend": "Trend",
+  "detailedReport": "Detailed report",
+  "noMatchingRows": "Nothing matches that",
+  "noDataYet": "Nothing in this period",
+  "sortBy": "Sort by",
+  "shareOfSales": "{percent}% of sales",
+  "@shareOfSales": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "rowsShown": "{count, plural, =1{1 row} other{{count} rows}}",
+  "@rowsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dueApportionedNote": "Due is shared across a sale's items in proportion to what each earned: a part payment is taken against the whole sale, not against the lines inside it.",
   "byCategory": "By category",
   "byPaymentMethod": "By payment method",
   "topProducts": "Top products",
@@ -1568,10 +1655,12 @@
   "@productStats": {
     "placeholders": {
       "quantity": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "orders": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1579,7 +1668,8 @@
   "@ordersCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1788,7 +1878,8 @@
   "@itemsCountPlain": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1808,7 +1899,8 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1830,7 +1922,8 @@
   "@customFieldsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1898,7 +1991,8 @@
   "@unitsAdded": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1985,7 +2079,8 @@
   "@serialsInStockCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1994,7 +2089,8 @@
   "@soldSerialsKept": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2111,7 +2207,8 @@
   "@codesInPhoto": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2127,7 +2224,8 @@
   "@allSalesLoaded": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2168,7 +2266,8 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2326,7 +2425,8 @@
   "@coveredDaysLeft": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2334,7 +2434,8 @@
   "@warrantyEndedDaysAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2373,7 +2474,8 @@
   "@availableNow": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2389,7 +2491,8 @@
   "@waitingAhead": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2417,7 +2520,8 @@
   "@replacementWarrantyLeft": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2452,7 +2556,8 @@
   "@claimsReadyCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2460,7 +2565,8 @@
   "@claimsAwaitingCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2513,6 +2619,8 @@
   "replacementPurchase": "Replacement purchase",
   "sentToSupplier": "Sent to the supplier",
   "freeReplacementHint": "A free replacement costs nothing; set a cost only if the supplier charged.",
+  "noSerialsYet": "No serials yet",
+  "editSerial": "Edit serial",
   "serialNumbersLabel": "Serial numbers",
   "overrideReasonNeeded": "Say why you are accepting it outside warranty.",
   "claimNextStep": "What happens next?",
@@ -2541,7 +2649,8 @@
   "@openClaimsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2559,7 +2668,8 @@
   "@olderNotShown": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2600,7 +2710,8 @@
   "@daysLate": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2610,7 +2721,8 @@
   "@deleteSaleReturnsToo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2618,7 +2730,8 @@
   "@deleteSaleClaimsToo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2626,7 +2739,8 @@
   "@deleteSaleSupplierUnits": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2780,10 +2894,12 @@
   "@aiIndexProgress": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2791,7 +2907,8 @@
   "@aiIndexedPhotos": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2799,7 +2916,8 @@
   "@aiIndexRemaining": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2807,7 +2925,8 @@
   "@aiIndexFailedPhotos": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2862,7 +2981,8 @@
   "@combinationsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2888,7 +3008,8 @@
   "@shareOutStock": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2896,7 +3017,8 @@
   "@stockLeftToPlace": {
     "placeholders": {
       "left": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2904,7 +3026,8 @@
   "@stockOverPlaced": {
     "placeholders": {
       "over": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2914,7 +3037,8 @@
   "@serialsNeedCombination": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2922,7 +3046,8 @@
   "@unassignedStockNote": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2995,10 +3120,12 @@
   "@smsCharacterCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "perPart": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3006,7 +3133,8 @@
   "@smsPartCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3048,7 +3176,8 @@
   "@smsTooLong": {
     "placeholders": {
       "max": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -3079,7 +3208,8 @@
   "@smsHistoryLink": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

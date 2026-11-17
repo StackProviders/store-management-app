@@ -20,7 +20,8 @@ void _build() {
   _currency = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0');
   _plain = NumberFormat('#,##,##0', _locale);
   _quantity = NumberFormat('#,##,##0.##', _locale);
-  _compact = NumberFormat.compactCurrency(locale: _locale, symbol: '৳', decimalDigits: 1);
+  // Deliberately NOT compactCurrency: see [formatMoneyCompact].
+  _compact = NumberFormat.compact(locale: _locale);
   _axis = NumberFormat.compact(locale: _locale);
   _ready = true;
 }
@@ -43,10 +44,18 @@ String formatMoney(num value) {
   return _currency.format(value);
 }
 
-/// 1,25,000 without the symbol (inputs, tables).
-String formatNumber(num value) {
+/// 1,25,000 without the symbol (inputs, tables), in the current language's
+/// digits.
+///
+/// [digits] keeps that many decimals, for a figure that goes inside a message
+/// rather than standing on its own — "{percent}% margin". `toStringAsFixed`
+/// is what not to use there: it writes 0-9 whatever the language, which put
+/// "34% মার্জিন" beside money already reading "৳৯৮,৩০০". A CSV or anything
+/// else read back by a machine does want 0-9, and keeps `toStringAsFixed`.
+String formatNumber(num value, {int digits = 0}) {
   _ensure();
-  return _plain.format(value);
+  if (digits == 0) return _plain.format(value);
+  return NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
 }
 
 /// 1.63 / 2 / 1,25,000 — a count that may not land on a whole unit, with
@@ -57,10 +66,24 @@ String formatQuantity(num value) {
 }
 
 /// ৳1.2L style for KPI tiles.
+///
+/// The symbol is placed here rather than by `compactCurrency`, which follows
+/// each locale's own currency pattern: in Bangla that puts ৳ *after* the
+/// amount, and the compact unit is already a two-letter abbreviation, so a
+/// lakh came out as "১.৪৭ লা৳" — the symbol reading as part of the word. Every
+/// other amount in the app leads with the symbol (`formatMoney`'s
+/// `¤#,##,##0`), so this does too: "৳১.৪৭ লা".
+///
+/// English is unchanged: it led with the symbol already ("৳1.47L").
+///
+/// The unit itself is CLDR's short form — হা, লা, কো for thousand, lakh,
+/// crore — which is what the report's chart axis shows as well.
+///
+/// The sign leads, so a negative reads "-৳1.2L" rather than "৳-1.2L".
 String formatMoneyCompact(num value) {
   _ensure();
   if (value.abs() < 100000) return formatMoney(value);
-  return _compact.format(value);
+  return '${value.isNegative ? '-' : ''}৳${_compact.format(value.abs())}';
 }
 
 /// 20K / 1.5L style chart-axis label (no symbol).
@@ -91,6 +114,21 @@ double niceStep(double max, {int ticks = 3}) {
 /// always holds 0-9 and can never show a number its own validator rejects.
 String toWesternDigits(String input) =>
     input.replaceAllMapped(RegExp('[০-৯]'), (m) => '${m[0]!.codeUnitAt(0) - 0x09E6}');
+
+/// 0-9 rewritten as Bangla digits (০১২৩৪৫৬৭৮৯), everything else untouched.
+///
+/// The other direction, for *showing* a number that was built without a
+/// locale-aware formatter. Numbers normally reach the screen through
+/// [formatMoney], [formatQuantity] or a localized message, all of which
+/// already use the current language's digits; this is for the places that
+/// cannot, chiefly the counts inside an ICU plural
+/// (`lib/l10n/app_localizations_bn_numerals.dart`).
+///
+/// It rewrites digits wherever they are, so never run it over text that
+/// carries a code, a serial or anything else a person has to read back as
+/// typed.
+String toBanglaDigits(String input) =>
+    input.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x30 + 0x09E6));
 
 /// Parses user input like "1,250", "৳ 1250" or "১,২৫০" into whole taka.
 Money parseMoney(String input) => parseWholeNumber(input) ?? 0;

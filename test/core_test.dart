@@ -53,6 +53,24 @@ void main() {
   // numeric field that drops them leaves the shop owner typing into a box
   // where nothing appears; one that keeps them shows a number its own
   // validator then rejects.
+  group('compact money', () {
+    test('leads with the symbol in both languages', () {
+      setMoneyLanguage('en');
+      addTearDown(() => setMoneyLanguage('en'));
+      expect(formatMoneyCompact(147000), '৳1.47L');
+      expect(formatMoneyCompact(-147000), '-৳1.47L');
+      // Below a lakh it is the plain amount, not a compact one.
+      expect(formatMoneyCompact(99999), '৳99,999');
+
+      setMoneyLanguage('bn');
+      // Bangla's currency pattern puts the symbol last, which left a lakh
+      // reading "১.৪৭ লা৳" — the sign looking like the end of the word.
+      expect(formatMoneyCompact(147000), startsWith('৳'));
+      expect(formatMoneyCompact(147000).contains('৳'), isTrue);
+      expect(formatMoneyCompact(147000).endsWith('৳'), isFalse);
+    });
+  });
+
   group('numbers typed in Bangla', () {
     test('reads Bangla digits as the numbers they are', () {
       expect(toWesternDigits('১,২৫০'), '1,250');
@@ -162,6 +180,27 @@ void main() {
       final range = DateRangeValue(from: DateTime(2026, 10, 1), to: DateTime(2026, 10, 12), customLabel: 'x');
       expect(range.toQuery(), {'from': '2026-10-01', 'to': '2026-10-12'});
       expect(DateRangeValue.all().toQuery(), isEmpty);
+    });
+
+    test('the days a summary counted open under the name they have', () {
+      // A report notification carries dates, not the name of a range. The
+      // screen it opens should say "Today", not two dates — and should say
+      // "Yesterday" once the night has passed, because the same link read in
+      // the morning is about yesterday.
+      final today = DateTime.now();
+      final midnight = DateTime(today.year, today.month, today.day);
+      final yesterday = midnight.subtract(const Duration(days: 1));
+
+      expect(DateRangeValue.named(midnight, midnight).preset, DateRangePreset.today);
+      expect(DateRangeValue.named(yesterday, yesterday).preset, DateRangePreset.yesterday);
+
+      final lastMonth = DateRangeValue.lastMonth();
+      expect(DateRangeValue.named(lastMonth.from!, lastMonth.to!).preset, DateRangePreset.lastMonth);
+
+      // Days that spell out no preset stay a custom range, keeping its dates.
+      final odd = DateRangeValue.named(DateTime(2026, 3, 7), DateTime(2026, 3, 9));
+      expect(odd.preset, DateRangePreset.custom);
+      expect(odd.toQuery(), {'from': '2026-03-07', 'to': '2026-03-09'});
     });
 
     test('ages read as an age however old they are', () {

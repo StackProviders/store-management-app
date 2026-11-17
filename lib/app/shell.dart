@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/models/models.dart';
 import '../core/providers.dart';
+import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../l10n/l10n.dart';
@@ -473,7 +474,7 @@ class NotificationBell extends ConsumerWidget {
       tooltip: context.l10n.notifications,
       icon: AppIcons.bell,
       onHero: onHero,
-      badge: count > 0 ? (count > 99 ? '99+' : '$count') : null,
+      badge: count > 0 ? (count > 99 ? '${formatNumber(99)}+' : formatNumber(count)) : null,
       onPressed: () => context.push('/notifications'),
     );
   }

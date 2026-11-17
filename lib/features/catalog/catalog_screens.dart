@@ -349,7 +349,7 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                   ),
                 for (final custom in current.customWarrantyPeriods)
                   InputChip(
-                    label: Text('${custom.label} (${custom.days}d)'),
+                    label: Text('${custom.label} (${formatNumber(custom.days)}d)'),
                     onDeleted: () => update(current.copyWith(customWarrantyPeriods: current.customWarrantyPeriods.where((p) => p != custom).toList())),
                   ),
                 ActionChip(

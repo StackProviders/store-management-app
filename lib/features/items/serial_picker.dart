@@ -78,9 +78,14 @@ class _SerialPickerState extends ConsumerState<SerialPicker> {
   Future<void> _scan() async {
     await scanContinuous(context, title: context.l10n.scanSerials, onScan: (code) {
       final match = _available?.firstWhere((s) => serialMatchesScan(s, code), orElse: () => '');
-      if (match == null || match.isEmpty) return false;
+      if (match == null || match.isEmpty) {
+        return ScanOutcome.rejected(ScanReject.notForThisItem, message: context.l10n.serialNotForThisItem(code));
+      }
+      if (_selected.contains(match)) {
+        return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(match));
+      }
       setState(() => _selected.add(match));
-      return true;
+      return const ScanOutcome.accepted();
     });
   }
 

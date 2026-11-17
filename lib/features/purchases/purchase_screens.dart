@@ -19,6 +19,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
@@ -280,10 +281,37 @@ class PurchaseDetailScreen extends ConsumerWidget {
                         VariantBadge(label, dense: true),
                       ],
                     ]),
-                    subtitle: Text([
-                      '${line.quantity}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
-                      if (line.serials.isNotEmpty) 'S/N: ${line.serials.join(', ')}',
-                    ].join('\n')),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${formatNumber(line.quantity)}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
+                        ),
+                        // Spelling every serial out here ran one line to a
+                        // dozen rows on a boxful; the count opens the list.
+                        if (line.serials.isNotEmpty)
+                          InkWell(
+                            onTap: () => showSerialSheet(
+                              context,
+                              title: line.itemName,
+                              serials: line.serials,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Text(
+                                  context.l10n.serialCount(line.serials.length),
+                                  style: context.text.bodySmall?.copyWith(
+                                    color: context.colors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Icon(AppIcons.chevronRight, size: 13, color: context.colors.primary),
+                              ]),
+                            ),
+                          ),
+                      ],
+                    ),
                     trailing: MoneyText(line.total, style: context.text.bodyLarge),
                   ),
               ]),
@@ -496,19 +524,25 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   Future<void> _receiveSerials(_PurchaseLine line) async {
     final api = ref.read(apiClientProvider);
     await scanContinuous(context, title: context.l10n.receiveSerialsFor(line.item.name), hint: context.l10n.scanEachUnitSerial, onScan: (code) async {
-      if (line.serials.any((s) => s.toLowerCase() == code.toLowerCase())) return false;
+      if (line.serials.any((s) => s.toLowerCase() == code.toLowerCase())) {
+        return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(code));
+      }
       try {
         final check = await api.getJson('/serials/check', query: {'serialNo': code});
         if (check['available'] != true) {
-          if (mounted) showInfo(context, check['message']?.toString() ?? context.l10n.serialAlreadyExists(code));
-          return false;
+          return ScanOutcome.rejected(
+            ScanReject.alreadyExists,
+            message: check['message']?.toString() ?? (mounted ? context.l10n.serialAlreadyExists(code) : null),
+          );
         }
-      } catch (_) {}
+      } catch (_) {
+        // Offline: taken on trust here and checked again when the purchase saves.
+      }
       setState(() {
         line.serials.add(code);
         line.quantity = line.serials.length;
       });
-      return true;
+      return const ScanOutcome.accepted();
     });
   }
 
@@ -530,6 +564,23 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       if (!line.serials.contains(value)) line.serials.add(value);
       line.quantity = line.serials.length;
     });
+  }
+
+  /// The line's serials, with room to read, correct and remove them.
+  ///
+  /// The sheet works on the line's own list and calls back on every change,
+  /// so the quantity it drives stays right while the sheet is open, and the
+  /// Scan and Type buttons inside it are the same checked flows as the form's.
+  Future<void> _manageSerials(_PurchaseLine line) async {
+    await showSerialSheet(
+      context,
+      title: line.item.name,
+      serials: line.serials,
+      onChanged: () => setState(() => line.quantity = line.serials.length),
+      onScan: () => _receiveSerials(line),
+      onType: () => _typeSerial(line),
+    );
+    if (mounted) setState(() => line.quantity = line.serials.length);
   }
 
   Future<void> _save({required bool draft}) async {
@@ -674,12 +725,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                     ),
                   if (line.item.serialNoTracking) ...[
                     const SizedBox(height: Insets.sm),
+                    // The count, not the serials themselves: a line can hold
+                    // dozens, and a chip each used to push the rest of the
+                    // form off the card.
+                    SerialSummaryRow(count: line.serials.length, onTap: () => _manageSerials(line)),
+                    const SizedBox(height: Insets.sm),
                     Wrap(spacing: 6, runSpacing: 6, children: [
-                      for (final serial in line.serials)
-                        InputChip(label: Text(serial), onDeleted: () => setState(() {
-                              line.serials.remove(serial);
-                              line.quantity = line.serials.length;
-                            })),
                       ActionChip(avatar: const Icon(AppIcons.scan, size: 18), label: Text(context.l10n.scan), onPressed: () => _receiveSerials(line)),
                       ActionChip(avatar: const Icon(AppIcons.keyboard, size: 18), label: Text(context.l10n.typeIn), onPressed: () => _typeSerial(line)),
                     ]),

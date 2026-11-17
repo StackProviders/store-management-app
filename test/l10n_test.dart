@@ -12,6 +12,44 @@ import 'package:store_management_app/l10n/l10n.dart';
 
 Map<String, dynamic> _arb(String name) => jsonDecode(File('lib/l10n/$name').readAsStringSync()) as Map<String, dynamic>;
 
+/// Every plural message, rendered with [count].
+///
+/// Built by hand because Dart has no reflection: a plural message added to
+/// the ARB without a line here returns null, and the test above reports it
+/// rather than passing by not looking.
+String? _renderPlural(AppLocalizations l10n, String key, int count) {
+  final cases = <String, String Function()>{
+      'billsCount': () => l10n.billsCount(count),
+      'combinationsCount': () => l10n.combinationsCount(count),
+      'daysLate': () => l10n.daysLate(count),
+      'deleteSaleClaimsToo': () => l10n.deleteSaleClaimsToo(count),
+      'deleteSaleReturnsToo': () => l10n.deleteSaleReturnsToo(count),
+      'deleteSaleSupplierUnits': () => l10n.deleteSaleSupplierUnits(count),
+      'invoicesCount': () => l10n.invoicesCount(count),
+      'itemCount': () => l10n.itemCount(count),
+      'itemsCountPlain': () => l10n.itemsCountPlain(count),
+      'leaveDays': () => l10n.leaveDays(count),
+      'openClaimsCount': () => l10n.openClaimsCount(count),
+      'orderCount': () => l10n.orderCount(count),
+      'ordersCount': () => l10n.ordersCount(count),
+      'paymentsCount': () => l10n.paymentsCount(count),
+      'pickSerialsFor': () => l10n.pickSerialsFor(count, 'name'),
+      'productsCount': () => l10n.productsCount(count),
+      'removeSerialsCount': () => l10n.removeSerialsCount(count),
+      'returnsCount': () => l10n.returnsCount(count),
+      'rowsShown': () => l10n.rowsShown(count),
+      'serialCount': () => l10n.serialCount(count),
+      'serialsNeedCombination': () => l10n.serialsNeedCombination(count),
+      'servicesCount': () => l10n.servicesCount(count),
+      'smsHistoryLink': () => l10n.smsHistoryLink(count),
+      'smsPartCount': () => l10n.smsPartCount(count),
+      'unitsAdded': () => l10n.unitsAdded(count),
+      'useSerials': () => l10n.useSerials(count),
+    };
+  return cases[key]?.call();
+}
+
+
 void main() {
   tearDown(() {
     setMoneyLanguage('en');
@@ -24,6 +62,50 @@ void main() {
     final bn = _arb('app_bn.arb').keys.where((k) => !k.startsWith('@')).toSet();
     expect(en.difference(bn), isEmpty, reason: 'missing in app_bn.arb');
     expect(bn.difference(en), isEmpty, reason: 'unknown keys in app_bn.arb');
+  });
+
+  test('every Bangla plural writes its number in Bangla digits', () {
+    // `flutter gen-l10n` interpolates the raw int inside an ICU plural, so a
+    // plural message is only in Bangla digits because
+    // `AppLocalizationsBnNumerals` overrides it. This fails the moment a
+    // plural is added to the ARB without an override there — 41 would reach
+    // the screen beside ৳৯৮,৩০০ otherwise.
+    setCurrentL10n(lookupAppLocalizations(const Locale('bn')));
+    final l10n = currentL10n;
+    final en = _arb('app_en.arb');
+    final plurals = en.entries
+        .where((e) => !e.key.startsWith('@') && e.value is String && (e.value as String).contains(', plural,'))
+        .map((e) => e.key)
+        .toList();
+    expect(plurals, isNotEmpty, reason: 'the ARB should still have plural messages');
+
+    // 41 is two digits and not a plural special case, so every branch that
+    // shows the number at all has to have rewritten it.
+    final missing = <String>[];
+    for (final key in plurals) {
+      final rendered = _renderPlural(l10n, key, 41);
+      if (rendered == null) {
+        missing.add('$key (not reachable from the test — add it to _renderPlural)');
+      } else if (RegExp(r'[0-9]').hasMatch(rendered)) {
+        missing.add('$key -> "$rendered"');
+      }
+    }
+    expect(missing, isEmpty, reason: 'plural messages still showing 0-9 in বাংলা');
+  });
+
+  test('a name inside a plural keeps the digits it was given', () {
+    // The rewrite must not reach the shop's own text: an item really called
+    // "LED 18W" is not "LED ১৮W".
+    setCurrentL10n(lookupAppLocalizations(const Locale('bn')));
+    final rendered = currentL10n.pickSerialsFor(3, 'LED 18W');
+    expect(rendered, contains('LED 18W'));
+    expect(rendered, contains('৩'));
+  });
+
+  test('English plurals and numbers are untouched', () {
+    setCurrentL10n(lookupAppLocalizations(const Locale('en')));
+    expect(currentL10n.orderCount(41), '41 orders');
+    expect(currentL10n.pickSerialsFor(3, 'LED 18W'), contains('LED 18W'));
   });
 
   test('Bangla money uses Bangla digits, the taka sign first and lakh grouping', () {

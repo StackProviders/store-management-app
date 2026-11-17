@@ -46,6 +46,7 @@
   "customRange": "নিজে বেছে নিন…",
   "rangeAllTime": "সব সময়",
   "rangeToday": "আজ",
+  "rangeYesterday": "গতকাল",
   "rangeLast7Days": "গত ৭ দিন",
   "rangeLast30Days": "গত ৩০ দিন",
   "rangeThisMonth": "এই মাস",
@@ -444,6 +445,13 @@
   "flash": "ফ্ল্যাশ",
   "switchCamera": "ক্যামেরা বদলান",
   "pointCameraHint": "ক্যামেরা বারকোড বা QR কোডের দিকে ধরুন",
+  "scanNotFound": "খুঁজে পাওয়া যায়নি",
+  "scanAlreadySold": "ইতিমধ্যে বিক্রি হয়েছে",
+  "scanAlreadyAdded": "আগেই যোগ করা হয়েছে",
+  "scanNotForThisItem": "এই পণ্যের সিরিয়াল নয়",
+  "scanLookupFailed": "এই কোডটি যাচাই করা গেল না",
+  "serialAlreadyAdded": "সিরিয়াল {serial} আগেই তালিকায় আছে",
+  "serialNotForThisItem": "সিরিয়াল {serial} এই পণ্যের নয়",
   "scannedItemsAppearHere": "স্ক্যান করা পণ্য এখানে দেখাবে",
   "lastScanned": "শেষ: {code}",
   "required": "আবশ্যক",
@@ -767,6 +775,35 @@
   "returnsCount": "{count}টি ফেরত",
   "netRevenue": "নিট আয়",
   "trend": "প্রবণতা",
+  "detailedReport": "বিস্তারিত রিপোর্ট",
+  "noMatchingRows": "এমন কিছু মিলল না",
+  "noDataYet": "এই সময়ে কিছু নেই",
+  "sortBy": "সাজানো",
+  "shareOfSales": "বিক্রয়ের {percent}%",
+  "@shareOfSales": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, =1{১টি অর্ডার} other{{count}টি অর্ডার}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowsShown": "{count, plural, =1{১টি সারি} other{{count}টি সারি}}",
+  "@rowsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueApportionedNote": "প্রতিটি পণ্য যত আয় করেছে সেই অনুপাতে বাকি ভাগ করা হয়েছে। আংশিক পেমেন্ট পুরো বিক্রয়ের বিপরীতে নেওয়া হয়, ভেতরের লাইনের বিপরীতে নয়।",
   "byCategory": "ক্যাটাগরি অনুযায়ী",
   "byPaymentMethod": "পেমেন্ট মাধ্যম অনুযায়ী",
   "topProducts": "সেরা পণ্য",
@@ -1284,6 +1321,8 @@
   "replacementPurchase": "বদলির পারচেজ",
   "sentToSupplier": "সাপ্লায়ারে পাঠানো হয়েছে",
   "freeReplacementHint": "ফ্রি বদলিতে খরচ শূন্য; সাপ্লায়ার টাকা নিলে তখনই খরচ দিন।",
+  "noSerialsYet": "এখনও কোনো সিরিয়াল নেই",
+  "editSerial": "সিরিয়াল সম্পাদনা",
   "serialNumbersLabel": "সিরিয়াল নম্বর",
   "overrideReasonNeeded": "ওয়ারেন্টির বাইরে কেন গ্রহণ করছেন, লিখুন।",
   "claimNextStep": "এরপর কী হবে?",

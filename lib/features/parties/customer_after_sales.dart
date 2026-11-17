@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
 import '../warranty/claim_screens.dart' show ClaimTile;
@@ -94,7 +95,7 @@ class _ReturnTile extends StatelessWidget {
   final Json row;
 
   static String _lines(List<Json> lines, String Function(Json) name) =>
-      lines.map((line) => '${name(line)} ×${line.integer('quantity')}').join(', ');
+      lines.map((line) => '${name(line)} ×${formatNumber(line.integer('quantity'))}').join(', ');
 
   @override
   Widget build(BuildContext context) {

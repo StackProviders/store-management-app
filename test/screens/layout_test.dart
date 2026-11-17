@@ -27,6 +27,8 @@ import 'package:store_management_app/features/notifications/notification_detail_
 import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
+import 'package:store_management_app/features/reports/report_breakdown_screen.dart';
+import 'package:store_management_app/features/reports/reports_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
@@ -110,6 +112,11 @@ void main() {
         'payments': (const PaymentsScreen(initialType: 'IN'), await baseOverrides(routes())),
         'more': (const MoreScreen(), await baseOverrides(routes())),
         'settings': (const AppSettingsScreen(), await baseOverrides(routes())),
+        'reports': (const ReportsScreen(), await baseOverrides(routes())),
+        'report breakdown': (
+          const ReportBreakdownScreen(query: 'from=2026-11-01&to=2026-11-18&groupBy=day'),
+          await baseOverrides(routes()),
+        ),
         'sale detail': (const SaleDetailScreen(id: 'sa3'), await baseOverrides(routes())),
         'party detail': (const PartyDetailScreen(id: 'p3'), await baseOverrides(routes())),
         'items': (const ItemsScreen(), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
@@ -226,7 +233,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'sales', 'items', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail']) {
+      for (final name in ['home', 'sales', 'items', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -237,7 +244,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'more', 'pos', 'sales', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail']) {
+    for (final name in ['home', 'more', 'pos', 'sales', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

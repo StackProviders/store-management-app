@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
@@ -26,6 +27,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/scan_feedback.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
@@ -405,37 +407,57 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   /// Resolves a scanned code: item code (local), else serial number (server).
-  Future<bool> _handleCode(String code) async {
+  ///
+  /// Returns what happened rather than a yes/no, because the scanner is a
+  /// full-screen route: a snackbar raised here is behind it, which is why a
+  /// serial that was already sold used to buzz and say nothing.
+  Future<ScanOutcome> _handleCode(String code) async {
     final ScanMatch? match;
     try {
       match = await resolveScannedCode(ref, code);
     } on ApiException catch (error) {
       if (mounted) showError(context, error);
-      return false;
+      return ScanOutcome.rejected(ScanReject.failed, message: errorMessage(error));
     }
-    if (!mounted) return false;
+    if (!mounted) return const ScanOutcome.rejected(ScanReject.failed);
     if (match == null) {
       _offerCreate(code);
-      return false;
+      return ScanOutcome.rejected(ScanReject.notFound, message: context.l10n.noItemForCode(code));
     }
     final item = match.item;
     final serial = match.serial;
     if (serial == null) {
       // Scanning an item code says nothing about the combination, so ask.
-      return _addItemAsked(item);
+      return await _addItemAsked(item) ? const ScanOutcome.accepted() : const ScanOutcome.rejected(ScanReject.failed);
     }
     if (match.sold) {
-      showInfo(context, context.l10n.serialAlreadySold(serial));
-      return false;
+      return ScanOutcome.rejected(ScanReject.alreadySold, message: context.l10n.serialAlreadySold(serial));
     }
     // A scanned unit knows what it is: the serial carries its combination, so
     // the line is filled in without asking (docs/VARIANT_STOCK_PLAN.md).
     _addItem(item, serial: serial, variantId: match.variantId);
     if (item.countsByOption && match.variantId != null && mounted) {
       final variant = item.variantById(match.variantId);
-      if (variant != null) showInfo(context, context.l10n.serialIsCombination(serial, variant.label));
+      // Said on the scanner itself, where the person is looking, instead of
+      // on the till behind it.
+      if (variant != null) return ScanOutcome.accepted(message: context.l10n.serialIsCombination(serial, variant.label));
     }
-    return true;
+    return const ScanOutcome.accepted();
+  }
+
+  /// A code from the till's own reader, with no scanner screen over the till.
+  ///
+  /// [_handleCode] hands its result to the scanner to show and sound; here
+  /// there is no scanner, so this does both — otherwise a bench reader was
+  /// the one place a scan said nothing at all.
+  Future<void> _handleReaderCode(String code) async {
+    final outcome = await _handleCode(code);
+    if (!mounted) return;
+    unawaited(scanFeedback(ref.read(appPrefsProvider), outcome: outcome));
+    final message = outcome.message;
+    // `_offerCreate` already put up its own offer for an unknown code.
+    if (message == null || message.isEmpty || outcome.rejection == ScanReject.notFound) return;
+    outcome.accepted ? showInfo(context, message) : showError(context, message);
   }
 
   /// Unknown code: offer to create the item with it (docs/UI_UX.md §5.6).
@@ -1100,7 +1122,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         });
       },
       // USB / Bluetooth scanners add items without opening the camera.
-      child: HardwareScanListener(onScan: (code) => unawaited(_handleCode(code)), child: _buildCounter(context)),
+      child: HardwareScanListener(onScan: (code) => unawaited(_handleReaderCode(code)), child: _buildCounter(context)),
     );
   }
 

@@ -264,7 +264,7 @@ class LoanDetailScreen extends ConsumerWidget {
                                   ? context.status.danger
                                   : context.colors.outline)
                           .withValues(alpha: 0.12),
-                      child: Text('${installment.sequence}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: Text(formatNumber(installment.sequence), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                     title: MoneyText(installment.amount, style: context.text.bodyLarge),
                     subtitle: Text(installment.isPaid ? context.l10n.paidOn(formatDate(installment.paidDate)) : context.l10n.dueOn(formatDate(installment.dueDate))),
@@ -412,7 +412,7 @@ class _InstallmentCalendarState extends State<InstallmentCalendar> {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Text('#${installment.sequence}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                leading: Text('#${formatNumber(installment.sequence)}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 title: MoneyText(installment.amount, style: context.text.bodyLarge),
                 trailing: StatusChip(installment.isPaid ? 'paid' : (installment.isOverdue ? 'overdue' : 'pending'), dense: true),
               ),
@@ -587,7 +587,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
             Card(
               child: Column(children: [
                 for (final entry in schedule.take(6))
-                  ListTile(dense: true, leading: Text('#${entry.sequence}'), title: Text(formatDate(entry.due)), trailing: MoneyText(entry.amount, style: context.text.bodyMedium)),
+                  ListTile(dense: true, leading: Text('#${formatNumber(entry.sequence)}'), title: Text(formatDate(entry.due)), trailing: MoneyText(entry.amount, style: context.text.bodyMedium)),
                 if (schedule.length > 6) ListTile(dense: true, title: Text(context.l10n.andMore(schedule.length - 6), style: context.text.bodySmall)),
               ]),
             ),

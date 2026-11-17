@@ -14,6 +14,7 @@ import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/widgets/filters.dart';
+import 'package:store_management_app/core/widgets/serial_sheet.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
@@ -129,6 +130,11 @@ void main() {
       await _tap(tester, find.text('Remove 2 serials'));
 
       expect(find.text('2 of 2 selected'), findsOneWidget);
+      // Behind a count, not spelled out: a chip per serial pushed the sheet's
+      // own controls off the screen once a shelf ran to dozens.
+      expect(find.byType(SerialSummaryRow), findsOneWidget);
+      expect(find.byType(InputChip), findsNothing);
+
       await _tap(tester, find.widgetWithText(FilledButton, 'Reduce stock'));
 
       expect(posted, hasLength(1));

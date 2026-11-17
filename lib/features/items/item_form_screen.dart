@@ -18,6 +18,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/serial_sheet.dart';
 import '../../l10n/l10n.dart';
 import 'category_picker.dart';
 import 'variant_stock_editor.dart';
@@ -164,17 +165,38 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Future<void> _scanSerials() async {
     final api = ref.read(apiClientProvider);
     await scanContinuous(context, title: context.l10n.scanSerialNumbers, onScan: (code) async {
-      if (_serials.any((s) => s.toLowerCase() == code.toLowerCase())) return false;
+      if (_serials.any((s) => s.toLowerCase() == code.toLowerCase())) {
+        return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(code));
+      }
       try {
         final check = await api.getJson('/serials/check', query: {'serialNo': code, 'excludeItemId': widget.editId});
         if (check['available'] != true) {
-          if (mounted) showInfo(context, check['message']?.toString() ?? context.l10n.serialExists);
-          return false;
+          // The server's own wording when it gave one — it knows where the
+          // serial already is, and this screen does not.
+          return ScanOutcome.rejected(
+            ScanReject.alreadyExists,
+            message: check['message']?.toString() ?? (mounted ? context.l10n.serialExists : null),
+          );
         }
-      } catch (_) {}
+      } catch (_) {
+        // Offline: the serial is taken on trust and checked again at save.
+      }
       setState(() => _serials.add(code));
-      return true;
+      return const ScanOutcome.accepted();
     });
+  }
+
+  /// The serials on this item, with room to read, correct and remove them.
+  Future<void> _manageSerials() async {
+    await showSerialSheet(
+      context,
+      title: _name.text.trim().isEmpty ? context.l10n.serialNumbersLabel : _name.text.trim(),
+      serials: _serials,
+      onChanged: () => setState(() {}),
+      onScan: _scanSerials,
+      onType: _addSerialManually,
+    );
+    if (mounted) setState(() {});
   }
 
   Future<void> _addSerialManually() async {
@@ -503,10 +525,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                     IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(AppIcons.scan)),
                   ]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (_serials.isEmpty) Text(l10n.scanOrTypeSerials),
-                    Wrap(spacing: 6, runSpacing: 6, children: [
-                      for (final s in _serials) InputChip(label: Text(s), onDeleted: () => setState(() => _serials.remove(s))),
-                    ]),
+                    if (_serials.isEmpty)
+                      Text(l10n.scanOrTypeSerials)
+                    else
+                      // A chip each pushed the form apart once a batch ran to
+                      // dozens; the list opens where it has room to be read.
+                      SerialSummaryRow(count: _serials.length, onTap: _manageSerials),
                     if (_soldSerials.isNotEmpty) ...[
                       const SizedBox(height: Insets.sm),
                       Text(l10n.soldSerialsKept(_soldSerials.length), style: context.text.bodySmall),

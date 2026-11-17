@@ -154,7 +154,7 @@ class _ReturnsSummary extends ConsumerWidget {
         icon: AppIcons.returns,
         label: context.l10n.refunded,
         amount: data.integer('totalRefund'),
-        caption: '${context.l10n.returnsLabel}: ${data.integer('totalCount')}',
+        caption: '${context.l10n.returnsLabel}: ${formatNumber(data.integer('totalCount'))}',
       ),
     );
   }
@@ -305,7 +305,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
                       subtitle: Text([
-                        'Qty ${line.integer('quantity')}',
+                        'Qty ${formatNumber(line.integer('quantity'))}',
                         if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
                         if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
                       ].join(' · ')),
@@ -340,7 +340,7 @@ class _ExchangeTakenCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(line.str('itemName', l10n.item)),
             subtitle: Text([
-              '${l10n.quantity} ${line.integer('quantity')} × ${formatMoney(line.integer('price'))}',
+              '${l10n.quantity} ${formatNumber(line.integer('quantity'))} × ${formatMoney(line.integer('price'))}',
               if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
               if (line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
             ].join(' · ')),
@@ -536,18 +536,15 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
           try {
             match = await resolveScannedCode(ref, code);
           } on ApiException catch (error) {
-            if (mounted) showError(context, error);
-            return false;
+            return ScanOutcome.rejected(ScanReject.failed, message: errorMessage(error));
           }
-          if (!mounted) return false;
+          if (!mounted) return const ScanOutcome.rejected(ScanReject.failed);
           if (match == null) {
-            showInfo(context, context.l10n.noItemForCode(code));
-            return false;
+            return ScanOutcome.rejected(ScanReject.notFound, message: context.l10n.noItemForCode(code));
           }
           final serial = match.serial;
           if (serial != null && match.sold) {
-            showInfo(context, context.l10n.serialAlreadySold(serial));
-            return false;
+            return ScanOutcome.rejected(ScanReject.alreadySold, message: context.l10n.serialAlreadySold(serial));
           }
           final item = match.item;
           final existing = _exchangeLines.any((l) => l.item.id == item.id);
@@ -559,7 +556,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
           } else if (existing) {
             setState(() => line.quantity++);
           }
-          return true;
+          return const ScanOutcome.accepted();
         },
       );
 
@@ -856,7 +853,7 @@ class _ReturnLineCard extends StatelessWidget {
                         : null,
                     icon: const Icon(AppIcons.remove),
                   ),
-                  SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+                  SizedBox(width: 44, child: Text(formatQuantity(line.quantity), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
                   IconButton.outlined(
                     onPressed: line.quantity < line.maxQty
                         ? () {
@@ -967,7 +964,7 @@ class _ExchangeLineCard extends StatelessWidget {
                     : null,
                 icon: const Icon(AppIcons.remove),
               ),
-              SizedBox(width: 44, child: Text('${line.quantity}', textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+              SizedBox(width: 44, child: Text(formatQuantity(line.quantity), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
               IconButton.outlined(
                 onPressed: () {
                   line.quantity++;
@@ -993,11 +990,13 @@ Future<void> scanSerialsInto(BuildContext context, TextEditingController field) 
         .map((s) => s.trim().toLowerCase())
         .where((s) => s.isNotEmpty)
         .toSet();
-    if (already.contains(code.trim().toLowerCase())) return false;
+    if (already.contains(code.trim().toLowerCase())) {
+      return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(code));
+    }
     final current = field.text.trim();
     field.text = current.isEmpty ? code : '$current, $code';
     field.selection = TextSelection.collapsed(offset: field.text.length);
-    return true;
+    return const ScanOutcome.accepted();
   });
 }
 
@@ -1028,7 +1027,7 @@ Future<void> receiveReplacementSheet(BuildContext context, WidgetRef ref, String
         const SizedBox(height: Insets.md),
         for (final line in lines) ...[
           Text(
-            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${line.integer('quantity')}',
+            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${formatNumber(line.integer('quantity'))}',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: Insets.xs),

@@ -9,6 +9,7 @@ import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
+import 'package:store_management_app/core/widgets/serial_sheet.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/auth/blocked_screen.dart';
 import 'package:store_management_app/features/auth/lock_screen.dart';
@@ -23,6 +24,7 @@ import 'package:store_management_app/features/more/more_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
+import 'package:store_management_app/features/reports/report_breakdown_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
@@ -55,6 +57,52 @@ void main() {
     await shoot(tester, 'home_scrolled', const HomeScreen(), overrides: await baseOverrides(routes()), interact: (tester) async {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
     });
+  });
+
+  testWidgets('report breakdown items', (tester) async {
+    await shoot(tester, 'report_breakdown_items',
+        const ReportBreakdownScreen(query: 'from=2026-11-01&to=2026-11-18&groupBy=day'),
+        overrides: await baseOverrides(routes()));
+  });
+
+  testWidgets('report breakdown customers (bangla)', (tester) async {
+    await shoot(tester, 'report_breakdown_customers_bn',
+        const ReportBreakdownScreen(query: 'from=2026-11-01&to=2026-11-18&groupBy=day', initialTab: BreakdownTab.customers),
+        overrides: await baseOverrides(routes()), locale: const Locale('bn'));
+  });
+
+  testWidgets('purchase serials sheet', (tester) async {
+    // A purchase line's serials, where they used to be a chip each on the
+    // form itself until one line filled the screen.
+    final serials = [for (var i = 0; i < 7; i++) 'SE17817972${(31671 + i * 7).toString().padLeft(5, '0')}'];
+    await shoot(
+      tester,
+      'purchase_serials_sheet',
+      Scaffold(
+        appBar: AppBar(title: const Text('Edit purchase')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Builder(
+            builder: (context) => SerialSummaryRow(
+              count: serials.length,
+              onTap: () => showSerialSheet(
+                context,
+                title: 'i-power Mobile Charger',
+                serials: serials,
+                onChanged: () {},
+                onScan: () async {},
+                onType: () async {},
+              ),
+            ),
+          ),
+        ),
+      ),
+      overrides: await baseOverrides(routes()),
+      interact: (tester) async {
+        await tester.tap(find.text('7 serials'));
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   testWidgets('home (seller)', (tester) async {

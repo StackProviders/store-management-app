@@ -135,7 +135,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String percentMatch(int percent) {
-    return '$percent% match';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString% match';
   }
 
   @override
@@ -149,6 +153,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rangeToday => 'Today';
+
+  @override
+  String get rangeYesterday => 'Yesterday';
 
   @override
   String get rangeLast7Days => 'Last 7 days';
@@ -433,7 +440,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resendCodeIn(int seconds) {
-    return 'Resend code in ${seconds}s';
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return 'Resend code in ${secondsString}s';
   }
 
   @override
@@ -705,7 +716,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invoicesReceived(int count, String amount) {
-    return '$count invoices · $amount received';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString invoices · $amount received';
   }
 
   @override
@@ -740,7 +755,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String searchShowingFirst(int shown, int total) {
-    return 'Showing the first $shown of $total. Type more to narrow it down.';
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Showing the first $shownString of $totalString. Type more to narrow it down.';
   }
 
   @override
@@ -767,12 +789,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lockAfterMinutes(int minutes) {
-    return '$minutes minutes in the background';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString minutes in the background';
   }
 
   @override
   String minutesCount(int minutes) {
-    return '$minutes minutes';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString minutes';
   }
 
   @override
@@ -850,7 +880,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String itemsSavedOnDevice(int count) {
-    return '$count items saved on this device';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString items saved on this device';
   }
 
   @override
@@ -900,10 +934,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String itemCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
+      other: '$countString items',
       one: '1 item',
     );
     return '$_temp0';
@@ -941,10 +979,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count serials',
+      other: '$countString serials',
       one: '1 serial',
     );
     return '$_temp0';
@@ -1067,10 +1109,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pickSerialsFor(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Pick $count serial numbers for $name',
+      other: 'Pick $countString serial numbers for $name',
       one: 'Pick 1 serial number for $name',
     );
     return '$_temp0';
@@ -1123,10 +1169,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String useSerials(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use $count serials',
+      other: 'Use $countString serials',
       one: 'Use 1 serial',
     );
     return '$_temp0';
@@ -1170,10 +1220,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String invoicesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count invoices',
+      other: '$countString invoices',
       one: '1 invoice',
     );
     return '$_temp0';
@@ -1282,10 +1336,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String productsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count products',
+      other: '$countString products',
       one: '1 product',
     );
     return '$_temp0';
@@ -1293,10 +1351,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String servicesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count services',
+      other: '$countString services',
       one: '1 service',
     );
     return '$_temp0';
@@ -1385,7 +1447,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wholesaleWithMin(String price, int count) {
-    return '$price (min $count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$price (min $countString)';
   }
 
   @override
@@ -1409,7 +1475,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialNumbersInStock(int count) {
-    return 'Serial numbers ($count in stock)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Serial numbers ($countString in stock)';
   }
 
   @override
@@ -1443,7 +1513,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialsEqualQuantity(int count) {
-    return '$count serial(s) = quantity';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString serial(s) = quantity';
   }
 
   @override
@@ -1454,15 +1528,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chooseFromStock(int count) {
-    return 'Choose from $count in stock';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Choose from $countString in stock';
   }
 
   @override
   String removeSerialsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Remove $count serials',
+      other: 'Remove $countString serials',
       one: 'Remove 1 serial',
       zero: 'Remove serials',
     );
@@ -1471,12 +1553,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialsSelectedOf(int selected, int total) {
-    return '$selected of $total selected';
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$selectedString of $totalString selected';
   }
 
   @override
   String selectAllCount(int count) {
-    return 'Select all ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Select all ($countString)';
   }
 
   @override
@@ -1487,7 +1580,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String allCount(int count) {
-    return 'All ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All ($countString)';
   }
 
   @override
@@ -1534,6 +1631,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointCameraHint => 'Point the camera at a barcode or QR code';
+
+  @override
+  String get scanNotFound => 'Not found';
+
+  @override
+  String get scanAlreadySold => 'Already sold';
+
+  @override
+  String get scanAlreadyAdded => 'Already added';
+
+  @override
+  String get scanNotForThisItem => 'Not this item\'s serial';
+
+  @override
+  String get scanLookupFailed => 'Could not check this code';
+
+  @override
+  String serialAlreadyAdded(String serial) {
+    return 'Serial $serial is already on the list';
+  }
+
+  @override
+  String serialNotForThisItem(String serial) {
+    return 'Serial $serial is not one of this item\'s';
+  }
 
   @override
   String get scannedItemsAppearHere => 'Scanned items appear here';
@@ -1708,10 +1830,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paymentsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count payments',
+      other: '$countString payments',
       one: '1 payment',
     );
     return '$_temp0';
@@ -1949,7 +2075,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paidOfTotal(int paid, int total) {
-    return '$paid/$total paid';
+    final intl.NumberFormat paidNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String paidString = paidNumberFormat.format(paid);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$paidString/$totalString paid';
   }
 
   @override
@@ -2091,7 +2225,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String andMore(int count) {
-    return '…and $count more';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…and $countString more';
   }
 
   @override
@@ -2158,12 +2296,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysCount(int count) {
-    return '$count days';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString days';
   }
 
   @override
   String daysLeft(String date, int count) {
-    return '$date ($count days left)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$date ($countString days left)';
   }
 
   @override
@@ -2229,10 +2375,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String billsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bills',
+      other: '$countString bills',
       one: '1 bill',
     );
     return '$_temp0';
@@ -2398,7 +2548,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String canReturnOf(String quantity, int total) {
-    return 'Can return $quantity of $total';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Can return $quantity of $totalString';
   }
 
   @override
@@ -2479,10 +2633,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String leaveDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countString days',
       one: '1 day',
     );
     return '$_temp0';
@@ -2611,10 +2769,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String returnsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count returns',
+      other: '$countString returns',
       one: '1 return',
     );
     return '$_temp0';
@@ -2625,6 +2787,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trend => 'Trend';
+
+  @override
+  String get detailedReport => 'Detailed report';
+
+  @override
+  String get noMatchingRows => 'Nothing matches that';
+
+  @override
+  String get noDataYet => 'Nothing in this period';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String shareOfSales(String percent) {
+    return '$percent% of sales';
+  }
+
+  @override
+  String orderCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString orders',
+      one: '1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rowsShown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueApportionedNote =>
+      'Due is shared across a sale\'s items in proportion to what each earned: a part payment is taken against the whole sale, not against the lines inside it.';
 
   @override
   String get byCategory => 'By category';
@@ -2640,15 +2853,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String productStats(int quantity, int orders) {
-    return '$quantity sold · $orders orders';
+    final intl.NumberFormat quantityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantityString = quantityNumberFormat.format(quantity);
+    final intl.NumberFormat ordersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String ordersString = ordersNumberFormat.format(orders);
+
+    return '$quantityString sold · $ordersString orders';
   }
 
   @override
   String ordersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count orders',
+      other: '$countString orders',
       one: '1 order',
     );
     return '$_temp0';
@@ -2956,10 +3180,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String itemsCountPlain(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
+      other: '$countString items',
       one: '1 item',
     );
     return '$_temp0';
@@ -2995,7 +3223,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unitUsage(String short, int count) {
-    return '$short · used by $count items';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$short · used by $countString items';
   }
 
   @override
@@ -3042,7 +3274,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String customFieldsCount(int count) {
-    return 'Custom fields ($count/8)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Custom fields ($countString/8)';
   }
 
   @override
@@ -3192,10 +3428,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unitsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count units added',
+      other: '$countString units added',
       one: '1 unit added',
     );
     return '$_temp0';
@@ -3360,7 +3600,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialsInStockCount(int count) {
-    return 'Serial numbers in stock ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Serial numbers in stock ($countString)';
   }
 
   @override
@@ -3368,7 +3612,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String soldSerialsKept(int count) {
-    return '$count sold serial(s) are kept automatically.';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString sold serial(s) are kept automatically.';
   }
 
   @override
@@ -3572,7 +3820,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String codesInPhoto(int count) {
-    return '$count codes found — pick one';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString codes found — pick one';
   }
 
   @override
@@ -3603,7 +3855,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String allSalesLoaded(int count) {
-    return 'All $count sales shown';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString sales shown';
   }
 
   @override
@@ -3641,7 +3897,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String allocationSummary(String amount, int count) {
-    return '$amount on $count invoices';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$amount on $countString invoices';
   }
 
   @override
@@ -3910,12 +4170,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String coveredDaysLeft(int count) {
-    return '$count days of warranty left';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString days of warranty left';
   }
 
   @override
   String warrantyEndedDaysAgo(int count) {
-    return 'Warranty ended $count days ago';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Warranty ended $countString days ago';
   }
 
   @override
@@ -4015,7 +4283,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String availableNow(int count) {
-    return '$count available now';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString available now';
   }
 
   @override
@@ -4025,7 +4297,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String waitingAhead(int count) {
-    return '$count claims waiting ahead';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString claims waiting ahead';
   }
 
   @override
@@ -4053,7 +4329,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String replacementWarrantyLeft(int count) {
-    return 'The replacement carries $count days of warranty';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'The replacement carries $countString days of warranty';
   }
 
   @override
@@ -4120,12 +4400,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String claimsReadyCount(int count) {
-    return '$count ready to hand over';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ready to hand over';
   }
 
   @override
   String claimsAwaitingCount(int count) {
-    return '$count waiting for stock';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString waiting for stock';
   }
 
   @override
@@ -4241,6 +4529,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'A free replacement costs nothing; set a cost only if the supplier charged.';
 
   @override
+  String get noSerialsYet => 'No serials yet';
+
+  @override
+  String get editSerial => 'Edit serial';
+
+  @override
   String get serialNumbersLabel => 'Serial numbers';
 
   @override
@@ -4320,10 +4614,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String openClaimsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count open claims',
+      other: '$countString open claims',
       one: '1 open claim',
     );
     return '$_temp0';
@@ -4342,7 +4640,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String olderNotShown(int count) {
-    return '$count older not shown';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString older not shown';
   }
 
   @override
@@ -4380,10 +4682,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysLate(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days late',
+      other: '$countString days late',
       one: '1 day late',
     );
     return '$_temp0';
@@ -4398,11 +4704,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteSaleReturnsToo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Its $count returns are reversed too: restocked units leave stock again and refunds are charged back.',
+          'Its $countString returns are reversed too: restocked units leave stock again and refunds are charged back.',
       one: 'Its return is reversed too: the restocked unit leaves stock again and the refund is charged back.',
     );
     return '$_temp0';
@@ -4410,11 +4720,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteSaleClaimsToo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Its $count warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.',
+          'Its $countString warranty claims are deleted too: replacements they handed out go back into stock and refunds they made are charged back.',
       one: 'Its warranty claim is deleted too: a replacement it handed out goes back into stock and a refund it made is charged back.',
     );
     return '$_temp0';
@@ -4422,11 +4736,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteSaleSupplierUnits(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count units have gone to a supplier, so they do not come back into stock — their replacements are what you hold, and they stay on their own purchases.',
+          '$countString units have gone to a supplier, so they do not come back into stock — their replacements are what you hold, and they stay on their own purchases.',
       one: 'One unit has gone to a supplier, so it does not come back into stock — their replacement is what you hold, and it stays on its own purchase.',
     );
     return '$_temp0';
@@ -4648,22 +4966,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiIndexProgress(int done, int total) {
-    return '$done of $total photos';
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$doneString of $totalString photos';
   }
 
   @override
   String aiIndexedPhotos(int count) {
-    return '$count product photos indexed';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString product photos indexed';
   }
 
   @override
   String aiIndexRemaining(int count) {
-    return '$count left';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString left';
   }
 
   @override
   String aiIndexFailedPhotos(int count) {
-    return '$count couldn\'t be read';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString couldn\'t be read';
   }
 
   @override
@@ -4775,10 +5113,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String combinationsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count combinations',
+      other: '$countString combinations',
       one: '1 combination',
     );
     return '$_temp0';
@@ -4802,17 +5144,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareOutStock(int total) {
-    return 'Share out all $total in stock across the combinations.';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Share out all $totalString in stock across the combinations.';
   }
 
   @override
   String stockLeftToPlace(int left) {
-    return '$left still to place';
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '$leftString still to place';
   }
 
   @override
   String stockOverPlaced(int over) {
-    return '$over more than this item holds';
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    return '$overString more than this item holds';
   }
 
   @override
@@ -4823,10 +5179,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serialsNeedCombination(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count serials still need a combination',
+      other: '$countString serials still need a combination',
       one: '1 serial still needs a combination',
     );
     return '$_temp0';
@@ -4834,7 +5194,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unassignedStockNote(int count) {
-    return '$count on hand are not under any combination yet — adjust stock to place them.';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString on hand are not under any combination yet — adjust stock to place them.';
   }
 
   @override
@@ -4883,15 +5247,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String smsCharacterCount(int count, int perPart) {
-    return '$count / $perPart characters';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat perPartNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String perPartString = perPartNumberFormat.format(perPart);
+
+    return '$countString / $perPartString characters';
   }
 
   @override
   String smsPartCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count SMS',
+      other: '$countString SMS',
       one: '1 SMS',
       zero: 'No SMS',
     );
@@ -4972,7 +5347,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String smsTooLong(int max) {
-    return 'Keep the message under $max characters.';
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Keep the message under $maxString characters.';
   }
 
   @override
@@ -5009,10 +5389,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String smsHistoryLink(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reminders sent',
+      other: '$countString reminders sent',
       one: '1 reminder sent',
     );
     return '$_temp0';

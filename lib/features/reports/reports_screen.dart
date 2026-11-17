@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -16,13 +17,8 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
-
-const _reportResources = ['sales', 'returns', 'items', 'parties', 'payments', 'purchases', 'expenses'];
-
-final _reportProvider = FutureProvider.autoDispose.family<Json, String>((ref, query) {
-  ref.watch(changesProvider.select((c) => _reportResources.fold<int>(0, (sum, r) => sum + (c[r] ?? 0))));
-  return ref.read(apiClientProvider).getJson('/reports/sales', query: Uri.splitQueryString(query));
-});
+import 'report_breakdown_screen.dart';
+import 'report_data.dart';
 
 final _filterOptionsProvider = FutureProvider.autoDispose<Json>((ref) => ref.read(apiClientProvider).getJson('/reports/filter-options'));
 
@@ -42,11 +38,21 @@ class ReportsScreen extends ConsumerStatefulWidget {
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   late DateRangeValue _range = widget.initialRange ?? DateRangeValue.thisMonth();
-  String _groupBy = 'day';
+  late String _groupBy = _groupingFor(_range);
   String? _partyId;
   String? _categoryId;
   String? _paymentMethod;
   String? _paymentStatus;
+
+  /// How far apart to space the trend's points, for a range of this length.
+  ///
+  /// Applied when the screen opens as well as when the chip changes, so a
+  /// summary that deep-links into a long range does not arrive showing a
+  /// point per day.
+  static String _groupingFor(DateRangeValue range) {
+    final days = range.from == null || range.to == null ? 31 : range.to!.difference(range.from!).inDays;
+    return days > 120 ? 'month' : (days > 31 ? 'week' : 'day');
+  }
 
   String get _query => Uri(queryParameters: {
         ..._range.toQuery(),
@@ -80,7 +86,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       'Amount Due,${summary.integer('due')}',
       'Returns,${summary.integer('returnsAmount')}',
       '',
-      ['Product', 'Quantity', 'Orders', 'Revenue', if (canProfit) ...['Cost', 'Profit', 'Margin %']].map(esc).join(','),
+      ['Product', 'Quantity', 'Orders', 'Revenue', if (canProfit) ...['Cost', 'Profit', 'Margin %'], 'Due (apportioned)'].map(esc).join(','),
       for (final p in report.objList('products'))
         [
           p.str('name'),
@@ -88,7 +94,33 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           p.integer('orders'),
           p.integer('revenue'),
           if (canProfit) ...[p.integer('cost'), p.integer('profit'), p.dbl('margin').toStringAsFixed(2)],
+          p.integer('due'),
         ].map(esc).join(','),
+      // The other two breakdowns follow, so one file answers the same three
+      // questions the detailed report does rather than only the first.
+      if (report.objList('categories').isNotEmpty) ...[
+        '',
+        ['Category', 'Revenue', if (canProfit) 'Profit', 'Share %'].map(esc).join(','),
+        for (final c in report.objList('categories'))
+          [
+            c.str('label'),
+            c.integer('revenue'),
+            if (canProfit) c.integer('profit'),
+            c.dbl('share').toStringAsFixed(2),
+          ].map(esc).join(','),
+      ],
+      if (report.objList('customers').isNotEmpty) ...[
+        '',
+        ['Customer', 'Orders', 'Revenue', if (canProfit) 'Profit', 'Due'].map(esc).join(','),
+        for (final c in report.objList('customers'))
+          [
+            c.str('name'),
+            c.integer('orders'),
+            c.integer('revenue'),
+            if (canProfit) c.integer('profit'),
+            c.integer('due'),
+          ].map(esc).join(','),
+      ],
     ];
     try {
       final dir = await getTemporaryDirectory();
@@ -102,7 +134,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final report = ref.watch(_reportProvider(_query));
+    final report = ref.watch(reportProvider(_query));
     final options = ref.watch(_filterOptionsProvider).value;
     return Scaffold(
       appBar: AppBar(
@@ -118,8 +150,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             value: _range,
             onChanged: (v) => setState(() {
               _range = v.isAll ? DateRangeValue.thisYear() : v;
-              final days = _range.from == null || _range.to == null ? 31 : _range.to!.difference(_range.from!).inDays;
-              _groupBy = days > 120 ? 'month' : (days > 31 ? 'week' : 'day');
+              _groupBy = _groupingFor(_range);
             }),
           ),
           OptionFilterChip<String>(
@@ -150,11 +181,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ]),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () => ref.refresh(_reportProvider(_query).future),
+            onRefresh: () => ref.refresh(reportProvider(_query).future),
             child: AsyncValueView<Json>(
               value: report,
-              onRetry: () => ref.invalidate(_reportProvider(_query)),
-              data: (r) => _ReportBody(report: r),
+              onRetry: () => ref.invalidate(reportProvider(_query)),
+              data: (r) => _ReportBody(report: r, query: _query),
             ),
           ),
         ),
@@ -163,9 +194,40 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
+/// Opens every row behind a section, on the tab it was pressed from.
+///
+/// The query travels in the link rather than the loaded report, so the screen
+/// that opens asks [reportProvider] for the very same key and gets the figures
+/// already in memory — and still works if the link is followed cold.
+void _openBreakdown(BuildContext context, String query, BreakdownTab tab) {
+  context.push(Uri(
+    path: '/reports/breakdown',
+    queryParameters: {...Uri.splitQueryString(query), 'tab': tab.name},
+  ).toString());
+}
+
+class _SeeAll extends StatelessWidget {
+  const _SeeAll({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.xs, vertical: 2),
+          child: Text(
+            '${context.l10n.seeAll} ›',
+            style: context.text.labelMedium?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+}
+
 class _ReportBody extends StatelessWidget {
-  const _ReportBody({required this.report});
+  const _ReportBody({required this.report, required this.query});
   final Json report;
+  final String query;
 
   @override
   Widget build(BuildContext context) {
@@ -189,12 +251,12 @@ class _ReportBody extends StatelessWidget {
                   label: l10n.profit,
                   tone: Tone.success,
                   value: Text(formatMoneyCompact(summary.integer('profit'))),
-                  caption: l10n.marginPercent(summary.dbl('margin').toStringAsFixed(1)),
+                  caption: l10n.marginPercent(formatNumber(summary.dbl('margin'), digits: 1)),
                 ),
               ),
-            SizedBox(width: w, child: KpiCard(label: l10n.orders, value: Text('${summary.integer('orders')}'), caption: delta('orders'))),
+            SizedBox(width: w, child: KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders'))),
             SizedBox(width: w, child: KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),),
-            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text('${summary.integer('itemsSold')}'))),
+            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatNumber(summary.integer('itemsSold'))))),
             SizedBox(width: w, child: KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.integer('due'))))),
             SizedBox(width: w, child: KpiCard(label: l10n.returnsLabel, tone: Tone.danger, value: Text(formatMoneyCompact(summary.integer('returnsAmount'))), caption: l10n.returnsCount(summary.integer('returnsCount')))),
             SizedBox(width: w, child: KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.integer('netRevenue'))))),
@@ -258,24 +320,38 @@ class _ReportBody extends StatelessWidget {
             ),
           ),
         ],
-        _Breakdown(title: l10n.byCategory, slices: report.objList('categories')),
+        _Breakdown(
+          title: l10n.byCategory,
+          slices: report.objList('categories'),
+          trailing: report.objList('categories').isEmpty
+              ? null
+              : _SeeAll(onTap: () => _openBreakdown(context, query, BreakdownTab.categories)),
+        ),
         _Breakdown(title: l10n.byPaymentMethod, slices: report.objList('paymentMethods'), label: paymentMethodLabel),
         if (report.objList('products').isNotEmpty) ...[
-          SectionLabel(l10n.topProducts, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+          SectionLabel(
+            l10n.topProducts,
+            padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
+            trailing: _SeeAll(onTap: () => _openBreakdown(context, query, BreakdownTab.items)),
+          ),
           Card(
             child: Column(children: [
               for (final p in report.objList('products').take(15))
                 ListTile(
                   dense: true,
                   title: Text(p.str('name'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text([l10n.productStats(p.integer('quantity'), p.integer('orders')), if (canProfit) l10n.marginPercent(p.dbl('margin').toStringAsFixed(0))].join(' · ')),
+                  subtitle: Text([l10n.productStats(p.integer('quantity'), p.integer('orders')), if (canProfit) l10n.marginPercent(formatNumber(p.dbl('margin')))].join(' · ')),
                   trailing: MoneyText(p.integer('revenue'), style: context.text.bodyMedium),
                 ),
             ]),
           ),
         ],
         if (report.objList('customers').isNotEmpty) ...[
-          SectionLabel(l10n.topCustomers, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+          SectionLabel(
+            l10n.topCustomers,
+            padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
+            trailing: _SeeAll(onTap: () => _openBreakdown(context, query, BreakdownTab.customers)),
+          ),
           Card(
             child: Column(children: [
               for (final c in report.objList('customers').take(10))
@@ -295,17 +371,18 @@ class _ReportBody extends StatelessWidget {
 }
 
 class _Breakdown extends StatelessWidget {
-  const _Breakdown({required this.title, required this.slices, this.label});
+  const _Breakdown({required this.title, required this.slices, this.label, this.trailing});
   final String title;
   final List<Json> slices;
   final String Function(String)? label;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     if (slices.isEmpty) return const SizedBox.shrink();
     final palette = context.status.chart;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionLabel(title, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+      SectionLabel(title, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm), trailing: trailing),
       Card(
         child: Padding(
           padding: const EdgeInsets.all(Insets.lg),
@@ -318,7 +395,7 @@ class _Breakdown extends StatelessWidget {
                     Expanded(child: Text(label == null ? slice.str('label') : label!(slice.str('label')))),
                     Text(formatMoney(slice.integer('revenue')), style: moneyStyle(context.text.bodyMedium)),
                     const SizedBox(width: Insets.sm),
-                    SizedBox(width: 44, child: Text('${slice.dbl('share').toStringAsFixed(0)}%', textAlign: TextAlign.right, style: context.text.bodySmall)),
+                    SizedBox(width: 44, child: Text('${formatNumber(slice.dbl('share'))}%', textAlign: TextAlign.right, style: context.text.bodySmall)),
                   ]),
                   const SizedBox(height: 4),
                   LinearProgressIndicator(

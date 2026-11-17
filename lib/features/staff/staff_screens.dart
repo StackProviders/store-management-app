@@ -67,13 +67,13 @@ class StaffScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
               children: [
                 Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
-                  SizedBox(width: 160, child: KpiCard(label: context.l10n.activeStaff, value: Text('${stats.integer('activeStaff')}/${stats.integer('totalStaff')}'))),
+                  SizedBox(width: 160, child: KpiCard(label: context.l10n.activeStaff, value: Text('${formatNumber(stats.integer('activeStaff'))}/${formatNumber(stats.integer('totalStaff'))}'))),
                   SizedBox(width: 160, child: KpiCard(label: context.l10n.monthlySalary, value: Text(formatMoneyCompact(stats.integer('monthlySalaryCost'))))),
                   SizedBox(width: 160, child: KpiCard(label: context.l10n.paidThisMonth, tone: Tone.success, value: Text(formatMoneyCompact(stats.integer('paidThisMonth'))))),
-                  SizedBox(width: 160, child: KpiCard(label: context.l10n.onLeaveToday, tone: Tone.info, value: Text('${stats.integer('onLeaveToday')}'))),
+                  SizedBox(width: 160, child: KpiCard(label: context.l10n.onLeaveToday, tone: Tone.info, value: Text(formatNumber(stats.integer('onLeaveToday'))))),
                   SizedBox(
                     width: 160,
-                    child: KpiCard(label: context.l10n.pendingLeaves, tone: Tone.warning, value: Text('${stats.integer('pendingLeaves')}'), onTap: () => context.push('/leaves?status=pending')),
+                    child: KpiCard(label: context.l10n.pendingLeaves, tone: Tone.warning, value: Text(formatNumber(stats.integer('pendingLeaves'))), onTap: () => context.push('/leaves?status=pending')),
                   ),
                 ]),
                 const SizedBox(height: Insets.md),

@@ -15,6 +15,9 @@ import 'feedback.dart';
 import 'premium.dart';
 import 'scan_feedback.dart';
 
+/// The scan result types travel with the scanner: every `onScan` returns one.
+export 'scan_feedback.dart' show ScanOutcome, ScanReject;
+
 /// What a shop scans: retail barcodes, IMEI / serial labels (Code 128/39/93,
 /// ITF) and 2D codes. Leaving out the rest keeps each frame quick to decode.
 const scannerFormats = [
@@ -58,8 +61,9 @@ class ScannerScreen extends ConsumerStatefulWidget {
   final String? title;
   final String? hint;
 
-  /// Return `true` if the code was accepted (counts it), `false` to reject.
-  final FutureOr<bool> Function(String code)? onScan;
+  /// What the screen made of the code: [ScanOutcome.accepted] counts it,
+  /// [ScanOutcome.rejected] says why, which the scanner shows and sounds.
+  final FutureOr<ScanOutcome> Function(String code)? onScan;
 
   bool get continuous => onScan != null;
 
@@ -82,9 +86,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     formats: scannerFormats,
   );
   late final _sweep = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  /// Codes already taken. Permanent: a unit must not be added twice.
   final _seen = <String>{};
+
+  /// Codes refused, and when. Unlike [_seen] these expire, so pointing the
+  /// camera at a rejected label again explains itself again rather than
+  /// going quiet — while a label held in frame is not re-reported every
+  /// 700ms for as long as it is there.
+  final _refused = <String, DateTime>{};
+  static const _refusalCooldown = Duration(seconds: 4);
+
   int _accepted = 0;
   String? _last;
+
+  /// The last outcome, shown over the camera until [_outcomeTimer] clears it.
+  ScanOutcome? _outcome;
+  Timer? _outcomeTimer;
+
   bool _busy = false;
   bool _readingPhoto = false;
 
@@ -118,6 +136,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     _assistTimer?.cancel();
     _focusTimer?.cancel();
     _flashTimer?.cancel();
+    _outcomeTimer?.cancel();
     _sweep.dispose();
     unawaited(_controller.dispose());
     super.dispose();
@@ -182,31 +201,53 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     if (!widget.continuous) {
       _busy = true;
       _showFlash();
-      await scanFeedback(prefs, accepted: true);
+      await scanFeedback(prefs, outcome: const ScanOutcome.accepted());
       if (mounted) Navigator.of(context).pop(code);
       return;
     }
 
     if (_seen.contains(code)) return;
+    final refusedAt = _refused[code];
+    if (refusedAt != null && DateTime.now().difference(refusedAt) < _refusalCooldown) return;
+
     _busy = true;
-    var accepted = false;
+    ScanOutcome outcome;
     try {
-      accepted = await widget.onScan!(code);
+      outcome = await widget.onScan!(code);
     } catch (_) {
-      accepted = false;
+      outcome = const ScanOutcome.rejected(ScanReject.failed);
     }
-    _seen.add(code);
-    if (accepted) _showFlash();
-    unawaited(scanFeedback(prefs, accepted: accepted));
+    if (outcome.accepted) {
+      _seen.add(code);
+      _refused.remove(code);
+      _showFlash();
+    } else {
+      _refused[code] = DateTime.now();
+    }
+    unawaited(scanFeedback(prefs, outcome: outcome));
     if (mounted) {
       setState(() {
-        if (accepted) _accepted++;
+        if (outcome.accepted) _accepted++;
         _last = code;
+        _outcome = outcome;
       });
+      _holdOutcome();
     }
     // Brief pause so one physical scan isn't counted twice.
     await Future<void>.delayed(const Duration(milliseconds: 700));
     _busy = false;
+  }
+
+  /// Keeps the banner up long enough to read, then clears it.
+  ///
+  /// A refusal stays longer than an acceptance: it has something to say, and
+  /// the next scan replaces it anyway.
+  void _holdOutcome() {
+    _outcomeTimer?.cancel();
+    final accepted = _outcome?.accepted ?? true;
+    _outcomeTimer = Timer(Duration(milliseconds: accepted ? 1400 : 4000), () {
+      if (mounted) setState(() => _outcome = null);
+    });
   }
 
   void _showFlash() {
@@ -288,7 +329,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     if (!mounted) return;
 
     if (codes.isEmpty) {
-      unawaited(scanFeedback(ref.read(appPrefsProvider), accepted: false));
+      unawaited(scanFeedback(ref.read(appPrefsProvider), outcome: const ScanOutcome.rejected(ScanReject.notFound)));
       showInfo(context, unsupported ? l10n.photoScanUnsupported : l10n.noBarcodeInPhoto);
       return;
     }
@@ -422,6 +463,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
                     ),
                     if (widget.continuous) ...[
                       const SizedBox(height: Insets.md),
+                      if (_outcome case final outcome? when !outcome.accepted || outcome.message != null)
+                        _OutcomeBanner(outcome: outcome),
                       Card(
                         margin: EdgeInsets.zero,
                         color: Colors.white,
@@ -692,7 +735,7 @@ class ReaderScanScreen extends ConsumerStatefulWidget {
 
   final String? title;
   final String? hint;
-  final FutureOr<bool> Function(String code)? onScan;
+  final FutureOr<ScanOutcome> Function(String code)? onScan;
 
   bool get continuous => onScan != null;
 
@@ -706,10 +749,16 @@ class _ReaderScanScreenState extends ConsumerState<ReaderScanScreen> {
   final _seen = <String>{};
   int _accepted = 0;
   String? _last;
+
+  /// The last outcome, shown above the entry box until it is cleared.
+  ScanOutcome? _outcome;
+  Timer? _outcomeTimer;
+
   bool _busy = false;
 
   @override
   void dispose() {
+    _outcomeTimer?.cancel();
     _code.dispose();
     _focus.dispose();
     super.dispose();
@@ -720,25 +769,35 @@ class _ReaderScanScreenState extends ConsumerState<ReaderScanScreen> {
     if (code.isEmpty || _busy) return;
     final prefs = ref.read(appPrefsProvider);
     if (!widget.continuous) {
-      await scanFeedback(prefs, accepted: true);
+      await scanFeedback(prefs, outcome: const ScanOutcome.accepted());
       if (mounted) Navigator.of(context).pop(code);
       return;
     }
     _busy = true;
-    var accepted = false;
-    if (!_seen.contains(code)) {
+    // Typed or fired by a hardware reader, a repeat is a deliberate act here
+    // rather than the camera seeing the same label again — so it is answered
+    // every time, including to say it is already on the list.
+    ScanOutcome outcome;
+    if (_seen.contains(code)) {
+      outcome = const ScanOutcome.rejected(ScanReject.alreadyAdded);
+    } else {
       try {
-        accepted = await widget.onScan!(code);
+        outcome = await widget.onScan!(code);
       } catch (_) {
-        accepted = false;
+        outcome = const ScanOutcome.rejected(ScanReject.failed);
       }
-      _seen.add(code);
+      if (outcome.accepted) _seen.add(code);
     }
-    unawaited(scanFeedback(prefs, accepted: accepted));
+    unawaited(scanFeedback(prefs, outcome: outcome));
     if (mounted) {
       setState(() {
-        if (accepted) _accepted++;
+        if (outcome.accepted) _accepted++;
         _last = code;
+        _outcome = outcome;
+      });
+      _outcomeTimer?.cancel();
+      _outcomeTimer = Timer(Duration(milliseconds: outcome.accepted ? 1400 : 4000), () {
+        if (mounted) setState(() => _outcome = null);
       });
       _code.clear();
       _focus.requestFocus();
@@ -762,6 +821,10 @@ class _ReaderScanScreenState extends ConsumerState<ReaderScanScreen> {
               const SizedBox(height: Insets.lg),
               Text(widget.hint ?? l10n.scanWithReaderHint, textAlign: TextAlign.center, style: context.text.titleMedium),
               const SizedBox(height: Insets.xl),
+              if (_outcome case final outcome? when !outcome.accepted || outcome.message != null) ...[
+                _OutcomeBanner(outcome: outcome),
+                const SizedBox(height: Insets.sm),
+              ],
               TextField(
                 key: const ValueKey('reader-code'),
                 controller: _code,
@@ -831,7 +894,7 @@ Future<String?> scanOnce(BuildContext context, {String? title, String? hint}) {
 }
 
 /// Opens the scanner in continuous mode.
-Future<void> scanContinuous(BuildContext context, {required FutureOr<bool> Function(String) onScan, String? title, String? hint}) {
+Future<void> scanContinuous(BuildContext context, {required FutureOr<ScanOutcome> Function(String) onScan, String? title, String? hint}) {
   return Navigator.of(context, rootNavigator: true).push<void>(
     MaterialPageRoute(
       fullscreenDialog: true,
@@ -840,4 +903,66 @@ Future<void> scanContinuous(BuildContext context, {required FutureOr<bool> Funct
           : ReaderScanScreen(title: title, hint: hint, onScan: onScan),
     ),
   );
+}
+
+/// What became of the last scanned code, over the camera.
+///
+/// The screens behind the scanner report with a snackbar on their own
+/// context, which a full-screen scanner covers completely: a serial that was
+/// already sold buzzed and explained nothing. This says it where the person
+/// is actually looking, and stays up long enough to read.
+class _OutcomeBanner extends StatelessWidget {
+  const _OutcomeBanner({required this.outcome});
+
+  final ScanOutcome outcome;
+
+  /// What to say when the screen that refused the code added nothing.
+  static String describe(BuildContext context, ScanOutcome outcome) {
+    final l10n = context.l10n;
+    final message = outcome.message;
+    if (message != null && message.isNotEmpty) return message;
+    return switch (outcome.rejection) {
+      // Only reached for a rejection: an acceptance with nothing to add shows
+      // no banner at all, because the flash and the count already said it.
+      null => '',
+      ScanReject.notFound => l10n.scanNotFound,
+      ScanReject.alreadySold => l10n.scanAlreadySold,
+      ScanReject.alreadyAdded => l10n.scanAlreadyAdded,
+      ScanReject.alreadyExists => l10n.serialExists,
+      ScanReject.notForThisItem => l10n.scanNotForThisItem,
+      ScanReject.failed => l10n.scanLookupFailed,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Colour carries the same three-way meaning as the three tones: taken,
+    // understood but unusable, wrong.
+    final (color, icon) = switch (outcome.rejection) {
+      null => (context.status.success, AppIcons.check),
+      ScanReject.alreadySold || ScanReject.alreadyAdded || ScanReject.alreadyExists => (context.status.warning, AppIcons.warning),
+      _ => (context.status.danger, AppIcons.error),
+    };
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: Insets.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.md - 2),
+        decoration: BoxDecoration(color: color, borderRadius: Radii.field),
+        child: Row(children: [
+          Icon(icon, size: 20, color: Colors.white),
+          const SizedBox(width: Insets.sm),
+          Expanded(
+            child: Text(
+              describe(context, outcome),
+              maxLines: 3,
+              style: context.text.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }

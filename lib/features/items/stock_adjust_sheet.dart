@@ -13,6 +13,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import 'serial_picker.dart';
@@ -117,17 +118,24 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   Future<void> _scanToRemove() async {
     await scanContinuous(context, title: context.l10n.scanSerialsToRemove, onScan: (code) {
       final match = _inStock.firstWhere((s) => serialMatchesScan(s, code), orElse: () => '');
-      if (match.isEmpty || _serials.contains(match)) return false;
+      if (match.isEmpty) {
+        return ScanOutcome.rejected(ScanReject.notForThisItem, message: context.l10n.serialNotForThisItem(code));
+      }
+      if (_serials.contains(match)) {
+        return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(match));
+      }
       setState(() => _serials.add(match));
-      return true;
+      return const ScanOutcome.accepted();
     });
   }
 
   Future<void> _scanNewSerials() async {
     await scanContinuous(context, title: context.l10n.scanSerials, onScan: (code) {
-      if (_serials.contains(code)) return false;
+      if (_serials.contains(code)) {
+        return ScanOutcome.rejected(ScanReject.alreadyAdded, message: context.l10n.serialAlreadyAdded(code));
+      }
       setState(() => _serials.add(code));
-      return true;
+      return const ScanOutcome.accepted();
     });
   }
 
@@ -254,10 +262,18 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
           ),
         ] else ...[
           const SizedBox(height: Insets.md),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final serial in _serials)
-              InputChip(label: Text(serial), onDeleted: () => setState(() => _serials.remove(serial))),
-          ]),
+          SerialSummaryRow(
+            count: _serials.length,
+            onTap: () => showSerialSheet(
+              context,
+              title: widget.item.name,
+              serials: _serials,
+              onChanged: () => setState(() {}),
+              onScan: _scanToRemove,
+              // Typing over one would name a unit that is not on the shelf.
+              allowEdit: false,
+            ),
+          ),
           const SizedBox(height: Insets.sm),
           Row(children: [
             Expanded(
@@ -278,15 +294,27 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   Widget _addSerials(BuildContext context) {
     final l10n = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        for (final serial in _serials)
-          InputChip(label: Text(serial), onDeleted: () => setState(() => _serials.remove(serial))),
-        ActionChip(
+      if (_serials.isNotEmpty) ...[
+        SerialSummaryRow(
+          count: _serials.length,
+          onTap: () => showSerialSheet(
+            context,
+            title: widget.item.name,
+            serials: _serials,
+            onChanged: () => setState(() {}),
+            onScan: _scanNewSerials,
+          ),
+        ),
+        const SizedBox(height: Insets.sm),
+      ],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ActionChip(
           avatar: const Icon(AppIcons.scan, size: 18),
           label: Text(l10n.scanNewSerials),
           onPressed: _scanNewSerials,
         ),
-      ]),
+      ),
       const SizedBox(height: Insets.sm),
       Text(l10n.serialsEqualQuantity(_serials.length), style: context.text.bodySmall),
     ]);

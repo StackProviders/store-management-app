@@ -299,8 +299,50 @@ List<Map<String, Object?>> parties() => [
         {'id': 'p$i', 'name': name, 'type': type, 'contactInfo': {'phone': phone}, 'balance': balance},
     ];
 
+/// A sales report with every breakdown filled in.
+///
+/// The names are long and Bangla on purpose: the detailed report puts a name,
+/// its statistics and two money columns on one row, which is where a wide
+/// script at 2.0x text scale runs out of room if the layout is wrong.
+Map<String, Object> salesReport() => {
+      'data': {
+        'canViewProfit': true,
+        'range': {'from': '2026-11-01', 'to': '2026-11-18', 'groupBy': 'day'},
+        'summary': {
+          'revenue': 262740, 'cost': 167180, 'profit': 95560, 'margin': 36.4,
+          'orders': 70, 'avgOrderValue': 3753.4, 'itemsSold': 241,
+          'discount': 1200, 'tax': 0, 'received': 237340, 'due': 25400,
+          'returnsAmount': 1300, 'returnsCount': 1, 'netRevenue': 261440,
+        },
+        'previous': {'revenue': 244400, 'profit': 88700, 'orders': 65, 'avgOrderValue': 3760.0},
+        'deltas': {'revenue': 7.5, 'profit': 7.7, 'orders': 7.7, 'avgOrderValue': -0.2},
+        'trend': [
+          {'key': '2026-11-01', 'label': 'Nov 1', 'revenue': 5620, 'cost': 3500, 'profit': 2120, 'orders': 3},
+          {'key': '2026-11-02', 'label': 'Nov 2', 'revenue': 1800, 'cost': 1100, 'profit': 700, 'orders': 2},
+        ],
+        'categories': [
+          {'key': 'c1', 'label': 'এলইডি বাল্ব ও লাইটিং সামগ্রী', 'revenue': 53500, 'profit': 18200, 'share': 20.4},
+          {'key': 'uncategorized', 'label': 'Uncategorized', 'revenue': 4420, 'profit': 900, 'share': 1.7},
+        ],
+        'paymentMethods': [
+          {'key': 'cash', 'label': 'Cash', 'revenue': 180000, 'profit': 64000, 'share': 68.5},
+          {'key': 'bkash', 'label': 'bKash', 'revenue': 82740, 'profit': 31560, 'share': 31.5},
+        ],
+        'products': [
+          {'itemId': 'i3', 'name': 'ওয়ালটন সিলিং ফ্যান ৫৬ ইঞ্চি সাদা', 'quantity': 24, 'revenue': 53500, 'cost': 35300, 'profit': 18200, 'margin': 34.0, 'orders': 18, 'due': 4200},
+          {'itemId': 'i4', 'name': 'এনার্জি সেভিং বাল্ব ১৮ ওয়াট', 'quantity': 60, 'revenue': 12000, 'cost': 8400, 'profit': 3600, 'margin': 30.0, 'orders': 31, 'due': 0},
+        ],
+        'customers': [
+          {'partyId': 'p3', 'name': 'নুসরাত জাহান এন্টারপ্রাইজ', 'orders': 9, 'revenue': 48200, 'profit': 15400, 'due': 12600},
+          {'partyId': '', 'name': 'Walk-in Customer', 'orders': 41, 'revenue': 98300, 'profit': 33100, 'due': 0},
+        ],
+      },
+    };
+
 Map<String, Object Function(RequestOptions)> routes({bool emptyDashboard = false}) => {
       '/dashboard': (_) => dashboard(),
+      '/reports/sales': (_) => salesReport(),
+      '/reports/filter-options': (_) => {'data': <String, Object>{}},
       '/notifications/unread-count': (_) => {'data': {'count': 3}},
       '/online-orders/count': (_) => {'data': {'count': 2}},
       '/me/invitations': (_) => {'data': <Object>[]},

@@ -374,6 +374,12 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get rangeToday;
 
+  /// No description provided for @rangeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get rangeYesterday;
+
   /// No description provided for @rangeLast7Days.
   ///
   /// In en, this message translates to:
@@ -2762,6 +2768,48 @@ abstract class AppLocalizations {
   /// **'Point the camera at a barcode or QR code'**
   String get pointCameraHint;
 
+  /// No description provided for @scanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get scanNotFound;
+
+  /// No description provided for @scanAlreadySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Already sold'**
+  String get scanAlreadySold;
+
+  /// No description provided for @scanAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get scanAlreadyAdded;
+
+  /// No description provided for @scanNotForThisItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this item\'s serial'**
+  String get scanNotForThisItem;
+
+  /// No description provided for @scanLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this code'**
+  String get scanLookupFailed;
+
+  /// No description provided for @serialAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial {serial} is already on the list'**
+  String serialAlreadyAdded(String serial);
+
+  /// No description provided for @serialNotForThisItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial {serial} is not one of this item\'s'**
+  String serialNotForThisItem(String serial);
+
   /// No description provided for @scannedItemsAppearHere.
   ///
   /// In en, this message translates to:
@@ -4699,6 +4747,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trend'**
   String get trend;
+
+  /// No description provided for @detailedReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed report'**
+  String get detailedReport;
+
+  /// No description provided for @noMatchingRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches that'**
+  String get noMatchingRows;
+
+  /// No description provided for @noDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period'**
+  String get noDataYet;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @shareOfSales.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of sales'**
+  String shareOfSales(String percent);
+
+  /// No description provided for @orderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String orderCount(int count);
+
+  /// No description provided for @rowsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row} other{{count} rows}}'**
+  String rowsShown(int count);
+
+  /// No description provided for @dueApportionedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Due is shared across a sale\'s items in proportion to what each earned: a part payment is taken against the whole sale, not against the lines inside it.'**
+  String get dueApportionedNote;
 
   /// No description provided for @byCategory.
   ///
@@ -7549,6 +7645,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A free replacement costs nothing; set a cost only if the supplier charged.'**
   String get freeReplacementHint;
+
+  /// No description provided for @noSerialsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No serials yet'**
+  String get noSerialsYet;
+
+  /// No description provided for @editSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit serial'**
+  String get editSerial;
 
   /// No description provided for @serialNumbersLabel.
   ///

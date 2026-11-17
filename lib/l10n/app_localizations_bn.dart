@@ -135,7 +135,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String percentMatch(int percent) {
-    return '$percent% মিল';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString% মিল';
   }
 
   @override
@@ -149,6 +153,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rangeToday => 'আজ';
+
+  @override
+  String get rangeYesterday => 'গতকাল';
 
   @override
   String get rangeLast7Days => 'গত ৭ দিন';
@@ -433,7 +440,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String resendCodeIn(int seconds) {
-    return '$seconds সেকেন্ড পর আবার কোড পাঠান';
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString সেকেন্ড পর আবার কোড পাঠান';
   }
 
   @override
@@ -704,7 +715,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String invoicesReceived(int count, String amount) {
-    return '$countটি ইনভয়েস · $amount গৃহীত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ইনভয়েস · $amount গৃহীত';
   }
 
   @override
@@ -739,7 +754,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String searchShowingFirst(int shown, int total) {
-    return 'মোট $totalটির মধ্যে প্রথম $shownটি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।';
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'মোট $totalStringটির মধ্যে প্রথম $shownStringটি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।';
   }
 
   @override
@@ -765,12 +787,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String lockAfterMinutes(int minutes) {
-    return 'ব্যাকগ্রাউন্ডে $minutes মিনিট পর';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return 'ব্যাকগ্রাউন্ডে $minutesString মিনিট পর';
   }
 
   @override
   String minutesCount(int minutes) {
-    return '$minutes মিনিট';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString মিনিট';
   }
 
   @override
@@ -848,7 +878,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String itemsSavedOnDevice(int count) {
-    return 'এই ডিভাইসে $countটি পণ্য সেভ আছে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'এই ডিভাইসে $countStringটি পণ্য সেভ আছে';
   }
 
   @override
@@ -898,7 +932,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String itemCount(int count) {
-    return '$countটি পণ্য';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্য';
   }
 
   @override
@@ -933,7 +971,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialCount(int count) {
-    return '$countটি সিরিয়াল';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি সিরিয়াল';
   }
 
   @override
@@ -1053,7 +1095,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String pickSerialsFor(int count, String name) {
-    return '$name-এর জন্য $countটি সিরিয়াল নম্বর বেছে নিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name-এর জন্য $countStringটি সিরিয়াল নম্বর বেছে নিন';
   }
 
   @override
@@ -1103,7 +1149,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String useSerials(int count) {
-    return '$countটি সিরিয়াল ব্যবহার করুন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি সিরিয়াল ব্যবহার করুন';
   }
 
   @override
@@ -1144,7 +1194,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String invoicesCount(int count) {
-    return '$countটি ইনভয়েস';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ইনভয়েস';
   }
 
   @override
@@ -1250,12 +1304,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String productsCount(int count) {
-    return '$countটি পণ্য';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্য';
   }
 
   @override
   String servicesCount(int count) {
-    return '$countটি সার্ভিস';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি সার্ভিস';
   }
 
   @override
@@ -1341,7 +1403,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String wholesaleWithMin(String price, int count) {
-    return '$price (কমপক্ষে $count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$price (কমপক্ষে $countString)';
   }
 
   @override
@@ -1365,7 +1431,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialNumbersInStock(int count) {
-    return 'সিরিয়াল নম্বর (স্টকে $countটি)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সিরিয়াল নম্বর (স্টকে $countStringটি)';
   }
 
   @override
@@ -1399,7 +1469,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialsEqualQuantity(int count) {
-    return '$countটি সিরিয়াল = পরিমাণ';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি সিরিয়াল = পরিমাণ';
   }
 
   @override
@@ -1410,15 +1484,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String chooseFromStock(int count) {
-    return 'স্টকের $countটি থেকে বাছুন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'স্টকের $countStringটি থেকে বাছুন';
   }
 
   @override
   String removeSerialsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি সিরিয়াল বাদ দিন',
+      other: '$countStringটি সিরিয়াল বাদ দিন',
       zero: 'সিরিয়াল বাদ দিন',
     );
     return '$_temp0';
@@ -1426,12 +1508,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialsSelectedOf(int selected, int total) {
-    return '$totalটির মধ্যে $selectedটি বাছা হয়েছে';
+    final intl.NumberFormat selectedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedString = selectedNumberFormat.format(selected);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটির মধ্যে $selectedStringটি বাছা হয়েছে';
   }
 
   @override
   String selectAllCount(int count) {
-    return 'সব বাছুন ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সব বাছুন ($countString)';
   }
 
   @override
@@ -1443,7 +1536,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String allCount(int count) {
-    return 'সব ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সব ($countString)';
   }
 
   @override
@@ -1490,6 +1587,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pointCameraHint => 'ক্যামেরা বারকোড বা QR কোডের দিকে ধরুন';
+
+  @override
+  String get scanNotFound => 'খুঁজে পাওয়া যায়নি';
+
+  @override
+  String get scanAlreadySold => 'ইতিমধ্যে বিক্রি হয়েছে';
+
+  @override
+  String get scanAlreadyAdded => 'আগেই যোগ করা হয়েছে';
+
+  @override
+  String get scanNotForThisItem => 'এই পণ্যের সিরিয়াল নয়';
+
+  @override
+  String get scanLookupFailed => 'এই কোডটি যাচাই করা গেল না';
+
+  @override
+  String serialAlreadyAdded(String serial) {
+    return 'সিরিয়াল $serial আগেই তালিকায় আছে';
+  }
+
+  @override
+  String serialNotForThisItem(String serial) {
+    return 'সিরিয়াল $serial এই পণ্যের নয়';
+  }
 
   @override
   String get scannedItemsAppearHere => 'স্ক্যান করা পণ্য এখানে দেখাবে';
@@ -1664,7 +1786,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String paymentsCount(int count) {
-    return '$countটি পেমেন্ট';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পেমেন্ট';
   }
 
   @override
@@ -1899,7 +2025,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String paidOfTotal(int paid, int total) {
-    return '$totalটির মধ্যে $paidটি পরিশোধিত';
+    final intl.NumberFormat paidNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String paidString = paidNumberFormat.format(paid);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটির মধ্যে $paidStringটি পরিশোধিত';
   }
 
   @override
@@ -2039,7 +2173,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String andMore(int count) {
-    return '…আরও $countটি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…আরও $countStringটি';
   }
 
   @override
@@ -2106,12 +2244,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String daysCount(int count) {
-    return '$count দিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString দিন';
   }
 
   @override
   String daysLeft(String date, int count) {
-    return '$date ($count দিন বাকি)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$date ($countString দিন বাকি)';
   }
 
   @override
@@ -2177,7 +2323,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String billsCount(int count) {
-    return '$countটি বিল';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি বিল';
   }
 
   @override
@@ -2340,7 +2490,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String canReturnOf(String quantity, int total) {
-    return '$totalটির মধ্যে $quantity ফেরত দেওয়া যাবে';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটির মধ্যে $quantity ফেরত দেওয়া যাবে';
   }
 
   @override
@@ -2421,7 +2575,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String leaveDays(int count) {
-    return '$count দিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString দিন';
   }
 
   @override
@@ -2547,7 +2705,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String returnsCount(int count) {
-    return '$countটি ফেরত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ফেরত';
   }
 
   @override
@@ -2555,6 +2717,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get trend => 'প্রবণতা';
+
+  @override
+  String get detailedReport => 'বিস্তারিত রিপোর্ট';
+
+  @override
+  String get noMatchingRows => 'এমন কিছু মিলল না';
+
+  @override
+  String get noDataYet => 'এই সময়ে কিছু নেই';
+
+  @override
+  String get sortBy => 'সাজানো';
+
+  @override
+  String shareOfSales(String percent) {
+    return 'বিক্রয়ের $percent%';
+  }
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি অর্ডার',
+      one: '১টি অর্ডার',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rowsShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি সারি',
+      one: '১টি সারি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueApportionedNote =>
+      'প্রতিটি পণ্য যত আয় করেছে সেই অনুপাতে বাকি ভাগ করা হয়েছে। আংশিক পেমেন্ট পুরো বিক্রয়ের বিপরীতে নেওয়া হয়, ভেতরের লাইনের বিপরীতে নয়।';
 
   @override
   String get byCategory => 'ক্যাটাগরি অনুযায়ী';
@@ -2570,12 +2775,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String productStats(int quantity, int orders) {
-    return '$quantityটি বিক্রি · $ordersটি অর্ডার';
+    final intl.NumberFormat quantityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantityString = quantityNumberFormat.format(quantity);
+    final intl.NumberFormat ordersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String ordersString = ordersNumberFormat.format(orders);
+
+    return '$quantityStringটি বিক্রি · $ordersStringটি অর্ডার';
   }
 
   @override
   String ordersCount(int count) {
-    return '$countটি অর্ডার';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি অর্ডার';
   }
 
   @override
@@ -2881,7 +3097,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String itemsCountPlain(int count) {
-    return '$countটি পণ্য';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্য';
   }
 
   @override
@@ -2913,7 +3133,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String unitUsage(String short, int count) {
-    return '$short · $countটি পণ্যে ব্যবহৃত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$short · $countStringটি পণ্যে ব্যবহৃত';
   }
 
   @override
@@ -2960,7 +3184,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String customFieldsCount(int count) {
-    return 'নিজস্ব ঘর ($count/৮)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'নিজস্ব ঘর ($countString/৮)';
   }
 
   @override
@@ -3278,7 +3506,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialsInStockCount(int count) {
-    return 'স্টকে সিরিয়াল নম্বর ($count)';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'স্টকে সিরিয়াল নম্বর ($countString)';
   }
 
   @override
@@ -3287,7 +3519,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String soldSerialsKept(int count) {
-    return '$countটি বিক্রিত সিরিয়াল স্বয়ংক্রিয়ভাবে থাকবে।';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি বিক্রিত সিরিয়াল স্বয়ংক্রিয়ভাবে থাকবে।';
   }
 
   @override
@@ -3489,7 +3725,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String codesInPhoto(int count) {
-    return '$countটি কোড পাওয়া গেছে — একটি বেছে নিন';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি কোড পাওয়া গেছে — একটি বেছে নিন';
   }
 
   @override
@@ -3521,7 +3761,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String allSalesLoaded(int count) {
-    return 'সব $countটি বিক্রয় দেখানো হয়েছে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'সব $countStringটি বিক্রয় দেখানো হয়েছে';
   }
 
   @override
@@ -3559,7 +3803,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String allocationSummary(String amount, int count) {
-    return '$countটি ইনভয়েসে $amount';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ইনভয়েসে $amount';
   }
 
   @override
@@ -3827,12 +4075,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String coveredDaysLeft(int count) {
-    return 'ওয়ারেন্টির $count দিন বাকি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ওয়ারেন্টির $countString দিন বাকি';
   }
 
   @override
   String warrantyEndedDaysAgo(int count) {
-    return 'ওয়ারেন্টি $count দিন আগে শেষ হয়েছে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ওয়ারেন্টি $countString দিন আগে শেষ হয়েছে';
   }
 
   @override
@@ -3932,7 +4188,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String availableNow(int count) {
-    return 'এখন $countটি আছে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'এখন $countStringটি আছে';
   }
 
   @override
@@ -3942,7 +4202,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String waitingAhead(int count) {
-    return 'আগে $countটি ক্লেইম অপেক্ষায়';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আগে $countStringটি ক্লেইম অপেক্ষায়';
   }
 
   @override
@@ -3970,7 +4234,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String replacementWarrantyLeft(int count) {
-    return 'বদলি পণ্যে ওয়ারেন্টি $count দিন থাকবে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'বদলি পণ্যে ওয়ারেন্টি $countString দিন থাকবে';
   }
 
   @override
@@ -4037,12 +4305,20 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String claimsReadyCount(int count) {
-    return '$countটি দেওয়ার জন্য তৈরি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি দেওয়ার জন্য তৈরি';
   }
 
   @override
   String claimsAwaitingCount(int count) {
-    return '$countটি স্টকের অপেক্ষায়';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি স্টকের অপেক্ষায়';
   }
 
   @override
@@ -4158,6 +4434,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'ফ্রি বদলিতে খরচ শূন্য; সাপ্লায়ার টাকা নিলে তখনই খরচ দিন।';
 
   @override
+  String get noSerialsYet => 'এখনও কোনো সিরিয়াল নেই';
+
+  @override
+  String get editSerial => 'সিরিয়াল সম্পাদনা';
+
+  @override
   String get serialNumbersLabel => 'সিরিয়াল নম্বর';
 
   @override
@@ -4236,7 +4518,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String openClaimsCount(int count) {
-    return '$countটি চলমান ক্লেইম';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি চলমান ক্লেইম';
   }
 
   @override
@@ -4252,7 +4538,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String olderNotShown(int count) {
-    return 'আরও $countটি পুরোনো দেখানো হয়নি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আরও $countStringটি পুরোনো দেখানো হয়নি';
   }
 
   @override
@@ -4290,7 +4580,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String daysLate(int count) {
-    return '$count দিন দেরি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString দিন দেরি';
   }
 
   @override
@@ -4302,33 +4596,45 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String deleteSaleReturnsToo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'এর $countটি ফেরতও বাতিল হবে: ফেরত নেওয়া পণ্য আবার স্টক থেকে বাদ যাবে এবং ফেরতের টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
+          'এর $countStringটি ফেরতও বাতিল হবে: ফেরত নেওয়া পণ্য আবার স্টক থেকে বাদ যাবে এবং ফেরতের টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
     );
     return '$_temp0';
   }
 
   @override
   String deleteSaleClaimsToo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'এর $countটি ওয়ারেন্টি ক্লেইমও মুছে যাবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
+          'এর $countStringটি ওয়ারেন্টি ক্লেইমও মুছে যাবে: বদলে দেওয়া পণ্য আবার স্টকে ফিরবে এবং ফেরত দেওয়া টাকা আবার কাস্টমারের হিসাবে যোগ হবে।',
     );
     return '$_temp0';
   }
 
   @override
   String deleteSaleSupplierUnits(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$countটি পণ্য সাপ্লায়ারের কাছে চলে গেছে, তাই সেগুলো আর স্টকে ফিরবে না — আপনার হাতে আছে তাদের পাঠানো বদলি পণ্য, যা নিজের ক্রয়ের হিসাবেই থাকবে।',
+          '$countStringটি পণ্য সাপ্লায়ারের কাছে চলে গেছে, তাই সেগুলো আর স্টকে ফিরবে না — আপনার হাতে আছে তাদের পাঠানো বদলি পণ্য, যা নিজের ক্রয়ের হিসাবেই থাকবে।',
     );
     return '$_temp0';
   }
@@ -4548,22 +4854,42 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String aiIndexProgress(int done, int total) {
-    return '$totalটি ছবির মধ্যে $doneটি';
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalStringটি ছবির মধ্যে $doneStringটি';
   }
 
   @override
   String aiIndexedPhotos(int count) {
-    return '$countটি পণ্যের ছবি প্রস্তুত';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্যের ছবি প্রস্তুত';
   }
 
   @override
   String aiIndexRemaining(int count) {
-    return 'আরও $countটি বাকি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'আরও $countStringটি বাকি';
   }
 
   @override
   String aiIndexFailedPhotos(int count) {
-    return '$countটি ছবি পড়া যায়নি';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি ছবি পড়া যায়নি';
   }
 
   @override
@@ -4671,10 +4997,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String combinationsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি কম্বিনেশন',
+      other: '$countStringটি কম্বিনেশন',
       one: '১টি কম্বিনেশন',
     );
     return '$_temp0';
@@ -4698,17 +5028,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String shareOutStock(int total) {
-    return 'স্টকে থাকা $total সব কম্বিনেশনে ভাগ করে দিন।';
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'স্টকে থাকা $totalString সব কম্বিনেশনে ভাগ করে দিন।';
   }
 
   @override
   String stockLeftToPlace(int left) {
-    return 'আরও $left বসাতে হবে';
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'আরও $leftString বসাতে হবে';
   }
 
   @override
   String stockOverPlaced(int over) {
-    return 'পণ্যটিতে যা আছে তার চেয়ে $over বেশি';
+    final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String overString = overNumberFormat.format(over);
+
+    return 'পণ্যটিতে যা আছে তার চেয়ে $overString বেশি';
   }
 
   @override
@@ -4719,10 +5063,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String serialsNeedCombination(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি সিরিয়ালের কম্বিনেশন বাকি',
+      other: '$countStringটি সিরিয়ালের কম্বিনেশন বাকি',
       one: '১টি সিরিয়ালের কম্বিনেশন বাকি',
     );
     return '$_temp0';
@@ -4730,7 +5078,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String unassignedStockNote(int count) {
-    return 'স্টকে থাকা $count এখনো কোনো কম্বিনেশনে নেই — স্টক অ্যাডজাস্ট করে বসিয়ে দিন।';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'স্টকে থাকা $countString এখনো কোনো কম্বিনেশনে নেই — স্টক অ্যাডজাস্ট করে বসিয়ে দিন।';
   }
 
   @override
@@ -4779,12 +5131,23 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String smsCharacterCount(int count, int perPart) {
-    return '$count / $perPart অক্ষর';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat perPartNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String perPartString = perPartNumberFormat.format(perPart);
+
+    return '$countString / $perPartString অক্ষর';
   }
 
   @override
   String smsPartCount(int count) {
-    return '$countটি এসএমএস';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি এসএমএস';
   }
 
   @override
@@ -4858,7 +5221,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String smsTooLong(int max) {
-    return 'মেসেজ $max অক্ষরের মধ্যে রাখুন।';
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'মেসেজ $maxString অক্ষরের মধ্যে রাখুন।';
   }
 
   @override
@@ -4894,7 +5262,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String smsHistoryLink(int count) {
-    return '$countটি রিমাইন্ডার পাঠানো হয়েছে';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি রিমাইন্ডার পাঠানো হয়েছে';
   }
 
   @override

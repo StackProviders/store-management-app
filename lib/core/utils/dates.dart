@@ -74,7 +74,7 @@ String timeAgo(DateTime? date) {
 String _bnDigits(int value) => '$value'.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x09E6 + int.parse(m[0]!)));
 
 /// Which preset a [DateRangeValue] is, so its label follows the app language.
-enum DateRangePreset { all, today, last7, last30, thisMonth, lastMonth, thisYear, custom }
+enum DateRangePreset { all, today, yesterday, last7, last30, thisMonth, lastMonth, thisYear, custom }
 
 /// A date range filter with presets used on lists and reports.
 class DateRangeValue {
@@ -92,6 +92,7 @@ class DateRangeValue {
     return switch (preset) {
       DateRangePreset.all => l10n.rangeAllTime,
       DateRangePreset.today => l10n.rangeToday,
+      DateRangePreset.yesterday => l10n.rangeYesterday,
       DateRangePreset.last7 => l10n.rangeLast7Days,
       DateRangePreset.last30 => l10n.rangeLast30Days,
       DateRangePreset.thisMonth => l10n.rangeThisMonth,
@@ -117,6 +118,12 @@ class DateRangeValue {
     final now = DateTime.now();
     final d = DateTime(now.year, now.month, now.day);
     return DateRangeValue(from: d, to: d, preset: DateRangePreset.today);
+  }
+
+  static DateRangeValue yesterday() {
+    final now = DateTime.now();
+    final d = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 1));
+    return DateRangeValue(from: d, to: d, preset: DateRangePreset.yesterday);
   }
 
   static DateRangeValue lastDays(int days, [DateRangePreset? preset]) {
@@ -146,9 +153,31 @@ class DateRangeValue {
     return DateRangeValue(from: DateTime(now.year), to: DateTime(now.year, now.month, now.day), preset: DateRangePreset.thisYear);
   }
 
+  /// The named range whose days are exactly [from]–[to], or a custom range.
+  ///
+  /// A report notification carries the days it counted, never the name of a
+  /// range, because "today" means a different day by the time a summary sent
+  /// last night is read in the morning. Matching the dates back to a preset
+  /// is what lets the chip read "Today" or "Last month" instead of two dates,
+  /// and it stays honest while it does: yesterday's summary opens on
+  /// Yesterday, not on Today.
+  ///
+  /// Calendar names are preferred over rolling windows, which on the last day
+  /// of a 30-day month cover the same days and would otherwise win by order.
+  static DateRangeValue named(DateTime from, DateTime to) {
+    final start = DateTime(from.year, from.month, from.day);
+    final end = DateTime(to.year, to.month, to.day);
+    final candidates = [today(), yesterday(), thisMonth(), lastMonth(), thisYear(), lastDays(7), lastDays(30)];
+    for (final candidate in candidates) {
+      if (candidate.from == start && candidate.to == end) return candidate;
+    }
+    return DateRangeValue(from: start, to: end);
+  }
+
   static List<DateRangeValue> presets() => [
         all(),
         today(),
+        yesterday(),
         lastDays(7),
         lastDays(30),
         thisMonth(),

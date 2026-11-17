@@ -29,6 +29,7 @@ import '../features/online_orders/online_order_screens.dart';
 import '../features/parties/party_screens.dart';
 import '../features/payments/payment_screens.dart';
 import '../features/purchases/purchase_screens.dart';
+import '../features/reports/report_breakdown_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/returns/returns_screens.dart';
 import '../features/sales/pos_screen.dart';
@@ -80,7 +81,23 @@ DateRangeValue? _reportRange(GoRouterState state) {
   final from = DateTime.tryParse(state.uri.queryParameters['from'] ?? '');
   final to = DateTime.tryParse(state.uri.queryParameters['to'] ?? '');
   if (from == null || to == null) return null;
-  return DateRangeValue(from: from, to: to);
+  // Named where the days have a name, so a daily summary opens on "Today"
+  // (or "Yesterday", once the night has passed) rather than on its dates.
+  return DateRangeValue.named(from, to);
+}
+
+/// The detailed breakdown, opened on the section that was pressed.
+///
+/// The link carries the report's own query plus `tab`, so the screen asks for
+/// the identical report the screen behind it is showing — and a link followed
+/// cold still lands on the right days rather than on this month.
+ReportBreakdownScreen _breakdown(GoRouterState state) {
+  final params = Map<String, String>.from(state.uri.queryParameters);
+  final tab = params.remove('tab');
+  return ReportBreakdownScreen(
+    query: Uri(queryParameters: params).query,
+    initialTab: BreakdownTab.values.firstWhere((t) => t.name == tab, orElse: () => BreakdownTab.items),
+  );
 }
 
 GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) =>
@@ -208,7 +225,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/online-orders', (_) => const OnlineOrdersScreen(), routes: [
         _page(':id', (s) => OnlineOrderDetailScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/reports', (state) => ReportsScreen(initialRange: _reportRange(state))),
+      _page('/reports', (state) => ReportsScreen(initialRange: _reportRange(state)), routes: [
+        _page('breakdown', _breakdown),
+      ]),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       _page('/warranty', (_) => const WarrantyScreen()),
       _page('/warranty/stock', (s) => WarrantyStockScreen(initialStatus: s.uri.queryParameters['status'])),

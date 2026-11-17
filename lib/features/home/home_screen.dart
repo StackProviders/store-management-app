@@ -1025,7 +1025,7 @@ class _PaymentPie extends StatelessWidget {
                         _Legend(color: toneColor(context, toneFor(slice.str('status'))), label: statusLabel(slice.str('status'))),
                         const Spacer(),
                         Text(
-                          total <= 0 ? '—' : '${(slice.dbl('revenue') / total * 100).toStringAsFixed(0)}%',
+                          total <= 0 ? '—' : '${formatNumber(slice.dbl('revenue') / total * 100)}%',
                           style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ],
