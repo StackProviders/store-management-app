@@ -446,3 +446,95 @@ Map<String, Object?> smsMessage() => {
       'sentBy': {'id': 'u1', 'name': 'Rahim Uddin'},
       'createdAt': _ago(hours: 5).toIso8601String(),
     };
+
+// -- Platform console (API_CONTRACT 16) --------------------------------------
+
+Map<String, Object> adminOverview() => {
+      'data': {
+        'stores': {'total': 12, 'newThisWeek': 2},
+        'users': {'total': 30, 'newThisWeek': 4, 'banned': 1},
+        'devices': {'total': 18, 'activeToday': 7},
+        'sales': {
+          'today': {'count': 5, 'total': 7000},
+          'last30Days': {'count': 120, 'total': 450000},
+        },
+        'items': 400,
+        'pendingInvitations': 3,
+        'generatedAt': DateTime.now().toIso8601String(),
+      },
+    };
+
+/// One store as the console reads it, with a long Bangla name so the layout
+/// safety net covers the width a real shop takes.
+Map<String, Object> adminStoreDetail() => {
+      'data': {
+        'store': {
+          'id': 's9',
+          'name': 'ঢাকা মোবাইল জোন ও এক্সেসরিজ',
+          'slug': 'dhaka-mobile-zone',
+          'logo': null,
+          'createdAt': _ago(days: 220).toIso8601String(),
+        },
+        'stats': {
+          'memberCount': 4,
+          'itemCount': 318,
+          'partyCount': 96,
+          'salesCount': 1240,
+          'salesTotal': 4825000,
+          'pendingInvitations': 1,
+          'apiKeyCount': 2,
+          'lastSaleAt': _ago(hours: 3).toIso8601String(),
+        },
+        'members': [
+          {
+            'id': 'm1',
+            'role': 'owner',
+            'rawRole': 'owner',
+            'createdAt': _ago(days: 220).toIso8601String(),
+            'platformAdmin': false,
+            'banned': false,
+            'user': {'id': 'u7', 'name': 'শাকিব আল হাসান', 'email': 'shakib@example.com'},
+          },
+          {
+            'id': 'm2',
+            'role': 'seller',
+            'rawRole': 'seller',
+            'createdAt': _ago(days: 90).toIso8601String(),
+            'platformAdmin': false,
+            'banned': true,
+            'user': {'id': 'u8', 'name': 'Rakib Hossain', 'email': 'rakib@example.com'},
+          },
+        ],
+      },
+    };
+
+Map<String, Object> adminStoresPage() => page([
+      {
+        'id': 's9',
+        'name': 'ঢাকা মোবাইল জোন ও এক্সেসরিজ',
+        'slug': 'dhaka-mobile-zone',
+        'createdAt': _ago(days: 220).toIso8601String(),
+        'memberCount': 4,
+        'itemCount': 318,
+        'salesCount': 1240,
+        'owner': {'id': 'u7', 'name': 'শাকিব আল হাসান', 'email': 'shakib@example.com'},
+      },
+      {
+        'id': 's10',
+        'name': 'Chattogram Electronics',
+        'slug': 'ctg-electronics',
+        'createdAt': _ago(days: 40).toIso8601String(),
+        'memberCount': 1,
+        'itemCount': 42,
+        'salesCount': 60,
+        'owner': null,
+      },
+    ]);
+
+/// The console's routes, on top of the shop ones.
+Map<String, Object Function(RequestOptions)> adminRoutes() => {
+      ...routes(),
+      '/admin/overview': (_) => adminOverview(),
+      '/admin/stores': (_) => adminStoresPage(),
+      '/admin/stores/s9': (_) => adminStoreDetail(),
+    };

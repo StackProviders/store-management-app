@@ -11,6 +11,29 @@ const _dataPrefixes = ['cache.', 'draft.'];
 /// store contexts, form drafts, catalog files and downloaded images.
 /// Called whenever a session ends (sign-out, revoked device, reused token);
 /// docs/mobile-api/AUTH.md §5.
+/// Removes what this device holds about one store: its cached context, the
+/// drafts started in it, its catalog file and its photo-search vectors.
+///
+/// Used when a platform admin leaves a store they were given access to
+/// (API_CONTRACT 16.1): the shop's products, prices and customers were never
+/// theirs to keep on their phone. Signing out still wipes everything
+/// ([wipeLocalData]); this is the narrow version for one store.
+Future<void> wipeStoreData(SharedPreferences prefs, String storeId) async {
+  if (storeId.isEmpty) return;
+  for (final key in prefs.getKeys().where((k) => _dataPrefixes.any(k.startsWith) && k.contains(storeId)).toList()) {
+    await prefs.remove(key);
+  }
+  try {
+    final dir = await getApplicationSupportDirectory();
+    final catalog = File('${dir.path}${Platform.pathSeparator}catalog_$storeId.json');
+    if (catalog.existsSync()) await catalog.delete();
+    final vectors = Directory('${dir.path}${Platform.pathSeparator}visual_search${Platform.pathSeparator}$storeId');
+    if (vectors.existsSync()) await vectors.delete(recursive: true);
+  } catch (_) {
+    // A missing directory, or a platform without one: nothing to remove.
+  }
+}
+
 Future<void> wipeLocalData(SharedPreferences prefs) async {
   for (final key in prefs.getKeys().where((k) => _dataPrefixes.any(k.startsWith)).toList()) {
     await prefs.remove(key);

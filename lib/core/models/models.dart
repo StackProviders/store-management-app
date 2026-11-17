@@ -20,7 +20,14 @@ class PageResult<T> {
 }
 
 class AppUser {
-  const AppUser({required this.id, required this.name, required this.email, this.image, this.emailVerified = false});
+  const AppUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.image,
+    this.emailVerified = false,
+    this.platformAdmin = false,
+  });
 
   final String id;
   final String name;
@@ -28,15 +35,29 @@ class AppUser {
   final String? image;
   final bool emailVerified;
 
+  /// Runs the service itself, not just a shop: the admin console appears in
+  /// App settings (`user.platformAdmin`, API_CONTRACT 16). The server decides
+  /// this and re-checks it on every `/admin` call, so the flag only ever
+  /// controls what is shown.
+  final bool platformAdmin;
+
   factory AppUser.fromJson(Json json) => AppUser(
         id: json.str('id'),
         name: json.str('name'),
         email: json.str('email'),
         image: json.strOrNull('image'),
         emailVerified: json.boolean('emailVerified'),
+        platformAdmin: json.boolean('platformAdmin'),
       );
 
-  Json toJson() => {'id': id, 'name': name, 'email': email, 'image': image, 'emailVerified': emailVerified};
+  Json toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        'image': image,
+        'emailVerified': emailVerified,
+        'platformAdmin': platformAdmin,
+      };
 
   String get initials {
     final parts = (name.isEmpty ? email : name).trim().split(RegExp(r'\s+'));
@@ -47,7 +68,14 @@ class AppUser {
 }
 
 class StoreSummary {
-  const StoreSummary({required this.id, required this.name, this.slug, this.logo, required this.role});
+  const StoreSummary({
+    required this.id,
+    required this.name,
+    this.slug,
+    this.logo,
+    required this.role,
+    this.viaAdmin = false,
+  });
 
   final String id;
   final String name;
@@ -55,15 +83,21 @@ class StoreSummary {
   final String? logo;
   final String role;
 
+  /// Opened from the admin console, not a membership (API_CONTRACT 16.1). The
+  /// store picker and the shell label it, and `/me` never returns it: the app
+  /// keeps it alongside the real stores until the admin leaves.
+  final bool viaAdmin;
+
   factory StoreSummary.fromJson(Json json) => StoreSummary(
         id: json.str('id'),
         name: json.str('name'),
         slug: json.strOrNull('slug'),
         logo: json.strOrNull('logo'),
         role: json.str('role', 'viewer'),
+        viaAdmin: json.boolean('viaAdmin'),
       );
 
-  Json toJson() => {'id': id, 'name': name, 'slug': slug, 'logo': logo, 'role': role};
+  Json toJson() => {'id': id, 'name': name, 'slug': slug, 'logo': logo, 'role': role, 'viaAdmin': viaAdmin};
 }
 
 class WarrantyPeriod {
@@ -401,6 +435,7 @@ class StoreContext {
     required this.manageAllSales,
     required this.itemSettings,
     this.invoiceSettings = InvoiceSettings.defaults,
+    this.adminAccess = false,
   });
 
   final String id;
@@ -423,6 +458,12 @@ class StoreContext {
   /// it, in which case the defaults apply (docs/INVOICE_PLAN.md §3 step 1).
   final InvoiceSettings invoiceSettings;
 
+  /// This is somebody else's shop, opened from the admin console: the server
+  /// granted owner permissions without a membership (API_CONTRACT 16.1). The
+  /// shell keeps a banner up for as long as it is true, so nothing is edited
+  /// here in the belief that it belongs to the signed-in user.
+  final bool adminAccess;
+
   factory StoreContext.fromJson(Json json) {
     final store = json.obj('store');
     final rawPermissions = json.obj('permissions');
@@ -441,6 +482,7 @@ class StoreContext {
       manageAllSales: json.obj('criteria').boolean('manageAllSales'),
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
       invoiceSettings: InvoiceSettings.fromJson(json.obj('invoiceSettings')),
+      adminAccess: json.boolean('adminAccess'),
     );
   }
 
@@ -2352,4 +2394,322 @@ class NotificationPrefsView {
       schedulesAvailable: capabilities.boolean('schedules'),
     );
   }
+}
+
+// -- Platform administration (API_CONTRACT 16) -------------------------------
+
+/// `GET /admin/overview`: how much of the service is in use.
+class AdminOverview {
+  const AdminOverview({
+    required this.stores,
+    required this.newStores,
+    required this.users,
+    required this.newUsers,
+    required this.bannedUsers,
+    required this.devices,
+    required this.activeDevices,
+    required this.items,
+    required this.pendingInvitations,
+    required this.salesTodayCount,
+    required this.salesTodayTotal,
+    required this.salesMonthCount,
+    required this.salesMonthTotal,
+  });
+
+  final int stores;
+  final int newStores;
+  final int users;
+  final int newUsers;
+  final int bannedUsers;
+  final int devices;
+  final int activeDevices;
+  final int items;
+  final int pendingInvitations;
+  final int salesTodayCount;
+
+  /// BDT, whole taka, like every other money value in the app.
+  final int salesTodayTotal;
+  final int salesMonthCount;
+  final int salesMonthTotal;
+
+  factory AdminOverview.fromJson(Json json) {
+    final stores = json.obj('stores');
+    final users = json.obj('users');
+    final devices = json.obj('devices');
+    final sales = json.obj('sales');
+    final today = sales.obj('today');
+    final month = sales.obj('last30Days');
+    return AdminOverview(
+      stores: stores.integer('total'),
+      newStores: stores.integer('newThisWeek'),
+      users: users.integer('total'),
+      newUsers: users.integer('newThisWeek'),
+      bannedUsers: users.integer('banned'),
+      devices: devices.integer('total'),
+      activeDevices: devices.integer('activeToday'),
+      items: json.integer('items'),
+      pendingInvitations: json.integer('pendingInvitations'),
+      salesTodayCount: today.integer('count'),
+      salesTodayTotal: today.integer('total'),
+      salesMonthCount: month.integer('count'),
+      salesMonthTotal: month.integer('total'),
+    );
+  }
+}
+
+/// One store as the console lists it, owner included.
+class AdminStore {
+  const AdminStore({
+    required this.id,
+    required this.name,
+    this.slug,
+    this.logo,
+    this.createdAt,
+    this.memberCount = 0,
+    this.itemCount = 0,
+    this.salesCount = 0,
+    this.owner,
+  });
+
+  final String id;
+  final String name;
+  final String? slug;
+  final String? logo;
+  final DateTime? createdAt;
+  final int memberCount;
+  final int itemCount;
+  final int salesCount;
+
+  /// The first owner on the member list; null for a store that has none.
+  final AppUser? owner;
+
+  factory AdminStore.fromJson(Json json) => AdminStore(
+        id: json.str('id'),
+        name: json.str('name'),
+        slug: json.strOrNull('slug'),
+        logo: json.strOrNull('logo'),
+        createdAt: json.date('createdAt'),
+        memberCount: json.integer('memberCount'),
+        itemCount: json.integer('itemCount'),
+        salesCount: json.integer('salesCount'),
+        owner: json.objOrNull('owner') == null ? null : AppUser.fromJson(json.obj('owner')),
+      );
+}
+
+class AdminStoreStats {
+  const AdminStoreStats({
+    this.memberCount = 0,
+    this.itemCount = 0,
+    this.partyCount = 0,
+    this.salesCount = 0,
+    this.salesTotal = 0,
+    this.pendingInvitations = 0,
+    this.apiKeyCount = 0,
+    this.lastSaleAt,
+  });
+
+  final int memberCount;
+  final int itemCount;
+  final int partyCount;
+  final int salesCount;
+  final int salesTotal;
+  final int pendingInvitations;
+  final int apiKeyCount;
+  final DateTime? lastSaleAt;
+
+  factory AdminStoreStats.fromJson(Json json) => AdminStoreStats(
+        memberCount: json.integer('memberCount'),
+        itemCount: json.integer('itemCount'),
+        partyCount: json.integer('partyCount'),
+        salesCount: json.integer('salesCount'),
+        salesTotal: json.integer('salesTotal'),
+        pendingInvitations: json.integer('pendingInvitations'),
+        apiKeyCount: json.integer('apiKeyCount'),
+        lastSaleAt: json.date('lastSaleAt'),
+      );
+}
+
+/// A member of a store, as the console shows them: store role plus whatever
+/// the account itself is (platform admin, banned).
+class AdminMember {
+  const AdminMember({
+    required this.id,
+    required this.role,
+    required this.user,
+    this.joinedAt,
+    this.platformAdmin = false,
+    this.banned = false,
+  });
+
+  final String id;
+  final String role;
+  final AppUser user;
+  final DateTime? joinedAt;
+  final bool platformAdmin;
+  final bool banned;
+
+  factory AdminMember.fromJson(Json json) => AdminMember(
+        id: json.str('id'),
+        role: json.str('role', 'viewer'),
+        user: AppUser.fromJson(json.obj('user')),
+        joinedAt: json.date('createdAt'),
+        platformAdmin: json.boolean('platformAdmin'),
+        banned: json.boolean('banned'),
+      );
+}
+
+class AdminStoreDetail {
+  const AdminStoreDetail({required this.store, required this.stats, required this.members});
+
+  final AdminStore store;
+  final AdminStoreStats stats;
+  final List<AdminMember> members;
+
+  factory AdminStoreDetail.fromJson(Json json) => AdminStoreDetail(
+        store: AdminStore.fromJson(json.obj('store')),
+        stats: AdminStoreStats.fromJson(json.obj('stats')),
+        members: json.objList('members').map(AdminMember.fromJson).toList(),
+      );
+
+  /// The store to switch into, for "Open this store"
+  /// (`POST /admin/stores/:id/access`).
+  StoreSummary asAdminStore() => StoreSummary(
+        id: store.id,
+        name: store.name,
+        slug: store.slug,
+        logo: store.logo,
+        role: 'owner',
+        viaAdmin: true,
+      );
+}
+
+/// An account on the platform. [role] is the better-auth platform role
+/// (`admin` or `CLIENT`), never a store role.
+class AdminUser {
+  const AdminUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.image,
+    this.role,
+    this.platformAdmin = false,
+    this.banned = false,
+    this.banReason,
+    this.banExpires,
+    this.emailVerified = false,
+    this.createdAt,
+    this.storeCount = 0,
+  });
+
+  final String id;
+  final String name;
+  final String email;
+  final String? image;
+  final String? role;
+  final bool platformAdmin;
+  final bool banned;
+  final String? banReason;
+
+  /// When a temporary ban lifts; null on a ban that never expires.
+  final DateTime? banExpires;
+  final bool emailVerified;
+  final DateTime? createdAt;
+  final int storeCount;
+
+  factory AdminUser.fromJson(Json json) => AdminUser(
+        id: json.str('id'),
+        name: json.str('name'),
+        email: json.str('email'),
+        image: json.strOrNull('image'),
+        role: json.strOrNull('role'),
+        platformAdmin: json.boolean('platformAdmin'),
+        banned: json.boolean('banned'),
+        banReason: json.strOrNull('banReason'),
+        banExpires: json.date('banExpires'),
+        emailVerified: json.boolean('emailVerified'),
+        createdAt: json.date('createdAt'),
+        storeCount: json.integer('storeCount'),
+      );
+}
+
+/// One of a user's memberships, as `GET /admin/users/:id` returns it.
+class AdminUserStore {
+  const AdminUserStore({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.memberId,
+    this.slug,
+    this.logo,
+    this.joinedAt,
+  });
+
+  final String id;
+  final String name;
+  final String role;
+  final String memberId;
+  final String? slug;
+  final String? logo;
+  final DateTime? joinedAt;
+
+  factory AdminUserStore.fromJson(Json json) => AdminUserStore(
+        id: json.str('id'),
+        name: json.str('name'),
+        role: json.str('role', 'viewer'),
+        memberId: json.str('memberId'),
+        slug: json.strOrNull('slug'),
+        logo: json.strOrNull('logo'),
+        joinedAt: json.date('joinedAt'),
+      );
+}
+
+class AdminUserDetail {
+  const AdminUserDetail({required this.user, required this.stores, required this.devices, this.sessionCount = 0});
+
+  final AdminUser user;
+  final List<AdminUserStore> stores;
+  final List<AppDevice> devices;
+  final int sessionCount;
+
+  factory AdminUserDetail.fromJson(Json json) => AdminUserDetail(
+        user: AdminUser.fromJson(json.obj('user')),
+        stores: json.objList('stores').map(AdminUserStore.fromJson).toList(),
+        devices: json.objList('devices').map(AppDevice.fromJson).toList(),
+        sessionCount: json.integer('sessionCount'),
+      );
+}
+
+/// A row of `GET /admin/audit`: a server-side `SecurityEvent`, with whoever
+/// caused it.
+class AdminAuditEvent {
+  const AdminAuditEvent({
+    required this.id,
+    required this.type,
+    this.createdAt,
+    this.ip,
+    this.metadata = const {},
+    this.actor,
+  });
+
+  final String id;
+  final String type;
+  final DateTime? createdAt;
+  final String? ip;
+
+  /// Written by the server (action, storeId, targetUserId, via and so on) and
+  /// shown as a plain list of values.
+  final Json metadata;
+  final AppUser? actor;
+
+  factory AdminAuditEvent.fromJson(Json json) => AdminAuditEvent(
+        id: json.str('id'),
+        type: json.str('type'),
+        createdAt: json.date('createdAt'),
+        ip: json.strOrNull('ip'),
+        metadata: json.obj('metadata'),
+        actor: json.objOrNull('actor') == null ? null : AppUser.fromJson(json.obj('actor')),
+      );
+
+  /// What the row is about: the action for an admin event, else the raw type.
+  String get action => metadata.strOrNull('action') ?? type;
 }

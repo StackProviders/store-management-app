@@ -77,6 +77,11 @@ class SessionState {
 }
 
 class SessionController extends Notifier<SessionState> {
+  /// Where to go back to when the admin leaves a store they opened from the
+  /// console. Only for this run of the app; a restart falls back to the first
+  /// store the user is a member of.
+  String? _storeBeforeAdmin;
+
   TokenStore get _tokens => ref.read(tokenStoreProvider);
   ApiClient get _api => ref.read(apiClientProvider);
 
@@ -144,8 +149,17 @@ class SessionController extends Notifier<SessionState> {
     final me = await _api.getJson('/me', noStore: true);
     await _tokens.saveUser(AppUser.fromJson(me.obj('user')));
     final stores = me.objList('stores').map(StoreSummary.fromJson).toList();
-    await _tokens.saveStores(stores);
-    if (_tokens.activeStoreId != null && !stores.any((s) => s.id == _tokens.activeStoreId)) {
+    // A store opened from the admin console is access, not membership, so
+    // `/me` never lists it. Keep it until the admin leaves it, or this reload
+    // (a pull-to-refresh on the store picker, accepting an invitation) would
+    // drop them out of the store they are working in.
+    final viaAdmin = _tokens.stores.where((s) => s.viaAdmin && !stores.any((own) => own.id == s.id));
+    final merged = [...stores, ...viaAdmin];
+    await _tokens.saveStores(merged);
+    // Against the merged list, not the server's: a store open through admin
+    // access is a store the app is legitimately in, and switching away from it
+    // here would drop the admin out of it mid-task.
+    if (_tokens.activeStoreId != null && !merged.any((s) => s.id == _tokens.activeStoreId)) {
       await _tokens.saveActiveStore(me.strOrNull('activeStoreId'));
     }
     state = _stateFromTokens();
@@ -165,6 +179,41 @@ class SessionController extends Notifier<SessionState> {
     await _tokens.saveStores(stores);
     if (select != null) await _tokens.saveActiveStore(select);
     if (switched) ref.read(changesProvider.notifier).bumpAll();
+    state = _stateFromTokens();
+  }
+
+  /// Opens a store the signed-in user is not a member of, as a platform
+  /// admin (API_CONTRACT 16.1). It joins the store list marked `viaAdmin`, so
+  /// the whole app works in it exactly as it does in the user's own stores and
+  /// the switcher can go back and forth.
+  Future<void> enterStoreAsAdmin(StoreSummary store) async {
+    final current = _tokens.activeStoreId;
+    if (current != null && current != store.id && !(_tokens.stores.any((s) => s.id == current && s.viaAdmin))) {
+      _storeBeforeAdmin = current;
+    }
+    final entry = store.viaAdmin ? store : StoreSummary(id: store.id, name: store.name, slug: store.slug, logo: store.logo, role: store.role, viaAdmin: true);
+    await _tokens.saveStores([..._tokens.stores.where((s) => s.id != entry.id), entry]);
+    await selectStore(entry.id);
+  }
+
+  /// Leaves every admin-opened store and returns to the user's own, so no
+  /// screen is left holding another shop's data.
+  Future<void> exitAdminStores() async {
+    final own = _tokens.stores.where((s) => !s.viaAdmin).toList();
+    final left = _tokens.stores.where((s) => s.viaAdmin).toList();
+    final back = own.any((s) => s.id == _storeBeforeAdmin) ? _storeBeforeAdmin : (own.isEmpty ? null : own.first.id);
+    _storeBeforeAdmin = null;
+    await _tokens.saveStores(own);
+    await _tokens.saveActiveStore(back);
+    // The shop's catalog, drafts and cached screens were never the admin's to
+    // keep on this phone. The HTTP cache is keyed by a hash, so it cannot be
+    // cleared per store: everything goes, and the admin's own store simply
+    // revalidates on the next screen.
+    for (final store in left) {
+      await wipeStoreData(ref.read(preferencesProvider), store.id);
+    }
+    if (left.isNotEmpty) await _api.cache.clear();
+    ref.read(changesProvider.notifier).bumpAll();
     state = _stateFromTokens();
   }
 
@@ -205,6 +254,17 @@ class SessionController extends Notifier<SessionState> {
 final sessionProvider = NotifierProvider<SessionController, SessionState>(SessionController.new);
 
 final activeStoreIdProvider = Provider<String?>((ref) => ref.watch(sessionProvider.select((s) => s.activeStoreId)));
+
+/// The signed-in user administers the platform, so App settings offers the
+/// admin console (API_CONTRACT 16). The server re-checks on every call.
+final platformAdminProvider = Provider<bool>((ref) => ref.watch(sessionProvider.select((s) => s.user?.platformAdmin ?? false)));
+
+/// The store the app is in, when it was opened from the admin console rather
+/// than being one of the user's own (API_CONTRACT 16.1). Null otherwise.
+final adminStoreProvider = Provider<StoreSummary?>((ref) {
+  final store = ref.watch(sessionProvider.select((s) => s.activeStore));
+  return store != null && store.viaAdmin ? store : null;
+});
 
 // ── Store context (role, permissions, item settings) ──────────────────────
 

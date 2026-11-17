@@ -9283,6 +9283,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Problems the app notices'**
   String get notifKindSystem;
+
+  /// No description provided for @adminConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin console'**
+  String get adminConsole;
+
+  /// No description provided for @adminConsoleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every store, user and device on this platform'**
+  String get adminConsoleHelp;
+
+  /// No description provided for @adminPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get adminPlatform;
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminOverview;
+
+  /// No description provided for @adminStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores'**
+  String get adminStores;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminUsers;
+
+  /// No description provided for @adminAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get adminAudit;
+
+  /// No description provided for @adminAuditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What administrators changed, and when'**
+  String get adminAuditHelp;
+
+  /// No description provided for @adminSearchStores.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stores'**
+  String get adminSearchStores;
+
+  /// No description provided for @adminSearchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or email'**
+  String get adminSearchUsers;
+
+  /// No description provided for @adminNewThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new this week'**
+  String adminNewThisWeek(String count);
+
+  /// No description provided for @adminSalesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales today'**
+  String get adminSalesToday;
+
+  /// No description provided for @adminSalesLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, 30 days'**
+  String get adminSalesLast30;
+
+  /// No description provided for @adminDevicesSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get adminDevicesSignedIn;
+
+  /// No description provided for @adminActiveToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active today'**
+  String adminActiveToday(String count);
+
+  /// No description provided for @adminSuspendedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} suspended'**
+  String adminSuspendedCount(String count);
+
+  /// No description provided for @adminWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String adminWaitingCount(String count);
+
+  /// No description provided for @adminOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this store'**
+  String get adminOpenStore;
+
+  /// No description provided for @adminOpenStoreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Work inside it with an owner\'s access'**
+  String get adminOpenStoreHelp;
+
+  /// No description provided for @adminOpenStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {store} as an administrator?'**
+  String adminOpenStoreTitle(String store);
+
+  /// No description provided for @adminOpenStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a member of this shop. Everything you change there is their real data, and it is recorded.'**
+  String get adminOpenStoreBody;
+
+  /// No description provided for @adminAccessBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin access: {store}'**
+  String adminAccessBanner(String store);
+
+  /// No description provided for @adminAccessBannerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a member of this store'**
+  String get adminAccessBannerHelp;
+
+  /// No description provided for @adminExitStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get adminExitStore;
+
+  /// No description provided for @adminLeftStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the store'**
+  String get adminLeftStore;
+
+  /// No description provided for @adminOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get adminOwnerLabel;
+
+  /// No description provided for @adminNoOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'No owner'**
+  String get adminNoOwner;
+
+  /// No description provided for @adminEditStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit store'**
+  String get adminEditStore;
+
+  /// No description provided for @adminStoreUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Store updated'**
+  String get adminStoreUpdated;
+
+  /// No description provided for @adminDeleteStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this store'**
+  String get adminDeleteStore;
+
+  /// No description provided for @adminDeleteStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Items, invoices, parties, reports and members all go with it. This cannot be undone.'**
+  String get adminDeleteStoreBody;
+
+  /// No description provided for @adminStoreDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Store deleted'**
+  String get adminStoreDeleted;
+
+  /// No description provided for @adminLastSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sale {date}'**
+  String adminLastSale(String date);
+
+  /// No description provided for @adminNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales yet'**
+  String get adminNoSales;
+
+  /// No description provided for @adminCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String adminCreatedOn(String date);
+
+  /// No description provided for @adminStoresCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stores'**
+  String adminStoresCount(String count);
+
+  /// No description provided for @adminStatMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get adminStatMembers;
+
+  /// No description provided for @adminStatProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get adminStatProducts;
+
+  /// No description provided for @adminStatParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get adminStatParties;
+
+  /// No description provided for @adminStatInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get adminStatInvoices;
+
+  /// No description provided for @adminStatRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get adminStatRevenue;
+
+  /// No description provided for @adminStatApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get adminStatApiKeys;
+
+  /// No description provided for @adminPlatformAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get adminPlatformAdmin;
+
+  /// No description provided for @adminShopUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop user'**
+  String get adminShopUser;
+
+  /// No description provided for @adminMakeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make administrator'**
+  String get adminMakeAdmin;
+
+  /// No description provided for @adminMakeAdminBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be able to open, change and delete every store on this platform.'**
+  String adminMakeAdminBody(String name);
+
+  /// No description provided for @adminRemoveAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove administrator'**
+  String get adminRemoveAdmin;
+
+  /// No description provided for @adminRoleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated'**
+  String get adminRoleUpdated;
+
+  /// No description provided for @adminSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend account'**
+  String get adminSuspend;
+
+  /// No description provided for @adminSuspendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They are signed out everywhere and cannot sign in again until you restore the account.'**
+  String get adminSuspendBody;
+
+  /// No description provided for @adminSuspendReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get adminSuspendReason;
+
+  /// No description provided for @adminSuspendDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days (empty = no end date)'**
+  String get adminSuspendDays;
+
+  /// No description provided for @adminSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Account suspended'**
+  String get adminSuspended;
+
+  /// No description provided for @adminRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore account'**
+  String get adminRestore;
+
+  /// No description provided for @adminRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Account restored'**
+  String get adminRestored;
+
+  /// No description provided for @adminSuspendedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended until {date}'**
+  String adminSuspendedUntil(String date);
+
+  /// No description provided for @adminSuspendedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminSuspendedLabel;
+
+  /// No description provided for @adminSignOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get adminSignOutEverywhere;
+
+  /// No description provided for @adminSignOutEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends every web session and app device for this account.'**
+  String get adminSignOutEverywhereBody;
+
+  /// No description provided for @adminSignedOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out everywhere'**
+  String get adminSignedOutEverywhere;
+
+  /// No description provided for @adminSessionsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active sessions'**
+  String adminSessionsActive(String count);
+
+  /// No description provided for @adminJoinedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String adminJoinedOn(String date);
+
+  /// No description provided for @adminFilterAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins'**
+  String get adminFilterAdmins;
+
+  /// No description provided for @adminFilterSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get adminFilterSuspended;
+
+  /// No description provided for @adminSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get adminSortNewest;
+
+  /// No description provided for @adminSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get adminSortName;
+
+  /// No description provided for @adminSortMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get adminSortMembers;
+
+  /// No description provided for @adminNoStoresFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No stores found'**
+  String get adminNoStoresFound;
+
+  /// No description provided for @adminNoUsersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found'**
+  String get adminNoUsersFound;
+
+  /// No description provided for @adminNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet'**
+  String get adminNoEvents;
+
+  /// No description provided for @adminEmailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not verified'**
+  String get adminEmailNotVerified;
+
+  /// No description provided for @adminEventsAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminEventsAdmin;
+
+  /// No description provided for @adminEventsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get adminEventsSecurity;
+
+  /// No description provided for @adminThisIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This is you'**
+  String get adminThisIsYou;
 }
 
 class _AppLocalizationsDelegate
