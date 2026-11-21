@@ -1170,6 +1170,7 @@
   "pdfPaidAmount": "পরিশোধ",
   "pdfInWords": "কথায়",
   "pdfTakaOnly": "{words} টাকা মাত্র",
+  "pdfTakaPaisaOnly": "{taka} টাকা {paisa} পয়সা মাত্র",
   "pdfPaymentMethod": "পেমেন্ট মাধ্যম",
   "pdfSerialNo": "সিরিয়াল",
   "pdfTotalQty": "মোট পরিমাণ",

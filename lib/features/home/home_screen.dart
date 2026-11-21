@@ -421,7 +421,7 @@ class _Dashboard extends ConsumerWidget {
       header: _HomeHeader(
         store: store,
         label: context.l10n.todaysSales,
-        amount: metrics?.integer('todayRevenue'),
+        amount: metrics?.money('todayRevenue'),
         badge: growth == null ? null : TrendBadge(percent: growth, onHero: true),
         // Today's sales are net of returns (server); say how much came back so
         // a refunded sale doesn't just vanish from the figure.
@@ -429,9 +429,9 @@ class _Dashboard extends ConsumerWidget {
             ? null
             : [
                 store.viewPurchasePrice
-                    ? l10n.profitAmount(formatMoney(metrics.integer('todayProfit')))
+                    ? l10n.profitAmount(formatMoney(metrics.money('todayProfit')))
                     : l10n.vsLastMonth(formatPercent(growth ?? 0)),
-                if (metrics.integer('todayReturns') > 0) l10n.returnedAmount(formatMoney(metrics.integer('todayReturns'))),
+                if (metrics.money('todayReturns') > 0) l10n.returnedAmount(formatMoney(metrics.money('todayReturns'))),
               ].join(' · '),
       ),
       body: SliverPadding(
@@ -522,10 +522,10 @@ class _RecentSaleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final due = sale.integer('dueAmount');
+    final due = sale.money('dueAmount');
     final returnStatus = sale.strOrNull('returnStatus');
     final fullyReturned = returnStatus == 'returned' || returnStatus == 'exchanged';
-    final profit = showProfit ? sale.intOrNull('profit') : null;
+    final profit = showProfit ? sale.moneyOrNull('profit') : null;
     return ListTile(
       onTap: () => context.push('/sales/${sale.str('id')}'),
       leading: AppAvatar(label: sale.str('name'), size: 42),
@@ -545,7 +545,7 @@ class _RecentSaleRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           MoneyText(
-            sale.integer('amount'),
+            sale.money('amount'),
             style: fullyReturned
                 ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: context.palette.muted)
                 : context.text.titleSmall,
@@ -621,7 +621,7 @@ class _LowStockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stock = item.integer('currentStock');
+    final stock = item.qty('currentStock');
     final out = stock <= 0;
     final color = out ? context.status.danger : context.status.warning;
     return SizedBox(
@@ -663,24 +663,24 @@ class _KpiStrip extends StatelessWidget {
       KpiCard(
         label: l10n.kpiThisMonth,
         icon: AppIcons.trendUp,
-        value: Text(formatMoneyCompact(revenue.integer('current'))),
+        value: Text(formatMoneyCompact(revenue.money('current'))),
         caption: l10n.vsLastMonth(formatPercent(growth)),
         tone: growth >= 0 ? Tone.success : Tone.danger,
         onTap: () => context.go('/sales'),
       ),
-      KpiCard(label: l10n.cashInHand, icon: AppIcons.wallet, value: Text(formatMoneyCompact(metrics.integer('handCash')))),
+      KpiCard(label: l10n.cashInHand, icon: AppIcons.wallet, value: Text(formatMoneyCompact(metrics.money('handCash')))),
       KpiCard(
         label: l10n.customersOwe,
         icon: AppIcons.due,
         tone: Tone.warning,
-        value: Text(formatMoneyCompact(metrics.integer('totalDue'))),
+        value: Text(formatMoneyCompact(metrics.money('totalDue'))),
         onTap: () => context.go('/parties'),
       ),
-      KpiCard(label: l10n.expensesMonth, icon: AppIcons.expense, tone: Tone.danger, value: Text(formatMoneyCompact(metrics.obj('expenses').integer('current')))),
-      KpiCard(label: l10n.purchasesMonth, icon: AppIcons.purchase, tone: Tone.info, value: Text(formatMoneyCompact(metrics.obj('purchases').integer('current')))),
+      KpiCard(label: l10n.expensesMonth, icon: AppIcons.expense, tone: Tone.danger, value: Text(formatMoneyCompact(metrics.obj('expenses').money('current')))),
+      KpiCard(label: l10n.purchasesMonth, icon: AppIcons.purchase, tone: Tone.info, value: Text(formatMoneyCompact(metrics.obj('purchases').money('current')))),
       if (showProfit) ...[
-        KpiCard(label: l10n.profitMonth, icon: AppIcons.savings, tone: Tone.success, value: Text(formatMoneyCompact(revenue.integer('profit')))),
-        KpiCard(label: l10n.stockValue, icon: AppIcons.stockValue, tone: Tone.primary, value: Text(formatMoneyCompact(metrics.integer('inventoryValue')))),
+        KpiCard(label: l10n.profitMonth, icon: AppIcons.savings, tone: Tone.success, value: Text(formatMoneyCompact(revenue.money('profit')))),
+        KpiCard(label: l10n.stockValue, icon: AppIcons.stockValue, tone: Tone.primary, value: Text(formatMoneyCompact(metrics.money('inventoryValue')))),
       ],
     ];
     if (context.isWide) {
@@ -845,7 +845,7 @@ class _SalesBarChart extends StatelessWidget {
                   getTooltipItem: (group, _, rod, _) {
                     final day = days[group.x];
                     final date = DateTime.tryParse(day.str('date'));
-                    final profit = showProfit ? '\n${context.l10n.profitAmount(formatMoney(day.integer('profit')))}' : '';
+                    final profit = showProfit ? '\n${context.l10n.profitAmount(formatMoney(day.money('profit')))}' : '';
                     return BarTooltipItem(
                       '${formatDateShort(date)}\n${formatMoney(rod.toY)}$profit',
                       const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
@@ -1091,12 +1091,12 @@ class _SellerHome extends ConsumerWidget {
         store: store,
         label: l10n.mySalesToday,
         // Net of what came back today (server), like the owner's figure.
-        amount: summary?.integer('netSalesAmount', summary.integer('totalSalesAmount')),
+        amount: summary?.money('netSalesAmount', summary.money('totalSalesAmount')),
         caption: summary == null
             ? null
             : [
-                l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.integer('receivedAmount'))),
-                if (summary.integer('returnsAmount') > 0) l10n.returnedAmount(formatMoney(summary.integer('returnsAmount'))),
+                l10n.invoicesReceived(summary.integer('totalCount'), formatMoney(summary.money('receivedAmount'))),
+                if (summary.money('returnsAmount') > 0) l10n.returnedAmount(formatMoney(summary.money('returnsAmount'))),
               ].join(' · '),
       ),
       body: SliverPadding(

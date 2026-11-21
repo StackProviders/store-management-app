@@ -344,7 +344,10 @@ class CountUpMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textStyle = moneyStyle(style ?? context.text.headlineMedium, weight: FontWeight.w800);
-    String format(num value) => compact ? formatMoneyCompact(value) : formatMoney(value.round());
+    // Whole taka while counting up; the exact amount, paisa and all, once
+    // it lands.
+    String format(num value) =>
+        compact ? formatMoneyCompact(value) : formatMoney(value == amount.toDouble() ? amount : value.round());
     if (context.reduceMotion) return Text(format(amount), style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: amount.toDouble()),

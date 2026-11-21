@@ -188,7 +188,7 @@ class WarrantyStockTile extends ConsumerWidget {
     final tone = stockStatusTone(status, overdue: overdue);
     final supplier = row.strOrNull('supplierName');
     final waitingFor = row.strOrNull('customerName');
-    final quantity = row.integer('quantity');
+    final quantity = row.qty('quantity');
 
     return ListTile(
       contentPadding: contentPadding,
@@ -328,7 +328,7 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
   final status = row.str('status');
   final pending = status == 'pending';
   final phone = row.strOrNull('customerPhone');
-  final quantity = row.integer('quantity');
+  final quantity = row.qty('quantity');
   final received = row.integer('receivedQty');
 
   await showAppSheet<void>(

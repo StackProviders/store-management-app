@@ -180,7 +180,7 @@ class AppDropdownField<T> extends StatelessWidget {
   }
 }
 
-/// Whole-taka amount input with the ৳ prefix.
+/// Amount input with the ৳ prefix, to the paisa (৳42.50).
 class MoneyField extends StatelessWidget {
   const MoneyField({
     super.key,
@@ -199,7 +199,7 @@ class MoneyField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String? Function(String?)? validator;
-  final ValueChanged<int>? onChanged;
+  final ValueChanged<Money>? onChanged;
   final String? errorText;
   final String? helperText;
   final bool autofocus;
@@ -219,8 +219,8 @@ class MoneyField extends StatelessWidget {
         validator: validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: textInputAction,
-        keyboardType: TextInputType.number,
-        inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(11)],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [DigitsInputFormatter.money, LengthLimitingTextInputFormatter(14)],
         onChanged: onChanged == null ? null : (value) => onChanged!(parseMoney(value)),
         style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
         decoration: InputDecoration(
@@ -259,11 +259,11 @@ class DiscountField extends StatefulWidget {
   });
 
   final TextEditingController controller;
-  final int max;
+  final Money max;
 
   /// The discount in taka, while it is typed in taka.
-  final ValueChanged<int> onChanged;
-  final List<(String, int)> quickPicks;
+  final ValueChanged<Money> onChanged;
+  final List<(String, Money)> quickPicks;
 
   /// The percentage off while the field is in %; null while in taka.
   final int? percent;
@@ -294,20 +294,19 @@ class _DiscountFieldState extends State<DiscountField> {
     super.dispose();
   }
 
-  void _write(int value) {
-    final text = value == 0 ? '' : '$value';
+  void _write(String text) {
     widget.controller.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
   }
 
-  void _apply(int amount, {bool rewrite = false}) {
-    final applied = amount.clamp(0, widget.max);
-    if (rewrite || applied != amount) _write(applied);
+  void _apply(Money amount, {bool rewrite = false}) {
+    final applied = roundMoney(amount.clamp(0, widget.max));
+    if (rewrite || applied != amount) _write(applied == 0 ? '' : moneyInputText(applied));
     widget.onChanged(applied);
   }
 
   void _applyPercent(int percent, {bool rewrite = false}) {
     final applied = percent.clamp(0, 100);
-    if (rewrite || applied != percent) _write(applied);
+    if (rewrite || applied != percent) _write(applied == 0 ? '' : '$applied');
     widget.onPercentChanged!(applied);
   }
 
@@ -318,8 +317,9 @@ class _DiscountFieldState extends State<DiscountField> {
     if (percent == _inPercent) return;
     unawaited(HapticFeedback.selectionClick());
     if (percent) {
-      final amount = parseMoney(widget.controller.text).clamp(0, widget.max);
-      final whole = widget.max > 0 && amount * 100 % widget.max == 0 ? amount * 100 ~/ widget.max : 0;
+      final amount = roundMoney(parseMoney(widget.controller.text).clamp(0, widget.max));
+      final share = widget.max > 0 ? roundTo(amount * 100 / widget.max, 6) : 0.0;
+      final whole = share == share.truncateToDouble() && percentOf(widget.max, share) == amount ? share.toInt() : 0;
       _applyPercent(whole, rewrite: true);
     } else {
       final amount = percentOf(widget.max, widget.percent!);
@@ -334,9 +334,9 @@ class _DiscountFieldState extends State<DiscountField> {
     final style = moneyStyle(context.text.bodyMedium, weight: FontWeight.w600);
     final inPercent = _inPercent;
     final canSwitch = widget.onPercentChanged != null;
-    final amountOff = inPercent ? percentOf(widget.max, widget.percent!) : 0;
+    final amountOff = inPercent ? percentOf(widget.max, widget.percent!) : 0.0;
     final percentPicks = canSwitch ? widget.percentPicks : const <int>[];
-    final quickPicks = inPercent ? const <(String, int)>[] : widget.quickPicks;
+    final quickPicks = inPercent ? const <(String, Money)>[] : widget.quickPicks;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -363,9 +363,12 @@ class _DiscountFieldState extends State<DiscountField> {
             child: TextField(
               controller: widget.controller,
               focusNode: _focus,
-              keyboardType: TextInputType.number,
+              keyboardType: inPercent ? TextInputType.number : const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.done,
-              inputFormatters: [DigitsInputFormatter.whole, LengthLimitingTextInputFormatter(inPercent ? 3 : 11)],
+              inputFormatters: [
+                inPercent ? DigitsInputFormatter.whole : DigitsInputFormatter.money,
+                LengthLimitingTextInputFormatter(inPercent ? 3 : 14),
+              ],
               onChanged: (value) => inPercent ? _applyPercent(parseWholeNumber(value) ?? 0) : _apply(parseMoney(value)),
               style: style,
               decoration: InputDecoration(
@@ -459,7 +462,54 @@ class _DiscountModeSwitch extends StatelessWidget {
   }
 }
 
-/// Integer input (quantities, days, stock).
+/// Quantity or stock input, to a thousandth (1.5 kg, 0.25 kg).
+class QtyField extends StatelessWidget {
+  const QtyField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.validator,
+    this.onChanged,
+    this.suffixText,
+    this.helperText,
+    this.enabled = true,
+    this.isRequired = false,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?)? validator;
+  final ValueChanged<Qty>? onChanged;
+  final String? suffixText;
+  final String? helperText;
+  final bool enabled;
+  final bool isRequired;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabeledField(
+      label: label,
+      isRequired: isRequired,
+      child: TextFormField(
+        controller: controller,
+        enabled: enabled,
+        validator: validator,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [DigitsInputFormatter.quantity, LengthLimitingTextInputFormatter(13)],
+        onChanged: onChanged == null ? null : (value) => onChanged!(parseQuantity(value) ?? 0),
+        decoration: InputDecoration(
+          hintText: '0',
+          suffixText: suffixText,
+          helperText: helperText,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+        ),
+      ),
+    );
+  }
+}
+
+/// Whole-number input (days, counts, a tax rate).
 class IntField extends StatelessWidget {
   const IntField({
     super.key,

@@ -2520,7 +2520,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{price} (min {count})'**
-  String wholesaleWithMin(String price, int count);
+  String wholesaleWithMin(String price, num count);
 
   /// No description provided for @maxSalePrice.
   ///
@@ -2676,7 +2676,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'All ({count})'**
-  String allCount(int count);
+  String allCount(num count);
 
   /// No description provided for @tracking.
   ///
@@ -4350,7 +4350,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Can return {quantity} of {total}'**
-  String canReturnOf(String quantity, int total);
+  String canReturnOf(String quantity, num total);
 
   /// No description provided for @addStaff.
   ///
@@ -4824,7 +4824,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{quantity} sold · {orders} orders'**
-  String productStats(int quantity, int orders);
+  String productStats(num quantity, int orders);
 
   /// No description provided for @ordersCount.
   ///
@@ -6740,6 +6740,12 @@ abstract class AppLocalizations {
   /// **'{words} taka only'**
   String pdfTakaOnly(String words);
 
+  /// No description provided for @pdfTakaPaisaOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{taka} taka and {paisa} paisa only'**
+  String pdfTakaPaisaOnly(String taka, String paisa);
+
   /// No description provided for @pdfPaymentMethod.
   ///
   /// In en, this message translates to:
@@ -8526,19 +8532,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Share out all {total} in stock across the combinations.'**
-  String shareOutStock(int total);
+  String shareOutStock(num total);
 
   /// No description provided for @stockLeftToPlace.
   ///
   /// In en, this message translates to:
   /// **'{left} still to place'**
-  String stockLeftToPlace(int left);
+  String stockLeftToPlace(num left);
 
   /// No description provided for @stockOverPlaced.
   ///
   /// In en, this message translates to:
   /// **'{over} more than this item holds'**
-  String stockOverPlaced(int over);
+  String stockOverPlaced(num over);
 
   /// No description provided for @allStockPlaced.
   ///
@@ -8562,7 +8568,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} on hand are not under any combination yet — adjust stock to place them.'**
-  String unassignedStockNote(int count);
+  String unassignedStockNote(num count);
 
   /// No description provided for @onlyCombinationInStock.
   ///

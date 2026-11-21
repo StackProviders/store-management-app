@@ -629,7 +629,7 @@ class _StockLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final available = replacement.integer('available');
-    final reserved = replacement.integer('reservedStock');
+    final reserved = replacement.qty('reservedStock');
     final waiting = replacement.integer('waitingAhead');
     final tone = available > 0 ? Tone.success : Tone.warning;
 
@@ -946,11 +946,11 @@ class _ClaimDetail extends ConsumerWidget {
             ]),
           ),
         ],
-        if (claim.integer('repairCost') > 0) ...[
+        if (claim.money('repairCost') > 0) ...[
           const SizedBox(height: Insets.md),
           SectionCard(
             title: context.l10n.repairCost,
-            child: MoneyText(claim.integer('repairCost'), style: context.text.titleMedium),
+            child: MoneyText(claim.money('repairCost'), style: context.text.titleMedium),
           ),
         ],
         const SizedBox(height: Insets.md),

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/utils/sms_text.dart';
 import 'package:store_management_app/features/notifications/notification_detail_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
@@ -930,8 +931,8 @@ void main() {
   group('at the counter', () {
     Future<CheckoutResult?> complete(
       WidgetTester tester, {
-      required int total,
-      required int received,
+      required Money total,
+      required Money received,
       bool smsOffered = true,
       Future<void> Function(WidgetTester tester)? before,
     }) async {

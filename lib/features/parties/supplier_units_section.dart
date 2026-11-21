@@ -107,7 +107,7 @@ class _UnitTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final quantity = unit.integer('quantity', 1);
+    final quantity = unit.qty('quantity', 1);
     final late = unit.boolean('overdue');
     final expected = unit.date('expectedAt');
     final claimId = unit.strOrNull('claimId');

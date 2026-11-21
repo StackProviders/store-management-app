@@ -69,7 +69,7 @@ void main() {
       expect(item.sellableVariants.map((v) => v.label), ['Green', 'Black']);
       expect(item.stockOf('v-green'), 5);
       expect(item.stockOf('v-black'), 3);
-      expect(item.currentStock, item.sellableVariants.fold(0, (sum, v) => sum + v.stock));
+      expect(item.currentStock, item.sellableVariants.fold<double>(0, (sum, v) => sum + v.stock));
       // A combination the item does not have holds nothing, so nothing sells.
       expect(item.stockOf('v-red'), 0);
       expect(item.stockOf(null), 0);

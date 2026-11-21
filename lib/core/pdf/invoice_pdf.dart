@@ -90,8 +90,8 @@ class _Line {
   const _Line(this.name, this.quantity, this.rate, this.amount, this.details);
   final String name;
   final String quantity;
-  final int rate;
-  final int amount;
+  final Money rate;
+  final Money amount;
   final List<String> details;
 }
 
@@ -126,9 +126,9 @@ class _InvoiceView {
       for (final line in invoice.objList('items'))
         _Line(
           line.str('name'),
-          [formatNumber(line.integer('quantity')), ?line.strOrNull('unit')].join(' '),
-          line.integer('unitPrice'),
-          line.integer('total'),
+          [formatQuantity(line.qty('quantity')), ?line.strOrNull('unit')].join(' '),
+          line.money('unitPrice'),
+          line.money('total'),
           [
             if (line.strOrNull('serialNo') != null) '${l10n.pdfSerialNo}: ${line.str('serialNo')}',
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
@@ -148,12 +148,12 @@ class _InvoiceView {
       phone: invoice.strOrNull('customerPhone'),
       address: invoice.strOrNull('billingAddress'),
       lines: lines,
-      totalQuantity: invoice.objList('items').fold(0, (sum, line) => sum + line.integer('quantity')),
-      subtotal: invoice.integer('subtotal'),
-      discount: invoice.integer('discount'),
-      tax: invoice.integer('tax'),
-      total: invoice.integer('total'),
-      paid: invoice.integer('paidAmount'),
+      totalQuantity: roundQty(invoice.objList('items').fold<double>(0, (sum, line) => sum + line.qty('quantity'))),
+      subtotal: invoice.money('subtotal'),
+      discount: invoice.money('discount'),
+      tax: invoice.money('tax'),
+      total: invoice.money('total'),
+      paid: invoice.money('paidAmount'),
       paymentStatus: invoice.str('paymentStatus'),
       paymentMethod: method == null ? null : paymentMethodLabel(method),
       notes: invoice.strOrNull('notes'),
@@ -171,19 +171,19 @@ class _InvoiceView {
   final String? phone;
   final String? address;
   final List<_Line> lines;
-  final int totalQuantity;
-  final int subtotal;
-  final int discount;
-  final int tax;
-  final int total;
-  final int paid;
+  final Qty totalQuantity;
+  final Money subtotal;
+  final Money discount;
+  final Money tax;
+  final Money total;
+  final Money paid;
   final String paymentStatus;
   final String? paymentMethod;
   final String? notes;
   final InvoiceSettings settings;
 
   bool get isPurchase => type.startsWith('purchase');
-  int get due => (total - paid).clamp(0, total);
+  Money get due => roundMoney((total - paid).clamp(0, total));
 
   /// Returns have no payment status of their own.
   bool get showStatus => type == 'sale' || type == 'purchase';
@@ -206,7 +206,7 @@ class _InvoiceView {
 
   String get partyLabel => isPurchase ? currentL10n.supplier : currentL10n.customer;
   String get paidLabel => isPurchase ? currentL10n.pdfPaidAmount : currentL10n.pdfReceivedAmount;
-  String get amountInWordsLine => currentL10n.pdfTakaOnly(amountInWords(total, bangla: bangla));
+  String get amountInWordsLine => moneyInWords(total, bangla: bangla, l10n: currentL10n);
 
   (String, PdfColor) get status {
     final l10n = currentL10n;
@@ -509,7 +509,7 @@ pw.Widget _sheetSummary(PdfKit kit, _InvoiceView v, _Sheet m) {
       child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         if (v.settings.showAmountInWords) labelled(l10n.pdfInWords, v.amountInWordsLine),
         if (v.paymentMethod != null) labelled(l10n.pdfPaymentMethod, v.paymentMethod!),
-        if (v.settings.showTotalQuantity) labelled(l10n.pdfTotalQty, formatNumber(v.totalQuantity)),
+        if (v.settings.showTotalQuantity) labelled(l10n.pdfTotalQty, formatQuantity(v.totalQuantity)),
       ]),
     ),
     pw.SizedBox(width: 24),
@@ -640,7 +640,7 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       pw.SizedBox(height: 6),
       if (v.settings.showAmountInWords) kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: tiny + 0.5),
       if (v.paymentMethod != null) kit.text('${l10n.pdfPaymentMethod}: ${v.paymentMethod}', size: tiny + 0.5),
-      if (v.settings.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatNumber(v.totalQuantity)}', size: tiny + 0.5),
+      if (v.settings.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity)}', size: tiny + 0.5),
       if (v.notes != null) ...[pw.SizedBox(height: 4), kit.text(v.notes!, size: tiny + 0.5)],
       dashed(),
       if (v.showStatus && v.settings.showPaymentStatusStamp)

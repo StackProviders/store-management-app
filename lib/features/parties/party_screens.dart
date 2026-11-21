@@ -430,7 +430,7 @@ class PartyDetailScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  MoneyText(row.integer('amount'), style: context.text.titleSmall, weight: FontWeight.w800),
+                                  MoneyText(row.money('amount'), style: context.text.titleSmall, weight: FontWeight.w800),
                                   if (row.strOrNull('status') != null) ...[
                                     const SizedBox(height: 4),
                                     StatusChip(row.str('status'), dense: true),
@@ -535,7 +535,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
         'name': _name.text.trim(),
         'image': _image.isEmpty ? null : _image.first,
         'contactInfo': {'phone': _phone.text.trim(), 'email': _email.text.trim(), 'address': _address.text.trim()},
-        'balance': parseWholeNumber(_balance.text) ?? 0,
+        'balance': jsonNumber(roundMoney(parseDecimal(_balance.text) ?? 0)),
         'status': _status,
       };
 
@@ -547,7 +547,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
       _phone.text = p.phone ?? '';
       _email.text = p.email ?? '';
       _address.text = p.address ?? '';
-      _balance.text = '${p.balance}';
+      _balance.text = moneyInputText(p.balance);
       _type = p.type;
       _status = p.status;
       _image = p.image == null ? [] : [p.image!];
@@ -629,16 +629,17 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
             const SizedBox(height: Insets.md),
             TextFormField(
               controller: _balance,
-              keyboardType: const TextInputType.numberWithOptions(signed: true),
-              // An opening balance may be negative (an advance), and a Bangla
-              // keyboard types ০-৯; both arrive as digits this can parse.
-              inputFormatters: [DigitsInputFormatter.wholeSigned, LengthLimitingTextInputFormatter(12)],
+              keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+              // An opening balance may be negative (an advance) and may carry
+              // paisa, and a Bangla keyboard types ০-৯; all of it arrives as
+              // digits this can parse.
+              inputFormatters: [DigitsInputFormatter.moneySigned, LengthLimitingTextInputFormatter(15)],
               decoration: InputDecoration(
                 labelText: _isEdit ? l10n.balance : l10n.openingBalance,
                 prefixText: '৳ ',
                 helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
               ),
-              validator: (v) => (v ?? '').trim().isEmpty || parseWholeNumber(v!) != null ? null : l10n.wholeNumber,
+              validator: (v) => (v ?? '').trim().isEmpty || parseDecimal(v!) != null ? null : l10n.enterAmount,
             ),
             const SizedBox(height: Insets.md),
             SwitchListTile(

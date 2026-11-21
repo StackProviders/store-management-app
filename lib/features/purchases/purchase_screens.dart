@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -177,12 +179,12 @@ class _PurchaseSummary extends ConsumerWidget {
       orElse: () => const SizedBox(height: Insets.sm),
       data: (d) => SummaryStrip(
         label: context.l10n.purchased,
-        amount: d.integer('totalAmount'),
+        amount: d.money('totalAmount'),
         caption: context.l10n.billsCount(d.integer('totalCount')),
         stats: [
-          SummaryStat(context.l10n.statusPaid, d.integer('paidAmount'),
+          SummaryStat(context.l10n.statusPaid, d.money('paidAmount'),
               color: context.status.success, selected: payment == 'paid', onTap: () => onPayment('paid')),
-          SummaryStat(context.l10n.payable, d.integer('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
+          SummaryStat(context.l10n.payable, d.money('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
         ],
       ),
     );
@@ -372,8 +374,10 @@ class PurchaseDetailScreen extends ConsumerWidget {
 class _PurchaseLine {
   _PurchaseLine({required this.item, required this.costPrice, this.quantity = 1, this.useSecondaryUnit = false, List<String>? serials, this.variantId}) : serials = serials ?? [];
   final Item item;
-  int costPrice;
-  int quantity;
+  Money costPrice;
+
+  /// May be a fraction of the unit: 12.5 kg (to a thousandth).
+  Qty quantity;
   bool useSecondaryUnit;
   final List<String> serials;
 
@@ -381,12 +385,13 @@ class _PurchaseLine {
   /// arriving do not exist yet, so the line says what they are and each
   /// serial received is bound to it (docs/VARIANT_STOCK_PLAN.md).
   String? variantId;
-  late final costController = TextEditingController(text: '$costPrice');
-  late final qtyController = TextEditingController(text: '$quantity');
+  late final costController = TextEditingController(text: moneyInputText(costPrice));
+  late final qtyController = TextEditingController(text: quantityInputText(quantity));
 
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
-  int get total => quantity * costPrice;
+  /// Rounded per line, the way the server works the bill out.
+  Money get total => roundMoney(quantity * costPrice);
 
   ItemVariant? get variant => item.variantById(variantId);
 
@@ -409,14 +414,14 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   final _notes = TextEditingController();
   final _paid = TextEditingController(text: '0');
   final _discountController = TextEditingController();
-  int _discount = 0;
+  Money _discount = 0;
   DateTime _date = DateTime.now();
   bool _loading = false;
   final _key = IdempotencyKey();
 
   bool get _isEdit => widget.editId != null;
-  int get _subtotal => _lines.fold(0, (s, l) => s + l.total);
-  int get _total => (_subtotal - _discount).clamp(0, 1 << 52);
+  Money get _subtotal => roundMoney(_lines.fold<double>(0, (s, l) => s + l.total));
+  Money get _total => roundMoney(math.max(0, _subtotal - _discount));
 
   @override
   void initState() {
@@ -457,9 +462,9 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       if (p.partyId != null) _supplier = Party(id: p.partyId!, type: 'supplier', name: p.partyName);
       _reference.text = p.referenceNumber ?? '';
       _notes.text = p.notes ?? '';
-      _paid.text = '${p.paidAmount}';
+      _paid.text = moneyInputText(p.paidAmount);
       _discount = p.discount;
-      _discountController.text = p.discount == 0 ? '' : '${p.discount}';
+      _discountController.text = p.discount == 0 ? '' : moneyInputText(p.discount);
       _date = p.invoiceDate ?? p.createdAt ?? DateTime.now();
       rememberPristine();
     } catch (error) {
@@ -491,8 +496,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     setState(() {
       if (existing != null) {
         if (!item.serialNoTracking) {
-          existing.quantity++;
-          existing.qtyController.text = '${existing.quantity}';
+          existing.quantity = roundQty(existing.quantity + 1);
+          existing.qtyController.text = quantityInputText(existing.quantity);
         }
       } else {
         _lines.add(_PurchaseLine(
@@ -540,7 +545,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       }
       setState(() {
         line.serials.add(code);
-        line.quantity = line.serials.length;
+        line.quantity = line.serials.length.toDouble();
       });
       return const ScanOutcome.accepted();
     });
@@ -562,7 +567,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     if (value == null || value.isEmpty) return;
     setState(() {
       if (!line.serials.contains(value)) line.serials.add(value);
-      line.quantity = line.serials.length;
+      line.quantity = line.serials.length.toDouble();
     });
   }
 
@@ -576,11 +581,11 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       context,
       title: line.item.name,
       serials: line.serials,
-      onChanged: () => setState(() => line.quantity = line.serials.length),
+      onChanged: () => setState(() => line.quantity = line.serials.length.toDouble()),
       onScan: () => _receiveSerials(line),
       onType: () => _typeSerial(line),
     );
-    if (mounted) setState(() => line.quantity = line.serials.length);
+    if (mounted) setState(() => line.quantity = line.serials.length.toDouble());
   }
 
   Future<void> _save({required bool draft}) async {
@@ -600,16 +605,16 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         for (final l in _lines)
           {
             'itemId': l.item.id,
-            'quantity': l.quantity,
-            'unitPrice': l.costPrice,
+            'quantity': jsonQty(l.quantity),
+            'unitPrice': jsonNumber(l.costPrice),
             'variantId': ?l.variantId,
             if (l.serials.isNotEmpty) 'serialNo': l.serials.join(','),
             if (l.hasSecondary) 'conversionRate': l.item.conversionRate,
             'useSecondaryUnit': l.useSecondaryUnit,
           },
       ],
-      'discount': _discount,
-      'paidAmount': parseMoney(_paid.text),
+      'discount': jsonNumber(_discount),
+      'paidAmount': jsonNumber(parseMoney(_paid.text)),
       if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
       'status': draft ? 'draft' : 'received',
     };
@@ -707,7 +712,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                     const SizedBox(width: Insets.sm),
                     if (!line.item.serialNoTracking)
                       Expanded(
-                        child: IntField(
+                        child: QtyField(
                           controller: line.qtyController,
                           label: context.l10n.quantity,
                           onChanged: (v) => setState(() => line.quantity = v),
@@ -754,7 +759,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Wrap(spacing: Insets.sm, children: [
-                    ActionChip(label: Text(context.l10n.paidInFull), onPressed: () => setState(() => _paid.text = '$_total')),
+                    ActionChip(label: Text(context.l10n.paidInFull), onPressed: () => setState(() => _paid.text = moneyInputText(_total))),
                     ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _paid.text = '0')),
                   ]),
                 ),

@@ -1,6 +1,10 @@
 /// Lenient accessors for API JSON. The server contract is documented in
 /// ../store-management/docs/mobile-api/API_CONTRACT.md; these helpers keep
 /// parsing tolerant of nulls and number/string drift.
+library;
+
+import 'money.dart' show moneyDecimals, quantityDecimals, roundTo;
+
 typedef Json = Map<String, dynamic>;
 
 extension JsonRead on Json {
@@ -31,6 +35,37 @@ extension JsonRead on Json {
     if (value is int) return value;
     if (value is num) return value.round();
     if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  /// Money in BDT, to the paisa (`42`, `42.5`, `"5.08"`). Older rows are
+  /// whole numbers and read back unchanged.
+  double money(String key, [double fallback = 0]) {
+    final value = numOrNull(key);
+    return value == null ? fallback : roundTo(value, moneyDecimals);
+  }
+
+  double? moneyOrNull(String key) {
+    final value = numOrNull(key);
+    return value == null ? null : roundTo(value, moneyDecimals);
+  }
+
+  /// A quantity or stock figure, to a thousandth (`1.5`, `0.25`).
+  double qty(String key, [double fallback = 0]) {
+    final value = numOrNull(key);
+    return value == null ? fallback : roundTo(value, quantityDecimals);
+  }
+
+  double? qtyOrNull(String key) {
+    final value = numOrNull(key);
+    return value == null ? null : roundTo(value, quantityDecimals);
+  }
+
+  /// The number under [key], whether it came as a number or as text.
+  num? numOrNull(String key) {
+    final value = this[key];
+    if (value is num) return value.isFinite ? value : null;
+    if (value is String) return num.tryParse(value.trim());
     return null;
   }
 

@@ -183,9 +183,9 @@ class _BreakdownList extends StatelessWidget {
     }
 
     // Totals for what is on screen, so a search narrows the figures with it.
-    final revenue = visible.fold<int>(0, (sum, r) => sum + r.integer('revenue'));
-    final profit = visible.fold<int>(0, (sum, r) => sum + r.integer('profit'));
-    final due = visible.fold<int>(0, (sum, r) => sum + r.integer('due'));
+    final revenue = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('revenue')));
+    final profit = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('profit')));
+    final due = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('due')));
     final top = visible.first.dbl('revenue');
 
     return ListView(
@@ -239,9 +239,9 @@ class _TotalsStrip extends StatelessWidget {
   });
 
   final int count;
-  final int revenue;
-  final int profit;
-  final int due;
+  final Money revenue;
+  final Money profit;
+  final Money due;
   final bool canProfit;
   final bool showDue;
 
@@ -292,10 +292,10 @@ class _BreakdownRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final due = row.integer('due');
+    final due = row.money('due');
     final stats = switch (tab) {
       BreakdownTab.items => [
-          l10n.productStats(row.integer('quantity'), row.integer('orders')),
+          l10n.productStats(row.qty('quantity'), row.integer('orders')),
           if (canProfit) l10n.marginPercent(formatNumber(row.dbl('margin'))),
         ],
       BreakdownTab.categories => [l10n.shareOfSales(formatNumber(row.dbl('share')))],
@@ -327,10 +327,10 @@ class _BreakdownRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          MoneyText(row.integer('revenue'), style: context.text.titleSmall),
+          MoneyText(row.money('revenue'), style: context.text.titleSmall),
           if (canProfit)
             Text(
-              formatMoneyCompact(row.integer('profit')),
+              formatMoneyCompact(row.money('profit')),
               style: context.text.bodySmall?.copyWith(color: context.status.success),
             ),
           if (due > 0 && tab != BreakdownTab.categories)

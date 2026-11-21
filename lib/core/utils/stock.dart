@@ -12,7 +12,7 @@ import 'money.dart';
 
 /// "498 meter" — the exact count, in the unit stock is counted in. Falls back
 /// to the bare number for an item set up without any unit.
-String stockAmount(Item item, int quantity) {
+String stockAmount(Item item, num quantity) {
   final unit = item.stockUnit?.shortName;
   final count = formatQuantity(quantity);
   return unit == null ? count : '$count $unit';
@@ -24,10 +24,11 @@ String stockAmount(Item item, int quantity) {
 /// Null when there is nothing worth saying: an item kept in one unit, or an
 /// amount too small to show as a fraction of one. A metre of cable is
 /// 0.003 of a box, and "≈ 0 Box" beside it only reads as an error.
-String? stockInPrimaryUnits(Item item, int quantity) {
+String? stockInPrimaryUnits(Item item, num quantity) {
   final units = item.inPrimaryUnits(quantity);
   final unit = item.unit?.shortName;
   if (units == null || unit == null) return null;
   if (units.abs() < 0.005) return null;
-  return '≈ ${formatQuantity(units)} $unit';
+  // An approximation, so two places are plenty (1.63 Box), as it always was.
+  return '≈ ${formatQuantity(roundTo(units, 2))} $unit';
 }

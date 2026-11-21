@@ -68,8 +68,8 @@ class StaffScreen extends ConsumerWidget {
               children: [
                 Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
                   SizedBox(width: 160, child: KpiCard(label: context.l10n.activeStaff, value: Text('${formatNumber(stats.integer('activeStaff'))}/${formatNumber(stats.integer('totalStaff'))}'))),
-                  SizedBox(width: 160, child: KpiCard(label: context.l10n.monthlySalary, value: Text(formatMoneyCompact(stats.integer('monthlySalaryCost'))))),
-                  SizedBox(width: 160, child: KpiCard(label: context.l10n.paidThisMonth, tone: Tone.success, value: Text(formatMoneyCompact(stats.integer('paidThisMonth'))))),
+                  SizedBox(width: 160, child: KpiCard(label: context.l10n.monthlySalary, value: Text(formatMoneyCompact(stats.money('monthlySalaryCost'))))),
+                  SizedBox(width: 160, child: KpiCard(label: context.l10n.paidThisMonth, tone: Tone.success, value: Text(formatMoneyCompact(stats.money('paidThisMonth'))))),
                   SizedBox(width: 160, child: KpiCard(label: context.l10n.onLeaveToday, tone: Tone.info, value: Text(formatNumber(stats.integer('onLeaveToday'))))),
                   SizedBox(
                     width: 160,
@@ -214,7 +214,7 @@ class StaffDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _paySalary(BuildContext context, WidgetRef ref, StaffMember s) async {
-    final amount = TextEditingController(text: '${s.salaryAmount}');
+    final amount = TextEditingController(text: moneyInputText(s.salaryAmount));
     final now = DateTime.now();
     final period = TextEditingController(text: DateFormat('MMMM yyyy', Localizations.localeOf(context).languageCode == 'bn' ? 'bn' : null).format(now));
     var method = 'cash';
@@ -479,7 +479,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
         final s = StaffMember.fromJson(await api.getJson('/staff/${widget.editId}'));
         _designation.text = s.designation ?? '';
         _phone.text = s.phone ?? '';
-        _salary.text = '${s.salaryAmount}';
+        _salary.text = moneyInputText(s.salaryAmount);
         _address.text = s.address ?? '';
         _notes.text = s.notes ?? '';
         _salaryType = s.salaryType;

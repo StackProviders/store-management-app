@@ -19,37 +19,55 @@ import 'money.dart';
 /// *displayed* in Bangla digits everywhere else (`formatMoney`); this is only
 /// about what can be typed into a box and read back out.
 class DigitsInputFormatter extends TextInputFormatter {
-  const DigitsInputFormatter({this.signed = false, this.decimal = false});
+  const DigitsInputFormatter({this.signed = false, this.decimal = false, this.maxDecimals});
 
   /// Allow a single leading minus (an opening balance can be negative).
   final bool signed;
 
-  /// Allow one decimal point (interest rates).
+  /// Allow one decimal point (rates, money, quantities).
   final bool decimal;
 
-  /// Whole numbers only: quantities, amounts in whole taka, PINs.
+  /// Digits kept after the point, when [decimal]; null keeps them all.
+  /// Further digits are dropped as they are typed, so a box never shows more
+  /// places than the server keeps.
+  final int? maxDecimals;
+
+  /// Whole numbers only: counts, days, PINs.
   static const whole = DigitsInputFormatter();
 
-  /// A value that may be negative, such as an opening balance.
+  /// A value that may be negative, such as an opening balance in whole taka.
   static const wholeSigned = DigitsInputFormatter(signed: true);
 
   /// A rate or factor that need not land on a whole number.
   static const decimalNumber = DigitsInputFormatter(decimal: true);
+
+  /// Money, to the paisa: `42.50`, `5.08`.
+  static const money = DigitsInputFormatter(decimal: true, maxDecimals: 2);
+
+  /// Money that may be negative (an opening balance that is an advance).
+  static const moneySigned = DigitsInputFormatter(signed: true, decimal: true, maxDecimals: 2);
+
+  /// A quantity or stock figure, to a thousandth: `1.5`, `0.25`.
+  static const quantity = DigitsInputFormatter(decimal: true, maxDecimals: 3);
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final normalized = toWesternDigits(newValue.text);
     final out = StringBuffer();
     var seenDot = false;
+    var places = 0;
     for (var i = 0; i < normalized.length; i++) {
       final char = normalized[i];
       if (char.codeUnitAt(0) >= 0x30 && char.codeUnitAt(0) <= 0x39) {
+        if (seenDot && maxDecimals != null && places >= maxDecimals!) continue;
+        if (seenDot) places++;
         out.write(char);
       } else if (signed && char == '-' && out.isEmpty) {
         out.write(char);
-      } else if (decimal && char == '.' && !seenDot) {
+      } else if (decimal && (char == '.' || char == '।') && !seenDot && (maxDecimals == null || maxDecimals! > 0)) {
+        // A Bangla keyboard may offer the dari (।) where a point would be.
         seenDot = true;
-        out.write(char);
+        out.write('.');
       }
     }
     final text = out.toString();

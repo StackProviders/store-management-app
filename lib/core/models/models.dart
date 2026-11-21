@@ -1,4 +1,5 @@
 import '../utils/json.dart';
+import '../utils/money.dart';
 
 /// Page of a list endpoint: `{ data: [...], meta: { total, limit, offset, hasMore } }`.
 class PageResult<T> {
@@ -547,7 +548,7 @@ class ItemVariant {
 
   /// "Green / M", in the order of the item's fields.
   final String label;
-  final int stock;
+  final Qty stock;
 
   /// `active | archived`. An archived combination is no longer offered, but
   /// documents that named it still read back.
@@ -580,7 +581,7 @@ class ItemVariant {
           for (final entry in json.obj('options').entries) entry.key: (entry.value ?? '').toString(),
         },
         label: json.str('label'),
-        stock: json.integer('stock'),
+        stock: json.qty('stock'),
         status: json.str('status', 'active'),
         unassigned: json.boolean('unassigned'),
       );
@@ -617,8 +618,8 @@ class SerialNumberInfo {
   /// right for them: `isSold` is the older source of truth, so trust it first.
   final String status;
   final DateTime? soldAt;
-  final int? salePrice;
-  final int? purchasePrice;
+  final Money? salePrice;
+  final Money? purchasePrice;
 
   /// The state to show. Never calls an old sold unit "in stock".
   String get state => isSold && status == 'in_stock' ? 'sold' : status;
@@ -631,8 +632,8 @@ class SerialNumberInfo {
         isSold: json.boolean('isSold'),
         status: json.str('status', 'in_stock'),
         soldAt: json.date('soldAt'),
-        salePrice: json.intOrNull('salePrice'),
-        purchasePrice: json.intOrNull('purchasePrice'),
+        salePrice: json.moneyOrNull('salePrice'),
+        purchasePrice: json.moneyOrNull('purchasePrice'),
         variantId: json.strOrNull('variantId'),
       );
 }
@@ -684,15 +685,15 @@ class Item {
   final String? itemCode;
   final String type;
   final String status;
-  final int salePrice;
-  final int wholesalePrice;
-  final int minWholesaleQty;
-  final int mrp;
-  final int maxSalePrice;
-  final int? purchasePrice;
-  final int? maxPurchasePrice;
-  final int currentStock;
-  final int minStockAlert;
+  final Money salePrice;
+  final Money wholesalePrice;
+  final Qty minWholesaleQty;
+  final Money mrp;
+  final Money maxSalePrice;
+  final Money? purchasePrice;
+  final Money? maxPurchasePrice;
+  final Qty currentStock;
+  final Qty minStockAlert;
   final bool stockManagement;
   final bool serialNoTracking;
   final int taxRate;
@@ -700,7 +701,7 @@ class Item {
   final String? secondaryUnitId;
   final Unit? unit;
   final Unit? secondaryUnit;
-  final int? conversionRate;
+  final Qty? conversionRate;
   final List<String> categoryIds;
   final String? image;
   final bool publishOnline;
@@ -710,12 +711,12 @@ class Item {
   final List<String> images;
   final String? description;
   final Json? customFields;
-  final int openingStock;
+  final Qty openingStock;
   final List<Category> categories;
   final List<SerialNumberInfo> serialNumbers;
 
   /// Units on hand promised to warranty claims ready for handover (detail only).
-  final int reservedStock;
+  final Qty reservedStock;
 
   /// Warranty claims still open on this item, claimed or owed (detail only).
   final int openClaims;
@@ -752,9 +753,9 @@ class Item {
 
   /// What [variantId] holds, or the item's own stock when it is not counted by
   /// option. This is the number to check before selling a line.
-  int stockOf(String? variantId) {
+  Qty stockOf(String? variantId) {
     if (!countsByOption) return currentStock;
-    return variantById(variantId)?.stock ?? 0;
+    return variantById(variantId)?.stock ?? 0.0;
   }
 
   /// Serials of one combination that can still be sold.
@@ -778,16 +779,19 @@ class Item {
   /// What [quantity] comes to in the unit the shop buys and prices in, or
   /// null when the item is kept in one unit: 498 against "1 Box = 305 meter"
   /// is 1.63 Box. A fraction, because a shelf rarely holds whole boxes.
-  double? inPrimaryUnits(int quantity) => hasSecondaryUnit ? quantity / conversionRate! : null;
+  double? inPrimaryUnits(num quantity) => hasSecondaryUnit ? quantity / conversionRate! : null;
 
   /// Sale price for one secondary unit — what POS charges once a line is
   /// switched to it: the price the shop set itself, else the primary price
   /// split by the conversion.
-  int? get secondaryUnitPrice {
+  ///
+  /// To the paisa: ৳120 a kilo is ৳0.12 a gram, which whole taka used to
+  /// round away to nothing.
+  Money? get secondaryUnitPrice {
     if (!hasSecondaryUnit) return null;
     final custom = customFields?['secondarySalePrice'];
-    if (custom is num && custom >= 0) return custom.round();
-    return (salePrice / conversionRate!).round();
+    if (custom is num && custom >= 0) return roundMoney(custom);
+    return roundMoney(salePrice / conversionRate!);
   }
 
   /// Default warranty stored in customFields.warranty by the item form.
@@ -830,15 +834,15 @@ class Item {
       itemCode: json.strOrNull('itemCode'),
       type: json.str('type', 'product'),
       status: json.str('status', 'active'),
-      salePrice: json.integer('salePrice'),
-      wholesalePrice: json.integer('wholesalePrice'),
-      minWholesaleQty: json.integer('minWholesaleQty'),
-      mrp: json.integer('mrp'),
-      maxSalePrice: json.integer('maxSalePrice'),
-      purchasePrice: json.intOrNull('purchasePrice'),
-      maxPurchasePrice: json.intOrNull('maxPurchasePrice'),
-      currentStock: json.integer('currentStock'),
-      minStockAlert: json.integer('minStockAlert'),
+      salePrice: json.money('salePrice'),
+      wholesalePrice: json.money('wholesalePrice'),
+      minWholesaleQty: json.qty('minWholesaleQty'),
+      mrp: json.money('mrp'),
+      maxSalePrice: json.money('maxSalePrice'),
+      purchasePrice: json.moneyOrNull('purchasePrice'),
+      maxPurchasePrice: json.moneyOrNull('maxPurchasePrice'),
+      currentStock: json.qty('currentStock'),
+      minStockAlert: json.qty('minStockAlert'),
       stockManagement: json.boolean('stockManagement', true),
       serialNoTracking: json.boolean('serialNoTracking'),
       taxRate: json.integer('taxRate'),
@@ -846,7 +850,7 @@ class Item {
       secondaryUnitId: json.strOrNull('secondaryUnitId'),
       unit: unitJson == null ? null : Unit.fromJson(unitJson),
       secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
-      conversionRate: json.intOrNull('conversionRate'),
+      conversionRate: json.qtyOrNull('conversionRate'),
       categoryIds: json.strList('categoryIds'),
       image: json.strOrNull('image'),
       publishOnline: json.boolean('publishOnline'),
@@ -855,10 +859,10 @@ class Item {
       images: json.strList('images'),
       description: json.strOrNull('description'),
       customFields: json.objOrNull('customFields'),
-      openingStock: json.integer('openingStock'),
+      openingStock: json.qty('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
       serialNumbers: json.objList('serialNumbers').map(SerialNumberInfo.fromJson).toList(),
-      reservedStock: json.integer('reservedStock'),
+      reservedStock: json.qty('reservedStock'),
       openClaims: json.integer('openClaims'),
       variantFields: json.strList('variantFields'),
       variants: json.objList('variants').map(ItemVariant.fromJson).toList(),
@@ -918,7 +922,7 @@ class Party {
   final String name;
   final String? image;
   final String status;
-  final int balance;
+  final Money balance;
   final String? phone;
   final String? email;
   final String? address;
@@ -934,7 +938,7 @@ class Party {
       name: json.str('name'),
       image: json.strOrNull('image'),
       status: json.str('status', 'active'),
-      balance: json.integer('balance'),
+      balance: json.money('balance'),
       phone: contact.strOrNull('phone'),
       email: contact.strOrNull('email'),
       address: contact.strOrNull('address'),
@@ -983,9 +987,9 @@ class SaleLine {
   final String id;
   final String? itemId;
   final String itemName;
-  final int quantity;
-  final int price;
-  final int total;
+  final Qty quantity;
+  final Money price;
+  final Money total;
   final String? serialNo;
   /// The combination this line sold or bought, and its label as it read then
   /// ("Green / M"), for an item counted by option.
@@ -995,11 +999,11 @@ class SaleLine {
   final int? warrantyDays;
   final String? unit;
   final bool useSecondaryUnit;
-  final int? conversionRate;
+  final Qty? conversionRate;
   final String? primaryUnit;
   final String? secondaryUnit;
-  final int? primaryUnitPrice;
-  final int? secondaryUnitPrice;
+  final Money? primaryUnitPrice;
+  final Money? secondaryUnitPrice;
   final Map<String, String> customFields;
   final String? itemCode;
   final String? image;
@@ -1014,9 +1018,9 @@ class SaleLine {
       id: json.str('id'),
       itemId: json.strOrNull('itemId'),
       itemName: json.str('itemName', 'Item'),
-      quantity: json.integer('quantity', 1),
-      price: json.integer('price'),
-      total: json.integer('total'),
+      quantity: json.qty('quantity', 1),
+      price: json.money('price'),
+      total: json.money('total'),
       serialNo: json.strOrNull('serialNo'),
       variantId: json.strOrNull('variantId'),
       variantLabel: json.strOrNull('variantLabel'),
@@ -1024,11 +1028,11 @@ class SaleLine {
       warrantyDays: json.intOrNull('warrantyDays'),
       unit: json.strOrNull('unit'),
       useSecondaryUnit: json.boolean('useSecondaryUnit'),
-      conversionRate: json.intOrNull('conversionRate'),
+      conversionRate: json.qtyOrNull('conversionRate'),
       primaryUnit: json.strOrNull('primaryUnit'),
       secondaryUnit: json.strOrNull('secondaryUnit'),
-      primaryUnitPrice: json.intOrNull('primaryUnitPrice'),
-      secondaryUnitPrice: json.intOrNull('secondaryUnitPrice'),
+      primaryUnitPrice: json.moneyOrNull('primaryUnitPrice'),
+      secondaryUnitPrice: json.moneyOrNull('secondaryUnitPrice'),
       customFields: {for (final e in custom.entries) e.key: e.value?.toString() ?? ''},
       itemCode: json.strOrNull('itemCode'),
       image: json.strOrNull('image'),
@@ -1085,9 +1089,9 @@ class Sale {
   final String? partyId;
   final String partyName;
   final String? customerPhone;
-  final int total;
-  final int receivedAmount;
-  final int due;
+  final Money total;
+  final Money receivedAmount;
+  final Money due;
   final String status;
   final String paymentStatus;
   final String? paymentMethod;
@@ -1095,9 +1099,9 @@ class Sale {
   final String? firstItemName;
   final String? billingName;
   final String? billingAddress;
-  final int subtotal;
-  final int discount;
-  final int tax;
+  final Money subtotal;
+  final Money discount;
+  final Money tax;
   final String? notes;
   final String? imageUrl;
   final String? documentUrl;
@@ -1120,12 +1124,12 @@ class Sale {
   final String? returnStatus;
 
   /// Refunded or credited back across its returns.
-  final int returnedAmount;
+  final Money returnedAmount;
 
   /// What the invoice earned: its total less tax, less what the goods cost,
   /// worked out by the server. null when the signed-in role may not see cost,
   /// which a screen shows differently from a zero margin.
-  final int? profit;
+  final Money? profit;
 
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
@@ -1135,7 +1139,8 @@ class Sale {
   bool get fullyReturned => returnStatus == 'returned' || returnStatus == 'exchanged';
 
   /// What was received when the sale was made (the rest came in later).
-  int get receivedAtSale => (receivedAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, receivedAmount).toInt();
+  Money get receivedAtSale =>
+      roundMoney((receivedAmount - payments.fold<double>(0, (sum, p) => sum + p.amount)).clamp(0, receivedAmount));
 
   factory Sale.fromJson(Json json) => Sale(
         id: json.str('id'),
@@ -1146,9 +1151,9 @@ class Sale {
         partyId: json.strOrNull('partyId'),
         partyName: json.str('partyName', 'Cash Customer'),
         customerPhone: json.strOrNull('customerPhone'),
-        total: json.integer('total'),
-        receivedAmount: json.integer('receivedAmount'),
-        due: json.integer('due'),
+        total: json.money('total'),
+        receivedAmount: json.money('receivedAmount'),
+        due: json.money('due'),
         status: json.str('status', 'completed'),
         paymentStatus: json.str('paymentStatus', 'paid'),
         paymentMethod: json.strOrNull('paymentMethod'),
@@ -1156,9 +1161,9 @@ class Sale {
         firstItemName: json.strOrNull('firstItemName'),
         billingName: json.strOrNull('billingName'),
         billingAddress: json.strOrNull('billingAddress'),
-        subtotal: json.integer('subtotal'),
-        discount: json.integer('discount'),
-        tax: json.integer('tax'),
+        subtotal: json.money('subtotal'),
+        discount: json.money('discount'),
+        tax: json.money('tax'),
         notes: json.strOrNull('notes'),
         imageUrl: json.strOrNull('imageUrl'),
         documentUrl: json.strOrNull('documentUrl'),
@@ -1168,8 +1173,8 @@ class Sale {
         claims: json.objList('claims').map(SaleClaimRef.fromJson).toList(),
         kind: json.str('kind', 'regular'),
         returnStatus: json.strOrNull('returnStatus'),
-        returnedAmount: json.integer('returnedAmount'),
-        profit: json.intOrNull('profit'),
+        returnedAmount: json.money('returnedAmount'),
+        profit: json.moneyOrNull('profit'),
       );
 }
 
@@ -1195,13 +1200,13 @@ class SaleReturnRef {
 
   /// credit | cash | goods
   final String refundMode;
-  final int refund;
+  final Money refund;
   final DateTime? date;
   final String? exchangeSaleId;
   final String? exchangeInvoiceNumber;
 
   /// Positive: the customer paid the difference. Negative: the store owed it.
-  final int exchangeDifference;
+  final Money exchangeDifference;
   final String? claimId;
   final int itemCount;
 
@@ -1209,11 +1214,11 @@ class SaleReturnRef {
         id: json.str('id'),
         type: json.str('type', 'refund'),
         refundMode: json.str('refundMode', 'credit'),
-        refund: json.integer('totalRefundAmount'),
+        refund: json.money('totalRefundAmount'),
         date: json.date('returnDate'),
         exchangeSaleId: json.strOrNull('exchangeSaleId'),
         exchangeInvoiceNumber: json.strOrNull('exchangeInvoiceNumber'),
-        exchangeDifference: json.integer('exchangeDifference'),
+        exchangeDifference: json.money('exchangeDifference'),
         claimId: json.strOrNull('claimId'),
         itemCount: json.integer('itemCount'),
       );
@@ -1286,16 +1291,16 @@ class PurchaseLine {
   final String id;
   final String itemId;
   final String itemName;
-  final int quantity;
-  final int costPrice;
-  final int total;
+  final Qty quantity;
+  final Money costPrice;
+  final Money total;
   final String? serialNo;
   /// The combination this line sold or bought, and its label as it read then
   /// ("Green / M"), for an item counted by option.
   final String? variantId;
   final String? variantLabel;
   final bool useSecondaryUnit;
-  final int? conversionRate;
+  final Qty? conversionRate;
   final Unit? unit;
   final Unit? secondaryUnit;
   final String? image;
@@ -1311,14 +1316,14 @@ class PurchaseLine {
       id: json.str('id'),
       itemId: json.str('itemId'),
       itemName: json.str('itemName', 'Item'),
-      quantity: json.integer('quantity', 1),
-      costPrice: json.integer('costPrice'),
-      total: json.integer('total'),
+      quantity: json.qty('quantity', 1),
+      costPrice: json.money('costPrice'),
+      total: json.money('total'),
       serialNo: json.strOrNull('serialNo'),
       variantId: json.strOrNull('variantId'),
       variantLabel: json.strOrNull('variantLabel'),
       useSecondaryUnit: json.boolean('useSecondaryUnit'),
-      conversionRate: json.intOrNull('conversionRate'),
+      conversionRate: json.qtyOrNull('conversionRate'),
       unit: unitJson == null ? null : Unit.fromJson(unitJson),
       secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
       image: json.strOrNull('image'),
@@ -1357,9 +1362,9 @@ class Purchase {
   final DateTime? createdAt;
   final String? partyId;
   final String partyName;
-  final int total;
-  final int paidAmount;
-  final int due;
+  final Money total;
+  final Money paidAmount;
+  final Money due;
   final String status;
   final String paymentStatus;
 
@@ -1371,8 +1376,8 @@ class Purchase {
   final String? replacementForReturnId;
   final int itemCount;
   final String? firstItemName;
-  final int subtotal;
-  final int discount;
+  final Money subtotal;
+  final Money discount;
   final String? notes;
   final List<PurchaseLine> lines;
 
@@ -1386,7 +1391,8 @@ class Purchase {
   bool get isWarrantyReplacement => kind == 'warranty_replacement';
 
   /// What was paid when the purchase was recorded (the rest went later).
-  int get paidAtPurchase => (paidAmount - payments.fold(0, (sum, p) => sum + p.amount)).clamp(0, paidAmount).toInt();
+  Money get paidAtPurchase =>
+      roundMoney((paidAmount - payments.fold<double>(0, (sum, p) => sum + p.amount)).clamp(0, paidAmount));
 
   factory Purchase.fromJson(Json json) => Purchase(
         id: json.str('id'),
@@ -1395,17 +1401,17 @@ class Purchase {
         createdAt: json.date('createdAt'),
         partyId: json.strOrNull('partyId'),
         partyName: json.str('partyName', 'Supplier'),
-        total: json.integer('total'),
-        paidAmount: json.integer('paidAmount'),
-        due: json.integer('due'),
+        total: json.money('total'),
+        paidAmount: json.money('paidAmount'),
+        due: json.money('due'),
         status: json.str('status', 'received'),
         paymentStatus: json.str('paymentStatus', 'unpaid'),
         kind: json.str('kind', 'regular'),
         replacementForReturnId: json.strOrNull('replacementForReturnId'),
         itemCount: json.integer('itemCount'),
         firstItemName: json.strOrNull('firstItemName'),
-        subtotal: json.integer('subtotal'),
-        discount: json.integer('discount'),
+        subtotal: json.money('subtotal'),
+        discount: json.money('discount'),
         notes: json.strOrNull('notes'),
         lines: json.objList('items').map(PurchaseLine.fromJson).toList(),
         payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
@@ -1427,10 +1433,10 @@ class InvoicePayment {
   final String id;
 
   /// The part of the payment that went to this invoice.
-  final int amount;
+  final Money amount;
 
   /// The whole payment (it may have covered other invoices too).
-  final int paymentAmount;
+  final Money paymentAmount;
   final String? paymentMethod;
   final DateTime? paymentDate;
   final String? receiptNo;
@@ -1438,8 +1444,8 @@ class InvoicePayment {
 
   factory InvoicePayment.fromJson(Json json) => InvoicePayment(
         id: json.str('id'),
-        amount: json.integer('amount'),
-        paymentAmount: json.integer('paymentAmount'),
+        amount: json.money('amount'),
+        paymentAmount: json.money('paymentAmount'),
         paymentMethod: json.strOrNull('paymentMethod'),
         paymentDate: json.date('paymentDate'),
         receiptNo: json.strOrNull('receiptNo'),
@@ -1453,12 +1459,12 @@ class PaymentAllocation {
 
   final String invoiceId;
   final String? invoiceNumber;
-  final int amount;
+  final Money amount;
 
   factory PaymentAllocation.fromJson(Json json) => PaymentAllocation(
         invoiceId: json.str('invoiceId'),
         invoiceNumber: json.strOrNull('invoiceNumber'),
-        amount: json.integer('amount'),
+        amount: json.money('amount'),
       );
 }
 
@@ -1485,7 +1491,7 @@ class Payment {
   final String partyId;
   final String? partyName;
   final String? partyPhone;
-  final int amount;
+  final Money amount;
   final String? paymentMethod;
   final String? referenceNumber;
   final String? receiptNo;
@@ -1495,7 +1501,7 @@ class Payment {
 
   /// The invoices it settled; [unallocated] is what stayed as an advance.
   final List<PaymentAllocation> allocations;
-  final int unallocated;
+  final Money unallocated;
 
   bool get isIn => type == 'IN';
 
@@ -1507,7 +1513,7 @@ class Payment {
       partyId: json.str('partyId'),
       partyName: party.strOrNull('name'),
       partyPhone: party.strOrNull('phone'),
-      amount: json.integer('amount'),
+      amount: json.money('amount'),
       paymentMethod: json.strOrNull('paymentMethod'),
       referenceNumber: json.strOrNull('referenceNumber'),
       receiptNo: json.strOrNull('receiptNo'),
@@ -1515,7 +1521,7 @@ class Payment {
       paymentDate: json.date('paymentDate'),
       imageUrl: json.strOrNull('imageUrl'),
       allocations: json.objList('allocations').map(PaymentAllocation.fromJson).toList(),
-      unallocated: json.integer('unallocated'),
+      unallocated: json.money('unallocated'),
     );
   }
 }
@@ -1539,7 +1545,7 @@ class Expense {
 
   final String id;
   final String category;
-  final int amount;
+  final Money amount;
   final String? description;
   final DateTime? expenseDate;
   final String? paymentMethod;
@@ -1554,7 +1560,7 @@ class Expense {
   factory Expense.fromJson(Json json) => Expense(
         id: json.str('id'),
         category: json.str('category', 'other'),
-        amount: json.integer('amount'),
+        amount: json.money('amount'),
         description: json.strOrNull('description'),
         expenseDate: json.date('expenseDate'),
         paymentMethod: json.strOrNull('paymentMethod'),
@@ -1581,7 +1587,7 @@ class Installment {
   final String id;
   final int sequence;
   final DateTime? dueDate;
-  final int amount;
+  final Money amount;
   final String status;
   final DateTime? paidDate;
 
@@ -1596,7 +1602,7 @@ class Installment {
         id: json.str('id'),
         sequence: json.integer('sequence'),
         dueDate: json.date('dueDate'),
-        amount: json.integer('amount'),
+        amount: json.money('amount'),
         status: json.str('status', 'pending'),
         paidDate: json.date('paidDate'),
       );
@@ -1626,8 +1632,8 @@ class Loan {
   final String id;
   final String title;
   final String type;
-  final int totalAmount;
-  final int? principalAmount;
+  final Money totalAmount;
+  final Money? principalAmount;
   final String frequency;
   final int installmentCount;
   final DateTime? startDate;
@@ -1643,8 +1649,8 @@ class Loan {
 
   bool get isInterestOnly => type == 'cot' || type == 'bank';
   bool get isCompleted => status == 'completed';
-  int get paidAmount => installments.where((i) => i.isPaid).fold(0, (sum, i) => sum + i.amount);
-  int get remainingAmount => installments.where((i) => !i.isPaid).fold(0, (sum, i) => sum + i.amount);
+  Money get paidAmount => roundMoney(installments.where((i) => i.isPaid).fold<double>(0, (sum, i) => sum + i.amount));
+  Money get remainingAmount => roundMoney(installments.where((i) => !i.isPaid).fold<double>(0, (sum, i) => sum + i.amount));
   int get paidCount => installments.where((i) => i.isPaid).length;
   Installment? get nextDue {
     for (final installment in installments) {
@@ -1657,8 +1663,8 @@ class Loan {
         id: json.str('id'),
         title: json.str('title'),
         type: json.str('type', 'installment'),
-        totalAmount: json.integer('totalAmount'),
-        principalAmount: json.intOrNull('principalAmount'),
+        totalAmount: json.money('totalAmount'),
+        principalAmount: json.moneyOrNull('principalAmount'),
         frequency: json.str('frequency', 'monthly'),
         installmentCount: json.integer('installmentCount'),
         startDate: json.date('startDate'),
@@ -1703,7 +1709,7 @@ class StaffMember {
   final String? image;
   final String? designation;
   final String? phone;
-  final int salaryAmount;
+  final Money salaryAmount;
   final String salaryType;
   final DateTime? joinDate;
   final String status;
@@ -1727,7 +1733,7 @@ class StaffMember {
       image: user.strOrNull('image'),
       designation: json.strOrNull('designation'),
       phone: json.strOrNull('phone'),
-      salaryAmount: json.integer('salaryAmount'),
+      salaryAmount: json.money('salaryAmount'),
       salaryType: json.str('salaryType', 'monthly'),
       joinDate: json.date('joinDate'),
       status: json.str('status', 'active'),
@@ -1752,7 +1758,7 @@ class SalaryPayment {
   });
 
   final String id;
-  final int amount;
+  final Money amount;
   final String? periodLabel;
   final DateTime? paymentDate;
   final String? paymentMethod;
@@ -1760,7 +1766,7 @@ class SalaryPayment {
 
   factory SalaryPayment.fromJson(Json json) => SalaryPayment(
         id: json.str('id'),
-        amount: json.integer('amount'),
+        amount: json.money('amount'),
         periodLabel: json.strOrNull('periodLabel'),
         paymentDate: json.date('paymentDate'),
         paymentMethod: json.strOrNull('paymentMethod'),
@@ -1811,17 +1817,17 @@ class OnlineOrderLine {
   const OnlineOrderLine({required this.name, this.image, required this.price, required this.quantity, required this.total, this.itemId});
   final String name;
   final String? image;
-  final int price;
+  final Money price;
   final int quantity;
-  final int total;
+  final Money total;
   final String? itemId;
 
   factory OnlineOrderLine.fromJson(Json json) => OnlineOrderLine(
         name: json.str('name'),
         image: json.strOrNull('image'),
-        price: json.integer('price'),
+        price: json.money('price'),
         quantity: json.integer('quantity', 1),
-        total: json.integer('total'),
+        total: json.money('total'),
         itemId: json.strOrNull('itemId'),
       );
 }
@@ -1853,9 +1859,9 @@ class OnlineOrder {
   final String address;
   final String? city;
   final String? note;
-  final int subtotal;
-  final int deliveryFee;
-  final int total;
+  final Money subtotal;
+  final Money deliveryFee;
+  final Money total;
   final String status;
   final String paymentStatus;
   final DateTime? createdAt;
@@ -1870,9 +1876,9 @@ class OnlineOrder {
         address: json.str('address'),
         city: json.strOrNull('city'),
         note: json.strOrNull('note'),
-        subtotal: json.integer('subtotal'),
-        deliveryFee: json.integer('deliveryFee'),
-        total: json.integer('total'),
+        subtotal: json.money('subtotal'),
+        deliveryFee: json.money('deliveryFee'),
+        total: json.money('total'),
         status: json.str('status', 'pending'),
         paymentStatus: json.str('paymentStatus', 'unpaid'),
         createdAt: json.date('createdAt'),
@@ -2145,7 +2151,7 @@ class SmsPreview {
   final String partyName;
 
   /// What `{due}` meant for this message, BDT major units.
-  final int due;
+  final Money due;
   final String language;
   final String body;
 
@@ -2172,7 +2178,7 @@ class SmsPreview {
       kind: json.str('kind', 'due_reminder'),
       partyId: party.str('id'),
       partyName: party.str('name'),
-      due: party.integer('due'),
+      due: party.money('due'),
       language: json.str('language', 'bn'),
       body: json.str('body'),
       to: json.strOrNull('to'),
@@ -2219,7 +2225,7 @@ class SmsMessageLog {
 
   /// `sent` · `simulated` (the server's dry-run mode) · `failed`.
   final String status;
-  final int dueAmount;
+  final Money dueAmount;
   final String encoding;
   final String? errorMessage;
   final String? sentByName;
@@ -2235,7 +2241,7 @@ class SmsMessageLog {
         body: json.str('body'),
         segments: json.integer('segments', 1),
         status: json.str('status', 'sent'),
-        dueAmount: json.integer('dueAmount'),
+        dueAmount: json.money('dueAmount'),
         encoding: json.str('encoding', 'gsm7'),
         errorMessage: json.strOrNull('errorMessage'),
         sentByName: json.objOrNull('sentBy')?.strOrNull('name'),
@@ -2428,9 +2434,9 @@ class AdminOverview {
   final int salesTodayCount;
 
   /// BDT, whole taka, like every other money value in the app.
-  final int salesTodayTotal;
+  final Money salesTodayTotal;
   final int salesMonthCount;
-  final int salesMonthTotal;
+  final Money salesMonthTotal;
 
   factory AdminOverview.fromJson(Json json) {
     final stores = json.obj('stores');
@@ -2450,9 +2456,9 @@ class AdminOverview {
       items: json.integer('items'),
       pendingInvitations: json.integer('pendingInvitations'),
       salesTodayCount: today.integer('count'),
-      salesTodayTotal: today.integer('total'),
+      salesTodayTotal: today.money('total'),
       salesMonthCount: month.integer('count'),
-      salesMonthTotal: month.integer('total'),
+      salesMonthTotal: month.money('total'),
     );
   }
 }
@@ -2512,7 +2518,7 @@ class AdminStoreStats {
   final int itemCount;
   final int partyCount;
   final int salesCount;
-  final int salesTotal;
+  final Money salesTotal;
   final int pendingInvitations;
   final int apiKeyCount;
   final DateTime? lastSaleAt;
@@ -2522,7 +2528,7 @@ class AdminStoreStats {
         itemCount: json.integer('itemCount'),
         partyCount: json.integer('partyCount'),
         salesCount: json.integer('salesCount'),
-        salesTotal: json.integer('salesTotal'),
+        salesTotal: json.money('salesTotal'),
         pendingInvitations: json.integer('pendingInvitations'),
         apiKeyCount: json.integer('apiKeyCount'),
         lastSaleAt: json.date('lastSaleAt'),

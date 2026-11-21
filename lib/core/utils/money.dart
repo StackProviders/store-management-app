@@ -2,15 +2,69 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 
-/// Money is always an `int` in BDT major units, matching the server
-/// (every money column in prisma/schema.prisma is an Int). Never a double.
-typedef Money = int;
+/// Money in BDT major units, to the paisa (৳4.20, ৳5.08), matching the
+/// server: every money column in prisma/schema.prisma is a Float kept to two
+/// places (store-management/lib/decimal.ts). Rows written while those columns
+/// were Int read back as the same whole numbers.
+///
+/// A double carries binary noise (`0.1 + 0.2` is `0.30000000000000004`), so
+/// every amount the app works out goes through [roundMoney] before it is
+/// shown, compared or sent. The server decides the real figures; this is the
+/// preview.
+typedef Money = double;
+
+/// A quantity or a stock count, to a thousandth (1.5 kg, 0.25 kg, 1.125 kg).
+/// Kept in the unit the server keeps it in; see [roundQty].
+typedef Qty = double;
+
+/// Places kept for money and for quantities, as on the server.
+const moneyDecimals = 2;
+const quantityDecimals = 3;
+
+/// [value] rounded half away from zero to [places] decimals, without the
+/// binary noise a double carries (1.005 rounds to 1.01, as a person would).
+/// Never -0.0; NaN and infinity read as 0.
+double roundTo(num value, int places) {
+  if (!value.isFinite) return 0;
+  final factor = math.pow(10, places).toDouble();
+  final scaled = double.parse((value.abs() * factor).toStringAsPrecision(15));
+  final result = value.sign * scaled.round() / factor;
+  return result == 0 ? 0.0 : result.toDouble();
+}
+
+/// An amount of money, to the paisa.
+Money roundMoney(num value) => roundTo(value, moneyDecimals);
+
+/// A quantity or stock figure, to a thousandth.
+Qty roundQty(num value) => roundTo(value, quantityDecimals);
+
+/// Whether [value] has paisa once rounded: 42.5 does, 42 and 42.0 do not.
+bool hasPaisa(num value) => (roundMoney(value) * 100).round() % 100 != 0;
+
+/// Whether [value] is a whole number once rounded to a thousandth.
+bool isWholeQty(num value) {
+  final qty = roundQty(value);
+  return qty == qty.truncateToDouble();
+}
+
+/// [value] as JSON for the server: an `int` when it is whole, so a request
+/// from a shop that never types a decimal reads exactly as before
+/// (`"quantity": 2`, not `2.0`), else the double, rounded to [places].
+num jsonNumber(num value, {int places = moneyDecimals}) {
+  final rounded = roundTo(value, places);
+  return rounded == rounded.truncateToDouble() ? rounded.toInt() : rounded;
+}
+
+/// [jsonNumber] for a quantity, to a thousandth.
+num jsonQty(num value) => jsonNumber(value, places: quantityDecimals);
 
 // South-Asian grouping in both languages; Bangla digits when the app is in
 // বাংলা (docs/ARCHITECTURE.md §9). The ৳ always leads, as it does in shops.
 String _locale = 'en_IN';
 late NumberFormat _currency;
+late NumberFormat _currencyPaisa;
 late NumberFormat _plain;
+late NumberFormat _plainPaisa;
 late NumberFormat _quantity;
 late NumberFormat _compact;
 late NumberFormat _axis;
@@ -18,8 +72,10 @@ bool _ready = false;
 
 void _build() {
   _currency = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0');
+  _currencyPaisa = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 2, customPattern: '¤#,##,##0.00');
   _plain = NumberFormat('#,##,##0', _locale);
-  _quantity = NumberFormat('#,##,##0.##', _locale);
+  _plainPaisa = NumberFormat('#,##,##0.00', _locale);
+  _quantity = NumberFormat('#,##,##0.###', _locale);
   // Deliberately NOT compactCurrency: see [formatMoneyCompact].
   _compact = NumberFormat.compact(locale: _locale);
   _axis = NumberFormat.compact(locale: _locale);
@@ -39,9 +95,38 @@ void setMoneyLanguage(String languageCode) {
 }
 
 /// ৳1,25,000 (South-Asian digit grouping, as used across Bangladesh).
+///
+/// Whole taka read exactly as they always have; an amount with paisa shows
+/// both places (৳42.50, ৳5.08) rather than being rounded away.
 String formatMoney(num value) {
   _ensure();
-  return _currency.format(value);
+  final amount = roundMoney(value);
+  return (hasPaisa(amount) ? _currencyPaisa : _currency).format(amount);
+}
+
+/// 1,250 or 42.50 without the symbol, for money in a table cell.
+String formatMoneyPlain(num value) {
+  _ensure();
+  final amount = roundMoney(value);
+  return (hasPaisa(amount) ? _plainPaisa : _plain).format(amount);
+}
+
+/// Money as the digits to put back into an editable field: `1250`, `42.5`,
+/// `5.08`. No grouping and no symbol, and 0-9 whatever the language, so the
+/// box's own parser reads it straight back.
+String moneyInputText(num value) => _inputText(roundMoney(value), moneyDecimals);
+
+/// A quantity as the digits to put back into an editable field: `2`, `1.5`,
+/// `0.25`, `1.125`.
+String quantityInputText(num value) => _inputText(roundQty(value), quantityDecimals);
+
+String _inputText(double value, int places) {
+  if (value == value.truncateToDouble()) return value.toInt().toString();
+  var text = value.toStringAsFixed(places);
+  while (text.endsWith('0')) {
+    text = text.substring(0, text.length - 1);
+  }
+  return text;
 }
 
 /// 1,25,000 without the symbol (inputs, tables), in the current language's
@@ -58,11 +143,11 @@ String formatNumber(num value, {int digits = 0}) {
   return NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
 }
 
-/// 1.63 / 2 / 1,25,000 — a count that may not land on a whole unit, with
-/// trailing zeros dropped. Quantities only; money stays an `int`.
+/// 1.5 / 0.25 / 1.125 / 2 / 1,25,000 — a count that may not land on a whole
+/// unit, to a thousandth, with trailing zeros dropped.
 String formatQuantity(num value) {
   _ensure();
-  return _quantity.format(value);
+  return _quantity.format(roundQty(value));
 }
 
 /// ৳1.2L style for KPI tiles.
@@ -130,8 +215,16 @@ String toWesternDigits(String input) =>
 String toBanglaDigits(String input) =>
     input.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x30 + 0x09E6));
 
-/// Parses user input like "1,250", "৳ 1250" or "১,২৫০" into whole taka.
-Money parseMoney(String input) => parseWholeNumber(input) ?? 0;
+/// Parses user input like "1,250", "৳ 42.50" or "১,২৫০.৫" into money, to the
+/// paisa. Anything that is not a number is 0.
+Money parseMoney(String input) => roundMoney(parseDecimal(input) ?? 0);
+
+/// Parses a typed quantity ("1.5", "০.২৫") to a thousandth, or null when the
+/// box holds no number.
+Qty? parseQuantity(String input) {
+  final value = parseDecimal(input);
+  return value == null ? null : roundQty(value);
+}
 
 /// A whole number from a text field, or null when there is no number in it.
 ///
@@ -148,7 +241,7 @@ int? parseWholeNumber(String input) {
   return negative ? -value : value;
 }
 
-/// A decimal from a text field (interest rates, conversion factors), or null.
+/// A decimal from a text field (money, quantities, rates), or null.
 /// Reads Bangla digits and ignores grouping commas.
 double? parseDecimal(String input) {
   final cleaned = toWesternDigits(input).replaceAll(',', '').replaceAll(RegExp(r'[^0-9.\-]'), '');
@@ -159,9 +252,16 @@ double? parseDecimal(String input) {
   return cleaned.startsWith('-') ? -value : value;
 }
 
-/// [percent]% of [amount] in whole taka, half a taka rounding up, worked
-/// in integers so no fraction of a taka is ever carried.
-Money percentOf(Money amount, int percent) => (amount * percent + 50) ~/ 100;
+/// [percent]% of [amount], the way a percentage discount is taken.
+///
+/// In whole taka, half a taka rounding up, while [amount] is itself whole
+/// taka, exactly as before paisa existed (10% of ৳105 is ৳11); to the paisa
+/// once [amount] has paisa of its own (10% of ৳42.50 is ৳4.25). The web
+/// form takes it the same way (store-management/lib/decimal.ts).
+Money percentOf(Money amount, num percent) {
+  final exact = amount * percent / 100;
+  return hasPaisa(amount) ? roundMoney(exact) : roundTo(exact, 0);
+}
 
 String formatPercent(num value, {int digits = 1}) {
   _ensure();

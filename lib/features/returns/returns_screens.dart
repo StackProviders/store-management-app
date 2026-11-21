@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
@@ -119,7 +122,7 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      MoneyText(row.integer('totalRefundAmount'), style: context.text.bodyLarge),
+                      MoneyText(row.money('totalRefundAmount'), style: context.text.bodyLarge),
                       StatusChip(row.str('status', 'completed'), dense: true),
                     ],
                   ),
@@ -153,7 +156,7 @@ class _ReturnsSummary extends ConsumerWidget {
       data: (data) => SummaryStrip(
         icon: AppIcons.returns,
         label: context.l10n.refunded,
-        amount: data.integer('totalRefund'),
+        amount: data.money('totalRefund'),
         caption: '${context.l10n.returnsLabel}: ${formatNumber(data.integer('totalCount'))}',
       ),
     );
@@ -224,7 +227,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                   Text(parent.str('partyName', kind.partyLabel), style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   Text('${_refOf(kind, parent)} · ${formatDate(row.date('returnDate'))}', style: context.text.bodySmall),
                   const SizedBox(height: Insets.md),
-                  MoneyText(row.integer('totalRefundAmount'), style: context.text.headlineSmall, weight: FontWeight.w800),
+                  MoneyText(row.money('totalRefundAmount'), style: context.text.headlineSmall, weight: FontWeight.w800),
                   Text(context.l10n.refundedLower),
                   if (row.strOrNull('reason') != null) ...[const SizedBox(height: Insets.sm), Text(context.l10n.reasonLine(row.str('reason')))],
                   if (row.str('type', 'refund') != 'refund') ...[
@@ -305,11 +308,11 @@ class ReturnDetailScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
                       subtitle: Text([
-                        'Qty ${formatNumber(line.integer('quantity'))}',
+                        'Qty ${formatNumber(line.qty('quantity'))}',
                         if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
                         if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
                       ].join(' · ')),
-                      trailing: MoneyText(line.integer('refundAmount'), style: context.text.bodyLarge),
+                      trailing: MoneyText(line.money('refundAmount'), style: context.text.bodyLarge),
                     ),
                 ]),
               ),
@@ -331,7 +334,7 @@ class _ExchangeTakenCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final exchange = row.obj('exchangeSale');
-    final difference = row.integer('exchangeDifference');
+    final difference = row.money('exchangeDifference');
     return SectionCard(
       title: l10n.itemsTakenInstead,
       child: Column(children: [
@@ -340,15 +343,15 @@ class _ExchangeTakenCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(line.str('itemName', l10n.item)),
             subtitle: Text([
-              '${l10n.quantity} ${formatNumber(line.integer('quantity'))} × ${formatMoney(line.integer('price'))}',
+              '${l10n.quantity} ${formatNumber(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
               if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
               if (line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
             ].join(' · ')),
-            trailing: MoneyText(line.integer('total'), style: context.text.bodyLarge),
+            trailing: MoneyText(line.money('total'), style: context.text.bodyLarge),
           ),
         const Divider(),
-        KeyValueRow(l10n.creditForReturn, formatMoney(row.integer('totalRefundAmount'))),
-        KeyValueRow(l10n.newGoods, formatMoney(exchange.integer('total'))),
+        KeyValueRow(l10n.creditForReturn, formatMoney(row.money('totalRefundAmount'))),
+        KeyValueRow(l10n.newGoods, formatMoney(exchange.money('total'))),
         KeyValueRow(
           difference > 0
               ? l10n.customerPays
@@ -358,7 +361,7 @@ class _ExchangeTakenCard extends StatelessWidget {
           formatMoney(difference.abs()),
           emphasize: true,
         ),
-        if (difference > 0) KeyValueRow(l10n.collectedNow, formatMoney(exchange.integer('receivedAmount'))),
+        if (difference > 0) KeyValueRow(l10n.collectedNow, formatMoney(exchange.money('receivedAmount'))),
       ]),
     );
   }
@@ -389,14 +392,19 @@ class NewReturnScreen extends ConsumerStatefulWidget {
 }
 
 class _ReturnLine {
-  _ReturnLine(this.source) : refund = source.integer('price');
+  _ReturnLine(this.source) : refund = source.money('price');
   final Json source;
-  int quantity = 0;
-  int refund;
+
+  /// May be a fraction of the unit sold by weight or length (0.5 kg).
+  Qty quantity = 0;
+  Money refund;
   String condition = 'resellable';
   final serials = <String>{};
 
-  int get maxQty => source.integer('returnableQty');
+  Qty get maxQty => source.qty('returnableQty');
+
+  /// What this line refunds, rounded the way the server rounds it.
+  Money get refundAmount => roundMoney(quantity * refund);
 
   /// The exact sale line, so two lines of the same item stay apart on the
   /// server (older invoices have none and fall back to item matching).
@@ -415,8 +423,8 @@ class _ReturnLine {
 class _ExchangeLine {
   _ExchangeLine(this.item) : price = item.salePrice;
   final Item item;
-  int quantity = 1;
-  int price;
+  Qty quantity = 1;
+  Money price;
   final serials = <String>{};
 
   bool get tracksSerials => item.serialNoTracking;
@@ -428,10 +436,10 @@ class _ExchangeLine {
     serials
       ..clear()
       ..addAll(picked);
-    quantity = serials.isEmpty ? 1 : serials.length;
+    quantity = serials.isEmpty ? 1 : serials.length.toDouble();
   }
 
-  int get total => quantity * price;
+  Money get total => roundMoney(quantity * price);
 }
 
 class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
@@ -485,13 +493,13 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
     }
   }
 
-  int get _totalRefund => _lines.fold(0, (sum, l) => sum + l.quantity * l.refund);
+  Money get _totalRefund => roundMoney(_lines.fold<double>(0, (sum, l) => sum + l.refundAmount));
 
   /// What the customer takes instead; 0 on a plain refund.
-  int get _exchangeTotal => _exchange ? _exchangeLines.fold(0, (sum, l) => sum + l.total) : 0;
+  Money get _exchangeTotal => _exchange ? roundMoney(_exchangeLines.fold<double>(0, (sum, l) => sum + l.total)) : 0;
 
   /// Positive: the customer pays the difference. Negative: the store owes it.
-  int get _difference => _exchangeTotal - _totalRefund;
+  Money get _difference => roundMoney(_exchangeTotal - _totalRefund);
 
   bool get _canSubmit =>
       _totalRefund > 0 && (!_exchange || _exchangeLines.isNotEmpty);
@@ -572,7 +580,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
     }
     final unpicked = _exchange ? _exchangeLines.where((l) => l.needsSerials).firstOrNull : null;
     if (unpicked != null) {
-      showInfo(context, context.l10n.pickSerialsFor(unpicked.quantity, unpicked.item.name));
+      showInfo(context, context.l10n.pickSerialsFor(unpicked.quantity.round(), unpicked.item.name));
       await _pickExchangeSerials(unpicked);
       return;
     }
@@ -591,9 +599,9 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
             'itemId': line.source.str('itemId'),
             if (line.saleItemId != null) 'saleItemId': line.saleItemId,
             if (widget.kind.isSales) 'itemName': line.source.str('itemName'),
-            'quantity': line.quantity,
-            'unitPrice': line.refund,
-            'refundAmount': line.quantity * line.refund,
+            'quantity': jsonQty(line.quantity),
+            'unitPrice': jsonNumber(line.refund),
+            'refundAmount': jsonNumber(line.refundAmount),
             if (widget.kind.isSales) 'condition': line.condition,
             if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
           },
@@ -605,8 +613,8 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
               {
                 'itemId': line.item.id,
                 'itemName': line.item.name,
-                'quantity': line.quantity,
-                'unitPrice': line.price,
+                'quantity': jsonQty(line.quantity),
+                'unitPrice': jsonNumber(line.price),
                 if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
                 if (line.item.defaultWarranty != null) ...{
                   'warrantyLabel': line.item.defaultWarranty!.label,
@@ -614,7 +622,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                 },
               },
           ],
-          if (collected > 0) 'receivedAmount': collected,
+          if (collected > 0) 'receivedAmount': jsonNumber(collected),
         },
     };
     final ok = await runTask(
@@ -668,7 +676,7 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
               child: ListTile(
                 title: Text(parent.str('partyName', parent.str('billingName', kind.partyLabel)), style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${_refOf(kind, parent)} · ${formatDate(parent.date(kind.isSales ? 'saleDate' : 'purchaseDate'))}'),
-                trailing: MoneyText(parent.integer('total')),
+                trailing: MoneyText(parent.money('total')),
               ),
             ),
             if (kind.isSales) ...[
@@ -818,12 +826,12 @@ class _ReturnLineCard extends StatelessWidget {
           children: [
             Row(children: [
               Expanded(child: Text(source.str('itemName'), style: const TextStyle(fontWeight: FontWeight.w600))),
-              Text(formatMoney(source.integer('price'))),
+              Text(formatMoney(source.money('price'))),
             ]),
             Text(
               disabled
                   ? context.l10n.alreadyFullyReturned
-                  : context.l10n.canReturnOf('${line.maxQty}${source.strOrNull('unit') == null ? '' : ' ${source.str('unit')}'}', source.integer(isSales ? 'soldQty' : 'purchasedQty')),
+                  : context.l10n.canReturnOf('${formatQuantity(line.maxQty)}${source.strOrNull('unit') == null ? '' : ' ${source.str('unit')}'}', source.qty(isSales ? 'soldQty' : 'purchasedQty')),
               style: context.text.bodySmall,
             ),
             if (!disabled) ...[
@@ -837,7 +845,7 @@ class _ReturnLineCard extends StatelessWidget {
                       onSelected: (selected) {
                         if (selected && line.serials.length >= line.maxQty) return;
                         selected ? line.serials.add(serial) : line.serials.remove(serial);
-                        line.quantity = line.serials.length;
+                        line.quantity = line.serials.length.toDouble();
                         onChanged();
                       },
                     ),
@@ -847,17 +855,31 @@ class _ReturnLineCard extends StatelessWidget {
                   IconButton.outlined(
                     onPressed: line.quantity > 0
                         ? () {
-                            line.quantity--;
+                            line.quantity = math.max(0, roundQty(line.quantity - 1));
                             onChanged();
                           }
                         : null,
                     icon: const Icon(AppIcons.remove),
                   ),
-                  SizedBox(width: 44, child: Text(formatQuantity(line.quantity), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+                  // Tap to type a part of a unit (0.5 kg); the buttons move
+                  // one whole unit at a time.
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () async {
+                      final typed = await _askReturnQuantity(context, line.quantity, line.maxQty);
+                      if (typed == null) return;
+                      line.quantity = typed;
+                      onChanged();
+                    },
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+                      child: Center(child: Text(formatQuantity(line.quantity), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium))),
+                    ),
+                  ),
                   IconButton.outlined(
                     onPressed: line.quantity < line.maxQty
                         ? () {
-                            line.quantity++;
+                            line.quantity = math.min(line.maxQty, roundQty(line.quantity + 1));
                             onChanged();
                           }
                         : null,
@@ -884,11 +906,36 @@ class _ReturnLineCard extends StatelessWidget {
   }
 }
 
+/// A quantity typed in for a return line, kept within what can still come
+/// back. Null when the dialog is dismissed or nothing usable was typed.
+Future<Qty?> _askReturnQuantity(BuildContext context, Qty current, Qty max) async {
+  final controller = TextEditingController(text: current == 0 ? '' : quantityInputText(current));
+  final typed = await showDialog<Qty>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(dialogContext.l10n.quantity),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [DigitsInputFormatter.quantity],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, parseQuantity(controller.text)), child: Text(dialogContext.l10n.ok)),
+      ],
+    ),
+  );
+  controller.dispose();
+  if (typed == null || typed < 0) return null;
+  return math.min(max, typed);
+}
+
 /// One half of the exchange maths, above the action bar.
 class _MiniTotal extends StatelessWidget {
   const _MiniTotal({required this.label, required this.amount});
   final String label;
-  final int amount;
+  final Money amount;
 
   @override
   Widget build(BuildContext context) {
@@ -1027,7 +1074,7 @@ Future<void> receiveReplacementSheet(BuildContext context, WidgetRef ref, String
         const SizedBox(height: Insets.md),
         for (final line in lines) ...[
           Text(
-            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${formatNumber(line.integer('quantity'))}',
+            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${formatNumber(line.qty('quantity'))}',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: Insets.xs),
@@ -1065,8 +1112,8 @@ Future<void> receiveReplacementSheet(BuildContext context, WidgetRef ref, String
       for (final line in lines)
         {
           'itemId': line.str('itemId'),
-          'quantity': line.integer('quantity'),
-          if (parseMoney(cost.text) > 0) 'costPrice': parseMoney(cost.text),
+          'quantity': jsonQty(line.qty('quantity')),
+          if (parseMoney(cost.text) > 0) 'costPrice': jsonNumber(parseMoney(cost.text)),
           if (serials[line.str('id')]!.text.trim().isNotEmpty)
             'serialNo': serials[line.str('id')]!.text.trim(),
         },

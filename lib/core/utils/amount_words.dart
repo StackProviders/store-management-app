@@ -1,12 +1,25 @@
-/// A whole Taka amount in words for invoices, in the Bangladeshi system
-/// (hundred, thousand, lakh, crore): "One thousand two hundred fifty",
-/// "এক হাজার দুইশত পঞ্চাশ". Negative amounts read as their absolute value.
-String amountInWords(int amount, {required bool bangla}) {
-  final n = amount.abs();
+import '../../l10n/app_localizations.dart';
+
+/// The whole taka of an amount in words for invoices, in the Bangladeshi
+/// system (hundred, thousand, lakh, crore): "One thousand two hundred fifty",
+/// "এক হাজার দুইশত পঞ্চাশ". Negative amounts read as their absolute value;
+/// the paisa, if any, are [paisaOf] and read with [paisaInWords].
+String amountInWords(num amount, {required bool bangla}) {
+  final n = _paisa(amount) ~/ 100;
   if (n == 0) return bangla ? 'শূন্য' : 'Zero';
   final words = bangla ? _bangla(n) : _english(n);
   return bangla ? words : words[0].toUpperCase() + words.substring(1);
 }
+
+/// The paisa of an amount, 0 to 99: 50 for ৳42.50, 0 for ৳42.
+int paisaOf(num amount) => _paisa(amount) % 100;
+
+/// 1 to 99 paisa in words: "fifty", "পঞ্চাশ".
+String paisaInWords(int paisa, {required bool bangla}) =>
+    bangla ? _banglaUnder100[paisa % 100] : _englishUnder100(paisa % 100);
+
+/// The whole amount in paisa, rounded to the nearest one.
+int _paisa(num amount) => (amount.abs() * 100).round();
 
 const _crore = 10000000;
 const _lakh = 100000;
@@ -54,3 +67,12 @@ const _banglaUnder100 = [
   'আশি', 'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'ঊননব্বই',
   'নব্বই', 'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই',
 ];
+
+/// An amount in words as an invoice prints it: "One thousand two hundred
+/// fifty taka only", and with paisa "Forty-two taka and fifty paisa only" /
+/// "বিয়াল্লিশ টাকা পঞ্চাশ পয়সা মাত্র".
+String moneyInWords(num amount, {required bool bangla, required AppLocalizations l10n}) {
+  final taka = amountInWords(amount, bangla: bangla);
+  final paisa = paisaOf(amount);
+  return paisa == 0 ? l10n.pdfTakaOnly(taka) : l10n.pdfTakaPaisaOnly(taka, paisaInWords(paisa, bangla: bangla));
+}

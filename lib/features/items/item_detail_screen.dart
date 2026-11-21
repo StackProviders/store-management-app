@@ -184,7 +184,7 @@ class _ItemBody extends ConsumerWidget {
                   if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatMoney(item.maxSalePrice)),
                   if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
                   if (item.secondaryUnit != null && item.conversionRate != null)
-                    KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${item.conversionRate} ${item.secondaryUnit!.shortName}'),
+                    KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
                   if (item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
                   for (final field in item.customFieldValues.entries)
                     if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
@@ -269,15 +269,15 @@ class _ItemBody extends ConsumerWidget {
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
                                 leading: Icon(
-                                  row.integer('change') >= 0 ? AppIcons.moneyIn : AppIcons.moneyOut,
-                                  color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
+                                  row.qty('change') >= 0 ? AppIcons.moneyIn : AppIcons.moneyOut,
+                                  color: row.qty('change') >= 0 ? context.status.success : context.status.danger,
                                 ),
                                 title: Text('${humanize(row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
                                 subtitle: Text([formatDateTime(row.date('createdAt')), if (row.strOrNull('partyName') != null) row.str('partyName')].join(' · ')),
                                 trailing: Text(
-                                  '${row.integer('change') > 0 ? '+' : ''}${stockAmount(item, row.integer('change'))}',
+                                  '${row.qty('change') > 0 ? '+' : ''}${stockAmount(item, row.qty('change'))}',
                                   style: moneyStyle(context.text.bodyLarge).copyWith(
-                                    color: row.integer('change') >= 0 ? context.status.success : context.status.danger,
+                                    color: row.qty('change') >= 0 ? context.status.success : context.status.danger,
                                   ),
                                 ),
                               ),

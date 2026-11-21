@@ -821,7 +821,7 @@
         "type": "String"
       },
       "count": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -917,7 +917,7 @@
   "@allCount": {
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -1501,7 +1501,7 @@
         "type": "String"
       },
       "total": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -1655,7 +1655,7 @@
   "@productStats": {
     "placeholders": {
       "quantity": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       },
       "orders": {
@@ -2325,6 +2325,17 @@
   "pdfPaidAmount": "Paid",
   "pdfInWords": "In words",
   "pdfTakaOnly": "{words} taka only",
+  "pdfTakaPaisaOnly": "{taka} taka and {paisa} paisa only",
+  "@pdfTakaPaisaOnly": {
+    "placeholders": {
+      "taka": {
+        "type": "String"
+      },
+      "paisa": {
+        "type": "String"
+      }
+    }
+  },
   "@pdfTakaOnly": {
     "placeholders": {
       "words": {
@@ -3008,7 +3019,7 @@
   "@shareOutStock": {
     "placeholders": {
       "total": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -3017,7 +3028,7 @@
   "@stockLeftToPlace": {
     "placeholders": {
       "left": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -3026,7 +3037,7 @@
   "@stockOverPlaced": {
     "placeholders": {
       "over": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }
@@ -3046,7 +3057,7 @@
   "@unassignedStockNote": {
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "num",
         "format": "decimalPattern"
       }
     }

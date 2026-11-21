@@ -62,7 +62,7 @@ Future<void> _pump(WidgetTester tester, {String role = 'owner', Map<String, Obje
           initialType: state.uri.queryParameters['type'] ?? 'product',
           initialCode: state.uri.queryParameters['code'],
           initialName: state.uri.queryParameters['name'],
-          initialSalePrice: int.tryParse(state.uri.queryParameters['price'] ?? ''),
+          initialSalePrice: double.tryParse(state.uri.queryParameters['price'] ?? ''),
           returnCreated: state.uri.queryParameters['pick'] == '1',
         ),
       ),

@@ -137,7 +137,7 @@ class _PaymentSummary extends ConsumerWidget {
       data: (d) => SummaryStrip(
         icon: type == 'IN' ? AppIcons.moneyIn : AppIcons.moneyOut,
         label: type == 'IN' ? context.l10n.totalReceived : context.l10n.totalPaid,
-        amount: d.integer('totalAmount'),
+        amount: d.money('totalAmount'),
         caption: context.l10n.paymentsCount(d.integer('count')),
       ),
     );
@@ -279,7 +279,7 @@ class InvoicePaymentHistory extends StatelessWidget {
   });
 
   final String initialLabel;
-  final int initialAmount;
+  final Money initialAmount;
   final String? initialMethod;
   final DateTime? initialDate;
   final List<InvoicePayment> payments;
@@ -287,7 +287,7 @@ class InvoicePaymentHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget row({required IconData icon, required String title, required String subtitle, required int amount, VoidCallback? onTap}) {
+    Widget row({required IconData icon, required String title, required String subtitle, required Money amount, VoidCallback? onTap}) {
       return ListTile(
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: Insets.sm),
@@ -369,7 +369,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
   bool _loadingDue = false;
 
   /// Invoice id → amount applied to it.
-  final _allocations = <String, int>{};
+  final _allocations = <String, Money>{};
 
   /// The amount is the sum of the picked invoices until the user types one.
   bool _amountFollowsInvoices = true;
@@ -377,7 +377,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
   final _key = IdempotencyKey();
 
   bool get _isEdit => widget.editId != null;
-  int get _allocated => _allocations.values.fold(0, (sum, value) => sum + value);
+  Money get _allocated => roundMoney(_allocations.values.fold<double>(0, (sum, value) => sum + value));
 
   @override
   void initState() {
@@ -420,7 +420,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     try {
       final p = Payment.fromJson(await ref.read(apiClientProvider).getJson('/payments/${widget.editId}'));
       _type = p.type;
-      _amount.text = '${p.amount}';
+      _amount.text = moneyInputText(p.amount);
       _amountFollowsInvoices = false;
       _receipt.text = p.receiptNo ?? '';
       _reference.text = p.referenceNumber ?? '';
@@ -467,12 +467,12 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
         _allocations.clear();
         // Editing: start from how the payment is split now.
         for (final invoice in invoices) {
-          if (invoice.integer('allocated') > 0) _allocations[invoice.str('id')] = invoice.integer('allocated');
+          if (invoice.money('allocated') > 0) _allocations[invoice.str('id')] = invoice.money('allocated');
         }
         final focus = invoices.where((i) => i.str('id') == widget.focusSaleId).firstOrNull;
         if (!_isEdit && focus != null && _amount.text.isEmpty) {
-          _allocations[focus.str('id')] = focus.integer('due');
-          _amount.text = '${focus.integer('due')}';
+          _allocations[focus.str('id')] = focus.money('due');
+          _amount.text = moneyInputText(focus.money('due'));
         }
       });
     } catch (_) {
@@ -484,21 +484,21 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
 
   void _toggleInvoice(Json invoice, bool on) {
     final id = invoice.str('id');
-    final due = invoice.integer('due');
+    final due = invoice.money('due');
     setState(() {
       if (!on) {
         _allocations.remove(id);
       } else if (_amountFollowsInvoices) {
         _allocations[id] = due;
       } else {
-        _allocations[id] = (parseMoney(_amount.text) - _allocated).clamp(0, due);
+        _allocations[id] = roundMoney((parseMoney(_amount.text) - _allocated).clamp(0, due));
       }
-      if (_amountFollowsInvoices) _amount.text = _allocated == 0 ? '' : '$_allocated';
+      if (_amountFollowsInvoices) _amount.text = _allocated == 0 ? '' : moneyInputText(_allocated);
     });
   }
 
   /// A typed amount is kept as typed and spread over the picked invoices.
-  void _onAmountChanged([int? _]) {
+  void _onAmountChanged([Money? _]) {
     setState(() {
       _amountFollowsInvoices = _amount.text.trim().isEmpty;
       _refit(parseMoney(_amount.text));
@@ -507,14 +507,14 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
 
   /// Spreads a typed amount over the picked invoices, oldest first; whatever
   /// is left stays an advance.
-  void _refit(int amount) {
+  void _refit(Money amount) {
     var left = amount;
     for (final invoice in _dueInvoices) {
       final id = invoice.str('id');
       if (!_allocations.containsKey(id)) continue;
-      final pay = left.clamp(0, invoice.integer('due'));
+      final pay = roundMoney(left.clamp(0, invoice.money('due')));
       _allocations[id] = pay;
-      left -= pay;
+      left = roundMoney(left - pay);
     }
   }
 
@@ -525,9 +525,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       _allocations.clear();
       for (final invoice in _dueInvoices) {
         if (left <= 0) break;
-        final pay = left.clamp(0, invoice.integer('due'));
+        final pay = roundMoney(left.clamp(0, invoice.money('due')));
         _allocations[invoice.str('id')] = pay;
-        left -= pay;
+        left = roundMoney(left - pay);
       }
     });
   }
@@ -536,9 +536,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     setState(() {
       _allocations
         ..clear()
-        ..addEntries(_dueInvoices.map((i) => MapEntry(i.str('id'), i.integer('due'))));
+        ..addEntries(_dueInvoices.map((i) => MapEntry(i.str('id'), i.money('due'))));
       _amountFollowsInvoices = true;
-      _amount.text = '$_allocated';
+      _amount.text = moneyInputText(_allocated);
     });
   }
 
@@ -561,12 +561,12 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     }
     final allocations = [
       for (final invoice in _dueInvoices)
-        if ((_allocations[invoice.str('id')] ?? 0) > 0) {'id': invoice.str('id'), 'amount': _allocations[invoice.str('id')]},
+        if ((_allocations[invoice.str('id')] ?? 0) > 0) {'id': invoice.str('id'), 'amount': jsonNumber(_allocations[invoice.str('id')]!)},
     ];
     final body = {
       'type': _type,
       'partyId': _party!.id,
-      'amount': amount,
+      'amount': jsonNumber(amount),
       'paymentMethod': _method,
       'paymentDate': _date.toUtc().toIso8601String(),
       'receiptNo': _receipt.text.trim().isEmpty ? null : _receipt.text.trim(),
@@ -613,7 +613,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final amount = parseMoney(_amount.text);
     final allocated = _allocated;
-    final totalDue = _dueInvoices.fold(0, (sum, i) => sum + i.integer('due'));
+    final totalDue = roundMoney(_dueInvoices.fold<double>(0, (sum, i) => sum + i.money('due')));
     final needsReference = paymentMethodNeedsReference(_method);
     final l10n = context.l10n;
     return Scaffold(
@@ -674,7 +674,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
               child: ActionChip(
                 label: Text(l10n.fullBalance(formatMoney(_party!.balance))),
                 onPressed: () {
-                  _amount.text = '${_party!.balance}';
+                  _amount.text = moneyInputText(_party!.balance);
                   _onAmountChanged();
                 },
               ),
@@ -738,7 +738,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
                 child: _AllocationSummary(
                   allocated: allocated,
                   count: _allocations.values.where((v) => v > 0).length,
-                  advance: amount - allocated,
+                  advance: roundMoney(amount - allocated),
                   overAllocated: allocated > amount,
                 ),
               ),
@@ -783,13 +783,13 @@ class _DueInvoiceTile extends StatelessWidget {
   const _DueInvoiceTile({required this.invoice, required this.selected, required this.applying, required this.onChanged});
   final Json invoice;
   final bool selected;
-  final int applying;
+  final Money applying;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final due = invoice.integer('due');
+    final due = invoice.money('due');
     final description = invoice.str('description');
     return InkWell(
       onTap: () => onChanged(!selected),
@@ -810,7 +810,7 @@ class _DueInvoiceTile extends StatelessWidget {
                     Text('${invoice.str('invoiceNumber')} · ${formatDate(invoice.date('date'))}', style: const TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(
-                      l10n.invoiceTotalPaid(formatMoney(invoice.integer('total')), formatMoney(invoice.integer('receivedAmount'))),
+                      l10n.invoiceTotalPaid(formatMoney(invoice.money('total')), formatMoney(invoice.money('receivedAmount'))),
                       style: context.text.bodySmall,
                     ),
                     if (description.isNotEmpty)
@@ -850,9 +850,9 @@ class _DueInvoiceTile extends StatelessWidget {
 /// "৳X on N invoices · ৳Y stays as advance" under the invoice list.
 class _AllocationSummary extends StatelessWidget {
   const _AllocationSummary({required this.allocated, required this.count, required this.advance, required this.overAllocated});
-  final int allocated;
+  final Money allocated;
   final int count;
-  final int advance;
+  final Money advance;
   final bool overAllocated;
 
   @override

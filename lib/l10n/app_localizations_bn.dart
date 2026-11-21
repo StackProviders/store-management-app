@@ -1402,7 +1402,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get wholesale => 'পাইকারি';
 
   @override
-  String wholesaleWithMin(String price, int count) {
+  String wholesaleWithMin(String price, num count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
@@ -1535,7 +1535,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pickSerialsToAdjust => 'অন্তত একটি সিরিয়াল বাছুন';
 
   @override
-  String allCount(int count) {
+  String allCount(num count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
@@ -2489,7 +2489,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get alreadyFullyReturned => 'পুরোটা আগেই ফেরত হয়েছে';
 
   @override
-  String canReturnOf(String quantity, int total) {
+  String canReturnOf(String quantity, num total) {
     final intl.NumberFormat totalNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
@@ -2774,7 +2774,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get topCustomers => 'সেরা কাস্টমার';
 
   @override
-  String productStats(int quantity, int orders) {
+  String productStats(num quantity, int orders) {
     final intl.NumberFormat quantityNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String quantityString = quantityNumberFormat.format(quantity);
@@ -3910,6 +3910,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String pdfTakaPaisaOnly(String taka, String paisa) {
+    return '$taka টাকা $paisa পয়সা মাত্র';
+  }
+
+  @override
   String get pdfPaymentMethod => 'পেমেন্ট মাধ্যম';
 
   @override
@@ -5027,7 +5032,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chooseCombinationFirst => 'আগে কম্বিনেশন বাছুন';
 
   @override
-  String shareOutStock(int total) {
+  String shareOutStock(num total) {
     final intl.NumberFormat totalNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String totalString = totalNumberFormat.format(total);
@@ -5036,7 +5041,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String stockLeftToPlace(int left) {
+  String stockLeftToPlace(num left) {
     final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
     );
@@ -5046,7 +5051,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String stockOverPlaced(int over) {
+  String stockOverPlaced(num over) {
     final intl.NumberFormat overNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
     );
@@ -5077,7 +5082,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String unassignedStockNote(int count) {
+  String unassignedStockNote(num count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);

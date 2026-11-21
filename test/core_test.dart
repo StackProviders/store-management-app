@@ -19,7 +19,7 @@ import 'package:store_management_app/features/items/category_picker.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 
-Item _item(String id, String name, {String? code, int price = 100, String type = 'product', int stock = 5, int? rate, Unit? secondary, Json? custom}) =>
+Item _item(String id, String name, {String? code, Money price = 100, String type = 'product', Qty stock = 5, Qty? rate, Unit? secondary, Json? custom}) =>
     Item(
       id: id,
       name: name,
@@ -341,7 +341,7 @@ void main() {
     test('splits the amount so it sums exactly', () {
       final schedule = buildLoanSchedule(type: 'installment', totalAmount: 1000, count: 3, frequency: 'monthly', start: DateTime(2026, 1, 31));
       expect(schedule.map((e) => e.amount), [334, 333, 333]);
-      expect(schedule.fold<int>(0, (s, e) => s + e.amount), 1000);
+      expect(schedule.fold<double>(0, (s, e) => s + e.amount), 1000);
     });
 
     test('interest-only loans charge per-period interest', () {

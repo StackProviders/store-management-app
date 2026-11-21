@@ -68,7 +68,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final range = report.obj('range');
     final canProfit = report.boolean('canViewProfit');
     String esc(Object value) {
-      final text = value.toString();
+      // Numbers as a spreadsheet reads them: 1250, 42.5, 1.125 (never 1250.0).
+      final text = value is num ? jsonNumber(value, places: 3).toString() : value.toString();
       return RegExp(r'[",\n]').hasMatch(text) ? '"${text.replaceAll('"', '""')}"' : text;
     }
 
@@ -76,25 +77,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       'Sales Report,${range.str('from')} to ${range.str('to')}',
       '',
       'Summary',
-      'Revenue,${summary.integer('revenue')}',
-      if (canProfit) ...['Cost of Goods,${summary.integer('cost')}', 'Gross Profit,${summary.integer('profit')}', 'Profit Margin %,${summary.dbl('margin').toStringAsFixed(2)}'],
+      'Revenue,${esc(summary.money('revenue'))}',
+      if (canProfit) ...['Cost of Goods,${esc(summary.money('cost'))}', 'Gross Profit,${esc(summary.money('profit'))}', 'Profit Margin %,${summary.dbl('margin').toStringAsFixed(2)}'],
       'Orders,${summary.integer('orders')}',
-      'Items Sold,${summary.integer('itemsSold')}',
+      'Items Sold,${esc(summary.qty('itemsSold'))}',
       'Avg Order Value,${summary.dbl('avgOrderValue').toStringAsFixed(2)}',
-      'Discounts,${summary.integer('discount')}',
-      'Tax,${summary.integer('tax')}',
-      'Amount Due,${summary.integer('due')}',
-      'Returns,${summary.integer('returnsAmount')}',
+      'Discounts,${esc(summary.money('discount'))}',
+      'Tax,${esc(summary.money('tax'))}',
+      'Amount Due,${esc(summary.money('due'))}',
+      'Returns,${esc(summary.money('returnsAmount'))}',
       '',
       ['Product', 'Quantity', 'Orders', 'Revenue', if (canProfit) ...['Cost', 'Profit', 'Margin %'], 'Due (apportioned)'].map(esc).join(','),
       for (final p in report.objList('products'))
         [
           p.str('name'),
-          p.integer('quantity'),
+          p.qty('quantity'),
           p.integer('orders'),
-          p.integer('revenue'),
-          if (canProfit) ...[p.integer('cost'), p.integer('profit'), p.dbl('margin').toStringAsFixed(2)],
-          p.integer('due'),
+          p.money('revenue'),
+          if (canProfit) ...[p.money('cost'), p.money('profit'), p.dbl('margin').toStringAsFixed(2)],
+          p.money('due'),
         ].map(esc).join(','),
       // The other two breakdowns follow, so one file answers the same three
       // questions the detailed report does rather than only the first.
@@ -104,8 +105,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         for (final c in report.objList('categories'))
           [
             c.str('label'),
-            c.integer('revenue'),
-            if (canProfit) c.integer('profit'),
+            c.money('revenue'),
+            if (canProfit) c.money('profit'),
             c.dbl('share').toStringAsFixed(2),
           ].map(esc).join(','),
       ],
@@ -116,9 +117,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           [
             c.str('name'),
             c.integer('orders'),
-            c.integer('revenue'),
-            if (canProfit) c.integer('profit'),
-            c.integer('due'),
+            c.money('revenue'),
+            if (canProfit) c.money('profit'),
+            c.money('due'),
           ].map(esc).join(','),
       ],
     ];
@@ -243,23 +244,23 @@ class _ReportBody extends StatelessWidget {
         LayoutBuilder(builder: (context, c) {
           final w = (c.maxWidth - Insets.sm) / 2;
           return Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
-            SizedBox(width: w, child: KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.integer('revenue'))), caption: delta('revenue'))),
+            SizedBox(width: w, child: KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.money('revenue'))), caption: delta('revenue'))),
             if (canProfit)
               SizedBox(
                 width: w,
                 child: KpiCard(
                   label: l10n.profit,
                   tone: Tone.success,
-                  value: Text(formatMoneyCompact(summary.integer('profit'))),
+                  value: Text(formatMoneyCompact(summary.money('profit'))),
                   caption: l10n.marginPercent(formatNumber(summary.dbl('margin'), digits: 1)),
                 ),
               ),
             SizedBox(width: w, child: KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders'))),
             SizedBox(width: w, child: KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),),
-            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatNumber(summary.integer('itemsSold'))))),
-            SizedBox(width: w, child: KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.integer('due'))))),
-            SizedBox(width: w, child: KpiCard(label: l10n.returnsLabel, tone: Tone.danger, value: Text(formatMoneyCompact(summary.integer('returnsAmount'))), caption: l10n.returnsCount(summary.integer('returnsCount')))),
-            SizedBox(width: w, child: KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.integer('netRevenue'))))),
+            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatNumber(summary.qty('itemsSold'))))),
+            SizedBox(width: w, child: KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.money('due'))))),
+            SizedBox(width: w, child: KpiCard(label: l10n.returnsLabel, tone: Tone.danger, value: Text(formatMoneyCompact(summary.money('returnsAmount'))), caption: l10n.returnsCount(summary.integer('returnsCount')))),
+            SizedBox(width: w, child: KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.money('netRevenue'))))),
           ]);
         }),
         if (trend.isNotEmpty) ...[
@@ -340,8 +341,8 @@ class _ReportBody extends StatelessWidget {
                 ListTile(
                   dense: true,
                   title: Text(p.str('name'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text([l10n.productStats(p.integer('quantity'), p.integer('orders')), if (canProfit) l10n.marginPercent(formatNumber(p.dbl('margin')))].join(' · ')),
-                  trailing: MoneyText(p.integer('revenue'), style: context.text.bodyMedium),
+                  subtitle: Text([l10n.productStats(p.qty('quantity'), p.integer('orders')), if (canProfit) l10n.marginPercent(formatNumber(p.dbl('margin')))].join(' · ')),
+                  trailing: MoneyText(p.money('revenue'), style: context.text.bodyMedium),
                 ),
             ]),
           ),
@@ -360,7 +361,7 @@ class _ReportBody extends StatelessWidget {
                   leading: AppAvatar(label: c.str('name'), size: 32),
                   title: Text(c.str('name')),
                   subtitle: Text(l10n.ordersCount(c.integer('orders'))),
-                  trailing: MoneyText(c.integer('revenue'), style: context.text.bodyMedium),
+                  trailing: MoneyText(c.money('revenue'), style: context.text.bodyMedium),
                 ),
             ]),
           ),
@@ -393,7 +394,7 @@ class _Breakdown extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(label == null ? slice.str('label') : label!(slice.str('label')))),
-                    Text(formatMoney(slice.integer('revenue')), style: moneyStyle(context.text.bodyMedium)),
+                    Text(formatMoney(slice.money('revenue')), style: moneyStyle(context.text.bodyMedium)),
                     const SizedBox(width: Insets.sm),
                     SizedBox(width: 44, child: Text('${formatNumber(slice.dbl('share'))}%', textAlign: TextAlign.right, style: context.text.bodySmall)),
                   ]),

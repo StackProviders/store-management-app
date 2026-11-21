@@ -357,17 +357,17 @@ class _SalesSummary extends ConsumerWidget {
       orElse: () => const SizedBox(height: Insets.sm),
       data: (data) => SummaryStrip(
         label: '${l10n.totalSales} · $rangeLabel',
-        amount: data.integer('totalSalesAmount'),
+        amount: data.money('totalSalesAmount'),
         // Just the invoice count. The returned total used to sit beside it and
         // pushed the line into a second row, which reads as a broken heading
         // rather than a figure worth having there — and a return already shows
         // on the invoice it belongs to, and again on that sale's own page.
         caption: l10n.invoicesCount(data.integer('totalCount')),
         stats: [
-          SummaryStat(l10n.received, data.integer('receivedAmount'),
+          SummaryStat(l10n.received, data.money('receivedAmount'),
               color: context.status.success, selected: payment == 'paid', onTap: () => onPayment('paid')),
-          SummaryStat(l10n.due, data.integer('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
-          if (showProfit && data.containsKey('profit')) SummaryStat(l10n.profit, data.integer('profit'), color: context.colors.primary),
+          SummaryStat(l10n.due, data.money('balance'), color: context.status.warning, selected: payment == 'due', onTap: () => onPayment('due')),
+          if (showProfit && data.containsKey('profit')) SummaryStat(l10n.profit, data.money('profit'), color: context.colors.primary),
         ],
       ),
     );

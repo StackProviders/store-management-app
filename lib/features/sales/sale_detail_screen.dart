@@ -200,7 +200,7 @@ class _ProfitRow extends StatelessWidget {
   const _ProfitRow({required this.sale, required this.profit});
 
   final Sale sale;
-  final int profit;
+  final Money profit;
 
   @override
   Widget build(BuildContext context) {

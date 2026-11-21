@@ -81,7 +81,7 @@ Future<Uint8List> buildPaymentReceiptPdf(Payment payment, {required String store
                 kit.text(formatMoney(payment.amount), size: 18, bold: true, color: PdfInk.brand),
               ]),
               pw.SizedBox(height: 4),
-              kit.text('${l10n.pdfInWords}: ${l10n.pdfTakaOnly(amountInWords(payment.amount, bangla: _bangla))}', size: 9, color: PdfInk.muted),
+              kit.text('${l10n.pdfInWords}: ${moneyInWords(payment.amount, bangla: _bangla, l10n: l10n)}', size: 9, color: PdfInk.muted),
             ]),
           ),
           pw.SizedBox(height: 12),
@@ -111,14 +111,14 @@ class StatementRow {
   final DateTime? date;
   final String type;
   final String reference;
-  final int amount;
+  final Money amount;
   final String? status;
 
   factory StatementRow.fromJson(Json json) => StatementRow(
         date: json.date('date'),
         type: json.str('type'),
         reference: json.str('reference', '—'),
-        amount: json.integer('amount'),
+        amount: json.money('amount'),
         status: json.strOrNull('status'),
       );
 
@@ -327,8 +327,8 @@ Future<Uint8List> buildExchangeSlipPdf(Json ret, {required String storeName, Str
   final sale = ret.obj('sale');
   final exchange = ret.obj('exchangeSale');
   final title = l10n.pdfExchangeSlipTitle;
-  final difference = ret.integer('exchangeDifference');
-  final collected = exchange.integer('receivedAmount');
+  final difference = ret.money('exchangeDifference');
+  final collected = exchange.money('receivedAmount');
   final leftOnAccount = difference - collected;
   final hasParty = sale.strOrNull('partyId') != null;
   final phone = sale.strOrNull('customerPhone');
@@ -346,7 +346,7 @@ Future<Uint8List> buildExchangeSlipPdf(Json ret, {required String storeName, Str
         ]),
       );
 
-  pw.Widget line(String name, List<String> details, int quantity, int amount) => pw.Container(
+  pw.Widget line(String name, List<String> details, Qty quantity, Money amount) => pw.Container(
         padding: const pw.EdgeInsets.symmetric(vertical: 4),
         decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6))),
         child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -356,12 +356,12 @@ Future<Uint8List> buildExchangeSlipPdf(Json ret, {required String storeName, Str
               if (details.isNotEmpty) kit.text(details.join(' · '), size: 8.5, color: PdfInk.muted),
             ]),
           ),
-          pw.SizedBox(width: 36, child: kit.text(formatNumber(quantity), size: 10, align: pw.TextAlign.right)),
+          pw.SizedBox(width: 36, child: kit.text(formatQuantity(quantity), size: 10, align: pw.TextAlign.right)),
           pw.SizedBox(width: 78, child: kit.text(formatMoney(amount), size: 10, align: pw.TextAlign.right)),
         ]),
       );
 
-  pw.Widget total(String text, int amount) => pw.Padding(
+  pw.Widget total(String text, Money amount) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 5),
         child: pw.Row(children: [
           pw.Expanded(child: kit.text(text, size: 10, bold: true, align: pw.TextAlign.right)),
@@ -412,23 +412,23 @@ Future<Uint8List> buildExchangeSlipPdf(Json ret, {required String storeName, Str
               if (item.strOrNull('serialNo') != null) '${l10n.pdfSerialNo} ${item.str('serialNo')}',
               if (item.strOrNull('condition') != null) statusLabel(item.str('condition')),
             ],
-            item.integer('quantity'),
-            item.integer('refundAmount'),
+            item.qty('quantity'),
+            item.money('refundAmount'),
           ),
-        total(l10n.creditForReturn, ret.integer('totalRefundAmount')),
+        total(l10n.creditForReturn, ret.money('totalRefundAmount')),
         sectionHead(l10n.pdfItemsTaken),
         for (final item in exchange.objList('items'))
           line(
             item.str('itemName', l10n.item),
             [
-              '${formatMoney(item.integer('price'))}${item.strOrNull('unit') == null ? '' : ' / ${item.str('unit')}'}',
+              '${formatMoney(item.money('price'))}${item.strOrNull('unit') == null ? '' : ' / ${item.str('unit')}'}',
               if (item.strOrNull('serialNo') != null) '${l10n.pdfSerialNo} ${item.str('serialNo')}',
               if (item.strOrNull('warrantyLabel') != null) '${l10n.warranty}: ${item.str('warrantyLabel')}',
             ],
-            item.integer('quantity'),
-            item.integer('total'),
+            item.qty('quantity'),
+            item.money('total'),
           ),
-        total(l10n.newGoods, exchange.integer('total')),
+        total(l10n.newGoods, exchange.money('total')),
         pw.SizedBox(height: 10),
         pw.Container(
           padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 9),

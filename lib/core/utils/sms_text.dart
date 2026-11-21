@@ -221,13 +221,17 @@ String _groupLakh(int value) {
   return '$rest,$last3';
 }
 
-/// Money as the server writes it into an SMS.
+/// Money as the server writes it into an SMS (lib/sms/templates.ts): whole
+/// taka as before (`Tk 1,250`), and the paisa only when there are some
+/// (`Tk 42.50`).
 ///
 /// Bangla gets the taka sign and Bangla digits. English gets `Tk`, because
 /// `৳` is outside the GSM alphabet: one of those in an otherwise English
 /// message drops its capacity from 160 characters to 70.
-String smsMoney(int amount, String language) {
-  final grouped = _groupLakh(amount);
+String smsMoney(num amount, String language) {
+  final paisa = (amount.abs() * 100).round();
+  final whole = _groupLakh(paisa ~/ 100);
+  final grouped = paisa % 100 == 0 ? whole : '$whole.${(paisa % 100).toString().padLeft(2, '0')}';
   final sign = amount < 0 ? '-' : '';
   return language == 'bn' ? '৳$sign${_toBanglaDigits(grouped)}' : 'Tk $sign$grouped';
 }

@@ -69,15 +69,16 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
       _item.serialsOf(_item.countsByOption ? _variantId : null).map((s) => s.serialNo).toList();
 
   /// What the side of the sheet being used counts against.
-  int get _stockHere => _item.countsByOption ? _item.stockOf(_variantId) : _item.currentStock;
+  Qty get _stockHere => _item.countsByOption ? _item.stockOf(_variantId) : _item.currentStock;
 
-  int get _quantity => _tracksSerials ? _serials.length : (parseWholeNumber(_qty.text) ?? 0);
+  /// May be a fraction of the unit stock is counted in (2.5 kg).
+  Qty get _quantity => _tracksSerials ? _serials.length.toDouble() : (parseQuantity(_qty.text) ?? 0);
 
   @override
   void initState() {
     super.initState();
     _showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
-    _price = TextEditingController(text: _showCost ? '${_item.purchasePrice ?? 0}' : '');
+    _price = TextEditingController(text: _showCost ? moneyInputText(_item.purchasePrice ?? 0) : '');
   }
 
   @override
@@ -152,10 +153,10 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
     }
     final body = {
       'mode': _mode,
-      'quantity': quantity,
+      'quantity': jsonQty(quantity),
       if (_variantId != null) 'variantId': _variantId,
       if (_reason.text.trim().isNotEmpty) 'reason': _reason.text.trim(),
-      if (_mode == 'add' && _price.text.isNotEmpty) 'pricePerUnit': parseMoney(_price.text),
+      if (_mode == 'add' && _price.text.isNotEmpty) 'pricePerUnit': jsonNumber(parseMoney(_price.text)),
       if (_serials.isNotEmpty) 'serialNumbers': [..._serials],
     };
     final ok = await runTask(
@@ -329,7 +330,7 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-          child: IntField(
+          child: QtyField(
             controller: _qty,
             label: l10n.quantity,
             suffixText: _item.stockUnit?.shortName,
@@ -343,7 +344,7 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
             padding: const EdgeInsets.only(top: 6),
             child: OutlinedButton(
               onPressed: () {
-                _qty.text = '$stock';
+                _qty.text = quantityInputText(stock);
                 setState(() {});
               },
               child: Text(l10n.allCount(stock)),

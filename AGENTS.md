@@ -13,7 +13,7 @@ Before working on a feature, read:
 Rules:
 
 - Business rules (totals, stock, serials, invoice numbers, permissions) are decided by the server. Client math is a preview only.
-- Money is `int` BDT major units. Never `double`.
+- Money is BDT major units to the paisa (`Money`, a double kept to 2 places through `roundMoney`); quantities to a thousandth (`Qty`, `roundQty`). See `docs/ARCHITECTURE.md` §9.
 - Gate UI with `StoreContext.can(resource, action)`, never role-name comparisons.
 - Never log tokens, OTPs or request bodies. No `print`.
 - Every create POST sends an `Idempotency-Key` (handled by the API client).

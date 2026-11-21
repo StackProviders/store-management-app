@@ -265,15 +265,19 @@ the cache are for display. The server validates stock when a sale is saved.
 
 ## 9. Money, numbers and dates
 
-- `typedef Money = int;` in BDT major units, the same as the server. Format with `NumberFormat.currency(locale: 'en_BD' or 'bn_BD', symbol: '৳', decimalDigits: 0)`.
-- Quantities are `int` (the server rounds). Unit conversion follows `unit-switcher.tsx` / `lib/item-form-utils.ts`.
+- `typedef Money = double;` in BDT major units **to the paisa** (৳4.20, ৳5.08), the same as the server (every money column is a `Float` kept to 2 places; rows from before were `Int` and read back unchanged). Every amount the app works out goes through `roundMoney`; line totals are rounded per line, then summed, exactly as the server does. Show money with `formatMoney`: whole taka read as before (৳1,250), paisa show both places (৳42.50).
+- `typedef Qty = double;` for quantities and stock, to a thousandth (1.5 kg, 0.25 kg), through `roundQty` and `formatQuantity`. A serial-tracked item still moves in whole units. Unit conversion follows `unit-switcher.tsx` / `lib/item-form-utils.ts`.
+- Read money and quantities from JSON with `json.money()` / `json.qty()`, never `integer()` (it rounds ৳42.50 to ৳43). Send them with `jsonNumber()` / `jsonQty()`, which keep a whole number an `int` on the wire. Put them back into a text box with `moneyInputText()` / `quantityInputText()`, never `'$value'` (a double prints as `42.0`).
+- A percentage discount stays in whole taka while the subtotal is whole taka (as it always was) and goes to the paisa once the subtotal has paisa (`percentOf`, mirrored by the web's `lib/decimal.ts`).
 - Dates are sent as UTC ISO strings. Date-only filters are `yyyy-MM-dd` in **Asia/Dhaka** (the store timezone from `StoreContext`).
 - Bangla digits are shown when the locale is `bn` (`intl` handles this). The
   other direction is explicit: an editable numeric field normalises ০-৯ to
   0-9 as they are typed (`core/utils/digit_input.dart`) and every number read
-  out of a field goes through `parseWholeNumber` / `parseDecimal`
-  (`core/utils/money.dart`), never `int.tryParse`, so a Bangla keyboard and a
-  pasted ৳২,৫০০ both work.
+  out of a field goes through `parseMoney` / `parseQuantity` /
+  `parseWholeNumber` (`core/utils/money.dart`), never `int.tryParse`, so a
+  Bangla keyboard and a pasted ৳২,৫০০.৫০ both work. Money fields use
+  `DigitsInputFormatter.money` (2 places), quantity fields
+  `DigitsInputFormatter.quantity` / `QtyField` (3 places).
 
 ## 10. Deep links and notification routing
 
@@ -344,5 +348,5 @@ AAB + IPA (tags).
 - `flutter_lints` + strict analyzer (`strict-casts`, `strict-inference`, `strict-raw-types`).
 - Files `snake_case.dart`, one public widget per file, screens end in `Screen`, sheets in `Sheet`.
 - Never compare role names in UI code. Use `can()`.
-- Never use `double` for money. No `print`, no tokens in logs.
+- Money is `Money` (a double kept to the paisa) and always goes through `roundMoney` before it is shown, compared or sent. No `print`, no tokens in logs.
 - Generated files (`*.g.dart`, `*.freezed.dart`, `*.drift.dart`) are committed, so CI and fresh clones build without running codegen first.

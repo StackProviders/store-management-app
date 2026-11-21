@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,8 +45,10 @@ class CartLine {
         customFields = customFields ?? {};
 
   final Item item;
-  int quantity;
-  int unitPrice;
+
+  /// May be a fraction of the unit: 1.5 kg, 0.25 kg (to a thousandth).
+  Qty quantity;
+  Money unitPrice;
   bool useSecondaryUnit;
   final List<String> serials;
 
@@ -64,7 +67,7 @@ class CartLine {
 
   /// The synthetic item behind an additional line. Stock management is off,
   /// so nothing on the till treats it as something to count.
-  static Item additionalItem(String name, int price) =>
+  static Item additionalItem(String name, Money price) =>
       Item(id: '', name: name, salePrice: price, stockManagement: false);
 
   /// The combination picked, while the catalog still has it.
@@ -75,34 +78,35 @@ class CartLine {
 
   /// What the shelf holds for this line: the combination's stock, or the
   /// item's own when it is not counted by option.
-  int get stockOnHand => item.countsByOption ? item.stockOf(variantId) : item.currentStock;
+  Qty get stockOnHand => item.countsByOption ? item.stockOf(variantId) : item.currentStock;
 
   bool get hasSecondary => item.hasSecondaryUnit;
-  int get primaryPrice => item.salePrice;
-  int get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
+  Money get primaryPrice => item.salePrice;
+  Money get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
 
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
-  int get total => quantity * unitPrice;
+  /// Rounded per line, the way the server works the invoice out.
+  Money get total => roundMoney(quantity * unitPrice);
 
   /// Stock consumed in base units (secondary when a conversion exists).
-  int get baseQuantity => (!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity;
+  Qty get baseQuantity => roundQty((!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity);
 
   Map<String, dynamic> toPayload() => {
         // An additional line sends no itemId; the server keeps the name on
         // the invoice and skips every stock write for it.
         if (!isAdditional) 'itemId': item.id,
         'itemName': item.name,
-        'quantity': quantity,
-        'unitPrice': unitPrice,
+        'quantity': jsonQty(quantity),
+        'unitPrice': jsonNumber(unitPrice),
         if (serials.isNotEmpty) 'serialNo': serials.join(','),
         'variantId': ?variantId,
         'unit': ?unitName,
         'primaryUnit': ?item.unit?.shortName,
         'secondaryUnit': ?item.secondaryUnit?.shortName,
-        if (hasSecondary) 'conversionRate': item.conversionRate,
+        if (hasSecondary) 'conversionRate': jsonQty(item.conversionRate!),
         'useSecondaryUnit': useSecondaryUnit,
-        'primaryUnitPrice': primaryPrice,
-        if (hasSecondary) 'secondaryUnitPrice': secondaryPrice,
+        'primaryUnitPrice': jsonNumber(primaryPrice),
+        if (hasSecondary) 'secondaryUnitPrice': jsonNumber(secondaryPrice),
         if (warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
         'warrantyDays': ?warrantyDays,
         if (customFields.values.any((v) => v.isNotEmpty) || variant != null)
@@ -133,7 +137,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   final _walkInAddress = TextEditingController();
   final _discountController = TextEditingController();
   /// The discount in taka, while it is typed in taka.
-  int _discount = 0;
+  Money _discount = 0;
 
   /// The discount as a percentage of the subtotal, while it is typed in %.
   /// Kept as the percentage so the amount follows the cart as it changes.
@@ -152,9 +156,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String? _draftKey;
 
   bool get _isEdit => widget.editId != null;
-  int get _subtotal => _lines.fold(0, (sum, l) => sum + l.total);
-  int get _discountAmount => (_discountPercent == null ? _discount : percentOf(_subtotal, _discountPercent!)).clamp(0, _subtotal);
-  int get _total => (_subtotal - _discountAmount).clamp(0, 1 << 52);
+  Money get _subtotal => roundMoney(_lines.fold<double>(0, (sum, l) => sum + l.total));
+  Money get _discountAmount => roundMoney((_discountPercent == null ? _discount : percentOf(_subtotal, _discountPercent!)).clamp(0, _subtotal));
+  Money get _total => roundMoney(math.max(0, _subtotal - _discountAmount));
   ItemSettings get _settings => ref.read(storeProvider)?.itemSettings ?? const ItemSettings();
 
   @override
@@ -204,6 +208,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (_isEdit) return;
     _draftTimer?.cancel();
     _draftTimer = Timer(const Duration(milliseconds: 800), _writeDraft);
+  }
+
+  /// Units on the bill for the total's caption: the sum when every line is
+  /// counted in whole units, else the number of lines (2.5 kg and 3 pieces
+  /// are not 5.5 of anything).
+  int get _cartCount {
+    final units = _lines.fold<double>(0, (sum, l) => sum + l.quantity);
+    return _lines.every((l) => isWholeQty(l.quantity)) ? units.round() : _lines.length;
   }
 
   bool get _cartIsEmpty =>
@@ -263,8 +275,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInAddress.text = draft.walkInAddress;
       _discount = draft.discount;
       _discountPercent = draft.discountPercent;
-      final typed = _discountPercent ?? _discount;
-      _discountController.text = typed == 0 ? '' : '$typed';
+      _discountController.text = _discountPercent != null
+          ? (_discountPercent == 0 ? '' : '$_discountPercent')
+          : (_discount == 0 ? '' : moneyInputText(_discount));
       _lastDraft = raw;
       return true;
     } catch (_) {
@@ -313,7 +326,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
       _walkInAddress.text = sale.billingAddress ?? '';
       _discount = sale.discount;
-      _discountController.text = _discount == 0 ? '' : '$_discount';
+      _discountController.text = _discount == 0 ? '' : moneyInputText(_discount);
       _invoiceNumber = sale.invoiceNumber;
       _invoiceDate = sale.invoiceDate;
       _editReceived = sale.receivedAmount;
@@ -326,7 +339,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (mounted) setState(() => _loadingEdit = false);
   }
 
-  int? _editReceived;
+  Money? _editReceived;
   /// The promise already on a bill being edited, if it has one.
   DateTime? _editDueDate;
   String? _editMethod;
@@ -334,7 +347,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   // ── Cart operations ──────────────────────────────────────────────────
 
-  int _priceFor(Item item, int quantity, {bool secondary = false}) {
+  Money _priceFor(Item item, Qty quantity, {bool secondary = false}) {
     if (!secondary &&
         _settings.wholesalePrice &&
         item.wholesalePrice > 0 &&
@@ -345,7 +358,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     return item.salePrice;
   }
 
-  void _addItem(Item item, {String? serial, int quantity = 1, String? variantId}) {
+  void _addItem(Item item, {String? serial, Qty quantity = 1, String? variantId}) {
     HapticFeedback.selectionClick();
     setState(() {
       // An item counted by option is one line per combination: the same phone
@@ -356,9 +369,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (existing != null) {
         if (serial != null) {
           if (!existing.serials.contains(serial)) existing.serials.add(serial);
-          existing.quantity = existing.serials.length;
+          existing.quantity = existing.serials.length.toDouble();
         } else {
-          existing.quantity += quantity;
+          existing.quantity = roundQty(existing.quantity + quantity);
         }
         if (!existing.useSecondaryUnit) existing.unitPrice = _priceFor(item, existing.quantity);
         return;
@@ -369,7 +382,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// A new cart line for a catalog item, with its default warranty and
   /// custom field values. [unitPrice] defaults to the item's price.
-  CartLine _lineFor(Item item, {int quantity = 1, int? unitPrice, String? serial, String? variantId}) {
+  CartLine _lineFor(Item item, {Qty quantity = 1, Money? unitPrice, String? serial, String? variantId}) {
     final warranty = item.defaultWarranty;
     return CartLine(
       item: item,
@@ -388,7 +401,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// Adds [item] to the cart, asking which combination first when its stock
   /// is counted by option — nothing can be sold until that is known. Returns
   /// false when the shop backed out of that choice.
-  Future<bool> _addItemAsked(Item item, {int quantity = 1}) async {
+  Future<bool> _addItemAsked(Item item, {Qty quantity = 1}) async {
     String? variantId;
     if (item.countsByOption) {
       // One tap when the item comes in one combination, a sheet otherwise.
@@ -504,8 +517,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// Either way the sheet can also save it to Items.
   Future<void> _editAdditionalLine({CartLine? line, String name = ''}) async {
     final nameController = TextEditingController(text: line?.item.name ?? name);
-    final price = TextEditingController(text: line == null ? '' : '${line.unitPrice}');
-    final quantity = TextEditingController(text: '${line?.quantity ?? 1}');
+    final price = TextEditingController(text: line == null ? '' : moneyInputText(line.unitPrice));
+    final quantity = TextEditingController(text: quantityInputText(line?.quantity ?? 1));
     final form = GlobalKey<FormState>();
     final canSave = ref.read(storeProvider)?.can('items', 'create') ?? false;
     final catalog = ref.read(catalogProvider);
@@ -575,11 +588,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ),
                 const SizedBox(width: Insets.sm),
                 Expanded(
-                  child: IntField(
+                  child: QtyField(
                     controller: quantity,
                     label: l10n.quantity,
                     isRequired: true,
-                    validator: (v) => (parseWholeNumber(v ?? '') ?? 0) > 0 ? null : l10n.enterQuantity,
+                    validator: (v) => (parseQuantity(v ?? '') ?? 0) > 0 ? null : l10n.enterQuantity,
                   ),
                 ),
               ]),
@@ -609,14 +622,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
     if (action == null || !mounted) return;
     if (action == _AdditionalLineAction.useItem) {
-      final count = parseWholeNumber(quantity.text) ?? 1;
-      await _useCatalogItem(suggested!, quantity: count < 1 ? 1 : count, replacing: line);
+      final count = parseQuantity(quantity.text) ?? 1;
+      await _useCatalogItem(suggested!, quantity: count <= 0 ? 1 : count, replacing: line);
       return;
     }
     final amount = parseMoney(price.text);
     final updated = CartLine(
       item: CartLine.additionalItem(nameController.text.trim(), amount),
-      quantity: parseWholeNumber(quantity.text) ?? 1,
+      quantity: (parseQuantity(quantity.text) ?? 0) > 0 ? parseQuantity(quantity.text)! : 1,
       unitPrice: amount,
       warrantyLabel: line?.warrantyLabel,
       warrantyDays: line?.warrantyDays,
@@ -639,9 +652,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// A suggested catalog item instead of the additional line being typed.
   /// An edited line [replacing] is swapped for it where it stands; when the
   /// cart already has the item, that line takes the quantity instead.
-  Future<void> _useCatalogItem(Item item, {required int quantity, CartLine? replacing}) async {
+  Future<void> _useCatalogItem(Item item, {required Qty quantity, CartLine? replacing}) async {
     // A serial-tracked item takes its quantity from the serials picked next.
-    final count = item.serialNoTracking ? 1 : quantity;
+    final count = item.serialNoTracking ? 1.0 : quantity;
     final inCart = _lines.any((l) => l.item.id == item.id);
     final index = replacing == null ? -1 : _lines.indexOf(replacing);
     if (index >= 0 && !inCart && !item.countsByOption) {
@@ -661,7 +674,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final created = await context.push<Item>(Uri(path: '/items/new', queryParameters: {
       'pick': '1',
       'name': line.item.name,
-      'price': '${line.unitPrice}',
+      'price': moneyInputText(line.unitPrice),
     }).toString());
     if (created == null || !mounted) return;
     final index = _lines.indexOf(line);
@@ -703,7 +716,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       line.serials
         ..clear()
         ..addAll(selected);
-      line.quantity = selected.isEmpty ? 1 : selected.length;
+      line.quantity = selected.isEmpty ? 1 : selected.length.toDouble();
     });
   }
 
@@ -729,7 +742,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Warranty and custom fields belong to catalog items: an additional line
     // edits the same name, price and quantity it was added with.
     if (line.isAdditional) return _editAdditionalLine(line: line);
-    final price = TextEditingController(text: '${line.unitPrice}');
+    final price = TextEditingController(text: moneyInputText(line.unitPrice));
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
     String? warranty = line.warrantyLabel;
@@ -813,7 +826,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   Map<String, dynamic> _payload({
     required String status,
-    required int received,
+    required Money received,
     required String method,
     String? notes,
     String? imageUrl,
@@ -835,9 +848,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         'items': _lines.map((l) => l.toPayload()).toList(),
         // Always taka: a percentage is worked out here, and the server
         // checks the amount like any other.
-        'discount': _discountAmount,
+        'discount': jsonNumber(_discountAmount),
         'paymentMethod': method,
-        'receivedAmount': received,
+        'receivedAmount': jsonNumber(received),
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
         'imageUrl': ?imageUrl,
         // UTC on the wire, chosen in the store's timezone. Always sent on an
@@ -856,7 +869,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         return context.l10n.chooseCombination(variantFieldList(line.item.variantFields));
       }
       if (line.item.serialNoTracking && line.serials.length != line.quantity) {
-        return context.l10n.pickSerialsFor(line.quantity, line.item.name);
+        return context.l10n.pickSerialsFor(line.quantity.round(), line.item.name);
       }
     }
     return null;
@@ -933,7 +946,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Who to text about it, read before the cart is cleared. A walk-in with
     // no saved customer has nobody to text.
     final customer = _party;
-    final received = body['receivedAmount'] as int? ?? 0;
+    final received = (body['receivedAmount'] as num?)?.toDouble() ?? 0;
     // The sale is on the server: the cart and its draft are done.
     _reset();
 
@@ -969,7 +982,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   Future<void> _showSuccess(
     String saleId,
-    int total,
+    Money total,
     bool draft, {
     Party? customer,
     bool paidInFull = false,
@@ -1242,7 +1255,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     percent: _discountPercent,
                     onPercentChanged: (value) => setState(() => _discountPercent = value),
                     percentPicks: const [5, 10, 15],
-                    quickPicks: [(context.l10n.roundDown, _subtotal % 10)],
+                    quickPicks: [(context.l10n.roundDown, roundMoney(_subtotal % 10))],
                   ),
                 ]),
             ),
@@ -1257,7 +1270,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${context.l10n.total} · ${context.l10n.itemCount(_lines.fold<int>(0, (s, l) => s + l.quantity))}',
+                    '${context.l10n.total} · ${context.l10n.itemCount(_cartCount)}',
                     style: context.text.labelMedium?.copyWith(color: context.palette.muted),
                   ),
                   CountUpMoney(_total, duration: const Duration(milliseconds: 350), style: context.text.headlineSmall),
@@ -1296,7 +1309,7 @@ class PosDraft {
   final String walkInName;
   final String walkInPhone;
   final String walkInAddress;
-  final int discount;
+  final Money discount;
 
   /// Set when the discount was typed in %.
   final int? discountPercent;
@@ -1311,8 +1324,8 @@ class PosDraft {
           for (final line in lines)
             {
               'item': line.item.toCacheJson(),
-              'quantity': line.quantity,
-              'unitPrice': line.unitPrice,
+              'quantity': jsonQty(line.quantity),
+              'unitPrice': jsonNumber(line.unitPrice),
               'useSecondaryUnit': line.useSecondaryUnit,
               'serials': line.serials,
               'variantId': line.variantId,
@@ -1331,14 +1344,14 @@ class PosDraft {
       walkInName: walkIn.str('name'),
       walkInPhone: walkIn.str('phone'),
       walkInAddress: walkIn.str('address'),
-      discount: json.integer('discount'),
+      discount: json.money('discount'),
       discountPercent: json.intOrNull('discountPercent'),
       lines: [
         for (final line in json.objList('lines'))
           CartLine(
             item: Item.fromJson(line.obj('item')),
-            quantity: line.integer('quantity', 1),
-            unitPrice: line.integer('unitPrice'),
+            quantity: line.qty('quantity', 1),
+            unitPrice: line.money('unitPrice'),
             useSecondaryUnit: line.boolean('useSecondaryUnit'),
             serials: line.strList('serials'),
             variantId: line.strOrNull('variantId'),
@@ -1584,13 +1597,13 @@ class _LineItemInfo extends StatelessWidget {
 class _CostCard extends StatelessWidget {
   const _CostCard({required this.cost, required this.unitPrice});
 
-  final int cost;
-  final int unitPrice;
+  final Money cost;
+  final Money unitPrice;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final profit = unitPrice - cost;
+    final profit = roundMoney(unitPrice - cost);
     final belowCost = profit < 0;
     final tone = belowCost ? context.status.danger : context.status.success;
     // A preview for the person at the till; the server decides the real
@@ -1638,24 +1651,27 @@ class _CostCard extends StatelessWidget {
 
 class _Stepper extends StatelessWidget {
   const _Stepper({required this.value, required this.onChanged});
-  final int value;
-  final ValueChanged<int> onChanged;
+
+  /// May be a fraction (1.5 kg); the buttons move it by one whole unit and
+  /// tapping the number types any amount.
+  final Qty value;
+  final ValueChanged<Qty> onChanged;
 
   Future<void> _type(BuildContext context) async {
-    final controller = TextEditingController(text: '$value');
-    final result = await showDialog<int>(
+    final controller = TextEditingController(text: quantityInputText(value));
+    final result = await showDialog<Qty>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.quantity),
         content: TextField(
           controller: controller,
           autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [DigitsInputFormatter.whole],
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [DigitsInputFormatter.quantity],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, parseWholeNumber(controller.text)), child: Text(dialogContext.l10n.ok)),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, parseQuantity(controller.text)), child: Text(dialogContext.l10n.ok)),
         ],
       ),
     );
@@ -1694,20 +1710,25 @@ class _Stepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          round(AppIcons.remove, value > 1 ? () => onChanged(value - 1) : null),
+          round(AppIcons.remove, value > 1 ? () => onChanged(roundQty(value - 1)) : null),
           InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => _type(context),
-            child: SizedBox(
-              width: 34,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-                child: Text('$value', key: ValueKey(value), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
+            child: ConstrainedBox(
+              // Wide enough for one or two digits as before; a fraction
+              // (1.125) widens it rather than wrapping.
+              constraints: const BoxConstraints(minWidth: 34),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: isWholeQty(value) ? 0 : 4),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                  child: Text(formatQuantity(value), key: ValueKey(value), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
+                ),
               ),
             ),
           ),
-          round(AppIcons.add, () => onChanged(value + 1), primary: true),
+          round(AppIcons.add, () => onChanged(roundQty(value + 1)), primary: true),
         ],
       ),
     );
@@ -1792,7 +1813,7 @@ class CheckoutResult {
     this.dueDate,
     this.sendSms = false,
   });
-  final int received;
+  final Money received;
   final String method;
   final String? notes;
   final String? imageUrl;
@@ -1827,8 +1848,8 @@ class CheckoutSheet extends StatefulWidget {
     required this.smsOffered,
     this.initialDueDate,
   });
-  final int total;
-  final int initialReceived;
+  final Money total;
+  final Money initialReceived;
   final String initialMethod;
   final String initialNotes;
   final bool hasParty;
@@ -1846,7 +1867,7 @@ class CheckoutSheet extends StatefulWidget {
 
 class CheckoutSheetState extends State<CheckoutSheet> {
   late String _method = normalizePaymentMethod(widget.initialMethod);
-  late final _received = TextEditingController(text: '${widget.initialReceived}');
+  late final _received = TextEditingController(text: moneyInputText(widget.initialReceived));
   late final _notes = TextEditingController(text: widget.initialNotes);
   List<String> _photos = const [];
   // Note and photo start folded away; a note carried over from a draft opens them.
@@ -1861,13 +1882,13 @@ class CheckoutSheetState extends State<CheckoutSheet> {
   /// Telling the customer is opt-in, every time: an SMS costs the shop money.
   bool _sendSms = false;
 
-  int get _receivedValue => parseMoney(_received.text);
+  Money get _receivedValue => parseMoney(_received.text);
 
   @override
   Widget build(BuildContext context) {
     final received = _receivedValue;
-    final change = received - widget.total;
-    final due = widget.total - received;
+    final change = roundMoney(received - widget.total);
+    final due = roundMoney(widget.total - received);
     return Padding(
       padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(context).bottom + Insets.lg),
       child: SingleChildScrollView(
@@ -1898,7 +1919,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             MoneyField(controller: _received, label: context.l10n.amountReceived, onChanged: (_) => setState(() {})),
             const SizedBox(height: Insets.sm),
             Wrap(spacing: Insets.sm, children: [
-              ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = '${widget.total}')),
+              ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = moneyInputText(widget.total))),
               for (final note in [500, 1000, 2000, 5000])
                 if (note >= widget.total) ActionChip(label: Text(formatMoney(note)), onPressed: () => setState(() => _received.text = '$note')),
               ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _received.text = '0')),

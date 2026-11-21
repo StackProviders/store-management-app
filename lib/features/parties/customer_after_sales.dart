@@ -95,7 +95,7 @@ class _ReturnTile extends StatelessWidget {
   final Json row;
 
   static String _lines(List<Json> lines, String Function(Json) name) =>
-      lines.map((line) => '${name(line)} ×${formatNumber(line.integer('quantity'))}').join(', ');
+      lines.map((line) => '${name(line)} ×${formatNumber(line.qty('quantity'))}').join(', ');
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +120,7 @@ class _ReturnTile extends StatelessWidget {
         formatDate(row.date('returnDate')),
       ].join('\n')),
       isThreeLine: exchange != null,
-      trailing: MoneyText(row.integer('totalRefundAmount'), style: context.text.bodyLarge),
+      trailing: MoneyText(row.money('totalRefundAmount'), style: context.text.bodyLarge),
       onTap: () => context.push('/sales-returns/${row.str('id')}'),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,31 +44,42 @@ DateTime _addByFrequency(DateTime date, int amount, String frequency) => switch 
     };
 
 /// Port of web lib/loan-utils.ts buildSchedule (preview only — the server builds the real one).
-List<({int sequence, int amount, DateTime due})> buildLoanSchedule({
+///
+/// A whole-taka total still splits in whole taka (৳1000 over 3 is 334, 333,
+/// 333); one with paisa splits to the paisa, and the parts always add up to
+/// the total exactly.
+List<({int sequence, Money amount, DateTime due})> buildLoanSchedule({
   required String type,
-  required int totalAmount,
+  required Money totalAmount,
   required int count,
   required String frequency,
   required DateTime start,
   String? interestType,
   double interestValue = 0,
-  int perInstallment = 0,
+  Money perInstallment = 0,
 }) {
   if (count <= 0) return const [];
   if (type == 'cot' || type == 'bank') {
     final per = interestType == null || interestValue <= 0
-        ? 0
+        ? 0.0
         : interestType == 'percent'
-            ? (totalAmount * interestValue / 100).round()
-            : interestValue.round();
+            ? roundMoney(totalAmount * interestValue / 100)
+            : roundMoney(interestValue);
     return [for (var i = 0; i < count; i++) (sequence: i + 1, amount: per, due: _addByFrequency(start, i, frequency))];
   }
   if (perInstallment > 0) {
-    return [for (var i = 0; i < count; i++) (sequence: i + 1, amount: perInstallment, due: _addByFrequency(start, i, frequency))];
+    final per = roundMoney(perInstallment);
+    return [for (var i = 0; i < count; i++) (sequence: i + 1, amount: per, due: _addByFrequency(start, i, frequency))];
   }
-  final base = totalAmount ~/ count;
-  final remainder = totalAmount - base * count;
-  return [for (var i = 0; i < count; i++) (sequence: i + 1, amount: base + (i < remainder ? 1 : 0), due: _addByFrequency(start, i, frequency))];
+  final total = roundMoney(math.max(0, totalAmount));
+  final scale = total == total.truncateToDouble() ? 1 : 100;
+  final units = (total * scale).round();
+  final base = units ~/ count;
+  final remainder = units - base * count;
+  return [
+    for (var i = 0; i < count; i++)
+      (sequence: i + 1, amount: (base + (i < remainder ? 1 : 0)) / scale, due: _addByFrequency(start, i, frequency)),
+  ];
 }
 
 final _loansProvider = FutureProvider.autoDispose<List<Loan>>((ref) async {
@@ -101,7 +114,7 @@ class LoansScreen extends ConsumerWidget {
               ]);
             }
             final active = list.where((l) => !l.isCompleted).toList();
-            final remaining = active.fold<int>(0, (s, l) => s + (l.isInterestOnly ? (l.principalPaid ? 0 : l.totalAmount) : l.remainingAmount));
+            final remaining = roundMoney(active.fold<double>(0, (s, l) => s + (l.isInterestOnly ? (l.principalPaid ? 0 : l.totalAmount) : l.remainingAmount)));
             final overdue = active.fold<int>(0, (s, l) => s + l.installments.where((i) => i.isOverdue).length);
             return ListView(
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
@@ -473,11 +486,11 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
   Map<String, dynamic> _body() => {
         'title': _title.text.trim(),
         'type': _type,
-        'totalAmount': parseMoney(_amount.text),
+        'totalAmount': jsonNumber(parseMoney(_amount.text)),
         'frequency': _frequency,
         'installmentCount': parseWholeNumber(_count.text) ?? 0,
         'startDate': _start.toUtc().toIso8601String(),
-        if (!_interestOnly && parseMoney(_per.text) > 0) 'perInstallment': parseMoney(_per.text),
+        if (!_interestOnly && parseMoney(_per.text) > 0) 'perInstallment': jsonNumber(parseMoney(_per.text)),
         if (_interestOnly) ...{'interestType': _interestType, 'interestValue': parseDecimal(_interest.text) ?? 0},
         if (_attachments.isNotEmpty) 'attachments': _attachments,
         if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
@@ -510,7 +523,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
       interestValue: parseDecimal(_interest.text) ?? 0,
       perInstallment: parseMoney(_per.text),
     );
-    final scheduleTotal = schedule.fold<int>(0, (s, e) => s + e.amount);
+    final scheduleTotal = roundMoney(schedule.fold<double>(0, (s, e) => s + e.amount));
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.newLoan)),
       body: ListView(
@@ -547,12 +560,11 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
               Expanded(
                 child: TextField(
                   controller: _interest,
-                  // A rate may be 2.5%; a flat amount may not be 2.5 taka, because
-                  // the ledger keeps money in whole taka and would round it away
-                  // without telling anyone.
-                  keyboardType: TextInputType.numberWithOptions(decimal: _interestType == 'percent'),
+                  // A rate may be 2.5%, and a flat amount ৳2.50: the ledger
+                  // keeps money to the paisa.
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
-                    _interestType == 'percent' ? DigitsInputFormatter.decimalNumber : DigitsInputFormatter.whole,
+                    _interestType == 'percent' ? DigitsInputFormatter.decimalNumber : DigitsInputFormatter.money,
                     LengthLimitingTextInputFormatter(10),
                   ],
                   onChanged: (_) => setState(() {}),
@@ -567,9 +579,9 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> with UnsavedCha
                   _interestType = s.first;
                   // Switching from % to ৳ leaves whatever was typed in the box,
                   // and the formatter only guards new keystrokes — so a rate of
-                  // 2.5 would quietly become an amount of 2.5 taka.
+                  // 2.125 has to lose the places money cannot have.
                   if (_interestType != 'percent' && _interest.text.contains('.')) {
-                    _interest.text = _interest.text.split('.').first;
+                    _interest.text = moneyInputText(parseMoney(_interest.text));
                   }
                 }),
               ),

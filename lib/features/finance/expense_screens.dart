@@ -76,7 +76,7 @@ class ExpensesScreen extends ConsumerStatefulWidget {
 class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
   DateRangeValue _range = DateRangeValue.thisMonth();
   String? _category;
-  int _total = 0;
+  Money _total = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +122,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                   'limit': limit,
                 });
                 if (offset == 0 && mounted) {
-                  final sum = page.items.fold<int>(0, (s, e) => s + e.amount);
+                  final sum = roundMoney(page.items.fold<double>(0, (s, e) => s + e.amount));
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) setState(() => _total = page.hasMore ? -sum : sum);
                   });
@@ -275,7 +275,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with Unsa
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     return {
       'category': _category,
-      'amount': parseMoney(_amount.text),
+      'amount': jsonNumber(parseMoney(_amount.text)),
       'description': text(_description),
       'expenseDate': _date.toUtc().toIso8601String(),
       'paymentMethod': _method,
@@ -291,7 +291,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with Unsa
     setState(() => _loading = true);
     try {
       final e = Expense.fromJson(await ref.read(apiClientProvider).getJson('/expenses/${widget.editId}'));
-      _amount.text = '${e.amount}';
+      _amount.text = moneyInputText(e.amount);
       _description.text = e.description ?? '';
       _vendor.text = e.vendorName ?? '';
       _reference.text = e.referenceNumber ?? '';

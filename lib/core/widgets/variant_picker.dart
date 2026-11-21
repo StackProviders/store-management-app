@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../item_variants.dart';
 import '../models/models.dart';
+import '../utils/money.dart';
 import 'common.dart';
 
 /// Picks which combination of an item's option fields a line is for — the
@@ -61,8 +62,8 @@ class _VariantPickerState extends State<VariantPicker> {
 
   /// What this choice holds, given the other fields already picked: the chip's
   /// own number for a single field, the row's total for the rest.
-  int _stockFor(String field, String option) {
-    var total = 0;
+  Qty _stockFor(String field, String option) {
+    var total = 0.0;
     for (final variant in widget.item.sellableVariants) {
       if (variant.option(field) != option) continue;
       final matchesRest = _picked.entries
@@ -70,7 +71,7 @@ class _VariantPickerState extends State<VariantPicker> {
           .every((e) => variant.option(e.key) == e.value);
       if (matchesRest) total += variant.stock;
     }
-    return total;
+    return roundQty(total);
   }
 
   List<String> _optionsFor(String field) => widget.item.optionsFor(
@@ -128,7 +129,7 @@ class _OptionChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final int? stock;
+  final Qty? stock;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +160,7 @@ class _OptionChip extends StatelessWidget {
               if (stock != null) ...[
                 const SizedBox(width: 6),
                 Text(
-                  '$stock',
+                  formatQuantity(stock!),
                   style: context.text.labelSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: empty ? context.status.warning : context.palette.muted,

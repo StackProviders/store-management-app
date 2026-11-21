@@ -41,7 +41,7 @@ class MoneyText extends StatelessWidget {
 class SaleProfitLabel extends StatelessWidget {
   const SaleProfitLabel(this.profit, {super.key, this.style});
 
-  final int profit;
+  final Money profit;
   final TextStyle? style;
 
   @override

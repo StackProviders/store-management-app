@@ -33,7 +33,7 @@ class ItemFormScreen extends ConsumerStatefulWidget {
   final String? initialName;
 
   /// Taka, from a bill line being saved to Items.
-  final int? initialSalePrice;
+  final Money? initialSalePrice;
 
   /// Opened from an item picker: pop with the created [Item] instead of
   /// opening its detail page, so the caller can use it straight away.
@@ -78,7 +78,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   final _variants = VariantStockDraft();
 
   /// What the item holds today: what sharing stock out has to add up to.
-  int _stockOnHand = 0;
+  Qty _stockOnHand = 0;
   String? _codeError;
   Map<String, String> _fieldErrors = {};
   bool _loading = false;
@@ -91,7 +91,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     super.initState();
     if (widget.initialCode != null) _code.text = widget.initialCode!;
     if (widget.initialName != null) _name.text = widget.initialName!;
-    if ((widget.initialSalePrice ?? 0) > 0) _sale.text = '${widget.initialSalePrice}';
+    if ((widget.initialSalePrice ?? 0) > 0) _sale.text = moneyInputText(widget.initialSalePrice!);
     if (_isEdit) {
       _load();
     } else {
@@ -113,16 +113,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _code.text = item.itemCode ?? '';
       _type = item.type;
       _status = item.status;
-      _sale.text = '${item.salePrice}';
-      _purchase.text = item.purchasePrice == null ? '' : '${item.purchasePrice}';
-      _mrp.text = item.mrp == 0 ? '' : '${item.mrp}';
-      _wholesale.text = item.wholesalePrice == 0 ? '' : '${item.wholesalePrice}';
-      _minWholesale.text = item.minWholesaleQty == 0 ? '' : '${item.minWholesaleQty}';
+      _sale.text = moneyInputText(item.salePrice);
+      _purchase.text = item.purchasePrice == null ? '' : moneyInputText(item.purchasePrice!);
+      _mrp.text = item.mrp == 0 ? '' : moneyInputText(item.mrp);
+      _wholesale.text = item.wholesalePrice == 0 ? '' : moneyInputText(item.wholesalePrice);
+      _minWholesale.text = item.minWholesaleQty == 0 ? '' : quantityInputText(item.minWholesaleQty);
       _tax.text = item.taxRate == 0 ? '' : '${item.taxRate}';
-      _opening.text = '${item.openingStock}';
-      _minAlert.text = '${item.minStockAlert}';
+      _opening.text = quantityInputText(item.openingStock);
+      _minAlert.text = quantityInputText(item.minStockAlert);
       _description.text = item.description ?? '';
-      _conversion.text = item.conversionRate == null ? '' : '${item.conversionRate}';
+      _conversion.text = item.conversionRate == null ? '' : quantityInputText(item.conversionRate!);
       _stockManagement = item.stockManagement;
       _serialTracking = item.serialNoTracking;
       _publishOnline = item.publishOnline;
@@ -234,19 +234,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       'itemCode': _code.text.trim().isEmpty ? null : _code.text.trim(),
       'type': _type,
       'status': _status,
-      'salePrice': parseMoney(_sale.text),
-      if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': parseMoney(_purchase.text),
-      if (settings.mrpPrice) 'mrp': parseMoney(_mrp.text),
-      if (settings.wholesalePrice) ...{'wholesalePrice': parseMoney(_wholesale.text), 'minWholesaleQty': parseWholeNumber(_minWholesale.text) ?? 0},
+      'salePrice': jsonNumber(parseMoney(_sale.text)),
+      if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': jsonNumber(parseMoney(_purchase.text)),
+      if (settings.mrpPrice) 'mrp': jsonNumber(parseMoney(_mrp.text)),
+      if (settings.wholesalePrice) ...{'wholesalePrice': jsonNumber(parseMoney(_wholesale.text)), 'minWholesaleQty': jsonQty(parseQuantity(_minWholesale.text) ?? 0)},
       if (settings.taxRate) 'taxRate': (parseWholeNumber(_tax.text) ?? 0).clamp(0, 100),
       'categoryIds': _categoryIds.toList(),
       'unitId': _unitId,
       'secondaryUnitId': _secondaryUnitId,
-      'conversionRate': _secondaryUnitId == null ? null : parseWholeNumber(_conversion.text),
+      'conversionRate': _secondaryUnitId == null || parseQuantity(_conversion.text) == null ? null : jsonQty(parseQuantity(_conversion.text)!),
       'images': _images,
       'stockManagement': isProduct && _stockManagement,
-      if (isProduct && !_serialTracking && !byOption) 'openingStock': parseWholeNumber(_opening.text) ?? 0,
-      'minStockAlert': parseWholeNumber(_minAlert.text) ?? 0,
+      if (isProduct && !_serialTracking && !byOption) 'openingStock': jsonQty(parseQuantity(_opening.text) ?? 0),
+      'minStockAlert': jsonQty(parseQuantity(_minAlert.text) ?? 0),
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
@@ -271,7 +271,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Future<void> _save() async {
     setState(() => _fieldErrors = {});
     if (!_form.currentState!.validate() || _codeError != null) return;
-    if (_secondaryUnitId != null && (parseWholeNumber(_conversion.text) ?? 0) < 1) {
+    if (_secondaryUnitId != null && (parseQuantity(_conversion.text) ?? 0) <= 0) {
       showInfo(context, context.l10n.enterConversion);
       return;
     }
@@ -342,7 +342,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     // Sharing out: every unit on the shelf has to be placed, because no
     // document can say which combination it was.
     if (_variants.sharingOut && _isEdit && _variants.placed != _stockOnHand) {
-      final left = _stockOnHand - _variants.placed;
+      final left = roundQty(_stockOnHand - _variants.placed);
       return left > 0 ? l10n.stockLeftToPlace(left) : l10n.stockOverPlaced(-left);
     }
     return null;
@@ -429,7 +429,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               Row(children: [
                 Expanded(child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice)),
                 const SizedBox(width: Insets.sm),
-                Expanded(child: IntField(controller: _minWholesale, label: l10n.minQty)),
+                Expanded(child: QtyField(controller: _minWholesale, label: l10n.minQty)),
               ]),
             ],
             if (settings.taxRate) ...[const SizedBox(height: Insets.md), IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
@@ -462,7 +462,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ]),
             if (_secondaryUnitId != null) ...[
               const SizedBox(height: Insets.md),
-              IntField(
+              QtyField(
                 controller: _conversion,
                 label: l10n.conversionQuestion(catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? l10n.unit, catalog.units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? ''),
               ),
@@ -498,12 +498,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               const SizedBox(height: Insets.md),
               if (_stockManagement && !_serialTracking && !_variants.on)
                 Row(children: [
-                  Expanded(child: IntField(controller: _opening, label: l10n.openingStock, suffixText: stockUnit, helperText: _isEdit ? l10n.openingStockHelp : null)),
+                  Expanded(child: QtyField(controller: _opening, label: l10n.openingStock, suffixText: stockUnit, helperText: _isEdit ? l10n.openingStockHelp : null)),
                   const SizedBox(width: Insets.sm),
-                  Expanded(child: IntField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit)),
+                  Expanded(child: QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit)),
                 ])
               else if (_stockManagement)
-                IntField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit),
+                QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit),
               if (_stockManagement) ...[
                 const SizedBox(height: Insets.md),
                 VariantStockEditor(
@@ -511,7 +511,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   optionFields: settings.customFields.where((f) => f.isOption).toList(),
                   serialTracking: _serialTracking,
                   serials: _serials,
-                  stockOnHand: _isEdit ? _stockOnHand : (parseWholeNumber(_opening.text) ?? 0),
+                  stockOnHand: _isEdit ? _stockOnHand : (parseQuantity(_opening.text) ?? 0),
                   stockUnit: stockUnit,
                   onChanged: () => setState(() {}),
                 ),

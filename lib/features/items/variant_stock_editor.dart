@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
@@ -24,7 +25,7 @@ class VariantStockDraft {
   final Map<String, Set<String>> chosen = {};
 
   /// Combination key to the stock typed for it, while sharing out.
-  final Map<String, int> stock = {};
+  final Map<String, Qty> stock = {};
 
   /// Lower-cased serial number to the combination key that unit is.
   final Map<String, String> serialKeys = {};
@@ -57,10 +58,10 @@ class VariantStockDraft {
 
   /// What one combination holds right now: the number being typed while
   /// sharing out, else what the server has for it (0 for a new one).
-  int stockFor(String key) => sharingOut ? (stock[key] ?? 0) : (savedFor(key)?.stock ?? 0);
+  Qty stockFor(String key) => sharingOut ? (stock[key] ?? 0) : (savedFor(key)?.stock ?? 0);
 
   /// The units typed in so far, while sharing out.
-  int get placed => combinations.fold(0, (sum, options) => sum + (stock[variantKeyOf(fields, options)] ?? 0));
+  Qty get placed => roundQty(combinations.fold<double>(0, (sum, options) => sum + (stock[variantKeyOf(fields, options)] ?? 0)));
 
   /// Serials with no combination yet — nothing saves until every unit in
   /// stock says which one it is.
@@ -135,7 +136,7 @@ class VariantStockDraft {
       'variantFields': fields,
       'variants': [
         for (final options in combinations)
-          {'options': options, 'stock': stockFor(variantKeyOf(fields, options))},
+          {'options': options, 'stock': jsonQty(stockFor(variantKeyOf(fields, options)))},
       ],
     };
   }
@@ -173,7 +174,7 @@ class VariantStockEditor extends StatefulWidget {
   final List<String> serials;
 
   /// What the item holds today: what sharing out has to add up to.
-  final int stockOnHand;
+  final Qty stockOnHand;
   final VoidCallback onChanged;
   final String? stockUnit;
 
@@ -196,7 +197,7 @@ class _VariantStockEditorState extends State<VariantStockEditor> {
 
   TextEditingController _controller(String key) => _controllers.putIfAbsent(
         key,
-        () => TextEditingController(text: '${_draft.stock[key] ?? 0}'),
+        () => TextEditingController(text: quantityInputText(_draft.stock[key] ?? 0)),
       );
 
   void _change(VoidCallback mutate) {
@@ -319,7 +320,7 @@ class _VariantStockEditorState extends State<VariantStockEditor> {
     // Stock is typed in only while it is being shared out; afterwards it is
     // what documents have left in each combination.
     final editable = _draft.sharingOut && !widget.serialTracking;
-    final left = widget.stockOnHand - _draft.placed;
+    final left = roundQty(widget.stockOnHand - _draft.placed);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -425,9 +426,9 @@ class _CombinationRow extends StatelessWidget {
   /// Null when stock is not typed here: it moves through documents, or it is
   /// the serials this combination holds.
   final TextEditingController? controller;
-  final int stock;
+  final Qty stock;
   final int? serialCount;
-  final ValueChanged<int> onStock;
+  final ValueChanged<Qty> onStock;
   final String? stockUnit;
 
   @override
@@ -444,7 +445,7 @@ class _CombinationRow extends StatelessWidget {
         if (field != null)
           SizedBox(
             width: 108,
-            child: IntField(
+            child: QtyField(
               controller: field,
               label: context.l10n.stock,
               suffixText: stockUnit,
@@ -453,7 +454,7 @@ class _CombinationRow extends StatelessWidget {
           )
         else
           Text(
-            '$shown',
+            formatQuantity(shown),
             style: context.text.bodyMedium?.copyWith(
               fontWeight: FontWeight.w800,
               color: shown > 0 ? context.colors.onSurface : context.palette.muted,

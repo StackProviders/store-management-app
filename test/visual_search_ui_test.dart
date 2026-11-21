@@ -14,6 +14,7 @@ import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/utils/bytes.dart';
+import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/visual_search/embedding_index.dart';
 import 'package:store_management_app/core/visual_search/model_integrity.dart';
 import 'package:store_management_app/core/visual_search/model_manager.dart';
@@ -124,7 +125,7 @@ class _NoRuntime implements EmbedderRuntime {
       throw UnimplementedError();
 }
 
-Item _item(String id, {int price = 1250, int stock = 4, String? code}) => Item(
+Item _item(String id, {Money price = 1250, Qty stock = 4, String? code}) => Item(
       id: id,
       name: 'Item $id',
       itemCode: code ?? 'SKU-$id',
