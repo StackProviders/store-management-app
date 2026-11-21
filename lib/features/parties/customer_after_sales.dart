@@ -95,7 +95,7 @@ class _ReturnTile extends StatelessWidget {
   final Json row;
 
   static String _lines(List<Json> lines, String Function(Json) name) =>
-      lines.map((line) => '${name(line)} ×${formatNumber(line.qty('quantity'))}').join(', ');
+      lines.map((line) => '${name(line)} ×${formatQuantity(line.qty('quantity'))}').join(', ');
 
   @override
   Widget build(BuildContext context) {

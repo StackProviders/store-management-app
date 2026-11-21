@@ -308,7 +308,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
                       subtitle: Text([
-                        'Qty ${formatNumber(line.qty('quantity'))}',
+                        'Qty ${formatQuantity(line.qty('quantity'))}',
                         if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
                         if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
                       ].join(' · ')),
@@ -343,7 +343,7 @@ class _ExchangeTakenCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(line.str('itemName', l10n.item)),
             subtitle: Text([
-              '${l10n.quantity} ${formatNumber(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
+              '${l10n.quantity} ${formatQuantity(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
               if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
               if (line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
             ].join(' · ')),
@@ -1074,7 +1074,7 @@ Future<void> receiveReplacementSheet(BuildContext context, WidgetRef ref, String
         const SizedBox(height: Insets.md),
         for (final line in lines) ...[
           Text(
-            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${formatNumber(line.qty('quantity'))}',
+            '${line.obj('item').str('name', line.str('itemName', sheetContext.l10n.item))} · ${sheetContext.l10n.unitsReceived}: ${formatQuantity(line.qty('quantity'))}',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: Insets.xs),

@@ -1059,6 +1059,7 @@
   "openingStock": "শুরুর স্টক",
   "openingStockHelp": "এটি বদলালে বর্তমান স্টকও বদলাবে",
   "lowStockAlertAt": "স্টক কম সতর্কতা",
+  "enterStockIn": "যে এককে স্টক লিখবেন",
   "serialsInStockCount": "স্টকে সিরিয়াল নম্বর ({count})",
   "scanOrTypeSerials": "প্রতিটি এককের সিরিয়াল নম্বর স্ক্যান করুন বা লিখুন।",
   "soldSerialsKept": "{count}টি বিক্রিত সিরিয়াল স্বয়ংক্রিয়ভাবে থাকবে।",

@@ -362,7 +362,7 @@ class _SaleBody extends ConsumerWidget {
                                 VariantBadge(label, dense: true),
                               ],
                             ]),
-                            Text('${line.quantity}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
+                            Text('${formatQuantity(line.quantity)}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
                             if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
                             if (line.warrantyLabel != null)
                               Padding(

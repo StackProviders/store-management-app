@@ -3505,6 +3505,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get lowStockAlertAt => 'স্টক কম সতর্কতা';
 
   @override
+  String get enterStockIn => 'যে এককে স্টক লিখবেন';
+
+  @override
   String serialsInStockCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

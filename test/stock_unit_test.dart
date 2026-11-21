@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/stock.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
+import 'package:store_management_app/features/items/stock_adjust_sheet.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 import 'screens/fixtures.dart';
@@ -121,14 +123,14 @@ void main() {
       // 121 / 305, to the nearest hundredth.
       expect(stockInPrimaryUnits(cable, 121), '≈ 0.4 Box');
       expect(stockInPrimaryUnits(cable, 498), '≈ 1.63 Box');
-      // A whole number of boxes drops its decimals.
-      expect(stockInPrimaryUnits(cable, 610), '≈ 2 Box');
+      // A whole number of boxes drops its decimals, and is exact.
+      expect(stockInPrimaryUnits(cable, 610), '= 2 Box');
     });
 
     test('an empty or negative shelf still reads straight', () {
       expect(stockAmount(cable, 0), '0 meter');
       expect(stockAmount(cable, -45), '-45 meter');
-      expect(stockInPrimaryUnits(cable, -610), '≈ -2 Box');
+      expect(stockInPrimaryUnits(cable, -610), '= -2 Box');
     });
 
     test('an amount too small to be a fraction of a box says nothing', () {
@@ -175,6 +177,162 @@ void main() {
 
     test('a one-unit item has no secondary price', () {
       expect(Item.fromJson({'id': 'i5', 'name': 'Charger', 'salePrice': 900, 'unit': _box}).secondaryUnitPrice, isNull);
+    });
+  });
+
+  group('a kg/gm shelf reads in kg', () {
+    const kg = {'id': 'u3', 'fullName': 'Kilogram', 'shortName': 'kg'};
+    const gm = {'id': 'u4', 'fullName': 'Gram', 'shortName': 'gm'};
+    final rice = Item.fromJson({
+      'id': 'i6',
+      'name': 'Miniket rice',
+      'salePrice': 72.5,
+      'currentStock': 1500,
+      'unit': kg,
+      'secondaryUnit': gm,
+      'conversionRate': 1000,
+    });
+
+    test('from one kg up the count is shown in kg', () {
+      expect(stockAmount(rice, 1500), '1.5 kg');
+      expect(stockAmount(rice, 1000), '1 kg');
+      expect(stockAmount(rice, 25250), '25.25 kg');
+      // With the exact grams beside it, where the detail has room.
+      expect(stockInCountingUnit(rice, 1500), '= 1,500 gm');
+    });
+
+    test('under one kg it stays in grams', () {
+      expect(stockAmount(rice, 500), '500 gm');
+      expect(stockAmount(rice, 250.5), '250.5 gm');
+      expect(stockInCountingUnit(rice, 500), isNull);
+    });
+
+    test('a count kg cannot hold exactly is never rounded', () {
+      // 1500.5 gm is 1.5005 kg: a thousandth of a kg cannot say it.
+      expect(stockAmount(rice, 1500.5), '1,500.5 gm');
+      expect(stockInCountingUnit(rice, 1500.5), isNull);
+    });
+
+    test('a shortfall reads the same way', () {
+      expect(stockAmount(rice, -2000), '-2 kg');
+      expect(stockAmount(rice, -200), '-200 gm');
+    });
+
+    test('the exact count is always at hand', () {
+      expect(exactStockAmount(rice, 1500), '1,500 gm');
+    });
+
+    test('cable stays in metres once boxes would be rounded', () {
+      final cable = Item.fromJson({
+        'id': 'i1',
+        'name': 'Cat 6 cable',
+        'unit': _box,
+        'secondaryUnit': _meter,
+        'conversionRate': 305,
+      });
+      expect(stockAmount(cable, 498), '498 meter');
+      expect(stockAmount(cable, 610), '2 Box');
+    });
+  });
+
+  group('stock typed in either unit', () {
+    test('a figure typed in kg is counted in grams', () {
+      expect(toCountingUnit(1.5, inPrimary: true, rate: 1000), 1500);
+      expect(toCountingUnit(0.25, inPrimary: true, rate: 1000), 250);
+      expect(toCountingUnit(1.234, inPrimary: true, rate: 1000), 1234);
+    });
+
+    test('a figure typed in grams, or for a one-unit item, is left alone', () {
+      expect(toCountingUnit(500, inPrimary: false, rate: 1000), 500);
+      expect(toCountingUnit(1.5, inPrimary: true, rate: null), 1.5);
+      expect(toCountingUnit(1.5, inPrimary: true, rate: 0), 1.5);
+    });
+
+    test('back to kg, and whether kg holds it exactly', () {
+      expect(toPrimaryUnit(1500, 1000), 1.5);
+      expect(fitsPrimaryUnit(1500, 1000), isTrue);
+      expect(fitsPrimaryUnit(1500.5, 1000), isFalse);
+      // A dozen of 12: 18 pieces is 1.5 dozen, 13 is not a thousandth-exact dozen.
+      expect(fitsPrimaryUnit(18, 12), isTrue);
+      expect(fitsPrimaryUnit(13, 12), isFalse);
+    });
+  });
+
+  group('adjusting a kg/gm shelf', () {
+    const kg = {'id': 'u3', 'fullName': 'Kilogram', 'shortName': 'kg'};
+    const gm = {'id': 'u4', 'fullName': 'Gram', 'shortName': 'gm'};
+
+    /// Rice: priced by the kg, 2,500.5 gm on the shelf.
+    Map<String, Object Function(RequestOptions)> riceRoutes(List<Map<String, Object?>> posted) => {
+          ...routes(),
+          '/items/i3': (_) {
+            final detail = Map<String, Object?>.from(itemDetail()['data'] as Map);
+            detail['name'] = 'Miniket rice';
+            detail['salePrice'] = 72.5;
+            detail['currentStock'] = 2500.5;
+            detail['serialNoTracking'] = false;
+            detail['serialNumbers'] = <Object>[];
+            detail['unit'] = kg;
+            detail['secondaryUnit'] = gm;
+            detail['conversionRate'] = 1000;
+            return {'data': detail};
+          },
+          '/items/i3/stock-adjustments': (options) {
+            posted.add((options.data as Map).cast<String, Object?>());
+            return {'data': {'previousStock': 2500.5, 'newStock': 4000.5, 'change': 1500}};
+          },
+        };
+
+    Future<void> tap(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder.first);
+      await tester.pumpAndSettle();
+      await tester.tap(finder.first);
+      await tester.pumpAndSettle();
+    }
+
+    Finder quantityBox() => find.descendant(of: find.byType(StockAdjustSheet), matching: find.byType(TextFormField)).first;
+
+    testWidgets('typed in kg by default, sent in grams', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      await _pumpDetail(tester, await baseOverrides(riceRoutes(posted)));
+      await tap(tester, find.text('Adjust stock'));
+
+      // kg is picked, and what 1.5 of it comes to is spelled out.
+      expect(find.text('Enter stock in'), findsOneWidget);
+      await tester.enterText(quantityBox(), '1.5');
+      await tester.pumpAndSettle();
+      expect(find.text('= 1,500 gm'), findsOneWidget);
+
+      await tap(tester, find.text('Add stock'));
+      expect(posted.single['quantity'], 1500);
+    });
+
+    testWidgets('switching to grams retypes the amount', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      await _pumpDetail(tester, await baseOverrides(riceRoutes(posted)));
+      await tap(tester, find.text('Adjust stock'));
+      await tester.enterText(quantityBox(), '1.5');
+      await tester.pumpAndSettle();
+
+      await tap(tester, find.descendant(of: find.byType(StockUnitSwitch), matching: find.text('gm')));
+      expect(tester.widget<TextFormField>(quantityBox()).controller!.text, '1500');
+
+      await tap(tester, find.text('Add stock'));
+      expect(posted.single['quantity'], 1500);
+    });
+
+    testWidgets('"All" takes the exact grams even when kg can only round them', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      await _pumpDetail(tester, await baseOverrides(riceRoutes(posted)));
+      await tap(tester, find.text('Adjust stock'));
+      await tap(tester, find.text('Reduce'));
+
+      // 2,500.5 gm is 2.5005 kg: the box shows it rounded, the save does not.
+      await tap(tester, find.text('All (2.501)'));
+      expect(find.text('= 2,500.5 gm'), findsOneWidget);
+
+      await tap(tester, find.text('Reduce stock'));
+      expect(posted.single['quantity'], 2500.5);
     });
   });
 

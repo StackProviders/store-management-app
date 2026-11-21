@@ -3599,6 +3599,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lowStockAlertAt => 'Low stock alert at';
 
   @override
+  String get enterStockIn => 'Enter stock in';
+
+  @override
   String serialsInStockCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

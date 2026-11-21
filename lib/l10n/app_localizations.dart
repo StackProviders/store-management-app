@@ -6074,6 +6074,12 @@ abstract class AppLocalizations {
   /// **'Low stock alert at'**
   String get lowStockAlertAt;
 
+  /// No description provided for @enterStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter stock in'**
+  String get enterStockIn;
+
   /// No description provided for @serialsInStockCount.
   ///
   /// In en, this message translates to:
