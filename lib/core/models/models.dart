@@ -1342,6 +1342,7 @@ class Purchase {
     required this.partyName,
     required this.total,
     required this.paidAmount,
+    this.paymentMethod,
     required this.due,
     required this.status,
     required this.paymentStatus,
@@ -1364,6 +1365,10 @@ class Purchase {
   final String partyName;
   final Money total;
   final Money paidAmount;
+
+  /// How [paidAmount] was paid when the purchase was recorded (`cash`,
+  /// `bkash`…), or null on a purchase saved before the server kept it.
+  final String? paymentMethod;
   final Money due;
   final String status;
   final String paymentStatus;
@@ -1403,6 +1408,7 @@ class Purchase {
         partyName: json.str('partyName', 'Supplier'),
         total: json.money('total'),
         paidAmount: json.money('paidAmount'),
+        paymentMethod: json.strOrNull('paymentMethod'),
         due: json.money('due'),
         status: json.str('status', 'received'),
         paymentStatus: json.str('paymentStatus', 'unpaid'),

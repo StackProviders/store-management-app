@@ -1463,6 +1463,31 @@
   "paidNow": "Paid now",
   "paidInFull": "Paid in full",
   "receiveStock": "Receive stock",
+  "paySupplier": "Pay supplier",
+  "owedToSupplier": "{amount} will be owed to the supplier",
+  "@owedToSupplier": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addSupplierToTrackDue": "{amount} will be owed (add a supplier to track it)",
+  "@addSupplierToTrackDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBackFromSupplier": "{amount} back from the supplier",
+  "@changeBackFromSupplier": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "newReturn": "New return",
   "invoiceOrCustomer": "Invoice or customer",
   "noReturnsYet": "No returns yet",

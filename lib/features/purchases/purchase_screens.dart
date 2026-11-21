@@ -26,6 +26,7 @@ import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
+import 'purchase_payment_sheet.dart';
 
 // ── List ───────────────────────────────────────────────────────────────────
 
@@ -326,6 +327,8 @@ class PurchaseDetailScreen extends ConsumerWidget {
                 if (p.discount > 0) KeyValueRow(context.l10n.discount, '- ${formatMoney(p.discount)}'),
                 KeyValueRow(context.l10n.total, formatMoney(p.total), emphasize: true),
                 KeyValueRow(context.l10n.statusPaid, formatMoney(p.paidAmount)),
+                // Kept since the server started saving it; older bills have none.
+                if (p.paymentMethod != null && p.paidAtPurchase > 0) KeyValueRow(context.l10n.method, paymentMethodLabel(p.paymentMethod)),
                 if (p.due > 0) KeyValueRow(context.l10n.payable, formatMoney(p.due)),
               ]),
             ),
@@ -334,6 +337,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
               InvoicePaymentHistory(
                 initialLabel: context.l10n.paidAtPurchase,
                 initialAmount: p.paidAtPurchase,
+                initialMethod: p.paymentMethod,
                 initialDate: p.date,
                 payments: p.payments,
               ),
@@ -412,7 +416,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   Party? _supplier;
   final _reference = TextEditingController();
   final _notes = TextEditingController();
-  final _paid = TextEditingController(text: '0');
+  // What an edited purchase had paid, and how. A new one is taken as paid in
+  // full in the payment sheet; nothing is paid on a draft until it is received.
+  Money? _editPaid;
+  String? _editMethod;
   final _discountController = TextEditingController();
   Money _discount = 0;
   DateTime _date = DateTime.now();
@@ -440,7 +447,6 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         _date.toIso8601String(),
         for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials, l.variantId],
         _discount,
-        _paid.text,
         _notes.text,
       ];
 
@@ -462,7 +468,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       if (p.partyId != null) _supplier = Party(id: p.partyId!, type: 'supplier', name: p.partyName);
       _reference.text = p.referenceNumber ?? '';
       _notes.text = p.notes ?? '';
-      _paid.text = moneyInputText(p.paidAmount);
+      _editPaid = p.paidAmount;
+      _editMethod = p.paymentMethod;
       _discount = p.discount;
       _discountController.text = p.discount == 0 ? '' : moneyInputText(p.discount);
       _date = p.invoiceDate ?? p.createdAt ?? DateTime.now();
@@ -597,6 +604,23 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       showInfo(context, context.l10n.chooseCombination(variantFieldList(line.item.variantFields)));
       return;
     }
+    // Receiving the stock settles the bill the way a sale's checkout does:
+    // paid in full unless the shop says otherwise. A draft pays nothing yet.
+    var paid = _editPaid ?? 0;
+    var method = _editMethod;
+    if (!draft) {
+      final payment = await showPurchasePayment(
+        context,
+        total: _total,
+        initialPaid: _editPaid == null ? _total : math.min(_editPaid!, _total),
+        initialMethod: _editMethod ?? 'cash',
+        hasSupplier: _supplier != null,
+        actionLabel: _isEdit ? context.l10n.save : context.l10n.receiveStock,
+      );
+      if (payment == null || !mounted) return;
+      paid = payment.paid;
+      method = payment.method;
+    }
     final body = {
       if (_reference.text.trim().isNotEmpty) 'invoiceNumber': _reference.text.trim(),
       'invoiceDate': _date.toUtc().toIso8601String(),
@@ -614,7 +638,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           },
       ],
       'discount': jsonNumber(_discount),
-      'paidAmount': jsonNumber(parseMoney(_paid.text)),
+      'paidAmount': jsonNumber(paid),
+      'paymentMethod': ?method,
       if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
       'status': draft ? 'draft' : 'received',
     };
@@ -752,16 +777,6 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                   controller: _discountController,
                   max: _subtotal,
                   onChanged: (v) => setState(() => _discount = v),
-                ),
-                const SizedBox(height: Insets.md),
-                MoneyField(controller: _paid, label: context.l10n.paidNow, onChanged: (_) => setState(() {})),
-                const SizedBox(height: Insets.xs),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Wrap(spacing: Insets.sm, children: [
-                    ActionChip(label: Text(context.l10n.paidInFull), onPressed: () => setState(() => _paid.text = moneyInputText(_total))),
-                    ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _paid.text = '0')),
-                  ]),
                 ),
               ]),
             ),

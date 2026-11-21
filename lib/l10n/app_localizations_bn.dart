@@ -2414,6 +2414,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String get receiveStock => 'স্টক গ্রহণ';
 
   @override
+  String get paySupplier => 'সরবরাহকারীকে পরিশোধ';
+
+  @override
+  String owedToSupplier(String amount) {
+    return '$amount সরবরাহকারীর পাওনা থাকবে';
+  }
+
+  @override
+  String addSupplierToTrackDue(String amount) {
+    return '$amount বাকি থাকবে (হিসাব রাখতে সরবরাহকারী যোগ করুন)';
+  }
+
+  @override
+  String changeBackFromSupplier(String amount) {
+    return 'সরবরাহকারী $amount ফেরত দেবেন';
+  }
+
+  @override
   String get newReturn => 'নতুন ফেরত';
 
   @override
