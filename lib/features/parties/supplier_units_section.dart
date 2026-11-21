@@ -135,7 +135,7 @@ class _UnitTile extends StatelessWidget {
       title: Row(children: [
         Expanded(
           child: Text(
-            quantity > 1 ? '${unit.str('itemName')} × ${formatNumber(quantity)}' : unit.str('itemName'),
+            quantity > 1 ? '${unit.str('itemName')} × ${formatQuantity(quantity)}' : unit.str('itemName'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),

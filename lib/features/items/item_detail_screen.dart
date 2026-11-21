@@ -144,11 +144,12 @@ class _ItemBody extends ConsumerWidget {
                     child: KpiCard(
                       label: l10n.inStock,
                       tone: item.isOutOfStock ? Tone.danger : (item.isLowStock ? Tone.warning : Tone.success),
-                      // Counted by the metre, reordered by the box: showing
-                      // both saves dividing by 305 at the counter.
+                      // Read in the primary unit ("1.5 kg"), with the exact
+                      // count it stands for beneath ("= 1,500 gm"); under one
+                      // primary unit the other way round ("500 gm", "≈ 0.5 kg").
                       value: _UnitFigure(
                         stockAmount(item, item.currentStock),
-                        other: stockInPrimaryUnits(item, item.currentStock),
+                        other: stockInCountingUnit(item, item.currentStock) ?? stockInPrimaryUnits(item, item.currentStock),
                       ),
                       // Units promised to a waiting customer are on the shelf
                       // but not for sale, so they come first.
@@ -374,7 +375,7 @@ class _StockMismatchCard extends ConsumerWidget {
         ]),
         const SizedBox(height: Insets.sm),
         Text(
-          l10n.stockMismatchDetail(formatNumber(item.currentStock), formatNumber(counted)),
+          l10n.stockMismatchDetail(formatQuantity(item.currentStock), formatNumber(counted)),
           style: context.text.bodyMedium,
         ),
         if (canFix) ...[
@@ -458,7 +459,7 @@ Future<void> _recountStock(BuildContext context, WidgetRef ref, Item item, int c
   final ok = await confirmAction(
     context,
     title: context.l10n.recountStock,
-    message: context.l10n.recountStockBody(formatNumber(item.currentStock), formatNumber(counted)),
+    message: context.l10n.recountStockBody(formatQuantity(item.currentStock), formatNumber(counted)),
     confirmLabel: context.l10n.recountStock,
   );
   if (ok != true || !context.mounted) return;

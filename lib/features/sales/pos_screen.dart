@@ -1928,9 +1928,9 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: change > 0
-                  ? _CheckoutNote(key: const ValueKey('change'), icon: AppIcons.coins, color: context.status.success, text: context.l10n.giveChange(formatMoney(change)))
+                  ? CheckoutNote(key: const ValueKey('change'), icon: AppIcons.coins, color: context.status.success, text: context.l10n.giveChange(formatMoney(change)))
                   : due > 0
-                      ? _CheckoutNote(
+                      ? CheckoutNote(
                           key: ValueKey('due$due'),
                           icon: AppIcons.due,
                           color: received > 0 ? context.status.warning : context.status.danger,
@@ -2121,23 +2121,4 @@ class _ExtrasToggle extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Change to give / amount that stays due, under the received field.
-class _CheckoutNote extends StatelessWidget {
-  const _CheckoutNote({super.key, required this.icon, required this.color, required this.text});
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm + 2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md)),
-        child: Row(children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: Insets.sm),
-          Expanded(child: Text(text, style: context.text.labelLarge?.copyWith(color: color))),
-        ]),
-      );
 }

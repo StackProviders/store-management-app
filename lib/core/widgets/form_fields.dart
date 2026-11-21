@@ -462,6 +462,77 @@ class _DiscountModeSwitch extends StatelessWidget {
   }
 }
 
+/// Which of an item's two units a stock figure is typed in: "kg | gm", the
+/// primary unit first. Same look as the discount's ৳ / % switch.
+class StockUnitSwitch extends StatelessWidget {
+  const StockUnitSwitch({
+    super.key,
+    required this.primaryUnit,
+    required this.secondaryUnit,
+    required this.primarySelected,
+    required this.onChanged,
+  });
+
+  final String primaryUnit;
+  final String secondaryUnit;
+  final bool primarySelected;
+
+  /// True for the primary unit.
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(String unit, {required bool primary}) {
+      final selected = primarySelected == primary;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: unit,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: selected
+                ? null
+                : () {
+                    unawaited(HapticFeedback.selectionClick());
+                    onChanged(primary);
+                  },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 32),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: ShapeDecoration(shape: const StadiumBorder(), color: selected ? context.colors.primary : Colors.transparent),
+              child: Text(
+                unit,
+                style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: selected ? context.colors.onPrimary : context.palette.muted),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: ShapeDecoration(
+          shape: StadiumBorder(side: BorderSide(color: context.palette.hairline)),
+          color: context.palette.field,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          segment(primaryUnit, primary: true),
+          segment(secondaryUnit, primary: false),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Quantity or stock input, to a thousandth (1.5 kg, 0.25 kg).
 class QtyField extends StatelessWidget {
   const QtyField({

@@ -4202,6 +4202,30 @@ abstract class AppLocalizations {
   /// **'Receive stock'**
   String get receiveStock;
 
+  /// No description provided for @paySupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay supplier'**
+  String get paySupplier;
+
+  /// No description provided for @owedToSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed to the supplier'**
+  String owedToSupplier(String amount);
+
+  /// No description provided for @addSupplierToTrackDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed (add a supplier to track it)'**
+  String addSupplierToTrackDue(String amount);
+
+  /// No description provided for @changeBackFromSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back from the supplier'**
+  String changeBackFromSupplier(String amount);
+
   /// No description provided for @newReturn.
   ///
   /// In en, this message translates to:
@@ -6073,6 +6097,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Low stock alert at'**
   String get lowStockAlertAt;
+
+  /// No description provided for @enterStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter stock in'**
+  String get enterStockIn;
 
   /// No description provided for @serialsInStockCount.
   ///

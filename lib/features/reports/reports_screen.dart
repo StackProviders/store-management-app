@@ -257,7 +257,7 @@ class _ReportBody extends StatelessWidget {
               ),
             SizedBox(width: w, child: KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders'))),
             SizedBox(width: w, child: KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),),
-            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatNumber(summary.qty('itemsSold'))))),
+            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatQuantity(summary.qty('itemsSold'))))),
             SizedBox(width: w, child: KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.money('due'))))),
             SizedBox(width: w, child: KpiCard(label: l10n.returnsLabel, tone: Tone.danger, value: Text(formatMoneyCompact(summary.money('returnsAmount'))), caption: l10n.returnsCount(summary.integer('returnsCount')))),
             SizedBox(width: w, child: KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.money('netRevenue'))))),

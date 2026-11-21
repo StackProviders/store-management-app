@@ -197,7 +197,7 @@ class WarrantyStockTile extends ConsumerWidget {
         child: Icon(stockStatusIcon(status), color: toneColor(context, tone)),
       ),
       title: Text(
-        quantity > 1 ? '${row.str('itemName')} × ${formatNumber(quantity)}' : row.str('itemName'),
+        quantity > 1 ? '${row.str('itemName')} × ${formatQuantity(quantity)}' : row.str('itemName'),
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
@@ -340,9 +340,9 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
         // Where this unit is in the loop, and what happens next.
         _Journey(status: status, overdue: row.boolean('overdue'), daysOverdue: row.integer('daysOverdue')),
         const SizedBox(height: Insets.lg),
-        _Fact(label: l10n.quantity, value: formatNumber(quantity)),
+        _Fact(label: l10n.quantity, value: formatQuantity(quantity)),
         if (!pending || received > 0)
-          _Fact(label: l10n.unitsReceived, value: '${formatNumber(received)} / ${formatNumber(quantity)}'),
+          _Fact(label: l10n.unitsReceived, value: '${formatQuantity(received)} / ${formatQuantity(quantity)}'),
         if (row.strOrNull('serialNo') != null) _Fact(label: l10n.serialImei, value: row.str('serialNo')),
         if (status == 'pending')
           _Fact(label: l10n.whereIsIt, value: l10n.inYourShop)

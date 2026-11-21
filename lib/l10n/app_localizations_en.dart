@@ -2472,6 +2472,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveStock => 'Receive stock';
 
   @override
+  String get paySupplier => 'Pay supplier';
+
+  @override
+  String owedToSupplier(String amount) {
+    return '$amount will be owed to the supplier';
+  }
+
+  @override
+  String addSupplierToTrackDue(String amount) {
+    return '$amount will be owed (add a supplier to track it)';
+  }
+
+  @override
+  String changeBackFromSupplier(String amount) {
+    return '$amount back from the supplier';
+  }
+
+  @override
   String get newReturn => 'New return';
 
   @override
@@ -3597,6 +3615,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lowStockAlertAt => 'Low stock alert at';
+
+  @override
+  String get enterStockIn => 'Enter stock in';
 
   @override
   String serialsInStockCount(int count) {

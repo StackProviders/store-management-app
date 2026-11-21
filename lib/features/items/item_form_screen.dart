@@ -11,6 +11,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart';
 import '../../core/visual_search/visual_search.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/custom_field_input.dart';
@@ -79,6 +80,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
 
   /// What the item holds today: what sharing stock out has to add up to.
   Qty _stockOnHand = 0;
+
+  /// Opening stock and the low-stock alert are typed in the primary unit
+  /// ("1.5 kg") unless the shop switches to the secondary one, and saved in
+  /// the unit stock is counted in (1500 gm). Only matters with a conversion.
+  bool _stockInPrimary = true;
+
+  /// The exact count behind a stock box whose text was converted when the
+  /// unit was switched: 1 pc shown as 0.083 Box is still 1 pc until the box is
+  /// edited, or the units change under it.
+  final _heldCounts = <TextEditingController, ({String text, bool primary, Qty rate, Qty count})>{};
   String? _codeError;
   Map<String, String> _fieldErrors = {};
   bool _loading = false;
@@ -121,6 +132,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _tax.text = item.taxRate == 0 ? '' : '${item.taxRate}';
       _opening.text = quantityInputText(item.openingStock);
       _minAlert.text = quantityInputText(item.minStockAlert);
+      // Shown in the primary unit when both figures read exactly in it
+      // (1500 gm as 1.5 kg); a count only the small unit can hold stays in it.
+      // Same test as [_rate], so the boxes and the save agree on the unit.
+      final rate = item.unitId != null && item.secondaryUnitId != null && (item.conversionRate ?? 0) > 0 ? item.conversionRate! : null;
+      _stockInPrimary = rate == null || (fitsPrimaryUnit(item.openingStock, rate) && fitsPrimaryUnit(item.minStockAlert, rate));
+      if (rate != null && _stockInPrimary) {
+        _opening.text = quantityInputText(toPrimaryUnit(item.openingStock, rate));
+        _minAlert.text = quantityInputText(toPrimaryUnit(item.minStockAlert, rate));
+      }
       _description.text = item.description ?? '';
       _conversion.text = item.conversionRate == null ? '' : quantityInputText(item.conversionRate!);
       _stockManagement = item.stockManagement;
@@ -148,6 +168,52 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   }
 
   TextEditingController _customController(String name) => _customControllers.putIfAbsent(name, TextEditingController.new);
+
+  /// How many of the secondary unit make one primary unit, while the form has
+  /// both units and a conversion; null otherwise.
+  Qty? get _rate {
+    if (_unitId == null || _secondaryUnitId == null) return null;
+    final rate = parseQuantity(_conversion.text);
+    return rate != null && rate > 0 ? rate : null;
+  }
+
+  /// Whether the stock boxes hold primary units right now.
+  bool get _typingPrimary => _stockInPrimary && _rate != null;
+
+  /// A stock box's figure in the unit stock is counted in: "1.5" typed in kg
+  /// is 1500 gm.
+  Qty _counted(TextEditingController box) {
+    final rate = _rate;
+    final held = _heldCounts[box];
+    if (held != null && held.text == box.text && held.primary == _typingPrimary && held.rate == rate) return held.count;
+    return toCountingUnit(parseQuantity(box.text) ?? 0, inPrimary: _typingPrimary, rate: rate);
+  }
+
+  /// Retypes both stock boxes in the other unit, so "1.5" kg reads "1500" gm.
+  void _switchStockUnit(bool primary) {
+    final rate = _rate;
+    if (rate == null || primary == _stockInPrimary) return;
+    for (final box in [_opening, _minAlert]) {
+      if (parseQuantity(box.text) == null) continue;
+      final count = _counted(box);
+      final text = quantityInputText(primary ? toPrimaryUnit(count, rate) : count);
+      box.text = text;
+      _heldCounts[box] = (text: text, primary: primary, rate: rate, count: count);
+    }
+    setState(() => _stockInPrimary = primary);
+  }
+
+  /// The secondary unit is going away: boxes typed in it would suddenly mean
+  /// the primary unit (1500 gm read as 1500 kg), so carry them over first.
+  void _beforeDroppingSecondaryUnit() {
+    final rate = _rate;
+    if (rate == null || _stockInPrimary) return;
+    for (final box in [_opening, _minAlert]) {
+      if (parseQuantity(box.text) == null) continue;
+      box.text = quantityInputText(toPrimaryUnit(_counted(box), rate));
+    }
+    _stockInPrimary = true;
+  }
 
   Future<void> _checkCode() async {
     final code = _code.text.trim();
@@ -245,8 +311,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       'conversionRate': _secondaryUnitId == null || parseQuantity(_conversion.text) == null ? null : jsonQty(parseQuantity(_conversion.text)!),
       'images': _images,
       'stockManagement': isProduct && _stockManagement,
-      if (isProduct && !_serialTracking && !byOption) 'openingStock': jsonQty(parseQuantity(_opening.text) ?? 0),
-      'minStockAlert': jsonQty(parseQuantity(_minAlert.text) ?? 0),
+      if (isProduct && !_serialTracking && !byOption) 'openingStock': jsonQty(_counted(_opening)),
+      'minStockAlert': jsonQty(_counted(_minAlert)),
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
@@ -361,8 +427,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     // the secondary unit once there is a conversion (see Item.stockUnit).
     final stockUnitId = _secondaryUnitId ?? _unitId;
     final stockUnit = catalog.units.where((u) => u.id == stockUnitId).firstOrNull?.shortName;
+    final primaryUnit = catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName;
+    // With two units the boxes can be typed in either; this is the one now.
+    final canSwitchUnit = _rate != null && primaryUnit != null && stockUnit != null;
+    final typedUnit = canSwitchUnit && _typingPrimary ? primaryUnit : stockUnit;
+    // "= 1,500 gm" under a box typed in the primary unit: what gets saved.
+    String? counted(TextEditingController box) {
+      if (!canSwitchUnit || !_typingPrimary || (parseQuantity(box.text) ?? 0) == 0) return null;
+      return '= ${formatQuantity(_counted(box))} $stockUnit';
+    }
+
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final l10n = context.l10n;
+    final openingCounted = counted(_opening);
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.editItem : (isProduct ? l10n.newProduct : l10n.newService))),
@@ -456,7 +533,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                     for (final u in catalog.units.where((u) => u.id != _unitId))
                       DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
                   ],
-                  onChanged: _unitId == null ? null : (v) => setState(() => _secondaryUnitId = v),
+                  onChanged: _unitId == null
+                      ? null
+                      : (v) => setState(() {
+                            if (v == null) _beforeDroppingSecondaryUnit();
+                            _secondaryUnitId = v;
+                          }),
                 ),
               ),
             ]),
@@ -464,6 +546,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               const SizedBox(height: Insets.md),
               QtyField(
                 controller: _conversion,
+                // The "= 1,500 gm" under the stock boxes follows the rate.
+                onChanged: (_) => setState(() {}),
                 label: l10n.conversionQuestion(catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? l10n.unit, catalog.units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? ''),
               ),
             ],
@@ -496,14 +580,37 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 ]),
               ),
               const SizedBox(height: Insets.md),
-              if (_stockManagement && !_serialTracking && !_variants.on)
+              if (_stockManagement && canSwitchUnit) ...[
                 Row(children: [
-                  Expanded(child: QtyField(controller: _opening, label: l10n.openingStock, suffixText: stockUnit, helperText: _isEdit ? l10n.openingStockHelp : null)),
+                  Expanded(child: Text(l10n.enterStockIn, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+                  StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _stockInPrimary, onChanged: _switchStockUnit),
+                ]),
+                const SizedBox(height: Insets.sm),
+              ],
+              if (_stockManagement && !_serialTracking && !_variants.on) ...[
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: QtyField(
+                      controller: _opening,
+                      label: l10n.openingStock,
+                      suffixText: typedUnit,
+                      helperText: openingCounted ?? (_isEdit ? l10n.openingStockHelp : null),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
                   const SizedBox(width: Insets.sm),
-                  Expanded(child: QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit)),
-                ])
-              else if (_stockManagement)
-                QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: stockUnit),
+                  Expanded(
+                    child: QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
+                  ),
+                ]),
+                // The "= 1,500 gm" took the help's place under the box.
+                if (_isEdit && openingCounted != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.xs),
+                    child: Text(l10n.openingStockHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                  ),
+              ] else if (_stockManagement)
+                QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
               if (_stockManagement) ...[
                 const SizedBox(height: Insets.md),
                 VariantStockEditor(
@@ -511,7 +618,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   optionFields: settings.customFields.where((f) => f.isOption).toList(),
                   serialTracking: _serialTracking,
                   serials: _serials,
-                  stockOnHand: _isEdit ? _stockOnHand : (parseQuantity(_opening.text) ?? 0),
+                  stockOnHand: _isEdit ? _stockOnHand : _counted(_opening),
                   stockUnit: stockUnit,
                   onChanged: () => setState(() {}),
                 ),

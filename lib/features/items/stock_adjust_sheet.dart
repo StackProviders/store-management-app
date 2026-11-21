@@ -71,8 +71,47 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
   /// What the side of the sheet being used counts against.
   Qty get _stockHere => _item.countsByOption ? _item.stockOf(_variantId) : _item.currentStock;
 
+  /// For an item kept in two units (kg and gm) the amount is typed in the
+  /// primary one unless the shop switches ("1.5" kg), and sent in the unit
+  /// stock is counted in (1500 gm) — the same as the item form's stock boxes.
+  bool _inPrimary = true;
+
+  /// The exact count behind text the sheet wrote itself — "All", or the
+  /// amount retyped on a unit switch — which the primary unit may only hold
+  /// rounded: all of 1,500.5 gm shows as 1.501 kg but still means 1,500.5 gm.
+  ({String text, bool primary, Qty count})? _held;
+
+  /// How many of the counting unit make one primary unit, when the amount can
+  /// be typed in either; null for an item kept in one unit, or counted by
+  /// serial (one serial is one of the counting unit).
+  Qty? get _rate => _item.hasSecondaryUnit && !_tracksSerials ? _item.conversionRate : null;
+
+  bool get _typingPrimary => _inPrimary && _rate != null;
+
   /// May be a fraction of the unit stock is counted in (2.5 kg).
-  Qty get _quantity => _tracksSerials ? _serials.length.toDouble() : (parseQuantity(_qty.text) ?? 0);
+  Qty get _quantity {
+    if (_tracksSerials) return _serials.length.toDouble();
+    final held = _held;
+    if (held != null && held.text == _qty.text && held.primary == _typingPrimary) return held.count;
+    return toCountingUnit(parseQuantity(_qty.text) ?? 0, inPrimary: _typingPrimary, rate: _rate);
+  }
+
+  /// Puts [count] (in the counting unit) in the box, in the unit being typed.
+  void _showCount(Qty count) {
+    final rate = _rate;
+    final text = quantityInputText(_typingPrimary && rate != null ? toPrimaryUnit(count, rate) : count);
+    _qty.text = text;
+    _held = (text: text, primary: _typingPrimary, count: count);
+  }
+
+  void _switchUnit(bool primary) {
+    if (primary == _inPrimary) return;
+    final count = _quantity;
+    setState(() {
+      _inPrimary = primary;
+      if (parseQuantity(_qty.text) != null) _showCount(count);
+    });
+  }
 
   @override
   void initState() {
@@ -327,14 +366,32 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
     final stock = _stockHere;
     final over = _reducing && _quantity > stock;
     final variant = _item.variantById(_variantId);
+    final rate = _rate;
+    final primaryUnit = _item.unit?.shortName;
+    final countingUnit = _item.stockUnit?.shortName;
+    final canSwitch = rate != null && primaryUnit != null && countingUnit != null;
+    final quantity = _quantity;
+    // Typed in kg: "= 1,500 gm", what moves. Typed in gm: "≈ 1.5 kg".
+    final helper = quantity <= 0
+        ? null
+        : _typingPrimary
+            ? '= ${exactStockAmount(_item, quantity)}'
+            : stockInPrimaryUnits(_item, quantity);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (canSwitch) ...[
+        Row(children: [
+          Expanded(child: Text(l10n.enterStockIn, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+          StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: countingUnit, primarySelected: _inPrimary, onChanged: _switchUnit),
+        ]),
+        const SizedBox(height: Insets.sm),
+      ],
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: QtyField(
             controller: _qty,
             label: l10n.quantity,
-            suffixText: _item.stockUnit?.shortName,
-            helperText: _quantity > 0 ? stockInPrimaryUnits(_item, _quantity) : null,
+            suffixText: canSwitch && _typingPrimary ? primaryUnit : countingUnit,
+            helperText: helper,
             onChanged: (_) => setState(() {}),
           ),
         ),
@@ -343,11 +400,8 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: OutlinedButton(
-              onPressed: () {
-                _qty.text = quantityInputText(stock);
-                setState(() {});
-              },
-              child: Text(l10n.allCount(stock)),
+              onPressed: () => setState(() => _showCount(stock)),
+              child: Text(l10n.allCount(_typingPrimary && rate != null ? toPrimaryUnit(stock, rate) : stock)),
             ),
           ),
         ],

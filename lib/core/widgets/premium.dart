@@ -857,3 +857,23 @@ class SuccessBadge extends StatelessWidget {
         .fadeIn(duration: 200.ms);
   }
 }
+
+/// One line under a checkout's amount field: change to give back, or what
+/// stays owed. Shared by the sale and purchase checkouts so both read alike.
+class CheckoutNote extends StatelessWidget {
+  const CheckoutNote({super.key, required this.icon, required this.color, required this.text});
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm + 2),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md)),
+        child: Row(children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: Insets.sm),
+          Expanded(child: Text(text, style: context.text.labelLarge?.copyWith(color: color))),
+        ]),
+      );
+}
