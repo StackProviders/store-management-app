@@ -668,6 +668,7 @@ class Item {
     this.publishOnline = false,
     this.availableSerialCount,
     this.updatedAt,
+    this.createdAt,
     this.images = const [],
     this.description,
     this.customFields,
@@ -707,6 +708,11 @@ class Item {
   final bool publishOnline;
   final int? availableSerialCount;
   final DateTime? updatedAt;
+
+  /// When the item was added. The item detail sends it; the catalog sync does
+  /// not, so a cached item reads it from its id ([objectIdTime]). Null only
+  /// for an id that is not an ObjectId.
+  final DateTime? createdAt;
   // Detail
   final List<String> images;
   final String? description;
@@ -856,6 +862,7 @@ class Item {
       publishOnline: json.boolean('publishOnline'),
       availableSerialCount: json.intOrNull('availableSerialCount'),
       updatedAt: json.date('updatedAt'),
+      createdAt: json.date('createdAt') ?? objectIdTime(json.str('id')),
       images: json.strList('images'),
       description: json.strOrNull('description'),
       customFields: json.objOrNull('customFields'),

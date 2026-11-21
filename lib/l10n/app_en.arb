@@ -1645,6 +1645,15 @@
   "noMatchingRows": "Nothing matches that",
   "noDataYet": "Nothing in this period",
   "sortBy": "Sort by",
+  "sortNameAsc": "Name (A–Z)",
+  "sortNameDesc": "Name (Z–A)",
+  "sortNewest": "Newest added",
+  "sortOldest": "Oldest added",
+  "sortRecentlyUpdated": "Recently updated",
+  "sortPriceLow": "Price: low to high",
+  "sortPriceHigh": "Price: high to low",
+  "sortStockLow": "Stock: low to high",
+  "sortStockHigh": "Stock: high to low",
   "shareOfSales": "{percent}% of sales",
   "@shareOfSales": {
     "placeholders": {

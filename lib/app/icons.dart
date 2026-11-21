@@ -168,6 +168,11 @@ abstract final class AppIcons {
   static const IconData storeFilled = IconData(0xe470, fontFamily: _fill); // storefront fill
   static const IconData storefrontDuo = IconData(0xe470, fontFamily: _regular); // storefront regular
   static const IconData sun = IconData(0xe472, fontFamily: _regular); // sun regular
+  static const IconData sort = IconData(0xe098, fontFamily: _regular); // arrowsDownUp regular
+  static const IconData addedDate = IconData(0xe714, fontFamily: _regular); // calendarPlus regular
+  static const IconData updatedTime = IconData(0xe19e, fontFamily: _regular); // clockClockwise regular
+  static const IconData textName = IconData(0xe6ee, fontFamily: _regular); // textAa regular
+  static const IconData stockBox = IconData(0xe390, fontFamily: _regular); // package regular
   static const IconData swap = IconData(0xe0a0, fontFamily: _regular); // arrowsLeftRight regular
   static const IconData sync = IconData(0xe094, fontFamily: _regular); // arrowsClockwise regular
   static const IconData timer = IconData(0xe492, fontFamily: _regular); // timer regular
