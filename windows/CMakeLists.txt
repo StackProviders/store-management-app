@@ -57,6 +57,59 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
+# === ONNX Runtime for flutter_onnxruntime ===
+# The plugin downloads ONNX Runtime from github.com/microsoft/onnxruntime
+# releases, and Microsoft took that repository off GitHub in November 2026:
+# every URL there is a 404 and `flutter build windows` stops with "ONNX Runtime
+# extraction directory doesn't exist". The same Microsoft-signed CPU build
+# ships in the official NuGet package Microsoft.ML.OnnxRuntime, so it comes
+# from there instead, laid out where the plugin keeps its own download
+# (include/ and lib/ under plugins/flutter_onnxruntime/onnxruntime/
+# onnxruntime-win-x64-<version>). The plugin then skips its download and
+# bundles onnxruntime.dll next to the exe as before. (It still logs
+# "Downloading ONNX Runtime from: https://github.com/..."; that line is printed
+# before it checks the folder, and nothing is fetched from there.)
+#
+# 1.28.0: NuGet's 1.28 line has no 1.28.3 (the plugin's Windows default, a
+# GitHub-only patch), and 1.28.0 is what the plugin pins on Android and iOS.
+# To move to another version, set both lines from the package's NuGet page
+# (sha256sum of the downloaded .nupkg).
+set(ONNXRUNTIME_VERSION "1.28.0")
+set(ONNXRUNTIME_NUPKG_SHA256 "769d1d3ea8ab6cd69f737c9dd4d4462aa4ad0ccfa106eaf506efc40d7bead5db")
+# Never a "system" ONNX Runtime: the plugin would then link it without bundling
+# the DLL, and the app would load whatever onnxruntime.dll Windows has.
+set(USE_SYSTEM_ONNXRUNTIME OFF CACHE BOOL "Use system-installed ONNX Runtime" FORCE)
+set(ONNXRUNTIME_PREBUILT_DIR
+  "${CMAKE_BINARY_DIR}/plugins/flutter_onnxruntime/onnxruntime/onnxruntime-win-x64-${ONNXRUNTIME_VERSION}")
+if(NOT EXISTS "${ONNXRUNTIME_PREBUILT_DIR}/include/onnxruntime_cxx_api.h"
+   OR NOT EXISTS "${ONNXRUNTIME_PREBUILT_DIR}/lib/onnxruntime.dll")
+  set(_ort_url "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${ONNXRUNTIME_VERSION}/microsoft.ml.onnxruntime.${ONNXRUNTIME_VERSION}.nupkg")
+  set(_ort_work "${CMAKE_BINARY_DIR}/onnxruntime-nuget")
+  file(REMOVE_RECURSE "${_ort_work}")
+  message(STATUS "Downloading ONNX Runtime ${ONNXRUNTIME_VERSION} from ${_ort_url}")
+  file(DOWNLOAD "${_ort_url}" "${_ort_work}/onnxruntime.nupkg"
+    EXPECTED_HASH SHA256=${ONNXRUNTIME_NUPKG_SHA256} TLS_VERIFY ON STATUS _ort_status)
+  list(GET _ort_status 0 _ort_code)
+  if(NOT _ort_code EQUAL 0)
+    message(FATAL_ERROR "ONNX Runtime download failed (${_ort_status}): ${_ort_url}")
+  endif()
+  file(ARCHIVE_EXTRACT INPUT "${_ort_work}/onnxruntime.nupkg" DESTINATION "${_ort_work}/x"
+    PATTERNS "build/native/include/*" "runtimes/win-x64/native/*")
+  # Assembled beside the target and renamed into place last, so an interrupted
+  # build never leaves the include/ the plugin checks without the lib/.
+  set(_ort_stage "${_ort_work}/onnxruntime-win-x64-${ONNXRUNTIME_VERSION}")
+  file(COPY "${_ort_work}/x/build/native/include" DESTINATION "${_ort_stage}")
+  file(COPY "${_ort_work}/x/runtimes/win-x64/native/" DESTINATION "${_ort_stage}/lib")
+  if(NOT EXISTS "${_ort_stage}/include/onnxruntime_cxx_api.h" OR NOT EXISTS "${_ort_stage}/lib/onnxruntime.lib")
+    message(FATAL_ERROR "Unexpected layout in Microsoft.ML.OnnxRuntime ${ONNXRUNTIME_VERSION}")
+  endif()
+  get_filename_component(_ort_parent "${ONNXRUNTIME_PREBUILT_DIR}" DIRECTORY)
+  file(MAKE_DIRECTORY "${_ort_parent}")
+  file(REMOVE_RECURSE "${ONNXRUNTIME_PREBUILT_DIR}")
+  file(RENAME "${_ort_stage}" "${ONNXRUNTIME_PREBUILT_DIR}")
+  file(REMOVE_RECURSE "${_ort_work}")
+endif()
+
 
 
 # Generated plugin build rules, which manage building the plugins and adding

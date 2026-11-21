@@ -28,6 +28,9 @@ function Resolve-Out([string]$Path) { $ExecutionContext.SessionState.Path.GetUnr
 
 $release = 'build/windows/x64/runner/Release'
 if (-not (Test-Path "$release/my_store.exe")) { throw "No Windows release build at $release (run flutter build windows --release)" }
+# flutter_onnxruntime links it at load time: without it the exe doesn't start
+# (or picks up an older copy from System32). windows/CMakeLists.txt provides it.
+if (-not (Test-Path "$release/onnxruntime.dll")) { throw "onnxruntime.dll is missing from $release: the build did not bundle ONNX Runtime" }
 
 foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
   $source = Join-Path $env:SystemRoot "System32/$dll"
