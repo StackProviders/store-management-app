@@ -124,3 +124,16 @@ Json compactJson(Json input) {
   });
   return out;
 }
+
+/// When a MongoDB ObjectId was minted, or null for anything that is not one.
+///
+/// Its first four bytes are the seconds since the epoch, and the server mints
+/// an id as it creates the document, so this is the record's creation time to
+/// the second. The catalog sync sends `updatedAt` but not `createdAt`; reading
+/// it from the id sorts every cached item by when it was added, with no
+/// re-sync and no server change.
+DateTime? objectIdTime(String id) {
+  if (id.length != 24 || !RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(id)) return null;
+  final seconds = int.parse(id.substring(0, 8), radix: 16);
+  return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true).toLocal();
+}

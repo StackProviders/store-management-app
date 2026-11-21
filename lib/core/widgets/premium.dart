@@ -536,6 +536,10 @@ Future<T?> showAppSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    // Above the shell. Opened on a tab's own navigator, a sheet sat under
+    // the floating tab bar and the + button, which covered its last rows
+    // (and a long list's last options could not be scrolled clear of them).
+    useRootNavigator: true,
     builder: (sheetContext) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * maxHeightFactor),
       child: Padding(

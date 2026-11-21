@@ -2819,6 +2819,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortBy => 'Sort by';
 
   @override
+  String get sortNameAsc => 'Name (A–Z)';
+
+  @override
+  String get sortNameDesc => 'Name (Z–A)';
+
+  @override
+  String get sortNewest => 'Newest added';
+
+  @override
+  String get sortOldest => 'Oldest added';
+
+  @override
+  String get sortRecentlyUpdated => 'Recently updated';
+
+  @override
+  String get sortPriceLow => 'Price: low to high';
+
+  @override
+  String get sortPriceHigh => 'Price: high to low';
+
+  @override
+  String get sortStockLow => 'Stock: low to high';
+
+  @override
+  String get sortStockHigh => 'Stock: high to low';
+
+  @override
   String shareOfSales(String percent) {
     return '$percent% of sales';
   }

@@ -2749,6 +2749,33 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sortBy => 'সাজানো';
 
   @override
+  String get sortNameAsc => 'নাম (A–Z)';
+
+  @override
+  String get sortNameDesc => 'নাম (Z–A)';
+
+  @override
+  String get sortNewest => 'নতুন যোগ করা আগে';
+
+  @override
+  String get sortOldest => 'পুরনো যোগ করা আগে';
+
+  @override
+  String get sortRecentlyUpdated => 'সম্প্রতি আপডেট করা';
+
+  @override
+  String get sortPriceLow => 'দাম: কম থেকে বেশি';
+
+  @override
+  String get sortPriceHigh => 'দাম: বেশি থেকে কম';
+
+  @override
+  String get sortStockLow => 'স্টক: কম থেকে বেশি';
+
+  @override
+  String get sortStockHigh => 'স্টক: বেশি থেকে কম';
+
+  @override
   String shareOfSales(String percent) {
     return 'বিক্রয়ের $percent%';
   }

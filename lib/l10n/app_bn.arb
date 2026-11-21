@@ -783,6 +783,15 @@
   "noMatchingRows": "এমন কিছু মিলল না",
   "noDataYet": "এই সময়ে কিছু নেই",
   "sortBy": "সাজানো",
+  "sortNameAsc": "নাম (A–Z)",
+  "sortNameDesc": "নাম (Z–A)",
+  "sortNewest": "নতুন যোগ করা আগে",
+  "sortOldest": "পুরনো যোগ করা আগে",
+  "sortRecentlyUpdated": "সম্প্রতি আপডেট করা",
+  "sortPriceLow": "দাম: কম থেকে বেশি",
+  "sortPriceHigh": "দাম: বেশি থেকে কম",
+  "sortStockLow": "স্টক: কম থেকে বেশি",
+  "sortStockHigh": "স্টক: বেশি থেকে কম",
   "shareOfSales": "বিক্রয়ের {percent}%",
   "@shareOfSales": {
     "placeholders": {

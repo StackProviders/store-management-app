@@ -14,6 +14,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/highlight_text.dart';
@@ -21,6 +22,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import 'item_sort.dart';
 
 enum StockFilter { low, out, inStock }
 
@@ -47,10 +49,33 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   String? _status;
   final _search = TextEditingController();
 
+  /// The order the shop picked last, on this device.
+  late ItemSort _sort;
+
+  @override
+  void initState() {
+    super.initState();
+    _sort = ItemSort.parse(ref.read(preferencesProvider).getString(ItemSort.prefKey));
+  }
+
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickSort() async {
+    final picked = await pickOption<ItemSort>(
+      context,
+      title: context.l10n.sortBy,
+      options: ItemSort.forType(_type),
+      label: (s) => s.label(context),
+      icon: (s) => s.icon,
+      selected: _sort.effectiveFor(_type),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sort = picked);
+    unawaited(ref.read(preferencesProvider).setString(ItemSort.prefKey, picked.name));
   }
 
   List<Item> _filtered(CatalogState catalog) {
@@ -75,7 +100,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       case null:
         break;
     }
-    return items;
+    final sort = _sort.effectiveFor(_type);
+    // A search lists its best matches first, unless the shop picked an order
+    // of its own: then the matches follow that order.
+    if (_query.trim().isNotEmpty && sort == ItemSort.fallback) return items;
+    return sortItems(items, sort);
   }
 
   /// A scanned code opens its item; unknown codes go to search with an offer
@@ -179,6 +208,16 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             ),
           ),
           FilterBar(children: [
+            // First, so it is always in reach however many filters follow.
+            Builder(builder: (context) {
+              final sort = _sort.effectiveFor(_type);
+              return FilterPill(
+                icon: AppIcons.sort,
+                label: sort == ItemSort.fallback ? l10n.sortBy : sort.label(context),
+                active: sort != ItemSort.fallback,
+                onTap: _pickSort,
+              );
+            }),
             if (_type == 'product')
               OptionFilterChip<StockFilter>(
                 label: l10n.stock,
@@ -249,6 +288,9 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                                 ),
                         ])
                       : ListView.builder(
+                          // A new order starts at the top of the list, not
+                          // wherever the old one was scrolled to.
+                          key: ValueKey(_sort.effectiveFor(_type)),
                           padding: EdgeInsets.only(top: Insets.xs, bottom: tabScrollInset(context)),
                           itemCount: items.length,
                           itemBuilder: (context, index) {
