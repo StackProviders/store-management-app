@@ -32,17 +32,44 @@ class PaymentsScreen extends ConsumerStatefulWidget {
   ConsumerState<PaymentsScreen> createState() => _PaymentsScreenState();
 }
 
-class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
-  late String _type = widget.initialType;
+class _PaymentsScreenState extends ConsumerState<PaymentsScreen> with SingleTickerProviderStateMixin {
+  static const _types = ['IN', 'OUT'];
+
+  late final TabController _tabs = TabController(
+    length: _types.length,
+    vsync: this,
+    initialIndex: widget.initialType == 'OUT' ? 1 : 0,
+  )..addListener(_onTab);
+
+  /// The tab the add button is for. Read eagerly in [initState]: a lazy
+  /// field would first be read by [_onTab] after the index had moved.
+  int _shown = 0;
+
+  // Shared by both tabs: a date range is a question about money in and out.
   DateRangeValue _range = DateRangeValue.all();
   String? _method;
 
+  String get _type => _types[_tabs.index];
+
+  void _onTab() {
+    if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _tabs.index;
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final api = ref.read(apiClientProvider);
     final canCreate = ref.watch(storeProvider)?.can('payment', 'create') ?? false;
-    final reload = Object.hash(_type, _range.key, _method);
-    final live = ref.changes(['payments']);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.payments)),
@@ -58,13 +85,10 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'IN', label: Text(l10n.received), icon: const Icon(AppIcons.moneyIn)),
-                ButtonSegment(value: 'OUT', label: Text(l10n.paidOut), icon: const Icon(AppIcons.moneyOut)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
+            child: PillTabBar(
+              controller: _tabs,
+              labels: [l10n.received, l10n.paidOut],
+              icons: const [AppIcons.moneyIn, AppIcons.moneyOut],
             ),
           ),
           FilterBar(children: [
@@ -78,41 +102,53 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
             ),
           ]),
           Expanded(
-            child: PagedListView<Payment>(
-              reloadKey: reload,
-              liveKey: live,
-              header: _PaymentSummary(type: _type, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
-              fetch: (offset, limit) => api.getPage('/payments', Payment.fromJson, query: {
-                'type': _type,
-                'paymentMethod': _method,
-                ..._range.toQuery(),
-                'offset': offset,
-                'limit': limit,
-              }),
-              empty: EmptyState(icon: AppIcons.payments, title: l10n.noPaymentsYet),
-              itemBuilder: (context, p, _) => AppListRow(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                leading: IconTile(
-                  p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut,
-                  color: p.isIn ? context.status.success : context.status.danger,
-                  size: 44,
-                ),
-                title: Text(p.partyName ?? l10n.party, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(
-                  '${paymentMethodLabel(p.paymentMethod)} · ${formatDate(p.paymentDate)}${p.receiptNo == null ? '' : ' · #${p.receiptNo}'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: MoneyText(
-                  p.amount,
-                  style: context.text.titleSmall?.copyWith(color: p.isIn ? context.status.success : context.status.danger),
-                  weight: FontWeight.w800,
-                ),
-                onTap: () => context.push('/payments/${p.id}'),
-              ),
+            child: TabBarView(
+              controller: _tabs,
+              children: [for (final type in _types) KeepAlivePage(child: _list(context, type))],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// One tab's list, with its own total above it.
+  Widget _list(BuildContext context, String type) {
+    final api = ref.read(apiClientProvider);
+    final l10n = context.l10n;
+    final reload = Object.hash(type, _range.key, _method);
+    final live = ref.changes(['payments']);
+    return PagedListView<Payment>(
+      reloadKey: reload,
+      liveKey: live,
+      header: _PaymentSummary(type: type, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
+      fetch: (offset, limit) => api.getPage('/payments', Payment.fromJson, query: {
+        'type': type,
+        'paymentMethod': _method,
+        ..._range.toQuery(),
+        'offset': offset,
+        'limit': limit,
+      }),
+      empty: EmptyState(icon: AppIcons.payments, title: l10n.noPaymentsYet),
+      itemBuilder: (context, p, _) => AppListRow(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        leading: IconTile(
+          p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut,
+          color: p.isIn ? context.status.success : context.status.danger,
+          size: 44,
+        ),
+        title: Text(p.partyName ?? l10n.party, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          '${paymentMethodLabel(p.paymentMethod)} · ${formatDate(p.paymentDate)}${p.receiptNo == null ? '' : ' · #${p.receiptNo}'}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: MoneyText(
+          p.amount,
+          style: context.text.titleSmall?.copyWith(color: p.isIn ? context.status.success : context.status.danger),
+          weight: FontWeight.w800,
+        ),
+        onTap: () => context.push('/payments/${p.id}'),
       ),
     );
   }

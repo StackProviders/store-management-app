@@ -289,7 +289,8 @@ Notifications carry web paths. `deep_links.dart` maps them:
 | `/sales/:id` · `/sales/:id/edit` | `/sales/:id` |
 | `/purchase/:id/edit` | `/purchases/:id` |
 | `/parties/:id` | `/parties/:id` |
-| `/items/products/:id` | `/items/:id` |
+| `/items/products/:id` · `/items/products/edit/:id` | `/items/:id` |
+| `/items/products` (only low-stock alerts link it) | `/items/stock/restock`: the Items list filtered to low or out of stock, active items |
 | `/expenses/loans/:id` | `/loans/:id` |
 | `/online-orders/:id` | `/online-orders/:id` |
 | `/staff/:id` | `/staff/:id` |

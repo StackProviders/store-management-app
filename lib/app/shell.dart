@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -38,15 +39,55 @@ double floatingNavHeight(BuildContext context) => context.scaled(68) + 12;
 /// the system gesture area below it.
 double tabScrollInset(BuildContext context) => floatingNavHeight(context) + MediaQuery.paddingOf(context).bottom + Insets.xl;
 
+/// Scrolls every vertical list under [context] back to its start, and says
+/// whether any had somewhere to go.
+///
+/// For the tab bar's "tap the tab you are on": the lists inside a tab own
+/// their controllers (paged lists, the home dashboard), so the shell finds
+/// them rather than asking each screen to expose one. Sideways scrollers
+/// (filter chips, the low-stock rail) are left where they are.
+bool scrollToTop(BuildContext? context, {Duration duration = Motion.slow}) {
+  if (context == null) return false;
+  var moved = false;
+  void visit(Element element) {
+    if (element is StatefulElement) {
+      final state = element.state;
+      if (state is ScrollableState) {
+        final position = state.position;
+        if (position.axis == Axis.vertical && position.hasPixels && position.pixels > position.minScrollExtent) {
+          moved = true;
+          unawaited(position.animateTo(position.minScrollExtent, duration: duration, curve: Motion.emphasized));
+        }
+      }
+    }
+    element.visitChildren(visit);
+  }
+
+  context.visitChildElements(visit);
+  return moved;
+}
+
 /// Floating, translucent tab bar on phones; navigation rail on tablets and
 /// desktop (docs/UI_UX.md §3). Each tab keeps its own navigation stack.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
+  /// Switch to a tab; on the tab already shown, go back to its start
+  /// (docs/UI_UX.md §3): pop anything stacked on it, or, at its root, scroll
+  /// its list back to the top.
   void _go(int index) {
     HapticFeedback.selectionClick();
-    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+    if (index != shell.currentIndex) {
+      shell.goBranch(index);
+      return;
+    }
+    final navigator = shell.route.branches[index].navigatorKey.currentState;
+    if (navigator != null && navigator.canPop()) {
+      shell.goBranch(index, initialLocation: true);
+    } else {
+      scrollToTop(navigator?.context);
+    }
   }
 
   @override
@@ -207,18 +248,23 @@ class _FloatingNavBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
                 ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _NavItem(
-                          tab: items[i],
-                          label: labels[i],
-                          selected: i == selected,
-                          onTap: () => onSelected(i),
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _NavItem(
+                            tab: items[i],
+                            label: labels[i],
+                            position: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
+                            selected: i == selected,
+                            onTap: () => onSelected(i),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -229,59 +275,93 @@ class _FloatingNavBar extends StatelessWidget {
   }
 }
 
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.tab, required this.label, required this.selected, required this.onTap});
+/// One tab: the whole cell is the target (a fifth of the bar, its full
+/// height), and it answers a press at once so a tap never feels missed.
+///
+/// What says "selected" is the indicator pill, the filled icon and the
+/// colour. The label keeps one weight either way, so switching tab never
+/// changes a label's width and nothing in the bar shifts.
+class _NavItem extends StatefulWidget {
+  const _NavItem({required this.tab, required this.label, required this.position, required this.selected, required this.onTap});
 
   final _Tab tab;
   final String label;
+
+  /// "Tab 2 of 5", for screen readers.
+  final String position;
   final bool selected;
   final VoidCallback onTap;
 
   @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem> {
+  bool _pressed = false;
+
+  void _press(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final selected = widget.selected;
     final primary = context.colors.primary;
     final muted = context.palette.muted;
-    return Semantics(
-      selected: selected,
-      button: true,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              width: selected ? 54 : 40,
-              height: 32,
-              decoration: BoxDecoration(
-                color: selected ? context.colors.primaryContainer : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                transitionBuilder: (child, animation) => ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(animation), child: child),
-                child: Icon(
-                  selected ? tab.selectedIcon : tab.icon,
-                  key: ValueKey(selected),
-                  size: 22,
-                  color: selected ? primary : muted,
+    final indicator = selected
+        ? context.colors.primaryContainer
+        : _pressed
+            ? context.colors.primaryContainer.withValues(alpha: 0.55)
+            : context.colors.primaryContainer.withValues(alpha: 0);
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        inMutuallyExclusiveGroup: true,
+        label: widget.position,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          onTapDown: (_) => _press(true),
+          onTapUp: (_) => _press(false),
+          onTapCancel: () => _press(false),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                scale: _pressed ? 0.92 : 1,
+                duration: Motion.fast,
+                curve: Motion.easeOut,
+                child: AnimatedContainer(
+                  duration: Motion.base,
+                  curve: Motion.easeOut,
+                  width: 56,
+                  height: 32,
+                  decoration: BoxDecoration(color: indicator, borderRadius: BorderRadius.circular(16)),
+                  child: AnimatedSwitcher(
+                    duration: Motion.fast,
+                    transitionBuilder: (child, animation) => ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(animation), child: child),
+                    child: Icon(
+                      selected ? widget.tab.selectedIcon : widget.tab.icon,
+                      key: ValueKey(selected),
+                      size: 22,
+                      color: selected ? primary : muted,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: context.text.labelSmall!.copyWith(
-                color: selected ? primary : muted,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                fontSize: 11,
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: Motion.fast,
+                style: context.text.labelSmall!.copyWith(
+                  color: selected ? primary : muted,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
+                child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
               ),
-              child: Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

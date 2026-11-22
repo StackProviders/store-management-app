@@ -170,15 +170,15 @@ void main() {
       await _pumpItems(tester, [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]);
 
       expect(find.textContaining('7 products'), findsOneWidget);
-      expect(find.widgetWithText(FilterPill, 'Tracking'), findsOneWidget);
+      expect(find.widgetWithText(FilterPill, 'Tracking', skipOffstage: false), findsOneWidget);
 
-      await _tap(tester, find.widgetWithText(FilterPill, 'Tracking'));
+      await _tap(tester, find.widgetWithText(FilterPill, 'Tracking', skipOffstage: false));
       await _tap(tester, find.text('Serial numbers'));
       expect(find.textContaining('2 products'), findsOneWidget);
       expect(find.text('Redmi Note 13 (8/256)'), findsOneWidget);
       expect(find.text('JBL Tune 510BT'), findsNothing);
 
-      await _tap(tester, find.widgetWithText(FilterPill, 'Serial numbers'));
+      await _tap(tester, find.widgetWithText(FilterPill, 'Serial numbers', skipOffstage: false));
       await _tap(tester, find.text('Quantity only'));
       expect(find.textContaining('5 products'), findsOneWidget);
       expect(find.text('Redmi Note 13 (8/256)'), findsNothing);

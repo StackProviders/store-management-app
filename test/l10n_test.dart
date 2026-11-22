@@ -43,6 +43,9 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'servicesCount': () => l10n.servicesCount(count),
       'smsHistoryLink': () => l10n.smsHistoryLink(count),
       'smsPartCount': () => l10n.smsPartCount(count),
+      'stockLowCount': () => l10n.stockLowCount(count),
+      'stockLowOrOutCount': () => l10n.stockLowOrOutCount(count),
+      'stockOutCount': () => l10n.stockOutCount(count),
       'unitsAdded': () => l10n.unitsAdded(count),
       'useSerials': () => l10n.useSerials(count),
     };

@@ -23,6 +23,12 @@ String? _dateKey(String? value) {
   return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) ? value : null;
 }
 
+/// The Items list filtered to what is low or out of stock, among active
+/// items: what a low-stock notification counted. The same path as
+/// `StockFilter.restock.route`, which `core/` cannot import; a test keeps the
+/// two equal.
+const lowStockRoute = '/items/stock/restock';
+
 String? appRouteForWebLink(String? link) {
   if (link == null || link.isEmpty) return null;
   final uri = Uri.tryParse(link);
@@ -44,6 +50,13 @@ String? appRouteForWebLink(String? link) {
     final match = entry.key.firstMatch(path);
     if (match != null) return entry.value(match);
   }
+  // The bare products list is what every low-stock alert links to when it
+  // covers more than one item: the nightly digest and the one sent during a
+  // sale, in the current server and in the build before it
+  // (`lib/inngest/functions/business.ts`, `queries/sales.ts`). Nothing else
+  // links there, so it opens the list of what needs restocking rather than
+  // every product the shop has.
+  if (RegExp(r'^/items/products/?$').hasMatch(path)) return lowStockRoute;
   if (path.startsWith('/items')) return '/items';
   if (path.startsWith('/online-orders')) return '/online-orders';
   if (path.startsWith('/expenses/loans')) return '/loans';

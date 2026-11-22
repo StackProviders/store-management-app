@@ -384,7 +384,11 @@ class TrendBadge extends StatelessWidget {
 // ── Controls ───────────────────────────────────────────────────────────────
 
 /// Pill segmented control (7D | 30D | 12M, In | Out). [expand] stretches the
-/// segments across the available width; otherwise it hugs its labels.
+/// segments across the available width, with a thumb that slides to the
+/// choice; otherwise it hugs its labels.
+///
+/// For tabs that each own a page, use [PillTabBar] instead: it is the same
+/// control, driven by the page the user is swiping.
 class PillSegments<T> extends StatelessWidget {
   const PillSegments({super.key, required this.segments, required this.selected, required this.onChanged, this.expand = false});
 
@@ -395,6 +399,25 @@ class PillSegments<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (expand) {
+      final index = segments.indexWhere((entry) => entry.$1 == selected);
+      return TweenAnimationBuilder<double>(
+        tween: Tween(end: index < 0 ? 0 : index.toDouble()),
+        duration: context.reduceMotion ? Duration.zero : Motion.base,
+        curve: Motion.easeOut,
+        builder: (context, position, _) => _PillTrack(
+          labels: [for (final entry in segments) entry.$2],
+          position: position,
+          selected: index,
+          onTap: (i) {
+            if (i == index) return;
+            HapticFeedback.selectionClick();
+            onChanged(segments[i].$1);
+          },
+        ),
+      );
+    }
+
     Widget segment((T, String) entry) {
       final active = entry.$1 == selected;
       return GestureDetector(
@@ -429,12 +452,166 @@ class PillSegments<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(Radii.md)),
       child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          for (final entry in segments) expand ? Expanded(child: segment(entry)) : segment(entry),
-        ],
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final entry in segments) segment(entry)],
       ),
     );
+  }
+}
+
+/// In-screen tabs (Products | Services, In | Out): the pill control of
+/// [PillSegments], driven by a [TabController] whose [TabBarView] the user can
+/// swipe.
+///
+/// The thumb and the label colours follow the page while it is being dragged,
+/// so the control always says which tab the finger is taking you to; a tap
+/// animates the page across. Pair the pages with [KeepAlivePage] so each tab
+/// keeps its scroll position and loaded rows while the other is in front.
+class PillTabBar extends StatelessWidget {
+  const PillTabBar({super.key, required this.controller, required this.labels, this.icons});
+
+  final TabController controller;
+  final List<String> labels;
+
+  /// One per label, drawn before it.
+  final List<IconData>? icons;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(labels.length == controller.length, 'One label per tab');
+    final animation = controller.animation!;
+    return AnimatedBuilder(
+      animation: Listenable.merge([controller, animation]),
+      builder: (context, _) => _PillTrack(
+        labels: labels,
+        icons: icons,
+        position: animation.value,
+        selected: controller.index,
+        onTap: (i) {
+          if (i == controller.index) return;
+          HapticFeedback.selectionClick();
+          controller.animateTo(i);
+        },
+      ),
+    );
+  }
+}
+
+/// The equal-width track and sliding thumb behind [PillTabBar] and an
+/// expanded [PillSegments].
+///
+/// [position] is fractional: 0 is the first segment, 1 the second, and 0.4 is
+/// a swipe on its way from one to the other. Every label keeps the same
+/// weight whether chosen or not, so nothing changes width as the choice
+/// moves; only colour and the thumb say which is chosen. Each segment takes
+/// taps across the whole height of the track, padding included, so the
+/// target is never under [Layout.minTarget].
+class _PillTrack extends StatelessWidget {
+  const _PillTrack({required this.labels, required this.position, required this.selected, required this.onTap, this.icons});
+
+  final List<String> labels;
+  final List<IconData>? icons;
+  final double position;
+  final int selected;
+  final ValueChanged<int> onTap;
+
+  static const _inset = 4.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = labels.length;
+    final localizations = MaterialLocalizations.of(context);
+    final muted = context.palette.muted;
+    final ink = context.colors.onSurface;
+
+    Widget segment(int i) {
+      // 1 when the thumb sits on this segment, 0 once it is a whole segment away.
+      final t = (1 - (position - i).abs()).clamp(0.0, 1.0);
+      final color = Color.lerp(muted, ink, t)!;
+      final icon = icons?[i];
+      return MergeSemantics(
+        child: Semantics(
+          selected: i == selected,
+          button: true,
+          inMutuallyExclusiveGroup: true,
+          label: localizations.tabLabel(tabIndex: i + 1, tabCount: count),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(i),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Layout.minTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: _inset + 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 16, color: color), const SizedBox(width: 6)],
+                    Flexible(
+                      child: Text(
+                        labels[i],
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: color),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(Radii.md)),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final width = (constraints.maxWidth - _inset * 2) / count;
+        return Stack(children: [
+          Positioned(
+            left: _inset + width * position.clamp(0.0, count - 1.0),
+            top: _inset,
+            bottom: _inset,
+            width: width,
+            // Light: a white thumb with a resting shadow. Dark: a shadow does
+            // not show on near-black and the card colour sits below the
+            // track, so the thumb takes the raised surface and a hairline.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.isDark ? context.palette.cardRaised : context.palette.card,
+                borderRadius: BorderRadius.circular(Radii.sm),
+                border: context.isDark ? Border.all(color: context.palette.hairline) : null,
+                boxShadow: context.isDark ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))],
+              ),
+            ),
+          ),
+          Row(children: [for (var i = 0; i < count; i++) Expanded(child: segment(i))]),
+        ]);
+      }),
+    );
+  }
+}
+
+/// Keeps a [TabBarView] page built while another tab is in front, so its
+/// scroll position, search text and loaded rows are still there when the
+/// user comes back, instead of the page reloading from the top.
+class KeepAlivePage extends StatefulWidget {
+  const KeepAlivePage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<KeepAlivePage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

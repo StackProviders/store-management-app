@@ -124,6 +124,38 @@ void main() {
         'sale detail': (const SaleDetailScreen(id: 'sa3'), await baseOverrides(routes())),
         'party detail': (const PartyDetailScreen(id: 'p3'), await baseOverrides(routes())),
         'items': (const ItemsScreen(), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
+        // What "See all" and a low-stock notification open: two filters set,
+        // and every row naming its alert level.
+        'stock list': (
+          const ItemsScreen(initialStock: StockFilter.restock, initialStatus: 'active'),
+          [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)],
+        ),
+        'parties': (const PartiesScreen(), await baseOverrides(routes())),
+        'stock notification': (
+          const NotificationDetailScreen(id: 'n7'),
+          [
+            ...await baseOverrides({
+              ...routes(),
+              '/notifications': (_) => {
+                'data': {
+                  'metadata': {'total': 1, 'limit': 50, 'offset': 0, 'hasMore': false},
+                  'data': [
+                    {
+                      'id': 'n7',
+                      'title': 'স্টক কমে এসেছে',
+                      'message': '২টি পণ্যের স্টক রিঅর্ডার লেভেলে নেমে এসেছে।',
+                      'type': 'warning',
+                      'isRead': false,
+                      'link': '/items/products',
+                      'createdAt': DateTime.now().toIso8601String(),
+                    },
+                  ],
+                },
+              },
+            }),
+            catalogProvider.overrideWith(FakeCatalog.new),
+          ],
+        ),
         'item detail': (const ItemDetailScreen(id: 'i3'), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
         'item form': (const ItemFormScreen(initialType: 'product'), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
         'search': (const GlobalSearchScreen(), [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]),
@@ -216,6 +248,10 @@ void main() {
         'sale detail',
         'party detail',
         'items',
+        'stock list',
+        'parties',
+        'stock notification',
+        'report breakdown',
         'item detail',
         'item form',
         'search',
@@ -240,7 +276,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'sales', 'items', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+      for (final name in ['home', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -251,7 +287,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'more', 'pos', 'sales', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+    for (final name in ['home', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

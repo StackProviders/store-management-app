@@ -683,6 +683,39 @@ class AppLocalizationsBn extends AppLocalizations {
   String get lowStock => 'স্টক কম';
 
   @override
+  String get stockLowOrOut => 'স্টক কম বা শেষ';
+
+  @override
+  String stockLowOrOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্যের স্টক কম বা শেষ';
+  }
+
+  @override
+  String stockOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটির স্টক শেষ';
+  }
+
+  @override
+  String stockLowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটির স্টক কম';
+  }
+
+  @override
+  String get stockFullList => 'পুরো তালিকা দেখুন';
+
+  @override
   String get allItems => 'সব পণ্য';
 
   @override

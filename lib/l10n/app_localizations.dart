@@ -1364,6 +1364,36 @@ abstract class AppLocalizations {
   /// **'Low stock'**
   String get lowStock;
 
+  /// No description provided for @stockLowOrOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Low or out of stock'**
+  String get stockLowOrOut;
+
+  /// No description provided for @stockLowOrOutCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item low or out of stock} other{{count} items low or out of stock}}'**
+  String stockLowOrOutCount(int count);
+
+  /// No description provided for @stockOutCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 out of stock} other{{count} out of stock}}'**
+  String stockOutCount(int count);
+
+  /// No description provided for @stockLowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 running low} other{{count} running low}}'**
+  String stockLowCount(int count);
+
+  /// No description provided for @stockFullList.
+  ///
+  /// In en, this message translates to:
+  /// **'See the full list'**
+  String get stockFullList;
+
   /// No description provided for @allItems.
   ///
   /// In en, this message translates to:

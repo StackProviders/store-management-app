@@ -206,7 +206,10 @@ void main() {
       expect(appRouteForWebLink('/items/products/0123456789abcdef01234567'), '/items/0123456789abcdef01234567');
       expect(appRouteForWebLink('/online-orders/0123456789abcdef01234567'), '/online-orders/0123456789abcdef01234567');
       expect(appRouteForWebLink('/reports'), '/reports');
-      expect(appRouteForWebLink('/items/products'), '/items');
+      // Every link to the bare products list is a low-stock alert for more
+      // than one item, so it opens the list of what needs restocking.
+      expect(appRouteForWebLink('/items/products'), '/items/stock/restock');
+      expect(appRouteForWebLink('/items/services'), '/items');
       expect(appRouteForWebLink(null), isNull);
       expect(appRouteForWebLink('/nothing/here'), isNull);
     });

@@ -47,15 +47,29 @@ class PartiesScreen extends ConsumerStatefulWidget {
   ConsumerState<PartiesScreen> createState() => _PartiesScreenState();
 }
 
-class _PartiesScreenState extends ConsumerState<PartiesScreen> {
-  String _type = 'customer';
-  String _search = '';
+class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTickerProviderStateMixin {
+  static const _types = ['customer', 'supplier'];
+
+  late final TabController _tabs = TabController(length: _types.length, vsync: this)..addListener(_onTab);
+
+  /// Each tab's own search, kept while the other tab is in front.
+  final _search = ['', ''];
+  int _shown = 0;
+
+  String get _type => _types[_tabs.index];
+
+  void _onTab() {
+    if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final api = ref.read(apiClientProvider);
-    final reload = Object.hash(_type, _search);
-    final live = ref.changes(['parties', 'sales', 'purchases', 'payments']);
     final l10n = context.l10n;
     final customers = _type == 'customer';
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
@@ -76,36 +90,54 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillSegments<String>(
-              expand: true,
-              segments: [('customer', l10n.customers), ('supplier', l10n.suppliers)],
-              selected: _type,
-              onChanged: (value) => setState(() => _type = value),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs),
-            child: SearchField(hint: l10n.searchByName, onChanged: (v) => setState(() => _search = v)),
+            child: PillTabBar(controller: _tabs, labels: [l10n.customers, l10n.suppliers]),
           ),
           Expanded(
-            child: PagedListView<Party>(
-              reloadKey: reload,
-              liveKey: live,
-              fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {'type': _type, 'search': _search, 'offset': offset, 'limit': limit}),
-              empty: EmptyState(
-                icon: AppIcons.people,
-                title: _search.isEmpty ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet) : l10n.noMatch,
-                action: FilledButton.icon(
-                  onPressed: () => context.push('/parties/new?type=$_type'),
-                  icon: const Icon(AppIcons.personAdd),
-                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
-                ),
-              ),
-              itemBuilder: (context, party, _) => PartyTile(party: party),
+            child: TabBarView(
+              controller: _tabs,
+              // Tap to switch, not swipe: a sideways swipe on a row already
+              // calls the party or takes a payment (PartyTile), and a page
+              // that moved under the same gesture would make that a guess.
+              physics: const NeverScrollableScrollPhysics(),
+              children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: _page(context, i))],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// One tab: its search and its list, both kept while the other is shown.
+  Widget _page(BuildContext context, int index) {
+    final api = ref.read(apiClientProvider);
+    final l10n = context.l10n;
+    final type = _types[index];
+    final search = _search[index];
+    final customers = type == 'customer';
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs),
+          child: SearchField(hint: l10n.searchByName, onChanged: (v) => setState(() => _search[index] = v)),
+        ),
+        Expanded(
+          child: PagedListView<Party>(
+            reloadKey: search,
+            liveKey: ref.changes(['parties', 'sales', 'purchases', 'payments']),
+            fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {'type': type, 'search': search, 'offset': offset, 'limit': limit}),
+            empty: EmptyState(
+              icon: AppIcons.people,
+              title: search.isEmpty ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet) : l10n.noMatch,
+              action: FilledButton.icon(
+                onPressed: () => context.push('/parties/new?type=$type'),
+                icon: const Icon(AppIcons.personAdd),
+                label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
+              ),
+            ),
+            itemBuilder: (context, party, _) => PartyTile(party: party),
+          ),
+        ),
+      ],
     );
   }
 }

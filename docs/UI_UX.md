@@ -110,7 +110,9 @@ Cupertino page transitions. Everything respects the OS "reduce motion" setting.
   - *Workspace*: Staff, Leaves, Reports
   - *Store*: Store settings, Members, Item settings, Categories, Units, API keys
   - *You*: Account, Devices, App settings (theme, language, app lock, printer), Help, Sign out
-- **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab scrolls to the top, then pops to the root.
+- **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab pops to its root, or, at the root, scrolls its list to the top (`scrollToTop` in `app/shell.dart`).
+- **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is a fifth of the bar at full height, answers a press at once, and reads "Tab 2 of 5" to a screen reader.
+- **In-screen tabs** (Products | Services, Customers | Suppliers, Received | Paid, a report's breakdown) are `PillTabBar` + `TabBarView` + `KeepAlivePage`: the thumb follows a swipe, and each tab keeps its search, filters and scroll while the other is shown. Parties switch on a tap only, because a sideways swipe on a party row calls or collects.
 
 ### Tablet / desktop (medium, expanded)
 

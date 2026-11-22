@@ -21,6 +21,7 @@ import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
+import '../items/stock_filter.dart';
 import '../update/update_sheet.dart';
 
 const _dashboardResources = ['sales', 'purchases', 'expenses', 'payments', 'items', 'returns'];
@@ -474,7 +475,15 @@ class _Dashboard extends ConsumerWidget {
         padded(SectionHeader(l10n.revenueByPaymentStatus)),
         padded(FadeSlideIn(child: _PaymentPie(slices: charts.objList('pie')))),
       ],
-      padded(SectionHeader(l10n.lowStock, actionLabel: l10n.seeAll, onAction: () => context.go('/items'))),
+      // The card lists what the server counts as at or below its alert
+      // level, which takes in everything with nothing left, so "See all"
+      // opens both; the shortcuts under it open each on its own.
+      padded(SectionHeader(
+        l10n.lowStock,
+        actionLabel: l10n.seeAll,
+        onAction: store.can('items', 'read') ? () => context.push(StockFilter.restock.route) : null,
+      )),
+      if (lowStock.isNotEmpty && store.can('items', 'read')) padded(const _StockShortcuts()),
       if (lowStock.isEmpty)
         padded(AppCard(
           child: Row(children: [
@@ -610,6 +619,85 @@ class _WarrantyServiceCard extends ConsumerWidget {
           const SizedBox(width: Insets.xs),
           const Icon(AppIcons.chevronRight, size: 18),
         ]),
+      ),
+    );
+  }
+}
+
+/// "3 out of stock ›  2 running low ›" under the low-stock heading: each opens
+/// the Items list on that filter alone.
+///
+/// Counted from the on-device catalog among active items, the same set the
+/// dashboard's card is drawn from, so the figure here is the length of the
+/// list it opens.
+class _StockShortcuts extends ConsumerWidget {
+  const _StockShortcuts();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalog = ref.watch(catalogProvider);
+    if (!catalog.loaded) return const SizedBox.shrink();
+    final active = catalog.items.where((i) => i.status == 'active');
+    final out = active.where(StockFilter.out.matches).length;
+    final low = active.where(StockFilter.low.matches).length;
+    if (out == 0 && low == 0) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.sm),
+      child: Wrap(
+        spacing: Insets.sm,
+        runSpacing: Insets.xs,
+        children: [
+          if (out > 0) _StockShortcut(label: l10n.stockOutCount(out), color: context.status.danger, route: StockFilter.out.route),
+          if (low > 0) _StockShortcut(label: l10n.stockLowCount(low), color: context.status.warning, route: StockFilter.low.route),
+        ],
+      ),
+    );
+  }
+}
+
+class _StockShortcut extends StatelessWidget {
+  const _StockShortcut({required this.label, required this.color, required this.route});
+  final String label;
+  final Color color;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onTap: () => context.push(route),
+        haptic: true,
+        // The pill is drawn small; the target around it is a full 48.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Layout.minTarget),
+          child: Align(
+            widthFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(Insets.md, 7, Insets.sm, 7),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: color.withValues(alpha: 0.3)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(AppIcons.chevronRight, size: 14, color: color),
+              ]),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1079,7 +1167,8 @@ class _SellerHome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(_sellerTodayProvider);
     final catalog = ref.watch(catalogProvider);
-    final lowStock = catalog.items.where((i) => i.isLowStock || i.isOutOfStock).take(10).toList();
+    // Active items only, like the owner's card and the list "See all" opens.
+    final lowStock = catalog.items.where((i) => i.status == 'active' && StockFilter.restock.matches(i)).take(10).toList();
     final summary = today.value?.$1;
     final l10n = context.l10n;
     return _HomeScroll(
@@ -1142,7 +1231,11 @@ class _SellerHome extends ConsumerWidget {
                     ],
             ),
             if (lowStock.isNotEmpty) ...[
-              SectionHeader(l10n.lowStock),
+              SectionHeader(
+                l10n.lowStock,
+                actionLabel: l10n.seeAll,
+                onAction: store.can('items', 'read') ? () => context.push(StockFilter.restock.route) : null,
+              ),
               AppCard(
                 padding: const EdgeInsets.symmetric(vertical: Insets.xs),
                 child: Column(children: [

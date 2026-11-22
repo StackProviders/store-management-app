@@ -684,6 +684,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lowStock => 'Low stock';
 
   @override
+  String get stockLowOrOut => 'Low or out of stock';
+
+  @override
+  String stockLowOrOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items low or out of stock',
+      one: '1 item low or out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString out of stock',
+      one: '1 out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockLowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString running low',
+      one: '1 running low',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockFullList => 'See the full list';
+
+  @override
   String get allItems => 'All items';
 
   @override
