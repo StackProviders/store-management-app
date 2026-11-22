@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/shell.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
@@ -15,6 +18,7 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
@@ -23,6 +27,7 @@ import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 import 'customer_after_sales.dart';
+import 'party_directory.dart';
 import 'supplier_units_section.dart';
 
 /// "Customer" / "Supplier" in the app language.
@@ -47,18 +52,56 @@ class PartiesScreen extends ConsumerStatefulWidget {
   ConsumerState<PartiesScreen> createState() => _PartiesScreenState();
 }
 
-class _PartiesScreenState extends ConsumerState<PartiesScreen> {
-  String _type = 'customer';
-  String _search = '';
+/// Customers and Suppliers, each a list the shop can narrow to who owes
+/// what, sort by the money, and search by name, phone or address
+/// ([partyDirectoryProvider]).
+class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTickerProviderStateMixin {
+  static const _types = ['customer', 'supplier'];
+
+  late final TabController _tabs = TabController(length: _types.length, vsync: this)..addListener(_onTab);
+
+  /// Each tab's own search and filter, kept while the other tab is in front.
+  final _search = ['', ''];
+  final _filter = [PartyBalanceFilter.all, PartyBalanceFilter.all];
+  int _shown = 0;
+
+  /// The order the shop picked last, on this device.
+  late PartySort _sort = PartySort.parse(ref.read(preferencesProvider).getString(PartySort.prefKey));
+
+  String get _type => _types[_tabs.index];
+
+  void _onTab() {
+    if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickSort() async {
+    final l10n = context.l10n;
+    final picked = await pickOption<PartySort>(
+      context,
+      title: l10n.sortBy,
+      options: PartySort.values,
+      label: (s) => s.label(l10n),
+      icon: (s) => s.icon,
+      selected: _sort,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sort = picked);
+    unawaited(ref.read(preferencesProvider).setString(PartySort.prefKey, picked.name));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final api = ref.read(apiClientProvider);
-    final reload = Object.hash(_type, _search);
-    final live = ref.changes(['parties', 'sales', 'purchases', 'payments']);
     final l10n = context.l10n;
     final customers = _type == 'customer';
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
+    // Both tabs load at once, so each can say how many it holds before it is opened.
+    final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];
     return Scaffold(
       appBar: AppBar(
         title: LargeTitle(l10n.navParties),
@@ -76,36 +119,140 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillSegments<String>(
-              expand: true,
-              segments: [('customer', l10n.customers), ('supplier', l10n.suppliers)],
-              selected: _type,
-              onChanged: (value) => setState(() => _type = value),
+            child: PillTabBar(
+              controller: _tabs,
+              labels: [l10n.customers, l10n.suppliers],
+              icons: const [AppIcons.people, AppIcons.store],
+              badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs),
-            child: SearchField(hint: l10n.searchByName, onChanged: (v) => setState(() => _search = v)),
-          ),
           Expanded(
-            child: PagedListView<Party>(
-              reloadKey: reload,
-              liveKey: live,
-              fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {'type': _type, 'search': _search, 'offset': offset, 'limit': limit}),
-              empty: EmptyState(
-                icon: AppIcons.people,
-                title: _search.isEmpty ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet) : l10n.noMatch,
-                action: FilledButton.icon(
-                  onPressed: () => context.push('/parties/new?type=$_type'),
-                  icon: const Icon(AppIcons.personAdd),
-                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
-                ),
-              ),
-              itemBuilder: (context, party, _) => PartyTile(party: party),
+            child: TabBarView(
+              controller: _tabs,
+              // Tap to switch, not swipe: a sideways swipe on a row already
+              // calls the party or takes a payment (PartyTile), and a page
+              // that moved under the same gesture would make that a guess.
+              physics: const NeverScrollableScrollPhysics(),
+              children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: _page(context, i, directories[i]))],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// One tab: its search, its filters and its list.
+  Widget _page(BuildContext context, int index, AsyncValue<List<Party>> directory) {
+    final l10n = context.l10n;
+    final type = _types[index];
+    final customers = type == 'customer';
+    final filter = _filter[index];
+    final all = directory.value;
+    final counts = {
+      for (final f in PartyBalanceFilter.values) f: all?.where(f.matches).length,
+    };
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+          child: SearchField(
+            hint: l10n.searchNameOrPhone,
+            onChanged: (v) => setState(() => _search[index] = v),
+            // In the box rather than at the end of the chips, where a phone
+            // has already scrolled it off the screen. Tinted while an order
+            // other than the default is in force.
+            trailing: IconButton(
+              tooltip: _sort == PartySort.newest ? l10n.sortBy : '${l10n.sortBy}: ${_sort.label(l10n)}',
+              icon: Icon(AppIcons.sort, color: _sort == PartySort.newest ? null : context.colors.primary),
+              onPressed: _pickSort,
+            ),
+          ),
+        ),
+        FilterBar(children: [
+          for (final f in PartyBalanceFilter.values)
+            FilterPill(
+              label: counts[f] == null ? f.label(l10n, customers: customers) : '${f.label(l10n, customers: customers)} · ${formatNumber(counts[f]!)}',
+              active: filter == f,
+              chevron: false,
+              onTap: () => setState(() => _filter[index] = f),
+            ),
+        ]),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => ref.refresh(partyDirectoryProvider(type).future),
+            child: _list(context, index, directory),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _list(BuildContext context, int index, AsyncValue<List<Party>> directory) {
+    final l10n = context.l10n;
+    final type = _types[index];
+    final customers = type == 'customer';
+    final filter = _filter[index];
+    final search = _search[index];
+    final all = directory.value;
+    if (all == null) {
+      if (directory.hasError) {
+        return ListView(children: [
+          const SizedBox(height: 80),
+          ErrorView(error: directory.error!, onRetry: () => ref.invalidate(partyDirectoryProvider(type))),
+        ]);
+      }
+      return const SkeletonList();
+    }
+
+    final shown = filterParties(all, filter: filter, query: search, sort: _sort);
+    if (shown.isEmpty) {
+      final none = all.isEmpty;
+      final clear = filter == PartyBalanceFilter.due && search.isEmpty;
+      return ListView(children: [
+        const SizedBox(height: 80),
+        EmptyState(
+          icon: clear ? AppIcons.checkCircle : AppIcons.people,
+          title: none
+              ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet)
+              : search.isNotEmpty
+                  ? l10n.noMatch
+                  : clear
+                      ? (customers ? l10n.partyNobodyOwes : l10n.partyOweNobody)
+                      : l10n.nothingHereYet,
+          action: none
+              ? FilledButton.icon(
+                  onPressed: () => context.push('/parties/new?type=$type'),
+                  icon: const Icon(AppIcons.personAdd),
+                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
+                )
+              : null,
+        ),
+      ]);
+    }
+
+    // What the money filters add up to, so "who owes me" also says how much.
+    final money = filter == PartyBalanceFilter.due || filter == PartyBalanceFilter.advance;
+    final header = !money
+        ? null
+        : SummaryStrip(
+            icon: filter == PartyBalanceFilter.advance ? AppIcons.wallet : (customers ? AppIcons.moneyIn : AppIcons.moneyOut),
+            label: filter == PartyBalanceFilter.advance ? l10n.partyTotalAdvance : (customers ? l10n.partyTotalToCollect : l10n.partyTotalToPay),
+            amount: roundMoney(shown.fold<double>(0, (sum, p) => sum + p.due.abs())),
+            caption: customers ? l10n.partyCustomersCount(shown.length) : l10n.partySuppliersCount(shown.length),
+          );
+    final offset = header == null ? 0 : 1;
+    return ListView.builder(
+      // A new filter or order starts at the top, not wherever the last one was.
+      key: ValueKey('$type-${filter.name}-${_sort.name}'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(top: Insets.xs, bottom: tabScrollInset(context)),
+      itemCount: shown.length + offset,
+      itemBuilder: (context, i) {
+        if (i < offset) return header!;
+        final row = ListRowCard(child: PartyTile(party: shown[i - offset]));
+        return i < 12 ? FadeSlideIn(index: i, child: row) : row;
+      },
     );
   }
 }
@@ -208,7 +355,7 @@ class PartyTile extends ConsumerWidget {
       );
 
   Widget _tile(BuildContext context, VoidCallback onLongPress) {
-    final owes = party.balance > 0;
+    final owes = party.hasDue;
     final balanceColor = owes ? (party.isCustomer ? context.status.warning : context.status.danger) : context.status.success;
     return AppListRow(
       onLongPress: onLongPress,
@@ -224,12 +371,12 @@ class PartyTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: party.balance != 0
+            child: party.hasDue || party.inAdvance
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      MoneyText(party.balance.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
+                      MoneyText(party.due.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
                       Text(
                         owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
                         maxLines: 1,
@@ -361,14 +508,14 @@ class PartyDetailScreen extends ConsumerWidget {
                       ]),
                       const SizedBox(height: Insets.xl),
                       Text(
-                        p.balance == 0
+                        !p.hasDue && !p.inAdvance
                             ? l10n.allSettled
-                            : p.balance > 0
+                            : p.hasDue
                                 ? (p.isCustomer ? l10n.youWillCollect : l10n.youWillPay)
                                 : l10n.advanceBalance,
                         style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w600),
                       ),
-                      CountUpMoney(p.balance.abs(), style: context.text.displaySmall?.copyWith(color: Colors.white)),
+                      CountUpMoney(p.due.abs(), style: context.text.displaySmall?.copyWith(color: Colors.white)),
                       if (p.phone != null) ...[
                         const SizedBox(height: Insets.lg),
                         Row(children: [

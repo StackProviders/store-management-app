@@ -12,7 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/app_gate.dart';
@@ -26,6 +28,7 @@ import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/sync/live_sync.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/features/auth/app_lock.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 const phoneSize = Size(412, 892);
@@ -244,4 +247,58 @@ class FakeCatalog extends CatalogController {
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       );
+}
+
+/// An app lock that is off, so the router goes where it is sent.
+class FakeUnlocked extends AppLockController {
+  @override
+  AppLockState build() => const AppLockState(enabled: false, hasPin: false, locked: false, timeoutMinutes: 5);
+}
+
+/// Lets requests resolve on real time and animations run on fake time.
+Future<void> settleApp(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+}
+
+/// The whole app as it starts, signed in and on Home: the real router, the
+/// tab shell and its redirects, against [routes] and the demo catalog.
+/// Returns the router, to send it where a notification tap would.
+Future<GoRouter> pumpRoutedApp(
+  WidgetTester tester, {
+  required Map<String, Object Function(RequestOptions)> routes,
+  StoreContext? store,
+  Size size = const Size(412, 1600),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final overrides = await baseOverrides(routes, store: store);
+  late GoRouter router;
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...overrides,
+        catalogProvider.overrideWith(FakeCatalog.new),
+        appLockProvider.overrideWith(FakeUnlocked.new),
+      ].cast(),
+      child: Consumer(builder: (context, ref, _) {
+        router = ref.watch(routerProvider);
+        return MaterialApp.router(
+          theme: buildTheme(Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (context, child) {
+            setCurrentL10n(context.l10n);
+            return child!;
+          },
+        );
+      }),
+    ),
+  );
+  await settleApp(tester);
+  return router;
 }

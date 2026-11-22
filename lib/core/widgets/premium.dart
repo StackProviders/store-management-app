@@ -366,14 +366,21 @@ class TrendBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final up = percent >= 0;
-    final color = onHero ? Colors.white : (up ? context.status.success : context.status.danger);
+    // Under a twentieth of a percent rounds to 0%: no change, neither green
+    // nor red, and no arrow claiming a direction.
+    final flat = !percent.isFinite || percent.abs() < 0.05;
+    final up = percent > 0;
+    final color = onHero
+        ? Colors.white
+        : flat
+            ? context.palette.muted
+            : (up ? context.status.success : context.status.danger);
     final bg = onHero ? Colors.white.withValues(alpha: 0.16) : color.withValues(alpha: 0.12);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(up ? AppIcons.trendUp : AppIcons.trendDown, size: 13, color: color),
+        Icon(flat ? AppIcons.remove : (up ? AppIcons.trendUp : AppIcons.trendDown), size: 13, color: color),
         const SizedBox(width: 4),
         Text(formatPercent(percent), style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
       ]),
@@ -384,7 +391,11 @@ class TrendBadge extends StatelessWidget {
 // ── Controls ───────────────────────────────────────────────────────────────
 
 /// Pill segmented control (7D | 30D | 12M, In | Out). [expand] stretches the
-/// segments across the available width; otherwise it hugs its labels.
+/// segments across the available width, with a thumb that slides to the
+/// choice; otherwise it hugs its labels.
+///
+/// For tabs that each own a page, use [PillTabBar] instead: it is the same
+/// control, driven by the page the user is swiping.
 class PillSegments<T> extends StatelessWidget {
   const PillSegments({super.key, required this.segments, required this.selected, required this.onChanged, this.expand = false});
 
@@ -395,6 +406,25 @@ class PillSegments<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (expand) {
+      final index = segments.indexWhere((entry) => entry.$1 == selected);
+      return TweenAnimationBuilder<double>(
+        tween: Tween(end: index < 0 ? 0 : index.toDouble()),
+        duration: context.reduceMotion ? Duration.zero : Motion.base,
+        curve: Motion.easeOut,
+        builder: (context, position, _) => _PillTrack(
+          labels: [for (final entry in segments) entry.$2],
+          position: position,
+          selected: index,
+          onTap: (i) {
+            if (i == index) return;
+            HapticFeedback.selectionClick();
+            onChanged(segments[i].$1);
+          },
+        ),
+      );
+    }
+
     Widget segment((T, String) entry) {
       final active = entry.$1 == selected;
       return GestureDetector(
@@ -429,12 +459,194 @@ class PillSegments<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(Radii.md)),
       child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          for (final entry in segments) expand ? Expanded(child: segment(entry)) : segment(entry),
-        ],
+        mainAxisSize: MainAxisSize.min,
+        children: [for (final entry in segments) segment(entry)],
       ),
     );
+  }
+}
+
+/// In-screen tabs (Products | Services, In | Out): the pill control of
+/// [PillSegments], driven by a [TabController] whose [TabBarView] the user can
+/// swipe.
+///
+/// The thumb and the label colours follow the page while it is being dragged,
+/// so the control always says which tab the finger is taking you to; a tap
+/// animates the page across. Pair the pages with [KeepAlivePage] so each tab
+/// keeps its scroll position and loaded rows while the other is in front.
+class PillTabBar extends StatelessWidget {
+  const PillTabBar({super.key, required this.controller, required this.labels, this.icons, this.badges});
+
+  final TabController controller;
+  final List<String> labels;
+
+  /// One per label, drawn before it.
+  final List<IconData>? icons;
+
+  /// One per label, drawn after it: a count, or null for none yet (still
+  /// loading). "Customers 245 | Suppliers 18" says what is behind each tab
+  /// before it is opened.
+  final List<String?>? badges;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(labels.length == controller.length, 'One label per tab');
+    final animation = controller.animation!;
+    return AnimatedBuilder(
+      animation: Listenable.merge([controller, animation]),
+      builder: (context, _) => _PillTrack(
+        labels: labels,
+        icons: icons,
+        badges: badges,
+        position: animation.value,
+        selected: controller.index,
+        onTap: (i) {
+          if (i == controller.index) return;
+          HapticFeedback.selectionClick();
+          controller.animateTo(i);
+        },
+      ),
+    );
+  }
+}
+
+/// The equal-width track and sliding thumb behind [PillTabBar] and an
+/// expanded [PillSegments].
+///
+/// The chosen segment is tinted with the brand, as the bottom tab bar's
+/// indicator and an active filter chip are, so "which one am I on" reads the
+/// same everywhere in the app. [position] is fractional: 0 is the first
+/// segment, 1 the second, and 0.4 is a swipe on its way from one to the
+/// other, so the thumb and every colour follow the finger. Every label keeps
+/// the same weight whether chosen or not, so nothing changes width as the
+/// choice moves. Each segment takes taps across the whole height of the
+/// track, padding included, so the target is never under [Layout.minTarget].
+class _PillTrack extends StatelessWidget {
+  const _PillTrack({required this.labels, required this.position, required this.selected, required this.onTap, this.icons, this.badges});
+
+  final List<String> labels;
+  final List<IconData>? icons;
+  final List<String?>? badges;
+  final double position;
+  final int selected;
+  final ValueChanged<int> onTap;
+
+  static const _inset = 4.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = labels.length;
+    final localizations = MaterialLocalizations.of(context);
+    final scheme = context.colors;
+    final muted = context.palette.muted;
+    final chosen = scheme.onPrimaryContainer;
+
+    Widget segment(int i) {
+      // 1 when the thumb sits on this segment, 0 once it is a whole segment away.
+      final t = (1 - (position - i).abs()).clamp(0.0, 1.0);
+      final color = Color.lerp(muted, chosen, t)!;
+      final icon = icons?[i];
+      final badge = badges?[i];
+      return MergeSemantics(
+        child: Semantics(
+          selected: i == selected,
+          button: true,
+          inMutuallyExclusiveGroup: true,
+          label: localizations.tabLabel(tabIndex: i + 1, tabCount: count),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(i),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Layout.minTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: _inset + 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 17, color: color), const SizedBox(width: 6)],
+                    Flexible(
+                      child: Text(
+                        labels[i],
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: color, letterSpacing: -0.1),
+                      ),
+                    ),
+                    if (badge != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 22),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Color.lerp(context.palette.hairline, scheme.primary, t),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge,
+                          textAlign: TextAlign.center,
+                          style: context.text.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Color.lerp(muted, scheme.onPrimary, t),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(Radii.md)),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final width = (constraints.maxWidth - _inset * 2) / count;
+        return Stack(children: [
+          Positioned(
+            left: _inset + width * position.clamp(0.0, count - 1.0),
+            top: _inset,
+            bottom: _inset,
+            width: width,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(Radii.sm),
+                border: Border.all(color: scheme.primary.withValues(alpha: context.isDark ? 0.45 : 0.3)),
+                boxShadow: context.isDark ? null : [BoxShadow(color: scheme.primary.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
+              ),
+            ),
+          ),
+          Row(children: [for (var i = 0; i < count; i++) Expanded(child: segment(i))]),
+        ]);
+      }),
+    );
+  }
+}
+
+/// Keeps a [TabBarView] page built while another tab is in front, so its
+/// scroll position, search text and loaded rows are still there when the
+/// user comes back, instead of the page reloading from the top.
+class KeepAlivePage extends StatefulWidget {
+  const KeepAlivePage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<KeepAlivePage> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

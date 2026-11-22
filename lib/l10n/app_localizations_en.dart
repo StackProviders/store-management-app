@@ -644,6 +644,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kpiThisMonth => 'This month';
 
   @override
+  String get homeOverview => 'Overview';
+
+  @override
+  String get salesMonth => 'Sales (month)';
+
+  @override
+  String get vsLastMonthPlain => 'vs last month';
+
+  @override
   String profitAmount(String amount) {
     return 'Profit $amount';
   }
@@ -682,6 +691,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lowStock => 'Low stock';
+
+  @override
+  String get stockLowOrOut => 'Low or out of stock';
+
+  @override
+  String stockLowOrOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items low or out of stock',
+      one: '1 item low or out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString out of stock',
+      one: '1 out of stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockLowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString running low',
+      one: '1 running low',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockFullList => 'See the full list';
 
   @override
   String get allItems => 'All items';
@@ -1694,6 +1754,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchByName => 'Search by name';
+
+  @override
+  String get searchNameOrPhone => 'Search name, phone or area';
+
+  @override
+  String get partyFilterToCollect => 'To collect';
+
+  @override
+  String get partyFilterToPay => 'To pay';
+
+  @override
+  String get partyFilterAdvance => 'Advance';
+
+  @override
+  String get partySortNewest => 'Newest first';
+
+  @override
+  String get partySortName => 'Name A–Z';
+
+  @override
+  String get partySortBalance => 'Biggest balance first';
+
+  @override
+  String get partyTotalToCollect => 'Total to collect';
+
+  @override
+  String get partyTotalToPay => 'Total to pay';
+
+  @override
+  String get partyTotalAdvance => 'Paid in advance';
+
+  @override
+  String get partyNobodyOwes => 'Nobody owes you anything';
+
+  @override
+  String get partyOweNobody => 'You owe no supplier anything';
+
+  @override
+  String partyCustomersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySuppliersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString suppliers',
+      one: '1 supplier',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noCustomersYet => 'No customers yet';

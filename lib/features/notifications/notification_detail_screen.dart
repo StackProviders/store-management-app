@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/catalog.dart';
 import '../../core/models/models.dart';
+import '../../core/notifications/deep_links.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
+import '../items/item_sort.dart';
+import '../items/stock_filter.dart';
 import '../parties/party_screens.dart';
 import '../sales/sale_detail_screen.dart';
 import 'notifications_screen.dart';
@@ -51,6 +56,8 @@ class NotificationDetailScreen extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 // What it is about, when that is a sale this store can read.
                 _SaleContext(link: notification.link),
+                // Or the items a stock alert counted.
+                _StockContext(link: notification.link),
                 const SizedBox(height: Insets.md),
                 _OpenLink(link: notification.link),
               ],
@@ -195,6 +202,112 @@ class _SaleContext extends ConsumerWidget {
   }
 }
 
+/// The items a stock alert is about: what each has left, where its alert is
+/// set, and a tap through to it.
+///
+/// The notice itself only counts them ("5 items have reached the reorder
+/// level") or strings their names into a sentence, and the shop needs the
+/// list. It is read from the on-device catalog, so it is there at once and
+/// offline, and it is today's stock rather than the stock when the notice
+/// was written: an item restocked since drops off.
+class _StockContext extends ConsumerWidget {
+  const _StockContext({required this.link});
+  final String? link;
+
+  /// Enough to act on; the full list is one tap away.
+  static const _rows = 6;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final route = appRouteForWebLink(link);
+    final itemId = RegExp(r'^/items/([a-f\d]{24})$').firstMatch(route ?? '')?.group(1);
+    final isDigest = route == lowStockRoute;
+    if (!isDigest && itemId == null) return const SizedBox.shrink();
+    if (!(ref.watch(storeProvider)?.can('items', 'read') ?? false)) return const SizedBox.shrink();
+
+    final catalog = ref.watch(catalogProvider);
+    final l10n = context.l10n;
+    if (!catalog.loaded) {
+      return const Padding(padding: EdgeInsets.only(top: Insets.md), child: SkeletonBox(height: 150));
+    }
+
+    final List<Item> short;
+    if (isDigest) {
+      short = sortItems(
+        catalog.items.where((i) => i.status == 'active' && StockFilter.restock.matches(i)),
+        ItemSort.stockLow,
+      );
+    } else {
+      final item = catalog.byId(itemId!);
+      // One item, still in the catalog: show its stock even if it has been
+      // topped up since, because that is what this notice is about.
+      short = item == null || !item.tracksStock ? const [] : [item];
+    }
+    if (short.isEmpty) {
+      if (!isDigest) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: Insets.md),
+        child: AppCard(
+          child: Row(children: [
+            IconTile(AppIcons.checkCircle, color: context.status.success, size: 40),
+            const SizedBox(width: Insets.md),
+            Expanded(child: Text(l10n.stockLooksGood, style: context.text.titleSmall)),
+          ]),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.md),
+      child: AppCard(
+        padding: const EdgeInsets.only(bottom: Insets.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // In line with the rows' own inset, which AppListRow sets.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, Insets.lg, 14, Insets.xs),
+              child: Text(
+                isDigest ? l10n.stockLowOrOutCount(short.length) : l10n.stock,
+                style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.1),
+              ),
+            ),
+            for (var i = 0; i < short.length && i < _rows; i++) ...[
+              if (i > 0) Divider(height: 1, indent: 68, color: context.palette.hairline),
+              StockAlertRow(item: short[i]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One item running short: its name, what is left in its own unit, and
+/// where its alert is set.
+class StockAlertRow extends StatelessWidget {
+  const StockAlertRow({super.key, required this.item});
+  final Item item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final out = item.isOutOfStock;
+    return AppListRow(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 40),
+      title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: item.minStockAlert > 0 ? Text(l10n.alertAt(stockAmount(item, item.minStockAlert))) : null,
+      trailing: StatusChip(
+        out ? 'out' : (item.isLowStock ? 'low' : 'active'),
+        label: out ? l10n.outOfStock : l10n.leftInStock(stockAmount(item, item.currentStock)),
+        dense: true,
+      ),
+      onTap: () => context.push('/items/${item.id}'),
+    );
+  }
+}
+
 /// Wherever the notice points, for the notices that are not about a sale.
 class _OpenLink extends StatelessWidget {
   const _OpenLink({required this.link});
@@ -204,10 +317,16 @@ class _OpenLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final route = appRouteForWebLink(link);
     if (route == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final label = route.startsWith('/sales/')
+        ? l10n.viewSale
+        : route == lowStockRoute
+            ? l10n.stockFullList
+            : l10n.notificationOpen;
     return FilledButton.tonalIcon(
       onPressed: () => context.push(route),
       icon: const Icon(AppIcons.openExternal, size: 18),
-      label: Text(route.startsWith('/sales/') ? context.l10n.viewSale : context.l10n.notificationOpen),
+      label: Text(label),
     );
   }
 }

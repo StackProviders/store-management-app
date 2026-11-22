@@ -39,9 +39,31 @@ class ReportBreakdownScreen extends ConsumerStatefulWidget {
 }
 
 class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: BreakdownTab.values.length, vsync: this, initialIndex: widget.initialTab.index);
+  late final TabController _tabs = TabController(length: BreakdownTab.values.length, vsync: this, initialIndex: widget.initialTab.index)
+    ..addListener(_onTab);
+
+  /// The tab the search box belongs to. Read eagerly in [initState]: a lazy
+  /// field would first be read by [_onTab] after the index had moved.
+  int _shown = 0;
   String _search = '';
   final _sort = <BreakdownTab, _SortKey>{};
+
+  /// The search box filters the tab in front of it, so moving tab clears it
+  /// rather than silently hiding rows on the new one. This listens to the
+  /// controller rather than to taps, because a swipe moves tab too.
+  void _onTab() {
+    if (_tabs.index == _shown || !mounted) return;
+    setState(() {
+      _shown = _tabs.index;
+      _search = '';
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = _tabs.index;
+  }
 
   @override
   void dispose() {
@@ -57,21 +79,20 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
     final report = ref.watch(reportProvider(widget.query));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.detailedReport),
-        bottom: TabBar(
-          controller: _tabs,
-          // The search box filters the tab in front of it, so moving tab
-          // clears it rather than silently hiding rows on the new one.
-          onTap: (_) => setState(() => _search = ''),
-          tabs: [
-            Tab(text: l10n.products),
-            Tab(text: l10n.categories),
-            Tab(text: l10n.customers),
-          ],
+      appBar: AppBar(title: Text(l10n.detailedReport)),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+          child: PillTabBar(controller: _tabs, labels: [l10n.products, l10n.categories, l10n.customers]),
         ),
-      ),
-      body: AsyncValueView<Json>(
+        Expanded(child: _body(context, report)),
+      ]),
+    );
+  }
+
+  Widget _body(BuildContext context, AsyncValue<Json> report) {
+    final l10n = context.l10n;
+    return AsyncValueView<Json>(
         value: report,
         onRetry: () => ref.invalidate(reportProvider(widget.query)),
         data: (r) {
@@ -90,7 +111,7 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
               child: TabBarView(
                 controller: _tabs,
                 children: [
-                  _BreakdownList(
+                  KeepAlivePage(child: _BreakdownList(
                     tab: BreakdownTab.items,
                     rows: r.objList('products'),
                     search: _search,
@@ -98,8 +119,8 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
                     sort: _sort[BreakdownTab.items] ?? _SortKey.revenue,
                     sortKeys: [_SortKey.revenue, if (canProfit) _SortKey.profit, _SortKey.due, _SortKey.quantity],
                     onSort: (k) => setState(() => _sort[BreakdownTab.items] = k),
-                  ),
-                  _BreakdownList(
+                  )),
+                  KeepAlivePage(child: _BreakdownList(
                     tab: BreakdownTab.categories,
                     rows: r.objList('categories'),
                     search: _search,
@@ -107,8 +128,8 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
                     sort: _sort[BreakdownTab.categories] ?? _SortKey.revenue,
                     sortKeys: [_SortKey.revenue, if (canProfit) _SortKey.profit],
                     onSort: (k) => setState(() => _sort[BreakdownTab.categories] = k),
-                  ),
-                  _BreakdownList(
+                  )),
+                  KeepAlivePage(child: _BreakdownList(
                     tab: BreakdownTab.customers,
                     rows: r.objList('customers'),
                     search: _search,
@@ -116,14 +137,13 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
                     sort: _sort[BreakdownTab.customers] ?? _SortKey.revenue,
                     sortKeys: [_SortKey.revenue, if (canProfit) _SortKey.profit, _SortKey.due, _SortKey.orders],
                     onSort: (k) => setState(() => _sort[BreakdownTab.customers] = k),
-                  ),
+                  )),
                 ],
               ),
             ),
           ]);
         },
-      ),
-    );
+      );
   }
 }
 

@@ -158,6 +158,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     returnCreated: s.uri.queryParameters['pick'] == '1',
                   ),
                 ),
+                // The Items list already filtered to what is running short
+                // (home "See all", a low-stock notification). Before `:id`,
+                // which would otherwise read "stock" as an item id.
+                _page(
+                  'stock/:filter',
+                  (s) => ItemsScreen(
+                    initialStock: StockFilter.parse(s.pathParameters['filter']) ?? StockFilter.restock,
+                    initialStatus: 'active',
+                  ),
+                ),
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/serials', (s) => SerialNumbersScreen(itemId: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),

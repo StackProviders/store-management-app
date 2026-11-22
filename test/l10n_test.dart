@@ -32,6 +32,8 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'openClaimsCount': () => l10n.openClaimsCount(count),
       'orderCount': () => l10n.orderCount(count),
       'ordersCount': () => l10n.ordersCount(count),
+      'partyCustomersCount': () => l10n.partyCustomersCount(count),
+      'partySuppliersCount': () => l10n.partySuppliersCount(count),
       'paymentsCount': () => l10n.paymentsCount(count),
       'pickSerialsFor': () => l10n.pickSerialsFor(count, 'name'),
       'productsCount': () => l10n.productsCount(count),
@@ -43,6 +45,9 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'servicesCount': () => l10n.servicesCount(count),
       'smsHistoryLink': () => l10n.smsHistoryLink(count),
       'smsPartCount': () => l10n.smsPartCount(count),
+      'stockLowCount': () => l10n.stockLowCount(count),
+      'stockLowOrOutCount': () => l10n.stockLowOrOutCount(count),
+      'stockOutCount': () => l10n.stockOutCount(count),
       'unitsAdded': () => l10n.unitsAdded(count),
       'useSerials': () => l10n.useSerials(count),
     };

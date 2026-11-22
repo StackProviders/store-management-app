@@ -23,34 +23,71 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import 'item_sort.dart';
+import 'stock_filter.dart';
 
-enum StockFilter { low, out, inStock }
+export 'stock_filter.dart';
 
 /// How a product's stock is kept: one serial per unit, or a plain count.
 /// Serial-tracked items are the ones a shop chases by IMEI, so they are worth
 /// listing on their own (and the rest are what a quick count covers).
 enum TrackingFilter { serial, quantity }
 
+/// One tab's own search and filters, kept while the other tab is in front:
+/// a search for "samsung" on Products is still there after a look at Services.
+class _TabFilters {
+  _TabFilters({this.stock, this.status});
+
+  final search = TextEditingController();
+  String query = '';
+  String? categoryId;
+  StockFilter? stock;
+  TrackingFilter? tracking;
+  String? status;
+}
+
 /// Items tab. Lists from the on-device catalog, so search and filters are instant
 /// and work offline; pull to refresh re-syncs.
+///
+/// Products and Services are two pages the user can swipe between, each with
+/// its own search, filters and scroll position.
 class ItemsScreen extends ConsumerStatefulWidget {
-  const ItemsScreen({super.key});
+  const ItemsScreen({super.key, this.initialStock, this.initialStatus});
+
+  /// Opens on Products with this stock filter already applied, as a page of
+  /// its own over the tabs (`/items/stock/<filter>`): the home page's "See
+  /// all" and a low-stock notification land here. It is an ordinary filter
+  /// once open: its chip shows it, and clears it.
+  final StockFilter? initialStock;
+
+  /// A status filter to open with, the same way (`active` for the stock
+  /// pages, which is what the home card and the notification count).
+  final String? initialStatus;
 
   @override
   ConsumerState<ItemsScreen> createState() => _ItemsScreenState();
 }
 
-class _ItemsScreenState extends ConsumerState<ItemsScreen> {
-  String _query = '';
-  String _type = 'product';
-  String? _categoryId;
-  StockFilter? _stock;
-  TrackingFilter? _tracking;
-  String? _status;
-  final _search = TextEditingController();
+class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProviderStateMixin {
+  static const _types = ['product', 'service'];
+
+  late final TabController _tabs = TabController(length: _types.length, vsync: this)..addListener(_onTab);
+  late final List<_TabFilters> _filters = [
+    _TabFilters(stock: widget.initialStock, status: widget.initialStatus),
+    _TabFilters(),
+  ];
+
+  /// The tab the app bar's count describes.
+  int _shown = 0;
 
   /// The order the shop picked last, on this device.
   late ItemSort _sort;
+
+  /// A page over the tabs rather than the Items tab itself: no tab bar to
+  /// clear at the bottom.
+  bool get _standalone => widget.initialStock != null;
+
+  String get _type => _types[_tabs.index];
+  _TabFilters get _current => _filters[_tabs.index];
 
   @override
   void initState() {
@@ -60,8 +97,15 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 
   @override
   void dispose() {
-    _search.dispose();
+    _tabs.dispose();
+    for (final filters in _filters) {
+      filters.search.dispose();
+    }
     super.dispose();
+  }
+
+  void _onTab() {
+    if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
   }
 
   Future<void> _pickSort() async {
@@ -78,32 +122,27 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     unawaited(ref.read(preferencesProvider).setString(ItemSort.prefKey, picked.name));
   }
 
-  List<Item> _filtered(CatalogState catalog) {
-    var items = catalog.search(_query, type: _type, limit: 100000);
-    if (_categoryId != null) items = items.where((i) => i.categoryIds.contains(_categoryId)).toList();
-    if (_status != null) items = items.where((i) => i.status == _status).toList();
-    switch (_tracking) {
-      case TrackingFilter.serial:
-        items = items.where((i) => i.serialNoTracking).toList();
-      case TrackingFilter.quantity:
-        items = items.where((i) => i.tracksStock && !i.serialNoTracking).toList();
-      case null:
-        break;
+  List<Item> _filtered(CatalogState catalog, String type, _TabFilters f) {
+    var items = catalog.search(f.query, type: type, limit: 100000);
+    if (f.categoryId != null) items = items.where((i) => i.categoryIds.contains(f.categoryId)).toList();
+    if (f.status != null) items = items.where((i) => i.status == f.status).toList();
+    // Stock and tracking are product filters; services keep no stock.
+    if (type == 'product') {
+      switch (f.tracking) {
+        case TrackingFilter.serial:
+          items = items.where((i) => i.serialNoTracking).toList();
+        case TrackingFilter.quantity:
+          items = items.where((i) => i.tracksStock && !i.serialNoTracking).toList();
+        case null:
+          break;
+      }
+      final stock = f.stock;
+      if (stock != null) items = items.where(stock.matches).toList();
     }
-    switch (_stock) {
-      case StockFilter.low:
-        items = items.where((i) => i.isLowStock).toList();
-      case StockFilter.out:
-        items = items.where((i) => i.isOutOfStock).toList();
-      case StockFilter.inStock:
-        items = items.where((i) => i.tracksStock && i.currentStock > 0).toList();
-      case null:
-        break;
-    }
-    final sort = _sort.effectiveFor(_type);
+    final sort = _sort.effectiveFor(type);
     // A search lists its best matches first, unless the shop picked an order
     // of its own: then the matches follow that order.
-    if (_query.trim().isNotEmpty && sort == ItemSort.fallback) return items;
+    if (f.query.trim().isNotEmpty && sort == ItemSort.fallback) return items;
     return sortItems(items, sort);
   }
 
@@ -119,14 +158,16 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       await context.push('/items/${match.item.id}');
       return;
     }
-    _search.text = code;
-    setState(() => _query = code);
+    final filters = _current;
+    final type = _type;
+    filters.search.text = code;
+    setState(() => filters.query = code);
     if (!(ref.read(storeProvider)?.can('items', 'create') ?? false)) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(context.l10n.noItemWithCode(code)),
-        action: SnackBarAction(label: context.l10n.createItem, onPressed: () => context.push('/items/new?type=$_type&code=${Uri.encodeComponent(code)}')),
+        action: SnackBarAction(label: context.l10n.createItem, onPressed: () => context.push('/items/new?type=$type&code=${Uri.encodeComponent(code)}')),
       ));
   }
 
@@ -134,186 +175,215 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     final store = ref.watch(storeProvider);
-    final items = _filtered(catalog);
+    final lists = [for (var i = 0; i < _types.length; i++) _filtered(catalog, _types[i], _filters[i])];
+    final l10n = context.l10n;
+    final shown = lists[_tabs.index];
+    final subtitle = [
+      _type == 'product' ? l10n.productsCount(shown.length) : l10n.servicesCount(shown.length),
+      if (catalog.lastSyncedAt != null) l10n.syncedAgo(timeAgo(catalog.lastSyncedAt)),
+    ].join(' · ');
     return HardwareScanListener(
       onScan: (code) => unawaited(_openCode(code)),
-      child: _buildList(context, catalog, store, items),
+      child: Scaffold(
+        appBar: AppBar(
+          title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
+          actions: [
+            TonalIconButton(
+              tooltip: l10n.findByPhoto,
+              icon: AppIcons.photoSearch,
+              onPressed: () async {
+                final item = await findItemByPhoto(context, ref);
+                if (item != null && context.mounted) await context.push('/items/${item.id}');
+              },
+            ),
+            const SizedBox(width: Insets.sm),
+            PopupMenuButton<String>(
+              tooltip: l10n.navMore,
+              position: PopupMenuPosition.under,
+              onSelected: (route) => context.push(route),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: '/categories', child: MenuRow(icon: AppIcons.category, label: l10n.categories)),
+                PopupMenuItem(value: '/units', child: MenuRow(icon: AppIcons.units, label: l10n.units)),
+                if (store?.can('items', 'update') ?? false)
+                  PopupMenuItem(value: '/item-settings', child: MenuRow(icon: AppIcons.filter, label: l10n.itemSettings)),
+              ],
+              child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
+            ),
+            const SizedBox(width: Insets.lg),
+          ],
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+              child: PillTabBar(
+                controller: _tabs,
+                labels: [l10n.products, l10n.services],
+                icons: const [AppIcons.items, AppIcons.maintenance],
+                // How many each tab lists under its own search and filters.
+                badges: catalog.loaded ? [for (final list in lists) formatNumber(list.length)] : null,
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  for (var i = 0; i < _types.length; i++)
+                    KeepAlivePage(child: _page(context, catalog, store, _types[i], _filters[i], lists[i])),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildList(BuildContext context, CatalogState catalog, StoreContext? store, List<Item> items) {
+  /// One tab: its search, its filters and its list.
+  Widget _page(BuildContext context, CatalogState catalog, StoreContext? store, String type, _TabFilters f, List<Item> items) {
     final l10n = context.l10n;
-    final isProduct = _type == 'product';
-    final subtitle = [
-      isProduct ? l10n.productsCount(items.length) : l10n.servicesCount(items.length),
-      if (catalog.lastSyncedAt != null) l10n.syncedAgo(timeAgo(catalog.lastSyncedAt)),
-    ].join(' · ');
-    return Scaffold(
-      appBar: AppBar(
-        title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
-        actions: [
-          TonalIconButton(
-            tooltip: l10n.findByPhoto,
-            icon: AppIcons.photoSearch,
-            onPressed: () async {
-              final item = await findItemByPhoto(context, ref);
-              if (item != null && context.mounted) await context.push('/items/${item.id}');
-            },
+    final isProduct = type == 'product';
+    final sort = _sort.effectiveFor(type);
+    final bottom = _standalone ? MediaQuery.paddingOf(context).bottom + Insets.xl : tabScrollInset(context);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+          child: SearchField(
+            controller: f.search,
+            hint: l10n.searchNameOrCode,
+            onChanged: (v) => setState(() => f.query = v),
+            trailing: IconButton(
+              tooltip: l10n.scan,
+              icon: const Icon(AppIcons.scan),
+              onPressed: () async {
+                final code = await scanOnce(context, title: l10n.findItem);
+                if (code != null && context.mounted) await _openCode(code);
+              },
+            ),
           ),
-          const SizedBox(width: Insets.sm),
-          PopupMenuButton<String>(
-            tooltip: l10n.navMore,
-            position: PopupMenuPosition.under,
-            onSelected: (route) => context.push(route),
-            itemBuilder: (context) => [
-              PopupMenuItem(value: '/categories', child: MenuRow(icon: AppIcons.category, label: l10n.categories)),
-              PopupMenuItem(value: '/units', child: MenuRow(icon: AppIcons.units, label: l10n.units)),
-              if (store?.can('items', 'update') ?? false)
-                PopupMenuItem(value: '/item-settings', child: MenuRow(icon: AppIcons.filter, label: l10n.itemSettings)),
-            ],
-            child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
+        ),
+        FilterBar(children: [
+          // First, so it is always in reach however many filters follow.
+          FilterPill(
+            icon: AppIcons.sort,
+            label: sort == ItemSort.fallback ? l10n.sortBy : sort.label(context),
+            active: sort != ItemSort.fallback,
+            onTap: _pickSort,
           ),
-          const SizedBox(width: Insets.lg),
-        ],
-      ),
-      body: Column(
-        children: [
+          if (isProduct)
+            OptionFilterChip<StockFilter>(
+              label: l10n.stock,
+              value: f.stock,
+              options: StockFilter.values,
+              optionLabel: (s) => s.label(l10n),
+              onChanged: (v) => setState(() => f.stock = v),
+            ),
+          // Beside Stock: the stock pages open with both set, and a filter
+          // in force must be on screen, not scrolled off the end of the row.
+          OptionFilterChip<String>(
+            label: l10n.status,
+            value: f.status,
+            options: const ['active', 'draft', 'inactive'],
+            optionLabel: statusLabel,
+            onChanged: (v) => setState(() => f.status = v),
+          ),
+          if (isProduct)
+            OptionFilterChip<TrackingFilter>(
+              label: l10n.tracking,
+              value: f.tracking,
+              options: TrackingFilter.values,
+              optionLabel: (t) => switch (t) {
+                TrackingFilter.serial => l10n.serialTracked,
+                TrackingFilter.quantity => l10n.quantityTracked,
+              },
+              onChanged: (v) => setState(() => f.tracking = v),
+            ),
+          OptionFilterChip<String>(
+            label: l10n.category,
+            value: f.categoryId,
+            options: catalog.categories.map((c) => c.id).toList(),
+            optionLabel: catalog.categoryName,
+            onChanged: (v) => setState(() => f.categoryId = v),
+          ),
+        ]),
+        if (catalog.error != null && catalog.items.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillSegments<String>(
-              expand: true,
-              segments: [('product', l10n.products), ('service', l10n.services)],
-              selected: _type,
-              onChanged: (value) => setState(() {
-                _type = value;
-                _stock = null;
-                _tracking = null;
-              }),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
+            child: AppCard(
+              padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.xs, Insets.xs),
+              color: context.status.warning.withValues(alpha: 0.1),
+              border: false,
+              child: Row(children: [
+                Icon(AppIcons.cloudOff, size: 18, color: context.status.warning),
+                const SizedBox(width: Insets.sm),
+                Expanded(child: Text(l10n.showingSavedItems(catalog.error!), style: context.text.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                TextButton(onPressed: () => ref.read(catalogProvider.notifier).sync(), child: Text(l10n.retry)),
+              ]),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SearchField(
-              controller: _search,
-              hint: l10n.searchNameOrCode,
-              onChanged: (v) => setState(() => _query = v),
-              trailing: IconButton(
-                tooltip: l10n.scan,
-                icon: const Icon(AppIcons.scan),
-                onPressed: () async {
-                  final code = await scanOnce(context, title: l10n.findItem);
-                  if (code != null && context.mounted) await _openCode(code);
-                },
-              ),
-            ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
+            child: !catalog.loaded
+                ? const SkeletonList()
+                : items.isEmpty
+                    ? ListView(children: [
+                        const SizedBox(height: 80),
+                        catalog.error != null && catalog.items.isEmpty
+                            ? ErrorView(error: catalog.error!, onRetry: () => ref.read(catalogProvider.notifier).sync())
+                            : _empty(context, isProduct, f),
+                      ])
+                    : ListView.builder(
+                        // A new order starts at the top of the list, not
+                        // wherever the old one was scrolled to.
+                        key: ValueKey('$type-${sort.name}'),
+                        padding: EdgeInsets.only(top: Insets.xs, bottom: bottom),
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final row = ListRowCard(
+                            child: ItemTile(
+                              item: items[index],
+                              showCost: store?.viewPurchasePrice ?? false,
+                              showAlertLevel: isProduct && (f.stock?.isShortage ?? false),
+                            ),
+                          );
+                          return index < 12 ? FadeSlideIn(index: index, child: row) : row;
+                        },
+                      ),
           ),
-          FilterBar(children: [
-            // First, so it is always in reach however many filters follow.
-            Builder(builder: (context) {
-              final sort = _sort.effectiveFor(_type);
-              return FilterPill(
-                icon: AppIcons.sort,
-                label: sort == ItemSort.fallback ? l10n.sortBy : sort.label(context),
-                active: sort != ItemSort.fallback,
-                onTap: _pickSort,
-              );
-            }),
-            if (_type == 'product')
-              OptionFilterChip<StockFilter>(
-                label: l10n.stock,
-                value: _stock,
-                options: StockFilter.values,
-                optionLabel: (s) => switch (s) {
-                  StockFilter.low => l10n.lowStock,
-                  StockFilter.out => l10n.outOfStock,
-                  StockFilter.inStock => l10n.inStock,
-                },
-                onChanged: (v) => setState(() => _stock = v),
-              ),
-            if (_type == 'product')
-              OptionFilterChip<TrackingFilter>(
-                label: l10n.tracking,
-                value: _tracking,
-                options: TrackingFilter.values,
-                optionLabel: (t) => switch (t) {
-                  TrackingFilter.serial => l10n.serialTracked,
-                  TrackingFilter.quantity => l10n.quantityTracked,
-                },
-                onChanged: (v) => setState(() => _tracking = v),
-              ),
-            OptionFilterChip<String>(
-              label: l10n.category,
-              value: _categoryId,
-              options: catalog.categories.map((c) => c.id).toList(),
-              optionLabel: catalog.categoryName,
-              onChanged: (v) => setState(() => _categoryId = v),
-            ),
-            OptionFilterChip<String>(
-              label: l10n.status,
-              value: _status,
-              options: const ['active', 'draft', 'inactive'],
-              optionLabel: statusLabel,
-              onChanged: (v) => setState(() => _status = v),
-            ),
-          ]),
-          if (catalog.error != null && catalog.items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
-              child: AppCard(
-                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.xs, Insets.xs),
-                color: context.status.warning.withValues(alpha: 0.1),
-                border: false,
-                child: Row(children: [
-                  Icon(AppIcons.cloudOff, size: 18, color: context.status.warning),
-                  const SizedBox(width: Insets.sm),
-                  Expanded(child: Text(l10n.showingSavedItems(catalog.error!), style: context.text.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
-                  TextButton(onPressed: () => ref.read(catalogProvider.notifier).sync(), child: Text(l10n.retry)),
-                ]),
-              ),
-            ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
-              child: !catalog.loaded
-                  ? const SkeletonList()
-                  : items.isEmpty
-                      ? ListView(children: [
-                          const SizedBox(height: 80),
-                          catalog.error != null && catalog.items.isEmpty
-                              ? ErrorView(error: catalog.error!, onRetry: () => ref.read(catalogProvider.notifier).sync())
-                              : EmptyState(
-                                  icon: AppIcons.items,
-                                  title: _query.isEmpty ? (isProduct ? l10n.noProductsYet : l10n.noServicesYet) : l10n.noMatch,
-                                  message: _query.isEmpty ? (isProduct ? l10n.addFirstProduct : l10n.addFirstService) : null,
-                                ),
-                        ])
-                      : ListView.builder(
-                          // A new order starts at the top of the list, not
-                          // wherever the old one was scrolled to.
-                          key: ValueKey(_sort.effectiveFor(_type)),
-                          padding: EdgeInsets.only(top: Insets.xs, bottom: tabScrollInset(context)),
-                          itemCount: items.length,
-                          itemBuilder: (context, index) {
-                            final row = ListRowCard(child: ItemTile(item: items[index], showCost: store?.viewPurchasePrice ?? false));
-                            return index < 12 ? FadeSlideIn(index: index, child: row) : row;
-                          },
-                        ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
+    );
+  }
+
+  Widget _empty(BuildContext context, bool isProduct, _TabFilters f) {
+    final l10n = context.l10n;
+    // Nothing short of stock is good news, not an empty shop.
+    if (isProduct && f.query.isEmpty && (f.stock?.isShortage ?? false)) {
+      return EmptyState(icon: AppIcons.checkCircle, title: l10n.stockLooksGood);
+    }
+    final filtered = f.query.isNotEmpty || f.stock != null || f.tracking != null || f.categoryId != null || f.status != null;
+    return EmptyState(
+      icon: AppIcons.items,
+      title: filtered ? l10n.noMatch : (isProduct ? l10n.noProductsYet : l10n.noServicesYet),
+      message: filtered ? null : (isProduct ? l10n.addFirstProduct : l10n.addFirstService),
     );
   }
 }
 
 class ItemTile extends StatelessWidget {
-  const ItemTile({super.key, required this.item, this.showCost = false, this.onTap, this.highlight});
+  const ItemTile({super.key, required this.item, this.showCost = false, this.onTap, this.highlight, this.showAlertLevel = false});
   final Item item;
   final bool showCost;
   final VoidCallback? onTap;
 
   /// Search text to pick out in the name and code.
   final String? highlight;
+
+  /// Say where the item's low-stock alert is set, on a list of items running
+  /// short: "3 pcs in stock · Alert at 5 pcs" is the reason it is listed.
+  final bool showAlertLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -345,6 +415,8 @@ class ItemTile extends StatelessWidget {
                 ),
               ),
             ]),
+          if (showAlertLevel && item.tracksStock && item.minStockAlert > 0)
+            Text(context.l10n.alertAt(stockAmount(item, item.minStockAlert)), style: context.text.bodySmall),
           if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
           // One serial per unit: says at a glance why this row answers the
           // Tracking filter, and that its stock moves serial by serial.

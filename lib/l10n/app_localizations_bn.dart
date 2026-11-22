@@ -643,6 +643,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kpiThisMonth => 'এই মাস';
 
   @override
+  String get homeOverview => 'সারসংক্ষেপ';
+
+  @override
+  String get salesMonth => 'বিক্রি (মাস)';
+
+  @override
+  String get vsLastMonthPlain => 'গত মাসের তুলনায়';
+
+  @override
   String profitAmount(String amount) {
     return 'লাভ $amount';
   }
@@ -681,6 +690,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get lowStock => 'স্টক কম';
+
+  @override
+  String get stockLowOrOut => 'স্টক কম বা শেষ';
+
+  @override
+  String stockLowOrOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্যের স্টক কম বা শেষ';
+  }
+
+  @override
+  String stockOutCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটির স্টক শেষ';
+  }
+
+  @override
+  String stockLowCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটির স্টক কম';
+  }
+
+  @override
+  String get stockFullList => 'পুরো তালিকা দেখুন';
 
   @override
   String get allItems => 'সব পণ্য';
@@ -1650,6 +1692,60 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get searchByName => 'নাম দিয়ে খুঁজুন';
+
+  @override
+  String get searchNameOrPhone => 'নাম, ফোন বা এলাকা দিয়ে খুঁজুন';
+
+  @override
+  String get partyFilterToCollect => 'পাবেন';
+
+  @override
+  String get partyFilterToPay => 'দেবেন';
+
+  @override
+  String get partyFilterAdvance => 'অগ্রিম';
+
+  @override
+  String get partySortNewest => 'নতুন আগে';
+
+  @override
+  String get partySortName => 'নাম অনুযায়ী';
+
+  @override
+  String get partySortBalance => 'বেশি বাকি আগে';
+
+  @override
+  String get partyTotalToCollect => 'মোট পাবেন';
+
+  @override
+  String get partyTotalToPay => 'মোট দেবেন';
+
+  @override
+  String get partyTotalAdvance => 'অগ্রিম জমা';
+
+  @override
+  String get partyNobodyOwes => 'কারও কাছে বাকি নেই';
+
+  @override
+  String get partyOweNobody => 'কোনো সাপ্লায়ারকে দেওয়ার কিছু নেই';
+
+  @override
+  String partyCustomersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString জন কাস্টমার';
+  }
+
+  @override
+  String partySuppliersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString জন সাপ্লায়ার';
+  }
 
   @override
   String get noCustomersYet => 'এখনো কোনো কাস্টমার নেই';

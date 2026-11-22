@@ -263,9 +263,25 @@ Money percentOf(Money amount, num percent) {
   return hasPaisa(amount) ? roundMoney(exact) : roundTo(exact, 0);
 }
 
-String formatPercent(num value, {int digits = 1}) {
+/// [part] as a percentage of [whole]; 0 when there is nothing to measure
+/// against.
+///
+/// A day with no sales yet has no margin, and a month with no sales has
+/// nothing to grow from: both read 0%, not NaN, infinity or a scary −100%.
+double sharePercent(num part, num whole) {
+  if (!part.isFinite || !whole.isFinite || whole <= 0) return 0;
+  final percent = part / whole * 100;
+  return percent.isFinite ? percent : 0;
+}
+
+/// A percentage, "+12.5%" for a change; [signed] false for a share such as a
+/// margin, which is not a rise ("28.1%").
+String formatPercent(num value, {int digits = 1, bool signed = true}) {
+  // Nothing to report reads "0%", not "0.0%" or "NaN%".
+  if (!value.isFinite || value.abs() < 0.05) value = 0;
+  if (value == 0) digits = 0;
   _ensure();
-  final sign = value > 0 ? '+' : '';
+  final sign = signed && value > 0 ? '+' : '';
   final number = NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
   return '$sign$number%';
 }

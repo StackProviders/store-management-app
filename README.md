@@ -86,7 +86,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 - **Android:** `MainActivity` is a `FlutterFragmentActivity` and the launch themes are
   AppCompat (both required by `local_auth`). Backups and device-to-device transfer are
   disabled so the Keystore session never moves to another phone.
-- **iOS:** run `pod install` on a Mac on first build; `mobile_scanner` needs iOS 15.5+.
+- **iOS:** run `pod install` on a Mac on first build. The app targets iOS 16+, which `flutter_onnxruntime` (photo search) requires.
   Google sign-in also needs the iOS client ID and its reversed URL scheme in `Info.plist`.
 - **Windows desktop:** `flutter build windows --release --dart-define-from-file=env/prod.json`,
   then `./tool/package_windows.ps1 -Output my-store.zip -Installer my-store-setup.exe`
