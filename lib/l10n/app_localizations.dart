@@ -6548,6 +6548,48 @@ abstract class AppLocalizations {
   /// **'Android will ask you to confirm. Your data stays safe on the server.'**
   String get updateInstallHint;
 
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to install'**
+  String get updateReady;
+
+  /// No description provided for @updateInstallSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks you to confirm: tap Update, then Open when it says the app is installed. Your data stays safe on the server.'**
+  String get updateInstallSteps;
+
+  /// No description provided for @updateNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get updateNewVersion;
+
+  /// No description provided for @updateStepDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateStepDownload;
+
+  /// No description provided for @updateStepCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get updateStepCheck;
+
+  /// No description provided for @updateStepInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updateStepInstall;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// No description provided for @updateInstalling.
   ///
   /// In en, this message translates to:

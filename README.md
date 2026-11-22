@@ -161,6 +161,13 @@ GitHub release, downloads the APK for the phone's CPU, checks it (SHA-256,
 package name, signing key) and opens Android's installer. Server side and
 details: `docs/mobile-api/RELEASES.md` in the web repo.
 
+The installer is started in a task of its own (`FLAG_ACTIVITY_NEW_TASK` in
+`AppUpdater.kt`). Started inside the app's own task, it sat on top of the
+activity the update kills, and on Android 13/14 "App installed → Open" then
+did nothing. The fix lives in the app that *launches* the installer, so it
+takes effect from the update after the one that ships it: updating from 2.13.0
+or earlier still shows the dead Open button once (tap Done, then the app icon).
+
 Releases are published to a **separate public repo**,
 [`StackProviders/my-store-releases`](https://github.com/StackProviders/my-store-releases),
 which holds only the downloadable builds. This repo, with the source, stays

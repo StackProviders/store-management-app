@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
+import 'package:store_management_app/core/update/app_updater.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/admin/admin_screens.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
@@ -37,10 +38,33 @@ import 'package:store_management_app/features/search/search_screen.dart';
 import 'package:store_management_app/features/sms/send_sms_sheet.dart';
 import 'package:store_management_app/features/sms/sms_providers.dart';
 import 'package:store_management_app/features/sms/sms_settings_screen.dart';
+import 'package:store_management_app/features/update/update_sheet.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 import 'fixtures.dart';
 import 'harness.dart';
+
+/// The updater held at one step, for the update sheet's layout.
+class _HeldUpdate extends AppUpdateController {
+  _HeldUpdate(this.held);
+  final UpdateState held;
+  @override
+  UpdateState build() => held;
+}
+
+const _release = AppRelease(
+  version: '2.13.0',
+  buildNumber: 30,
+  title: 'My Store 2.13.0',
+  notes: '''**What's new in 2.13.0**
+
+- Low-stock alerts open the items running short, with what is left and where each alert is set.
+
+**২.১৩.০-তে নতুন**
+
+- স্টক কমের নোটিফিকেশনে চাপলে যেসব পণ্যের স্টক কম, সেগুলোর তালিকা খোলে।''',
+  apks: [ReleaseApk(id: 1, abi: 'arm64-v8a', fileName: 'my-store.apk', size: 26 * 1024 * 1024)],
+);
 
 /// Renders [screen] and fails with every layout exception it threw.
 Future<void> expectNoOverflow(
@@ -229,6 +253,15 @@ void main() {
           ),
           await baseOverrides(routes()),
         ),
+        'update sheet': (
+          Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(24), child: UpdatePanel(onLater: () {}))),
+          [
+            ...await baseOverrides(routes()),
+            appUpdateProvider.overrideWith(
+              () => _HeldUpdate(UpdateState(phase: UpdatePhase.downloading, release: _release, apk: _release.apks.first, received: 9 * 1024 * 1024)),
+            ),
+          ],
+        ),
         'pos': (
           const PosScreen(),
           [...await baseOverrides(routes(), prefs: posDraftPrefs()), catalogProvider.overrideWith(FakeCatalog.new)],
@@ -261,6 +294,7 @@ void main() {
         'sms template',
         'checkout',
         'notification detail',
+        'update sheet',
         'admin console',
         'admin stores',
         'admin store',
@@ -276,7 +310,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+      for (final name in ['home', 'update sheet', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -287,7 +321,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+    for (final name in ['home', 'update sheet', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

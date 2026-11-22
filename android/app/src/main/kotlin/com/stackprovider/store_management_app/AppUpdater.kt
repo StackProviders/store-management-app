@@ -91,7 +91,12 @@ class AppUpdater(private val activity: Activity, messenger: BinaryMessenger) : M
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.updates", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // The installer in a task of its own. Started plainly, it ran on
+            // top of MainActivity in the app's own task, and the update kills
+            // that task's process: on Android 13/14 (and Samsung's installer)
+            // "App installed → Open" then brought that same task forward, with
+            // the installer still on top of it, and the app never opened.
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
             activity.startActivity(intent)
