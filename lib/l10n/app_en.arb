@@ -270,6 +270,9 @@
   },
   "kpiToday": "Today",
   "kpiThisMonth": "This month",
+  "homeOverview": "Overview",
+  "salesMonth": "Sales (month)",
+  "vsLastMonthPlain": "vs last month",
   "profitAmount": "Profit {amount}",
   "@profitAmount": {
     "placeholders": {

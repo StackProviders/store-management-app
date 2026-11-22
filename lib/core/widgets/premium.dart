@@ -366,14 +366,21 @@ class TrendBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final up = percent >= 0;
-    final color = onHero ? Colors.white : (up ? context.status.success : context.status.danger);
+    // Under a twentieth of a percent rounds to 0%: no change, neither green
+    // nor red, and no arrow claiming a direction.
+    final flat = !percent.isFinite || percent.abs() < 0.05;
+    final up = percent > 0;
+    final color = onHero
+        ? Colors.white
+        : flat
+            ? context.palette.muted
+            : (up ? context.status.success : context.status.danger);
     final bg = onHero ? Colors.white.withValues(alpha: 0.16) : color.withValues(alpha: 0.12);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(up ? AppIcons.trendUp : AppIcons.trendDown, size: 13, color: color),
+        Icon(flat ? AppIcons.remove : (up ? AppIcons.trendUp : AppIcons.trendDown), size: 13, color: color),
         const SizedBox(width: 4),
         Text(formatPercent(percent), style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
       ]),

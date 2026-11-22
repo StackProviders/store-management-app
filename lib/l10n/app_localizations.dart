@@ -1292,6 +1292,24 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get kpiThisMonth;
 
+  /// No description provided for @homeOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get homeOverview;
+
+  /// No description provided for @salesMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (month)'**
+  String get salesMonth;
+
+  /// No description provided for @vsLastMonthPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'vs last month'**
+  String get vsLastMonthPlain;
+
   /// No description provided for @profitAmount.
   ///
   /// In en, this message translates to:

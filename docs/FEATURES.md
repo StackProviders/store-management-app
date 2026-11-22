@@ -74,7 +74,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | Web (`/overview` parallel routes) | Mobile **Home** | Notes |
 | --- | --- | --- |
-| `@stats`: revenue, growth, profit, expenses, purchases, hand cash, today revenue/profit, inventory value, total due, low stock count | ✅ KPI carousel / grid. Profit and inventory value only for owner/manager. | One `GET /dashboard` call |
+| `@stats`: revenue, growth, profit, expenses, purchases, hand cash, today revenue/profit, inventory value, total due, low stock count | ✅ Header: today's sales, ➕ today's profit and margin (0% before the first sale). ✅ **Overview** grid of the month's figures, every one on screen (2 columns on a phone), month growth on the sales tile (0% while the month has no sales). Profit and inventory value only for owner/manager. | One `GET /dashboard` call |
 | `@bar_stats`, `@area_stats`, `@pie_stats` | ✅ Charts (`fl_chart`): sales vs purchases bars, revenue trend area, payment-method pie | Tap a chart → Reports with the same range |
 | `@min_stock` | ✅ Low-stock list → item detail / "Purchase" shortcut | |
 | `@sales` recent sales | ✅ Last 5 sales → sale detail | |

@@ -643,6 +643,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kpiThisMonth => 'এই মাস';
 
   @override
+  String get homeOverview => 'সারসংক্ষেপ';
+
+  @override
+  String get salesMonth => 'বিক্রি (মাস)';
+
+  @override
+  String get vsLastMonthPlain => 'গত মাসের তুলনায়';
+
+  @override
   String profitAmount(String amount) {
     return 'লাভ $amount';
   }

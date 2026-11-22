@@ -644,6 +644,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kpiThisMonth => 'This month';
 
   @override
+  String get homeOverview => 'Overview';
+
+  @override
+  String get salesMonth => 'Sales (month)';
+
+  @override
+  String get vsLastMonthPlain => 'vs last month';
+
+  @override
   String profitAmount(String amount) {
     return 'Profit $amount';
   }

@@ -135,19 +135,32 @@ Cupertino page transitions. Everything respects the OS "reduce motion" setting.
 ### 5.1 Home (owner / manager)
 
 ```
-Good evening, Rahim                         (Shakib Electronics ▾)
-┌──────── Today ────────┐ ┌──── This month ─────┐
-│ ৳ 48,500   ▲ 12%     │ │ ৳ 9,84,000  ▲ 4.2% │   ← swipeable KPI cards
-│ Profit ৳ 6,200        │ │ Profit ৳ 1,12,300  │
-└───────────────────────┘ └─────────────────────┘
-Hand cash ৳ 32,000 · Due ৳ 1,45,000 · Inventory ৳ 21,40,000
-[ New sale ] [ Scan ] [ Price check ]
-[ Payment in ] [ Expense ] [ Add item ]
-Sales vs purchases (bar)          — 7D | 30D | 12M —
-Revenue trend (area) · Payment methods (pie)
-Low stock (5)                                   See all ›
+┌ (Shakib Electronics ▾)              🔍  🔔  (RU) ┐   ← gradient header
+│ Good evening, Rahim                      ● Live │
+│ Today's sales                                   │
+│ ৳ 48,500                                        │
+│ (Profit ৳6,200) (12.8% margin) (Returned ৳300)  │   ← today only; 0% margin before the first sale
+│ [New sale] [Scan & sell] [Payment in] [Expense] │
+└─────────────────────────────────────────────────┘
+Overview
+┌ Sales (month) ›      ┐ ┌ Profit (month)       ┐
+│ ৳9,84,000            │ │ ৳1,12,300            │
+│ ▲ +12.4% vs last month│ │ 11.4% margin         │
+└──────────────────────┘ └──────────────────────┘
+┌ Cash in hand         ┐ ┌ Customers owe ›      ┐   ← every figure on screen: 2 columns on a
+┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 past 1.6× text, 3–4 on a tablet;
+┌ Stock value                                    ┐     an odd tile out takes the whole row
 Recent sales                                     See all ›
+Low stock · (1 out of stock ›) (2 running low ›) See all ›
+Sales — last 30 days (bar) · Sales · purchases · expenses (area) · Payment status (pie)
 ```
+
+The header holds **today** and nothing else: the month's growth beside today's
+total read "৳0 ↘ −29.3%" on a morning with no sales. Every percentage goes
+through `sharePercent` / `formatPercent`, so a figure with nothing to measure
+against (no sales today, none yet this month) reads **0%**, never NaN, ∞ or
+−100%, and a 0% trend badge is grey with a dash rather than a green arrow.
+Things to act on (recent sales, low stock) come before the charts.
 
 **Seller home:** greeting, "My sales today" card, quick grid, recent own sales,
 and low stock only if `items:read` (that endpoint is used, not the dashboard).
