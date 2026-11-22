@@ -101,7 +101,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | Web | Mobile | Capabilities |
 | --- | --- | --- |
-| `/parties` (list, customer/supplier filter, search) | **Parties** tab | ✅ Segments: Customers / Suppliers · ✅ search · ✅ balance chips (receivable/payable) · ➕ swipe: call / WhatsApp / record payment |
+| `/parties` (list, customer/supplier filter, search) | **Parties** tab | ✅ Segments: Customers / Suppliers, each with its count · ✅ search ➕ by name, phone or area, in either script · ✅ balance chips (receivable/payable) · ➕ filters **To collect** (suppliers: **To pay**) · **Advance** · **Settled**, each with its count, and a total for the money ones · ➕ sort: newest, name, biggest balance (remembered) · ➕ swipe: call / WhatsApp / record payment. The list is held on the phone (`party_directory.dart`) because `GET /parties` filters by name only |
 | `/parties/[id]` (detail, activity timeline, transactions table) | **Party detail** | ✅ Header: avatar, contact, balance · ✅ activity timeline (sales, purchases, payments) · ✅ transactions with row actions · ➕ one-tap "Collect payment" / "Pay" · ➕ share statement (PDF) |
 | Party editor modal / `/parties/[id]/edit` | **Party form** | ✅ Type, name, phone, email, address, image, status · ➕ import from phone contacts |
 

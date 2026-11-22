@@ -2912,6 +2912,90 @@ abstract class AppLocalizations {
   /// **'Search by name'**
   String get searchByName;
 
+  /// No description provided for @searchNameOrPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, phone or area'**
+  String get searchNameOrPhone;
+
+  /// No description provided for @partyFilterToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get partyFilterToCollect;
+
+  /// No description provided for @partyFilterToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get partyFilterToPay;
+
+  /// No description provided for @partyFilterAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance'**
+  String get partyFilterAdvance;
+
+  /// No description provided for @partySortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get partySortNewest;
+
+  /// No description provided for @partySortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name A–Z'**
+  String get partySortName;
+
+  /// No description provided for @partySortBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest balance first'**
+  String get partySortBalance;
+
+  /// No description provided for @partyTotalToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to collect'**
+  String get partyTotalToCollect;
+
+  /// No description provided for @partyTotalToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay'**
+  String get partyTotalToPay;
+
+  /// No description provided for @partyTotalAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in advance'**
+  String get partyTotalAdvance;
+
+  /// No description provided for @partyNobodyOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody owes you anything'**
+  String get partyNobodyOwes;
+
+  /// No description provided for @partyOweNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe no supplier anything'**
+  String get partyOweNobody;
+
+  /// No description provided for @partyCustomersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer} other{{count} customers}}'**
+  String partyCustomersCount(int count);
+
+  /// No description provided for @partySuppliersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 supplier} other{{count} suppliers}}'**
+  String partySuppliersCount(int count);
+
   /// No description provided for @noCustomersYet.
   ///
   /// In en, this message translates to:

@@ -468,13 +468,18 @@ class PillSegments<T> extends StatelessWidget {
 /// animates the page across. Pair the pages with [KeepAlivePage] so each tab
 /// keeps its scroll position and loaded rows while the other is in front.
 class PillTabBar extends StatelessWidget {
-  const PillTabBar({super.key, required this.controller, required this.labels, this.icons});
+  const PillTabBar({super.key, required this.controller, required this.labels, this.icons, this.badges});
 
   final TabController controller;
   final List<String> labels;
 
   /// One per label, drawn before it.
   final List<IconData>? icons;
+
+  /// One per label, drawn after it: a count, or null for none yet (still
+  /// loading). "Customers 245 | Suppliers 18" says what is behind each tab
+  /// before it is opened.
+  final List<String?>? badges;
 
   @override
   Widget build(BuildContext context) {
@@ -485,6 +490,7 @@ class PillTabBar extends StatelessWidget {
       builder: (context, _) => _PillTrack(
         labels: labels,
         icons: icons,
+        badges: badges,
         position: animation.value,
         selected: controller.index,
         onTap: (i) {
@@ -500,17 +506,20 @@ class PillTabBar extends StatelessWidget {
 /// The equal-width track and sliding thumb behind [PillTabBar] and an
 /// expanded [PillSegments].
 ///
-/// [position] is fractional: 0 is the first segment, 1 the second, and 0.4 is
-/// a swipe on its way from one to the other. Every label keeps the same
-/// weight whether chosen or not, so nothing changes width as the choice
-/// moves; only colour and the thumb say which is chosen. Each segment takes
-/// taps across the whole height of the track, padding included, so the
-/// target is never under [Layout.minTarget].
+/// The chosen segment is tinted with the brand, as the bottom tab bar's
+/// indicator and an active filter chip are, so "which one am I on" reads the
+/// same everywhere in the app. [position] is fractional: 0 is the first
+/// segment, 1 the second, and 0.4 is a swipe on its way from one to the
+/// other, so the thumb and every colour follow the finger. Every label keeps
+/// the same weight whether chosen or not, so nothing changes width as the
+/// choice moves. Each segment takes taps across the whole height of the
+/// track, padding included, so the target is never under [Layout.minTarget].
 class _PillTrack extends StatelessWidget {
-  const _PillTrack({required this.labels, required this.position, required this.selected, required this.onTap, this.icons});
+  const _PillTrack({required this.labels, required this.position, required this.selected, required this.onTap, this.icons, this.badges});
 
   final List<String> labels;
   final List<IconData>? icons;
+  final List<String?>? badges;
   final double position;
   final int selected;
   final ValueChanged<int> onTap;
@@ -521,14 +530,16 @@ class _PillTrack extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = labels.length;
     final localizations = MaterialLocalizations.of(context);
+    final scheme = context.colors;
     final muted = context.palette.muted;
-    final ink = context.colors.onSurface;
+    final chosen = scheme.onPrimaryContainer;
 
     Widget segment(int i) {
       // 1 when the thumb sits on this segment, 0 once it is a whole segment away.
       final t = (1 - (position - i).abs()).clamp(0.0, 1.0);
-      final color = Color.lerp(muted, ink, t)!;
+      final color = Color.lerp(muted, chosen, t)!;
       final icon = icons?[i];
+      final badge = badges?[i];
       return MergeSemantics(
         child: Semantics(
           selected: i == selected,
@@ -541,20 +552,40 @@ class _PillTrack extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: Layout.minTarget),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: _inset + 6),
+                padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: _inset + 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (icon != null) ...[Icon(icon, size: 16, color: color), const SizedBox(width: 6)],
+                    if (icon != null) ...[Icon(icon, size: 17, color: color), const SizedBox(width: 6)],
                     Flexible(
                       child: Text(
                         labels[i],
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: context.text.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: color),
+                        style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: color, letterSpacing: -0.1),
                       ),
                     ),
+                    if (badge != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 22),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Color.lerp(context.palette.hairline, scheme.primary, t),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge,
+                          textAlign: TextAlign.center,
+                          style: context.text.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Color.lerp(muted, scheme.onPrimary, t),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -574,15 +605,12 @@ class _PillTrack extends StatelessWidget {
             top: _inset,
             bottom: _inset,
             width: width,
-            // Light: a white thumb with a resting shadow. Dark: a shadow does
-            // not show on near-black and the card colour sits below the
-            // track, so the thumb takes the raised surface and a hairline.
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: context.isDark ? context.palette.cardRaised : context.palette.card,
+                color: scheme.primaryContainer,
                 borderRadius: BorderRadius.circular(Radii.sm),
-                border: context.isDark ? Border.all(color: context.palette.hairline) : null,
-                boxShadow: context.isDark ? null : const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))],
+                border: Border.all(color: scheme.primary.withValues(alpha: context.isDark ? 0.45 : 0.3)),
+                boxShadow: context.isDark ? null : [BoxShadow(color: scheme.primary.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
               ),
             ),
           ),

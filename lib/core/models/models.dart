@@ -937,6 +937,24 @@ class Party {
 
   bool get isCustomer => type == 'customer';
 
+  /// What is outstanding the usual way round: what a customer owes the shop,
+  /// or what the shop owes a supplier. Below zero it is an advance (the
+  /// customer paid ahead, or the shop paid the supplier ahead).
+  ///
+  /// [balance] is stored with one sign for everyone, the shop's: above zero
+  /// is owed *to* the shop, below zero is owed *by* it. A sale on credit
+  /// raises a customer's balance, and a purchase on credit lowers a
+  /// supplier's ("payable is stored negative", `queries/purchase-returns.ts`;
+  /// the web draws below zero in red). Reading a supplier's positive balance
+  /// as "to pay" showed every payable as an advance.
+  Money get due => isCustomer ? balance : -balance;
+
+  /// Something is owed the usual way round (to collect, or to pay).
+  bool get hasDue => due >= 0.005;
+
+  /// Paid ahead: the party has money with the shop, or the shop with them.
+  bool get inAdvance => due <= -0.005;
+
   factory Party.fromJson(Json json) {
     final contact = json.obj('contactInfo');
     return Party(

@@ -216,7 +216,13 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-              child: PillTabBar(controller: _tabs, labels: [l10n.products, l10n.services]),
+              child: PillTabBar(
+                controller: _tabs,
+                labels: [l10n.products, l10n.services],
+                icons: const [AppIcons.items, AppIcons.maintenance],
+                // How many each tab lists under its own search and filters.
+                badges: catalog.loaded ? [for (final list in lists) formatNumber(list.length)] : null,
+              ),
             ),
             Expanded(
               child: TabBarView(

@@ -704,13 +704,13 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
             autofocus: widget.partyId != null && widget.focusSaleId == null,
             onChanged: _onAmountChanged,
           ),
-          if (_party != null && _party!.balance > 0 && !_isEdit)
+          if (_party != null && _party!.hasDue && !_isEdit)
             Align(
               alignment: Alignment.centerLeft,
               child: ActionChip(
-                label: Text(l10n.fullBalance(formatMoney(_party!.balance))),
+                label: Text(l10n.fullBalance(formatMoney(_party!.due))),
                 onPressed: () {
-                  _amount.text = moneyInputText(_party!.balance);
+                  _amount.text = moneyInputText(_party!.due);
                   _onAmountChanged();
                 },
               ),

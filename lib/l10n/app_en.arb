@@ -1006,6 +1006,36 @@
   "supplier": "Supplier",
   "party": "Party",
   "searchByName": "Search by name",
+  "searchNameOrPhone": "Search name, phone or area",
+  "partyFilterToCollect": "To collect",
+  "partyFilterToPay": "To pay",
+  "partyFilterAdvance": "Advance",
+  "partySortNewest": "Newest first",
+  "partySortName": "Name A–Z",
+  "partySortBalance": "Biggest balance first",
+  "partyTotalToCollect": "Total to collect",
+  "partyTotalToPay": "Total to pay",
+  "partyTotalAdvance": "Paid in advance",
+  "partyNobodyOwes": "Nobody owes you anything",
+  "partyOweNobody": "You owe no supplier anything",
+  "partyCustomersCount": "{count, plural, =1{1 customer} other{{count} customers}}",
+  "@partyCustomersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "partySuppliersCount": "{count, plural, =1{1 supplier} other{{count} suppliers}}",
+  "@partySuppliersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "noCustomersYet": "No customers yet",
   "noSuppliersYet": "No suppliers yet",
   "addCustomer": "Add customer",

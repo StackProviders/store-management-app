@@ -146,9 +146,9 @@ Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {
   final kit = await PdfKit.load();
   final logo = await loadPdfLogo(storeLogo);
   final l10n = currentL10n;
-  final balanceLabel = party.balance == 0
+  final balanceLabel = !party.hasDue && !party.inAdvance
       ? l10n.balance
-      : party.balance > 0
+      : party.hasDue
           ? (party.isCustomer ? l10n.pdfBalanceDueToUs : l10n.pdfBalanceWeOwe)
           : l10n.pdfAdvanceBalance;
   final now = DateTime.now();
@@ -196,7 +196,7 @@ Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
             kit.text(_caps(balanceLabel), size: 8, bold: true, color: PdfInk.muted, letterSpacing: _tracking / 2),
             pw.SizedBox(height: 2),
-            kit.text(formatMoney(party.balance.abs()), size: 18, bold: true, color: party.balance > 0 ? PdfInk.danger : PdfInk.brand),
+            kit.text(formatMoney(party.due.abs()), size: 18, bold: true, color: party.hasDue ? PdfInk.danger : PdfInk.brand),
           ]),
         ]),
         pw.SizedBox(height: 16),

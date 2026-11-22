@@ -32,6 +32,8 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'openClaimsCount': () => l10n.openClaimsCount(count),
       'orderCount': () => l10n.orderCount(count),
       'ordersCount': () => l10n.ordersCount(count),
+      'partyCustomersCount': () => l10n.partyCustomersCount(count),
+      'partySuppliersCount': () => l10n.partySuppliersCount(count),
       'paymentsCount': () => l10n.paymentsCount(count),
       'pickSerialsFor': () => l10n.pickSerialsFor(count, 'name'),
       'productsCount': () => l10n.productsCount(count),
