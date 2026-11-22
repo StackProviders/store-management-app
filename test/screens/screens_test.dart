@@ -29,6 +29,7 @@ import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
 import 'package:store_management_app/features/search/search_screen.dart';
+import 'package:store_management_app/features/update/update_banner.dart';
 import 'package:store_management_app/features/update/update_sheet.dart';
 
 import 'fixtures.dart';
@@ -253,6 +254,20 @@ void main() {
     testWidgets('update sheet: failed', (tester) async {
       await shoot(tester, 'update_failed', const _UpdateSheetLauncher(),
           overrides: await overrides(UpdateState(phase: UpdatePhase.failed, release: _demoRelease, apk: apk, failure: UpdateFailure.untrusted)));
+    });
+
+    testWidgets('normal update: banner over home', (tester) async {
+      await shoot(tester, 'update_banner', const UpdateBanner(child: HomeScreen()),
+          overrides: await overrides(UpdateState(phase: UpdatePhase.available, release: _demoRelease, apk: apk),
+              gate: const AppGateState(latestVersion: '1.0.1', updateAvailable: true)));
+    });
+
+    testWidgets('normal update: banner over home (bangla, dark)', (tester) async {
+      await shoot(tester, 'update_banner_bn_dark', const UpdateBanner(child: HomeScreen()),
+          dark: true,
+          locale: const Locale('bn'),
+          overrides: await overrides(UpdateState(phase: UpdatePhase.available, release: _demoRelease, apk: apk),
+              gate: const AppGateState(latestVersion: '1.0.1', updateAvailable: true)));
     });
 
     testWidgets('update required screen', (tester) async {

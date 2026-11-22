@@ -1244,17 +1244,17 @@ abstract class AppLocalizations {
   /// **'Update from your app store'**
   String get updateFromStore;
 
-  /// No description provided for @updateAvailable.
+  /// No description provided for @updateBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update available'**
-  String get updateAvailable;
+  /// **'My Store {version} is ready'**
+  String updateBannerTitle(String version);
 
-  /// No description provided for @updateAvailableBody.
+  /// No description provided for @updateBannerBody.
   ///
   /// In en, this message translates to:
-  /// **'Version {version} has fixes and improvements.'**
-  String updateAvailableBody(String version);
+  /// **'Tap to see what\'s new'**
+  String get updateBannerBody;
 
   /// No description provided for @goodMorning.
   ///

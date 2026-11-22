@@ -616,12 +616,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateFromStore => 'Update from your app store';
 
   @override
-  String get updateAvailable => 'Update available';
+  String updateBannerTitle(String version) {
+    return 'My Store $version is ready';
+  }
 
   @override
-  String updateAvailableBody(String version) {
-    return 'Version $version has fixes and improvements.';
-  }
+  String get updateBannerBody => 'Tap to see what\'s new';
 
   @override
   String get goodMorning => 'Good morning';

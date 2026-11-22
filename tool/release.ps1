@@ -20,13 +20,23 @@
 .EXAMPLE
   # Force everyone below 1.2.0 to update (the API answers 426 until they do).
   ./tool/release.ps1 -NotesFile notes.md -MinSupportedVersion 1.2.0
+
+.EXAMPLE
+  # An important update: everyone on an older version must update first.
+  ./tool/release.ps1 -NotesFile notes.md -UpdateType important
 #>
 param(
   # Markdown release notes. Default: commit subjects since the last release.
   [string]$Notes,
   [string]$NotesFile,
-  # Versions below this must update. Default: carried over from the last release.
+  # Versions below this must update. Overrides -UpdateType. Default: this
+  # version for an important update, else carried over from the last release.
   [string]$MinSupportedVersion,
+  # How hard to push it: normal = a banner shops can put off; important =
+  # everyone older must update before using the app again; auto = important
+  # for a new major version (3.0.0), normal otherwise.
+  [ValidateSet('auto', 'normal', 'important')]
+  [string]$UpdateType = 'auto',
   [switch]$SkipTests,
   # Build and verify everything, but don't publish.
   [switch]$DryRun,
@@ -125,6 +135,13 @@ if ($previous) {
     $MinSupportedVersion = ($Matches[1] | ConvertFrom-Json).minSupportedVersion
   }
 }
+$kind = $UpdateType
+if ($kind -eq 'auto') {
+  $kind = 'normal'
+  if ($previous -and ([version]$version).Major -gt ([version]$previousVersion).Major) { $kind = 'important' }
+}
+# An explicit minimum wins; an important update raises it to this version.
+if ($kind -eq 'important' -and -not $PSBoundParameters.ContainsKey('MinSupportedVersion')) { $MinSupportedVersion = $version }
 Invoke-Quiet { gh api "repos/$ReleasesRepo/git/ref/tags/$tag" } | Out-Null
 if ($LASTEXITCODE -eq 0) { Fail "Tag $tag already exists in ${ReleasesRepo}: bump the version in pubspec.yaml" }
 # The source commit is tagged here too, once the release is live.
@@ -149,6 +166,7 @@ if ($NotesFile) {
 }
 
 Write-Host "Releasing My Store $label from $repo@$($head.Substring(0, 8)) to $ReleasesRepo as $login"
+Write-Host "Update type: $kind"
 if ($MinSupportedVersion) { Write-Host "Minimum supported version: $MinSupportedVersion" }
 
 # ── Checks ────────────────────────────────────────────────────────────────────
