@@ -12,6 +12,7 @@ import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/feedback.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/update/update_banner.dart';
 import '../l10n/l10n.dart';
 import 'theme.dart';
 
@@ -120,7 +121,7 @@ class AppShell extends ConsumerWidget {
               ],
             ),
             VerticalDivider(width: 1, color: context.palette.hairline),
-            Expanded(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])),
+            Expanded(child: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)]))),
           ],
         ),
       );
@@ -131,8 +132,10 @@ class AppShell extends ConsumerWidget {
       extendBody: true,
       // The admin bar takes the top of the screen rather than floating over a
       // tab: in someone else's store it should be the first thing read, and it
-      // pushes the screens down instead of covering their headers.
-      body: Column(children: [const AdminAccessBar(), Expanded(child: shell)]),
+      // pushes the screens down instead of covering their headers. A normal
+      // update's banner goes above it, on the tabs only: screens opened from
+      // a tab go on the root navigator, over all of this.
+      body: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])),
       floatingActionButton: AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),

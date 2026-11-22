@@ -2,19 +2,17 @@ import 'dart:ui';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/shell.dart';
 import '../../app/theme.dart';
-import '../../core/app_gate.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync/live_sync.dart';
-import '../../core/update/app_updater.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -22,7 +20,6 @@ import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/l10n.dart';
 import '../items/stock_filter.dart';
-import '../update/update_sheet.dart';
 
 const _dashboardResources = ['sales', 'purchases', 'expenses', 'payments', 'items', 'returns'];
 
@@ -277,76 +274,6 @@ class _HeroNumberSkeleton extends StatelessWidget {
       );
 }
 
-/// A newer app version exists (but isn't required yet): offer it once per version.
-class _UpdatePrompt extends ConsumerWidget {
-  const _UpdatePrompt();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final gate = ref.watch(appGateProvider);
-    if (!ref.read(appGateProvider.notifier).showUpdatePrompt) return const SizedBox.shrink();
-    final canUpdate = ref.read(apkInstallerProvider).supported || gate.storeUrl != null;
-    void open() => ref.read(apkInstallerProvider).supported
-        ? showUpdateSheet(context, ref)
-        : launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication);
-    // Text above, buttons below: side by side, two buttons squeezed the
-    // message to a few words a line on a narrow phone. The whole card opens
-    // the update sheet, not only its button.
-    return Padding(
-      padding: const EdgeInsets.only(top: Insets.lg),
-      child: AppCard(
-        onTap: canUpdate ? open : null,
-        color: context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.5 : 0.7),
-        border: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.brandDark, AppColors.brand, AppColors.brandBright]),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(AppIcons.update, color: Colors.white, size: 22),
-                ),
-                const SizedBox(width: Insets.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(context.l10n.updateAvailable, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(context.l10n.updateAvailableBody(gate.latestVersion ?? ''), style: context.text.bodySmall),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.sm),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(onPressed: () => ref.read(appGateProvider.notifier).dismissUpdate(), child: Text(context.l10n.later)),
-                if (canUpdate) ...[
-                  const SizedBox(width: Insets.xs),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-                    onPressed: open,
-                    icon: const Icon(AppIcons.update, size: 18),
-                    label: Text(context.l10n.update),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ── Owner / manager dashboard ─────────────────────────────────────────────
 
 /// Home's scroll view: the gradient header scrolls up under the status bar.
@@ -371,12 +298,25 @@ class _HomeScrollState extends State<_HomeScroll> {
 
   bool _onScroll(ScrollNotification notification) {
     if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) return false;
+    final pixels = notification.metrics.pixels;
+    // The list can report a scroll in the middle of laying itself out (its
+    // length changed under the current offset), when the header's size can't
+    // be read yet: decide once the frame is done.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _update(pixels));
+    } else {
+      _update(pixels);
+    }
+    return false;
+  }
+
+  void _update(double pixels) {
+    if (!mounted) return;
     final header = _headerKey.currentContext?.size?.height ?? 0;
     final statusBar = MediaQuery.paddingOf(context).top;
     // Covered once the header's bottom edge reaches the status bar.
-    final covered = header > 0 && notification.metrics.pixels >= header - statusBar - 4;
+    final covered = header > 0 && pixels >= header - statusBar - 4;
     if (covered != _covered) setState(() => _covered = covered);
-    return false;
   }
 
   @override
@@ -474,7 +414,6 @@ class _Dashboard extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
         sliver: SliverList.list(
           children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: Insets.lg), child: _UpdatePrompt()),
             if (dashboard.hasError && data == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
@@ -1354,7 +1293,6 @@ class _SellerHome extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
         sliver: SliverList.list(
           children: [
-            const _UpdatePrompt(),
             const _WarrantyServiceCard(),
             if (today.hasError && today.value == null)
               Padding(

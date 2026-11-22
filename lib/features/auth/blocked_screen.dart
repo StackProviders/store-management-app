@@ -80,8 +80,11 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
                     ),
                   ],
                   const SizedBox(height: Insets.xxl),
+                  // An important update: the whole update, with what's new,
+                  // and no "Later". "Try again" below only re-reads the
+                  // server, for when the requirement was lifted.
                   if (gate.reason == GateReason.upgradeRequired && inAppUpdate)
-                    const UpdatePanel(showNotes: false)
+                    const UpdatePanel()
                   else if (gate.reason == GateReason.upgradeRequired)
                     FilledButton.icon(
                       onPressed: gate.storeUrl == null ? null : () => launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),

@@ -177,11 +177,25 @@ repo it reads is one server-side setting (`mobileConfig.releases.repo`); change
 both together or updates stop being found. Override the target with the
 `RELEASES_REPO` repository variable, or `-ReleasesRepo` locally.
 
+Every release is one of two kinds, picked with `update_type`:
+
+| Kind | What shops see | When |
+| --- | --- | --- |
+| **normal** | A green banner across the tabs: "My Store 2.15.0 is ready", **Update** and ✕. ✕ puts it off for 24 hours (for that version only; a newer one shows at once). The app keeps working either way. | Minor and patch releases (`2.15.0`, `2.14.1`) |
+| **important** | Everyone on an older version is stopped at the update screen: what's new, size, and one **Download and install** button. No "Later". | Breaking changes, a bad bug to get out of shops, every new major version (`3.0.0`) |
+
+`auto` (the default) picks **important** for a new major version and
+**normal** otherwise. An important release sets `minSupportedVersion` to its
+own version, and the API answers anything older with `426 UPGRADE_REQUIRED`,
+so it reaches every installed copy, including ones from before the banner
+existed. A normal release keeps the previous release's minimum.
+`min_supported_version` overrides both.
+
 1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push to `main`.
 2. Release from GitHub Actions (**Actions → Release Android → Run workflow**,
-   or `gh workflow run release.yml -f notes="- What changed"`). Fill
-   `min_supported_version` to force older apps to update, or tick `dry_run`
-   to build and verify without publishing (the APKs are kept as a run artifact).
+   or `gh workflow run release.yml -f notes="- What changed" -f update_type=important`).
+   Leave `update_type` on `auto` for the usual case, or tick `dry_run` to
+   build and verify without publishing (the APKs are kept as a run artifact).
 
    Or locally (needs a working `flutter` on the PC):
 
@@ -189,8 +203,9 @@ both together or updates stop being found. Override the target with the
    ./tool/release.ps1 -Notes "- What changed"
    ```
 
-   Add `-MinSupportedVersion 1.0.2` to force older apps to update, or
-   `-DryRun` to build and verify without publishing.
+   Add `-UpdateType important` (or `normal`) to choose the kind,
+   `-MinSupportedVersion 1.0.2` to set the minimum yourself, or `-DryRun` to
+   build and verify without publishing.
 
 Both refuse to publish an APK not signed with the upload key or whose
 `versionCode` isn't the pubspec build number. The workflow needs these

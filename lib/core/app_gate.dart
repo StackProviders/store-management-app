@@ -23,7 +23,8 @@ class AppGateState {
   final String? storeUrl;
   final String? latestVersion;
 
-  /// A newer (but not required) version exists: Home shows a dismissible prompt.
+  /// A newer (but not required) version exists: the tabs show the update
+  /// banner (UpdateBanner), which the shop can put off.
   final bool updateAvailable;
 
   bool get blocked => reason != null;
@@ -113,16 +114,46 @@ class AppGateController extends Notifier<AppGateState> {
     if (state.reason == GateReason.banned) state = AppGateState(storeUrl: state.storeUrl, latestVersion: state.latestVersion);
   }
 
-  /// Hides the "update available" prompt for this version.
-  Future<void> dismissUpdate() async {
+  /// How long "Later" puts off the update banner for one version: long enough
+  /// to finish the day at the counter, short enough that a shop doesn't run
+  /// months behind. An important update is never put off: the release raises
+  /// `minSupportedVersion` and the app is blocked until it updates.
+  static const updateSnooze = Duration(hours: 24);
+  static const _snoozeKey = 'gate.updateSnooze';
+
+  /// "Later" on the update banner: hidden for this version for [updateSnooze].
+  Future<void> snoozeUpdate({DateTime? now}) async {
     final latest = state.latestVersion;
-    if (latest != null) await ref.read(preferencesProvider).setString('gate.dismissedUpdate', latest);
-    state = AppGateState(reason: state.reason, message: state.message, storeUrl: state.storeUrl, latestVersion: latest);
+    if (latest != null) {
+      await ref.read(preferencesProvider).setString(_snoozeKey, '$latest|${(now ?? DateTime.now()).millisecondsSinceEpoch}');
+    }
+    // A new state, so the banner rebuilds and reads the snooze.
+    state = AppGateState(
+      reason: state.reason,
+      message: state.message,
+      storeUrl: state.storeUrl,
+      latestVersion: latest,
+      updateAvailable: state.updateAvailable,
+    );
   }
 
+  /// A newer, optional version exists and the banner hasn't been put off.
   bool get showUpdatePrompt {
-    if (!state.updateAvailable || state.latestVersion == null) return false;
-    return ref.read(preferencesProvider).getString('gate.dismissedUpdate') != state.latestVersion;
+    final latest = state.latestVersion;
+    if (!state.updateAvailable || latest == null) return false;
+    return !isSnoozed(ref.read(preferencesProvider).getString(_snoozeKey), latest, DateTime.now());
+  }
+
+  /// Whether the stored "Later" (`version|epoch-ms`) still covers [version].
+  /// A newer version, a clock moved backwards or anything unreadable shows
+  /// the banner again.
+  static bool isSnoozed(String? stored, String version, DateTime now) {
+    final parts = stored?.split('|');
+    if (parts == null || parts.length != 2 || parts[0] != version) return false;
+    final at = int.tryParse(parts[1]);
+    if (at == null) return false;
+    final elapsed = now.difference(DateTime.fromMillisecondsSinceEpoch(at));
+    return !elapsed.isNegative && elapsed < updateSnooze;
   }
 }
 

@@ -615,12 +615,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get updateFromStore => 'অ্যাপ স্টোর থেকে আপডেট করুন';
 
   @override
-  String get updateAvailable => 'আপডেট পাওয়া যাচ্ছে';
+  String updateBannerTitle(String version) {
+    return 'My Store $version এসে গেছে';
+  }
 
   @override
-  String updateAvailableBody(String version) {
-    return 'সংস্করণ $version-এ সমাধান ও উন্নতি আছে।';
-  }
+  String get updateBannerBody => 'কী নতুন দেখতে চাপুন';
 
   @override
   String get goodMorning => 'শুভ সকাল';

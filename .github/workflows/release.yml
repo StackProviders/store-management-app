@@ -31,8 +31,13 @@ on:
       notes:
         description: Release notes (Markdown, shown in the app's update sheet). Empty = commit subjects since the last release.
         required: false
+      update_type:
+        description: "How hard to push it. normal = a banner shops can put off. important = everyone on an older version must update before using the app again. auto = important for a new major version (3.0.0), normal otherwise."
+        type: choice
+        options: [auto, normal, important]
+        default: auto
       min_supported_version:
-        description: Force everyone below this version to update (x.y.z). Empty = keep the last release's.
+        description: Force everyone below this version to update (x.y.z). Overrides update_type. Empty = this version when important, else keep the last release's.
         required: false
       dry_run:
         description: Build and verify only, don't publish
@@ -103,6 +108,7 @@ jobs:
         env:
           NOTES: ${{ inputs.notes }}
           MIN_SUPPORTED: ${{ inputs.min_supported_version }}
+          UPDATE_TYPE: ${{ inputs.update_type }}
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_STORE_PASSWORD != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
           HAS_ENV: ${{ secrets.ENV_PROD_JSON != '' }}
           HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN != '' }}
@@ -146,6 +152,7 @@ jobs:
 
           previous_tag=''
           previous_body=''
+          previous_version=''
           if latest=$(gh api "repos/$RELEASES_REPO/releases/latest" 2>/dev/null); then
             previous_tag=$(jq -r .tag_name <<<"$latest")
             previous_body=$(jq -r .body <<<"$latest")
@@ -164,7 +171,26 @@ jobs:
             fail "Tag $tag already exists in $GITHUB_REPOSITORY: bump the version in pubspec.yaml"
           fi
 
+          # How hard the update is pushed (README "Publishing an update").
+          # important: every older app must update before it can be used
+          # again; the API answers 426 below minSupportedVersion, so this
+          # reaches copies installed long before the app knew about it.
+          # normal: a banner the shop can put off. auto: important for a new
+          # major version, normal otherwise.
+          kind="${UPDATE_TYPE:-auto}"
+          case "$kind" in
+            auto)
+              kind=normal
+              if [ -n "$previous_version" ] && [ "${version%%.*}" -gt "${previous_version%%.*}" ]; then kind=important; fi
+              ;;
+            normal | important) ;;
+            *) fail "update_type must be auto, normal or important (got $kind)" ;;
+          esac
+
+          # An explicit minimum wins; an important update raises it to this
+          # version; otherwise the last release's carries over.
           min="$MIN_SUPPORTED"
+          if [ -z "$min" ] && [ "$kind" = important ]; then min="$version"; fi
           if [ -z "$min" ] && [[ "$previous_body" =~ app-release:[[:space:]]*(\{[^}]*\}) ]]; then
             min=$(jq -r '.minSupportedVersion // empty' <<<"${BASH_REMATCH[1]}")
           fi
@@ -188,6 +214,8 @@ jobs:
           printf '%s\n\n<!-- app-release: {"version":"%s","buildNumber":%s,"minSupportedVersion":%s} -->\n' "$notes" "$version" "$build" "$min_json" > dist/notes.md
 
           label="$version+$build"
+          echo "Update type: $kind. Minimum supported version: ${min:-none}."
+          echo "update_type=$kind" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"

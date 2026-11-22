@@ -245,15 +245,15 @@
   },
   "updateNow": "Update now",
   "updateFromStore": "Update from your app store",
-  "updateAvailable": "Update available",
-  "updateAvailableBody": "Version {version} has fixes and improvements.",
-  "@updateAvailableBody": {
+  "updateBannerTitle": "My Store {version} is ready",
+  "@updateBannerTitle": {
     "placeholders": {
       "version": {
         "type": "String"
       }
     }
   },
+  "updateBannerBody": "Tap to see what's new",
   "goodMorning": "Good morning",
   "goodAfternoon": "Good afternoon",
   "goodEvening": "Good evening",
