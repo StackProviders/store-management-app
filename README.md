@@ -91,6 +91,10 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 - **Windows desktop:** `flutter build windows --release --dart-define-from-file=env/prod.json`,
   then `./tool/package_windows.ps1 -Output my-store.zip -Installer my-store-setup.exe`
   (bundles the VC++ runtime DLLs; the installer needs [Inno Setup 6](https://jrsoftware.org/isdl.php)).
+  ONNX Runtime (for `flutter_onnxruntime`) comes from the official NuGet package
+  `Microsoft.ML.OnnxRuntime`, pinned by version and SHA-256 in `windows/CMakeLists.txt`,
+  because the plugin's own download host, github.com/microsoft/onnxruntime, is gone.
+  The first build after `flutter clean` downloads the package (about 140 MB).
   The installer (`windows/installer/my_store.iss`) installs per user in
   `%LOCALAPPDATA%\Programs\My Store` with no administrator prompt, adds Start menu and
   desktop shortcuts and an uninstaller, and a newer one upgrades in place (sign-in and
