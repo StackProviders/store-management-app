@@ -285,33 +285,61 @@ class _UpdatePrompt extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gate = ref.watch(appGateProvider);
     if (!ref.read(appGateProvider.notifier).showUpdatePrompt) return const SizedBox.shrink();
+    final canUpdate = ref.read(apkInstallerProvider).supported || gate.storeUrl != null;
+    void open() => ref.read(apkInstallerProvider).supported
+        ? showUpdateSheet(context, ref)
+        : launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication);
+    // Text above, buttons below: side by side, two buttons squeezed the
+    // message to a few words a line on a narrow phone. The whole card opens
+    // the update sheet, not only its button.
     return Padding(
       padding: const EdgeInsets.only(top: Insets.lg),
       child: AppCard(
+        onTap: canUpdate ? open : null,
         color: context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.5 : 0.7),
         border: false,
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            IconTile(AppIcons.update, size: 44, color: context.colors.primary),
-            const SizedBox(width: Insets.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.updateAvailable, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                  Text(context.l10n.updateAvailableBody(gate.latestVersion ?? ''), style: context.text.bodySmall),
-                ],
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [AppColors.brandDark, AppColors.brand, AppColors.brandBright]),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(AppIcons.update, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(context.l10n.updateAvailable, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(context.l10n.updateAvailableBody(gate.latestVersion ?? ''), style: context.text.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            TextButton(onPressed: () => ref.read(appGateProvider.notifier).dismissUpdate(), child: Text(context.l10n.later)),
-            if (ref.read(apkInstallerProvider).supported || gate.storeUrl != null)
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-                onPressed: () => ref.read(apkInstallerProvider).supported
-                    ? showUpdateSheet(context, ref)
-                    : launchUrl(Uri.parse(gate.storeUrl!), mode: LaunchMode.externalApplication),
-                child: Text(context.l10n.update),
-              ),
+            const SizedBox(height: Insets.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(onPressed: () => ref.read(appGateProvider.notifier).dismissUpdate(), child: Text(context.l10n.later)),
+                if (canUpdate) ...[
+                  const SizedBox(width: Insets.xs),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
+                    onPressed: open,
+                    icon: const Icon(AppIcons.update, size: 18),
+                    label: Text(context.l10n.update),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),

@@ -3805,6 +3805,28 @@ class AppLocalizationsBn extends AppLocalizations {
       'Android আপনাকে নিশ্চিত করতে বলবে। আপনার তথ্য সার্ভারে নিরাপদ থাকবে।';
 
   @override
+  String get updateReady => 'ইনস্টলের জন্য তৈরি';
+
+  @override
+  String get updateInstallSteps =>
+      'Android নিশ্চিত করতে বলবে: আপডেট চাপুন, ইনস্টল হয়ে গেলে খুলুন চাপুন। আপনার তথ্য সার্ভারে নিরাপদ থাকবে।';
+
+  @override
+  String get updateNewVersion => 'নতুন সংস্করণ';
+
+  @override
+  String get updateStepDownload => 'ডাউনলোড';
+
+  @override
+  String get updateStepCheck => 'যাচাই';
+
+  @override
+  String get updateStepInstall => 'ইনস্টল';
+
+  @override
+  String get close => 'বন্ধ করুন';
+
+  @override
   String get updateInstalling => 'Android ইনস্টলারে আপডেট শেষ করুন।';
 
   @override

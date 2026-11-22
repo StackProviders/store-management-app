@@ -3928,6 +3928,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Android will ask you to confirm. Your data stays safe on the server.';
 
   @override
+  String get updateReady => 'Ready to install';
+
+  @override
+  String get updateInstallSteps =>
+      'Android asks you to confirm: tap Update, then Open when it says the app is installed. Your data stays safe on the server.';
+
+  @override
+  String get updateNewVersion => 'New version';
+
+  @override
+  String get updateStepDownload => 'Download';
+
+  @override
+  String get updateStepCheck => 'Check';
+
+  @override
+  String get updateStepInstall => 'Install';
+
+  @override
+  String get close => 'Close';
+
+  @override
   String get updateInstalling => 'Finish the update in the Android installer.';
 
   @override
