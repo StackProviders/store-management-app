@@ -135,7 +135,17 @@ Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = tr
 }
 
 class ItemPickerPanel extends ConsumerStatefulWidget {
-  const ItemPickerPanel({super.key, this.type, this.activeOnly = true, this.allowCreate = false, required this.title, required this.onPicked, this.onAddTyped});
+  const ItemPickerPanel({
+    super.key,
+    this.type,
+    this.activeOnly = true,
+    this.allowCreate = false,
+    required this.title,
+    required this.onPicked,
+    this.onAddTyped,
+    this.keepOpen = false,
+    this.onCode,
+  });
   final String? type;
   final bool activeOnly;
   final bool allowCreate;
@@ -143,21 +153,64 @@ class ItemPickerPanel extends ConsumerStatefulWidget {
   final ValueChanged<Item> onPicked;
   final ValueChanged<String>? onAddTyped;
 
+  /// The panel stays on screen after a pick (the desktop New sale's left
+  /// pane): the search empties and takes the cursor again for the next item.
+  final bool keepOpen;
+
+  /// A code entered in the search box (a USB reader types into the focused
+  /// field and presses Enter) that the catalog search can't settle on its
+  /// own: the caller resolves it, serial numbers included.
+  final ValueChanged<String>? onCode;
+
   @override
   ConsumerState<ItemPickerPanel> createState() => _ItemPickerPanelState();
 }
 
 class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
   String _query = '';
 
   /// A scanned code nothing matched: "New" fills it in as the item code.
   String? _unmatchedCode;
 
+  /// What a barcode, IMEI or item code looks like: no spaces, a digit in it.
+  static final _codeLike = RegExp(r'^(?=.*\d)[A-Za-z0-9._/-]{4,}$');
+
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  void _pick(Item item) {
+    widget.onPicked(item);
+    if (widget.keepOpen) _reset();
+  }
+
+  void _reset() {
+    if (!mounted) return;
+    _controller.clear();
+    setState(() {
+      _query = '';
+      _unmatchedCode = null;
+    });
+    _focus.requestFocus();
+  }
+
+  /// Enter: one match goes straight in; a code goes to [ItemPickerPanel.onCode].
+  void _submit(String text) {
+    if (text.isEmpty) return;
+    final results = ref.read(catalogProvider).search(text, type: widget.type, activeOnly: widget.activeOnly);
+    if (results.length == 1) return _pick(results.single);
+    final onCode = widget.onCode;
+    if (onCode != null && _codeLike.hasMatch(text)) {
+      onCode(text);
+      if (widget.keepOpen) _reset();
+      return;
+    }
+    _focus.requestFocus();
   }
 
   Future<void> _scan() async {
@@ -169,7 +222,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
     } catch (_) {}
     if (!mounted) return;
     if (match != null) {
-      widget.onPicked(match.item);
+      _pick(match.item);
       return;
     }
     _controller.text = code;
@@ -185,7 +238,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
       'type': ?widget.type,
       if (query.isNotEmpty) (query == _unmatchedCode ? 'code' : 'name'): query,
     }).toString());
-    if (created != null && mounted) widget.onPicked(created);
+    if (created != null && mounted) _pick(created);
   }
 
   @override
@@ -219,9 +272,11 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
           padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
           child: SearchField(
             controller: _controller,
+            focusNode: _focus,
             hint: context.l10n.nameOrCode,
             autofocus: true,
             onChanged: (v) => setState(() => _query = v),
+            onSubmitted: _submit,
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
               IconButton(
@@ -229,7 +284,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                 icon: const Icon(AppIcons.photoSearch),
                 onPressed: () async {
                   final item = await findItemByPhoto(context, ref);
-                  if (item != null && mounted) widget.onPicked(item);
+                  if (item != null && mounted) _pick(item);
                 },
               ),
             ]),
@@ -288,7 +343,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                               if (item.isOutOfStock) StatusChip('out', label: context.l10n.outOfStock, dense: true),
                             ],
                           ),
-                          onTap: () => widget.onPicked(item),
+                          onTap: () => _pick(item),
                         );
                       },
                     ),

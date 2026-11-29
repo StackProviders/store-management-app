@@ -17,6 +17,7 @@ import '../core/utils/money.dart';
 import '../core/widgets/offline_banner.dart';
 import '../features/auth/app_lock.dart';
 import '../l10n/l10n.dart';
+import 'app_frame.dart';
 import 'router.dart';
 import 'system_ui.dart';
 import 'theme.dart';
@@ -121,7 +122,9 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
       onGenerateTitle: (context) => context.l10n.appTitle,
       builder: (context, child) {
         _applyLanguage(context);
-        return AppSystemUi(child: OfflineBanner(child: child ?? const SizedBox.shrink()));
+        // The desktop sidebar frames every page, so it lives here, above
+        // the router, rather than in the tab shell.
+        return AppSystemUi(child: OfflineBanner(child: AppFrame(child: child ?? const SizedBox.shrink())));
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

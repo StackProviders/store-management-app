@@ -1140,156 +1140,218 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Widget _buildCounter(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEdit ? context.l10n.editSaleTitle(_invoiceNumber) : context.l10n.newSale),
-        actions: [
-          if (!_isEdit)
-            TextButton(onPressed: _lines.isEmpty ? null : _saveDraft, child: Text(context.l10n.saveDraft)),
+    final appBar = AppBar(
+      title: Text(_isEdit ? context.l10n.editSaleTitle(_invoiceNumber) : context.l10n.newSale),
+      actions: [
+        if (!_isEdit)
+          TextButton(onPressed: _lines.isEmpty ? null : _saveDraft, child: Text(context.l10n.saveDraft)),
+      ],
+    );
+    final customer = _CustomerCard(
+      party: _party,
+      name: _walkInName,
+      phone: _walkInPhone,
+      address: _walkInAddress,
+      onPick: _pickCustomer,
+      onClear: () => setState(() => _party = null),
+    );
+    final additional = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: _editAdditionalLine,
+        icon: const Icon(AppIcons.add, size: 18),
+        label: Text(context.l10n.additionalItem),
+      ),
+    );
+    final bill = BottomActionBar(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${context.l10n.total} · ${context.l10n.itemCount(_cartCount)}',
+                  style: context.text.labelMedium?.copyWith(color: context.palette.muted),
+                ),
+                CountUpMoney(_total, duration: const Duration(milliseconds: 350), style: context.text.headlineSmall),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 170,
+            child: GradientButton(
+              onPressed: _lines.isEmpty ? null : _checkout,
+              icon: _isEdit ? AppIcons.check : AppIcons.payments,
+              label: _isEdit ? context.l10n.save : context.l10n.collect,
+            ),
+          ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
-        children: [
-          _CustomerCard(
-            party: _party,
-            name: _walkInName,
-            phone: _walkInPhone,
-            address: _walkInAddress,
-            onPick: _pickCustomer,
-            onClear: () => setState(() => _party = null),
-          ),
-          const SizedBox(height: Insets.md),
-          Row(
+    );
+    return LayoutBuilder(builder: (context, constraints) {
+      // Desktop: the catalog stays open on the left, so items go in with a
+      // click or a reader scan, and the bill builds up on the right.
+      if (constraints.maxWidth >= Layout.split) {
+        return Scaffold(
+          appBar: appBar,
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: Pressable(
-                  onTap: _pickItem,
-                  child: Container(
-                    height: 52,
-                    padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-                    decoration: BoxDecoration(
-                      color: context.palette.card,
-                      borderRadius: BorderRadius.circular(Radii.md + 2),
-                      border: Border.all(color: context.palette.hairline),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.sm, Insets.lg),
+                  child: AppCard(
+                    padding: const EdgeInsets.only(top: Insets.lg),
+                    child: ItemPickerPanel(
+                      title: context.l10n.selectItem,
+                      allowCreate: true,
+                      keepOpen: true,
+                      onPicked: (item) => unawaited(_addItemAsked(item)),
+                      onAddTyped: (name) => unawaited(_editAdditionalLine(name: name)),
+                      onCode: (code) => unawaited(_handleReaderCode(code)),
                     ),
-                    child: Row(children: [
-                      Icon(AppIcons.search, size: 20, color: context.palette.muted),
-                      const SizedBox(width: Insets.md),
-                      Expanded(
-                        child: Text(
-                          context.l10n.searchOrAddItem,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.bodyMedium?.copyWith(color: context.palette.subtle),
-                        ),
-                      ),
-                    ]),
                   ),
                 ),
               ),
-              const SizedBox(width: Insets.sm),
-              Tooltip(
-                message: context.l10n.findByPhoto,
-                child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
-              ),
-              const SizedBox(width: Insets.sm),
-              Tooltip(
-                message: context.l10n.scan,
-                child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+              SizedBox(
+                width: _billWidth,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.lg, Insets.lg),
+                        children: [customer, const SizedBox(height: Insets.xs), additional, ..._cart(context)],
+                      ),
+                    ),
+                    bill,
+                  ],
+                ),
               ),
             ],
           ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: _editAdditionalLine,
-              icon: const Icon(AppIcons.add, size: 18),
-              label: Text(context.l10n.additionalItem),
-            ),
-          ),
-          const SizedBox(height: Insets.xs),
-          if (_lines.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
-              child: EmptyState(icon: AppIcons.cart, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
-            )
-          else
-            for (final line in _lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Insets.sm),
-                child: Dismissible(
-                  key: ObjectKey(line),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: Insets.xl),
-                    decoration: BoxDecoration(color: context.status.danger.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.lg)),
-                    child: Icon(AppIcons.delete, color: context.status.danger),
-                  ),
-                  onDismissed: (_) => _removeLine(line),
-                  child: _LineCard(
-                    line: line,
-                    onVariant: () => _editVariant(line),
-                    onChanged: () => setState(() {
-                      if (!line.useSecondaryUnit) line.unitPrice = _priceFor(line.item, line.quantity);
-                    }),
-                    onUnitToggle: () => setState(() {
-                      line.useSecondaryUnit = !line.useSecondaryUnit;
-                      line.unitPrice = line.useSecondaryUnit ? line.secondaryPrice : _priceFor(line.item, line.quantity);
-                    }),
-                    onEdit: () => _editLine(line),
-                    onSerials: () => _editSerials(line),
-                  ),
-                ),
-              ),
-          if (_lines.isNotEmpty)
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
-              child: Column(children: [
-                  KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
-                  DiscountField(
-                    controller: _discountController,
-                    max: _subtotal,
-                    onChanged: (value) => setState(() => _discount = value),
-                    percent: _discountPercent,
-                    onPercentChanged: (value) => setState(() => _discountPercent = value),
-                    percentPicks: const [5, 10, 15],
-                    quickPicks: [(context.l10n.roundDown, roundMoney(_subtotal % 10))],
-                  ),
-                ]),
-            ),
-        ],
-      ),
-      bottomNavigationBar: BottomActionBar(
-        child: Row(
+        );
+      }
+      return Scaffold(
+        appBar: appBar,
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
           children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${context.l10n.total} · ${context.l10n.itemCount(_cartCount)}',
-                    style: context.text.labelMedium?.copyWith(color: context.palette.muted),
-                  ),
-                  CountUpMoney(_total, duration: const Duration(milliseconds: 350), style: context.text.headlineSmall),
-                ],
-              ),
-            ),
-            SizedBox(
-              width: 170,
-              child: GradientButton(
-                onPressed: _lines.isEmpty ? null : _checkout,
-                icon: _isEdit ? AppIcons.check : AppIcons.payments,
-                label: _isEdit ? context.l10n.save : context.l10n.collect,
-              ),
-            ),
+            customer,
+            const SizedBox(height: Insets.md),
+            _searchRow(context),
+            additional,
+            const SizedBox(height: Insets.xs),
+            ..._cart(context),
           ],
         ),
-      ),
+        bottomNavigationBar: bill,
+      );
+    });
+  }
+
+  /// The bill's column on desktop: wide enough for a line's name, price and
+  /// stepper side by side, as on a large phone.
+  static const _billWidth = 440.0;
+
+  /// Search, photo search and scan: how items reach the cart on a phone.
+  Widget _searchRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Pressable(
+            onTap: _pickItem,
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+              decoration: BoxDecoration(
+                color: context.palette.card,
+                borderRadius: BorderRadius.circular(Radii.md + 2),
+                border: Border.all(color: context.palette.hairline),
+              ),
+              child: Row(children: [
+                Icon(AppIcons.search, size: 20, color: context.palette.muted),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  child: Text(
+                    context.l10n.searchOrAddItem,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.bodyMedium?.copyWith(color: context.palette.subtle),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        const SizedBox(width: Insets.sm),
+        Tooltip(
+          message: context.l10n.findByPhoto,
+          child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
+        ),
+        const SizedBox(width: Insets.sm),
+        Tooltip(
+          message: context.l10n.scan,
+          child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+        ),
+      ],
     );
   }
+
+  /// The cart's lines (swipe to remove) and, once there are any, the totals.
+  List<Widget> _cart(BuildContext context) => [
+      if (_lines.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
+          child: EmptyState(icon: AppIcons.cart, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
+        )
+      else
+        for (final line in _lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.sm),
+            child: Dismissible(
+              key: ObjectKey(line),
+              direction: DismissDirection.endToStart,
+              background: Container(
+                alignment: Alignment.centerRight,
+                padding: const EdgeInsets.only(right: Insets.xl),
+                decoration: BoxDecoration(color: context.status.danger.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.lg)),
+                child: Icon(AppIcons.delete, color: context.status.danger),
+              ),
+              onDismissed: (_) => _removeLine(line),
+              child: _LineCard(
+                line: line,
+                onVariant: () => _editVariant(line),
+                onChanged: () => setState(() {
+                  if (!line.useSecondaryUnit) line.unitPrice = _priceFor(line.item, line.quantity);
+                }),
+                onUnitToggle: () => setState(() {
+                  line.useSecondaryUnit = !line.useSecondaryUnit;
+                  line.unitPrice = line.useSecondaryUnit ? line.secondaryPrice : _priceFor(line.item, line.quantity);
+                }),
+                onEdit: () => _editLine(line),
+                onSerials: () => _editSerials(line),
+              ),
+            ),
+          ),
+      if (_lines.isNotEmpty)
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
+          child: Column(children: [
+              KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
+              DiscountField(
+                controller: _discountController,
+                max: _subtotal,
+                onChanged: (value) => setState(() => _discount = value),
+                percent: _discountPercent,
+                onPercentChanged: (value) => setState(() => _discountPercent = value),
+                percentPicks: const [5, 10, 15],
+                quickPicks: [(context.l10n.roundDown, roundMoney(_subtotal % 10))],
+              ),
+            ]),
+        ),
+      ];
 }
 
 /// The autosaved POS cart (`draft.pos.<storeId>` in preferences).

@@ -13,6 +13,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
@@ -183,7 +184,8 @@ class SaleDetailScreen extends ConsumerWidget {
         final done = await runTask(context, () => ref.read(apiClientProvider).delete('/sales/$id'), success: context.l10n.saleDeleted);
         if (done) {
           ref.notifyChanged(['sales', 'items', 'parties', 'returns', 'payments', 'warranty']);
-          if (context.mounted) context.pop();
+          // Shown beside the sales list on desktop, so close it there.
+          if (context.mounted) MasterDetail.close(context);
         }
     }
   }

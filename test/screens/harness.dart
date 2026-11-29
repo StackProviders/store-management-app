@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:store_management_app/app/app_frame.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
@@ -32,6 +33,9 @@ import 'package:store_management_app/features/auth/app_lock.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 const phoneSize = Size(412, 892);
+
+/// A laptop window: what the Windows and browser builds are used at.
+const desktopSize = Size(1280, 800);
 
 Future<void> loadAppFonts() async {
   Future<ByteData> bytes(String path) async => ByteData.sublistView(Uint8List.fromList(await File(path).readAsBytes()));
@@ -176,7 +180,8 @@ Future<List<Object>> baseOverrides(
   ];
 }
 
-/// Pumps [screen] in a phone-sized app and writes `goldens/<name>.png`.
+/// Pumps [screen] in an app of [size] (a phone unless told otherwise) and
+/// writes `goldens/<name>.png`.
 Future<void> shoot(
   WidgetTester tester,
   String name,
@@ -184,14 +189,10 @@ Future<void> shoot(
   required List<Object> overrides,
   bool dark = false,
   Locale locale = const Locale('en'),
+  Size size = phoneSize,
   Future<void> Function(WidgetTester tester)? interact,
 }) async {
-  tester.view.physicalSize = phoneSize * 2.5;
-  tester.view.devicePixelRatio = 2.5;
-  tester.view.padding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
-  tester.view.viewPadding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
-  addTearDown(tester.view.reset);
-
+  _sizeView(tester, size);
   setMoneyLanguage(locale.languageCode);
   setDateLanguage(locale.languageCode);
   final key = GlobalKey();
@@ -220,7 +221,73 @@ Future<void> shoot(
       ),
     ),
   );
-  // Let requests resolve and entrance / count-up animations finish.
+  await _settle(tester, interact);
+  await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
+}
+
+/// Pumps the whole app at [location] — the real router, the tab shell and,
+/// in a desktop window, the sidebar — and writes `goldens/<name>.png`.
+Future<void> shootApp(
+  WidgetTester tester,
+  String name, {
+  required String location,
+  required List<Object> overrides,
+  Size size = phoneSize,
+  Future<void> Function(WidgetTester tester)? interact,
+}) async {
+  _sizeView(tester, size);
+  setMoneyLanguage('en');
+  setDateLanguage('en');
+  final key = GlobalKey();
+  late GoRouter router;
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides.cast(),
+      child: RepaintBoundary(
+        key: key,
+        child: Consumer(builder: (context, ref, _) {
+          router = ref.watch(routerProvider);
+          return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(Brightness.light),
+            darkTheme: buildTheme(Brightness.dark),
+            themeMode: ThemeMode.light,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+            // As in `app.dart`: the sidebar frames every page.
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return AppSystemUi(child: AppFrame(child: child!));
+            },
+          );
+        }),
+      ),
+    ),
+  );
+  router.go(location);
+  await _settle(tester, interact);
+  await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
+}
+
+/// Phones at 2.5x with a status bar and gesture inset; a desktop window at
+/// 1x with neither.
+void _sizeView(WidgetTester tester, Size size) {
+  final desktop = size.width >= 1024;
+  final ratio = desktop ? 1.0 : 2.5;
+  tester.view.physicalSize = size * ratio;
+  tester.view.devicePixelRatio = ratio;
+  if (!desktop) {
+    tester.view.padding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+    tester.view.viewPadding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+  }
+  addTearDown(tester.view.reset);
+}
+
+/// Lets requests resolve and entrance / count-up animations finish, then
+/// runs [interact] and lets that settle too.
+Future<void> _settle(WidgetTester tester, Future<void> Function(WidgetTester tester)? interact) async {
   for (var i = 0; i < 12; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump(const Duration(milliseconds: 250));
@@ -232,7 +299,6 @@ Future<void> shoot(
       await tester.pump(const Duration(milliseconds: 250));
     }
   }
-  await expectLater(find.byKey(key), matchesGoldenFile('goldens/$name.png'));
 }
 
 /// Catalog pre-filled from [demoCatalogItems] and [demoCategories] (no file or network).

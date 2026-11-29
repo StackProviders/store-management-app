@@ -187,6 +187,77 @@ void main() {
     await shoot(tester, 'welcome', const WelcomeScreen(), overrides: await baseOverrides(routes()));
   });
 
+  // The whole app, navigation included: the phone's tab bar with Sell in the
+  // middle, and the desktop sidebar around every page.
+  group('app', () {
+    Future<List<Object>> overrides({Map<String, Object> prefs = const {}}) async =>
+        [...await baseOverrides(routes(), prefs: prefs), catalogProvider.overrideWith(FakeCatalog.new)];
+
+    testWidgets('phone home', (tester) async {
+      await shootApp(tester, 'app_phone_home', location: '/home', overrides: await overrides());
+    });
+
+    testWidgets('phone more', (tester) async {
+      await shootApp(tester, 'app_phone_more', location: '/more', overrides: await overrides());
+    });
+
+    testWidgets('desktop home', (tester) async {
+      await shootApp(tester, 'app_desktop_home', location: '/home', size: desktopSize, overrides: await overrides());
+    });
+
+    testWidgets('desktop sales, one open', (tester) async {
+      await shootApp(
+        tester,
+        'app_desktop_sales',
+        location: '/sales',
+        size: desktopSize,
+        overrides: await overrides(),
+        interact: (tester) async => tester.tap(find.text('Nusrat Jahan').first),
+      );
+    });
+
+    testWidgets('desktop new sale', (tester) async {
+      await shootApp(tester, 'app_desktop_pos', location: '/pos', size: desktopSize, overrides: await overrides(prefs: posDraftPrefs()));
+    });
+
+    testWidgets('desktop items', (tester) async {
+      await shootApp(tester, 'app_desktop_items', location: '/items', size: desktopSize, overrides: await overrides());
+    });
+
+    testWidgets('desktop purchases', (tester) async {
+      await shootApp(tester, 'app_desktop_purchases', location: '/purchases', size: desktopSize, overrides: await overrides());
+    });
+  });
+
+  // The same screens in a laptop window (Windows and browser builds).
+  group('desktop', () {
+    testWidgets('home', (tester) async {
+      await shoot(tester, 'desktop_home', const HomeScreen(), size: desktopSize, overrides: await baseOverrides(routes()));
+    });
+
+    testWidgets('sales list', (tester) async {
+      await shoot(tester, 'desktop_sales_list', const SalesListScreen(), size: desktopSize, overrides: await baseOverrides(routes()));
+    });
+
+    testWidgets('items list', (tester) async {
+      await shoot(tester, 'desktop_items_list', const ItemsScreen(), size: desktopSize, overrides: [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)]);
+    });
+
+    testWidgets('pos cart', (tester) async {
+      await shoot(
+        tester,
+        'desktop_pos_cart',
+        const PosScreen(),
+        size: desktopSize,
+        overrides: [...await baseOverrides(routes(), prefs: posDraftPrefs()), catalogProvider.overrideWith(FakeCatalog.new)],
+      );
+    });
+
+    testWidgets('sale detail', (tester) async {
+      await shoot(tester, 'desktop_sale_detail', const SaleDetailScreen(id: 'sa3'), size: desktopSize, overrides: await baseOverrides(routes()));
+    });
+  });
+
   testWidgets('otp', (tester) async {
     await shoot(tester, 'otp', const OtpScreen(email: 'rahim@example.com'), overrides: await baseOverrides(routes()), interact: (tester) async {
       await tester.enterText(find.byType(TextField), '482');

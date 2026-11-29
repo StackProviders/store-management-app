@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
+import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
@@ -12,10 +13,11 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/highlight_text.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
-import 'sale_detail_screen.dart' show shareOrPrintInvoice;
+import 'sale_detail_screen.dart' show SaleDetailScreen, shareOrPrintInvoice;
 
 class SalesListScreen extends ConsumerStatefulWidget {
   const SalesListScreen({super.key});
@@ -79,6 +81,17 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
     final reload = Object.hash(_search, _range.key, _status, _paymentStatus);
     final live = ref.changes(['sales', 'returns', 'payments']);
     final l10n = context.l10n;
+    // Desktop: the list as a table, the picked sale open beside it.
+    return MasterDetail(
+      detail: (id) => SaleDetailScreen(id: id),
+      placeholder: Scaffold(body: EmptyState(icon: AppIcons.sales, title: l10n.selectSaleToView)),
+      master: Builder(builder: (context) => _list(context, api, store, reload, live)),
+    );
+  }
+
+  Widget _list(BuildContext context, ApiClient api, StoreContext? store, Object reload, Object? live) {
+    final l10n = context.l10n;
+    final table = MasterDetail.isSplit(context);
     return Scaffold(
       appBar: AppBar(
         title: LargeTitle(l10n.sales),
@@ -135,18 +148,28 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               reloadKey: reload,
               liveKey: live,
               pageSize: 30,
+              // Table rows draw their own rules.
+              cards: !table,
+              separator: false,
               // A period total says nothing about what a search turned up, and
               // it pushes the matches off the screen, so searching drops it.
-              header: _searching
+              header: _searching && !table
                   ? null
-                  : _SalesSummary(
-                      query: _range.toQuery(),
-                      // Only the range changes the figures: a filter tap keeps the card on screen.
-                      reloadKey: Object.hash(_range.key, live),
-                      showProfit: store?.viewPurchasePrice ?? false,
-                      rangeLabel: _range.label,
-                      payment: _paymentStatus,
-                      onPayment: _togglePayment,
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!_searching)
+                          _SalesSummary(
+                            query: _range.toQuery(),
+                            // Only the range changes the figures: a filter tap keeps the card on screen.
+                            reloadKey: Object.hash(_range.key, live),
+                            showProfit: store?.viewPurchasePrice ?? false,
+                            rangeLabel: _range.label,
+                            payment: _paymentStatus,
+                            onPayment: _togglePayment,
+                          ),
+                        if (table) const _SalesTableHeader(),
+                      ],
                     ),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
               // Rows come newest-created first, so days follow createdAt.
@@ -231,7 +254,7 @@ class SaleTile extends ConsumerWidget {
     if (!context.mounted) return;
     switch (action) {
       case 'view':
-        await context.push('/sales/${sale.id}');
+        await _open(context);
       case 'share':
         await shareOrPrintInvoice(context, ref, '/sales/${sale.id}/invoice', print: false);
       case 'collect':
@@ -260,8 +283,14 @@ class SaleTile extends ConsumerWidget {
       () => ref.read(apiClientProvider).delete('/sales/${sale.id}'),
       success: l10n.saleDeleted,
     );
-    if (done) ref.notifyChanged(['sales', 'items', 'parties']);
+    if (done) {
+      ref.notifyChanged(['sales', 'items', 'parties']);
+      if (context.mounted) MasterDetail.forget(context, sale.id);
+    }
   }
+
+  /// Beside the list on desktop, as its own page otherwise.
+  Future<void> _open(BuildContext context) => MasterDetail.open(context, id: sale.id, route: '/sales/${sale.id}');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -271,9 +300,20 @@ class SaleTile extends ConsumerWidget {
     final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
     final profit = showProfit ? sale.profit : null;
 
+    if (MasterDetail.isSplit(context)) {
+      return _SaleTableRow(
+        sale: sale,
+        profit: profit,
+        highlight: highlight,
+        selected: MasterDetail.selectedOf(context) == sale.id,
+        onTap: () => _open(context),
+        onActions: () => _actions(context, ref),
+      );
+    }
+
     final row = AppListRow(
       onLongPress: () => _actions(context, ref),
-      onTap: () => context.push('/sales/${sale.id}'),
+      onTap: () => _open(context),
       leading: AppAvatar(label: sale.partyName, size: 44, square: true),
       title: HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Column(
@@ -324,6 +364,153 @@ class SaleTile extends ConsumerWidget {
     // A draft is not money yet: tint the whole row so it reads differently
     // from the invoices around it.
     return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
+  }
+}
+
+// ── Desktop table ──────────────────────────────────────────────────────────
+
+/// Column widths shared by the header and every row, so the columns line up.
+const _avatarColumn = 36.0 + Insets.md;
+const _statusColumn = 96.0;
+const _customerFlex = 5;
+const _whenFlex = 3;
+const _amountFlex = 3;
+
+/// The column titles above the desktop sales table.
+class _SalesTableHeader extends StatelessWidget {
+  const _SalesTableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w700);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg + 3, Insets.md, Insets.lg, Insets.xs),
+      child: Row(children: [
+        const SizedBox(width: _avatarColumn),
+        Expanded(flex: _customerFlex, child: Text(l10n.customer, style: style)),
+        Expanded(flex: _whenFlex, child: Text(l10n.date, style: style)),
+        Expanded(flex: _amountFlex, child: Text(l10n.amount, style: style, textAlign: TextAlign.end)),
+        SizedBox(width: _statusColumn, child: Text(l10n.status, style: style, textAlign: TextAlign.end)),
+      ]),
+    );
+  }
+}
+
+/// A sale as one line of the desktop table: who, when, how much, paid or not.
+/// The one open in the pane is tinted and marked on its leading edge.
+class _SaleTableRow extends StatelessWidget {
+  const _SaleTableRow({
+    required this.sale,
+    required this.profit,
+    required this.highlight,
+    required this.selected,
+    required this.onTap,
+    required this.onActions,
+  });
+
+  final Sale sale;
+  final Money? profit;
+  final String? highlight;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback onActions;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final primary = context.colors.primary;
+    final muted = context.text.bodySmall?.copyWith(color: palette.muted);
+    final background = selected
+        ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55)
+        : sale.isDraft
+            ? Color.alphaBlend(context.status.warning.withValues(alpha: 0.06), palette.card)
+            : palette.card;
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: background,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onActions,
+          // Right-click: the same actions as a long press on a phone.
+          onSecondaryTap: onActions,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: selected ? primary : Colors.transparent, width: 3),
+                bottom: BorderSide(color: palette.hairline),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
+            child: Row(
+              children: [
+                AppAvatar(label: sale.partyName, size: 36, square: true),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  flex: _customerFlex,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      HighlightText(
+                        sale.partyName,
+                        query: highlight,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      HighlightText(
+                        [sale.invoiceNumber, if (sale.isExchange) context.l10n.exchangeInvoice].join(' · '),
+                        query: highlight,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: _whenFlex,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(timeAgo(sale.date), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium),
+                      if (sale.itemCount > 0) Text(context.l10n.itemCount(sale.itemCount), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: _amountFlex,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MoneyText(
+                        sale.total,
+                        style: sale.fullyReturned
+                            ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: palette.muted)
+                            : context.text.titleSmall,
+                        weight: FontWeight.w800,
+                      ),
+                      if (profit != null) SaleProfitLabel(profit!),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: _statusColumn,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: sale.isDraft ? const StatusChip('draft', dense: true) : StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
