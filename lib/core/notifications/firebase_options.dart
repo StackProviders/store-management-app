@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 
+import '../app_platform.dart';
 import '../config/env.dart';
 
 /// Firebase client options, built from the build's own environment.
@@ -25,7 +24,7 @@ import '../config/env.dart';
 FirebaseOptions? firebaseOptions() {
   if (!Env.pushConfigured) return null;
 
-  final isApple = !Platform.isAndroid && (Platform.isIOS || Platform.isMacOS);
+  final isApple = !AppPlatform.isAndroid && (AppPlatform.isIOS || AppPlatform.isMacOS);
 
   return FirebaseOptions(
     apiKey: isApple && Env.firebaseIosApiKey.isNotEmpty ? Env.firebaseIosApiKey : Env.firebaseApiKey,
@@ -43,7 +42,7 @@ FirebaseOptions? firebaseOptions() {
 /// the desktop build is a first-class target here (docs/PLAN.md phase 11), so
 /// this is asked before anything is initialised rather than discovered as a
 /// crash on someone's till.
-bool get pushSupportedPlatform => Platform.isAndroid || Platform.isIOS;
+bool get pushSupportedPlatform => AppPlatform.isAndroid || AppPlatform.isIOS;
 
 /// Whether this build addresses the device by its Firebase Installation ID
 /// instead of a classic FCM registration token.

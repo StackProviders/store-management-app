@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -311,7 +312,11 @@ class CatalogController extends Notifier<CatalogState> {
     return const CatalogState();
   }
 
-  Future<File> _file(String storeId) async {
+  /// Where the catalog is kept between launches. Null in the browser, which
+  /// has no app folder: there it lives in memory for the visit, and the next
+  /// visit downloads it again.
+  Future<File?> _file(String storeId) async {
+    if (kIsWeb) return null;
     final dir = await getApplicationSupportDirectory();
     return File('${dir.path}${Platform.pathSeparator}catalog_$storeId.json');
   }
@@ -319,7 +324,7 @@ class CatalogController extends Notifier<CatalogState> {
   Future<void> _loadThenSync(String storeId) async {
     try {
       final file = await _file(storeId);
-      if (await file.exists()) {
+      if (file != null && await file.exists()) {
         final json = jsonDecode(await file.readAsString()) as Json;
         if (_storeId != storeId || !ref.mounted) return;
         _serverTime = json.strOrNull('serverTime');
@@ -389,6 +394,7 @@ class CatalogController extends Notifier<CatalogState> {
   Future<void> _persist(String storeId) async {
     try {
       final file = await _file(storeId);
+      if (file == null) return;
       await file.writeAsString(jsonEncode({
         'serverTime': _serverTime,
         'savedAt': DateTime.now().toIso8601String(),

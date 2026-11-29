@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -97,7 +96,7 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
     if (picked == null || !mounted) return;
     Uint8List bytes;
     try {
-      bytes = await File(picked.path).readAsBytes();
+      bytes = await picked.readAsBytes();
     } catch (_) {
       if (mounted) setState(() => _error = context.l10n.aiFailedPhoto);
       return;

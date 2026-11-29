@@ -12,6 +12,7 @@ analyzer:
     - android/**
     - ios/**
     - windows/**
+    - web/**
   errors:
     invalid_annotation_target: ignore # freezed + json_serializable field annotations
 

@@ -345,6 +345,7 @@ AAB + IPA (tags).
 - Keyboard shortcuts (`Shortcuts`/`Actions`): `Ctrl+N` new sale, `Ctrl+F` search, `F2` scan focus, `Ctrl+P` print, `Esc` close.
 - USB barcode scanners act as keyboards. The POS search field accepts fast keystroke bursts ending in Enter as a scan.
 - Plugins without desktop support are wrapped behind interfaces with desktop fallbacks (camera scan → manual/USB, biometric → OS auth or PIN).
+- **Web build.** `dart:io` compiles for the web but its `Platform` throws there, so platform checks go through `AppPlatform` (`core/app_platform.dart`): `kIsWeb` first, `Platform` only natively, so native behaviour is unchanged. Code that needs files (catalog cache, HTTP cache, photo compression, CSV export, uploads, the on-device photo model) checks `kIsWeb` and falls back: memory-only caches, bytes instead of paths (`XFile`), the server's photo search. The API allows the browser through CORS (server `lib/api/mobile/cors.ts`, `MOBILE_WEB_ORIGINS`).
 
 ## 15. Conventions
 
