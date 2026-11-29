@@ -291,6 +291,8 @@ class SearchField extends StatefulWidget {
     this.autofocus = false,
     this.trailing,
     this.controller,
+    this.focusNode,
+    this.onSubmitted,
   });
 
   final ValueChanged<String> onChanged;
@@ -299,6 +301,11 @@ class SearchField extends StatefulWidget {
   final bool autofocus;
   final Widget? trailing;
   final TextEditingController? controller;
+  final FocusNode? focusNode;
+
+  /// Enter pressed (or a barcode reader's burst ended): the trimmed text, at
+  /// once rather than after the debounce.
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<SearchField> createState() => _SearchFieldState();
@@ -335,10 +342,18 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final submitted = widget.onSubmitted;
     return TextField(
       controller: _controller,
+      focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onChanged: _changed,
+      onSubmitted: submitted == null
+          ? null
+          : (value) {
+              _debounce?.cancel();
+              submitted(value.trim());
+            },
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint ?? context.l10n.search,

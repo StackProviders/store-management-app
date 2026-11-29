@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -39,7 +37,7 @@ Future<Item?> findItemByPhotoOnServer(BuildContext context, WidgetRef ref) async
   if (source == null || !context.mounted) return null;
   final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
   if (photo == null || !context.mounted) return null;
-  final matches = await runWithProgress(context, () => ref.read(apiClientProvider).visualSearch(File(photo.path)));
+  final matches = await runWithProgress(context, () => ref.read(apiClientProvider).visualSearch(photo));
   if (matches == null || !context.mounted) return null;
   final catalog = ref.read(catalogProvider);
   final results = [

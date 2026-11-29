@@ -94,6 +94,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sell => 'বিক্রি করুন';
 
   @override
+  String get sellHoldForMore => 'নতুন বিক্রয় · আরও দেখতে ধরে রাখুন';
+
+  @override
+  String get selectSaleToView => 'এখানে দেখতে একটি বিক্রয় বেছে নিন';
+
+  @override
+  String get selectItemToView => 'এখানে দেখতে একটি পণ্য বেছে নিন';
+
+  @override
   String get errorCantConnect => 'সংযোগ করা যাচ্ছে না';
 
   @override

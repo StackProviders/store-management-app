@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 /// The last `200` body of a GET and the server's ETag for it.
@@ -56,6 +57,8 @@ class HttpCache {
   static Future<Directory> _defaultDirectory() async => Directory('${(await getApplicationCacheDirectory()).path}/http');
 
   Future<Directory?> _ensureDir() => _dir ??= () async {
+        // No app folder in the browser: the cache is memory-only there.
+        if (kIsWeb) return null;
         try {
           final dir = await _directory();
           await dir.create(recursive: true);

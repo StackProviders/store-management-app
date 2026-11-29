@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../app_platform.dart';
 import '../network/api_exception.dart';
 import '../providers.dart';
 import '../utils/json.dart';
@@ -127,7 +128,7 @@ class ApkInspection {
 class ApkInstaller {
   static const _channel = MethodChannel('my_store/app_updater');
 
-  bool get supported => Platform.isAndroid;
+  bool get supported => AppPlatform.isAndroid;
 
   Future<String?> installSource() => _channel.invokeMethod<String>('installSource');
 

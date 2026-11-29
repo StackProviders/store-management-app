@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_platform.dart';
 import '../../core/models/models.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/notifications/push_controller.dart';
@@ -266,7 +266,7 @@ class _PermissionCard extends ConsumerWidget {
         icon: AppIcons.bellOff,
         color: context.palette.subtle,
         title: l10n.notificationsPushUnavailableTitle,
-        body: Platform.isAndroid || Platform.isIOS
+        body: AppPlatform.isAndroid || AppPlatform.isIOS
             ? l10n.notificationsPushNotSetUp
             : l10n.notificationsPushNoPlatform,
       );

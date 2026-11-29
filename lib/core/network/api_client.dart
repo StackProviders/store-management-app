@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:uuid/uuid.dart';
 
 import '../../l10n/l10n.dart';
@@ -32,7 +32,9 @@ class ApiClient {
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 30),
-      sendTimeout: const Duration(seconds: 60),
+      // The browser can't time the upload of a body-less request (every GET),
+      // and Dio warns on each one; there the receive timeout bounds requests.
+      sendTimeout: kIsWeb ? null : const Duration(seconds: 60),
       responseType: ResponseType.json,
       // 304 Not Modified is a success: the interceptor swaps in the cached body.
       validateStatus: (status) => status != null && ((status >= 200 && status < 300) || status == 304),
@@ -383,12 +385,17 @@ class ApiClient {
     }
   }
 
+  /// A picked or compressed file as a multipart part: streamed from disk in
+  /// the native builds, read into memory in the browser, which has no path.
+  static Future<MultipartFile> _multipartFile(XFile file, String filename) async => kIsWeb
+      ? MultipartFile.fromBytes(await file.readAsBytes(), filename: filename)
+      : MultipartFile.fromFile(file.path, filename: filename);
+
   /// Multipart upload to /uploads (purpose decides the server folder).
-  Future<String> uploadFile(File file, {required String purpose}) async {
-    final name = file.path.split(Platform.pathSeparator).last;
+  Future<String> uploadFile(XFile file, {required String purpose}) async {
     final form = FormData.fromMap({
       'purpose': purpose,
-      'file': await MultipartFile.fromFile(file.path, filename: name),
+      'file': await _multipartFile(file, file.name),
     });
     final data = await _send('POST', '/uploads', body: form, receiveTimeout: const Duration(seconds: 90));
     final json = data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
@@ -398,9 +405,9 @@ class ApiClient {
   }
 
   /// Photo search (multipart `image`). Returns `[{ item: ItemSummary, score }]`.
-  Future<List<Json>> visualSearch(File image) async {
+  Future<List<Json>> visualSearch(XFile image) async {
     final form = FormData.fromMap({
-      'image': await MultipartFile.fromFile(image.path, filename: 'search.jpg'),
+      'image': await _multipartFile(image, 'search.jpg'),
     });
     final data = await _send('POST', '/items/visual-search', body: form, receiveTimeout: const Duration(seconds: 90));
     if (data is List) return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();

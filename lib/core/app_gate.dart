@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_platform.dart';
 import 'network/api_exception.dart';
 import 'providers.dart';
 import 'utils/json.dart';
@@ -47,16 +47,20 @@ class AppGateController extends Notifier<AppGateState> {
   Future<void> check() async {
     try {
       final config = await ref.read(apiClientProvider).getConfig();
-      if (ref.mounted) state = gateFromConfig(config, ref.read(deviceProfileProvider).appVersion, isIOS: Platform.isIOS, current: state);
+      if (ref.mounted) state = gateFromConfig(config, ref.read(deviceProfileProvider).appVersion, isIOS: AppPlatform.isIOS, isWeb: AppPlatform.isWeb, current: state);
     } catch (_) {
       // Offline: keep whatever we know; requests will report problems themselves.
     }
   }
 
   /// Pure mapping from `/config` to the gate state (unit tested).
-  static AppGateState gateFromConfig(Json config, String appVersion, {required bool isIOS, AppGateState current = const AppGateState()}) {
+  ///
+  /// [isWeb]: the browser build has no store listing to send anyone to, and
+  /// `latestVersion` describes the app releases, not what the web server
+  /// serves; a reload is its update. So no store link and no update prompt.
+  static AppGateState gateFromConfig(Json config, String appVersion, {required bool isIOS, bool isWeb = false, AppGateState current = const AppGateState()}) {
     final urls = config.obj('storeUrls');
-    final storeUrl = urls.strOrNull(isIOS ? 'ios' : 'android');
+    final storeUrl = isWeb ? null : urls.strOrNull(isIOS ? 'ios' : 'android');
     final latest = config.strOrNull('latestVersion');
     final minimum = config.strOrNull('minSupportedVersion');
     if (config.boolean('maintenance')) {
@@ -70,7 +74,7 @@ class AppGateController extends Notifier<AppGateState> {
     return AppGateState(
       storeUrl: storeUrl,
       latestVersion: latest,
-      updateAvailable: latest != null && compareVersions(appVersion, latest) < 0,
+      updateAvailable: !isWeb && latest != null && compareVersions(appVersion, latest) < 0,
     );
   }
 
@@ -101,7 +105,7 @@ class AppGateController extends Notifier<AppGateState> {
   Future<void> _loadStoreLink() async {
     try {
       final config = await ref.read(apiClientProvider).getConfig();
-      _storeUrl = config.obj('storeUrls').strOrNull(Platform.isIOS ? 'ios' : 'android');
+      _storeUrl = AppPlatform.isWeb ? null : config.obj('storeUrls').strOrNull(AppPlatform.isIOS ? 'ios' : 'android');
       _latest = config.strOrNull('latestVersion');
       if (ref.mounted && state.reason == GateReason.upgradeRequired) {
         state = AppGateState(reason: state.reason, message: state.message, storeUrl: _storeUrl, latestVersion: state.latestVersion ?? _latest);

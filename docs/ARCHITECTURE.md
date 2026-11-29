@@ -340,11 +340,15 @@ AAB + IPA (tags).
 
 ## 14. Desktop readiness (Phase 11)
 
-- Breakpoints: compact < 600 (phone), medium 600–1023 (tablet), expanded ≥ 1024 (desktop). Shell: `NavigationBar` → `NavigationRail` → full sidebar.
-- Lists become **master–detail** at `expanded`.
+- Breakpoints: compact < 600 (phone), medium 600–1023 (tablet), expanded ≥ 1024 (desktop). Shell: floating tab bar with Sell → `NavigationRail` → full sidebar (docs/UI_UX.md §3).
+- The sidebar is `AppFrame` in `MaterialApp.router`'s `builder`, above the router, because every page outside the tabs opens on the root navigator and would cover a sidebar kept inside the shell. Being above the router it navigates through `routerProvider` (no `GoRouter.of`, no `Overlay`, so no tooltips or popup menus in it), listens to the router delegate for the open page (deferring a change reported mid-build to the end of the frame), and keeps the pages under a `GlobalKey` so they survive the sidebar appearing.
+- Lists become **master–detail** (`MasterDetail`) when their own width reaches `Layout.split` (900), measured with a `LayoutBuilder` rather than the window. A record in the pane closes itself with `MasterDetail.close` (after a delete), which pops the page when it isn't in a pane.
+- Pages over the tabs are capped at `Layout.readable` by `_page` in the router; `wide: true` opts out.
+- Screenshots of the whole app (router, shell, sidebar) come from `shootApp` in `test/screens/harness.dart`, and `layout_test.dart`'s "whole app" group fails on any overflow in the tab bar or sidebar.
 - Keyboard shortcuts (`Shortcuts`/`Actions`): `Ctrl+N` new sale, `Ctrl+F` search, `F2` scan focus, `Ctrl+P` print, `Esc` close.
 - USB barcode scanners act as keyboards. The POS search field accepts fast keystroke bursts ending in Enter as a scan.
 - Plugins without desktop support are wrapped behind interfaces with desktop fallbacks (camera scan → manual/USB, biometric → OS auth or PIN).
+- **Web build.** `dart:io` compiles for the web but its `Platform` throws there, so platform checks go through `AppPlatform` (`core/app_platform.dart`): `kIsWeb` first, `Platform` only natively, so native behaviour is unchanged. Code that needs files (catalog cache, HTTP cache, photo compression, CSV export, uploads, the on-device photo model) checks `kIsWeb` and falls back: memory-only caches, bytes instead of paths (`XFile`), the server's photo search. The API allows the browser through CORS (server `lib/api/mobile/cors.ts`, `MOBILE_WEB_ORIGINS`).
 
 ## 15. Conventions
 

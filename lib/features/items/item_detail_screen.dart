@@ -13,6 +13,7 @@ import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../l10n/l10n.dart';
 import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
 import 'stock_adjust_sheet.dart';
@@ -71,7 +72,8 @@ class ItemDetailScreen extends ConsumerWidget {
               if (done) {
                 ref.notifyChanged(['items']);
                 await ref.read(catalogProvider.notifier).sync();
-                if (context.mounted) context.pop();
+                // Shown beside the items list on desktop, so close it there.
+                if (context.mounted) MasterDetail.close(context);
               }
             },
           ),

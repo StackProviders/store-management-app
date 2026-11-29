@@ -88,42 +88,71 @@ Cupertino page transitions. Everything respects the OS "reduce motion" setting.
 
 ## 3. Navigation
 
-### Phone (compact)
+Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 1024).
+
+### Phone (compact): bottom tabs with a center Sell button
 
 ```
 ┌─────────────────────────────────────┐
-│  Store ▾          🔔 3      👤       │  ← app bar: store switcher, notifications, account
+│  Store ▾          🔔 3      👤       │  ← Home header: store switcher, notifications, account
 │                                     │
 │              content                │
 │                                     │
-│                              ( + )  │  ← FAB: quick create sheet
+│                ( 🛒 )               │  ← Sell, raised above the bar
 ├─────────────────────────────────────┤
-│  🏠 Home  🧾 Sales  📦 Items  👥 Parties  ☰ More │
+│  🏠 Home   🧾 Sales   Sell   📦 Items   ☰ More │
 └─────────────────────────────────────┘
 ```
 
-- **Tabs** are hidden when the role lacks `read` (a viewer still sees all; a seller sees Home, Sales, Items, Parties, More).
-- **More** is a grouped menu, mirroring the web sidebar groups:
-  - *Transactions*: Purchases, Purchase returns, Sales returns, Payments in / out, Expenses, Loans
-  - *Tools*: Price checker, Warranty checker
+- **Sell** (`SellButton`, `lib/app/shell.dart`) opens New sale in one tap from any tab; a long press opens the full create sheet (payment in/out, expense, purchase, item, party). It sinks into the bar while pressed, with a firm haptic. A role that can't sell gets the bar without it and the "+" create button instead.
+- **Tabs** are hidden when the role lacks `read`. Parties is not a tab: it leads the More list and opens as a page (`/parties`).
+- **More** is a grouped menu, mirroring the web sidebar groups. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar:
+  - *Transactions*: Parties (phone only), Purchases, Sales returns, Purchase returns, Payments in / out, Expenses, Loans
+  - *Tools*: Price checker, Warranty checker, Warranty service, Warranty stock
   - *Online store*: Online orders (badge)
   - *Workspace*: Staff, Leaves, Reports
-  - *Store*: Store settings, Members, Item settings, Categories, Units, API keys
-  - *You*: Account, Devices, App settings (theme, language, app lock, printer), Help, Sign out
+  - *Store*: Store settings, Members, Categories, Units, Item settings, Invoice settings, SMS settings
+  - *You*: Account, Notifications, Notification settings, Devices, App settings
 - **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab pops to its root, or, at the root, scrolls its list to the top (`scrollToTop` in `app/shell.dart`).
-- **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is a fifth of the bar at full height, answers a press at once, and reads "Tab 2 of 5" to a screen reader.
+- **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is an equal share of the bar at full height, answers a press at once, and reads "Tab 2 of 4" to a screen reader (Sell is a button, not a tab).
 - **In-screen tabs** (Products | Services, Customers | Suppliers, Received | Paid, a report's breakdown) are `PillTabBar` + `TabBarView` + `KeepAlivePage`: the chosen segment is tinted like the tab bar's indicator and an active chip, each tab can carry an icon and a count badge, the thumb follows a swipe, and each tab keeps its search, filters and scroll while the other is shown. Parties switch on a tap only, because a sideways swipe on a party row calls or collects.
 
-### Tablet / desktop (medium, expanded)
+### Tablet (medium)
 
-`NavigationRail` (medium), then a full sidebar with the same groups as the web
-(expanded). Lists become master–detail. See ARCHITECTURE.md §14.
+`NavigationRail` with Sell on top; pages open over it.
+
+### Desktop and browser (expanded): sidebar and split view
+
+```
+┌──────────────┬──────────────────────────────┬──────────────────┐
+│ SE Store ▾   │ Sales                        │ INV-1043         │
+│ [ New sale ] │ [search] [filters]           │ ৳15,800 Partial  │
+│ [ Search   ] │ Customer   Date  Amount  St. │ lines…           │
+│ Home         │ Karim T.   3h    ৳24,500 Paid│ payment…         │
+│ Sales      ◀ │▌Nusrat J.  9h    ৳15,800 Part│                  │
+│ Items        │ …                            │ [Share][Collect] │
+│ Parties      │                              │                  │
+│ TRANSACTIONS │                              │                  │
+│  Purchases…  │                              │                  │
+│ 👤 Rahim  🔔 │                              │                  │
+└──────────────┴──────────────────────────────┴──────────────────┘
+```
+
+- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages, then the menu groups (collapsible; the group holding the open page starts open), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
+- **Lists become master–detail** (`MasterDetail`, `lib/core/widgets/master_detail.dart`) once the content is `Layout.split` (900) wide: Sales as a table with the sale open beside it, Items with the item beside it. Rows call `MasterDetail.open`, which pushes the page instead on a phone. Right-click on a sales row opens its actions.
+- **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right.
+- **Home** is an inset header with all its quick actions together, then the figures in a grid and the sections in two columns (charts and low stock; recent sales and the payment split).
+- **Other pages stay readable**: every page opened over the tabs is centered at no more than `Layout.readable` (880) unless it is built for the whole window (`_page(wide: true)`: New sale, reports).
+
+See ARCHITECTURE.md §14.
 
 ## 4. Quick actions
 
 | Entry point | Actions (permission-filtered) |
 | --- | --- |
-| **FAB "+" sheet** (Home, Sales, Items, Parties) | New sale · Scan item · Payment in · Payment out · Add expense · New purchase · Add item · Add party |
+| **Sell button** (phone tab bar, tablet rail) | Tap: New sale. Long press: the create sheet below |
+| **Create sheet** (Sell long press; the "+" for roles that can't sell) | New sale · Scan item · Payment in · Payment out · Add expense · New purchase · Add item · Add party |
+| **Sidebar New sale** (desktop) | New sale |
 | **Home quick grid** (2×3) | New sale · Scan · Price check · Payment in · Add expense · Add item |
 | **App-icon long-press** (`quick_actions`) | New sale · Scan & sell · Price check · Add expense |
 | **Swipe on list rows** | Parties: call / WhatsApp / collect. Sales: share invoice / collect due. Expenses: delete (undo). |

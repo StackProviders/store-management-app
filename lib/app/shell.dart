@@ -24,17 +24,24 @@ class _Tab {
   final String? resource;
 }
 
+/// The shell's branches, in router order. Parties is a page opened from More
+/// (and the desktop sidebar): its slot went to the Sell button.
 final _tabs = [
   _Tab((l) => l.navHome, AppIcons.homeTab, AppIcons.homeTabActive),
   _Tab((l) => l.navSales, AppIcons.salesTab, AppIcons.salesTabActive, resource: 'sales'),
   _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
-  _Tab((l) => l.navParties, AppIcons.partiesTab, AppIcons.partiesTabActive, resource: 'parties'),
   _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
 ];
 
+const _moreBranch = 3;
+
+/// How far the Sell button stands above the tab bar.
+const _sellLift = 20.0;
+
 /// Room a tab screen's content must leave at the bottom so its last row
-/// clears the floating tab bar, including the gesture inset under it.
-double floatingNavHeight(BuildContext context) => context.scaled(68) + 12;
+/// clears the floating tab bar (and the Sell button raised above it),
+/// including the gesture inset under it.
+double floatingNavHeight(BuildContext context) => context.scaled(68) + 12 + _sellLift;
 
 /// Bottom padding for a scroll view inside a tab, clearing the tab bar and
 /// the system gesture area below it.
@@ -68,8 +75,10 @@ bool scrollToTop(BuildContext? context, {Duration duration = Motion.slow}) {
   return moved;
 }
 
-/// Floating, translucent tab bar on phones; navigation rail on tablets and
-/// desktop (docs/UI_UX.md §3). Each tab keeps its own navigation stack.
+/// Phones: a floating, translucent tab bar with Sell raised in its middle.
+/// Tablets: a navigation rail. Desktop: no navigation of its own, because
+/// `AppFrame`'s sidebar frames every page (docs/UI_UX.md §3). Each tab keeps
+/// its own navigation stack.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -100,7 +109,15 @@ class AppShell extends ConsumerWidget {
         if (_tabs[i].resource == null || store == null || store.can(_tabs[i].resource!, 'read')) i,
     ];
     final selected = visible.indexOf(shell.currentIndex).clamp(0, visible.length - 1);
-    final showFab = shell.currentIndex != 4 && QuickAction.available(store).isNotEmpty;
+    final canSell = store?.can('sales', 'create') ?? false;
+    // A role that can't sell still gets the "+" for whatever it may create.
+    final showFab = !canSell && shell.currentIndex != _moreBranch && QuickAction.available(store).isNotEmpty;
+    void sell() => context.push('/pos');
+    void createMenu() => showQuickCreate(context, ref);
+
+    if (context.isExpanded) {
+      return Scaffold(body: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])));
+    }
 
     if (context.isWide) {
       return Scaffold(
@@ -112,7 +129,11 @@ class AppShell extends ConsumerWidget {
               groupAlignment: -0.85,
               leading: Padding(
                 padding: const EdgeInsets.symmetric(vertical: Insets.md),
-                child: showFab ? _CreateButton(onPressed: () => showQuickCreate(context, ref)) : const SizedBox(height: 56),
+                child: canSell
+                    ? SellButton(onPressed: sell, onLongPress: createMenu)
+                    : showFab
+                        ? _CreateButton(onPressed: createMenu)
+                        : const SizedBox(height: 56),
               ),
               onDestinationSelected: (i) => _go(visible[i]),
               destinations: [
@@ -139,13 +160,90 @@ class AppShell extends ConsumerWidget {
       floatingActionButton: AnimatedSwitcher(
         duration: const Duration(milliseconds: 220),
         transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-        child: showFab ? _CreateButton(key: const ValueKey('fab'), onPressed: () => showQuickCreate(context, ref)) : const SizedBox.shrink(),
+        child: showFab ? _CreateButton(key: const ValueKey('fab'), onPressed: createMenu) : const SizedBox.shrink(),
       ),
       bottomNavigationBar: _FloatingNavBar(
         selected: selected,
         onSelected: (i) => _go(visible[i]),
         items: [for (final i in visible) _tabs[i]],
         labels: [for (final i in visible) _tabs[i].label(l10n)],
+        onSell: canSell ? sell : null,
+        onSellLongPress: createMenu,
+      ),
+    );
+  }
+}
+
+/// The raised Sell button: a new sale in one tap from any tab, the full
+/// create menu on a long press (docs/UI_UX.md §1, "Two taps to money").
+class SellButton extends StatefulWidget {
+  const SellButton({super.key, required this.onPressed, required this.onLongPress, this.size = 58});
+  final VoidCallback onPressed;
+  final VoidCallback onLongPress;
+  final double size;
+
+  @override
+  State<SellButton> createState() => _SellButtonState();
+}
+
+class _SellButtonState extends State<SellButton> {
+  bool _down = false;
+
+  void _setDown(bool down) {
+    if (down == _down) return;
+    setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reduce = context.reduceMotion;
+    // Pressed, it sinks into the bar and its glow tightens; released, it
+    // lifts back. A firm haptic says the sale has started.
+    return Semantics(
+      button: true,
+      label: l10n.sell,
+      hint: l10n.sellHoldForMore,
+      child: Tooltip(
+        message: l10n.sellHoldForMore,
+        child: GestureDetector(
+          onTapDown: (_) => _setDown(true),
+          onTapCancel: () => _setDown(false),
+          onTapUp: (_) => _setDown(false),
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            widget.onPressed();
+          },
+          onLongPress: () {
+            _setDown(false);
+            HapticFeedback.heavyImpact();
+            widget.onLongPress();
+          },
+          child: AnimatedContainer(
+            duration: reduce ? Duration.zero : const Duration(milliseconds: 140),
+            curve: Curves.easeOutCubic,
+            width: widget.size,
+            height: widget.size,
+            transform: Matrix4.translationValues(0, _down ? 3 : 0, 0),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.brandBright, AppColors.brand, AppColors.brandDark],
+              ),
+              borderRadius: BorderRadius.circular(widget.size * 0.36),
+              border: Border.all(color: context.palette.card, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.brand.withValues(alpha: _down ? 0.28 : 0.42),
+                  blurRadius: _down ? 8 : 18,
+                  offset: Offset(0, _down ? 3 : 8),
+                ),
+              ],
+            ),
+            child: Icon(AppIcons.pos, color: Colors.white, size: widget.size * 0.44),
+          ),
+        ),
       ),
     );
   }
@@ -223,55 +321,102 @@ class AdminAccessBar extends ConsumerWidget {
 }
 
 class _FloatingNavBar extends StatelessWidget {
-  const _FloatingNavBar({required this.items, required this.labels, required this.selected, required this.onSelected});
+  const _FloatingNavBar({
+    required this.items,
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+    this.onSell,
+    this.onSellLongPress,
+  });
 
   final List<_Tab> items;
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
 
+  /// Null for a role that can't sell: the bar is then tabs only.
+  final VoidCallback? onSell;
+  final VoidCallback? onSellLongPress;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final sell = onSell;
+    // Sell sits in the middle: Home · Sales · Sell · Items · More.
+    final half = (items.length / 2).ceil();
+    Widget tab(int i) => Expanded(
+          child: _NavItem(
+            tab: items[i],
+            label: labels[i],
+            position: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
+            selected: i == selected,
+            onTap: () => onSelected(i),
+          ),
+        );
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, 4),
-        child: DecoratedBox(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: palette.shadow),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(26),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: Container(
-                height: context.scaled(68),
-                decoration: BoxDecoration(
-                  color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
+        // The raised button stands [_sellLift] above the bar. That space is
+        // inside the stack, not outside it: a tap only reaches what lies
+        // within its parent's bounds.
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: sell == null ? 0 : _sellLift),
+              child: DecoratedBox(
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: palette.shadow),
+                child: ClipRRect(
                   borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
-                ),
-                child: Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        Expanded(
-                          child: _NavItem(
-                            tab: items[i],
-                            label: labels[i],
-                            position: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
-                            selected: i == selected,
-                            onTap: () => onSelected(i),
-                          ),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                    child: Container(
+                      height: context.scaled(68),
+                      decoration: BoxDecoration(
+                        color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
+                      ),
+                      child: Semantics(
+                        container: true,
+                        explicitChildNodes: true,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < (sell == null ? items.length : half); i++) tab(i),
+                            if (sell != null) ...[
+                              // The slot under the raised button: just its label.
+                              Expanded(
+                                child: ExcludeSemantics(
+                                  child: Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(bottom: context.scaled(10)),
+                                      child: Text(
+                                        context.l10n.sell,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        softWrap: false,
+                                        style: context.text.labelSmall!.copyWith(color: context.colors.primary, fontWeight: FontWeight.w700, fontSize: 11),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              for (var i = half; i < items.length; i++) tab(i),
+                            ],
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            if (sell != null) SellButton(onPressed: sell, onLongPress: onSellLongPress ?? () {}),
+          ],
         ),
       ),
     );

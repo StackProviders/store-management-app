@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
-import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../app_platform.dart';
 import '../network/api_client.dart';
 import 'channels.dart';
 import 'deep_links.dart';
@@ -309,7 +309,7 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onLocalTap,
     );
 
-    if (Platform.isAndroid) {
+    if (AppPlatform.isAndroid) {
       final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       for (final channel in appNotificationChannels) {
         await android?.createNotificationChannel(channel.toAndroid());
@@ -318,7 +318,7 @@ class NotificationService {
 
     // iOS: let the system show its own banner in the foreground, so this
     // class never draws a second one over it.
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await _messaging?.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
     }
   }
@@ -490,7 +490,7 @@ class NotificationService {
     final payload = PushPayload.fromData(message.data);
     onForegroundMessage?.call(payload);
 
-    if (!Platform.isAndroid) return;
+    if (!AppPlatform.isAndroid) return;
 
     final notification = message.notification;
     final title = notification?.title ?? '';

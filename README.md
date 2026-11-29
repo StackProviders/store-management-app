@@ -109,6 +109,22 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   removes that: publish through the Microsoft Store (free for individuals; Microsoft
   signs the package) or sign with a purchased code-signing certificate. Azure Artifact
   Signing is US/Canada-only for individuals.
+- **Web (browser):** `flutter run -d chrome --dart-define-from-file=env/local.json` to try it,
+  `flutter build web --release --dart-define-from-file=env/prod.json` to host `build/web`.
+  The mobile API lets a browser in only from the origins in the server's
+  `MOBILE_WEB_ORIGINS` (localhost and LAN origins in development), so set it to wherever
+  the build is served (`../store-management/lib/api/mobile/cors.ts`).
+  What differs from the phone build (`lib/core/app_platform.dart`, `device_caps.dart`):
+  no camera scanning, Google sign-in, push, app shortcuts, in-app updater or biometric
+  unlock (the PIN lock works); photo search always uses the server; the catalog and
+  HTTP caches live in memory, so a reload downloads the catalog again; photos are scaled
+  by the browser's picker instead of `flutter_image_compress`; the CSV export shares or
+  downloads the file; no update prompt (a reload is the update).
+  **Session storage:** the device session, refresh token included (it never expires),
+  sits in the browser's `localStorage`. `flutter_secure_storage` encrypts it, but with a
+  key stored beside it, so any script running on the app's origin can read it. Serve the
+  build from an origin of its own with a strict Content-Security-Policy, and sign out on
+  shared computers.
 - **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow);
   `windows/runner/resources/app_icon.ico` is made from `assets/branding/app_icon_1024.png`.
 
@@ -117,6 +133,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Task | Command |
 | --- | --- |
 | Run (dev) | `flutter run --dart-define-from-file=env/dev.json` |
+| Run in the browser | `flutter run -d chrome --dart-define-from-file=env/local.json` (needs the local server: `pnpm dev` in `../store-management`) |
 | Regenerate translations | `flutter gen-l10n` (also runs on `flutter pub get`) |
 | Analyze | `flutter analyze` |
 | Tests | `flutter test` |

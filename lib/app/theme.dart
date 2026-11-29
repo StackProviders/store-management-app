@@ -214,6 +214,10 @@ extension ThemeX on BuildContext {
   /// Tablet and up: the navigation rail replaces the tab bar, and grids
   /// replace horizontal rails (docs/ARCHITECTURE.md §14).
   bool get isWide => MediaQuery.sizeOf(this).width >= Layout.compact;
+
+  /// Desktop and large tablets: the grouped sidebar (`AppFrame`) replaces
+  /// the tab bar and the rail (docs/UI_UX.md §3).
+  bool get isExpanded => MediaQuery.sizeOf(this).width >= Layout.medium;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 
   /// A narrow phone (a 5" Android at 320–360 dp): rows and headers tighten.
@@ -282,6 +286,17 @@ abstract final class Layout {
   /// Tablet and desktop breakpoints (docs/ARCHITECTURE.md §14).
   static const compact = 600.0;
   static const medium = 1024.0;
+
+  /// The desktop sidebar's width (expanded windows, `AppFrame`).
+  static const sidebar = 252.0;
+
+  /// Room a list needs before the open record moves beside it
+  /// (`MasterDetail`, the two-pane New sale).
+  static const split = 900.0;
+
+  /// The widest a page of rows or a form gets on desktop. Past this, a line
+  /// is too long to read and a row's name and amount drift apart.
+  static const readable = 880.0;
 
   /// The smallest a tappable thing may be.
   static const minTarget = 48.0;

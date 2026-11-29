@@ -58,6 +58,16 @@ void main() {
       expect(gate.storeUrl, isNull);
     });
 
+    test('the browser build gets no store link and no update prompt', () {
+      final newer = AppGateController.gateFromConfig(config(latest: '1.3.0'), '1.2.0', isIOS: false, isWeb: true);
+      expect(newer.updateAvailable, isFalse);
+      expect(newer.storeUrl, isNull);
+      // Below the minimum still blocks: the server refuses old versions.
+      final old = AppGateController.gateFromConfig(config(min: '1.2.0'), '1.1.9', isIOS: false, isWeb: true);
+      expect(old.reason, GateReason.upgradeRequired);
+      expect(old.storeUrl, isNull);
+    });
+
     test('a ban stays until acknowledged', () {
       const banned = AppGateState(reason: GateReason.banned, message: 'Fraud');
       final gate = AppGateController.gateFromConfig(config(), '1.0.0', isIOS: false, current: banned);

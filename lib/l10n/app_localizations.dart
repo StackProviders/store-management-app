@@ -266,6 +266,24 @@ abstract class AppLocalizations {
   /// **'Sell'**
   String get sell;
 
+  /// No description provided for @sellHoldForMore.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale · hold for more'**
+  String get sellHoldForMore;
+
+  /// No description provided for @selectSaleToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a sale to see it here'**
+  String get selectSaleToView;
+
+  /// No description provided for @selectItemToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an item to see it here'**
+  String get selectItemToView;
+
   /// No description provided for @errorCantConnect.
   ///
   /// In en, this message translates to:

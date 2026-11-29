@@ -18,10 +18,12 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/highlight_text.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import 'item_detail_screen.dart';
 import 'item_sort.dart';
 import 'stock_filter.dart';
 
@@ -147,15 +149,16 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
   }
 
   /// A scanned code opens its item; unknown codes go to search with an offer
-  /// to create the item (docs/UI_UX.md §5.6).
-  Future<void> _openCode(String code) async {
+  /// to create the item (docs/UI_UX.md §5.6). [context] is the list's, so
+  /// on desktop the item opens beside it.
+  Future<void> _openCode(BuildContext context, String code) async {
     ScanMatch? match;
     try {
       match = await resolveScannedCode(ref, code);
     } catch (_) {}
-    if (!mounted) return;
+    if (!mounted || !context.mounted) return;
     if (match != null) {
-      await context.push('/items/${match.item.id}');
+      await MasterDetail.open(context, id: match.item.id, route: '/items/${match.item.id}');
       return;
     }
     final filters = _current;
@@ -182,8 +185,19 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
       _type == 'product' ? l10n.productsCount(shown.length) : l10n.servicesCount(shown.length),
       if (catalog.lastSyncedAt != null) l10n.syncedAgo(timeAgo(catalog.lastSyncedAt)),
     ].join(' · ');
+    // Desktop: the picked item open beside the list. The list builds under
+    // the Builder so its context finds the pane.
+    return MasterDetail(
+      detail: (id) => ItemDetailScreen(id: id),
+      placeholder: Scaffold(body: EmptyState(icon: AppIcons.itemsTab, title: l10n.selectItemToView)),
+      master: Builder(builder: (context) => _list(context, catalog, store, lists, subtitle)),
+    );
+  }
+
+  Widget _list(BuildContext context, CatalogState catalog, StoreContext? store, List<List<Item>> lists, String subtitle) {
+    final l10n = context.l10n;
     return HardwareScanListener(
-      onScan: (code) => unawaited(_openCode(code)),
+      onScan: (code) => unawaited(_openCode(context, code)),
       child: Scaffold(
         appBar: AppBar(
           title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
@@ -193,7 +207,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
               icon: AppIcons.photoSearch,
               onPressed: () async {
                 final item = await findItemByPhoto(context, ref);
-                if (item != null && context.mounted) await context.push('/items/${item.id}');
+                if (item != null && context.mounted) await MasterDetail.open(context, id: item.id, route: '/items/${item.id}');
               },
             ),
             const SizedBox(width: Insets.sm),
@@ -258,7 +272,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
               icon: const Icon(AppIcons.scan),
               onPressed: () async {
                 final code = await scanOnce(context, title: l10n.findItem);
-                if (code != null && context.mounted) await _openCode(code);
+                if (code != null && context.mounted) await _openCode(context, code);
               },
             ),
           ),
@@ -392,7 +406,7 @@ class ItemTile extends StatelessWidget {
         : item.isLowStock
             ? context.status.warning
             : context.status.success;
-    return AppListRow(
+    final row = AppListRow(
       leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
       title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Wrap(
@@ -437,7 +451,13 @@ class ItemTile extends StatelessWidget {
           if (item.status != 'active') ...[const SizedBox(height: 4), StatusChip(item.status, dense: true)],
         ],
       ),
-      onTap: onTap ?? () => context.push('/items/${item.id}'),
+      // Beside the list on desktop, as its own page otherwise.
+      onTap: onTap ?? () => MasterDetail.open(context, id: item.id, route: '/items/${item.id}'),
+    );
+    if (MasterDetail.selectedOf(context) != item.id) return row;
+    return Semantics(
+      selected: true,
+      child: ColoredBox(color: context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55), child: row),
     );
   }
 }

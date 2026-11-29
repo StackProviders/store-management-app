@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -913,16 +914,20 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
           );
     if (source == null) return;
     final picker = ImagePicker();
+    // [compressImage] needs a file on disk, which the browser doesn't have, so
+    // there the picker scales the photo down instead.
+    final maxSide = kIsWeb ? _uploadMaxSide.toDouble() : null;
+    final quality = kIsWeb ? _uploadQuality : null;
     final picked = source == ImageSource.gallery
-        ? await picker.pickMultiImage(limit: widget.maxPhotos - widget.urls.length)
-        : [if (await picker.pickImage(source: source) case final XFile file) file];
+        ? await picker.pickMultiImage(limit: widget.maxPhotos - widget.urls.length, maxWidth: maxSide, maxHeight: maxSide, imageQuality: quality)
+        : [if (await picker.pickImage(source: source, maxWidth: maxSide, maxHeight: maxSide, imageQuality: quality) case final XFile file) file];
     if (picked.isEmpty || !mounted) return;
 
     setState(() => _uploading += picked.length);
     final urls = [...widget.urls];
     for (final file in picked) {
       try {
-        final compressed = await compressImage(File(file.path));
+        final compressed = await compressImage(file);
         final url = await ref.read(apiClientProvider).uploadFile(compressed, purpose: widget.purpose);
         urls.add(url);
         widget.onChanged([...urls]);
@@ -1017,8 +1022,15 @@ class _PhotoPickerFieldState extends ConsumerState<PhotoPickerField> {
   }
 }
 
+const _uploadMaxSide = 1600;
+const _uploadQuality = 80;
+
 /// Re-encode to JPEG ≤1600px / quality 80 before upload (server limit is 5 MB).
-Future<File> compressImage(File source, {int maxSide = 1600, int quality = 80}) async {
+///
+/// The browser build returns [source] as it is: there is no file to re-encode,
+/// and its picker already scaled the photo ([PhotoPickerField]).
+Future<XFile> compressImage(XFile source, {int maxSide = _uploadMaxSide, int quality = _uploadQuality}) async {
+  if (kIsWeb) return source;
   try {
     final dir = await getTemporaryDirectory();
     final target = '${dir.path}${Platform.pathSeparator}up_${DateTime.now().microsecondsSinceEpoch}.jpg';
@@ -1030,7 +1042,7 @@ Future<File> compressImage(File source, {int maxSide = 1600, int quality = 80}) 
       quality: quality,
       format: CompressFormat.jpeg,
     );
-    return result == null ? source : File(result.path);
+    return result == null ? source : XFile(result.path);
   } catch (_) {
     return source;
   }

@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,9 +125,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ].map(esc).join(','),
       ],
     ];
+    final name = 'sales-report_${range.str('from')}_${range.str('to')}.csv';
     try {
+      if (kIsWeb) {
+        // No temp folder in the browser: hand over the bytes, which the share
+        // sheet takes or, where the browser can't share files, downloads.
+        final bytes = utf8.encode('﻿${lines.join('\n')}');
+        await SharePlus.instance.share(ShareParams(files: [XFile.fromData(bytes, name: name, mimeType: 'text/csv')], subject: 'Sales report'));
+        return;
+      }
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}${Platform.pathSeparator}sales-report_${range.str('from')}_${range.str('to')}.csv');
+      final file = File('${dir.path}${Platform.pathSeparator}$name');
       await file.writeAsString('﻿${lines.join('\n')}');
       await SharePlus.instance.share(ShareParams(files: [XFile(file.path, mimeType: 'text/csv')], subject: 'Sales report'));
     } catch (error) {

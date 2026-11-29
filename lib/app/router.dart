@@ -6,6 +6,7 @@ import '../core/app_gate.dart';
 import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../core/utils/dates.dart';
+import '../core/widgets/readable_width.dart';
 import '../features/account/account_screens.dart';
 import '../features/admin/admin_screens.dart';
 import '../features/auth/app_lock.dart';
@@ -105,8 +106,15 @@ ReportBreakdownScreen _breakdown(GoRouterState state) {
   );
 }
 
-GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const []}) =>
-    GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, state) => build(state), routes: routes);
+/// A page over the tabs. On desktop it stays at a readable width
+/// ([ReadableWidth]) unless it is built for the whole window ([wide]: the
+/// two-pane New sale, reports and their charts).
+GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const [], bool wide = false}) => GoRoute(
+      path: path,
+      parentNavigatorKey: rootNavigatorKey,
+      builder: (_, state) => wide ? build(state) : ReadableWidth(child: build(state)),
+      routes: routes,
+    );
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
@@ -139,7 +147,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, _) => const SalesListScreen(),
               routes: [
                 _page(':id', (s) => SaleDetailScreen(id: s.pathParameters['id']!)),
-                _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id'])),
+                _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id']), wide: true),
               ],
             ),
           ]),
@@ -174,22 +182,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               ],
             ),
           ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/parties',
-              builder: (_, _) => const PartiesScreen(),
-              routes: [
-                _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
-                _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
-                _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
-              ],
-            ),
-          ]),
           StatefulShellBranch(routes: [GoRoute(path: '/more', builder: (_, _) => const MoreScreen())]),
         ],
       ),
       // Full-screen pages pushed over the tabs.
-      _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1')),
+      _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1'), wide: true),
+      // Not a tab: the phone's center button is Sell, so Parties opens from
+      // More (and from the desktop sidebar).
+      _page('/parties', (_) => const PartiesScreen(), routes: [
+        _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
+        _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
+      ]),
       _page('/sales-returns', (_) => const ReturnsListScreen(kind: ReturnKind.sales), routes: [
         _page('new', (s) => NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q'])),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
@@ -240,8 +244,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/online-orders', (_) => const OnlineOrdersScreen(), routes: [
         _page(':id', (s) => OnlineOrderDetailScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/reports', (state) => ReportsScreen(initialRange: _reportRange(state)), routes: [
-        _page('breakdown', _breakdown),
+      _page('/reports', (state) => ReportsScreen(initialRange: _reportRange(state)), wide: true, routes: [
+        _page('breakdown', _breakdown, wide: true),
       ]),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       _page('/warranty', (_) => const WarrantyScreen()),

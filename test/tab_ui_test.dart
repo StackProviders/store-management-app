@@ -16,6 +16,7 @@ import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
 import 'package:store_management_app/features/reports/report_breakdown_screen.dart';
+import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 import 'screens/fixtures.dart';
@@ -169,27 +170,40 @@ void main() {
     testWidgets('says which tab is chosen, and where it sits, to a screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 1 of 5'))), isSemantics(isSelected: true));
-      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 3 of 5'))), isSemantics(isSelected: false));
+      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 1 of 4'))), isSemantics(isSelected: true));
+      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 3 of 4'))), isSemantics(isSelected: false));
 
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 4')));
       await settleApp(tester);
       expect(find.byType(ItemsScreen), findsOneWidget);
-      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 3 of 5'))), isSemantics(isSelected: true));
+      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 3 of 4'))), isSemantics(isSelected: true));
+      semantics.dispose();
+    });
+
+    testWidgets('Sell sits between the tabs as a button, not a fifth tab', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpRoutedApp(tester, routes: routes());
+      // Home, Sales, Items and More: Parties opens from More now.
+      expect(find.bySemanticsLabel(RegExp('of 4')), findsNWidgets(4));
+      expect(tester.getSemantics(find.bySemanticsLabel('Sell')), isSemantics(isButton: true, hasTapAction: true));
+
+      await tester.tap(find.bySemanticsLabel('Sell'));
+      await settleApp(tester);
+      expect(find.byType(PosScreen), findsOneWidget);
       semantics.dispose();
     });
 
     testWidgets('a tab keeps where it was while another is in front', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 4')));
       await settleApp(tester);
       await tester.enterText(find.byType(TextField), 'JBL');
       await tester.pump(const Duration(milliseconds: 400));
 
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 1 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 1 of 4')));
       await settleApp(tester);
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 4')));
       await settleApp(tester);
       expect(_searchText(tester), 'JBL');
       semantics.dispose();
@@ -202,7 +216,7 @@ void main() {
       await settleApp(tester);
       expect(_mainScroll(tester).pixels, greaterThan(0));
 
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 1 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 1 of 4')));
       await settleApp(tester);
       expect(_mainScroll(tester).pixels, 0);
       semantics.dispose();

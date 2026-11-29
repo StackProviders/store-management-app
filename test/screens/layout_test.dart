@@ -14,6 +14,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:store_management_app/app/app_frame.dart';
+import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
@@ -122,11 +125,104 @@ Future<void> expectNoOverflow(
   );
 }
 
+/// Renders the whole app at [location] — router, tab bar (with Sell) or
+/// desktop sidebar — and fails with every layout exception it threw.
+Future<void> expectAppLaysOut(
+  WidgetTester tester,
+  String location, {
+  required List<Object> overrides,
+  double scale = 1.0,
+  Size size = const Size(412, 892),
+  Locale locale = const Locale('en'),
+}) async {
+  final errors = <String>[];
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    final text = details.toString(minLevel: DiagnosticLevel.debug);
+    if (!errors.contains(text)) errors.add(text);
+  };
+  final desktop = size.width >= 1024;
+  final ratio = desktop ? 1.0 : 2.5;
+  tester.view.physicalSize = size * ratio;
+  tester.view.devicePixelRatio = ratio;
+  if (!desktop) {
+    tester.view.padding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+    tester.view.viewPadding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+  }
+  addTearDown(tester.view.reset);
+
+  late GoRouter router;
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides.cast(),
+      child: Consumer(builder: (context, ref, _) {
+        router = ref.watch(routerProvider);
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+          builder: (context, child) {
+            setCurrentL10n(context.l10n);
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+              child: AppSystemUi(child: AppFrame(child: child!)),
+            );
+          },
+        );
+      }),
+    ),
+  );
+  router.go(location);
+  for (var i = 0; i < 10; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  FlutterError.onError = previous;
+
+  expect(
+    errors,
+    isEmpty,
+    reason: '$location at text ${scale}x on ${size.width.toInt()}x${size.height.toInt()} '
+        '(${locale.languageCode}) laid out badly:\n${errors.join('\n')}',
+  );
+}
+
 void main() {
   setUpAll(() async {
     await loadAppFonts();
     demoCatalogItems = items();
     demoCategories = categories();
+  });
+
+  // Navigation itself: the phone's tab bar with Sell in the middle at the
+  // smallest phone and largest text, in Bangla, and the desktop sidebar at
+  // the narrowest window that has one.
+  group('whole app', () {
+    Future<List<Object>> overrides() async => [
+          ...await baseOverrides(routes(), prefs: posDraftPrefs()),
+          catalogProvider.overrideWith(FakeCatalog.new),
+        ];
+    for (final location in ['/home', '/sales', '/items', '/more']) {
+      testWidgets('$location, 320 wide at 2x', (tester) async {
+        await expectAppLaysOut(tester, location, overrides: await overrides(), size: const Size(320, 568), scale: 2.0);
+      });
+      testWidgets('$location, bangla at 1.6x', (tester) async {
+        await expectAppLaysOut(tester, location, overrides: await overrides(), scale: 1.6, locale: const Locale('bn'));
+      });
+    }
+    for (final size in [const Size(1024, 700), const Size(1280, 800)]) {
+      for (final location in ['/home', '/sales', '/items', '/pos', '/purchases', '/more']) {
+        testWidgets('$location, desktop ${size.width.toInt()}', (tester) async {
+          await expectAppLaysOut(tester, location, overrides: await overrides(), size: size);
+        });
+      }
+    }
+    testWidgets('/sales, desktop in bangla at 1.3x', (tester) async {
+      await expectAppLaysOut(tester, '/sales', overrides: await overrides(), size: const Size(1280, 800), scale: 1.3, locale: const Locale('bn'));
+    });
   });
 
   /// Every screen under test, by name, with the overrides it needs.

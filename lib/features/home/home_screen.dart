@@ -18,6 +18,7 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/readable_width.dart';
 import '../../l10n/l10n.dart';
 import '../items/stock_filter.dart';
 
@@ -46,8 +47,13 @@ final _sellerTodayProvider = FutureProvider.autoDispose<(Json, List<Sale>)>((ref
 String _margin(AppLocalizations l10n, double percent) =>
     l10n.marginPercent(formatNumber(percent, digits: percent.abs() < 0.05 ? 0 : 1));
 
-/// Bottom padding so the last card clears the floating tab bar.
-double _bottomPad(BuildContext context) => tabScrollInset(context);
+/// Bottom padding so the last card clears the floating tab bar, on the
+/// phone, the only place there is one.
+double _bottomPad(BuildContext context) => context.isWide ? Insets.xxl : tabScrollInset(context);
+
+/// The widest Home gets on a large monitor: two columns of cards, not a
+/// strip of charts across the whole screen.
+const _desktopHomeWidth = 1240.0;
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -60,11 +66,14 @@ class HomeScreen extends ConsumerWidget {
       // loading skeleton switch them to white over the gradient.
       value: systemOverlayFor(Theme.of(context).brightness),
       child: Scaffold(
-        body: AsyncValueView<StoreContext>(
-          value: storeAsync,
-          onRetry: () => ref.invalidate(storeContextProvider),
-          loading: const _HomeSkeleton(),
-          data: (store) => store.can('report', 'read') ? _Dashboard(store: store) : _SellerHome(store: store),
+        body: ReadableWidth(
+          maxWidth: _desktopHomeWidth,
+          child: AsyncValueView<StoreContext>(
+            value: storeAsync,
+            onRetry: () => ref.invalidate(storeContextProvider),
+            loading: const _HomeSkeleton(),
+            data: (store) => store.can('report', 'read') ? _Dashboard(store: store) : _SellerHome(store: store),
+          ),
         ),
       ),
     );
@@ -99,16 +108,23 @@ class _HomeHeader extends ConsumerWidget {
     final live = ref.watch(liveSyncProvider.select((s) => s.connected));
     final top = MediaQuery.paddingOf(context).top;
     final ids = ['new_sale', 'scan_sell', 'payment_in', 'expense', 'price_check', 'item'];
-    final actions = QuickAction.available(store).where((a) => ids.contains(a.id)).take(4).toList();
+    // Desktop: the sidebar already holds the store, search, bell and
+    // account, and the header is a card on the page rather than a band
+    // under the status bar.
+    final desktop = context.isExpanded;
+    final actions = QuickAction.available(store).where((a) => ids.contains(a.id)).take(desktop ? 6 : 4).toList();
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+    final header = ClipRRect(
+      borderRadius: desktop ? BorderRadius.circular(Radii.lg + 8) : const BorderRadius.vertical(bottom: Radius.circular(32)),
       child: HeroCard(
         radius: 0,
-        padding: EdgeInsets.fromLTRB(Insets.lg, top + Insets.sm, Insets.lg, Insets.xl),
+        padding: desktop
+            ? const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.xl, Insets.xl)
+            : EdgeInsets.fromLTRB(Insets.lg, top + Insets.sm, Insets.lg, Insets.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (!desktop) ...[
             Row(
               children: [
                 const Expanded(child: Align(alignment: Alignment.centerLeft, child: StoreSwitcherTitle(onHero: true))),
@@ -132,6 +148,7 @@ class _HomeHeader extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: Insets.xl),
+            ],
             Row(
               children: [
                 Expanded(
@@ -165,7 +182,25 @@ class _HomeHeader extends ConsumerWidget {
                 style: context.text.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8)),
               ),
             ],
-            if (actions.isNotEmpty) ...[
+            if (actions.isNotEmpty && desktop) ...[
+              const SizedBox(height: Insets.xl),
+              // Together at the left, a fixed width each, not spread across
+              // the window.
+              Wrap(
+                spacing: Insets.sm,
+                runSpacing: Insets.md,
+                children: [
+                  for (var i = 0; i < actions.length; i++)
+                    SizedBox(
+                      width: 104,
+                      child: FadeSlideIn(
+                        index: i,
+                        child: QuickActionTile(action: actions[i], onHero: true, onTap: () => context.push(actions[i].route)),
+                      ),
+                    ),
+                ],
+              ),
+            ] else if (actions.isNotEmpty) ...[
               const SizedBox(height: Insets.xl),
               Row(
                 children: [
@@ -185,6 +220,8 @@ class _HomeHeader extends ConsumerWidget {
         ),
       ),
     );
+    if (!desktop) return header;
+    return Padding(padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0), child: header);
   }
 }
 
@@ -412,7 +449,8 @@ class _Dashboard extends ConsumerWidget {
       header: _HomeHeader(store: store, label: l10n.todaysSales, amount: todaySales, chips: chips),
       body: SliverPadding(
         padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
-        sliver: SliverList.list(
+        sliver: SliverLayoutBuilder(
+          builder: (context, constraints) => SliverList.list(
           children: [
             if (dashboard.hasError && data == null)
               Padding(
@@ -431,22 +469,24 @@ class _Dashboard extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: Insets.lg),
               child: _WarrantyServiceCard(),
             ),
-            if (data != null) ..._sections(context, data),
+            if (data != null) ..._sections(context, data, columns: constraints.crossAxisExtent >= Layout.split),
           ],
+          ),
         ),
       ),
     );
   }
 
   /// What needs doing first (the latest sales, the shelves running short),
-  /// then how the shop is trending.
-  List<Widget> _sections(BuildContext context, Json data) {
+  /// then how the shop is trending. [columns] (desktop) puts the trends on
+  /// the left and what needs doing on the right.
+  List<Widget> _sections(BuildContext context, Json data, {required bool columns}) {
     final l10n = context.l10n;
     final charts = data.obj('charts');
     final lowStock = data.objList('lowStock');
     final recent = data.objList('recentSales');
     Widget padded(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: Insets.lg), child: child);
-    return [
+    final sales = [
       padded(SectionHeader(l10n.recentSales, actionLabel: l10n.seeAll, onAction: () => context.go('/sales'))),
       if (recent.isEmpty)
         padded(AppCard(
@@ -466,6 +506,8 @@ class _Dashboard extends ConsumerWidget {
             ],
           ]),
         )),
+    ];
+    final low = [
       // The card lists what the server counts as at or below its alert
       // level, which takes in everything with nothing left, so "See all"
       // opens both; the shortcuts under it open each on its own.
@@ -496,16 +538,30 @@ class _Dashboard extends ConsumerWidget {
             itemBuilder: (context, i) => FadeSlideIn(index: i, child: _LowStockCard(item: lowStock[i])),
           ),
         ),
+    ];
+    final trends = [
       padded(SectionHeader(l10n.salesLast30Days)),
       padded(FadeSlideIn(child: _SalesBarChart(days: charts.objList('bar'), showProfit: store.viewPurchasePrice))),
       if (charts.objList('area').isNotEmpty) ...[
         padded(SectionHeader(l10n.salesPurchasesExpenses)),
         padded(FadeSlideIn(child: _TrendChart(months: charts.objList('area')))),
       ],
+    ];
+    final split = [
       if (charts.objList('pie').isNotEmpty) ...[
         padded(SectionHeader(l10n.revenueByPaymentStatus)),
         padded(FadeSlideIn(child: _PaymentPie(slices: charts.objList('pie')))),
       ],
+    ];
+    if (!columns) return [...sales, ...low, ...trends, ...split];
+    return [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 3, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...trends, ...split])),
+          Expanded(flex: 2, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...sales, ...low])),
+        ],
+      ),
     ];
   }
 }
@@ -817,7 +873,8 @@ class _Overview extends StatelessWidget {
         tone: Tone.warning,
         label: l10n.customersOwe,
         amount: metrics.money('totalDue'),
-        onTap: () => context.go('/parties'),
+        // A page now, not a tab: pushed, so back returns to Home.
+        onTap: () => context.push('/parties'),
       ),
       _OverviewTile(icon: AppIcons.expense, tone: Tone.danger, label: l10n.expensesMonth, amount: metrics.obj('expenses').money('current')),
       _OverviewTile(icon: AppIcons.purchase, tone: Tone.info, label: l10n.purchasesMonth, amount: metrics.obj('purchases').money('current')),

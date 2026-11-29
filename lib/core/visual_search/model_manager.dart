@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../network/api_exception.dart';
@@ -108,7 +108,12 @@ class VisualModelState {
 final modelStorageProvider = Provider<ModelStorage>((ref) => const ModelStorage());
 
 /// Overridden in tests with a fake manifest host.
-final visualModelConfigProvider = Provider<VisualModelConfig>((ref) => VisualModelConfig.fromEnv());
+///
+/// Off in the browser: the model, its index and ONNX Runtime all live in
+/// files, so photo search there goes to the server, as it does in a build
+/// with no model.
+final visualModelConfigProvider =
+    Provider<VisualModelConfig>((ref) => kIsWeb ? VisualModelConfig.disabled : VisualModelConfig.fromEnv());
 
 class VisualModelController extends Notifier<VisualModelState> {
   /// `visualModel.` keys describe the device, not the signed-in user, so
