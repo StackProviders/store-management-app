@@ -326,8 +326,16 @@ docs/NOTIFICATIONS.md.
 | Golden | `matchesGoldenFile` | Design-system widgets and key screens in light/dark and en/bn |
 | Integration | `integration_test` against a seeded dev server | Sign-in → create item → POS sale → invoice share → return → report |
 
-CI (GitHub Actions): `flutter analyze` → `flutter test` → build APK (PRs) /
-AAB + IPA (tags).
+CI (GitHub Actions, metered on this private repo, so only these start by themselves):
+
+| Event | Runs |
+| --- | --- |
+| Pull request (not docs-only) | `ci.yml`: `flutter analyze`, `flutter test`. A newer push cancels the running check. |
+| Version tag `vX.Y.Z` pushed | `release.yml`: analyze, test, signed APKs → published release, then the Windows installer |
+| Push to `main` | Nothing |
+| By hand (Run workflow) | Any of them; `ios.yml` and `windows.yml` (unsigned iOS build, Windows zip) run only this way |
+
+Releases: README "Publishing an update".
 
 ## 13. Performance checklist
 

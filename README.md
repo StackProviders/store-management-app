@@ -208,11 +208,28 @@ so it reaches every installed copy, including ones from before the banner
 existed. A normal release keeps the previous release's minimum.
 `min_supported_version` overrides both.
 
-1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, push to `main`.
-2. Release from GitHub Actions (**Actions → Release Android → Run workflow**,
-   or `gh workflow run release.yml -f notes="- What changed" -f update_type=important`).
-   Leave `update_type` on `auto` for the usual case, or tick `dry_run` to
-   build and verify without publishing (the APKs are kept as a run artifact).
+1. Bump `version:` in `pubspec.yaml` (e.g. `1.0.2+3`), commit, merge to `main`.
+2. Push a version tag for that commit: `v` and the pubspec version without the
+   build number. That starts **Release Android**, which builds, publishes, and
+   adds the Windows installer:
+
+   ```powershell
+   git fetch origin
+   git tag -a v1.0.2 origin/main -m "- What changed"
+   git push origin v1.0.2
+   ```
+
+   The tag's message becomes the release notes. A plain `git tag v1.0.2 origin/main`
+   (no `-a`/`-m`) uses the commit subjects since the last release instead.
+   `update_type` is `auto`. The run fails in its first seconds if the tag doesn't
+   match `pubspec.yaml` or isn't on `main`; delete it
+   (`git push origin :refs/tags/v1.0.2`, `git tag -d v1.0.2`), fix, tag again.
+
+   Or start it by hand (**Actions → Release Android → Run workflow** on `main`,
+   or `gh workflow run release.yml -f notes="- What changed" -f update_type=important`)
+   to pick `update_type` or `min_supported_version`, or tick `dry_run` to build
+   and verify without publishing (the APKs are kept as a run artifact). The
+   workflow tags the commit itself once the release is live.
 
    Or locally (needs a working `flutter` on the PC):
 
@@ -222,7 +239,14 @@ existed. A normal release keeps the previous release's minimum.
 
    Add `-UpdateType important` (or `normal`) to choose the kind,
    `-MinSupportedVersion 1.0.2` to set the minimum yourself, or `-DryRun` to
-   build and verify without publishing.
+   build and verify without publishing. The script pushes the version tag once
+   the release is live. That push starts Release Android, which sees the
+   version is already released and stops in its first minute (a failed run,
+   nothing built or published).
+
+If a run stops after **Upload to a draft release** (Release Android #37 did:
+billing kept `publish` from starting), **Re-run failed jobs** on that run
+publishes the draft already uploaded, without building again.
 
 Both refuse to publish an APK not signed with the upload key or whose
 `versionCode` isn't the pubspec build number. The workflow needs these

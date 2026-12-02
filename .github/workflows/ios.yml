@@ -3,27 +3,27 @@ name: iOS build
 # Compiles the iOS app without code signing, so iOS breakage shows up even
 # though nobody here builds on a Mac. An unsigned build can't be installed on
 # an iPhone: shipping needs an Apple Developer account, signing secrets and
-# TestFlight / App Store upload (not set up yet). macOS minutes are expensive
-# on private repos, so this runs on demand, on version tags, and when iOS or
-# dependency files change.
+# TestFlight / App Store upload (not set up yet). macOS minutes count ten
+# times on private repos (a run that skips after 10 seconds still bills 10
+# minutes), so this only runs when started by hand (Actions -> iOS build ->
+# Run workflow): not on pull requests, pushes or version tags.
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
-  pull_request:
-    paths:
-      - 'ios/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # ONNX Runtime's Swift package (masicai fork 1.28.0, pulled in by
       # flutter_onnxruntime) also declares an onnxruntime_extensions binary
