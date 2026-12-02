@@ -27,19 +27,19 @@ class _Tab {
   final String? resource;
 }
 
-/// The shell's branches, in router order.
+/// The shell's branches, in router order: Home, Items, Sales, Parties, More.
 final _tabs = [
   _Tab((l) => l.navHome, AppIcons.homeTab, AppIcons.homeTabActive),
+  _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
   _Tab((l) => l.navSales, AppIcons.salesTab, AppIcons.salesTabActive, resource: 'sales'),
   _Tab((l) => l.navParties, AppIcons.partiesTab, AppIcons.partiesTabActive, resource: 'parties'),
-  _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
   _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
 ];
 
 const _homeBranch = 0;
-const _salesBranch = 1;
-const _partiesBranch = 2;
-const _itemsBranch = 3;
+const _itemsBranch = 1;
+const _salesBranch = 2;
+const _partiesBranch = 3;
 
 /// The "+" button's height, folded or not.
 const _fabSize = 52.0;
@@ -96,7 +96,7 @@ final partiesTabTypeProvider = NotifierProvider<PartiesTabType, String>(PartiesT
 /// What the "+" does on the tab in front.
 typedef _FabAction = ({String label, VoidCallback onPressed});
 
-/// Phones: a floating, translucent tab bar (Home · Sales · Parties · Items ·
+/// Phones: a floating, translucent tab bar (Home · Items · Sales · Parties ·
 /// More) with a "+" at the bottom right for the thing each tab adds.
 /// Tablets: a navigation rail and the same "+". Desktop: no navigation of its
 /// own, because `AppFrame`'s sidebar frames every page (docs/UI_UX.md §3).
@@ -737,6 +737,7 @@ class QuickActionGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TileGrid(
         tiles: [for (final action in actions) QuickActionTile(action: action, boxed: true, onTap: () => context.push(action.route))],
+        labels: [for (final action in actions) action.localizedLabel(context.l10n)],
       );
 }
 

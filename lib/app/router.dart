@@ -143,27 +143,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [
             GoRoute(
-              path: '/sales',
-              builder: (_, _) => const SalesListScreen(),
-              routes: [
-                _page(':id', (s) => SaleDetailScreen(id: s.pathParameters['id']!)),
-                _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id']), wide: true),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/parties',
-              builder: (_, _) => const PartiesScreen(),
-              routes: [
-                _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
-                _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
-                _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
               path: '/items',
               builder: (_, _) => const ItemsScreen(),
               routes: [
@@ -190,6 +169,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/serials', (s) => SerialNumbersScreen(itemId: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/sales',
+              builder: (_, _) => const SalesListScreen(),
+              routes: [
+                _page(':id', (s) => SaleDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id']), wide: true),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/parties',
+              builder: (_, _) => const PartiesScreen(),
+              routes: [
+                _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
+                _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
               ],
             ),
           ]),

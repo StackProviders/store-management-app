@@ -19,6 +19,7 @@ import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/readable_width.dart';
+import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
 import '../items/stock_filter.dart';
 
@@ -840,13 +841,12 @@ class _Overview extends ConsumerWidget {
         tone: Tone.primary,
         label: l10n.salesMonth,
         amount: monthSales,
-        footer: Wrap(
-          spacing: 6,
-          runSpacing: 2,
-          crossAxisAlignment: WrapCrossAlignment.center,
+        footer: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             TrendBadge(percent: growth),
-            Text(l10n.vsLastMonthPlain, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
+            const SizedBox(width: 6),
+            Text(l10n.vsLastMonthPlain, maxLines: 1, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
           ],
         ),
         onTap: () => context.go('/sales'),
@@ -883,27 +883,29 @@ class _Overview extends ConsumerWidget {
 }
 
 /// Tiles in rows of the same height, as many columns as the width allows.
+/// Every tile's name is set at one size ([LabelFit]): on one line when they
+/// all fit across a tile (a 360-wide phone, "Purchases (month)" included),
+/// else on two with room for two kept in every tile, so the figures under
+/// them line up across a row.
 class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles});
   final List<_OverviewTile> tiles;
 
-  /// About the width of the longest word in a figure's label ("Customers",
-  /// "কাস্টমারের") at 1×.
-  static const _longestWord = 72.0;
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
-      // One column from 1.5× on a phone: beside its icon, a figure's label
-      // has about 90 points, and a Bangla word broke in half at 1.6×.
+      // One column from 1.5× on a phone.
       final columns = context.isWide
           ? (constraints.maxWidth > 900 ? 4 : 3)
           : (context.textScale >= 1.5 ? 1 : 2);
-      // Where that is still too narrow (a 320-wide phone, 1.3× text on a
-      // 360), the icon goes above the label instead, so no word is split.
       final width = (constraints.maxWidth - Insets.sm * (columns - 1)) / columns;
-      final stacked = width - _OverviewTile.besideIcon < _longestWord * context.textScale;
-      final laidOut = [for (final tile in tiles) tile.withStacked(stacked)];
+      final caption = LabelFit.of(
+        context,
+        [for (final tile in tiles) tile.label],
+        room: width - _OverviewTile.captionInset,
+        style: _OverviewTile.captionStyle(context),
+      );
+      final laidOut = [for (final tile in tiles) tile.withCaption(caption)];
       final rows = <Widget>[];
       for (var start = 0; start < laidOut.length; start += columns) {
         final row = laidOut.sublist(start, (start + columns).clamp(0, laidOut.length));
@@ -929,7 +931,8 @@ class _TileGrid extends StatelessWidget {
   }
 }
 
-/// One figure: what it is, the amount, and a line of context under it.
+/// One figure: what it is across the top, the amount beside its icon, and a
+/// line of context under it.
 class _OverviewTile extends StatelessWidget {
   const _OverviewTile({
     required this.icon,
@@ -938,7 +941,7 @@ class _OverviewTile extends StatelessWidget {
     required this.amount,
     this.footer,
     this.onTap,
-    this.stacked = false,
+    this.caption,
   });
 
   final IconData icon;
@@ -948,27 +951,24 @@ class _OverviewTile extends StatelessWidget {
   final Widget? footer;
   final VoidCallback? onTap;
 
-  /// The icon above the label rather than beside it ([_TileGrid] decides).
-  final bool stacked;
+  /// How [_TileGrid] sets every tile's name, so they match.
+  final LabelFit? caption;
 
-  /// What the side-by-side layout takes from a tile's width before the
-  /// label: padding 12 + 10, the icon 34 and its gap 10, a chevron 14.
-  static const besideIcon = 80.0;
+  /// What a tile's width loses before its name: padding 12 + 10, and the
+  /// chevron 14 with its gap 4 (kept on every tile, so all share one size).
+  static const captionInset = 40.0;
 
-  _OverviewTile withStacked(bool value) => value == stacked
+  static TextStyle captionStyle(BuildContext context) =>
+      context.text.labelMedium!.copyWith(fontSize: 12, color: context.palette.muted, fontWeight: FontWeight.w600, height: 1.2);
+
+  _OverviewTile withCaption(LabelFit value) => value == caption
       ? this
-      : _OverviewTile(icon: icon, tone: tone, label: label, amount: amount, footer: footer, onTap: onTap, stacked: value);
+      : _OverviewTile(icon: icon, tone: tone, label: label, amount: amount, footer: footer, onTap: onTap, caption: value);
 
   @override
   Widget build(BuildContext context) {
     final color = toneColor(context, tone);
-    final chevron = onTap == null ? null : Icon(AppIcons.chevronRight, size: 14, color: context.palette.subtle);
-    final caption = Text(
-      label,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600, height: 1.2),
-    );
+    final name = (caption ?? LabelFit(captionStyle(context))).text(label, textAlign: TextAlign.start, alignment: AlignmentDirectional.centerStart);
     // Shrinks rather than wraps: a lakh-sized figure stays one line on a
     // 320-wide phone.
     final figure = FittedBox(
@@ -981,46 +981,34 @@ class _OverviewTile extends StatelessWidget {
         style: moneyStyle(context.text.titleMedium?.copyWith(fontSize: 17), weight: FontWeight.w800),
       ),
     );
-    // The icon beside the figure rather than above it: a row of two tiles is
-    // about half as tall as it was, so the whole grid fits on one screen.
-    final head = stacked
-        ? [
-            Row(children: [IconTile(icon, color: color, size: 32, radius: 10, iconSize: 17), const Spacer(), ?chevron]),
-            const SizedBox(height: Insets.sm),
-            caption,
-            const SizedBox(height: 2),
-            figure,
-          ]
-        : [
-            Row(
-              children: [
-                IconTile(icon, color: color, size: 34, radius: 11, iconSize: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(children: [Expanded(child: caption), ?chevron]),
-                      const SizedBox(height: 2),
-                      figure,
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ];
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: stacked ? MainAxisAlignment.start : MainAxisAlignment.center,
         children: [
-          ...head,
-          // Under the whole tile, not the figure: a trend badge is wider
-          // than the column beside the icon on a 320-wide phone.
-          if (footer != null) ...[const SizedBox(height: 6), footer!],
+          // The name has the tile's whole width rather than what is left
+          // beside the icon, so it fits on one line.
+          Row(
+            children: [
+              Expanded(child: name),
+              if (onTap != null) ...[const SizedBox(width: 4), Icon(AppIcons.chevronRight, size: 14, color: context.palette.subtle)],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              IconTile(icon, color: color, size: 32, radius: 10, iconSize: 17),
+              const SizedBox(width: 10),
+              Expanded(child: figure),
+            ],
+          ),
+          // One line, set a little smaller where it must be ("−89.7% vs last
+          // month" on a 320-wide phone), never split under its badge.
+          if (footer != null) ...[
+            const SizedBox(height: 8),
+            FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: footer),
+          ],
         ],
       ),
     );
@@ -1033,20 +1021,16 @@ class _OverviewSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget tile() => Container(
-          height: context.scaled(62),
+          height: context.scaled(76),
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(color: context.palette.card, borderRadius: Radii.card),
-          child: const Row(
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SkeletonBox(width: 34, height: 34, radius: 11),
-              SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [SkeletonBox(width: 70, height: 10), SizedBox(height: 7), SkeletonBox(width: 90, height: 16)],
-                ),
-              ),
+              SkeletonBox(width: 80, height: 10),
+              SizedBox(height: 9),
+              Row(children: [SkeletonBox(width: 32, height: 32, radius: 10), SizedBox(width: 10), SkeletonBox(width: 70, height: 16)]),
             ],
           ),
         );

@@ -104,7 +104,7 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 └─────────────────────────────────────┘
 ```
 
-- **Tabs**: Home · Sales · Parties · Items · More. A tab is hidden when the role lacks its `read`. Purchases is not a tab: it opens from More, with its own "New purchase" button.
+- **Tabs**: Home · Items · Sales · Parties · More. A tab is hidden when the role lacks its `read`. Purchases is not a tab: it opens from More, with its own "New purchase" button.
 - **The "+"** (`ContextFab`, `lib/app/shell.dart`) sits at the bottom right, above the bar, and adds the tab's own thing in one tap:
 
   | Tab | "+" |
@@ -121,7 +121,7 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
   - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves.
   - *Settings* (three rows, each with a line of what it holds): **Store settings** (store profile in a sheet, Members and invitations, Categories, Units, Item settings, Invoice settings, Customer SMS, API keys, leave or delete the store), **App settings** (notification settings, lock, theme, language, invoice format and scanning, sync, updates), **Account** (name, email, sign-in methods, devices).
   - Sign out, once. Notifications are the bell, not a row.
-  - Tiles are `MenuTile`s in a `TileGrid` (`lib/core/widgets/tile_grid.dart`, also Home's quick actions): four to a row on a phone, 320 wide included, three past 1.3× text, two past 1.6×, as many as fit on a tablet. A name wraps only between words: when its longest word would not fit the tile, it is set a little smaller (`WordFitText`) instead of being split, so "Purchase returns" and long Bangla words show whole.
+  - Tiles are `MenuTile`s in a `TileGrid` (`lib/core/widgets/tile_grid.dart`, also Home's quick actions): four to a row on a phone, 320 wide included, three past 1.3× text, two past 1.6×, as many as fit on a tablet. A grid sets every name at one size (`LabelFit`): on one line when they all fit at 80% of the 12pt label or more (a 360-wide phone: "Payment out" and "New purchase" at about 10pt). Smaller than that is hard to read, so where they can't all fit (More's "Warranty checker", 320 wide, larger text) the names are set at that 80% size, where most still fit on one line (on a 411-wide phone all but "Warranty checker"), and the rest wrap between words (shrinking to 72% at most so no word is split). Every tile then keeps a two-line area with its name in the middle, so all tiles are one height, icons line up along a row, and a one-line name sits level with a two-line one beside it. Home's Overview sizes its figures' names the same way.
 - **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab pops to its root, or, at the root, scrolls its list to the top (`scrollToTop` in `app/shell.dart`).
 - **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is an equal share of the bar at full height, answers a press at once, and reads "Tab 2 of 5" to a screen reader.
 - **In-screen tabs** (Products | Services, Customers | Suppliers, Received | Paid, a report's breakdown) are `PillTabBar` + `TabBarView` + `KeepAlivePage`: the chosen segment is tinted like the tab bar's indicator and an active chip, each tab can carry an icon and a count badge, the thumb follows a swipe, and each tab keeps its search, filters and scroll while the other is shown. Parties switch on a tap only, because a sideways swipe on a party row calls or collects.
@@ -180,9 +180,9 @@ See ARCHITECTURE.md §14.
 │ (Profit ৳6,200) (12.8% margin) (Returned ৳300)  │   ← today only; 0% margin before the first sale
 └─────────────────────────────────────────────────┘
 Overview
-┌ [↗] Sales (month) ›  ┐ ┌ [◎] Profit (month)   ┐   ← icon beside the figure: a row is about
-│     ৳9.84L           │ │     ৳1.12L           │     half the height of the old tiles
-│ ▲ +12.4% vs last month│ │ 11.4% margin         │
+┌ Sales (month)      › ┐ ┌ Profit (month)       ┐   ← the name on one line across the tile,
+│ [↗] ৳9.84L           │ │ [◎] ৳1.12L           │     the icon beside the figure; every name
+│ ▲ +12.4% vs last month│ │ 11.4% margin         │     one size; the trend line never wraps
 └──────────────────────┘ └──────────────────────┘
 ┌ Cash in hand         ┐ ┌ Customers owe ›      ┐   ← every figure on screen: 2 columns on a
 ┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 from 1.5× text, 3–4 on a tablet;

@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/core/widgets/tile_grid.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/more/more_screen.dart';
@@ -95,6 +96,18 @@ void _expectWholeLabels(WidgetTester tester) {
   }
 }
 
+/// The name [tile] shows, as drawn.
+RenderParagraph _name(WidgetTester tester, Finder tile) =>
+    tester.renderObject<RenderParagraph>(find.descendant(of: tile, matching: find.text(tester.widget<MenuTile>(tile).label)));
+
+/// How many lines [paragraph] takes.
+int _lines(RenderParagraph paragraph) {
+  final one = TextPainter(text: paragraph.text, textScaler: paragraph.textScaler, textDirection: paragraph.textDirection, maxLines: 1)..layout();
+  final lines = (paragraph.size.height / one.height).round();
+  one.dispose();
+  return lines;
+}
+
 StoreContext _seller() => demoStore(owner: false);
 
 void main() {
@@ -168,6 +181,38 @@ void main() {
         await _pump(tester, const MoreScreen(), size: const Size(900, 1400));
         expect(_firstRowLength(tester), 8);
         _expectWholeLabels(tester);
+      });
+    });
+
+    // At 12pt the names filled the tiles, and "Purchase returns" wrapped
+    // beside a one-line "Sales returns", so the rows looked uneven.
+    group('every tile alike', () {
+      for (final (width, scale) in const [(360.0, 1.0), (411.0, 1.0), (360.0, 1.3), (411.0, 1.3), (320.0, 1.0), (320.0, 2.0)]) {
+        testWidgets('${width.round()} wide at ${scale}x: one size, one height, icons and names level', (tester) async {
+          await _pump(tester, const MoreScreen(), size: Size(width, 4000), scale: scale);
+          _expectWholeLabels(tester);
+          final tiles = find.byType(MenuTile);
+          final count = tiles.evaluate().length;
+          final names = [for (var i = 0; i < count; i++) _name(tester, tiles.at(i))];
+          expect({for (final p in names) (p.text as TextSpan).style!.fontSize}, hasLength(1), reason: 'one size');
+          expect({for (var i = 0; i < count; i++) tester.getSize(tiles.at(i)).height}, hasLength(1), reason: 'one height');
+          final rows = <double, List<int>>{};
+          for (var i = 0; i < count; i++) {
+            rows.putIfAbsent(tester.getTopLeft(tiles.at(i)).dy, () => []).add(i);
+          }
+          for (final row in rows.values) {
+            expect({for (final i in row) tester.getTopLeft(find.descendant(of: tiles.at(i), matching: find.byType(IconTile))).dy}, hasLength(1));
+            expect({for (final i in row) (tester.getCenter(find.text(tester.widget<MenuTile>(tiles.at(i)).label)).dy * 10).round()}, hasLength(1));
+          }
+        });
+      }
+
+      testWidgets('on a 411-wide phone the circled names fit on one line, smaller than before', (tester) async {
+        await _pump(tester, const MoreScreen(), size: const Size(411, 2000));
+        for (final label in ['Purchases', 'Payments', 'Expenses', 'Sales returns', 'Purchase returns', 'Online orders', 'Price checker', 'Warranty service', 'Warranty stock']) {
+          expect(_lines(_name(tester, find.widgetWithText(MenuTile, label))), 1, reason: '"$label" wraps');
+        }
+        expect((_name(tester, find.widgetWithText(MenuTile, 'Purchases')).text as TextSpan).style!.fontSize, lessThan(12));
       });
     });
   });

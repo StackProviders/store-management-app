@@ -6,6 +6,7 @@
 // read −100%. These pin what each figure now says when there is nothing to
 // measure.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
@@ -25,7 +26,13 @@ Map<String, Object> _dashboard(Map<String, Object> metrics) {
   return {'data': data};
 }
 
-Future<void> _pumpHome(WidgetTester tester, Map<String, Object> body, {Size size = const Size(412, 2400)}) async {
+Future<void> _pumpHome(
+  WidgetTester tester,
+  Map<String, Object> body, {
+  Size size = const Size(412, 2400),
+  double scale = 1.0,
+  Locale locale = const Locale('en'),
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -34,12 +41,13 @@ Future<void> _pumpHome(WidgetTester tester, Map<String, Object> body, {Size size
     ProviderScope(
       overrides: overrides.cast(),
       child: MaterialApp(
-        theme: buildTheme(Brightness.light),
+        theme: buildTheme(Brightness.light, locale: locale),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) {
           setCurrentL10n(context.l10n);
-          return child!;
+          return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!);
         },
         home: const HomeScreen(),
       ),
@@ -116,6 +124,45 @@ void main() {
       expect(find.text('৳7,198.04'), findsNothing);
       // 7,198.04 of 37,274.
       expect(find.text('19.3% margin'), findsOneWidget);
+    });
+  });
+
+  // On a 360-wide phone "Sales (month)", "Customers owe", "Expenses (month)"
+  // and "Purchases (month)" wrapped beside their icons, and "vs last month"
+  // dropped under its badge.
+  group("the overview's names", () {
+    setUpAll(() async => loadAppFonts());
+
+    List<String> names(Locale locale) {
+      final l = lookupAppLocalizations(locale);
+      return [l.salesMonth, l.profitMonth, l.cashInHand, l.customersOwe, l.expensesMonth, l.purchasesMonth, l.stockValue];
+    }
+
+    for (final locale in const [Locale('en'), Locale('bn')]) {
+      testWidgets('on a 360-wide phone each is on one line, all at one size, and the trend stays on one line (${locale.languageCode})', (tester) async {
+        await _pumpHome(tester, dashboard(), size: const Size(360, 2400), locale: locale);
+        final sizes = <double?>{};
+        for (final name in names(locale)) {
+          final paragraph = tester.renderObject<RenderParagraph>(find.text(name));
+          final one = TextPainter(text: paragraph.text, textScaler: paragraph.textScaler, textDirection: paragraph.textDirection, maxLines: 1)..layout();
+          expect(paragraph.size.height, lessThan(one.height * 1.5), reason: '"$name" wraps');
+          one.dispose();
+          sizes.add((paragraph.text as TextSpan).style!.fontSize);
+        }
+        expect(sizes, hasLength(1));
+
+        final vsLastMonth = find.text(lookupAppLocalizations(locale).vsLastMonthPlain);
+        expect(tester.getCenter(vsLastMonth).dy, closeTo(tester.getCenter(find.byType(TrendBadge)).dy, 1));
+      });
+    }
+
+    testWidgets('where they must wrap (320 wide, 1.3x text), the figures still line up across a row', (tester) async {
+      await _pumpHome(tester, dashboard(), size: const Size(320, 2400), scale: 1.3);
+      expect(tester.takeException(), isNull);
+      // Expenses and Purchases share a row; so do Cash in hand and Customers owe.
+      expect(tester.getCenter(find.text('৳38,400')).dy, closeTo(tester.getCenter(find.text('৳6.12L')).dy, 0.5));
+      expect(tester.getCenter(find.text('৳32,000')).dy, closeTo(tester.getCenter(find.text('৳1.45L')).dy, 0.5));
+      expect(tester.getCenter(find.text('Expenses (month)')).dy, closeTo(tester.getCenter(find.text('Purchases (month)')).dy, 0.1));
     });
   });
 }
