@@ -115,12 +115,13 @@ class _SidebarState extends ConsumerState<_Sidebar> {
   Widget build(BuildContext context) {
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
-    final groups = appMenu(context, ref, withParties: false);
+    final groups = appMenu(context, ref);
+    // In the phone's tab order.
     final main = [
       MenuEntry(l10n.navHome, AppIcons.homeTab, context.colors.primary, '/home'),
       MenuEntry(l10n.navSales, AppIcons.salesTab, context.colors.primary, '/sales', resource: 'sales'),
-      MenuEntry(l10n.navItems, AppIcons.itemsTab, context.colors.primary, '/items', resource: 'items'),
       MenuEntry(l10n.navParties, AppIcons.partiesTab, context.colors.primary, '/parties', resource: 'parties'),
+      MenuEntry(l10n.navItems, AppIcons.itemsTab, context.colors.primary, '/items', resource: 'items'),
     ].where((e) => e.allowedFor(store)).toList();
     final current = _currentEntry([...main, for (final g in groups) ...g.entries], widget.location);
     final canSell = store?.can('sales', 'create') ?? false;

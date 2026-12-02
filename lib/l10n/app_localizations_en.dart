@@ -94,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sell => 'Sell';
 
   @override
-  String get sellHoldForMore => 'New sale · hold for more';
+  String get fabHoldForMore => 'Hold for everything you can add';
 
   @override
   String get selectSaleToView => 'Pick a sale to see it here';

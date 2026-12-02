@@ -340,7 +340,7 @@ AAB + IPA (tags).
 
 ## 14. Desktop readiness (Phase 11)
 
-- Breakpoints: compact < 600 (phone), medium 600–1023 (tablet), expanded ≥ 1024 (desktop). Shell: floating tab bar with Sell → `NavigationRail` → full sidebar (docs/UI_UX.md §3).
+- Breakpoints: compact < 600 (phone), medium 600–1023 (tablet), expanded ≥ 1024 (desktop). Shell: floating five-tab bar with a per-tab "+" → `NavigationRail` with the same "+" → full sidebar (docs/UI_UX.md §3).
 - The sidebar is `AppFrame` in `MaterialApp.router`'s `builder`, above the router, because every page outside the tabs opens on the root navigator and would cover a sidebar kept inside the shell. Being above the router it navigates through `routerProvider` (no `GoRouter.of`, no `Overlay`, so no tooltips or popup menus in it), listens to the router delegate for the open page (deferring a change reported mid-build to the end of the frame), and keeps the pages under a `GlobalKey` so they survive the sidebar appearing.
 - Lists become **master–detail** (`MasterDetail`) when their own width reaches `Layout.split` (900), measured with a `LayoutBuilder` rather than the window. A record in the pane closes itself with `MasterDetail.close` (after a delete), which pops the page when it isn't in a pane.
 - Pages over the tabs are capped at `Layout.readable` by `_page` in the router; `wide: true` opts out.

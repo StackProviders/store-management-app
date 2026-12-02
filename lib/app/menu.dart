@@ -35,10 +35,9 @@ const _orange = Color(0xFFEA580C);
 
 /// Everything off the main tabs, grouped like the web sidebar and filtered
 /// by what the role may open. Groups with nothing left in them are dropped.
-///
-/// [withParties]: the phone has no Parties tab (its center button is Sell),
-/// so Parties leads the list there; the desktop sidebar shows it up top.
-List<MenuGroup> appMenu(BuildContext context, WidgetRef ref, {required bool withParties}) {
+/// Parties isn't here: it is a tab on phones and tablets, and the desktop
+/// sidebar lists it up top with Sales and Items.
+List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
   final store = ref.watch(storeProvider);
   final pendingOrders = ref.watch(pendingOrdersProvider).value ?? 0;
   final l10n = context.l10n;
@@ -47,7 +46,6 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref, {required bool with
 
   final groups = [
     MenuGroup(l10n.groupTransactions, [
-      if (withParties) MenuEntry(l10n.navParties, AppIcons.partiesTab, _pink, '/parties', resource: 'parties'),
       MenuEntry(l10n.purchases, AppIcons.purchase, s.info, '/purchases', resource: 'purchase'),
       MenuEntry(l10n.salesReturns, AppIcons.returns, _orange, '/sales-returns', resource: 'sales'),
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),

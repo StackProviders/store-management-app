@@ -89,12 +89,12 @@ String _greeting(AppLocalizations l10n, String? name) {
 
 // ── Header ─────────────────────────────────────────────────────────────────
 
-/// Gradient header: store switcher + actions, greeting, the headline number
-/// and the four most-used actions. Extends under the status bar.
+/// Gradient header: store switcher + actions, greeting and the headline
+/// number. Extends under the status bar. The create actions are below it, in
+/// [_QuickActions], every one of them rather than the four that fitted here.
 class _HomeHeader extends ConsumerWidget {
-  const _HomeHeader({required this.store, required this.label, required this.amount, this.chips = const [], this.caption});
+  const _HomeHeader({required this.label, required this.amount, this.chips = const [], this.caption});
 
-  final StoreContext store;
   final String label;
   final num? amount;
 
@@ -107,12 +107,10 @@ class _HomeHeader extends ConsumerWidget {
     final user = ref.watch(sessionProvider).user;
     final live = ref.watch(liveSyncProvider.select((s) => s.connected));
     final top = MediaQuery.paddingOf(context).top;
-    final ids = ['new_sale', 'scan_sell', 'payment_in', 'expense', 'price_check', 'item'];
     // Desktop: the sidebar already holds the store, search, bell and
     // account, and the header is a card on the page rather than a band
     // under the status bar.
     final desktop = context.isExpanded;
-    final actions = QuickAction.available(store).where((a) => ids.contains(a.id)).take(desktop ? 6 : 4).toList();
 
     final header = ClipRRect(
       borderRadius: desktop ? BorderRadius.circular(Radii.lg + 8) : const BorderRadius.vertical(bottom: Radius.circular(32)),
@@ -120,7 +118,7 @@ class _HomeHeader extends ConsumerWidget {
         radius: 0,
         padding: desktop
             ? const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.xl, Insets.xl)
-            : EdgeInsets.fromLTRB(Insets.lg, top + Insets.sm, Insets.lg, Insets.xl),
+            : EdgeInsets.fromLTRB(Insets.lg, top + Insets.sm, Insets.lg, Insets.lg + Insets.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -147,7 +145,7 @@ class _HomeHeader extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: Insets.xl),
+            const SizedBox(height: Insets.md),
             ],
             Row(
               children: [
@@ -162,7 +160,7 @@ class _HomeHeader extends ConsumerWidget {
                 if (live) const _LiveDot(),
               ],
             ),
-            const SizedBox(height: Insets.md),
+            const SizedBox(height: Insets.xs),
             Text(label, style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             if (amount == null)
@@ -180,40 +178,6 @@ class _HomeHeader extends ConsumerWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: context.text.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.8)),
-              ),
-            ],
-            if (actions.isNotEmpty && desktop) ...[
-              const SizedBox(height: Insets.xl),
-              // Together at the left, a fixed width each, not spread across
-              // the window.
-              Wrap(
-                spacing: Insets.sm,
-                runSpacing: Insets.md,
-                children: [
-                  for (var i = 0; i < actions.length; i++)
-                    SizedBox(
-                      width: 104,
-                      child: FadeSlideIn(
-                        index: i,
-                        child: QuickActionTile(action: actions[i], onHero: true, onTap: () => context.push(actions[i].route)),
-                      ),
-                    ),
-                ],
-              ),
-            ] else if (actions.isNotEmpty) ...[
-              const SizedBox(height: Insets.xl),
-              Row(
-                children: [
-                  for (var i = 0; i < actions.length; i++)
-                    Expanded(
-                      child: FadeSlideIn(
-                        index: i,
-                        child: QuickActionTile(action: actions[i], onHero: true, onTap: () => context.push(actions[i].route)),
-                      ),
-                    ),
-                  // Keep tiles the same width when fewer than four are allowed.
-                  for (var i = actions.length; i < 4; i++) const Expanded(child: SizedBox()),
-                ],
               ),
             ],
           ],
@@ -446,7 +410,7 @@ class _Dashboard extends ConsumerWidget {
         await ref.read(catalogProvider.notifier).sync();
         return ref.refresh(dashboardProvider.future);
       },
-      header: _HomeHeader(store: store, label: l10n.todaysSales, amount: todaySales, chips: chips),
+      header: _HomeHeader(label: l10n.todaysSales, amount: todaySales, chips: chips),
       body: SliverPadding(
         padding: EdgeInsets.fromLTRB(0, 0, 0, _bottomPad(context)),
         sliver: SliverLayoutBuilder(
@@ -457,6 +421,7 @@ class _Dashboard extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
                 child: ErrorView(error: dashboard.error!, onRetry: () => ref.invalidate(dashboardProvider), compact: true),
               ),
+            // The figures first, then what to do about them.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
               child: SectionHeader(l10n.homeOverview, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.md)),
@@ -464,6 +429,10 @@ class _Dashboard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
               child: metrics == null ? const _OverviewSkeleton() : _Overview(metrics: metrics, showProfit: store.viewPurchasePrice),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+              child: _QuickActions(store: store),
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -594,6 +563,32 @@ class _HeroPill extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// Create sheet actions Home leaves out. Price check looks a price up rather
+/// than records anything; it stays in the sheet and under More → Tools, and
+/// without it the eight others make two full rows on a phone.
+const _notOnHome = {'price_check'};
+
+/// "Quick actions": what the create sheet offers (but [_notOnHome]), on Home
+/// itself and for the same roles, each on its own card. Nothing at all for a
+/// role that may create nothing.
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.store});
+  final StoreContext store;
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = QuickAction.available(store).where((a) => !_notOnHome.contains(a.id)).toList();
+    if (actions.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(context.l10n.quickActionsTitle, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.md)),
+        QuickActionGrid(actions: actions),
+      ],
     );
   }
 }
@@ -820,16 +815,16 @@ class _LowStockCard extends StatelessWidget {
 ///
 /// It was a sideways strip, which on a phone showed two tiles and a half
 /// ("Customers ৳12,49…") and hid the rest behind a swipe nobody knew to make.
-/// Two columns on a phone, one once the text is very large, three or four on
+/// Two columns on a phone, one from 1.5× text, three or four on
 /// a tablet; tiles in a row share a height, and an odd tile out takes the
 /// whole last row.
-class _Overview extends StatelessWidget {
+class _Overview extends ConsumerWidget {
   const _Overview({required this.metrics, required this.showProfit});
   final Json metrics;
   final bool showProfit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final revenue = metrics.obj('revenue');
     final monthSales = revenue.money('current');
@@ -839,7 +834,7 @@ class _Overview extends StatelessWidget {
     final growth = monthSales <= 0 || !rawGrowth.isFinite ? 0.0 : rawGrowth;
     final monthProfit = revenue.money('profit');
 
-    final tiles = <Widget>[
+    final tiles = <_OverviewTile>[
       _OverviewTile(
         icon: AppIcons.trendUp,
         tone: Tone.primary,
@@ -873,8 +868,11 @@ class _Overview extends StatelessWidget {
         tone: Tone.warning,
         label: l10n.customersOwe,
         amount: metrics.money('totalDue'),
-        // A page now, not a tab: pushed, so back returns to Home.
-        onTap: () => context.push('/parties'),
+        // The Parties tab, on its Customers list.
+        onTap: () {
+          ref.read(partiesTabTypeProvider.notifier).set('customer');
+          context.go('/parties');
+        },
       ),
       _OverviewTile(icon: AppIcons.expense, tone: Tone.danger, label: l10n.expensesMonth, amount: metrics.obj('expenses').money('current')),
       _OverviewTile(icon: AppIcons.purchase, tone: Tone.info, label: l10n.purchasesMonth, amount: metrics.obj('purchases').money('current')),
@@ -887,17 +885,28 @@ class _Overview extends StatelessWidget {
 /// Tiles in rows of the same height, as many columns as the width allows.
 class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles});
-  final List<Widget> tiles;
+  final List<_OverviewTile> tiles;
+
+  /// About the width of the longest word in a figure's label ("Customers",
+  /// "কাস্টমারের") at 1×.
+  static const _longestWord = 72.0;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
+      // One column from 1.5× on a phone: beside its icon, a figure's label
+      // has about 90 points, and a Bangla word broke in half at 1.6×.
       final columns = context.isWide
           ? (constraints.maxWidth > 900 ? 4 : 3)
-          : (context.textScale > 1.6 ? 1 : 2);
+          : (context.textScale >= 1.5 ? 1 : 2);
+      // Where that is still too narrow (a 320-wide phone, 1.3× text on a
+      // 360), the icon goes above the label instead, so no word is split.
+      final width = (constraints.maxWidth - Insets.sm * (columns - 1)) / columns;
+      final stacked = width - _OverviewTile.besideIcon < _longestWord * context.textScale;
+      final laidOut = [for (final tile in tiles) tile.withStacked(stacked)];
       final rows = <Widget>[];
-      for (var start = 0; start < tiles.length; start += columns) {
-        final row = tiles.sublist(start, (start + columns).clamp(0, tiles.length));
+      for (var start = 0; start < laidOut.length; start += columns) {
+        final row = laidOut.sublist(start, (start + columns).clamp(0, laidOut.length));
         rows.add(IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -922,7 +931,15 @@ class _TileGrid extends StatelessWidget {
 
 /// One figure: what it is, the amount, and a line of context under it.
 class _OverviewTile extends StatelessWidget {
-  const _OverviewTile({required this.icon, required this.tone, required this.label, required this.amount, this.footer, this.onTap});
+  const _OverviewTile({
+    required this.icon,
+    required this.tone,
+    required this.label,
+    required this.amount,
+    this.footer,
+    this.onTap,
+    this.stacked = false,
+  });
 
   final IconData icon;
   final Tone tone;
@@ -931,41 +948,79 @@ class _OverviewTile extends StatelessWidget {
   final Widget? footer;
   final VoidCallback? onTap;
 
+  /// The icon above the label rather than beside it ([_TileGrid] decides).
+  final bool stacked;
+
+  /// What the side-by-side layout takes from a tile's width before the
+  /// label: padding 12 + 10, the icon 34 and its gap 10, a chevron 14.
+  static const besideIcon = 80.0;
+
+  _OverviewTile withStacked(bool value) => value == stacked
+      ? this
+      : _OverviewTile(icon: icon, tone: tone, label: label, amount: amount, footer: footer, onTap: onTap, stacked: value);
+
   @override
   Widget build(BuildContext context) {
     final color = toneColor(context, tone);
+    final chevron = onTap == null ? null : Icon(AppIcons.chevronRight, size: 14, color: context.palette.subtle);
+    final caption = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600, height: 1.2),
+    );
+    // Shrinks rather than wraps: a lakh-sized figure stays one line on a
+    // 320-wide phone.
+    final figure = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        // Whole taka at a glance; the paisa are on the screens behind.
+        formatMoneyCompact(amount.round()),
+        maxLines: 1,
+        style: moneyStyle(context.text.titleMedium?.copyWith(fontSize: 17), weight: FontWeight.w800),
+      ),
+    );
+    // The icon beside the figure rather than above it: a row of two tiles is
+    // about half as tall as it was, so the whole grid fits on one screen.
+    final head = stacked
+        ? [
+            Row(children: [IconTile(icon, color: color, size: 32, radius: 10, iconSize: 17), const Spacer(), ?chevron]),
+            const SizedBox(height: Insets.sm),
+            caption,
+            const SizedBox(height: 2),
+            figure,
+          ]
+        : [
+            Row(
+              children: [
+                IconTile(icon, color: color, size: 34, radius: 11, iconSize: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(children: [Expanded(child: caption), ?chevron]),
+                      const SizedBox(height: 2),
+                      figure,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ];
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: stacked ? MainAxisAlignment.start : MainAxisAlignment.center,
         children: [
-          Row(children: [
-            IconTile(icon, color: color, size: 32, radius: 10, iconSize: 17),
-            const Spacer(),
-            if (onTap != null) Icon(AppIcons.chevronRight, size: 14, color: context.palette.subtle),
-          ]),
-          const SizedBox(height: 10),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          // Shrinks rather than wraps: a lakh-sized figure stays one line on
-          // a 320-wide phone.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              // Whole taka at a glance; the paisa are on the screens behind.
-              formatMoneyCompact(amount.round()),
-              maxLines: 1,
-              style: moneyStyle(context.text.titleLarge, weight: FontWeight.w800),
-            ),
-          ),
-          if (footer != null) ...[const Spacer(), const SizedBox(height: 6), footer!],
+          ...head,
+          // Under the whole tile, not the figure: a trend badge is wider
+          // than the column beside the icon on a 320-wide phone.
+          if (footer != null) ...[const SizedBox(height: 6), footer!],
         ],
       ),
     );
@@ -978,12 +1033,21 @@ class _OverviewSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget tile() => Container(
-          height: context.scaled(118),
-          padding: const EdgeInsets.all(14),
+          height: context.scaled(62),
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(color: context.palette.card, borderRadius: Radii.card),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [SkeletonBox(width: 32, height: 32, radius: 10), Spacer(), SkeletonBox(width: 80, height: 11), SizedBox(height: 8), SkeletonBox(width: 110, height: 18)],
+          child: const Row(
+            children: [
+              SkeletonBox(width: 34, height: 34, radius: 11),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [SkeletonBox(width: 70, height: 10), SizedBox(height: 7), SkeletonBox(width: 90, height: 16)],
+                ),
+              ),
+            ],
           ),
         );
     return Shimmer(
@@ -1013,7 +1077,7 @@ class _HomeSkeleton extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              height: context.scaled(300) + MediaQuery.paddingOf(context).top,
+              height: context.scaled(200) + MediaQuery.paddingOf(context).top,
               decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
             ),
             const SizedBox(height: Insets.lg),
@@ -1335,7 +1399,6 @@ class _SellerHome extends ConsumerWidget {
         return ref.refresh(_sellerTodayProvider.future);
       },
       header: _HomeHeader(
-        store: store,
         label: l10n.mySalesToday,
         // Net of what came back today (server), like the owner's figure.
         amount: summary?.money('netSalesAmount', summary.money('totalSalesAmount')),
@@ -1350,6 +1413,7 @@ class _SellerHome extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
         sliver: SliverList.list(
           children: [
+            _QuickActions(store: store),
             const _WarrantyServiceCard(),
             if (today.hasError && today.value == null)
               Padding(

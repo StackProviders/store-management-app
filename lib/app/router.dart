@@ -153,6 +153,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
+              path: '/parties',
+              builder: (_, _) => const PartiesScreen(),
+              routes: [
+                _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
+                _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
+                _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
               path: '/items',
               builder: (_, _) => const ItemsScreen(),
               routes: [
@@ -187,13 +198,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Full-screen pages pushed over the tabs.
       _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1'), wide: true),
-      // Not a tab: the phone's center button is Sell, so Parties opens from
-      // More (and from the desktop sidebar).
-      _page('/parties', (_) => const PartiesScreen(), routes: [
-        _page('new', (s) => PartyFormScreen(initialType: s.uri.queryParameters['type'] ?? 'customer')),
-        _page(':id', (s) => PartyDetailScreen(id: s.pathParameters['id']!)),
-        _page(':id/edit', (s) => PartyFormScreen(editId: s.pathParameters['id'])),
-      ]),
       _page('/sales-returns', (_) => const ReturnsListScreen(kind: ReturnKind.sales), routes: [
         _page('new', (s) => NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q'])),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),

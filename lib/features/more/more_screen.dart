@@ -26,8 +26,7 @@ class MoreScreen extends ConsumerWidget {
     final device = ref.watch(deviceProfileProvider);
     final l10n = context.l10n;
     final s = context.status;
-    // The desktop sidebar already lists Parties next to Sales and Items.
-    final visibleGroups = appMenu(context, ref, withParties: !context.isExpanded);
+    final visibleGroups = appMenu(context, ref);
 
     return ReadableWidth(child: Scaffold(
       appBar: AppBar(

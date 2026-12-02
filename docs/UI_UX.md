@@ -90,7 +90,7 @@ Cupertino page transitions. Everything respects the OS "reduce motion" setting.
 
 Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 1024).
 
-### Phone (compact): bottom tabs with a center Sell button
+### Phone (compact): five bottom tabs and a "+" for each tab's own thing
 
 ```
 ┌─────────────────────────────────────┐
@@ -98,28 +98,37 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 │                                     │
 │              content                │
 │                                     │
-│                ( 🛒 )               │  ← Sell, raised above the bar
+│                     [ + New sale ]  │  ← the "+": what this tab adds
 ├─────────────────────────────────────┤
-│  🏠 Home   🧾 Sales   Sell   📦 Items   ☰ More │
+│ 🏠 Home  🧾 Sales  👥 Parties  📦 Items  ☰ More │
 └─────────────────────────────────────┘
 ```
 
-- **Sell** (`SellButton`, `lib/app/shell.dart`) opens New sale in one tap from any tab; a long press opens the full create sheet (payment in/out, expense, purchase, item, party). It sinks into the bar while pressed, with a firm haptic. A role that can't sell gets the bar without it and the "+" create button instead.
-- **Tabs** are hidden when the role lacks `read`. Parties is not a tab: it leads the More list and opens as a page (`/parties`).
+- **Tabs**: Home · Sales · Parties · Items · More. A tab is hidden when the role lacks its `read`. Purchases is not a tab: it opens from More, with its own "New purchase" button.
+- **The "+"** (`ContextFab`, `lib/app/shell.dart`) sits at the bottom right, above the bar, and adds the tab's own thing in one tap:
+
+  | Tab | "+" |
+  | --- | --- |
+  | Home, Sales | New sale |
+  | Parties | Add customer or Add supplier, whichever list is showing |
+  | Items | Add item |
+  | More | none |
+
+  A long press opens the whole create sheet (§4). Where the role may not add the tab's own thing, the "+" reads "Create" and opens that sheet with what it may add. Scrolling a list down folds it to just the "+", so it covers less of the rows; scrolling back up, or changing tab, opens it again. Tab lists end `tabScrollInset` above the bottom, so their last row scrolls clear of both the bar and the "+".
 - **More** is a grouped menu, mirroring the web sidebar groups. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar:
-  - *Transactions*: Parties (phone only), Purchases, Sales returns, Purchase returns, Payments in / out, Expenses, Loans
+  - *Transactions*: Purchases, Sales returns, Purchase returns, Payments in / out, Expenses, Loans
   - *Tools*: Price checker, Warranty checker, Warranty service, Warranty stock
   - *Online store*: Online orders (badge)
   - *Workspace*: Staff, Leaves, Reports
   - *Store*: Store settings, Members, Categories, Units, Item settings, Invoice settings, SMS settings
   - *You*: Account, Notifications, Notification settings, Devices, App settings
 - **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab pops to its root, or, at the root, scrolls its list to the top (`scrollToTop` in `app/shell.dart`).
-- **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is an equal share of the bar at full height, answers a press at once, and reads "Tab 2 of 4" to a screen reader (Sell is a button, not a tab).
+- **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is an equal share of the bar at full height, answers a press at once, and reads "Tab 2 of 5" to a screen reader.
 - **In-screen tabs** (Products | Services, Customers | Suppliers, Received | Paid, a report's breakdown) are `PillTabBar` + `TabBarView` + `KeepAlivePage`: the chosen segment is tinted like the tab bar's indicator and an active chip, each tab can carry an icon and a count badge, the thumb follows a swipe, and each tab keeps its search, filters and scroll while the other is shown. Parties switch on a tap only, because a sideways swipe on a party row calls or collects.
 
 ### Tablet (medium)
 
-`NavigationRail` with Sell on top; pages open over it.
+A `NavigationRail` with the same five tabs and the same "+" at the bottom right; pages open over it.
 
 ### Desktop and browser (expanded): sidebar and split view
 
@@ -130,18 +139,18 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 │ [ Search   ] │ Customer   Date  Amount  St. │ lines…           │
 │ Home         │ Karim T.   3h    ৳24,500 Paid│ payment…         │
 │ Sales      ◀ │▌Nusrat J.  9h    ৳15,800 Part│                  │
-│ Items        │ …                            │ [Share][Collect] │
-│ Parties      │                              │                  │
+│ Parties      │ …                            │ [Share][Collect] │
+│ Items        │                              │                  │
 │ TRANSACTIONS │                              │                  │
 │  Purchases…  │                              │                  │
 │ 👤 Rahim  🔔 │                              │                  │
 └──────────────┴──────────────────────────────┴──────────────────┘
 ```
 
-- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages, then the menu groups (collapsible; the group holding the open page starts open), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
+- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages (in the phone's tab order), then the menu groups (collapsible; the group holding the open page starts open), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
 - **Lists become master–detail** (`MasterDetail`, `lib/core/widgets/master_detail.dart`) once the content is `Layout.split` (900) wide: Sales as a table with the sale open beside it, Items with the item beside it. Rows call `MasterDetail.open`, which pushes the page instead on a phone. Right-click on a sales row opens its actions.
 - **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right.
-- **Home** is an inset header with all its quick actions together, then the figures in a grid and the sections in two columns (charts and low stock; recent sales and the payment split).
+- **Home** is an inset header, the figures in a grid, the quick actions in one row of cards, then the sections in two columns (charts and low stock; recent sales and the payment split).
 - **Other pages stay readable**: every page opened over the tabs is centered at no more than `Layout.readable` (880) unless it is built for the whole window (`_page(wide: true)`: New sale, reports).
 
 See ARCHITECTURE.md §14.
@@ -150,10 +159,10 @@ See ARCHITECTURE.md §14.
 
 | Entry point | Actions (permission-filtered) |
 | --- | --- |
-| **Sell button** (phone tab bar, tablet rail) | Tap: New sale. Long press: the create sheet below |
-| **Create sheet** (Sell long press; the "+" for roles that can't sell) | New sale · Scan item · Payment in · Payment out · Add expense · New purchase · Add item · Add party |
+| **The "+"** (phone and tablet, bottom right) | Tap: the tab's own thing (§3: New sale, Add customer / supplier, Add item). Long press: the create sheet below |
+| **Create sheet** (the "+" long press; its tap where the role may not add the tab's own thing) | New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party · Price check (`QuickAction.all`, `lib/app/shell.dart`) |
 | **Sidebar New sale** (desktop) | New sale |
-| **Home quick grid** (2×3) | New sale · Scan · Price check · Payment in · Add expense · Add item |
+| **Home "Quick actions"** (`QuickActionGrid`, under the Overview) | The create sheet's list but Price check (a lookup; it stays in the sheet and More → Tools), in its order and colours, each on its own card: two rows of 4 on a phone, 320 wide included (3 to a row past 1.3× text, 2 past 1.6×), 4 + 4 on a tablet, one row on desktop. Seller home too. |
 | **App-icon long-press** (`quick_actions`) | New sale · Scan & sell · Price check · Add expense |
 | **Swipe on list rows** | Parties: call / WhatsApp / collect. Sales: share invoice / collect due. Expenses: delete (undo). |
 | **Long-press on rows** | Context sheet: view, edit, share, duplicate (sale/purchase), delete |
@@ -169,16 +178,18 @@ See ARCHITECTURE.md §14.
 │ Today's sales                                   │
 │ ৳ 48,500                                        │
 │ (Profit ৳6,200) (12.8% margin) (Returned ৳300)  │   ← today only; 0% margin before the first sale
-│ [New sale] [Scan & sell] [Payment in] [Expense] │
 └─────────────────────────────────────────────────┘
 Overview
-┌ Sales (month) ›      ┐ ┌ Profit (month)       ┐
-│ ৳9,84,000            │ │ ৳1,12,300            │
+┌ [↗] Sales (month) ›  ┐ ┌ [◎] Profit (month)   ┐   ← icon beside the figure: a row is about
+│     ৳9.84L           │ │     ৳1.12L           │     half the height of the old tiles
 │ ▲ +12.4% vs last month│ │ 11.4% margin         │
 └──────────────────────┘ └──────────────────────┘
 ┌ Cash in hand         ┐ ┌ Customers owe ›      ┐   ← every figure on screen: 2 columns on a
-┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 past 1.6× text, 3–4 on a tablet;
+┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 from 1.5× text, 3–4 on a tablet;
 ┌ Stock value                                    ┐     an odd tile out takes the whole row
+Quick actions                                          ← the create sheet's actions the role may use
+┌New sale┐ ┌Scan & sell┐ ┌Payment in┐ ┌Payment out┐     (`can(resource, action)`) but Price check,
+┌Add expense┐ ┌New purchase┐ ┌Add item┐ ┌Add party┐     each on a card: two rows
 Recent sales                                     See all ›
 Low stock · (1 out of stock ›) (2 running low ›) See all ›
 Sales — last 30 days (bar) · Sales · purchases · expenses (area) · Payment status (pie)
@@ -191,7 +202,7 @@ against (no sales today, none yet this month) reads **0%**, never NaN, ∞ or
 −100%, and a 0% trend badge is grey with a dash rather than a green arrow.
 Things to act on (recent sales, low stock) come before the charts.
 
-**Seller home:** greeting, "My sales today" card, quick grid, recent own sales,
+**Seller home:** greeting, "My sales today" card, quick actions (only a seller's), recent own sales,
 and low stock only if `items:read` (that endpoint is used, not the dashboard).
 
 ### 5.2 New sale (POS): the most important screen

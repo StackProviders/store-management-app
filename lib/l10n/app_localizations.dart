@@ -266,11 +266,11 @@ abstract class AppLocalizations {
   /// **'Sell'**
   String get sell;
 
-  /// No description provided for @sellHoldForMore.
+  /// No description provided for @fabHoldForMore.
   ///
   /// In en, this message translates to:
-  /// **'New sale · hold for more'**
-  String get sellHoldForMore;
+  /// **'Hold for everything you can add'**
+  String get fabHoldForMore;
 
   /// No description provided for @selectSaleToView.
   ///
