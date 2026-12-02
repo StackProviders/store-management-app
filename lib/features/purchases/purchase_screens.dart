@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +11,9 @@ import '../../core/catalog.dart';
 import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -20,6 +24,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/qty_stepper.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
@@ -374,6 +379,10 @@ class PurchaseDetailScreen extends ConsumerWidget {
 }
 
 // ── Form ───────────────────────────────────────────────────────────────────
+//
+// Laid out like New sale (docs/UI_UX.md §5.2): who and which bill in one card
+// at the top, then search and scan, then one compact card per item, with the
+// optional discount and notes folded away and the total in the sticky bar.
 
 class _PurchaseLine {
   _PurchaseLine({required this.item, required this.costPrice, this.quantity = 1, this.useSecondaryUnit = false, List<String>? serials, this.variantId}) : serials = serials ?? [];
@@ -390,7 +399,6 @@ class _PurchaseLine {
   /// serial received is bound to it (docs/VARIANT_STOCK_PLAN.md).
   String? variantId;
   late final costController = TextEditingController(text: moneyInputText(costPrice));
-  late final qtyController = TextEditingController(text: quantityInputText(quantity));
 
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
@@ -401,6 +409,35 @@ class _PurchaseLine {
 
   /// True while this line still has to say which combination it buys.
   bool get needsVariant => item.countsByOption && variant == null;
+
+  /// A serial-tracked line counts its units by their serials, so until one is
+  /// scanned in it receives nothing and comes to ৳0.
+  bool get needsSerials => item.serialNoTracking && serials.isEmpty;
+
+  /// The cost per primary unit from before the line switched to the smaller
+  /// unit, so switching back gives the exact figure again rather than one
+  /// rounded twice (৳100 a box split three ways and multiplied back is ৳99.99).
+  Money? _costBeforeSplit;
+
+  /// Switches between the item's two units, converting the cost with them as
+  /// the web form does: ৳2,400 a coil of 100 m is ৳24 a metre, not ৳2,400.
+  /// The cost is per whichever unit the line uses (the server multiplies it
+  /// by the quantity as it stands).
+  void toggleUnit() {
+    final rate = item.conversionRate ?? 0;
+    if (rate > 0) {
+      if (!useSecondaryUnit) {
+        _costBeforeSplit = costPrice;
+        costPrice = roundMoney(costPrice / rate);
+      } else {
+        final before = _costBeforeSplit;
+        costPrice = before != null && roundMoney(before / rate) == costPrice ? before : roundMoney(costPrice * rate);
+        _costBeforeSplit = null;
+      }
+      costController.text = moneyInputText(costPrice);
+    }
+    useSecondaryUnit = !useSecondaryUnit;
+  }
 }
 
 class PurchaseFormScreen extends ConsumerStatefulWidget {
@@ -426,9 +463,30 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   bool _loading = false;
   final _key = IdempotencyKey();
 
+  /// The bill number and date, folded into one line until tapped: most bills
+  /// are today's, and many have no number of their own.
+  bool _billOpen = false;
+
+  /// Discount and notes, folded until wanted. An edited purchase that has
+  /// either opens with them showing.
+  bool _extrasOpen = false;
+
   bool get _isEdit => widget.editId != null;
   Money get _subtotal => roundMoney(_lines.fold<double>(0, (s, l) => s + l.total));
   Money get _total => roundMoney(math.max(0, _subtotal - _discount));
+
+  /// What still stands between this bill and saving it. Shown above the
+  /// button, so the shop sees why before tapping rather than after.
+  String? get _blocker {
+    final l10n = context.l10n;
+    final noSerials = _lines.where((l) => l.needsSerials).length;
+    if (noSerials > 0) return l10n.itemsNeedSerials(noSerials);
+    final noQuantity = _lines.where((l) => l.quantity <= 0).length;
+    if (noQuantity > 0) return l10n.itemsNeedQuantity(noQuantity);
+    final noVariant = _lines.where((l) => l.needsVariant).firstOrNull;
+    if (noVariant != null) return l10n.chooseCombination(variantFieldList(noVariant.item.variantFields));
+    return null;
+  }
 
   @override
   void initState() {
@@ -473,6 +531,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       _discount = p.discount;
       _discountController.text = p.discount == 0 ? '' : moneyInputText(p.discount);
       _date = p.invoiceDate ?? p.createdAt ?? DateTime.now();
+      _extrasOpen = p.discount != 0 || _notes.text.trim().isNotEmpty;
       rememberPristine();
     } catch (error) {
       if (mounted) showError(context, error);
@@ -480,7 +539,13 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _add(Item item) async {
+  /// Puts [item] on the bill, or one more of it on its line.
+  ///
+  /// A serial-tracked item goes straight on to scanning its units in, unless
+  /// [scanSerials] is false: from the item scanner a second camera would open
+  /// over the first, so its line says what is left to do instead. Returns
+  /// false when the shop backed out of choosing a combination.
+  Future<bool> _add(Item item, {bool scanSerials = true}) async {
     // An item counted by option is bought one combination per line: the
     // server has to know which units are arriving before any stock moves.
     String? variantId;
@@ -494,18 +559,16 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
               subtitle: context.l10n.oneLinePerCombination(variantFieldList(item.variantFields)),
               storeFields: ref.read(storeProvider)?.itemSettings.customFields ?? const [],
             );
-      if (picked == null || !mounted) return;
+      if (picked == null || !mounted) return false;
       variantId = picked.id;
     }
+    unawaited(HapticFeedback.selectionClick());
     final existing = _lines
         .where((l) => l.item.id == item.id && (!item.countsByOption || l.variantId == variantId))
         .firstOrNull;
     setState(() {
       if (existing != null) {
-        if (!item.serialNoTracking) {
-          existing.quantity = roundQty(existing.quantity + 1);
-          existing.qtyController.text = quantityInputText(existing.quantity);
-        }
+        if (!item.serialNoTracking) existing.quantity = roundQty(existing.quantity + 1);
       } else {
         _lines.add(_PurchaseLine(
           item: item,
@@ -516,7 +579,116 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       }
     });
     final line = existing ?? _lines.last;
-    if (item.serialNoTracking) await _receiveSerials(line);
+    if (item.serialNoTracking && scanSerials) await _receiveSerials(line);
+    return true;
+  }
+
+  Future<void> _pickItem() async {
+    final item = await pickItem(context, type: 'product', activeOnly: false, allowCreate: true);
+    if (item != null && mounted) await _add(item);
+  }
+
+  Future<void> _pickSupplier() async {
+    final party = await pickParty(context, type: 'supplier', title: context.l10n.supplier);
+    if (party != null && mounted) setState(() => _supplier = party);
+  }
+
+  /// Item barcodes, one after another, each adding its item to the bill.
+  Future<void> _scanItems() => scanContinuous(context, title: context.l10n.scanItems, hint: context.l10n.scanItemBarcodes, onScan: _handleScan);
+
+  /// A scanned code: an item code adds its item. A serial number already on
+  /// the books is a unit the shop holds, not one arriving now, so it is
+  /// refused here; new units' serials are scanned on their own line.
+  Future<ScanOutcome> _handleScan(String code) async {
+    final ScanMatch? match;
+    try {
+      match = await resolveScannedCode(ref, code);
+    } on ApiException catch (error) {
+      return ScanOutcome.rejected(ScanReject.failed, message: errorMessage(error));
+    }
+    if (!mounted) return const ScanOutcome.rejected(ScanReject.failed);
+    if (match == null) {
+      _offerCreate(code);
+      return ScanOutcome.rejected(ScanReject.notFound, message: context.l10n.noItemForCode(code));
+    }
+    if (match.serial != null) {
+      return ScanOutcome.rejected(ScanReject.alreadyExists, message: context.l10n.serialAlreadyExists(match.serial!));
+    }
+    final item = match.item;
+    if (!await _add(item, scanSerials: false)) return const ScanOutcome.rejected(ScanReject.failed);
+    if (!mounted) return const ScanOutcome.accepted();
+    return ScanOutcome.accepted(message: item.serialNoTracking ? context.l10n.scanSerialsOnBill(item.name) : null);
+  }
+
+  /// Unknown code: offer to create the item with it (docs/UI_UX.md §5.6).
+  void _offerCreate(String code) {
+    final canCreate = ref.read(storeProvider)?.can('items', 'create') ?? false;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.noItemForCode(code)),
+        action: canCreate
+            ? SnackBarAction(
+                label: context.l10n.createItem,
+                onPressed: () async {
+                  await context.push('/items/new?code=${Uri.encodeComponent(code)}');
+                  await ref.read(catalogProvider.notifier).sync();
+                  final created = ref.read(catalogProvider).byCode(code);
+                  if (created != null && mounted) await _add(created);
+                },
+              )
+            : null,
+      ));
+  }
+
+  /// Takes a line off the bill, with Undo: a line can hold dozens of scanned
+  /// serials, and a swipe is easy to make by accident.
+  void _removeLine(_PurchaseLine line) {
+    final index = _lines.indexOf(line);
+    setState(() => _lines.remove(line));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.removedItem(line.item.name)),
+        action: SnackBarAction(label: context.l10n.undo, onPressed: () => setState(() => _lines.insert(index.clamp(0, _lines.length), line))),
+      ));
+  }
+
+  /// The line's cost, typed in a sheet so the bill stays one compact card per
+  /// item. The sheet also takes the line off.
+  Future<void> _editLine(_PurchaseLine line) async {
+    final remove = await showAppSheet<bool>(
+      context,
+      title: line.item.name,
+      subtitle: line.variant?.label,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.sm, Insets.xl, Insets.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MoneyField(
+              controller: line.costController,
+              label: sheetContext.l10n.costPer(line.unitName ?? sheetContext.l10n.unit),
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onChanged: (v) => setState(() => line.costPrice = v),
+            ),
+            const SizedBox(height: Insets.lg),
+            Row(children: [
+              TextButton.icon(
+                onPressed: () => Navigator.pop(sheetContext, true),
+                style: TextButton.styleFrom(foregroundColor: sheetContext.status.danger),
+                icon: const Icon(AppIcons.delete, size: 18),
+                label: Text(sheetContext.l10n.remove),
+              ),
+              const Spacer(),
+              FilledButton(onPressed: () => Navigator.pop(sheetContext), child: Text(sheetContext.l10n.done)),
+            ]),
+          ],
+        ),
+      ),
+    );
+    if (remove == true && mounted) _removeLine(line);
   }
 
   /// Changes which combination a line buys. The units scanned in stay: they
@@ -596,12 +768,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   }
 
   Future<void> _save({required bool draft}) async {
-    if (_lines.isEmpty || _lines.any((l) => l.quantity <= 0)) {
+    if (_lines.isEmpty) {
       showInfo(context, context.l10n.addItemsWithQuantity);
       return;
     }
-    if (_lines.where((l) => l.needsVariant).firstOrNull case final line?) {
-      showInfo(context, context.l10n.chooseCombination(variantFieldList(line.item.variantFields)));
+    if (_blocker case final reason?) {
+      showInfo(context, reason);
       return;
     }
     // Receiving the stock settles the bill the way a sale's checkout does:
@@ -663,139 +835,380 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
 
   Widget _buildForm(BuildContext context) {
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
+    final l10n = context.l10n;
+    final blocker = _blocker;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? context.l10n.editPurchase : context.l10n.qaNewPurchase),
-        actions: [if (!_isEdit) TextButton(onPressed: () => _save(draft: true), child: Text(context.l10n.saveDraft))],
+        title: Text(_isEdit ? l10n.editPurchase : l10n.qaNewPurchase),
+        actions: [
+          if (!_isEdit) TextButton(onPressed: _lines.isEmpty ? null : () => _save(draft: true), child: Text(l10n.saveDraft)),
+        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xl),
         children: [
-          Card(
-            child: ListTile(
-              leading: AppAvatar(label: _supplier?.name ?? context.l10n.supplier, icon: _supplier == null ? AppIcons.purchase : null, size: 40),
-              title: Text(_supplier?.name ?? context.l10n.chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: _supplier?.phone == null ? null : Text(_supplier!.phone!),
-              trailing: const Icon(AppIcons.chevronRight),
-              onTap: () async {
-                final party = await pickParty(context, type: 'supplier', title: context.l10n.supplier);
-                if (party != null) setState(() => _supplier = party);
-              },
-            ),
-          ),
+          _billCard(context),
           const SizedBox(height: Insets.md),
-          Row(children: [
-            Expanded(child: AppTextField(controller: _reference, label: context.l10n.billReferenceNo)),
-            const SizedBox(width: Insets.sm),
-            Expanded(child: DateField(label: context.l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date))),
-          ]),
+          _searchRow(context),
           const SizedBox(height: Insets.md),
-          OutlinedButton.icon(
-            onPressed: () async {
-              final item = await pickItem(context, type: 'product', activeOnly: false, allowCreate: true);
-              if (item != null) await _add(item);
-            },
-            icon: const Icon(AppIcons.add),
-            label: Text(context.l10n.addItem),
-          ),
-          const SizedBox(height: Insets.md),
-          for (final line in _lines)
-            Card(
-              margin: const EdgeInsets.only(bottom: Insets.sm),
-              child: Padding(
-                padding: const EdgeInsets.all(Insets.md),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(line.item.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                    IconButton(onPressed: () => setState(() => _lines.remove(line)), icon: const Icon(AppIcons.close)),
-                  ]),
-                  if (line.item.countsByOption)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Insets.sm),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: ActionChip(
-                          visualDensity: VisualDensity.compact,
-                          avatar: Icon(
-                            line.needsVariant ? AppIcons.warning : AppIcons.swap,
-                            size: 16,
-                            color: line.needsVariant ? context.status.warning : null,
-                          ),
-                          label: Text(line.variant?.label ?? context.l10n.chooseCombination(variantFieldList(line.item.variantFields))),
-                          onPressed: () => _editVariant(line),
-                        ),
-                      ),
-                    ),
-                  Row(children: [
-                    Expanded(
-                      child: MoneyField(
-                        controller: line.costController,
-                        label: context.l10n.costPer(line.unitName ?? context.l10n.unit),
-                        onChanged: (v) => setState(() => line.costPrice = v),
-                      ),
-                    ),
-                    const SizedBox(width: Insets.sm),
-                    if (!line.item.serialNoTracking)
-                      Expanded(
-                        child: QtyField(
-                          controller: line.qtyController,
-                          label: context.l10n.quantity,
-                          onChanged: (v) => setState(() => line.quantity = v),
-                        ),
-                      ),
-                  ]),
-                  if (line.hasSecondary)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.sm),
-                      child: ActionChip(
-                        avatar: const Icon(AppIcons.swap, size: 18),
-                        label: Text(context.l10n.unitLabel(line.unitName ?? '')),
-                        onPressed: () => setState(() => line.useSecondaryUnit = !line.useSecondaryUnit),
-                      ),
-                    ),
-                  if (line.item.serialNoTracking) ...[
-                    const SizedBox(height: Insets.sm),
-                    // The count, not the serials themselves: a line can hold
-                    // dozens, and a chip each used to push the rest of the
-                    // form off the card.
-                    SerialSummaryRow(count: line.serials.length, onTap: () => _manageSerials(line)),
-                    const SizedBox(height: Insets.sm),
-                    Wrap(spacing: 6, runSpacing: 6, children: [
-                      ActionChip(avatar: const Icon(AppIcons.scan, size: 18), label: Text(context.l10n.scan), onPressed: () => _receiveSerials(line)),
-                      ActionChip(avatar: const Icon(AppIcons.keyboard, size: 18), label: Text(context.l10n.typeIn), onPressed: () => _typeSerial(line)),
-                    ]),
-                  ],
-                  Align(alignment: Alignment.centerRight, child: Text(context.l10n.lineTotal(formatMoney(line.total)), style: context.text.bodySmall)),
-                ]),
-              ),
-            ),
-          if (_lines.isNotEmpty) ...[
-            SectionCard(
-              child: Column(children: [
-                KeyValueRow(context.l10n.subtotal, formatMoney(_subtotal)),
-                DiscountField(
-                  controller: _discountController,
-                  max: _subtotal,
-                  onChanged: (v) => setState(() => _discount = v),
+          if (_lines.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Insets.lg),
+              child: EmptyState(icon: AppIcons.purchase, title: l10n.purchaseEmpty, message: l10n.purchaseEmptyHelp),
+            )
+          else ...[
+            for (final line in _lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Insets.sm),
+                child: Dismissible(
+                  key: ObjectKey(line),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: Insets.xl),
+                    decoration: BoxDecoration(color: context.status.danger.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(Radii.lg)),
+                    child: Icon(AppIcons.delete, color: context.status.danger),
+                  ),
+                  onDismissed: (_) => _removeLine(line),
+                  child: _PurchaseLineCard(
+                    line: line,
+                    onEdit: () => _editLine(line),
+                    onQuantity: (v) => setState(() => line.quantity = v),
+                    onUnitToggle: () => setState(line.toggleUnit),
+                    onVariant: () => _editVariant(line),
+                    onScanSerials: () => _receiveSerials(line),
+                    onTypeSerial: () => _typeSerial(line),
+                    onSerials: () => _manageSerials(line),
+                  ),
                 ),
-              ]),
-            ),
-            const SizedBox(height: Insets.md),
-            AppTextField(controller: _notes, label: context.l10n.notes, maxLines: 2),
+              ),
+            const SizedBox(height: Insets.xs),
+            _extras(context),
           ],
         ],
       ),
       bottomNavigationBar: BottomActionBar(
+        top: blocker == null
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(bottom: Insets.sm),
+                child: CheckoutNote(icon: AppIcons.warning, color: context.status.warning, text: blocker),
+              ),
         child: Row(children: [
           Expanded(
+            flex: 5,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.l10n.total, style: context.text.labelMedium),
-              MoneyText(_total, style: context.text.headlineSmall, weight: FontWeight.w800),
+              Text(
+                _lines.isEmpty ? l10n.total : '${l10n.total} · ${l10n.itemCount(_lines.length)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.text.labelMedium?.copyWith(color: context.palette.muted),
+              ),
+              CountUpMoney(_total, duration: const Duration(milliseconds: 350), style: context.text.headlineSmall),
             ]),
           ),
-          FilledButton(onPressed: _lines.isEmpty ? null : () => _save(draft: false), child: Text(_isEdit ? context.l10n.save : context.l10n.receiveStock)),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            flex: 6,
+            child: GradientButton(
+              onPressed: _lines.isEmpty ? null : () => _save(draft: false),
+              icon: _isEdit ? AppIcons.check : AppIcons.purchase,
+              label: _isEdit ? l10n.save : l10n.receiveStock,
+            ),
+          ),
         ]),
       ),
+    );
+  }
+
+  /// Who the stock is from and which bill it is, in one card. The bill's
+  /// date and number fold into one line until tapped.
+  Widget _billCard(BuildContext context) {
+    final l10n = context.l10n;
+    final supplier = _supplier;
+    final reference = _reference.text.trim();
+    final muted = context.palette.muted;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+      child: Column(children: [
+        ListTile(
+          leading: AppAvatar(label: supplier?.name ?? l10n.supplier, icon: supplier == null ? AppIcons.purchase : null, size: 44),
+          title: Text(supplier?.name ?? l10n.chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: supplier == null
+              ? Text(l10n.purchaseSupplierHint)
+              : supplier.phone == null
+                  ? null
+                  : Text(supplier.phone!),
+          trailing: supplier == null
+              ? Icon(AppIcons.chevronRight, color: context.palette.subtle)
+              : IconButton(tooltip: l10n.remove, icon: const Icon(AppIcons.close), onPressed: () => setState(() => _supplier = null)),
+          onTap: _pickSupplier,
+        ),
+        Divider(height: 1, indent: Insets.lg, endIndent: Insets.lg, color: context.palette.hairline),
+        Semantics(
+          button: true,
+          expanded: _billOpen,
+          child: InkWell(
+            onTap: () => setState(() => _billOpen = !_billOpen),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+              child: Row(children: [
+                Icon(AppIcons.event, size: 18, color: muted),
+                const SizedBox(width: Insets.sm),
+                Flexible(child: Text(formatDate(_date), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium)),
+                const SizedBox(width: Insets.lg),
+                Icon(AppIcons.receipt, size: 18, color: muted),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    reference.isEmpty ? l10n.addBillNo : l10n.billNoValue(reference),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: reference.isEmpty
+                        ? context.text.bodyMedium?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w600)
+                        : context.text.bodyMedium,
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: _billOpen ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(AppIcons.expandMore, size: 18, color: muted),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        if (_billOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.md),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: AppTextField(controller: _reference, label: l10n.billReferenceNo, onChanged: (_) => setState(() {}))),
+              const SizedBox(width: Insets.sm),
+              Expanded(child: DateField(label: l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date))),
+            ]),
+          ),
+      ]),
+    );
+  }
+
+  /// Search and scan: how items reach the bill, as on New sale.
+  Widget _searchRow(BuildContext context) {
+    return Row(children: [
+      Expanded(
+        child: Semantics(
+          button: true,
+          label: context.l10n.searchOrAddItem,
+          excludeSemantics: true,
+          child: Pressable(
+            onTap: _pickItem,
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+              decoration: BoxDecoration(
+                color: context.palette.card,
+                borderRadius: BorderRadius.circular(Radii.md + 2),
+                border: Border.all(color: context.palette.hairline),
+              ),
+              child: Row(children: [
+                Icon(AppIcons.search, size: 20, color: context.palette.muted),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  child: Text(
+                    context.l10n.searchOrAddItem,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.bodyMedium?.copyWith(color: context.palette.subtle),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: Insets.sm),
+      Tooltip(
+        message: context.l10n.scanItems,
+        child: Semantics(
+          button: true,
+          label: context.l10n.scanItems,
+          child: Pressable(onTap: _scanItems, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+        ),
+      ),
+    ]);
+  }
+
+  /// The optional discount and notes, folded behind one row that previews
+  /// what was entered, so nothing is hidden by surprise.
+  Widget _extras(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = context.palette.muted;
+    final note = _notes.text.trim();
+    final preview = [
+      if (_discount > 0) '${l10n.discount} ${formatMoney(_discount)}',
+      if (note.isNotEmpty) note,
+    ].join(' · ');
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          button: true,
+          expanded: _extrasOpen,
+          child: InkWell(
+            onTap: () => setState(() => _extrasOpen = !_extrasOpen),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+              child: Row(children: [
+                Icon(AppIcons.note, size: 20, color: context.colors.primary),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(l10n.discountAndNotes, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    if (!_extrasOpen && preview.isNotEmpty)
+                      Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: muted)),
+                  ]),
+                ),
+                AnimatedRotation(
+                  turns: _extrasOpen ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(AppIcons.expandMore, size: 18, color: muted),
+                ),
+              ]),
+            ),
+          ),
+        ),
+        if (_extrasOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              KeyValueRow(l10n.subtotal, formatMoney(_subtotal)),
+              DiscountField(
+                controller: _discountController,
+                max: _subtotal,
+                onChanged: (v) => setState(() => _discount = v),
+              ),
+              const SizedBox(height: Insets.sm),
+              AppTextField(controller: _notes, label: l10n.notes, maxLines: 2, onChanged: (_) => setState(() {})),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// One item on the bill as one compact card, the way New sale's lines read:
+/// picture, name, cost, then the line total with the quantity under it.
+/// Tapping the card edits the cost; a swipe takes the line off.
+///
+/// A serial-tracked line has no stepper — its quantity is its serial count —
+/// and until a serial is in, its chip says so in the warning colour, because
+/// that line comes to ৳0 and holds the bill back.
+class _PurchaseLineCard extends StatelessWidget {
+  const _PurchaseLineCard({
+    required this.line,
+    required this.onEdit,
+    required this.onQuantity,
+    required this.onUnitToggle,
+    required this.onVariant,
+    required this.onScanSerials,
+    required this.onTypeSerial,
+    required this.onSerials,
+  });
+
+  final _PurchaseLine line;
+  final VoidCallback onEdit;
+  final ValueChanged<Qty> onQuantity;
+  final VoidCallback onUnitToggle;
+  final VoidCallback onVariant;
+  final VoidCallback onScanSerials;
+  final VoidCallback onTypeSerial;
+  final VoidCallback onSerials;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final item = line.item;
+    final warning = context.status.warning;
+    final noCost = line.costPrice <= 0;
+    final chips = <Widget>[
+      if (item.countsByOption)
+        ActionChip(
+          visualDensity: VisualDensity.compact,
+          avatar: Icon(line.needsVariant ? AppIcons.warning : AppIcons.swap, size: 16, color: line.needsVariant ? warning : null),
+          label: Text(line.variant?.label ?? l10n.chooseCombination(variantFieldList(item.variantFields))),
+          onPressed: onVariant,
+        ),
+      if (line.hasSecondary)
+        ActionChip(
+          visualDensity: VisualDensity.compact,
+          avatar: const Icon(AppIcons.swap, size: 16),
+          label: Text(l10n.unitLabel(line.unitName ?? '')),
+          onPressed: onUnitToggle,
+        ),
+      if (line.needsSerials) ...[
+        ActionChip(
+          visualDensity: VisualDensity.compact,
+          avatar: Icon(AppIcons.scan, size: 16, color: warning),
+          label: Text(l10n.scanSerials),
+          labelStyle: TextStyle(color: warning, fontWeight: FontWeight.w700),
+          backgroundColor: warning.withValues(alpha: 0.12),
+          side: BorderSide(color: warning.withValues(alpha: 0.4)),
+          onPressed: onScanSerials,
+        ),
+        ActionChip(
+          visualDensity: VisualDensity.compact,
+          avatar: const Icon(AppIcons.keyboard, size: 16),
+          label: Text(l10n.typeIn),
+          onPressed: onTypeSerial,
+        ),
+      ] else if (item.serialNoTracking)
+        ActionChip(
+          visualDensity: VisualDensity.compact,
+          avatar: Icon(AppIcons.barcode, size: 16, color: context.colors.primary),
+          label: Text(l10n.serialCount(line.serials.length)),
+          onPressed: onSerials,
+        ),
+    ];
+    return AppCard(
+      onTap: onEdit,
+      padding: const EdgeInsets.all(Insets.md),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 46),
+        const SizedBox(width: Insets.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(
+                  noCost ? l10n.addCost : '${formatMoney(line.costPrice)} / ${line.unitName ?? l10n.unit}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall?.copyWith(color: noCost ? warning : null, fontWeight: noCost ? FontWeight.w700 : null),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(AppIcons.edit, size: 14, color: noCost ? warning : context.palette.subtle),
+            ]),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: Insets.sm),
+              Wrap(spacing: Insets.sm, runSpacing: Insets.xs, crossAxisAlignment: WrapCrossAlignment.center, children: chips),
+            ],
+          ]),
+        ),
+        const SizedBox(width: Insets.sm),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+          MoneyText(
+            line.total,
+            style: context.text.titleMedium?.copyWith(color: line.total == 0 ? context.palette.muted : null),
+            weight: FontWeight.w800,
+          ),
+          if (!item.serialNoTracking) ...[
+            const SizedBox(height: Insets.sm),
+            QtyStepper(value: line.quantity, onChanged: onQuantity),
+          ],
+        ]),
+      ]),
     );
   }
 }

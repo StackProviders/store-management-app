@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/shell.dart';
+import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
+import 'package:store_management_app/core/widgets/common.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
+import 'package:store_management_app/core/widgets/pickers.dart';
 import 'package:store_management_app/core/widgets/serial_sheet.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/auth/blocked_screen.dart';
@@ -33,6 +37,7 @@ import 'package:store_management_app/features/store/store_screens.dart';
 import 'package:store_management_app/features/update/update_banner.dart';
 import 'package:store_management_app/features/update/update_sheet.dart';
 
+import '../finders.dart';
 import 'fixtures.dart';
 import 'harness.dart';
 
@@ -124,6 +129,120 @@ void main() {
         await tester.pumpAndSettle();
       },
     );
+  });
+
+  // New purchase, one shot per state, for design review: a phone still
+  // waiting for its serials, typing one, serials in, their list, choosing and
+  // switching a colour, switching a wire from coils to metres, editing a
+  // cost, the folded parts open, and paying the supplier. The first state
+  // also in dark and in Bangla.
+  group('purchase', () {
+    setUp(() => demoCatalogItems = purchaseItems());
+    tearDown(() => demoCatalogItems = items());
+
+    final states = <(String, Future<void> Function(WidgetTester)?, {bool dark, Locale locale})>[
+      ('purchase_01_empty', null, dark: false, locale: const Locale('en')),
+      ('purchase_02_serials_needed', _fillPurchase, dark: false, locale: const Locale('en')),
+      ('purchase_02_serials_needed_dark', _fillPurchase, dark: true, locale: const Locale('en')),
+      ('purchase_02_serials_needed_bn', _fillPurchase, dark: false, locale: const Locale('bn')),
+      (
+        'purchase_03_type_serial',
+        (tester) async {
+          await _fillPurchase(tester);
+          await _tapOn(tester, find.text('Type'));
+          await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'SN86123405001');
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_04_serials_added',
+        (tester) async {
+          await _fillPurchase(tester);
+          await _typeSerials(tester, 3);
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_05_serial_list',
+        (tester) async {
+          await _fillPurchase(tester);
+          await _typeSerials(tester, 3);
+          await _tapOn(tester, find.text('3 serials'));
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_06_choose_colour',
+        (tester) async {
+          await _pickPurchaseItem(tester, 'Galaxy', 'Samsung Galaxy A35');
+          await _tapOn(tester, find.text('Black'));
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      ('purchase_07_colour_and_coil', _fillOptions, dark: false, locale: const Locale('en')),
+      (
+        'purchase_08_switched_to_metre',
+        (tester) async {
+          await _fillOptions(tester);
+          await _tapOn(tester, find.text('Unit: coil'));
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_09_edit_cost',
+        (tester) async {
+          await _pickPurchaseItem(tester, 'Type-C', 'Type-C to Lightning cable');
+          await _tapOn(tester, find.text('Type-C to Lightning cable'));
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_10_details_open',
+        (tester) async {
+          await _pickSupplier(tester);
+          await _tapOn(tester, find.text('Add bill no.'));
+          await tester.enterText(fieldWithLabel('Bill / reference no.'), 'STD-4471');
+          await _pickPurchaseItem(tester, 'Type-C', 'Type-C to Lightning cable');
+          await _tapOn(tester, find.byIcon(AppIcons.add));
+          await _tapOn(tester, find.text('Discount and notes'));
+          await tester.enterText(find.descendant(of: find.byType(DiscountField), matching: find.byType(EditableText)).first, '38');
+          await tester.enterText(fieldWithLabel('Notes'), 'Delivered by Rafiq, invoice in the drawer');
+          await tester.pumpAndSettle();
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+      (
+        'purchase_11_pay_supplier',
+        (tester) async {
+          await _pickSupplier(tester);
+          await _fillPurchase(tester);
+          await _typeSerials(tester, 3);
+          await _tapOn(tester, find.widgetWithText(GradientButton, 'Receive stock'));
+        },
+        dark: false,
+        locale: const Locale('en'),
+      ),
+    ];
+    for (final (name, interact, :dark, :locale) in states) {
+      testWidgets(name, (tester) async {
+        await shoot(
+          tester,
+          name,
+          const PurchaseFormScreen(),
+          dark: dark,
+          locale: locale,
+          overrides: [...await baseOverrides(routes()), catalogProvider.overrideWith(FakeCatalog.new)],
+          interact: interact,
+        );
+      });
+    }
   });
 
   testWidgets('home (seller)', (tester) async {
@@ -508,4 +627,60 @@ class _UpdateSheetLauncherState extends ConsumerState<_UpdateSheetLauncher> {
 
   @override
   Widget build(BuildContext context) => const Scaffold();
+}
+
+Future<void> _tapOn(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.last);
+  await tester.pumpAndSettle();
+  await tester.tap(finder.last);
+  await tester.pumpAndSettle();
+}
+
+/// Picks [name] through the purchase's own search. Goes by the search icon,
+/// not its words, so the Bangla shot fills it the same way.
+Future<void> _pickPurchaseItem(WidgetTester tester, String query, String name) async {
+  await tester.tap(find.byIcon(AppIcons.search));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.descendant(of: find.byType(ItemPickerPanel), matching: find.byType(TextField)), query);
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: find.byType(ItemPickerPanel), matching: find.text(name)).first);
+  await tester.pumpAndSettle();
+}
+
+/// A phone still waiting for its serials, and two of a cable.
+Future<void> _fillPurchase(WidgetTester tester) async {
+  await _pickPurchaseItem(tester, 'Redmi', 'Redmi Note 13 (8/256)');
+  // Picking a serial-tracked item opens its serial scanner; leave it for now.
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+  await _pickPurchaseItem(tester, 'Type-C', 'Type-C to Lightning cable');
+  await _pickPurchaseItem(tester, 'Type-C', 'Type-C to Lightning cable');
+}
+
+/// A Galaxy bought in Black, and a wire bought by the coil.
+Future<void> _fillOptions(WidgetTester tester) async {
+  await _pickPurchaseItem(tester, 'Galaxy', 'Samsung Galaxy A35');
+  await _tapOn(tester, find.text('Black'));
+  await _tapOn(tester, find.widgetWithText(FilledButton, 'Use Black'));
+  await _pickPurchaseItem(tester, 'Copper', 'Copper wire 1.5mm');
+}
+
+/// Types [count] serials onto the phone's line: the first from the line's
+/// Type chip, the rest from the serial list it then opens to.
+Future<void> _typeSerials(WidgetTester tester, int count) async {
+  for (var i = 1; i <= count; i++) {
+    if (i == 2) await _tapOn(tester, find.text('1 serial'));
+    await _tapOn(tester, find.text('Type'));
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'SN861234050${10 + i}');
+    await _tapOn(tester, find.widgetWithText(FilledButton, 'Add'));
+  }
+  if (count > 1) {
+    await tester.binding.handlePopRoute(); // the serial list
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> _pickSupplier(WidgetTester tester) async {
+  await _tapOn(tester, find.text('Choose supplier'));
+  await _tapOn(tester, find.text('Smart Tech Distribution'));
 }

@@ -3590,5 +3590,46 @@
   "adminEmailNotVerified": "Email not verified",
   "adminEventsAdmin": "Admin",
   "adminEventsSecurity": "Security",
-  "adminThisIsYou": "This is you"
+  "adminThisIsYou": "This is you",
+  "purchaseSupplierHint": "Optional · keeps track of what you owe",
+  "addBillNo": "Add bill no.",
+  "billNoValue": "Bill {number}",
+  "@billNoValue": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseEmpty": "No items yet",
+  "purchaseEmptyHelp": "Search or scan the items you’re buying.",
+  "addCost": "Add cost",
+  "itemsNeedSerials": "{count, plural, =1{1 item still needs serial numbers} other{{count} items still need serial numbers}}",
+  "@itemsNeedSerials": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "itemsNeedQuantity": "{count, plural, =1{1 item has no quantity} other{{count} items have no quantity}}",
+  "@itemsNeedQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "discountAndNotes": "Discount and notes",
+  "scanItemBarcodes": "Scan item barcodes",
+  "scanSerialsOnBill": "{name} added. Scan its serials on the bill.",
+  "@scanSerialsOnBill": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

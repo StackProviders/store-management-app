@@ -57,7 +57,7 @@ Future<void> _pump(WidgetTester tester, List<Object> overrides) async {
 
 /// Opens "Select item" and searches for something the catalog lacks.
 Future<void> _searchMissing(WidgetTester tester) async {
-  await tester.tap(find.text('Add item'));
+  await tester.tap(find.text('Search or add item'));
   await tester.pumpAndSettle();
   await tester.enterText(find.descendant(of: find.byType(ItemPickerPanel), matching: find.byType(TextField)), _name);
   await tester.pumpAndSettle();
@@ -95,7 +95,7 @@ void main() {
     expect(find.byType(ItemFormScreen), findsNothing);
     expect(find.byType(ItemPickerPanel), findsNothing, reason: 'the picker closed with the new item');
     expect(find.text(_name), findsOneWidget, reason: 'the purchase has a line for it');
-    expect(find.widgetWithText(TextFormField, '300'), findsOneWidget, reason: 'at its purchase price');
+    expect(find.text('৳300 / unit'), findsOneWidget, reason: 'at its purchase price');
   });
 
   testWidgets('without the right to create items there is no New', (tester) async {

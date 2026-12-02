@@ -287,6 +287,39 @@ List<Map<String, Object?>> items() => [
         },
     ];
 
+/// [items] with what a purchase can meet: the Redmi tracked by serial, the
+/// Galaxy bought by colour, and a wire bought by the coil or by the metre.
+List<Map<String, Object?>> purchaseItems() => [
+      for (final item in items())
+        switch (item['id']) {
+          'i1' => {...item, 'serialNoTracking': true},
+          'i3' => {
+              ...item,
+              'variantFields': ['Color'],
+              'variants': [
+                {'id': 'v-green', 'options': {'Color': 'Green'}, 'label': 'Green', 'stock': 6, 'status': 'active'},
+                {'id': 'v-black', 'options': {'Color': 'Black'}, 'label': 'Black', 'stock': 8, 'status': 'active'},
+              ],
+            },
+          _ => item,
+        },
+      {
+        'id': 'i8',
+        'name': 'Copper wire 1.5mm',
+        'itemCode': 'CW-15',
+        'type': 'product',
+        'salePrice': 2900,
+        'purchasePrice': 2400,
+        'currentStock': 400,
+        'minStockAlert': 100,
+        'stockManagement': true,
+        'unit': {'id': 'u3', 'name': 'Coil', 'shortName': 'coil'},
+        'secondaryUnit': {'id': 'u4', 'name': 'Meter', 'shortName': 'm'},
+        'conversionRate': 100,
+        'images': <String>[],
+      },
+    ];
+
 List<Map<String, Object?>> parties() => [
       for (final (i, name, type, phone, balance) in [
         (1, 'Karim Traders', 'customer', '01711-223344', 0),

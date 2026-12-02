@@ -1793,5 +1793,16 @@
   "adminEmailNotVerified": "ইমেইল যাচাই হয়নি",
   "adminEventsAdmin": "অ্যাডমিন",
   "adminEventsSecurity": "নিরাপত্তা",
-  "adminThisIsYou": "এটি আপনি"
+  "adminThisIsYou": "এটি আপনি",
+  "purchaseSupplierHint": "ঐচ্ছিক · কত টাকা বাকি তার হিসাব রাখে",
+  "addBillNo": "বিল নং যোগ করুন",
+  "billNoValue": "বিল {number}",
+  "purchaseEmpty": "এখনও কোনো পণ্য নেই",
+  "purchaseEmptyHelp": "যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন বা স্ক্যান করুন।",
+  "addCost": "ক্রয়মূল্য দিন",
+  "itemsNeedSerials": "{count}টি পণ্যের সিরিয়াল নম্বর এখনও বাকি",
+  "itemsNeedQuantity": "{count}টি পণ্যের পরিমাণ দেওয়া হয়নি",
+  "discountAndNotes": "ছাড় ও নোট",
+  "scanItemBarcodes": "পণ্যের বারকোড স্ক্যান করুন",
+  "scanSerialsOnBill": "{name} যোগ হয়েছে। বিলে এর সিরিয়াল স্ক্যান করুন।"
 }
