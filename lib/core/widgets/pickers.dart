@@ -330,14 +330,19 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                     )
                   : ListView.separated(
                       itemCount: results.length + (addTyped == null ? 0 : 1),
-                      separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
+                      // Under the names, past the thumbnails.
+                      separatorBuilder: (_, _) => const Divider(height: 1, indent: Insets.lg + 42 + Insets.md),
                       itemBuilder: (context, index) {
                         if (addTyped != null) {
                           if (index == 0) return addTyped;
                           index--;
                         }
                         final item = results[index];
-                        return ListTile(
+                        // A plain row rather than a ListTile, whose fixed
+                        // height clipped the price above "Out of stock" at
+                        // large text (docs/UI_UX.md §2).
+                        return AppListRow(
+                          padding: _pickerRowPadding,
                           leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42),
                           title: Text(item.nameWithShelf, maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
@@ -346,11 +351,14 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                             if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatMoney(item.purchasePrice!)),
                           ].join(' · ')),
                           trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               MoneyText(item.salePrice, style: context.text.bodyLarge),
-                              if (item.isOutOfStock) StatusChip('out', label: context.l10n.outOfStock, dense: true),
+                              if (item.isOutOfStock) ...[
+                                const SizedBox(height: Insets.xs),
+                                StatusChip('out', label: context.l10n.outOfStock, dense: true),
+                              ],
                             ],
                           ),
                           onTap: () => _pick(item),
@@ -363,7 +371,11 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
   }
 }
 
+/// The item picker's rows: in line with its title and search field.
+const _pickerRowPadding = EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 10);
+
 /// "Add "name" to the cart": the searched name as an additional bill line.
+/// Laid out like the item rows below it, so the two line up.
 class _AddTypedTile extends StatelessWidget {
   const _AddTypedTile({required this.name, required this.onTap});
   final String name;
@@ -371,7 +383,9 @@ class _AddTypedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return AppListRow(
+      padding: _pickerRowPadding,
+      crossAxisAlignment: CrossAxisAlignment.center,
       leading: const IconTile(AppIcons.add, size: 42, radius: Radii.md),
       title: Text(
         context.l10n.addTypedToCart(name),
