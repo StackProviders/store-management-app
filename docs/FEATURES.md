@@ -4,7 +4,8 @@ Built by reading the web app (`../store-management/app/(dashboard)`,
 `app/actions/*`, `queries/*`, `lib/permissions.ts`, `prisma/schema.prisma`).
 Every row is something the web does today. **Phase** refers to `PLAN.md`.
 
-**Roles** (from `lib/permissions.ts`):
+**Roles** (the presets in `lib/permissions.ts`; a store's owner may change
+what manager, seller and viewer do, see §2 Roles & permissions):
 
 | Role | Can do |
 | --- | --- |
@@ -14,7 +15,8 @@ Every row is something the web does today. **Phase** refers to `PLAN.md`.
 | **viewer** | Read only |
 
 **Purchase price, cost and profit** are visible only to owner/manager
-(`canViewPurchasePrice`). The app hides these fields; the API also never sends them.
+(`canViewPurchasePrice`) unless the owner turns "See cost prices and profit"
+on for another role. The app hides these fields; the API also never sends them.
 
 Legend: ✅ parity · ➕ mobile-only improvement
 
@@ -66,6 +68,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `/organization` name / slug / logo cards | **Store settings** | ✅ Name · ✅ slug · ✅ logo upload | `organization:update` |
 | Members card | **Members** | ✅ List · ✅ change role · ✅ remove | `member:update/delete` |
 | Invitations card | **Invite member** | ✅ Invite by email + role · ✅ cancel pending | `invitation:create/cancel` |
+| — | ➕ **Roles & permissions** (Store settings, under Members) | Per store, what manager, seller and viewer may do with each feature: View / Add / Edit / Delete, each **None**, **Own** (only records that member created: sales and sales returns, purchases and purchase returns, payments, expenses and loans, warranty claims) or **All** · "See cost prices and profit" · reset a role to its default · the owner role is shown locked · a manager sees it read-only · the server checks every change (422 names the action) and enforces it everywhere, web included (server API_CONTRACT 3.1). The web dashboard has no editor yet | `roles:read` / `roles:update` |
 | Leave / delete organization | Store settings → danger zone | ✅ Leave · ✅ delete (type the store name to confirm) | member / `organization:delete` |
 | `/developers` + API keys card | **API keys** (read-mostly) | ✅ List · ✅ create (key shown once, copy) · ✅ delete | Same rule as web |
 | Item settings sheet (custom fields, warranty presets, optional fields) | **Item settings** | ✅ Toggle serial tracking, MRP, wholesale, tax, description, category · ✅ warranty presets and custom periods · ✅ custom fields (max 8, max 3 printed on invoices), each typed Text, Number or Option with its list of choices (docs/VARIANT_STOCK_PLAN.md) | `items:update` |

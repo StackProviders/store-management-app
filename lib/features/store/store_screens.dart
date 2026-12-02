@@ -157,6 +157,14 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
             title: l10n.storeTeam,
             children: [
               SettingsRow(icon: AppIcons.group, iconColor: s.info, title: l10n.membersAndInvitations, onTap: () => open('/members')),
+              if (store.can('roles', 'read'))
+                SettingsRow(
+                  icon: AppIcons.shield,
+                  iconColor: s.violet,
+                  title: l10n.rolesAndPermissions,
+                  subtitle: l10n.rolesAndPermissionsHelp,
+                  onTap: () => open('/roles'),
+                ),
             ],
           ),
           SettingsSection(

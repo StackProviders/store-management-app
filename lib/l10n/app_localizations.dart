@@ -5330,6 +5330,168 @@ abstract class AppLocalizations {
   /// **'Role updated'**
   String get roleUpdated;
 
+  /// No description provided for @rolesAndPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles & permissions'**
+  String get rolesAndPermissions;
+
+  /// No description provided for @rolesAndPermissionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What each role can do'**
+  String get rolesAndPermissionsHelp;
+
+  /// No description provided for @rolesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what each role can do in this store. “Own” means only the records that member created.'**
+  String get rolesIntro;
+
+  /// No description provided for @rolesOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the store\'s owner can change roles.'**
+  String get rolesOwnerOnly;
+
+  /// No description provided for @roleLockedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner always has every permission, so nobody can lock the store\'s owner out.'**
+  String get roleLockedHelp;
+
+  /// No description provided for @roleCustomized.
+  ///
+  /// In en, this message translates to:
+  /// **'Customized'**
+  String get roleCustomized;
+
+  /// No description provided for @roleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get roleDefault;
+
+  /// No description provided for @roleMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No members} =1{1 member} other{{count} members}}'**
+  String roleMemberCount(int count);
+
+  /// No description provided for @rolePermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} permissions'**
+  String rolePermissionsTitle(String role);
+
+  /// No description provided for @rolePermView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get rolePermView;
+
+  /// No description provided for @rolePermAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get rolePermAdd;
+
+  /// No description provided for @rolePermEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get rolePermEdit;
+
+  /// No description provided for @rolePermDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get rolePermDelete;
+
+  /// No description provided for @scopeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get scopeNone;
+
+  /// No description provided for @scopeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own'**
+  String get scopeOwn;
+
+  /// No description provided for @scopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get scopeAll;
+
+  /// No description provided for @scopeLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Own: only what this member created. All: everyone\'s.'**
+  String get scopeLegend;
+
+  /// No description provided for @seeCostPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'See cost prices and profit'**
+  String get seeCostPrices;
+
+  /// No description provided for @seeCostPricesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase prices, profit and stock value'**
+  String get seeCostPricesHelp;
+
+  /// No description provided for @seeCostPricesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to add or edit purchases'**
+  String get seeCostPricesRequired;
+
+  /// No description provided for @featureSalesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes sales returns'**
+  String get featureSalesHint;
+
+  /// No description provided for @featurePurchaseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes purchase returns'**
+  String get featurePurchaseHint;
+
+  /// No description provided for @featureExpensesAndLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses & loans'**
+  String get featureExpensesAndLoans;
+
+  /// No description provided for @resetToDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get resetToDefault;
+
+  /// No description provided for @resetRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset {role} to default?'**
+  String resetRoleTitle(String role);
+
+  /// No description provided for @resetRoleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every change made to this role is undone, and its members get the default permissions again.'**
+  String get resetRoleBody;
+
+  /// No description provided for @rolePermissionsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions saved'**
+  String get rolePermissionsSaved;
+
   /// No description provided for @inviteTo.
   ///
   /// In en, this message translates to:

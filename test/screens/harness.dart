@@ -97,6 +97,8 @@ Map<String, List<String>> ownerPermissions() {
   return {
     for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'warranty', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation'])
       r: all,
+    // Roles & permissions: an owner opens and changes them.
+    'roles': ['read', 'update'],
   };
 }
 

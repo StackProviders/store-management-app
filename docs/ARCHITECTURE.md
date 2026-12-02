@@ -221,6 +221,12 @@ extension StoreContextX on StoreContext {
 }
 ```
 
+- A store's owner may change what manager, seller and viewer do (Store
+  settings → Roles & permissions, server API_CONTRACT 3.1), so `permissions`
+  is this store's, never the preset. `StoreContext.scope(resource, action)`
+  says how far an action reaches (`all`, `own`, `none`) and `ownOnly(…)`
+  whether lists hold only the member's own records; the server filters and
+  refuses either way.
 - `PermissionGate(resource:, action:, child:)` hides widgets.
 - Routes declare `requires: (resource, action)`. The redirect sends forbidden routes to `/home` with a snackbar.
 - The server enforces all of this as well. The client checks exist only so the UI stays clean.

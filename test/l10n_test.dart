@@ -39,6 +39,7 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'productsCount': () => l10n.productsCount(count),
       'removeSerialsCount': () => l10n.removeSerialsCount(count),
       'returnsCount': () => l10n.returnsCount(count),
+      'roleMemberCount': () => l10n.roleMemberCount(count),
       'rowsShown': () => l10n.rowsShown(count),
       'serialCount': () => l10n.serialCount(count),
       'serialsNeedCombination': () => l10n.serialsNeedCombination(count),
