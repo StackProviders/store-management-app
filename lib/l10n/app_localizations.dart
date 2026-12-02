@@ -266,11 +266,11 @@ abstract class AppLocalizations {
   /// **'Sell'**
   String get sell;
 
-  /// No description provided for @sellHoldForMore.
+  /// No description provided for @fabHoldForMore.
   ///
   /// In en, this message translates to:
-  /// **'New sale · hold for more'**
-  String get sellHoldForMore;
+  /// **'Hold for everything you can add'**
+  String get fabHoldForMore;
 
   /// No description provided for @selectSaleToView.
   ///
@@ -751,6 +751,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You'**
   String get groupYou;
+
+  /// No description provided for @groupBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get groupBusiness;
+
+  /// No description provided for @groupToolsTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools and team'**
+  String get groupToolsTeam;
+
+  /// No description provided for @groupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get groupSettings;
+
+  /// No description provided for @storeSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile, members, invoice, SMS'**
+  String get storeSettingsHint;
+
+  /// No description provided for @appSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock, theme, language, alerts'**
+  String get appSettingsHint;
+
+  /// No description provided for @accountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, email, sign-in, devices'**
+  String get accountHint;
+
+  /// No description provided for @themeSystemShort.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystemShort;
+
+  /// No description provided for @editStoreProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit store profile'**
+  String get editStoreProfile;
+
+  /// No description provided for @storeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get storeTeam;
+
+  /// No description provided for @invoicesAndMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices and messages'**
+  String get invoicesAndMessages;
+
+  /// No description provided for @notificationSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What to be told about, quiet hours'**
+  String get notificationSettingsHint;
 
   /// No description provided for @purchases.
   ///

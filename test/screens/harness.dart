@@ -190,6 +190,7 @@ Future<void> shoot(
   bool dark = false,
   Locale locale = const Locale('en'),
   Size size = phoneSize,
+  double textScale = 1.0,
   Future<void> Function(WidgetTester tester)? interact,
 }) async {
   _sizeView(tester, size);
@@ -213,8 +214,12 @@ Future<void> shoot(
             setCurrentL10n(context.l10n);
             // The same app-wide rules the real app applies (text-size
             // ceiling, app-bar height, scroll behaviour), so a screenshot
-            // shows what a phone shows.
-            return AppSystemUi(child: child!);
+            // shows what a phone shows; [textScale] is the phone's own
+            // text-size setting.
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: AppSystemUi(child: child!),
+            );
           },
           home: screen,
         ),
@@ -233,6 +238,7 @@ Future<void> shootApp(
   required String location,
   required List<Object> overrides,
   Size size = phoneSize,
+  bool dark = false,
   Future<void> Function(WidgetTester tester)? interact,
 }) async {
   _sizeView(tester, size);
@@ -251,7 +257,7 @@ Future<void> shootApp(
             debugShowCheckedModeBanner: false,
             theme: buildTheme(Brightness.light),
             darkTheme: buildTheme(Brightness.dark),
-            themeMode: ThemeMode.light,
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

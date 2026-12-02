@@ -115,12 +115,13 @@ class _SidebarState extends ConsumerState<_Sidebar> {
   Widget build(BuildContext context) {
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
-    final groups = appMenu(context, ref, withParties: false);
+    final groups = appMenu(context, ref);
+    // In the phone's tab order.
     final main = [
       MenuEntry(l10n.navHome, AppIcons.homeTab, context.colors.primary, '/home'),
       MenuEntry(l10n.navSales, AppIcons.salesTab, context.colors.primary, '/sales', resource: 'sales'),
-      MenuEntry(l10n.navItems, AppIcons.itemsTab, context.colors.primary, '/items', resource: 'items'),
       MenuEntry(l10n.navParties, AppIcons.partiesTab, context.colors.primary, '/parties', resource: 'parties'),
+      MenuEntry(l10n.navItems, AppIcons.itemsTab, context.colors.primary, '/items', resource: 'items'),
     ].where((e) => e.allowedFor(store)).toList();
     final current = _currentEntry([...main, for (final g in groups) ...g.entries], widget.location);
     final canSell = store?.can('sales', 'create') ?? false;
@@ -177,20 +178,18 @@ class _SidebarState extends ConsumerState<_Sidebar> {
 
 /// The entry the open page belongs to: the longest route that the location
 /// is, or sits under (`/sales/123` → Sales, `/warranty/claims/9` → Warranty
-/// service). Payments in and out share a path and differ by `type`.
+/// service), counting the pages a settings hub [MenuEntry.covers]
+/// (`/members` → Store settings).
 MenuEntry? _currentEntry(List<MenuEntry> entries, Uri location) {
   MenuEntry? best;
   var bestLength = -1;
+  bool under(String path) => location.path == path || location.path.startsWith('$path/');
   for (final entry in entries) {
-    final route = Uri.parse(entry.route);
-    final path = route.path;
-    final under = location.path == path || location.path.startsWith('$path/');
-    if (!under) continue;
-    final type = route.queryParameters['type'];
-    if (type != null && (location.queryParameters['type'] ?? 'IN') != type) continue;
-    if (path.length > bestLength) {
-      best = entry;
-      bestLength = path.length;
+    for (final path in [Uri.parse(entry.route).path, ...entry.covers]) {
+      if (under(path) && path.length > bestLength) {
+        best = entry;
+        bestLength = path.length;
+      }
     }
   }
   return best;

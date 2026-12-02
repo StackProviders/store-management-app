@@ -94,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sell => 'Sell';
 
   @override
-  String get sellHoldForMore => 'New sale · hold for more';
+  String get fabHoldForMore => 'Hold for everything you can add';
 
   @override
   String get selectSaleToView => 'Pick a sale to see it here';
@@ -342,6 +342,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupYou => 'You';
+
+  @override
+  String get groupBusiness => 'Business';
+
+  @override
+  String get groupToolsTeam => 'Tools and team';
+
+  @override
+  String get groupSettings => 'Settings';
+
+  @override
+  String get storeSettingsHint => 'Profile, members, invoice, SMS';
+
+  @override
+  String get appSettingsHint => 'Lock, theme, language, alerts';
+
+  @override
+  String get accountHint => 'Name, email, sign-in, devices';
+
+  @override
+  String get themeSystemShort => 'System';
+
+  @override
+  String get editStoreProfile => 'Edit store profile';
+
+  @override
+  String get storeTeam => 'Team';
+
+  @override
+  String get invoicesAndMessages => 'Invoices and messages';
+
+  @override
+  String get notificationSettingsHint => 'What to be told about, quiet hours';
 
   @override
   String get purchases => 'Purchases';

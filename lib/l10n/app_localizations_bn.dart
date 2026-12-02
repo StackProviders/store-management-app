@@ -94,7 +94,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sell => 'বিক্রি করুন';
 
   @override
-  String get sellHoldForMore => 'নতুন বিক্রয় · আরও দেখতে ধরে রাখুন';
+  String get fabHoldForMore => 'যা যা যোগ করা যায়, দেখতে ধরে রাখুন';
 
   @override
   String get selectSaleToView => 'এখানে দেখতে একটি বিক্রয় বেছে নিন';
@@ -342,6 +342,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get groupYou => 'আপনি';
+
+  @override
+  String get groupBusiness => 'ব্যবসা';
+
+  @override
+  String get groupToolsTeam => 'টুলস ও টিম';
+
+  @override
+  String get groupSettings => 'সেটিংস';
+
+  @override
+  String get storeSettingsHint => 'প্রোফাইল, সদস্য, ইনভয়েস, এসএমএস';
+
+  @override
+  String get appSettingsHint => 'লক, থিম, ভাষা, নোটিফিকেশন';
+
+  @override
+  String get accountHint => 'নাম, ইমেইল, সাইন-ইন, ডিভাইস';
+
+  @override
+  String get themeSystemShort => 'সিস্টেম';
+
+  @override
+  String get editStoreProfile => 'স্টোর প্রোফাইল এডিট করুন';
+
+  @override
+  String get storeTeam => 'টিম';
+
+  @override
+  String get invoicesAndMessages => 'ইনভয়েস ও মেসেজ';
+
+  @override
+  String get notificationSettingsHint => 'কী জানাবে, বিরতির সময়';
 
   @override
   String get purchases => 'ক্রয়';

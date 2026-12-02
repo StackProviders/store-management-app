@@ -58,12 +58,18 @@ class PartiesScreen extends ConsumerStatefulWidget {
 class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTickerProviderStateMixin {
   static const _types = ['customer', 'supplier'];
 
-  late final TabController _tabs = TabController(length: _types.length, vsync: this)..addListener(_onTab);
+  /// Opens on the list the shell's "+" was last told about, so the two
+  /// agree even when this screen is built afresh (a store switch).
+  late final TabController _tabs = TabController(
+    length: _types.length,
+    vsync: this,
+    initialIndex: _types.indexOf(ref.read(partiesTabTypeProvider)).clamp(0, _types.length - 1),
+  )..addListener(_onTab);
 
   /// Each tab's own search and filter, kept while the other tab is in front.
   final _search = ['', ''];
   final _filter = [PartyBalanceFilter.all, PartyBalanceFilter.all];
-  int _shown = 0;
+  late int _shown = _tabs.index;
 
   /// The order the shop picked last, on this device.
   late PartySort _sort = PartySort.parse(ref.read(preferencesProvider).getString(PartySort.prefKey));
@@ -72,6 +78,8 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTicker
 
   void _onTab() {
     if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
+    // The "+" at the bottom adds whichever kind of party is showing.
+    ref.read(partiesTabTypeProvider.notifier).set(_type);
   }
 
   @override
@@ -100,13 +108,20 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTicker
     final l10n = context.l10n;
     final customers = _type == 'customer';
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
+    // Sent to one list from elsewhere (Home's "Customers owe").
+    ref.listen(partiesTabTypeProvider, (_, type) {
+      final index = _types.indexOf(type);
+      if (index >= 0 && index != _tabs.index) _tabs.animateTo(index);
+    });
     // Both tabs load at once, so each can say how many it holds before it is opened.
     final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];
     return Scaffold(
       appBar: AppBar(
         title: LargeTitle(l10n.navParties),
         actions: [
-          if (canCreate)
+          // Phones and tablets add from the shell's "+" at the bottom right;
+          // the desktop has none, so the button lives up here.
+          if (canCreate && context.isExpanded)
             TonalIconButton(
               tooltip: customers ? l10n.addCustomer : l10n.addSupplier,
               icon: AppIcons.personAdd,

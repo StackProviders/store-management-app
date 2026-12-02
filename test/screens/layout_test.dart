@@ -197,7 +197,7 @@ void main() {
     demoCategories = categories();
   });
 
-  // Navigation itself: the phone's tab bar with Sell in the middle at the
+  // Navigation itself: the phone's five tabs and the "+" over them at the
   // smallest phone and largest text, in Bangla, and the desktop sidebar at
   // the narrowest window that has one.
   group('whole app', () {
@@ -205,7 +205,7 @@ void main() {
           ...await baseOverrides(routes(), prefs: posDraftPrefs()),
           catalogProvider.overrideWith(FakeCatalog.new),
         ];
-    for (final location in ['/home', '/sales', '/items', '/more']) {
+    for (final location in ['/home', '/sales', '/parties', '/items', '/more']) {
       testWidgets('$location, 320 wide at 2x', (tester) async {
         await expectAppLaysOut(tester, location, overrides: await overrides(), size: const Size(320, 568), scale: 2.0);
       });
@@ -214,7 +214,7 @@ void main() {
       });
     }
     for (final size in [const Size(1024, 700), const Size(1280, 800)]) {
-      for (final location in ['/home', '/sales', '/items', '/pos', '/purchases', '/more']) {
+      for (final location in ['/home', '/sales', '/parties', '/items', '/pos', '/purchases', '/more']) {
         testWidgets('$location, desktop ${size.width.toInt()}', (tester) async {
           await expectAppLaysOut(tester, location, overrides: await overrides(), size: size);
         });

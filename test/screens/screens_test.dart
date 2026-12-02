@@ -29,6 +29,7 @@ import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
 import 'package:store_management_app/features/search/search_screen.dart';
+import 'package:store_management_app/features/store/store_screens.dart';
 import 'package:store_management_app/features/update/update_banner.dart';
 import 'package:store_management_app/features/update/update_sheet.dart';
 
@@ -52,6 +53,25 @@ void main() {
 
   testWidgets('home (owner, bangla)', (tester) async {
     await shoot(tester, 'home_bn', const HomeScreen(), overrides: await baseOverrides(routes()), locale: const Locale('bn'));
+  });
+
+  // Quick actions at the sizes that squeeze them: the smallest phone, the
+  // largest text, and Bangla (the longer language) at large text.
+  testWidgets('home narrow (320)', (tester) async {
+    await shoot(tester, 'home_narrow', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(320, 1100), dark: true);
+  });
+
+  testWidgets('home large text (2x)', (tester) async {
+    await shoot(tester, 'home_text2x', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1400), textScale: 2.0);
+  });
+
+  testWidgets('home bangla large text (1.6x)', (tester) async {
+    await shoot(tester, 'home_bn_text16', const HomeScreen(),
+        overrides: await baseOverrides(routes()), size: const Size(360, 1200), textScale: 1.6, locale: const Locale('bn'), dark: true);
+  });
+
+  testWidgets('home tablet', (tester) async {
+    await shoot(tester, 'home_tablet', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(800, 1000));
   });
 
   testWidgets('home scrolled', (tester) async {
@@ -116,6 +136,30 @@ void main() {
 
   testWidgets('more (dark)', (tester) async {
     await shoot(tester, 'more_dark', const MoreScreen(), overrides: await baseOverrides(routes()), dark: true);
+  });
+
+  testWidgets('more narrow (320)', (tester) async {
+    await shoot(tester, 'more_narrow', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(320, 1000), dark: true);
+  });
+
+  testWidgets('more large text (2x)', (tester) async {
+    await shoot(tester, 'more_text2x', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 2000), textScale: 2.0);
+  });
+
+  testWidgets('more bangla large text (1.6x)', (tester) async {
+    await shoot(tester, 'more_bn_text16', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1500), textScale: 1.6, locale: const Locale('bn'));
+  });
+
+  testWidgets('more (seller)', (tester) async {
+    await shoot(tester, 'more_seller', const MoreScreen(), overrides: await baseOverrides(routes(), store: demoStore(owner: false)));
+  });
+
+  testWidgets('more tablet', (tester) async {
+    await shoot(tester, 'more_tablet', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(900, 1000));
+  });
+
+  testWidgets('store settings', (tester) async {
+    await shoot(tester, 'store_settings', const StoreSettingsScreen(), overrides: await baseOverrides(routes()), size: const Size(412, 1200));
   });
 
   testWidgets('sales list', (tester) async {
@@ -187,8 +231,8 @@ void main() {
     await shoot(tester, 'welcome', const WelcomeScreen(), overrides: await baseOverrides(routes()));
   });
 
-  // The whole app, navigation included: the phone's tab bar with Sell in the
-  // middle, and the desktop sidebar around every page.
+  // The whole app, navigation included: the phone's five tabs with the "+"
+  // for each tab's own thing, and the desktop sidebar around every page.
   group('app', () {
     Future<List<Object>> overrides({Map<String, Object> prefs = const {}}) async =>
         [...await baseOverrides(routes(), prefs: prefs), catalogProvider.overrideWith(FakeCatalog.new)];
@@ -197,8 +241,49 @@ void main() {
       await shootApp(tester, 'app_phone_home', location: '/home', overrides: await overrides());
     });
 
+    testWidgets('phone home (dark)', (tester) async {
+      await shootApp(tester, 'app_phone_home_dark', location: '/home', overrides: await overrides(), dark: true);
+    });
+
+    testWidgets('desktop home (dark)', (tester) async {
+      await shootApp(tester, 'app_desktop_home_dark', location: '/home', size: desktopSize, overrides: await overrides(), dark: true);
+    });
+
     testWidgets('phone more', (tester) async {
       await shootApp(tester, 'app_phone_more', location: '/more', overrides: await overrides());
+    });
+
+    testWidgets('phone parties', (tester) async {
+      await shootApp(tester, 'app_phone_parties', location: '/parties', overrides: await overrides());
+    });
+
+    testWidgets('phone parties, suppliers (dark)', (tester) async {
+      await shootApp(
+        tester,
+        'app_phone_parties_suppliers_dark',
+        location: '/parties',
+        overrides: await overrides(),
+        dark: true,
+        interact: (tester) => tester.tap(find.text('Suppliers')),
+      );
+    });
+
+    testWidgets('phone items', (tester) async {
+      await shootApp(tester, 'app_phone_items', location: '/items', overrides: await overrides());
+    });
+
+    testWidgets('phone home, scrolled down', (tester) async {
+      await shootApp(
+        tester,
+        'app_phone_home_scrolled',
+        location: '/home',
+        overrides: await overrides(),
+        interact: (tester) => tester.drag(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, -400)),
+      );
+    });
+
+    testWidgets('tablet parties', (tester) async {
+      await shootApp(tester, 'app_tablet_parties', location: '/parties', size: const Size(800, 1100), overrides: await overrides());
     });
 
     testWidgets('desktop home', (tester) async {

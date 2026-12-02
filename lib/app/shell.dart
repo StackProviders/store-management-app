@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/feedback.dart';
+import '../core/widgets/tile_grid.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/update/update_banner.dart';
 import '../l10n/l10n.dart';
@@ -24,28 +27,32 @@ class _Tab {
   final String? resource;
 }
 
-/// The shell's branches, in router order. Parties is a page opened from More
-/// (and the desktop sidebar): its slot went to the Sell button.
+/// The shell's branches, in router order.
 final _tabs = [
   _Tab((l) => l.navHome, AppIcons.homeTab, AppIcons.homeTabActive),
   _Tab((l) => l.navSales, AppIcons.salesTab, AppIcons.salesTabActive, resource: 'sales'),
+  _Tab((l) => l.navParties, AppIcons.partiesTab, AppIcons.partiesTabActive, resource: 'parties'),
   _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
   _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
 ];
 
-const _moreBranch = 3;
+const _homeBranch = 0;
+const _salesBranch = 1;
+const _partiesBranch = 2;
+const _itemsBranch = 3;
 
-/// How far the Sell button stands above the tab bar.
-const _sellLift = 20.0;
+/// The "+" button's height, folded or not.
+const _fabSize = 52.0;
 
 /// Room a tab screen's content must leave at the bottom so its last row
-/// clears the floating tab bar (and the Sell button raised above it),
-/// including the gesture inset under it.
-double floatingNavHeight(BuildContext context) => context.scaled(68) + 12 + _sellLift;
+/// clears the floating tab bar, including the gesture inset under it.
+double floatingNavHeight(BuildContext context) => context.scaled(68) + 12;
 
-/// Bottom padding for a scroll view inside a tab, clearing the tab bar and
-/// the system gesture area below it.
-double tabScrollInset(BuildContext context) => floatingNavHeight(context) + MediaQuery.paddingOf(context).bottom + Insets.xl;
+/// Bottom padding for a scroll view inside a tab: past the tab bar, the
+/// system gesture area below it and the "+" button above it, so the last
+/// row (its amount on the right) can always be scrolled clear of both.
+double tabScrollInset(BuildContext context) =>
+    floatingNavHeight(context) + MediaQuery.paddingOf(context).bottom + _fabSize + Insets.lg + Insets.sm;
 
 /// Scrolls every vertical list under [context] back to its start, and says
 /// whether any had somewhere to go.
@@ -75,13 +82,51 @@ bool scrollToTop(BuildContext? context, {Duration duration = Motion.slow}) {
   return moved;
 }
 
-/// Phones: a floating, translucent tab bar with Sell raised in its middle.
-/// Tablets: a navigation rail. Desktop: no navigation of its own, because
-/// `AppFrame`'s sidebar frames every page (docs/UI_UX.md §3). Each tab keeps
-/// its own navigation stack.
-class AppShell extends ConsumerWidget {
+/// Which list the Parties tab has in front, so its "+" adds that kind of
+/// party. The tab writes it when it switches; the shell reads it.
+class PartiesTabType extends Notifier<String> {
+  @override
+  String build() => 'customer';
+
+  void set(String type) => state = type;
+}
+
+final partiesTabTypeProvider = NotifierProvider<PartiesTabType, String>(PartiesTabType.new);
+
+/// What the "+" does on the tab in front.
+typedef _FabAction = ({String label, VoidCallback onPressed});
+
+/// Phones: a floating, translucent tab bar (Home · Sales · Parties · Items ·
+/// More) with a "+" at the bottom right for the thing each tab adds.
+/// Tablets: a navigation rail and the same "+". Desktop: no navigation of its
+/// own, because `AppFrame`'s sidebar frames every page (docs/UI_UX.md §3).
+/// Each tab keeps its own navigation stack.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  /// The "+" shows its label until the list under it is scrolled down, and
+  /// again once it is scrolled back up or another tab comes to the front.
+  final _fabOpen = ValueNotifier(true);
+
+  StatefulNavigationShell get shell => widget.shell;
+
+  @override
+  void didUpdateWidget(AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shell.currentIndex != shell.currentIndex) _fabOpen.value = true;
+  }
+
+  @override
+  void dispose() {
+    _fabOpen.dispose();
+    super.dispose();
+  }
 
   /// Switch to a tab; on the tab already shown, go back to its start
   /// (docs/UI_UX.md §3): pop anything stacked on it, or, at its root, scroll
@@ -100,8 +145,46 @@ class AppShell extends ConsumerWidget {
     }
   }
 
+  /// Down a list folds the "+" to its icon, so it covers less of the rows;
+  /// back up opens it again. Sideways scrollers don't count.
+  bool _onScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    switch (notification.direction) {
+      case ScrollDirection.reverse:
+        _fabOpen.value = false;
+      case ScrollDirection.forward:
+        _fabOpen.value = true;
+      case ScrollDirection.idle:
+        break;
+    }
+    return false;
+  }
+
+  /// The one thing people add on the tab in front (docs/UI_UX.md §3): a sale
+  /// on Home and Sales, a customer or supplier on Parties (whichever list is
+  /// showing), an item on Items. Where the role may not add that, it gets the
+  /// create sheet with whatever it may add; on More, nothing.
+  _FabAction? _fabAction(StoreContext? store) {
+    final l10n = context.l10n;
+    bool can(String resource) => store?.can(resource, 'create') ?? false;
+    void open(String route) => context.push(route);
+    final own = switch (shell.currentIndex) {
+      _homeBranch || _salesBranch when can('sales') => (label: l10n.qaNewSale, onPressed: () => open('/pos')),
+      _partiesBranch when can('parties') => switch (ref.watch(partiesTabTypeProvider)) {
+          'supplier' => (label: l10n.addSupplier, onPressed: () => open('/parties/new?type=supplier')),
+          _ => (label: l10n.addCustomer, onPressed: () => open('/parties/new?type=customer')),
+        },
+      _itemsBranch when can('items') => (label: l10n.qaAddItem, onPressed: () => open('/items/new')),
+      _ => null,
+    };
+    if (own != null) return own;
+    final onMore = shell.currentIndex == _tabs.length - 1;
+    if (onMore || QuickAction.available(store).isEmpty) return null;
+    return (label: l10n.create, onPressed: () => showQuickCreate(context, ref));
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
     final visible = [
@@ -109,32 +192,44 @@ class AppShell extends ConsumerWidget {
         if (_tabs[i].resource == null || store == null || store.can(_tabs[i].resource!, 'read')) i,
     ];
     final selected = visible.indexOf(shell.currentIndex).clamp(0, visible.length - 1);
-    final canSell = store?.can('sales', 'create') ?? false;
-    // A role that can't sell still gets the "+" for whatever it may create.
-    final showFab = !canSell && shell.currentIndex != _moreBranch && QuickAction.available(store).isNotEmpty;
-    void sell() => context.push('/pos');
-    void createMenu() => showQuickCreate(context, ref);
 
     if (context.isExpanded) {
       return Scaffold(body: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])));
     }
 
+    final action = _fabAction(store);
+    final fab = AnimatedSwitcher(
+      duration: Motion.base,
+      transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+      child: action == null
+          ? const SizedBox.shrink()
+          : ContextFab(
+              key: const ValueKey('fab'),
+              label: action.label,
+              open: _fabOpen,
+              onPressed: action.onPressed,
+              onLongPress: () => showQuickCreate(context, ref),
+            ),
+    );
+    // The admin bar takes the top of the screen rather than floating over a
+    // tab: in someone else's store it should be the first thing read, and it
+    // pushes the screens down instead of covering their headers. A normal
+    // update's banner goes above it, on the tabs only: screens opened from a
+    // tab go on the root navigator, over all of this.
+    final body = NotificationListener<UserScrollNotification>(
+      onNotification: _onScroll,
+      child: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])),
+    );
+
     if (context.isWide) {
       return Scaffold(
+        floatingActionButton: fab,
         body: Row(
           children: [
             NavigationRail(
               selectedIndex: selected,
               labelType: NavigationRailLabelType.all,
               groupAlignment: -0.85,
-              leading: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Insets.md),
-                child: canSell
-                    ? SellButton(onPressed: sell, onLongPress: createMenu)
-                    : showFab
-                        ? _CreateButton(onPressed: createMenu)
-                        : const SizedBox(height: 56),
-              ),
               onDestinationSelected: (i) => _go(visible[i]),
               destinations: [
                 for (final i in visible)
@@ -142,7 +237,7 @@ class AppShell extends ConsumerWidget {
               ],
             ),
             VerticalDivider(width: 1, color: context.palette.hairline),
-            Expanded(child: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)]))),
+            Expanded(child: body),
           ],
         ),
       );
@@ -151,97 +246,88 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       // Content scrolls under the translucent bar.
       extendBody: true,
-      // The admin bar takes the top of the screen rather than floating over a
-      // tab: in someone else's store it should be the first thing read, and it
-      // pushes the screens down instead of covering their headers. A normal
-      // update's banner goes above it, on the tabs only: screens opened from
-      // a tab go on the root navigator, over all of this.
-      body: UpdateBanner(child: Column(children: [const AdminAccessBar(), Expanded(child: shell)])),
-      floatingActionButton: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-        child: showFab ? _CreateButton(key: const ValueKey('fab'), onPressed: createMenu) : const SizedBox.shrink(),
-      ),
+      body: body,
+      floatingActionButton: fab,
       bottomNavigationBar: _FloatingNavBar(
         selected: selected,
         onSelected: (i) => _go(visible[i]),
         items: [for (final i in visible) _tabs[i]],
         labels: [for (final i in visible) _tabs[i].label(l10n)],
-        onSell: canSell ? sell : null,
-        onSellLongPress: createMenu,
       ),
     );
   }
 }
 
-/// The raised Sell button: a new sale in one tap from any tab, the full
-/// create menu on a long press (docs/UI_UX.md §1, "Two taps to money").
-class SellButton extends StatefulWidget {
-  const SellButton({super.key, required this.onPressed, required this.onLongPress, this.size = 58});
+/// The "+" at the bottom right of the tabs: one tap adds the tab's own thing
+/// ([label]), a long press opens the whole create sheet. It folds to just
+/// the "+" while [open] is false (a list scrolled down) and unfolds again,
+/// its width easing between the two and between one tab's label and the
+/// next.
+class ContextFab extends StatelessWidget {
+  const ContextFab({super.key, required this.label, required this.open, required this.onPressed, required this.onLongPress});
+  final String label;
+  final ValueListenable<bool> open;
   final VoidCallback onPressed;
   final VoidCallback onLongPress;
-  final double size;
-
-  @override
-  State<SellButton> createState() => _SellButtonState();
-}
-
-class _SellButtonState extends State<SellButton> {
-  bool _down = false;
-
-  void _setDown(bool down) {
-    if (down == _down) return;
-    setState(() => _down = down);
-  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final reduce = context.reduceMotion;
-    // Pressed, it sinks into the bar and its glow tightens; released, it
-    // lifts back. A firm haptic says the sale has started.
+    // A long name in large text ends in "…" rather than crossing the screen.
+    final labelWidth = MediaQuery.sizeOf(context).width * 0.6;
     return Semantics(
       button: true,
-      label: l10n.sell,
-      hint: l10n.sellHoldForMore,
-      child: Tooltip(
-        message: l10n.sellHoldForMore,
-        child: GestureDetector(
-          onTapDown: (_) => _setDown(true),
-          onTapCancel: () => _setDown(false),
-          onTapUp: (_) => _setDown(false),
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            widget.onPressed();
-          },
-          onLongPress: () {
-            _setDown(false);
-            HapticFeedback.heavyImpact();
-            widget.onLongPress();
-          },
-          child: AnimatedContainer(
-            duration: reduce ? Duration.zero : const Duration(milliseconds: 140),
-            curve: Curves.easeOutCubic,
-            width: widget.size,
-            height: widget.size,
-            transform: Matrix4.translationValues(0, _down ? 3 : 0, 0),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.brandBright, AppColors.brand, AppColors.brandDark],
-              ),
-              borderRadius: BorderRadius.circular(widget.size * 0.36),
-              border: Border.all(color: context.palette.card, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.brand.withValues(alpha: _down ? 0.28 : 0.42),
-                  blurRadius: _down ? 8 : 18,
-                  offset: Offset(0, _down ? 3 : 8),
-                ),
-              ],
+      label: label,
+      hint: context.l10n.fabHoldForMore,
+      onTap: onPressed,
+      onLongPress: onLongPress,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () {
+          HapticFeedback.mediumImpact();
+          onPressed();
+        },
+        onLongPress: onLongPress,
+        scale: 0.94,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: _fabSize, minHeight: _fabSize),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.brandBright, AppColors.brand, AppColors.brandDark],
             ),
-            child: Icon(AppIcons.pos, color: Colors.white, size: widget.size * 0.44),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [BoxShadow(color: AppColors.brand.withValues(alpha: 0.4), blurRadius: 18, offset: const Offset(0, 8))],
+          ),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: open,
+            builder: (context, open, _) => AnimatedSize(
+              duration: reduce ? Duration.zero : Motion.base,
+              curve: Motion.emphasized,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(AppIcons.add, color: Colors.white, size: 24),
+                  if (open) ...[
+                    const SizedBox(width: Insets.sm),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: labelWidth),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
+                        style: context.text.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -321,102 +407,55 @@ class AdminAccessBar extends ConsumerWidget {
 }
 
 class _FloatingNavBar extends StatelessWidget {
-  const _FloatingNavBar({
-    required this.items,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-    this.onSell,
-    this.onSellLongPress,
-  });
+  const _FloatingNavBar({required this.items, required this.labels, required this.selected, required this.onSelected});
 
   final List<_Tab> items;
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
 
-  /// Null for a role that can't sell: the bar is then tabs only.
-  final VoidCallback? onSell;
-  final VoidCallback? onSellLongPress;
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final sell = onSell;
-    // Sell sits in the middle: Home · Sales · Sell · Items · More.
-    final half = (items.length / 2).ceil();
-    Widget tab(int i) => Expanded(
-          child: _NavItem(
-            tab: items[i],
-            label: labels[i],
-            position: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
-            selected: i == selected,
-            onTap: () => onSelected(i),
-          ),
-        );
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Insets.md, 0, Insets.md, 4),
-        // The raised button stands [_sellLift] above the bar. That space is
-        // inside the stack, not outside it: a tap only reaches what lies
-        // within its parent's bounds.
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(top: sell == null ? 0 : _sellLift),
-              child: DecoratedBox(
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: palette.shadow),
-                child: ClipRRect(
+        child: DecoratedBox(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: palette.shadow),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: Container(
+                height: context.scaled(68),
+                decoration: BoxDecoration(
+                  color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
                   borderRadius: BorderRadius.circular(26),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                    child: Container(
-                      height: context.scaled(68),
-                      decoration: BoxDecoration(
-                        color: palette.card.withValues(alpha: context.isDark ? 0.82 : 0.88),
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
-                      ),
-                      child: Semantics(
-                        container: true,
-                        explicitChildNodes: true,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < (sell == null ? items.length : half); i++) tab(i),
-                            if (sell != null) ...[
-                              // The slot under the raised button: just its label.
-                              Expanded(
-                                child: ExcludeSemantics(
-                                  child: Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(bottom: context.scaled(10)),
-                                      child: Text(
-                                        context.l10n.sell,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        softWrap: false,
-                                        style: context.text.labelSmall!.copyWith(color: context.colors.primary, fontWeight: FontWeight.w700, fontSize: 11),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              for (var i = half; i < items.length; i++) tab(i),
-                            ],
-                          ],
+                  border: Border.all(color: palette.hairline.withValues(alpha: 0.8)),
+                ),
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _NavItem(
+                            tab: items[i],
+                            label: labels[i],
+                            position: MaterialLocalizations.of(context).tabLabel(tabIndex: i + 1, tabCount: items.length),
+                            selected: i == selected,
+                            onTap: () => onSelected(i),
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-            if (sell != null) SellButton(onPressed: sell, onLongPress: onSellLongPress ?? () {}),
-          ],
+          ),
         ),
       ),
     );
@@ -510,38 +549,6 @@ class _NavItemState extends State<_NavItem> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The gradient "+" that opens the quick-create sheet.
-class _CreateButton extends StatelessWidget {
-  const _CreateButton({super.key, required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: context.l10n.create,
-      child: Pressable(
-        onTap: onPressed,
-        haptic: true,
-        scale: 0.92,
-        child: Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.brandBright, AppColors.brand, AppColors.brandDark],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [BoxShadow(color: AppColors.brand.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 8))],
-          ),
-          child: const Icon(AppIcons.add, color: Colors.white, size: 28),
         ),
       ),
     );
@@ -676,55 +683,61 @@ Future<void> showQuickCreate(BuildContext context, WidgetRef ref) {
   );
 }
 
-/// Colored icon tile with a label under it (quick-create sheet, Home).
+/// Colored icon tile with a label under it: bare on the create sheet, on a
+/// card of its own in Home's grid ([boxed]).
 class QuickActionTile extends StatelessWidget {
-  const QuickActionTile({super.key, required this.action, required this.onTap, this.onHero = false});
+  const QuickActionTile({super.key, required this.action, required this.onTap, this.boxed = false});
   final QuickAction action;
   final VoidCallback onTap;
 
-  /// White glass style for the Home gradient header.
-  final bool onHero;
+  /// Its own card ([MenuTile]) in Home's [QuickActionGrid]; bare on the
+  /// create sheet.
+  final bool boxed;
 
   @override
   Widget build(BuildContext context) {
     final color = action.color(context);
-    return Pressable(
-      onTap: onTap,
-      haptic: true,
-      scale: 0.94,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (onHero)
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              child: Icon(action.icon, color: Colors.white, size: 24),
-            )
-          else
+    // On Home: a card of its own ([MenuTile]), its whole name under the icon.
+    if (boxed) return MenuTile(icon: action.icon, color: color, label: action.localizedLabel(context.l10n), onTap: onTap);
+    final label = Text(
+      action.localizedLabel(context.l10n),
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: context.text.labelMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2, color: context.colors.onSurface),
+    );
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onTap: onTap,
+        haptic: true,
+        scale: 0.94,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             IconTile(action.icon, color: color, size: 56, radius: 18, iconSize: 25),
-          const SizedBox(height: Insets.sm),
-          Text(
-            action.localizedLabel(context.l10n),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              height: 1.2,
-              color: onHero ? Colors.white : context.colors.onSurface,
-            ),
-          ),
-        ],
+            const SizedBox(height: Insets.sm),
+            label,
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Create actions, each on its own card: Home's "Quick actions", laid out
+/// by [TileGrid] (four to a row on a phone, rows balanced when wider).
+class QuickActionGrid extends StatelessWidget {
+  const QuickActionGrid({super.key, required this.actions});
+
+  /// From [QuickAction.available], so the role's permissions, the order and
+  /// the colours are the create sheet's and the two never drift apart.
+  final List<QuickAction> actions;
+
+  @override
+  Widget build(BuildContext context) => TileGrid(
+        tiles: [for (final action in actions) QuickActionTile(action: action, boxed: true, onTap: () => context.push(action.route))],
+      );
 }
 
 /// Store name with a switcher (logo, name, ▾).
