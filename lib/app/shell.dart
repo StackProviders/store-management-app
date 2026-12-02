@@ -13,6 +13,7 @@ import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/feedback.dart';
+import '../core/widgets/tile_grid.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/update/update_banner.dart';
 import '../l10n/l10n.dart';
@@ -689,13 +690,15 @@ class QuickActionTile extends StatelessWidget {
   final QuickAction action;
   final VoidCallback onTap;
 
-  /// Its own card, the icon and label centred in it ([QuickActionGrid]),
-  /// with narrow side padding so four fit across a 320-wide phone.
+  /// Its own card ([MenuTile]) in Home's [QuickActionGrid]; bare on the
+  /// create sheet.
   final bool boxed;
 
   @override
   Widget build(BuildContext context) {
     final color = action.color(context);
+    // On Home: a card of its own ([MenuTile]), its whole name under the icon.
+    if (boxed) return MenuTile(icon: action.icon, color: color, label: action.localizedLabel(context.l10n), onTap: onTap);
     final label = Text(
       action.localizedLabel(context.l10n),
       textAlign: TextAlign.center,
@@ -708,39 +711,22 @@ class QuickActionTile extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         haptic: true,
-        scale: boxed ? 0.96 : 0.94,
-        child: boxed
-            ? AppCard(
-                radius: Radii.lg,
-                padding: const EdgeInsets.fromLTRB(2, Insets.md, 2, Insets.md),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconTile(action.icon, color: color, size: 44, radius: 14, iconSize: 22),
-                    const SizedBox(height: Insets.sm),
-                    label,
-                  ],
-                ),
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconTile(action.icon, color: color, size: 56, radius: 18, iconSize: 25),
-                  const SizedBox(height: Insets.sm),
-                  label,
-                ],
-              ),
+        scale: 0.94,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconTile(action.icon, color: color, size: 56, radius: 18, iconSize: 25),
+            const SizedBox(height: Insets.sm),
+            label,
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Create actions, each on its own card: Home's "Quick actions".
-///
-/// Four to a row on a phone, 320 wide included (three once the text is
-/// large, two past 1.6×); on a wider screen as many as fit, spread over rows
-/// of near-equal length so no tile is left alone on the last one. Tiles in a
-/// row share a height, and a short row keeps the full rows' tile width.
+/// Create actions, each on its own card: Home's "Quick actions", laid out
+/// by [TileGrid] (four to a row on a phone, rows balanced when wider).
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid({super.key, required this.actions});
 
@@ -748,56 +734,10 @@ class QuickActionGrid extends StatelessWidget {
   /// the colours are the create sheet's and the two never drift apart.
   final List<QuickAction> actions;
 
-  static const _gap = Insets.sm;
-
-  static int _columns(BuildContext context, double width, int count) {
-    final scale = context.textScale;
-    if (width < 560) {
-      if (scale > 1.6) return 2;
-      if (scale > 1.3) return 3;
-      return 4;
-    }
-    // Wide: the most that fit at a comfortable size, then balanced.
-    final fit = ((width + _gap) / (96 * scale + _gap)).floor().clamp(2, count);
-    final rows = (count / fit).ceil();
-    return (count / rows).ceil();
-  }
-
   @override
-  Widget build(BuildContext context) {
-    if (actions.isEmpty) return const SizedBox.shrink();
-    return LayoutBuilder(builder: (context, constraints) {
-      final columns = _columns(context, constraints.maxWidth, actions.length);
-      final rows = <Widget>[];
-      for (var start = 0; start < actions.length; start += columns) {
-        final row = actions.sublist(start, (start + columns).clamp(0, actions.length));
-        rows.add(IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < columns; i++) ...[
-                if (i > 0) const SizedBox(width: _gap),
-                Expanded(
-                  child: i < row.length
-                      ? QuickActionTile(action: row[i], boxed: true, onTap: () => context.push(row[i].route))
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ],
-          ),
-        ));
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const SizedBox(height: _gap),
-            FadeSlideIn(index: i, child: rows[i]),
-          ],
-        ],
+  Widget build(BuildContext context) => TileGrid(
+        tiles: [for (final action in actions) QuickActionTile(action: action, boxed: true, onTap: () => context.push(action.route))],
       );
-    });
-  }
 }
 
 /// Store name with a switcher (logo, name, ▾).

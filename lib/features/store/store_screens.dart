@@ -43,89 +43,168 @@ class StoreSettingsScreen extends ConsumerStatefulWidget {
 class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
   final _name = TextEditingController();
   final _slug = TextEditingController();
-  List<String> _logo = [];
-  bool _initialized = false;
 
+  @override
+  void dispose() {
+    _name.dispose();
+    _slug.dispose();
+    super.dispose();
+  }
+
+  /// Name, web address and logo, in a sheet: the hub stays a short list.
+  Future<void> _editProfile(StoreContext store) async {
+    final l10n = context.l10n;
+    _name.text = store.name;
+    _slug.text = store.slug ?? '';
+    var logo = store.logo == null ? <String>[] : [store.logo!];
+    await showAppSheet<void>(
+      context,
+      title: l10n.editStoreProfile,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PhotoPickerField(urls: logo, purpose: 'logos', maxPhotos: 1, label: l10n.logo, onChanged: (v) => setSheet(() => logo = v)),
+              const SizedBox(height: Insets.md),
+              AppTextField(controller: _name, label: l10n.storeName),
+              const SizedBox(height: Insets.md),
+              AppTextField(controller: _slug, label: l10n.storeUrlName, textCapitalization: TextCapitalization.none),
+              const SizedBox(height: Insets.lg),
+              FilledButton(
+                onPressed: () async {
+                  final ok = await runTask(
+                    sheetContext,
+                    () => ref.read(apiClientProvider).patch('/stores/current', body: {
+                      'name': _name.text.trim(),
+                      'slug': _slug.text.trim().toLowerCase(),
+                      'logo': logo.isEmpty ? null : logo.first,
+                    }),
+                    success: l10n.storeUpdated,
+                  );
+                  if (!ok) return;
+                  await ref.read(storeContextProvider.notifier).reload();
+                  await ref.read(sessionProvider.notifier).reloadMe();
+                  if (sheetContext.mounted) Navigator.pop(sheetContext);
+                },
+                child: Text(l10n.save),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _leave(StoreContext store) async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(context, title: l10n.leaveStoreTitle(store.name), message: l10n.leaveStoreBody, confirmLabel: l10n.leave, destructive: true);
+    if (!ok || !mounted) return;
+    if (await runTask(context, () => ref.read(apiClientProvider).post('/stores/current/leave'))) {
+      await ref.read(sessionProvider.notifier).reloadMe();
+    }
+  }
+
+  /// Every store-wide setting, one row each, grouped (docs/UI_UX.md §3): the
+  /// store's profile on top, then its team, items, invoices and messages,
+  /// the online store's keys, and leaving or deleting it. Each row shows only
+  /// for a role that may open it.
   @override
   Widget build(BuildContext context) {
     final store = ref.watch(storeProvider);
     if (store == null) return Scaffold(appBar: AppBar(), body: const SkeletonList());
-    if (!_initialized) {
-      _name.text = store.name;
-      _slug.text = store.slug ?? '';
-      _logo = store.logo == null ? [] : [store.logo!];
-      _initialized = true;
-    }
+    final l10n = context.l10n;
+    final s = context.status;
     final canEdit = store.can('organization', 'update');
+    void open(String route) => context.push(route);
+    final slug = store.slug ?? '';
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.storeSettings)),
+      appBar: AppBar(title: Text(l10n.storeSettings)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Insets.xxl),
         children: [
-          SectionCard(
-            title: context.l10n.profile,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              PhotoPickerField(urls: _logo, purpose: 'logos', maxPhotos: 1, label: context.l10n.logo, onChanged: canEdit ? (v) => setState(() => _logo = v) : (_) {}),
-              const SizedBox(height: Insets.md),
-              AppTextField(controller: _name, label: context.l10n.storeName, enabled: canEdit),
-              const SizedBox(height: Insets.md),
-              AppTextField(controller: _slug, label: context.l10n.storeUrlName, enabled: canEdit, textCapitalization: TextCapitalization.none),
-              if (canEdit) ...[
-                const SizedBox(height: Insets.md),
-                FilledButton(
-                  onPressed: () async {
-                    final ok = await runTask(
-                      context,
-                      () => ref.read(apiClientProvider).patch('/stores/current', body: {
-                        'name': _name.text.trim(),
-                        'slug': _slug.text.trim().toLowerCase(),
-                        'logo': _logo.isEmpty ? null : _logo.first,
-                      }),
-                      success: context.l10n.storeUpdated,
-                    );
-                    if (ok) {
-                      await ref.read(storeContextProvider.notifier).reload();
-                      await ref.read(sessionProvider.notifier).reloadMe();
-                    }
-                  },
-                  child: Text(context.l10n.save),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+            child: Pressable(
+              onTap: canEdit ? () => _editProfile(store) : null,
+              child: AppCard(
+                child: Row(
+                  children: [
+                    AppAvatar(imageUrl: store.logo, label: store.name, size: 56, square: true),
+                    const SizedBox(width: Insets.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(store.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                          if (slug.isNotEmpty)
+                            Text(slug, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                        ],
+                      ),
+                    ),
+                    if (canEdit) ...[
+                      const SizedBox(width: Insets.sm),
+                      TonalIconButton(tooltip: l10n.editStoreProfile, icon: AppIcons.edit, onPressed: () => _editProfile(store)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SettingsSection(
+            title: l10n.storeTeam,
+            children: [
+              SettingsRow(icon: AppIcons.group, iconColor: s.info, title: l10n.membersAndInvitations, onTap: () => open('/members')),
+            ],
+          ),
+          SettingsSection(
+            title: l10n.navItems,
+            children: [
+              if (store.can('categories', 'read'))
+                SettingsRow(icon: AppIcons.category, iconColor: s.warning, title: l10n.categories, onTap: () => open('/categories')),
+              if (store.can('units', 'read')) SettingsRow(icon: AppIcons.units, iconColor: AppColors.teal, title: l10n.units, onTap: () => open('/units')),
+              if (store.can('items', 'update'))
+                SettingsRow(icon: AppIcons.filter, iconColor: s.violet, title: l10n.itemSettings, onTap: () => open('/item-settings')),
+            ],
+          ),
+          SettingsSection(
+            title: l10n.invoicesAndMessages,
+            children: [
+              SettingsRow(icon: AppIcons.receipt, iconColor: s.info, title: l10n.invoiceSettingsTitle, onTap: () => open('/invoice-settings')),
+              if (store.can('parties', 'update'))
+                SettingsRow(icon: AppIcons.sms, iconColor: const Color(0xFFDB2777), title: l10n.smsSettingsTitle, onTap: () => open('/sms-settings')),
+            ],
+          ),
+          if (canEdit)
+            SettingsSection(
+              title: l10n.groupOnlineStore,
+              children: [
+                SettingsRow(
+                  icon: AppIcons.key,
+                  iconColor: context.palette.muted,
+                  title: l10n.apiKeys,
+                  subtitle: l10n.forOnlineStorefront,
+                  onTap: () => open('/api-keys'),
                 ),
               ],
-            ]),
-          ),
-          const SizedBox(height: Insets.md),
-          Card(
-            child: Column(children: [
-              ListTile(leading: const Icon(AppIcons.group), title: Text(context.l10n.membersAndInvitations), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/members')),
-              if (store.can('items', 'update'))
-                ListTile(leading: const Icon(AppIcons.filter), title: Text(context.l10n.itemSettings), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/item-settings')),
-              if (canEdit)
-                ListTile(leading: const Icon(AppIcons.key), title: Text(context.l10n.apiKeys), subtitle: Text(context.l10n.forOnlineStorefront), trailing: const Icon(AppIcons.chevronRight), onTap: () => context.push('/api-keys')),
-            ]),
-          ),
-          SectionLabel(context.l10n.dangerZone, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-          Card(
-            child: Column(children: [
+            ),
+          SettingsSection(
+            title: l10n.dangerZone,
+            children: [
               if (!store.isOwner)
-                ListTile(
-                  leading: Icon(AppIcons.logout, color: context.status.danger),
-                  title: Text(context.l10n.leaveThisStore),
-                  onTap: () async {
-                    final ok = await confirmAction(context, title: context.l10n.leaveStoreTitle(store.name), message: context.l10n.leaveStoreBody, confirmLabel: context.l10n.leave, destructive: true);
-                    if (!ok || !context.mounted) return;
-                    if (await runTask(context, () => ref.read(apiClientProvider).post('/stores/current/leave'))) {
-                      await ref.read(sessionProvider.notifier).reloadMe();
-                    }
-                  },
-                ),
+                SettingsRow(icon: AppIcons.logout, destructive: true, title: l10n.leaveThisStore, trailing: const SizedBox.shrink(), onTap: () => _leave(store)),
               if (store.can('organization', 'delete'))
-                ListTile(
-                  leading: Icon(AppIcons.deleteForever, color: context.status.danger),
-                  title: Text(context.l10n.deleteThisStore),
-                  subtitle: Text(context.l10n.deleteStoreHelp),
+                SettingsRow(
+                  icon: AppIcons.deleteForever,
+                  destructive: true,
+                  title: l10n.deleteThisStore,
+                  subtitle: l10n.deleteStoreHelp,
+                  trailing: const SizedBox.shrink(),
                   onTap: () => _deleteStore(context, store),
                 ),
-            ]),
+            ],
           ),
         ],
       ),

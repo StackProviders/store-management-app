@@ -29,6 +29,7 @@ import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
 import 'package:store_management_app/features/search/search_screen.dart';
+import 'package:store_management_app/features/store/store_screens.dart';
 import 'package:store_management_app/features/update/update_banner.dart';
 import 'package:store_management_app/features/update/update_sheet.dart';
 
@@ -135,6 +136,30 @@ void main() {
 
   testWidgets('more (dark)', (tester) async {
     await shoot(tester, 'more_dark', const MoreScreen(), overrides: await baseOverrides(routes()), dark: true);
+  });
+
+  testWidgets('more narrow (320)', (tester) async {
+    await shoot(tester, 'more_narrow', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(320, 1000), dark: true);
+  });
+
+  testWidgets('more large text (2x)', (tester) async {
+    await shoot(tester, 'more_text2x', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 2000), textScale: 2.0);
+  });
+
+  testWidgets('more bangla large text (1.6x)', (tester) async {
+    await shoot(tester, 'more_bn_text16', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1500), textScale: 1.6, locale: const Locale('bn'));
+  });
+
+  testWidgets('more (seller)', (tester) async {
+    await shoot(tester, 'more_seller', const MoreScreen(), overrides: await baseOverrides(routes(), store: demoStore(owner: false)));
+  });
+
+  testWidgets('more tablet', (tester) async {
+    await shoot(tester, 'more_tablet', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(900, 1000));
+  });
+
+  testWidgets('store settings', (tester) async {
+    await shoot(tester, 'store_settings', const StoreSettingsScreen(), overrides: await baseOverrides(routes()), size: const Size(412, 1200));
   });
 
   testWidgets('sales list', (tester) async {

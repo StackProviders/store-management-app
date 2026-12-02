@@ -165,22 +165,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               SettingsRow(icon: AppIcons.badge, title: context.l10n.name, subtitle: user.name, trailing: const Icon(AppIcons.edit, size: 18), onTap: () => _editName(user)),
               SettingsRow(icon: AppIcons.email, iconColor: context.status.info, title: context.l10n.email, subtitle: user.email, trailing: const Icon(AppIcons.edit, size: 18), onTap: _changeEmail),
               SettingsRow(icon: AppIcons.devices, iconColor: context.status.violet, title: context.l10n.signedInDevices, onTap: () => context.push('/devices')),
-              SettingsRow(icon: AppIcons.settings, iconColor: context.palette.muted, title: context.l10n.appSettings, onTap: () => context.push('/settings')),
             ],
           ),
           const _LinkedAccounts(),
+          // Sign out is on More, once; App settings is its own row there.
           SettingsSection(
             children: [
-              SettingsRow(
-                icon: AppIcons.logout,
-                iconColor: context.palette.muted,
-                title: context.l10n.signOut,
-                trailing: const SizedBox.shrink(),
-                onTap: () async {
-                  final ok = await confirmAction(context, title: context.l10n.signOutThisDevice, confirmLabel: context.l10n.signOut);
-                  if (ok) await signOutEverywhere(ref);
-                },
-              ),
               SettingsRow(
                 icon: AppIcons.personRemove,
                 destructive: true,
@@ -419,6 +409,19 @@ class AppSettingsScreen extends ConsumerWidget {
                 ),
             ],
           ),
+          // Moved here from More, where it sat beside the notification list
+          // under the same name.
+          SettingsSection(
+            children: [
+              SettingsRow(
+                icon: AppIcons.bell,
+                iconColor: context.status.danger,
+                title: l10n.notificationSettingsTitle,
+                subtitle: l10n.notificationSettingsHint,
+                onTap: () => context.push('/notification-settings'),
+              ),
+            ],
+          ),
           SettingsSection(
             title: l10n.appearance,
             children: [
@@ -429,7 +432,8 @@ class AppSettingsScreen extends ConsumerWidget {
                 child: PillSegments<ThemeMode>(
                   expand: true,
                   segments: [
-                    (ThemeMode.system, l10n.themeSystem),
+                    // Short, so the three fit a phone's width at any text size.
+                    (ThemeMode.system, l10n.themeSystemShort),
                     (ThemeMode.light, l10n.themeLight),
                     (ThemeMode.dark, l10n.themeDark),
                   ],

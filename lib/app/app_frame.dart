@@ -178,20 +178,18 @@ class _SidebarState extends ConsumerState<_Sidebar> {
 
 /// The entry the open page belongs to: the longest route that the location
 /// is, or sits under (`/sales/123` → Sales, `/warranty/claims/9` → Warranty
-/// service). Payments in and out share a path and differ by `type`.
+/// service), counting the pages a settings hub [MenuEntry.covers]
+/// (`/members` → Store settings).
 MenuEntry? _currentEntry(List<MenuEntry> entries, Uri location) {
   MenuEntry? best;
   var bestLength = -1;
+  bool under(String path) => location.path == path || location.path.startsWith('$path/');
   for (final entry in entries) {
-    final route = Uri.parse(entry.route);
-    final path = route.path;
-    final under = location.path == path || location.path.startsWith('$path/');
-    if (!under) continue;
-    final type = route.queryParameters['type'];
-    if (type != null && (location.queryParameters['type'] ?? 'IN') != type) continue;
-    if (path.length > bestLength) {
-      best = entry;
-      bestLength = path.length;
+    for (final path in [Uri.parse(entry.route).path, ...entry.covers]) {
+      if (under(path) && path.length > bestLength) {
+        best = entry;
+        bestLength = path.length;
+      }
     }
   }
   return best;

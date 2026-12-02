@@ -115,13 +115,13 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
   | More | none |
 
   A long press opens the whole create sheet (§4). Where the role may not add the tab's own thing, the "+" reads "Create" and opens that sheet with what it may add. Scrolling a list down folds it to just the "+", so it covers less of the rows; scrolling back up, or changing tab, opens it again. Tab lists end `tabScrollInset` above the bottom, so their last row scrolls clear of both the bar and the "+".
-- **More** is a grouped menu, mirroring the web sidebar groups. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar:
-  - *Transactions*: Purchases, Sales returns, Purchase returns, Payments in / out, Expenses, Loans
-  - *Tools*: Price checker, Warranty checker, Warranty service, Warranty stock
-  - *Online store*: Online orders (badge)
-  - *Workspace*: Staff, Leaves, Reports
-  - *Store*: Store settings, Members, Categories, Units, Item settings, Invoice settings, SMS settings
-  - *You*: Account, Notifications, Notification settings, Devices, App settings
+- **More** fits about one phone screen. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar, and each entry shows only to a role that may open it:
+  - A compact profile card: name, role · store, and Switch (a tap opens Account).
+  - *Business* (tiles): Purchases, Payments (in and out are one page's tabs), Expenses, Loans, Sales returns, Purchase returns, Online orders (count badge), Reports.
+  - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves.
+  - *Settings* (three rows, each with a line of what it holds): **Store settings** (store profile in a sheet, Members and invitations, Categories, Units, Item settings, Invoice settings, Customer SMS, API keys, leave or delete the store), **App settings** (notification settings, lock, theme, language, invoice format and scanning, sync, updates), **Account** (name, email, sign-in methods, devices).
+  - Sign out, once. Notifications are the bell, not a row.
+  - Tiles are `MenuTile`s in a `TileGrid` (`lib/core/widgets/tile_grid.dart`, also Home's quick actions): four to a row on a phone, 320 wide included, three past 1.3× text, two past 1.6×, as many as fit on a tablet. A name wraps only between words: when its longest word would not fit the tile, it is set a little smaller (`WordFitText`) instead of being split, so "Purchase returns" and long Bangla words show whole.
 - **Each tab keeps its own stack** (`StatefulShellRoute`). Re-tapping the active tab pops to its root, or, at the root, scrolls its list to the top (`scrollToTop` in `app/shell.dart`).
 - **The tab bar** marks the chosen tab with the indicator pill, the filled icon and colour; labels keep one weight so nothing shifts. Each item is an equal share of the bar at full height, answers a press at once, and reads "Tab 2 of 5" to a screen reader.
 - **In-screen tabs** (Products | Services, Customers | Suppliers, Received | Paid, a report's breakdown) are `PillTabBar` + `TabBarView` + `KeepAlivePage`: the chosen segment is tinted like the tab bar's indicator and an active chip, each tab can carry an icon and a count badge, the thumb follows a swipe, and each tab keeps its search, filters and scroll while the other is shown. Parties switch on a tap only, because a sideways swipe on a party row calls or collects.
@@ -147,7 +147,7 @@ A `NavigationRail` with the same five tabs and the same "+" at the bottom right;
 └──────────────┴──────────────────────────────┴──────────────────┘
 ```
 
-- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages (in the phone's tab order), then the menu groups (collapsible; the group holding the open page starts open), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
+- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages (in the phone's tab order), then the menu groups (collapsible; the group holding the open page starts open, a settings hub counting the pages it holds), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
 - **Lists become master–detail** (`MasterDetail`, `lib/core/widgets/master_detail.dart`) once the content is `Layout.split` (900) wide: Sales as a table with the sale open beside it, Items with the item beside it. Rows call `MasterDetail.open`, which pushes the page instead on a phone. Right-click on a sales row opens its actions.
 - **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right.
 - **Home** is an inset header, the figures in a grid, the quick actions in one row of cards, then the sections in two columns (charts and low stock; recent sales and the payment split).
