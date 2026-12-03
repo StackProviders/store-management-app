@@ -41,6 +41,7 @@ import '../features/search/search_screen.dart';
 import '../features/sms/sms_settings_screen.dart';
 import '../features/staff/staff_screens.dart';
 import '../features/store/invoice_settings_screen.dart';
+import '../features/store/roles_screen.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
 import '../features/warranty/claim_screens.dart';
@@ -279,6 +280,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/notification-settings', (_) => const NotificationSettingsScreen()),
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
+      _page('/roles', (_) => const RolesScreen()),
+      _page('/roles/:role', (s) => RoleEditorScreen(role: s.pathParameters['role']!)),
       _page('/api-keys', (_) => const ApiKeysScreen()),
       _page('/account', (_) => const AccountScreen()),
       _page('/devices', (_) => const DevicesScreen()),

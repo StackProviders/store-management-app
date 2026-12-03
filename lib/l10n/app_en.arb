@@ -1855,6 +1855,54 @@
   },
   "memberRemoved": "Member removed",
   "roleUpdated": "Role updated",
+  "rolesAndPermissions": "Roles & permissions",
+  "rolesAndPermissionsHelp": "What each role can do",
+  "rolesIntro": "Choose what each role can do in this store. “Own” means only the records that member created.",
+  "rolesOwnerOnly": "Only the store's owner can change roles.",
+  "roleLockedHelp": "The owner always has every permission, so nobody can lock the store's owner out.",
+  "roleCustomized": "Customized",
+  "roleDefault": "Default",
+  "roleMemberCount": "{count, plural, =0{No members} =1{1 member} other{{count} members}}",
+  "@roleMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolePermissionsTitle": "{role} permissions",
+  "@rolePermissionsTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "rolePermView": "View",
+  "rolePermAdd": "Add",
+  "rolePermEdit": "Edit",
+  "rolePermDelete": "Delete",
+  "scopeNone": "None",
+  "scopeOwn": "Own",
+  "scopeAll": "All",
+  "scopeLegend": "Own: only what this member created. All: everyone's.",
+  "seeCostPrices": "See cost prices and profit",
+  "seeCostPricesHelp": "Purchase prices, profit and stock value",
+  "seeCostPricesRequired": "Needed to add or edit purchases",
+  "featureSalesHint": "Includes sales returns",
+  "featurePurchaseHint": "Includes purchase returns",
+  "featureExpensesAndLoans": "Expenses & loans",
+  "resetToDefault": "Reset to default",
+  "resetRoleTitle": "Reset {role} to default?",
+  "@resetRoleTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "resetRoleBody": "Every change made to this role is undone, and its members get the default permissions again.",
+  "rolePermissionsSaved": "Permissions saved",
   "inviteTo": "Invite to {store}",
   "@inviteTo": {
     "placeholders": {

@@ -432,6 +432,7 @@ class StoreContext {
     required this.role,
     required this.memberId,
     required this.permissions,
+    this.scopes = const {},
     required this.viewPurchasePrice,
     required this.manageAllSales,
     required this.itemSettings,
@@ -446,10 +447,17 @@ class StoreContext {
   final String role;
   final String memberId;
   final Map<String, List<String>> permissions;
+
+  /// How far each action reaches in this store: `all` records, only the
+  /// member's `own`, or `none` (API_CONTRACT 3.1). Only the features a store
+  /// may change per role; empty from a server that predates them.
+  final Map<String, Map<String, String>> scopes;
   final bool viewPurchasePrice;
 
-  /// Owner / manager. Without it this member sees and deletes only the
-  /// invoices they created, so UI over rows that may belong to someone else
+  /// Editing and deleting sales reach every member's invoices: owner and
+  /// manager unless the store's owner changed the role (Roles & permissions).
+  /// Without it this member manages only the invoices they created, so UI
+  /// over rows that may belong to someone else
   /// (a party's timeline, a sales return) asks for this instead of
   /// `can('sales', 'delete')`.
   final bool manageAllSales;
@@ -468,6 +476,7 @@ class StoreContext {
   factory StoreContext.fromJson(Json json) {
     final store = json.obj('store');
     final rawPermissions = json.obj('permissions');
+    final rawScopes = json.obj('scopes');
     return StoreContext(
       id: store.str('id'),
       name: store.str('name'),
@@ -479,6 +488,11 @@ class StoreContext {
         for (final entry in rawPermissions.entries)
           entry.key: (entry.value is List) ? (entry.value as List).map((e) => e.toString()).toList() : <String>[],
       },
+      scopes: {
+        for (final entry in rawScopes.entries)
+          if (entry.value is Map)
+            entry.key: {for (final action in (entry.value as Map).entries) action.key.toString(): action.value.toString()},
+      },
       viewPurchasePrice: json.obj('criteria').boolean('viewPurchasePrice'),
       manageAllSales: json.obj('criteria').boolean('manageAllSales'),
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
@@ -489,6 +503,15 @@ class StoreContext {
 
   /// The only way UI decides what to show. Never compare role names in widgets.
   bool can(String resource, String action) => permissions[resource]?.contains(action) ?? false;
+
+  /// `all`, `own` or `none` for [action] on [resource]. Features the store
+  /// can't change per role (and an older server) answer from [can].
+  String scope(String resource, String action) =>
+      scopes[resource]?[action] ?? (can(resource, action) ? 'all' : 'none');
+
+  /// The member holds [action] on [resource] only for records they created,
+  /// so lists show just those and someone else's record is refused.
+  bool ownOnly(String resource, [String action = 'read']) => scope(resource, action) == 'own';
 
   bool get isOwner => role == 'owner';
   bool get isManagerOrOwner => role == 'owner' || role == 'manager';

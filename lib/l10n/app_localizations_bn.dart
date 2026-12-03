@@ -3094,6 +3094,102 @@ class AppLocalizationsBn extends AppLocalizations {
   String get roleUpdated => 'ভূমিকা আপডেট হয়েছে';
 
   @override
+  String get rolesAndPermissions => 'ভূমিকা ও অনুমতি';
+
+  @override
+  String get rolesAndPermissionsHelp => 'কোন ভূমিকা কী করতে পারে';
+
+  @override
+  String get rolesIntro =>
+      'এই স্টোরে প্রতিটি ভূমিকা কী করতে পারবে তা ঠিক করুন। “নিজের” মানে শুধু সেই সদস্যের তৈরি রেকর্ড।';
+
+  @override
+  String get rolesOwnerOnly => 'শুধু স্টোরের মালিক ভূমিকা বদলাতে পারেন।';
+
+  @override
+  String get roleLockedHelp =>
+      'মালিকের সব অনুমতি সবসময় থাকে, তাই কেউ মালিককে স্টোর থেকে আটকে দিতে পারবে না।';
+
+  @override
+  String get roleCustomized => 'পরিবর্তিত';
+
+  @override
+  String get roleDefault => 'ডিফল্ট';
+
+  @override
+  String roleMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count জন সদস্য',
+      zero: 'কোনো সদস্য নেই',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rolePermissionsTitle(String role) {
+    return '$role-এর অনুমতি';
+  }
+
+  @override
+  String get rolePermView => 'দেখা';
+
+  @override
+  String get rolePermAdd => 'যোগ';
+
+  @override
+  String get rolePermEdit => 'এডিট';
+
+  @override
+  String get rolePermDelete => 'মোছা';
+
+  @override
+  String get scopeNone => 'না';
+
+  @override
+  String get scopeOwn => 'নিজের';
+
+  @override
+  String get scopeAll => 'সব';
+
+  @override
+  String get scopeLegend => 'নিজের: শুধু এই সদস্যের তৈরি। সব: সবার।';
+
+  @override
+  String get seeCostPrices => 'ক্রয়মূল্য ও লাভ দেখা';
+
+  @override
+  String get seeCostPricesHelp => 'ক্রয়মূল্য, লাভ ও স্টকের মূল্য';
+
+  @override
+  String get seeCostPricesRequired => 'ক্রয় যোগ বা এডিট করতে লাগে';
+
+  @override
+  String get featureSalesHint => 'বিক্রয় ফেরতসহ';
+
+  @override
+  String get featurePurchaseHint => 'ক্রয় ফেরতসহ';
+
+  @override
+  String get featureExpensesAndLoans => 'খরচ ও ঋণ';
+
+  @override
+  String get resetToDefault => 'ডিফল্টে ফেরান';
+
+  @override
+  String resetRoleTitle(String role) {
+    return '$role ডিফল্টে ফেরাবেন?';
+  }
+
+  @override
+  String get resetRoleBody =>
+      'এই ভূমিকার সব পরিবর্তন বাতিল হবে, এবং এর সদস্যরা আবার ডিফল্ট অনুমতি পাবেন।';
+
+  @override
+  String get rolePermissionsSaved => 'অনুমতি সেভ হয়েছে';
+
+  @override
   String inviteTo(String store) {
     return '$store-এ আমন্ত্রণ';
   }

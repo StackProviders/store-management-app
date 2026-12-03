@@ -3208,6 +3208,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleUpdated => 'Role updated';
 
   @override
+  String get rolesAndPermissions => 'Roles & permissions';
+
+  @override
+  String get rolesAndPermissionsHelp => 'What each role can do';
+
+  @override
+  String get rolesIntro =>
+      'Choose what each role can do in this store. “Own” means only the records that member created.';
+
+  @override
+  String get rolesOwnerOnly => 'Only the store\'s owner can change roles.';
+
+  @override
+  String get roleLockedHelp =>
+      'The owner always has every permission, so nobody can lock the store\'s owner out.';
+
+  @override
+  String get roleCustomized => 'Customized';
+
+  @override
+  String get roleDefault => 'Default';
+
+  @override
+  String roleMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+      zero: 'No members',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rolePermissionsTitle(String role) {
+    return '$role permissions';
+  }
+
+  @override
+  String get rolePermView => 'View';
+
+  @override
+  String get rolePermAdd => 'Add';
+
+  @override
+  String get rolePermEdit => 'Edit';
+
+  @override
+  String get rolePermDelete => 'Delete';
+
+  @override
+  String get scopeNone => 'None';
+
+  @override
+  String get scopeOwn => 'Own';
+
+  @override
+  String get scopeAll => 'All';
+
+  @override
+  String get scopeLegend =>
+      'Own: only what this member created. All: everyone\'s.';
+
+  @override
+  String get seeCostPrices => 'See cost prices and profit';
+
+  @override
+  String get seeCostPricesHelp => 'Purchase prices, profit and stock value';
+
+  @override
+  String get seeCostPricesRequired => 'Needed to add or edit purchases';
+
+  @override
+  String get featureSalesHint => 'Includes sales returns';
+
+  @override
+  String get featurePurchaseHint => 'Includes purchase returns';
+
+  @override
+  String get featureExpensesAndLoans => 'Expenses & loans';
+
+  @override
+  String get resetToDefault => 'Reset to default';
+
+  @override
+  String resetRoleTitle(String role) {
+    return 'Reset $role to default?';
+  }
+
+  @override
+  String get resetRoleBody =>
+      'Every change made to this role is undone, and its members get the default permissions again.';
+
+  @override
+  String get rolePermissionsSaved => 'Permissions saved';
+
+  @override
   String inviteTo(String store) {
     return 'Invite to $store';
   }
