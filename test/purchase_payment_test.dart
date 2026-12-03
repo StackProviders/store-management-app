@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/pickers.dart';
 import 'package:store_management_app/features/purchases/purchase_payment_sheet.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
@@ -83,7 +84,7 @@ Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted) a
   await _tap(tester, find.text('open'));
 
   // One cable at its ৳369 cost.
-  await _tap(tester, find.text('Add item'));
+  await _tap(tester, find.text('Search or add item'));
   await tester.enterText(find.descendant(of: find.byType(ItemPickerPanel), matching: find.byType(TextField)), 'Type-C');
   await tester.pumpAndSettle();
   await _tap(tester, find.descendant(of: find.byType(ItemPickerPanel), matching: find.text('Type-C to Lightning cable')));
@@ -100,7 +101,7 @@ void main() {
 
       // The amount lives in the sheet now, not in the form.
       expect(find.text('Paid now'), findsNothing);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Receive stock'));
+      await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
 
       expect(find.text('Pay supplier'), findsOneWidget);
       expect(_inSheet(find.widgetWithText(TextFormField, '369')), findsOneWidget);
@@ -115,7 +116,7 @@ void main() {
     testWidgets('a bKash bill left unpaid says what stays owed', (tester) async {
       final posted = <Map<String, Object?>>[];
       await _pumpForm(tester, posted);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Receive stock'));
+      await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
 
       await _tap(tester, _inSheet(find.text('bKash')));
       await _tap(tester, _inSheet(find.text('Unpaid')));
@@ -130,7 +131,7 @@ void main() {
     testWidgets('closing the sheet saves nothing', (tester) async {
       final posted = <Map<String, Object?>>[];
       await _pumpForm(tester, posted);
-      await _tap(tester, find.widgetWithText(FilledButton, 'Receive stock'));
+      await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
 
       await tester.tapAt(const Offset(200, 40));
       await tester.pumpAndSettle();

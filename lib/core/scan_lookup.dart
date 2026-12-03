@@ -8,6 +8,21 @@ import 'network/api_exception.dart';
 import 'providers.dart';
 import 'utils/json.dart';
 
+/// Whether the item searches offer the camera scan button: New sale, the item
+/// picker (New purchase, the desktop till), the return exchange, the Items,
+/// Sales and Purchases lists and Search.
+///
+/// A scan finds an item by its item code or by a serial number
+/// ([resolveScannedCode]). A store that tracks no serial numbers and has no
+/// item with a code has nothing a scan could find, so the button is left out;
+/// it comes back as soon as either changes, without a restart. A reader that
+/// types into the search box works either way, and Price checker, Warranty
+/// checker and the return lookup keep their scanners.
+final itemScanProvider = Provider<bool>((ref) {
+  if (ref.watch(serialTrackingProvider)) return true;
+  return ref.watch(catalogProvider.select((catalog) => catalog.hasItemCodes));
+});
+
 /// What a scanned code refers to: an item by its item code, or an item
 /// through one of its serial numbers.
 class ScanMatch {
