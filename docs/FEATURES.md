@@ -71,7 +71,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | — | ➕ **Roles & permissions** (Store settings, under Members) | Per store, what manager, seller and viewer may do with each feature: View / Add / Edit / Delete, each **None**, **Own** (only records that member created: sales and sales returns, purchases and purchase returns, payments, expenses and loans, warranty claims) or **All** · "See cost prices and profit" · reset a role to its default · the owner role is shown locked · a manager sees it read-only · the server checks every change (422 names the action) and enforces it everywhere, web included (server API_CONTRACT 3.1). The web dashboard has no editor yet | `roles:read` / `roles:update` |
 | Leave / delete organization | Store settings → danger zone | ✅ Leave · ✅ delete (type the store name to confirm) | member / `organization:delete` |
 | `/developers` + API keys card | **API keys** (read-mostly) | ✅ List · ✅ create (key shown once, copy) · ✅ delete | Same rule as web |
-| Item settings sheet (custom fields, warranty presets, optional fields) | **Item settings** | ✅ Toggle serial tracking, MRP, wholesale, tax, description, category · ✅ warranty presets and custom periods · ✅ custom fields (max 8, max 3 printed on invoices), each typed Text, Number or Option with its list of choices (docs/VARIANT_STOCK_PLAN.md) | `items:update` |
+| Item settings sheet (custom fields, warranty presets, optional fields) | **Item settings** | ✅ Toggle serial tracking, MRP, wholesale, tax, description, category · ✅ warranty presets and custom periods · ➕ **Enable warranty** off (the default, as the server reads it) hides warranty everywhere: the Warranty checker / service / stock tiles and sidebar entries, the sale menu's Warranty claim, warranty chips on sale and cart lines, an item's warranty and claims, Home's warranty card, a customer's claims, a supplier's units and the warranty notification kind; warranty pages reached by link say it is off (`WarrantyGate`), a new sale carries no warranty and the invoice prints none, and the server takes no new claims. Nothing is deleted; it all returns when warranty is turned on, live · ✅ custom fields (max 8, max 3 printed on invoices), each typed Text, Number or Option with its list of choices (docs/VARIANT_STOCK_PLAN.md) | `items:update` |
 
 ## 3. Home / dashboard (Phase 7; quick actions from Phase 2)
 
@@ -81,7 +81,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `@bar_stats`, `@area_stats`, `@pie_stats` | ✅ Charts (`fl_chart`): sales vs purchases bars, revenue trend area, payment-method pie | Tap a chart → Reports with the same range |
 | `@min_stock` | ✅ Low-stock list → item detail / "Purchase" shortcut | |
 | `@sales` recent sales | ✅ Last 5 sales → sale detail | |
-| — | ➕ **Quick actions** (under the Overview): the create sheet's actions on Home, each on its own card, two rows on a phone: New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (filtered by permission, same list as the sheet; Price check stays in the sheet and More → Tools) | Some are also on the app-icon long-press menu |
+| — | ➕ **Quick actions** (under the Overview): the create sheet's actions on Home, each on its own card, two rows on a phone: New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (filtered by permission, same list as the sheet). A store that does not track serial numbers gets Price checker in Scan & sell's place (Item settings → Serial number tracking, off for new stores); Price checker stays in More → Tools either way | Some are also on the app-icon long-press menu |
 | — | ➕ **Seller home**: sellers lack `report:read`, so they see "My sales today" (`/sales/summary`), recent own sales, quick actions | |
 | — | ➕ Pull to refresh, last-updated stamp, offline banner | |
 
@@ -182,7 +182,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | ➕ Improvement | Where |
 | --- | --- |
-| App-icon shortcuts: New sale, Scan, Price check, Add expense | `quick_actions` |
+| App-icon shortcuts: New sale, Scan & sell (Price checker when serials aren't tracked), Add expense | `quick_actions` |
 | A "+" on each tab for what that tab adds (New sale, Add customer / supplier, Add item); long press → the quick create sheet (permission-filtered) | Shell (`ContextFab`) |
 | Continuous barcode/QR/IMEI scanning with beep + haptic (native beep on Android, follows media volume) · 1080p camera, auto zoom steps while nothing reads, pinch / slider zoom, tap to focus · scan from a gallery photo or a full-resolution camera shot | POS, purchase, serial manager, price/warranty checker, items search |
 | Offline catalog: instant search and scan, works without a network | Drift cache + `/catalog/sync` |

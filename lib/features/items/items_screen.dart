@@ -267,14 +267,16 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
             controller: f.search,
             hint: l10n.searchNameOrCode,
             onChanged: (v) => setState(() => f.query = v),
-            trailing: IconButton(
-              tooltip: l10n.scan,
-              icon: const Icon(AppIcons.scan),
-              onPressed: () async {
-                final code = await scanOnce(context, title: l10n.findItem);
-                if (code != null && context.mounted) await _openCode(context, code);
-              },
-            ),
+            trailing: ref.watch(itemScanProvider)
+                ? IconButton(
+                    tooltip: l10n.scan,
+                    icon: const Icon(AppIcons.scan),
+                    onPressed: () async {
+                      final code = await scanOnce(context, title: l10n.findItem);
+                      if (code != null && context.mounted) await _openCode(context, code);
+                    },
+                  )
+                : null,
           ),
         ),
         FilterBar(children: [

@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qaAddParty => 'Add party';
 
   @override
-  String get qaPriceCheck => 'Price check';
+  String get qaPriceCheck => 'Price checker';
 
   @override
   String get groupTransactions => 'Transactions';
@@ -1018,6 +1018,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cartEmptyHelp =>
       'Search, scan a barcode, or take a photo to add items.';
+
+  @override
+  String get cartEmptyHelpNoScan => 'Search or take a photo to add items.';
 
   @override
   String get subtotal => 'Subtotal';
@@ -4437,6 +4440,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get claimsDisabled =>
       'Warranty claims are turned off in item settings.';
+
+  @override
+  String get warrantyOff => 'Warranty is turned off';
+
+  @override
+  String get warrantyOffHelp =>
+      'Turn on warranty in Item settings to check warranties, take claims and track warranty stock.';
 
   @override
   String get filterOpen => 'Open';

@@ -93,7 +93,7 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
               controller: _searchController,
               hint: context.l10n.searchPurchasesHint,
               onChanged: (v) => setState(() => _search = v),
-              trailing: IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+              trailing: ref.watch(itemScanProvider) ? IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan) : null,
             ),
           ),
           FilterBar(children: [

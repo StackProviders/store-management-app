@@ -105,6 +105,9 @@ class _ItemBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showCost = store?.viewPurchasePrice ?? false;
+    // Claims, units kept for them and the item's warranty: warranty's, shown
+    // only while the store gives warranties.
+    final warranty = ref.watch(warrantyProvider);
     final history = ref.watch(_itemHistoryProvider(item.id));
     final unit = item.unit?.shortName;
     final l10n = context.l10n;
@@ -155,7 +158,7 @@ class _ItemBody extends ConsumerWidget {
                       ),
                       // Units promised to a waiting customer are on the shelf
                       // but not for sale, so they come first.
-                      caption: item.reservedStock > 0
+                      caption: warranty && item.reservedStock > 0
                           ? l10n.reservedForClaims(stockAmount(item, item.reservedStock))
                           : (item.minStockAlert > 0 ? l10n.alertAt(stockAmount(item, item.minStockAlert)) : null),
                     ),
@@ -169,7 +172,7 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 _StockMismatchCard(item: item, canFix: store?.can('items', 'update') ?? false),
               ],
-              if (item.openClaims > 0 && (store?.can('warranty', 'read') ?? false)) ...[
+              if (warranty && item.openClaims > 0 && (store?.can('warranty', 'read') ?? false)) ...[
                 const SizedBox(height: Insets.md),
                 _ItemClaimsCard(item: item),
               ],
@@ -188,7 +191,7 @@ class _ItemBody extends ConsumerWidget {
                   if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
                   if (item.secondaryUnit != null && item.conversionRate != null)
                     KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
-                  if (item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
+                  if (warranty && item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
                   for (final field in item.customFieldValues.entries)
                     if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
                 ]),

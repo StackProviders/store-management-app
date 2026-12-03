@@ -641,21 +641,18 @@ class _HeroPill extends StatelessWidget {
   }
 }
 
-/// Create sheet actions Home leaves out. Price check looks a price up rather
-/// than records anything; it stays in the sheet and under More → Tools, and
-/// without it the eight others make two full rows on a phone.
-const _notOnHome = {'price_check'};
-
-/// "Quick actions": what the create sheet offers (but [_notOnHome]), on Home
-/// itself and for the same roles, each on its own card. Nothing at all for a
-/// role that may create nothing.
+/// "Quick actions": what the create sheet offers, on Home itself and for the
+/// same roles, each on its own card: eight, two full rows on a phone. The
+/// second is Scan & sell, or Price checker for a store that tracks no serial
+/// numbers ([QuickAction.available]). Nothing at all for a role that may
+/// create nothing.
 class _QuickActions extends StatelessWidget {
   const _QuickActions({required this.store});
   final StoreContext store;
 
   @override
   Widget build(BuildContext context) {
-    final actions = QuickAction.available(store).where((a) => !_notOnHome.contains(a.id)).toList();
+    final actions = QuickAction.available(store);
     if (actions.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -769,7 +766,7 @@ class _PendingSaleRow extends StatelessWidget {
 
 /// Claims the shop still owes a customer. Self-contained: it asks the warranty
 /// summary itself, shows nothing when there is nothing to act on, and nothing
-/// at all for a role that cannot read claims.
+/// at all for a role that cannot read claims or a store with warranty off.
 final _warrantyHomeProvider = FutureProvider.autoDispose<Json>((ref) {
   ref.watch(changesProvider.select((c) => (c['warranty'] ?? 0) + (c['items'] ?? 0)));
   return ref.read(apiClientProvider).getJson('/warranty/claims/summary');
@@ -780,6 +777,7 @@ class _WarrantyServiceCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(warrantyProvider)) return const SizedBox.shrink();
     if (!(ref.watch(storeProvider)?.can('warranty', 'read') ?? false)) return const SizedBox.shrink();
     final summary = ref.watch(_warrantyHomeProvider).value;
     if (summary == null) return const SizedBox.shrink();
