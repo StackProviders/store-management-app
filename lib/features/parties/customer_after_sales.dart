@@ -27,7 +27,8 @@ final _customerClaimsProvider = FutureProvider.autoDispose.family<PageResult<Jso
 
 /// A customer's after-sales history on their page (RETURNS_WARRANTY_PLAN.md
 /// §3.4): warranty claims with their status and promise date, and what they
-/// returned and took instead. Each half shows only to roles that may read it.
+/// returned and took instead. Each half shows only to roles that may read it,
+/// and the claims only while the store gives warranties.
 class CustomerAfterSalesSection extends ConsumerWidget {
   const CustomerAfterSalesSection({super.key, required this.partyId});
   final String partyId;
@@ -36,7 +37,7 @@ class CustomerAfterSalesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(storeProvider);
     final canReadReturns = store?.can('sales', 'read') ?? false;
-    final canReadClaims = store?.can('warranty', 'read') ?? false;
+    final canReadClaims = ref.watch(warrantyProvider) && (store?.can('warranty', 'read') ?? false);
     if (!canReadReturns && !canReadClaims) return const SizedBox.shrink();
 
     final l10n = context.l10n;
@@ -60,7 +61,7 @@ class CustomerAfterSalesSection extends ConsumerWidget {
       final hasClaims = claimPage != null && claimPage.items.isNotEmpty;
       final hasReturns = returnPage != null && returnPage.items.isNotEmpty;
       body = !hasClaims && !hasReturns
-          ? Card(child: ListTile(title: Text(l10n.noReturnsOrClaims)))
+          ? Card(child: ListTile(title: Text(canReadClaims ? l10n.noReturnsOrClaims : l10n.noReturnsYet)))
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (hasClaims)
                 SectionCard(
@@ -83,7 +84,7 @@ class CustomerAfterSalesSection extends ConsumerWidget {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionLabel(l10n.returnsAndClaims, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+      SectionLabel(canReadClaims ? l10n.returnsAndClaims : l10n.returnsLabel, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
       body,
     ]);
   }

@@ -110,6 +110,7 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     final l10n = context.l10n;
     final async = ref.watch(notificationPrefsProvider);
     final push = ref.watch(pushProvider);
+    final warranty = ref.watch(warrantyProvider);
 
     // Adopt the server's copy once; a background refresh must not discard
     // edits the user is in the middle of.
@@ -168,18 +169,21 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
                   SettingsSection(
                     children: [
                       for (final kind in view.kinds)
-                        SettingsSwitchRow(
-                          icon: _kindIcon(kind),
-                          iconColor: context.status.info,
-                          title: _kindLabel(l10n, kind),
-                          subtitle: view.storeAllows(kind) ? null : l10n.notificationsKindOffForStore,
-                          value: draft.wants(kind) && view.storeAllows(kind),
-                          onChanged: view.storeAllows(kind)
-                              ? (value) => setState(() {
-                                    _draft = draft.copyWith(kinds: {...draft.kinds, kind: value});
-                                  })
-                              : null,
-                        ),
+                        // Claim news has no place in a store with warranty
+                        // off; the choice stays saved for when it is back on.
+                        if (kind != 'warranty' || warranty)
+                          SettingsSwitchRow(
+                            icon: _kindIcon(kind),
+                            iconColor: context.status.info,
+                            title: _kindLabel(l10n, kind),
+                            subtitle: view.storeAllows(kind) ? null : l10n.notificationsKindOffForStore,
+                            value: draft.wants(kind) && view.storeAllows(kind),
+                            onChanged: view.storeAllows(kind)
+                                ? (value) => setState(() {
+                                      _draft = draft.copyWith(kinds: {...draft.kinds, kind: value});
+                                    })
+                                : null,
+                          ),
                     ],
                   ),
 

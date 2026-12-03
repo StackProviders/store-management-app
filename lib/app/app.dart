@@ -38,6 +38,12 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setupQuickActions();
+    // The app-icon menu offers Scan & sell or Price checker as the store's
+    // serial tracking says, and follows it when it is switched.
+    ref.listenManual(serialTrackingProvider, fireImmediately: true, (_, serials) {
+      _serials = serials;
+      _applyShortcuts();
+    });
     unawaited(AppUpdateController.cleanUpDownloads(ref.read(apkInstallerProvider), ref.read(deviceProfileProvider).appVersion));
   }
 
@@ -144,11 +150,29 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     setMoneyLanguage(code);
     setDateLanguage(code);
     ref.read(apiClientProvider).language = code;
-    if (!DeviceCaps.appShortcuts) return;
+    _l10n = l10n;
+    _applyShortcuts();
+  }
+
+  AppLocalizations? _l10n;
+  bool _serials = true;
+  String? _shortcuts;
+
+  /// The app-icon long-press menu, in the app language: Scan & sell for a
+  /// store that tracks serial numbers, else Price checker in its place, as in
+  /// the create sheet and on Home ([QuickAction.available]).
+  void _applyShortcuts() {
+    final l10n = _l10n;
+    if (l10n == null || !DeviceCaps.appShortcuts) return;
+    final key = '${l10n.localeName}/$_serials';
+    if (key == _shortcuts) return;
+    _shortcuts = key;
     unawaited(_quickActions.setShortcutItems([
       ShortcutItem(type: 'new_sale', localizedTitle: l10n.qaNewSale),
-      ShortcutItem(type: 'scan_sell', localizedTitle: l10n.qaScanSell),
-      ShortcutItem(type: 'price_check', localizedTitle: l10n.qaPriceCheck),
+      if (_serials)
+        ShortcutItem(type: 'scan_sell', localizedTitle: l10n.qaScanSell)
+      else
+        ShortcutItem(type: 'price_check', localizedTitle: l10n.qaPriceCheck),
       ShortcutItem(type: 'expense', localizedTitle: l10n.qaAddExpense),
     ]).catchError((Object _) {}));
   }

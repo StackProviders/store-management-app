@@ -228,7 +228,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                 _changed('');
               },
             ),
-          IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+          if (ref.watch(itemScanProvider)) IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(54),

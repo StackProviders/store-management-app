@@ -7,7 +7,7 @@ optimizes for **speed at the counter**, **zero confusion** and **trust in the nu
 ## 1. Experience principles
 
 1. **Two taps to money.** From any screen: FAB → New sale → scan → collect payment.
-2. **Scan beats typing.** Every item, serial, invoice or warranty field has a scan button.
+2. **Scan beats typing.** Every item, serial, invoice or warranty field has a scan button. Item searches (New sale, the item picker, the return exchange, the Items, Sales and Purchases lists, Search) show it only when a scan has something to find: the store tracks serial numbers, or some item has an item code (`itemScanProvider`). A USB reader typing into the field works either way.
 3. **Never lose work.** Drafts autosave, saves are retry-safe, deletes offer undo or a confirmation sheet.
 4. **Show the number that matters.** Totals, due amounts and stock are large, aligned and colored by meaning.
 5. **Only show what the role can do.** Sellers never see disabled purchase or report buttons. Those buttons just aren't there.
@@ -118,7 +118,7 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 - **More** fits about one phone screen. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar, and each entry shows only to a role that may open it:
   - A compact profile card: name, role · store, and Switch (a tap opens Account).
   - *Business* (tiles): Purchases, Payments (in and out are one page's tabs), Expenses, Loans, Sales returns, Purchase returns, Online orders (count badge), Reports.
-  - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves.
+  - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves. The three warranty tiles show only while the store has warranty on (`warrantyProvider`); so does every other warranty action, chip and card, and the warranty routes sit behind `WarrantyGate`.
   - *Settings* (three rows, each with a line of what it holds): **Store settings** (store profile in a sheet, Members and invitations, Categories, Units, Item settings, Invoice settings, Customer SMS, API keys, leave or delete the store), **App settings** (notification settings, lock, theme, language, invoice format and scanning, sync, updates), **Account** (name, email, sign-in methods, devices).
   - Sign out, once. Notifications are the bell, not a row.
   - Tiles are `MenuTile`s in a `TileGrid` (`lib/core/widgets/tile_grid.dart`, also Home's quick actions): four to a row on a phone, 320 wide included, three past 1.3× text, two past 1.6×, as many as fit on a tablet. A grid sets every name at one size (`LabelFit`): on one line when they all fit at 80% of the 12pt label or more (a 360-wide phone: "Payment out" and "New purchase" at about 10pt). Smaller than that is hard to read, so where they can't all fit (More's "Warranty checker", 320 wide, larger text) the names are set at that 80% size, where most still fit on one line (on a 411-wide phone all but "Warranty checker"), and the rest wrap between words (shrinking to 72% at most so no word is split). Every tile then keeps a two-line area with its name in the middle, so all tiles are one height, icons line up along a row, and a one-line name sits level with a two-line one beside it. Home's Overview sizes its figures' names the same way.
@@ -160,10 +160,10 @@ See ARCHITECTURE.md §14.
 | Entry point | Actions (permission-filtered) |
 | --- | --- |
 | **The "+"** (phone and tablet, bottom right) | Tap: the tab's own thing (§3: New sale, Add customer / supplier, Add item). Long press: the create sheet below |
-| **Create sheet** (the "+" long press; its tap where the role may not add the tab's own thing) | New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party · Price check (`QuickAction.all`, `lib/app/shell.dart`) |
+| **Create sheet** (the "+" long press; its tap where the role may not add the tab's own thing) | New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (`QuickAction.available`, `lib/app/shell.dart`). Scan & sell is for a store that tracks serial numbers (Item settings); a store that does not gets **Price checker** in its place, never both, switched as soon as the setting is saved. Price checker stays in More → Tools either way |
 | **Sidebar New sale** (desktop) | New sale |
-| **Home "Quick actions"** (`QuickActionGrid`, under the Overview) | The create sheet's list but Price check (a lookup; it stays in the sheet and More → Tools), in its order and colours, each on its own card: two rows of 4 on a phone, 320 wide included (3 to a row past 1.3× text, 2 past 1.6×), 4 + 4 on a tablet, one row on desktop. Seller home too. |
-| **App-icon long-press** (`quick_actions`) | New sale · Scan & sell · Price check · Add expense |
+| **Home "Quick actions"** (`QuickActionGrid`, under the Overview) | The create sheet's list (Scan & sell or Price checker as above), in its order and colours, each on its own card: two rows of 4 on a phone, 320 wide included (3 to a row past 1.3× text, 2 past 1.6×), 4 + 4 on a tablet, one row on desktop. Seller home too. |
+| **App-icon long-press** (`quick_actions`) | New sale · Scan & sell (or Price checker, as above) · Add expense |
 | **Swipe on list rows** | Parties: call / WhatsApp / collect. Sales: share invoice / collect due. Expenses: delete (undo). |
 | **Long-press on rows** | Context sheet: view, edit, share, duplicate (sale/purchase), delete |
 | **Search everywhere** (Home app bar) | One field across items (local), parties, invoices (server) with grouped results |
@@ -188,7 +188,8 @@ Overview
 ┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 from 1.5× text, 3–4 on a tablet;
 ┌ Stock value                                    ┐     an odd tile out takes the whole row
 Quick actions                                          ← the create sheet's actions the role may use
-┌New sale┐ ┌Scan & sell┐ ┌Payment in┐ ┌Payment out┐     (`can(resource, action)`) but Price check,
+┌New sale┐ ┌Scan & sell┐ ┌Payment in┐ ┌Payment out┐     (`can(resource, action)`); Price checker in
+                                                       Scan & sell's place when serials aren't tracked,
 ┌Add expense┐ ┌New purchase┐ ┌Add item┐ ┌Add party┐     each on a card: two rows
 Recent sales                                     See all ›
 Low stock · (1 out of stock ›) (2 running low ›) See all ›
@@ -297,7 +298,7 @@ Scans that aren't found offer "Search instead" or "Create item with this code".
 
 - Built on-device from `GET /sales/:id/invoice` (`InvoiceData`, the same structure as web `lib/invoice-utils.ts`) so mobile and web invoices match.
 - Formats: A4/A5 PDF (share/save/print) and **80 mm / 58 mm thermal** (Bluetooth ESC/POS printer, later in Phase 10).
-- Header: store logo, name, address, phone. Lines: item, serial, warranty (if `printInInvoice`), custom fields (max 3 flagged `printInInvoice`). Totals, paid, due, footer note.
+- Header: store logo, name, address, phone. Lines: item, serial, warranty (if the store has warranty on and `printInInvoice`), custom fields (max 3 flagged `printInInvoice`). Totals, paid, due, footer note.
 
 ## 9. App icon, splash, store listing
 

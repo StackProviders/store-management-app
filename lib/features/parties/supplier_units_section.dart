@@ -19,13 +19,15 @@ final supplierUnitsProvider = FutureProvider.autoDispose.family<Json, String>((r
 /// (RETURNS_WARRANTY_PLAN.md §3.4): the units with them now, late ones first,
 /// and how reliably they send replacements back. The server decides what is
 /// late and what the rate is. A supplier that never had a replacement gets no
-/// section, so an ordinary supplier's page stays short.
+/// section, so an ordinary supplier's page stays short. It is this supplier's
+/// share of Warranty stock, so a store with warranty off gets none either.
 class SupplierUnitsSection extends ConsumerWidget {
   const SupplierUnitsSection({super.key, required this.partyId});
   final String partyId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(warrantyProvider)) return const SizedBox.shrink();
     Widget section(Widget body) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionLabel(context.l10n.withThisSupplier, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
           body,

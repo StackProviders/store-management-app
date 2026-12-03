@@ -91,7 +91,9 @@ class CartLine {
   /// Stock consumed in base units (secondary when a conversion exists).
   Qty get baseQuantity => roundQty((!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity);
 
-  Map<String, dynamic> toPayload() => {
+  /// The line as the server takes it. Without [warranty] the line carries no
+  /// warranty: a new sale in a store that turned warranty off.
+  Map<String, dynamic> toPayload({bool warranty = true}) => {
         // An additional line sends no itemId; the server keeps the name on
         // the invoice and skips every stock write for it.
         if (!isAdditional) 'itemId': item.id,
@@ -107,8 +109,8 @@ class CartLine {
         'useSecondaryUnit': useSecondaryUnit,
         'primaryUnitPrice': jsonNumber(primaryPrice),
         if (hasSecondary) 'secondaryUnitPrice': jsonNumber(secondaryPrice),
-        if (warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
-        'warrantyDays': ?warrantyDays,
+        if (warranty && warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
+        if (warranty) 'warrantyDays': ?warrantyDays,
         if (customFields.values.any((v) => v.isNotEmpty) || variant != null)
           'customFields': {
             for (final e in customFields.entries)
@@ -183,7 +185,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           action: SnackBarAction(label: context.l10n.startOver, onPressed: _reset),
         ));
       }
-      if (widget.startWithScan) _scanToCart();
+      if (widget.startWithScan) unawaited(_scanIfOffered());
     });
   }
 
@@ -383,7 +385,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// A new cart line for a catalog item, with its default warranty and
   /// custom field values. [unitPrice] defaults to the item's price.
   CartLine _lineFor(Item item, {Qty quantity = 1, Money? unitPrice, String? serial, String? variantId}) {
-    final warranty = item.defaultWarranty;
+    // No warranty on a sale while the store gives none.
+    final warranty = ref.read(warrantyProvider) ? item.defaultWarranty : null;
     return CartLine(
       item: item,
       quantity: quantity,
@@ -495,6 +498,20 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _scanToCart() => scanContinuous(context, title: context.l10n.scanItems, hint: context.l10n.scanItemsHint, onScan: _handleCode);
+
+  /// Scan & sell: the scanner over the till, if the till offers one
+  /// ([itemScanProvider]). Opened from the app-icon menu on a cold start, the
+  /// store's settings may still be loading, so it waits for them; a menu set
+  /// before the store stopped tracking serials opens a plain till.
+  Future<void> _scanIfOffered() async {
+    try {
+      await ref.read(storeContextProvider.future);
+    } catch (_) {
+      // No store context: the till shows its error, and offers no scanner.
+      return;
+    }
+    if (mounted && ref.read(itemScanProvider)) await _scanToCart();
+  }
 
   Future<void> _visualSearch() async {
     final item = await findItemByPhoto(context, ref);
@@ -845,7 +862,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           if (_walkInPhone.text.trim().isNotEmpty) 'customerPhone': _walkInPhone.text.trim(),
         },
         if (_walkInAddress.text.trim().isNotEmpty) 'billingAddress': _walkInAddress.text.trim(),
-        'items': _lines.map((l) => l.toPayload()).toList(),
+        // An edit keeps the warranty the sale was made with; a new sale has
+        // none while warranty is off (a cart kept from before still may).
+        'items': _lines.map((l) => l.toPayload(warranty: _isEdit || ref.read(warrantyProvider))).toList(),
         // Always taka: a percentage is worked out here, and the server
         // checks the amount like any other.
         'discount': jsonNumber(_discountAmount),
@@ -1290,11 +1309,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           message: context.l10n.findByPhoto,
           child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
         ),
-        const SizedBox(width: Insets.sm),
-        Tooltip(
-          message: context.l10n.scan,
-          child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
-        ),
+        // Only when a scan has something to find: serials, or item codes.
+        if (ref.watch(itemScanProvider)) ...[
+          const SizedBox(width: Insets.sm),
+          Tooltip(
+            message: context.l10n.scan,
+            child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+          ),
+        ],
       ],
     );
   }
@@ -1304,7 +1326,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (_lines.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
-          child: EmptyState(icon: AppIcons.cart, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
+          child: EmptyState(
+            icon: AppIcons.cart,
+            title: context.l10n.cartEmpty,
+            message: ref.watch(itemScanProvider) ? context.l10n.cartEmptyHelp : context.l10n.cartEmptyHelpNoScan,
+          ),
         )
       else
         for (final line in _lines)
@@ -1481,7 +1507,7 @@ class _CustomerCardState extends State<_CustomerCard> {
   }
 }
 
-class _LineCard extends StatelessWidget {
+class _LineCard extends ConsumerWidget {
   const _LineCard({required this.line, required this.onChanged, required this.onUnitToggle, required this.onEdit, required this.onSerials, required this.onVariant});
   final CartLine line;
   final VoidCallback onChanged;
@@ -1491,8 +1517,9 @@ class _LineCard extends StatelessWidget {
   final VoidCallback onVariant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final item = line.item;
+    final warranty = ref.watch(warrantyProvider) && line.warrantyLabel != null;
     // Stock is the combination's own, for an item counted by option.
     final overStock = item.tracksStock && line.baseQuantity > line.stockOnHand;
     // The amount and the quantity control share the right-hand column, so a
@@ -1519,7 +1546,7 @@ class _LineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
                 ),
-                if (line.isAdditional || line.warrantyLabel != null || line.hasSecondary || overStock || item.countsByOption) ...[
+                if (line.isAdditional || warranty || line.hasSecondary || overStock || item.countsByOption) ...[
                   const SizedBox(height: Insets.sm),
                   Wrap(
                     spacing: Insets.sm,
@@ -1538,7 +1565,7 @@ class _LineCard extends StatelessWidget {
                           label: Text(line.variant?.label ?? context.l10n.chooseCombination(variantFieldList(item.variantFields))),
                           onPressed: onVariant,
                         ),
-                      if (line.warrantyLabel != null)
+                      if (warranty)
                         StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
                       if (line.hasSecondary)
                         ActionChip(

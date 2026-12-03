@@ -311,6 +311,12 @@ class StoreContextController extends AsyncNotifier<StoreContext> {
 
 final storeContextProvider = AsyncNotifierProvider<StoreContextController, StoreContext>(StoreContextController.new);
 
+/// The store gives warranties (Store settings → Item settings → Enable
+/// warranty). Off unless the store saved it on, as the server reads it. With it
+/// off every warranty screen, action and label is hidden; the data stays, and
+/// comes back when it is turned on. The server refuses new claims meanwhile.
+final warrantyProvider = Provider<bool>((ref) => ref.watch(storeProvider.select((store) => store?.itemSettings.warrantyEnabled ?? false)));
+
 /// The loaded store context, or null while loading. Widgets use this for
 /// permission checks: `ref.watch(storeProvider)?.can('sales', 'create')`.
 final storeProvider = Provider<StoreContext?>((ref) => ref.watch(storeContextProvider).value);

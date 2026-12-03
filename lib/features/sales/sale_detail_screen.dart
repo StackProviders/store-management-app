@@ -79,6 +79,7 @@ class SaleDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sale = ref.watch(saleDetailProvider(id));
     final store = ref.watch(storeProvider);
+    final warranty = ref.watch(warrantyProvider);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +100,7 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'edit', child: MenuRow(icon: AppIcons.edit, label: l10n.edit)),
                 if ((store?.can('sales', 'create') ?? false) && !sale.value!.isDraft)
                   PopupMenuItem(value: 'return', child: MenuRow(icon: AppIcons.returns, label: l10n.returnItems)),
-                if ((store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft)
+                if (warranty && (store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft)
                   PopupMenuItem(value: 'claim', child: MenuRow(icon: AppIcons.shieldStar, label: l10n.startClaimForLine)),
                 if (sale.value!.customerPhone != null)
                   PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
@@ -247,6 +248,7 @@ class _SaleBody extends ConsumerWidget {
     final l10n = context.l10n;
     final white70 = Colors.white.withValues(alpha: 0.75);
     final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final warranty = ref.watch(warrantyProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, Insets.lg),
       children: [
@@ -366,7 +368,7 @@ class _SaleBody extends ConsumerWidget {
                             ]),
                             Text('${formatQuantity(line.quantity)}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
                             if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
-                            if (line.warrantyLabel != null)
+                            if (warranty && line.warrantyLabel != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: StatusChip('active', label: l10n.warrantyWithLabel(line.warrantyLabel!), dense: true, tone: Tone.info),
@@ -419,7 +421,8 @@ class _SaleBody extends ConsumerWidget {
             payments: sale.payments,
           ),
         ],
-        if (sale.returns.isNotEmpty || sale.claims.isNotEmpty) ...[
+        // Claims are warranty's: listed only while the store gives warranties.
+        if (sale.returns.isNotEmpty || (warranty && sale.claims.isNotEmpty)) ...[
           const SizedBox(height: Insets.md),
           SectionCard(
             title: l10n.afterSales,
@@ -441,19 +444,20 @@ class _SaleBody extends ConsumerWidget {
                   trailing: MoneyText(ret.refund, style: context.text.bodyLarge),
                   onTap: () => context.push('/sales-returns/${ret.id}'),
                 ),
-              for (final claim in sale.claims)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const IconTile(AppIcons.shieldStar, size: 38),
-                  title: Text(claim.itemName),
-                  subtitle: Text([
-                    claim.claimNumber,
-                    if (claim.serialNo != null) 'S/N ${claim.serialNo}',
-                    formatDate(claim.createdAt),
-                  ].join(' · ')),
-                  trailing: StatusChip(claim.status, dense: true),
-                  onTap: () => context.push('/warranty/claims/${claim.id}'),
-                ),
+              if (warranty)
+                for (final claim in sale.claims)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const IconTile(AppIcons.shieldStar, size: 38),
+                    title: Text(claim.itemName),
+                    subtitle: Text([
+                      claim.claimNumber,
+                      if (claim.serialNo != null) 'S/N ${claim.serialNo}',
+                      formatDate(claim.createdAt),
+                    ].join(' · ')),
+                    trailing: StatusChip(claim.status, dense: true),
+                    onTap: () => context.push('/warranty/claims/${claim.id}'),
+                  ),
             ]),
           ),
         ],
