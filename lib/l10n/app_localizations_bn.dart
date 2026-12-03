@@ -6076,4 +6076,57 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminThisIsYou => 'এটি আপনি';
+
+  @override
+  String get purchaseSupplierHint => 'ঐচ্ছিক · কত টাকা বাকি তার হিসাব রাখে';
+
+  @override
+  String get addBillNo => 'বিল নং যোগ করুন';
+
+  @override
+  String billNoValue(String number) {
+    return 'বিল $number';
+  }
+
+  @override
+  String get purchaseEmpty => 'এখনও কোনো পণ্য নেই';
+
+  @override
+  String get purchaseEmptyHelp =>
+      'যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন বা স্ক্যান করুন।';
+
+  @override
+  String get purchaseEmptyHelpNoScan => 'যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন।';
+
+  @override
+  String get addCost => 'ক্রয়মূল্য দিন';
+
+  @override
+  String itemsNeedSerials(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্যের সিরিয়াল নম্বর এখনও বাকি';
+  }
+
+  @override
+  String itemsNeedQuantity(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countStringটি পণ্যের পরিমাণ দেওয়া হয়নি';
+  }
+
+  @override
+  String get discountAndNotes => 'ছাড় ও নোট';
+
+  @override
+  String get scanItemBarcodes => 'পণ্যের বারকোড স্ক্যান করুন';
+
+  @override
+  String scanSerialsOnBill(String name) {
+    return '$name যোগ হয়েছে। বিলে এর সিরিয়াল স্ক্যান করুন।';
+  }
 }

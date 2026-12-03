@@ -28,6 +28,8 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'invoicesCount': () => l10n.invoicesCount(count),
       'itemCount': () => l10n.itemCount(count),
       'itemsCountPlain': () => l10n.itemsCountPlain(count),
+      'itemsNeedQuantity': () => l10n.itemsNeedQuantity(count),
+      'itemsNeedSerials': () => l10n.itemsNeedSerials(count),
       'leaveDays': () => l10n.leaveDays(count),
       'openClaimsCount': () => l10n.openClaimsCount(count),
       'orderCount': () => l10n.orderCount(count),

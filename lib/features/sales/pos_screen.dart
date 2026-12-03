@@ -18,7 +18,6 @@ import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
-import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
@@ -28,6 +27,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/pickers.dart';
+import '../../core/widgets/qty_stepper.dart';
 import '../../core/widgets/scan_feedback.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
@@ -1576,7 +1576,7 @@ class _LineCard extends StatelessWidget {
                   onPressed: onSerials,
                 )
               else
-                _Stepper(
+                QtyStepper(
                   value: line.quantity,
                   onChanged: (v) {
                     line.quantity = v;
@@ -1705,92 +1705,6 @@ class _CostCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(l10n.belowCost, style: context.text.bodySmall?.copyWith(color: tone)),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.value, required this.onChanged});
-
-  /// May be a fraction (1.5 kg); the buttons move it by one whole unit and
-  /// tapping the number types any amount.
-  final Qty value;
-  final ValueChanged<Qty> onChanged;
-
-  Future<void> _type(BuildContext context) async {
-    final controller = TextEditingController(text: quantityInputText(value));
-    final result = await showDialog<Qty>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.quantity),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [DigitsInputFormatter.quantity],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, parseQuantity(controller.text)), child: Text(dialogContext.l10n.ok)),
-        ],
-      ),
-    );
-    if (result != null && result > 0) onChanged(result);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    Widget round(IconData icon, VoidCallback? onTap, {bool primary = false}) => Pressable(
-          onTap: onTap == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  onTap();
-                },
-          scale: 0.9,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 150),
-            opacity: onTap == null ? 0.35 : 1,
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: primary ? context.colors.primary : context.palette.card,
-                shape: BoxShape.circle,
-                boxShadow: primary || context.isDark ? null : const [BoxShadow(color: Color(0x12000000), blurRadius: 4, offset: Offset(0, 1))],
-              ),
-              child: Icon(icon, size: 16, color: primary ? context.colors.onPrimary : context.colors.onSurface),
-            ),
-          ),
-        );
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: context.palette.field, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          round(AppIcons.remove, value > 1 ? () => onChanged(roundQty(value - 1)) : null),
-          InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => _type(context),
-            child: ConstrainedBox(
-              // Wide enough for one or two digits as before; a fraction
-              // (1.125) widens it rather than wrapping.
-              constraints: const BoxConstraints(minWidth: 34),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: isWholeQty(value) ? 0 : 4),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
-                  transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-                  child: Text(formatQuantity(value), key: ValueKey(value), textAlign: TextAlign.center, style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
-                ),
-              ),
-            ),
-          ),
-          round(AppIcons.add, () => onChanged(roundQty(value + 1)), primary: true),
         ],
       ),
     );

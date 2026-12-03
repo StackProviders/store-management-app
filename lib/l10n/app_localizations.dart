@@ -10237,6 +10237,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is you'**
   String get adminThisIsYou;
+
+  /// No description provided for @purchaseSupplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · keeps track of what you owe'**
+  String get purchaseSupplierHint;
+
+  /// No description provided for @addBillNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bill no.'**
+  String get addBillNo;
+
+  /// No description provided for @billNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String billNoValue(String number);
+
+  /// No description provided for @purchaseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get purchaseEmpty;
+
+  /// No description provided for @purchaseEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or scan the items you’re buying.'**
+  String get purchaseEmptyHelp;
+
+  /// No description provided for @purchaseEmptyHelpNoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for the items you’re buying.'**
+  String get purchaseEmptyHelpNoScan;
+
+  /// No description provided for @addCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cost'**
+  String get addCost;
+
+  /// No description provided for @itemsNeedSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item still needs serial numbers} other{{count} items still need serial numbers}}'**
+  String itemsNeedSerials(int count);
+
+  /// No description provided for @itemsNeedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item has no quantity} other{{count} items have no quantity}}'**
+  String itemsNeedQuantity(int count);
+
+  /// No description provided for @discountAndNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount and notes'**
+  String get discountAndNotes;
+
+  /// No description provided for @scanItemBarcodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan item barcodes'**
+  String get scanItemBarcodes;
+
+  /// No description provided for @scanSerialsOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added. Scan its serials on the bill.'**
+  String scanSerialsOnBill(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -6249,4 +6249,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminThisIsYou => 'This is you';
+
+  @override
+  String get purchaseSupplierHint => 'Optional · keeps track of what you owe';
+
+  @override
+  String get addBillNo => 'Add bill no.';
+
+  @override
+  String billNoValue(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String get purchaseEmpty => 'No items yet';
+
+  @override
+  String get purchaseEmptyHelp => 'Search or scan the items you’re buying.';
+
+  @override
+  String get purchaseEmptyHelpNoScan => 'Search for the items you’re buying.';
+
+  @override
+  String get addCost => 'Add cost';
+
+  @override
+  String itemsNeedSerials(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items still need serial numbers',
+      one: '1 item still needs serial numbers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsNeedQuantity(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items have no quantity',
+      one: '1 item has no quantity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discountAndNotes => 'Discount and notes';
+
+  @override
+  String get scanItemBarcodes => 'Scan item barcodes';
+
+  @override
+  String scanSerialsOnBill(String name) {
+    return '$name added. Scan its serials on the bill.';
+  }
 }
