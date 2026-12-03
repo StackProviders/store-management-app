@@ -4,6 +4,7 @@
 //   flutter test --tags screenshots --run-skipped --update-goldens
 //
 // Output: test/screens/goldens/*.png (git-ignored; a design review tool, not a regression suite).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -140,6 +141,12 @@ class FakeStoreContext extends StoreContextController {
   Future<StoreContext> build() async => store;
 }
 
+/// A store context that never arrives: the screen as it is while it loads.
+class LoadingStoreContext extends StoreContextController {
+  @override
+  Future<StoreContext> build() => Completer<StoreContext>().future;
+}
+
 class FakeLiveSync extends LiveSyncController {
   @override
   LiveSyncState build() => const LiveSyncState(connected: true);
@@ -159,6 +166,8 @@ Future<List<Object>> baseOverrides(
   /// admin console). Riverpod refuses two overrides of one provider, so this
   /// replaces the default [FakeSession] rather than being added beside it.
   SessionController Function()? session,
+  /// A store context other than [store]'s, such as one still loading.
+  StoreContextController Function()? storeContext,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
@@ -174,7 +183,7 @@ Future<List<Object>> baseOverrides(
     deviceProfileProvider.overrideWithValue(device),
     apiClientProvider.overrideWithValue(api),
     sessionProvider.overrideWith(session ?? FakeSession.new),
-    storeContextProvider.overrideWith(() => FakeStoreContext(store ?? demoStore())),
+    storeContextProvider.overrideWith(storeContext ?? () => FakeStoreContext(store ?? demoStore())),
     liveSyncProvider.overrideWith(FakeLiveSync.new),
     appGateProvider.overrideWith(gate ?? FakeGate.new),
   ];

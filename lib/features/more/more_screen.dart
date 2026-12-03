@@ -59,9 +59,14 @@ class MoreScreen extends ConsumerWidget {
               else ...[
                 SectionLabel(group.label, padding: const EdgeInsets.fromLTRB(Insets.xs, Insets.xl, Insets.xs, Insets.sm)),
                 // Unbalanced, so the tiles of both grids are one width and
-                // line up down the page.
+                // line up down the page, and their names one size.
                 TileGrid(
                   balance: false,
+                  labels: [for (final entry in group.entries) entry.label],
+                  sizeWith: [
+                    for (final g in groups)
+                      if (!g.settings) ...[for (final entry in g.entries) entry.label],
+                  ],
                   tiles: [
                     for (final entry in group.entries)
                       MenuTile(

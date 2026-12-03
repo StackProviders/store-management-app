@@ -1,6 +1,8 @@
 @Tags(['screenshots'])
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,19 +57,64 @@ void main() {
     await shoot(tester, 'home_bn', const HomeScreen(), overrides: await baseOverrides(routes()), locale: const Locale('bn'));
   });
 
-  // Quick actions at the sizes that squeeze them: the smallest phone, the
-  // largest text, and Bangla (the longer language) at large text.
+  // Quick actions at the sizes that squeeze them: a 360-wide phone (where
+  // "New purchase" and "Purchases (month)" used to wrap), larger text on it,
+  // the smallest phone, the largest text, and Bangla (the longer language)
+  // at large text.
+  testWidgets('home on a 360-wide phone', (tester) async {
+    await shoot(tester, 'home_360', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1300));
+  });
+
+  testWidgets('home on a 360-wide phone at 1.3x text', (tester) async {
+    await shoot(tester, 'home_360_text13', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1500), textScale: 1.3);
+  });
+
+  testWidgets('home on a 360-wide phone in Bangla', (tester) async {
+    await shoot(tester, 'home_360_bn', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1300), locale: const Locale('bn'));
+  });
+
   testWidgets('home narrow (320)', (tester) async {
     await shoot(tester, 'home_narrow', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(320, 1100), dark: true);
   });
 
   testWidgets('home large text (2x)', (tester) async {
-    await shoot(tester, 'home_text2x', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1400), textScale: 2.0);
+    await shoot(tester, 'home_text2x', const HomeScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 2000), textScale: 2.0);
   });
 
   testWidgets('home bangla large text (1.6x)', (tester) async {
     await shoot(tester, 'home_bn_text16', const HomeScreen(),
-        overrides: await baseOverrides(routes()), size: const Size(360, 1200), textScale: 1.6, locale: const Locale('bn'), dark: true);
+        overrides: await baseOverrides(routes()), size: const Size(360, 1800), textScale: 1.6, locale: const Locale('bn'), dark: true);
+  });
+
+  // Home while its figures load, each beside its loaded shot above: the same
+  // header, tiles and rows, with a bar where each figure will be.
+  Future<List<Object>> loading({StoreContextController Function()? storeContext}) async => [
+        ...await baseOverrides(routes(), storeContext: storeContext),
+        dashboardProvider.overrideWith((ref) => Completer<Never>().future),
+      ];
+
+  testWidgets('home loading (light)', (tester) async {
+    await shoot(tester, 'home_loading_light', const HomeScreen(), overrides: await loading());
+  });
+
+  testWidgets('home loading (dark)', (tester) async {
+    await shoot(tester, 'home_loading_dark', const HomeScreen(), overrides: await loading(), dark: true);
+  });
+
+  testWidgets('home loading (bangla)', (tester) async {
+    await shoot(tester, 'home_loading_bn', const HomeScreen(), overrides: await loading(), locale: const Locale('bn'));
+  });
+
+  testWidgets('home loading narrow (320)', (tester) async {
+    await shoot(tester, 'home_loading_narrow', const HomeScreen(), overrides: await loading(), size: const Size(320, 1100), dark: true);
+  });
+
+  testWidgets('home loading large text (2x)', (tester) async {
+    await shoot(tester, 'home_loading_text2x', const HomeScreen(), overrides: await loading(), size: const Size(360, 2000), textScale: 2.0);
+  });
+
+  testWidgets('home loading, store not known yet', (tester) async {
+    await shoot(tester, 'home_loading_store', const HomeScreen(), overrides: await loading(storeContext: LoadingStoreContext.new));
   });
 
   testWidgets('home tablet', (tester) async {
@@ -136,6 +183,20 @@ void main() {
 
   testWidgets('more (dark)', (tester) async {
     await shoot(tester, 'more_dark', const MoreScreen(), overrides: await baseOverrides(routes()), dark: true);
+  });
+
+  // The tiles' names at the widths phones have (360, 411) at normal and
+  // larger text: one size for all, one line where they fit, the rest
+  // wrapped inside a two-line area every tile keeps.
+  for (final (width, scale, dark) in const [(360.0, 1.0, false), (360.0, 1.3, true), (411.0, 1.0, true), (411.0, 1.3, false)]) {
+    final name = 'more_${width.round()}${scale == 1.0 ? '' : '_text13'}';
+    testWidgets(name, (tester) async {
+      await shoot(tester, name, const MoreScreen(), overrides: await baseOverrides(routes()), size: Size(width, 1100), textScale: scale, dark: dark);
+    });
+  }
+
+  testWidgets('more bangla (360)', (tester) async {
+    await shoot(tester, 'more_360_bn', const MoreScreen(), overrides: await baseOverrides(routes()), size: const Size(360, 1100), locale: const Locale('bn'), dark: true);
   });
 
   testWidgets('more narrow (320)', (tester) async {

@@ -9,6 +9,7 @@
 // and that it stays on screen at the sizes that squeeze it: the 320-wide
 // floor, 2× text, and Bangla at 1.6×.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ import 'package:store_management_app/app/shell.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
@@ -189,4 +191,64 @@ void main() {
       expect(_firstRowLength(tester), 8);
     });
   });
+
+  // On a 360-wide phone "Payment out", "Add expense" and "New purchase"
+  // wrapped while "Add item" didn't, and the tiles centred what they held,
+  // so icons and names sat at different heights along a row.
+  group('names', () {
+    for (final (name, locale) in const [('English', Locale('en')), ('Bangla', Locale('bn'))]) {
+      testWidgets('on a 360-wide phone every name is on one line, all at one size ($name)', (tester) async {
+        await _pumpHome(tester, size: const Size(360, 2400), locale: locale);
+        final names = _names(tester);
+        for (final paragraph in names) {
+          expect(_lines(paragraph), 1, reason: '"${paragraph.text.toPlainText()}" wraps');
+        }
+        expect({for (final p in names) (p.text as TextSpan).style!.fontSize}, hasLength(1));
+        // Smaller than the 12.5 they were, not unreadably so.
+        expect((names.first.text as TextSpan).style!.fontSize, inInclusiveRange(9.5, 12.5));
+        _expectRowsLineUp(tester);
+      });
+    }
+
+    for (final (what, size, scale) in const [('320 wide', Size(320, 2400), 1.0), ('360 wide at 1.3x text', Size(360, 2400), 1.3)]) {
+      testWidgets('$what: where a name wraps, icons and names still line up along each row', (tester) async {
+        await _pumpHome(tester, size: size, scale: scale);
+        expect(_names(tester).map(_lines), contains(2), reason: 'some name wraps here');
+        _expectRowsLineUp(tester);
+        // Every tile is the same height, the one-line names' too.
+        expect({for (final label in _all) tester.getSize(_tile(label)).height}, hasLength(1));
+      });
+    }
+  });
+}
+
+/// Each tile's name as drawn, in reading order.
+List<RenderParagraph> _names(WidgetTester tester) => [
+      for (final t in tester.widgetList<QuickActionTile>(find.byType(QuickActionTile)))
+        tester.renderObject<RenderParagraph>(_name(find.byWidget(t))),
+    ];
+
+/// A tile's name (its icon draws as text too, but not as a [Text]).
+Finder _name(Finder tile) => find.descendant(of: find.descendant(of: tile, matching: find.byType(Text)), matching: find.byType(RichText));
+
+/// How many lines [paragraph] takes.
+int _lines(RenderParagraph paragraph) {
+  final one = TextPainter(text: paragraph.text, textScaler: paragraph.textScaler, textDirection: paragraph.textDirection, maxLines: 1)..layout();
+  final lines = (paragraph.size.height / one.height).round();
+  one.dispose();
+  return lines;
+}
+
+/// Along every row, the icons start at one height and the names sit level
+/// (in the middle of the two-line area each keeps, when some wrap).
+void _expectRowsLineUp(WidgetTester tester) {
+  final tiles = tester.widgetList<QuickActionTile>(find.byType(QuickActionTile)).map(find.byWidget).toList();
+  final rows = <double, List<Finder>>{};
+  for (final tile in tiles) {
+    rows.putIfAbsent(tester.getTopLeft(tile).dy, () => []).add(tile);
+  }
+  for (final row in rows.values) {
+    expect({for (final t in row) tester.getTopLeft(find.descendant(of: t, matching: find.byType(IconTile))).dy}, hasLength(1), reason: 'icons line up');
+    expect({for (final t in row) (tester.getCenter(_name(t)).dy * 10).round()}, hasLength(1), reason: 'names line up');
+  }
 }

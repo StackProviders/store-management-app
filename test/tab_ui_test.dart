@@ -20,6 +20,7 @@ import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
 import 'package:store_management_app/features/reports/report_breakdown_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
+import 'package:store_management_app/features/sales/sales_list_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 import 'screens/fixtures.dart';
@@ -175,23 +176,29 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
       expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 1 of 5'))), isSemantics(isSelected: true));
-      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 4 of 5'))), isSemantics(isSelected: false));
+      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 2 of 5'))), isSemantics(isSelected: false));
 
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 4 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 2 of 5')));
       await settleApp(tester);
       expect(find.byType(ItemsScreen), findsOneWidget);
-      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 4 of 5'))), isSemantics(isSelected: true));
+      expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab 2 of 5'))), isSemantics(isSelected: true));
       semantics.dispose();
     });
 
-    testWidgets('holds five tabs, Parties third, and no Sell button in the middle', (tester) async {
+    testWidgets('holds five tabs, Home, Items, Sales, Parties, More, and no Sell button in the middle', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      // Home, Sales, Parties, Items and More. Purchases stays in More.
+      // Purchases stays in More.
       expect(find.bySemanticsLabel(RegExp('of 5')), findsNWidgets(5));
+      for (final (n, name) in [(1, 'Home'), (2, 'Items'), (3, 'Sales'), (4, 'Parties'), (5, 'More')]) {
+        expect(tester.getSemantics(find.bySemanticsLabel(RegExp('Tab $n of 5'))).label, contains(name), reason: 'tab $n');
+      }
       expect(find.bySemanticsLabel('Sell'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel(RegExp('Tab 3 of 5')));
+      await settleApp(tester);
+      expect(find.byType(SalesListScreen), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 4 of 5')));
       await settleApp(tester);
       expect(find.byType(PartiesScreen), findsOneWidget);
       semantics.dispose();
@@ -200,14 +207,14 @@ void main() {
     testWidgets('a tab keeps where it was while another is in front', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 4 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 2 of 5')));
       await settleApp(tester);
       await tester.enterText(find.byType(TextField), 'JBL');
       await tester.pump(const Duration(milliseconds: 400));
 
       await tester.tap(find.bySemanticsLabel(RegExp('Tab 1 of 5')));
       await settleApp(tester);
-      await tester.tap(find.bySemanticsLabel(RegExp('Tab 4 of 5')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Tab 2 of 5')));
       await settleApp(tester);
       expect(_searchText(tester), 'JBL');
       semantics.dispose();
@@ -256,7 +263,7 @@ void main() {
     testWidgets('on Sales it is a sale too', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await openTab(tester, 2);
+      await openTab(tester, 3);
       expect(fabLabel(tester), 'New sale');
       semantics.dispose();
     });
@@ -264,7 +271,7 @@ void main() {
     testWidgets('adds an item on Items', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await openTab(tester, 4);
+      await openTab(tester, 2);
       expect(fabLabel(tester), 'Add item');
       await tapFab(tester);
       expect(find.byType(ItemFormScreen), findsOneWidget);
@@ -274,7 +281,7 @@ void main() {
     testWidgets('on Parties adds the kind of party whose list is showing', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await openTab(tester, 3);
+      await openTab(tester, 4);
       expect(fabLabel(tester), 'Add customer');
       // No add button in the header on a phone: the "+" is it.
       expect(find.byTooltip('Add customer'), findsNothing);
@@ -290,7 +297,7 @@ void main() {
     testWidgets('Home\'s "Customers owe" lands on the Customers list', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await openTab(tester, 3);
+      await openTab(tester, 4);
       await tester.tap(find.text('Suppliers'));
       await settleApp(tester);
 
@@ -314,7 +321,7 @@ void main() {
     testWidgets('a long press opens the whole create sheet', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
-      await openTab(tester, 4);
+      await openTab(tester, 2);
       await tester.longPress(find.byType(ContextFab));
       await settleApp(tester);
       expect(find.text('Create'), findsOneWidget);
