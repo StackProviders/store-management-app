@@ -1,6 +1,8 @@
 @Tags(['screenshots'])
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +84,37 @@ void main() {
   testWidgets('home bangla large text (1.6x)', (tester) async {
     await shoot(tester, 'home_bn_text16', const HomeScreen(),
         overrides: await baseOverrides(routes()), size: const Size(360, 1800), textScale: 1.6, locale: const Locale('bn'), dark: true);
+  });
+
+  // Home while its figures load, each beside its loaded shot above: the same
+  // header, tiles and rows, with a bar where each figure will be.
+  Future<List<Object>> loading({StoreContextController Function()? storeContext}) async => [
+        ...await baseOverrides(routes(), storeContext: storeContext),
+        dashboardProvider.overrideWith((ref) => Completer<Never>().future),
+      ];
+
+  testWidgets('home loading (light)', (tester) async {
+    await shoot(tester, 'home_loading_light', const HomeScreen(), overrides: await loading());
+  });
+
+  testWidgets('home loading (dark)', (tester) async {
+    await shoot(tester, 'home_loading_dark', const HomeScreen(), overrides: await loading(), dark: true);
+  });
+
+  testWidgets('home loading (bangla)', (tester) async {
+    await shoot(tester, 'home_loading_bn', const HomeScreen(), overrides: await loading(), locale: const Locale('bn'));
+  });
+
+  testWidgets('home loading narrow (320)', (tester) async {
+    await shoot(tester, 'home_loading_narrow', const HomeScreen(), overrides: await loading(), size: const Size(320, 1100), dark: true);
+  });
+
+  testWidgets('home loading large text (2x)', (tester) async {
+    await shoot(tester, 'home_loading_text2x', const HomeScreen(), overrides: await loading(), size: const Size(360, 2000), textScale: 2.0);
+  });
+
+  testWidgets('home loading, store not known yet', (tester) async {
+    await shoot(tester, 'home_loading_store', const HomeScreen(), overrides: await loading(storeContext: LoadingStoreContext.new));
   });
 
   testWidgets('home tablet', (tester) async {

@@ -165,7 +165,13 @@ class _HomeHeader extends ConsumerWidget {
             Text(label, style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             if (amount == null)
-              const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: _HeroNumberSkeleton())
+              // The total's own line, so the chips under it don't move.
+              _Pending(
+                Text(formatMoney(10000), maxLines: 1, style: moneyStyle(context.text.displaySmall?.copyWith(color: Colors.white), weight: FontWeight.w800)),
+                radius: 10,
+                inset: 6,
+                onHero: true,
+              )
             else
               CountUpMoney(amount!, style: context.text.displaySmall?.copyWith(color: Colors.white)),
             if (chips.isNotEmpty) ...[
@@ -263,18 +269,50 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   }
 }
 
-class _HeroNumberSkeleton extends StatelessWidget {
-  const _HeroNumberSkeleton();
+/// Where a figure goes while it loads: a shimmering bar exactly the size of
+/// [shape], a stand-in for what will be there ("৳10,000" in the figure's own
+/// style, a trend badge, a margin line), so nothing on the page moves when
+/// the figure arrives. [inset] trims a text line's bar to about the height
+/// of its letters.
+class _Pending extends StatelessWidget {
+  const _Pending(this.shape, {this.radius = 6, this.inset = 0, this.onHero = false});
+
+  final Widget shape;
+  final double radius;
+  final double inset;
+
+  /// On the header's gradient, where the page's skeleton grey doesn't show.
+  final bool onHero;
 
   @override
-  Widget build(BuildContext context) => Shimmer(
-        child: Container(
-          width: 190,
-          height: 34,
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)),
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // Takes the room, says nothing to a screen reader.
+        Opacity(opacity: 0, child: shape),
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: inset),
+            child: Shimmer(
+              child: onHero
+                  ? DecoratedBox(decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(radius)))
+                  : SkeletonBox(width: double.infinity, height: double.infinity, radius: radius),
+            ),
+          ),
         ),
-      );
+      ],
+    );
+  }
 }
+
+/// The header's figures under today's total while they load, for a role
+/// that will see them.
+List<Widget> _pendingChips(AppLocalizations l10n, {required bool showProfit}) => [
+      if (showProfit) ...[
+        _Pending(_HeroPill(icon: AppIcons.savings, label: l10n.profitAmount(formatMoney(1000))), radius: 999, onHero: true),
+        _Pending(_HeroPill(icon: AppIcons.chartLine, label: _margin(l10n, 10)), radius: 999, onHero: true),
+      ],
+    ];
 
 // ── Owner / manager dashboard ─────────────────────────────────────────────
 
@@ -391,7 +429,7 @@ class _Dashboard extends ConsumerWidget {
     final todayProfit = metrics?.money('todayProfit') ?? 0;
     final todayReturns = metrics?.money('todayReturns') ?? 0;
     final chips = metrics == null
-        ? const <Widget>[]
+        ? _pendingChips(l10n, showProfit: store.viewPurchasePrice)
         : [
             if (store.viewPurchasePrice) ...[
               _HeroPill(icon: AppIcons.savings, label: l10n.profitAmount(formatMoney(todayProfit))),
@@ -429,7 +467,9 @@ class _Dashboard extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-              child: metrics == null ? const _OverviewSkeleton() : _Overview(metrics: metrics, showProfit: store.viewPurchasePrice),
+              // Loading or not, the same grid: the figures fill in where
+              // their bars were.
+              child: _Overview(metrics: metrics, showProfit: store.viewPurchasePrice),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -439,11 +479,44 @@ class _Dashboard extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: Insets.lg),
               child: _WarrantyServiceCard(),
             ),
-            if (data != null) ..._sections(context, data, columns: constraints.crossAxisExtent >= Layout.split),
+            if (data != null)
+              ..._sections(context, data, columns: constraints.crossAxisExtent >= Layout.split)
+            else if (!dashboard.hasError)
+              _pendingSales(context, columns: constraints.crossAxisExtent >= Layout.split),
           ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Recent sales while the dashboard loads: its header and five rows the
+  /// size of a sale's, where the sales will be (the right-hand column on
+  /// desktop). Five because a shop past its first few sales always lists five.
+  Widget _pendingSales(BuildContext context, {required bool columns}) {
+    final l10n = context.l10n;
+    final sales = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(l10n.recentSales, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+            child: Column(children: [
+              for (var i = 0; i < 5; i++) ...[
+                if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
+                _PendingSaleRow(index: i, showProfit: store.viewPurchasePrice),
+              ],
+            ]),
+          ),
+        ],
+      ),
+    );
+    if (!columns) return sales;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [const Spacer(flex: 3), Expanded(flex: 2, child: sales)],
     );
   }
 
@@ -648,6 +721,52 @@ class _RecentSaleRow extends StatelessWidget {
   }
 }
 
+/// A recent sale while the dashboard loads: [_RecentSaleRow]'s layout
+/// (avatar, name, when and profit, amount and "Paid") with a bar where each
+/// will be.
+class _PendingSaleRow extends StatelessWidget {
+  const _PendingSaleRow({required this.index, required this.showProfit});
+  final int index;
+  final bool showProfit;
+
+  /// Stand-ins of different lengths, so the bars don't read as a table.
+  static const _names = ['Walk-in customer', 'Rahim Store', 'Karim Uddin', 'Nasir Electronics', 'Shila Akter'];
+  static const _amounts = [12450, 3200, 48000, 950, 7800];
+
+  @override
+  Widget build(BuildContext context) {
+    final when = timeAgo(DateTime.now().subtract(Duration(minutes: 20 + 50 * index)));
+    final amount = _amounts[index % _amounts.length];
+    return AppListRow(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      leading: const _Pending(SizedBox.square(dimension: 42), radius: 999),
+      title: _Pending(Text(_names[index % _names.length], maxLines: 1), inset: 2),
+      subtitle: _Pending(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(when, maxLines: 1),
+            if (showProfit) ...[
+              Text(' · ', style: context.text.labelSmall),
+              SaleProfitLabel(amount / 10),
+            ],
+          ],
+        ),
+        inset: 2,
+      ),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _Pending(MoneyText(amount, style: context.text.titleSmall, weight: FontWeight.w800), inset: 2),
+          const SizedBox(height: 2),
+          const _Pending(StatusChip('paid', dense: true), radius: 999),
+        ],
+      ),
+    );
+  }
+}
+
 /// Claims the shop still owes a customer. Self-contained: it asks the warranty
 /// summary itself, shows nothing when there is nothing to act on, and nothing
 /// at all for a role that cannot read claims.
@@ -819,21 +938,27 @@ class _LowStockCard extends StatelessWidget {
 /// Two columns on a phone, one from 1.5× text, three or four on
 /// a tablet; tiles in a row share a height, and an odd tile out takes the
 /// whole last row.
+///
+/// While [metrics] loads it is this same grid, the same tiles for the same
+/// role, with a bar where each figure, trend and margin will be: when they
+/// arrive they fill in where their bars were and nothing moves.
 class _Overview extends ConsumerWidget {
   const _Overview({required this.metrics, required this.showProfit});
-  final Json metrics;
+  final Json? metrics;
   final bool showProfit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final revenue = metrics.obj('revenue');
-    final monthSales = revenue.money('current');
+    final metrics = this.metrics;
+    final revenue = metrics?.obj('revenue');
+    final monthSales = revenue?.money('current');
     // The server already reads 0% when last month sold nothing. A month that
     // has sold nothing yet is 0% too, not −100% on the 1st.
-    final rawGrowth = revenue.dbl('growth');
-    final growth = monthSales <= 0 || !rawGrowth.isFinite ? 0.0 : rawGrowth;
-    final monthProfit = revenue.money('profit');
+    final rawGrowth = revenue?.dbl('growth') ?? 0;
+    final growth = (monthSales ?? 0) <= 0 || !rawGrowth.isFinite ? 0.0 : rawGrowth;
+    final monthProfit = revenue?.money('profit');
+    final marginStyle = context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600);
 
     final tiles = <_OverviewTile>[
       _OverviewTile(
@@ -844,7 +969,8 @@ class _Overview extends ConsumerWidget {
         footer: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TrendBadge(percent: growth),
+            // A typical month's trend ("+12.5%") for its width.
+            if (metrics == null) const _Pending(TrendBadge(percent: 12.5), radius: 999) else TrendBadge(percent: growth),
             const SizedBox(width: 6),
             Text(l10n.vsLastMonthPlain, maxLines: 1, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
           ],
@@ -854,29 +980,28 @@ class _Overview extends ConsumerWidget {
       if (showProfit)
         _OverviewTile(
           icon: AppIcons.savings,
-          tone: monthProfit < 0 ? Tone.danger : Tone.success,
+          tone: (monthProfit ?? 0) < 0 ? Tone.danger : Tone.success,
           label: l10n.profitMonth,
           amount: monthProfit,
-          footer: Text(
-            _margin(l10n, sharePercent(monthProfit, monthSales)),
-            style: context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
-          ),
+          footer: monthProfit == null
+              ? _Pending(Text(_margin(l10n, 10), style: marginStyle), inset: 1)
+              : Text(_margin(l10n, sharePercent(monthProfit, monthSales ?? 0)), style: marginStyle),
         ),
-      _OverviewTile(icon: AppIcons.wallet, tone: Tone.info, label: l10n.cashInHand, amount: metrics.money('handCash')),
+      _OverviewTile(icon: AppIcons.wallet, tone: Tone.info, label: l10n.cashInHand, amount: metrics?.money('handCash')),
       _OverviewTile(
         icon: AppIcons.due,
         tone: Tone.warning,
         label: l10n.customersOwe,
-        amount: metrics.money('totalDue'),
+        amount: metrics?.money('totalDue'),
         // The Parties tab, on its Customers list.
         onTap: () {
           ref.read(partiesTabTypeProvider.notifier).set('customer');
           context.go('/parties');
         },
       ),
-      _OverviewTile(icon: AppIcons.expense, tone: Tone.danger, label: l10n.expensesMonth, amount: metrics.obj('expenses').money('current')),
-      _OverviewTile(icon: AppIcons.purchase, tone: Tone.info, label: l10n.purchasesMonth, amount: metrics.obj('purchases').money('current')),
-      if (showProfit) _OverviewTile(icon: AppIcons.stockValue, tone: Tone.primary, label: l10n.stockValue, amount: metrics.money('inventoryValue')),
+      _OverviewTile(icon: AppIcons.expense, tone: Tone.danger, label: l10n.expensesMonth, amount: metrics?.obj('expenses').money('current')),
+      _OverviewTile(icon: AppIcons.purchase, tone: Tone.info, label: l10n.purchasesMonth, amount: metrics?.obj('purchases').money('current')),
+      if (showProfit) _OverviewTile(icon: AppIcons.stockValue, tone: Tone.primary, label: l10n.stockValue, amount: metrics?.money('inventoryValue')),
     ];
     return _TileGrid(tiles: tiles);
   }
@@ -947,7 +1072,9 @@ class _OverviewTile extends StatelessWidget {
   final IconData icon;
   final Tone tone;
   final String label;
-  final num amount;
+
+  /// Null while it loads: a bar the size of a five-figure amount.
+  final num? amount;
   final Widget? footer;
   final VoidCallback? onTap;
 
@@ -971,15 +1098,17 @@ class _OverviewTile extends StatelessWidget {
     final name = (caption ?? LabelFit(captionStyle(context))).text(label, textAlign: TextAlign.start, alignment: AlignmentDirectional.centerStart);
     // Shrinks rather than wraps: a lakh-sized figure stays one line on a
     // 320-wide phone.
+    Text figureText(num value) => Text(
+          // Whole taka at a glance; the paisa are on the screens behind.
+          formatMoneyCompact(value.round()),
+          maxLines: 1,
+          style: moneyStyle(context.text.titleMedium?.copyWith(fontSize: 17), weight: FontWeight.w800),
+        );
+    final amount = this.amount;
     final figure = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        // Whole taka at a glance; the paisa are on the screens behind.
-        formatMoneyCompact(amount.round()),
-        maxLines: 1,
-        style: moneyStyle(context.text.titleMedium?.copyWith(fontSize: 17), weight: FontWeight.w800),
-      ),
+      child: amount == null ? _Pending(figureText(10000), inset: 3) : figureText(amount),
     );
     return AppCard(
       onTap: onTap,
@@ -1015,59 +1144,25 @@ class _OverviewTile extends StatelessWidget {
   }
 }
 
-class _OverviewSkeleton extends StatelessWidget {
-  const _OverviewSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile() => Container(
-          height: context.scaled(76),
-          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-          decoration: BoxDecoration(color: context.palette.card, borderRadius: Radii.card),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SkeletonBox(width: 80, height: 10),
-              SizedBox(height: 9),
-              Row(children: [SkeletonBox(width: 32, height: 32, radius: 10), SizedBox(width: 10), SkeletonBox(width: 70, height: 16)]),
-            ],
-          ),
-        );
-    return Shimmer(
-      child: Column(children: [
-        for (var r = 0; r < 2; r++) ...[
-          if (r > 0) const SizedBox(height: Insets.sm),
-          Row(children: [Expanded(child: tile()), const SizedBox(width: Insets.sm), Expanded(child: tile())]),
-        ],
-      ]),
-    );
-  }
-}
-
-/// Whole-screen placeholder while the store context loads.
-class _HomeSkeleton extends StatelessWidget {
+/// Home while the store context loads: the real header (store, greeting,
+/// search, bell) with bars for today's figures, and the Overview's grid with
+/// a bar for each figure. The role isn't known yet, so it is the owner's:
+/// every tile, and the profit chips.
+class _HomeSkeleton extends ConsumerWidget {
   const _HomeSkeleton();
 
   @override
-  Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // White status-bar icons over the gradient.
-      value: heroOverlay,
-      // Scroll view, not a plain column: at 200% text the placeholder is
-      // taller than a short phone and would otherwise overflow.
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: Column(
-          children: [
-            Container(
-              height: context.scaled(200) + MediaQuery.paddingOf(context).top,
-              decoration: BoxDecoration(gradient: context.palette.hero, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32))),
-            ),
-            const SizedBox(height: Insets.lg),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: Insets.lg), child: _OverviewSkeleton()),
-          ],
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return _HomeScroll(
+      onRefresh: () => ref.refresh(storeContextProvider.future),
+      header: _HomeHeader(label: l10n.todaysSales, amount: null, chips: _pendingChips(l10n, showProfit: true)),
+      body: SliverPadding(
+        padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
+        sliver: SliverList.list(children: [
+          SectionHeader(l10n.homeOverview, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.md)),
+          const _Overview(metrics: null, showProfit: true),
+        ]),
       ),
     );
   }

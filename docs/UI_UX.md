@@ -202,6 +202,17 @@ against (no sales today, none yet this month) reads **0%**, never NaN, ∞ or
 −100%, and a 0% trend badge is grey with a dash rather than a green arrow.
 Things to act on (recent sales, low stock) come before the charts.
 
+**While it loads** Home is laid out as it will be, so nothing moves when the
+figures arrive: the real header (store, greeting, bell) with a bar for
+today's total and the chips, the Overview's own tiles for the role (no profit
+tiles without `viewPurchasePrice`) with names and icons in place and a bar
+the size of a five-figure amount for each figure, and Recent sales as five
+rows of a sale's height. Each bar is `_Pending`: a stand-in in the figure's
+own style ("৳10,000", "+12.5%"), hidden and kept from screen readers, under a
+shimmer. Before the store context has loaded, the role isn't known, so it is
+the owner's tiles and chips. `test/home_loading_test.dart` pins every tile,
+chip and section to its loaded place.
+
 **Seller home:** greeting, "My sales today" card, quick actions (only a seller's), recent own sales,
 and low stock only if `items:read` (that endpoint is used, not the dashboard).
 
