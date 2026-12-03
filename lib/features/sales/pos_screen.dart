@@ -91,7 +91,9 @@ class CartLine {
   /// Stock consumed in base units (secondary when a conversion exists).
   Qty get baseQuantity => roundQty((!useSecondaryUnit && (item.conversionRate ?? 0) > 0) ? quantity * item.conversionRate! : quantity);
 
-  Map<String, dynamic> toPayload() => {
+  /// The line as the server takes it. Without [warranty] the line carries no
+  /// warranty: a new sale in a store that turned warranty off.
+  Map<String, dynamic> toPayload({bool warranty = true}) => {
         // An additional line sends no itemId; the server keeps the name on
         // the invoice and skips every stock write for it.
         if (!isAdditional) 'itemId': item.id,
@@ -107,8 +109,8 @@ class CartLine {
         'useSecondaryUnit': useSecondaryUnit,
         'primaryUnitPrice': jsonNumber(primaryPrice),
         if (hasSecondary) 'secondaryUnitPrice': jsonNumber(secondaryPrice),
-        if (warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
-        'warrantyDays': ?warrantyDays,
+        if (warranty && warrantyLabel != null && warrantyLabel!.isNotEmpty) 'warrantyLabel': warrantyLabel,
+        if (warranty) 'warrantyDays': ?warrantyDays,
         if (customFields.values.any((v) => v.isNotEmpty) || variant != null)
           'customFields': {
             for (final e in customFields.entries)
@@ -383,7 +385,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// A new cart line for a catalog item, with its default warranty and
   /// custom field values. [unitPrice] defaults to the item's price.
   CartLine _lineFor(Item item, {Qty quantity = 1, Money? unitPrice, String? serial, String? variantId}) {
-    final warranty = item.defaultWarranty;
+    // No warranty on a sale while the store gives none.
+    final warranty = ref.read(warrantyProvider) ? item.defaultWarranty : null;
     return CartLine(
       item: item,
       quantity: quantity,
@@ -859,7 +862,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           if (_walkInPhone.text.trim().isNotEmpty) 'customerPhone': _walkInPhone.text.trim(),
         },
         if (_walkInAddress.text.trim().isNotEmpty) 'billingAddress': _walkInAddress.text.trim(),
-        'items': _lines.map((l) => l.toPayload()).toList(),
+        // An edit keeps the warranty the sale was made with; a new sale has
+        // none while warranty is off (a cart kept from before still may).
+        'items': _lines.map((l) => l.toPayload(warranty: _isEdit || ref.read(warrantyProvider))).toList(),
         // Always taka: a percentage is worked out here, and the server
         // checks the amount like any other.
         'discount': jsonNumber(_discountAmount),
@@ -1502,7 +1507,7 @@ class _CustomerCardState extends State<_CustomerCard> {
   }
 }
 
-class _LineCard extends StatelessWidget {
+class _LineCard extends ConsumerWidget {
   const _LineCard({required this.line, required this.onChanged, required this.onUnitToggle, required this.onEdit, required this.onSerials, required this.onVariant});
   final CartLine line;
   final VoidCallback onChanged;
@@ -1512,8 +1517,9 @@ class _LineCard extends StatelessWidget {
   final VoidCallback onVariant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final item = line.item;
+    final warranty = ref.watch(warrantyProvider) && line.warrantyLabel != null;
     // Stock is the combination's own, for an item counted by option.
     final overStock = item.tracksStock && line.baseQuantity > line.stockOnHand;
     // The amount and the quantity control share the right-hand column, so a
@@ -1540,7 +1546,7 @@ class _LineCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
                 ),
-                if (line.isAdditional || line.warrantyLabel != null || line.hasSecondary || overStock || item.countsByOption) ...[
+                if (line.isAdditional || warranty || line.hasSecondary || overStock || item.countsByOption) ...[
                   const SizedBox(height: Insets.sm),
                   Wrap(
                     spacing: Insets.sm,
@@ -1559,7 +1565,7 @@ class _LineCard extends StatelessWidget {
                           label: Text(line.variant?.label ?? context.l10n.chooseCombination(variantFieldList(item.variantFields))),
                           onPressed: onVariant,
                         ),
-                      if (line.warrantyLabel != null)
+                      if (warranty)
                         StatusChip('warranty', label: context.l10n.warrantyWithLabel(line.warrantyLabel!), tone: Tone.info, dense: true),
                       if (line.hasSecondary)
                         ActionChip(

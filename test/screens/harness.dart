@@ -103,7 +103,10 @@ Map<String, List<String>> ownerPermissions() {
 /// A member of the demo store. [role] mirrors the server's own criteria
 /// (`lib/permissions.ts`): an owner or a manager may see purchase prices and
 /// manage every member's invoices, a seller neither.
-StoreContext demoStore({bool owner = true, String? role}) {
+///
+/// The demo shop sells phones with warranties, so it has warranty turned on
+/// (Item settings → Enable warranty); [warranty] false is a shop without.
+StoreContext demoStore({bool owner = true, String? role, bool warranty = true}) {
   final actual = role ?? (owner ? 'owner' : 'seller');
   final privileged = actual == 'owner' || actual == 'manager';
   return StoreContext(
@@ -124,7 +127,9 @@ StoreContext demoStore({bool owner = true, String? role}) {
           },
     viewPurchasePrice: privileged,
     manageAllSales: privileged,
-    itemSettings: ItemSettings.fromJson(const {}),
+    itemSettings: ItemSettings.fromJson({
+      'warranty': {'enabled': warranty},
+    }),
   );
 }
 

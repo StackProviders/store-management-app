@@ -98,8 +98,10 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
         title: LargeTitle(l10n.sales),
         actions: [
           TonalIconButton(tooltip: l10n.salesReturns, icon: AppIcons.returns, onPressed: () => context.push('/sales-returns')),
-          const SizedBox(width: Insets.sm),
-          TonalIconButton(tooltip: l10n.warrantyChecker, icon: AppIcons.warranty, onPressed: () => context.push('/warranty')),
+          if (store?.itemSettings.warrantyEnabled ?? false) ...[
+            const SizedBox(width: Insets.sm),
+            TonalIconButton(tooltip: l10n.warrantyChecker, icon: AppIcons.warranty, onPressed: () => context.push('/warranty')),
+          ],
           const SizedBox(width: Insets.lg),
         ],
       ),

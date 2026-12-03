@@ -7262,6 +7262,18 @@ abstract class AppLocalizations {
   /// **'Warranty claims are turned off in item settings.'**
   String get claimsDisabled;
 
+  /// No description provided for @warrantyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty is turned off'**
+  String get warrantyOff;
+
+  /// No description provided for @warrantyOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on warranty in Item settings to check warranties, take claims and track warranty stock.'**
+  String get warrantyOffHelp;
+
   /// No description provided for @filterOpen.
   ///
   /// In en, this message translates to:

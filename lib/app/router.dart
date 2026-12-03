@@ -44,6 +44,7 @@ import '../features/store/invoice_settings_screen.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
 import '../features/warranty/claim_screens.dart';
+import '../features/warranty/warranty_gate.dart';
 import '../features/warranty/warranty_stock_screens.dart';
 import '../l10n/l10n.dart';
 import 'shell.dart';
@@ -252,11 +253,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('breakdown', _breakdown, wide: true),
       ]),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
-      _page('/warranty', (_) => const WarrantyScreen()),
-      _page('/warranty/stock', (s) => WarrantyStockScreen(initialStatus: s.uri.queryParameters['status'])),
-      _page('/warranty/claims', (_) => const ClaimsListScreen(), routes: [
-        _page('new', (s) => NewClaimScreen(initialQuery: s.uri.queryParameters['q'])),
-        _page(':id', (s) => ClaimDetailScreen(id: s.pathParameters['id']!)),
+      // Warranty's pages, each behind the store's Enable warranty switch.
+      _page('/warranty', (_) => const WarrantyGate(child: WarrantyScreen())),
+      _page('/warranty/stock', (s) => WarrantyGate(child: WarrantyStockScreen(initialStatus: s.uri.queryParameters['status']))),
+      _page('/warranty/claims', (_) => const WarrantyGate(child: ClaimsListScreen()), routes: [
+        _page('new', (s) => WarrantyGate(child: NewClaimScreen(initialQuery: s.uri.queryParameters['q']))),
+        _page(':id', (s) => WarrantyGate(child: ClaimDetailScreen(id: s.pathParameters['id']!))),
       ]),
       _page('/notifications', (_) => const NotificationsScreen(), routes: [
         // `extra` carries the row that was tapped, so the page draws at once;

@@ -646,7 +646,7 @@ class _RecentSaleRow extends StatelessWidget {
 
 /// Claims the shop still owes a customer. Self-contained: it asks the warranty
 /// summary itself, shows nothing when there is nothing to act on, and nothing
-/// at all for a role that cannot read claims.
+/// at all for a role that cannot read claims or a store with warranty off.
 final _warrantyHomeProvider = FutureProvider.autoDispose<Json>((ref) {
   ref.watch(changesProvider.select((c) => (c['warranty'] ?? 0) + (c['items'] ?? 0)));
   return ref.read(apiClientProvider).getJson('/warranty/claims/summary');
@@ -657,6 +657,7 @@ class _WarrantyServiceCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(warrantyProvider)) return const SizedBox.shrink();
     if (!(ref.watch(storeProvider)?.can('warranty', 'read') ?? false)) return const SizedBox.shrink();
     final summary = ref.watch(_warrantyHomeProvider).value;
     if (summary == null) return const SizedBox.shrink();

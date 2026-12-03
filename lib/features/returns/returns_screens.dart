@@ -177,6 +177,8 @@ class ReturnDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(_returnDetailProvider('${kind.path}/$id'));
     final store = ref.watch(storeProvider);
+    // The claim behind a return is warranty's: linked only while it is on.
+    final warranty = ref.watch(warrantyProvider);
     // A seller's `sales:delete` is for the invoices they created. A return has
     // no author and this list is not per-member, so reversing one stays with
     // the roles that manage everyone's sales — as the server requires.
@@ -248,7 +250,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                           onPressed: () => context.push('/sales/${row.obj('exchangeSale').str('id')}'),
                           child: Text('${context.l10n.exchangeInvoice}: ${row.obj('exchangeSale').str('invoiceNumber')}'),
                         ),
-                      if (row.strOrNull('claimId') != null)
+                      if (warranty && row.strOrNull('claimId') != null)
                         TextButton(
                           onPressed: () => context.push('/warranty/claims/${row.str('claimId')}'),
                           child: Text(context.l10n.warrantyClaims),
@@ -271,7 +273,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                       KeyValueRow(context.l10n.sentToSupplier, formatDate(row.date('sentAt'))),
                     if (row.date('expectedAt') != null)
                       KeyValueRow(context.l10n.expectedBack, formatDate(row.date('expectedAt'))),
-                    if (row.strOrNull('claimId') != null)
+                    if (warranty && row.strOrNull('claimId') != null)
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
@@ -326,12 +328,13 @@ class ReturnDetailScreen extends ConsumerWidget {
 
 /// What went out on an exchange and how the difference fell, as the server
 /// recorded it (`exchangeSale` and `exchangeDifference` on the return).
-class _ExchangeTakenCard extends StatelessWidget {
+class _ExchangeTakenCard extends ConsumerWidget {
   const _ExchangeTakenCard({required this.row});
   final Json row;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final warranty = ref.watch(warrantyProvider);
     final l10n = context.l10n;
     final exchange = row.obj('exchangeSale');
     final difference = row.money('exchangeDifference');
@@ -345,7 +348,7 @@ class _ExchangeTakenCard extends StatelessWidget {
             subtitle: Text([
               '${l10n.quantity} ${formatQuantity(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
               if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
-              if (line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
+              if (warranty && line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
             ].join(' · ')),
             trailing: MoneyText(line.money('total'), style: context.text.bodyLarge),
           ),
@@ -616,7 +619,8 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                 'quantity': jsonQty(line.quantity),
                 'unitPrice': jsonNumber(line.price),
                 if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
-                if (line.item.defaultWarranty != null) ...{
+                // No warranty on what goes out while the store gives none.
+                if (ref.read(warrantyProvider) && line.item.defaultWarranty != null) ...{
                   'warrantyLabel': line.item.defaultWarranty!.label,
                   'warrantyDays': line.item.defaultWarranty!.days,
                 },

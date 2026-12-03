@@ -63,6 +63,8 @@ const _orange = Color(0xFFEA580C);
 /// phones and tablets, and the desktop sidebar lists it up top.
 List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
   final store = ref.watch(storeProvider);
+  // Warranty's three pages exist only while the store gives warranties.
+  final warranty = ref.watch(warrantyProvider);
   final pendingOrders = ref.watch(pendingOrdersProvider).value ?? 0;
   final l10n = context.l10n;
   final s = context.status;
@@ -82,9 +84,11 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
     ]),
     MenuGroup(l10n.groupToolsTeam, [
       MenuEntry(l10n.priceChecker, AppIcons.priceTag, _orange, '/price-checker', resource: 'items'),
-      MenuEntry(l10n.warrantyChecker, AppIcons.warranty, s.success, '/warranty', resource: 'sales'),
-      MenuEntry(l10n.warrantyService, AppIcons.shieldStar, s.violet, '/warranty/claims', resource: 'warranty'),
-      MenuEntry(l10n.warrantyStock, AppIcons.purchase, s.warning, '/warranty/stock', resource: 'purchase'),
+      if (warranty) ...[
+        MenuEntry(l10n.warrantyChecker, AppIcons.warranty, s.success, '/warranty', resource: 'sales'),
+        MenuEntry(l10n.warrantyService, AppIcons.shieldStar, s.violet, '/warranty/claims', resource: 'warranty'),
+        MenuEntry(l10n.warrantyStock, AppIcons.purchase, s.warning, '/warranty/stock', resource: 'purchase'),
+      ],
       MenuEntry(l10n.staff, AppIcons.badge, s.info, '/staff', resource: 'staff'),
       MenuEntry(l10n.leaves, AppIcons.leave, s.violet, '/leaves', resource: 'staff'),
     ]),

@@ -118,7 +118,7 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 - **More** fits about one phone screen. The groups live in `lib/app/menu.dart`, shared with the desktop sidebar, and each entry shows only to a role that may open it:
   - A compact profile card: name, role · store, and Switch (a tap opens Account).
   - *Business* (tiles): Purchases, Payments (in and out are one page's tabs), Expenses, Loans, Sales returns, Purchase returns, Online orders (count badge), Reports.
-  - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves.
+  - *Tools and team* (tiles): Price checker, Warranty checker, Warranty service, Warranty stock, Staff, Leaves. The three warranty tiles show only while the store has warranty on (`warrantyProvider`); so does every other warranty action, chip and card, and the warranty routes sit behind `WarrantyGate`.
   - *Settings* (three rows, each with a line of what it holds): **Store settings** (store profile in a sheet, Members and invitations, Categories, Units, Item settings, Invoice settings, Customer SMS, API keys, leave or delete the store), **App settings** (notification settings, lock, theme, language, invoice format and scanning, sync, updates), **Account** (name, email, sign-in methods, devices).
   - Sign out, once. Notifications are the bell, not a row.
   - Tiles are `MenuTile`s in a `TileGrid` (`lib/core/widgets/tile_grid.dart`, also Home's quick actions): four to a row on a phone, 320 wide included, three past 1.3× text, two past 1.6×, as many as fit on a tablet. A name wraps only between words: when its longest word would not fit the tile, it is set a little smaller (`WordFitText`) instead of being split, so "Purchase returns" and long Bangla words show whole.
@@ -287,7 +287,7 @@ Scans that aren't found offer "Search instead" or "Create item with this code".
 
 - Built on-device from `GET /sales/:id/invoice` (`InvoiceData`, the same structure as web `lib/invoice-utils.ts`) so mobile and web invoices match.
 - Formats: A4/A5 PDF (share/save/print) and **80 mm / 58 mm thermal** (Bluetooth ESC/POS printer, later in Phase 10).
-- Header: store logo, name, address, phone. Lines: item, serial, warranty (if `printInInvoice`), custom fields (max 3 flagged `printInInvoice`). Totals, paid, due, footer note.
+- Header: store logo, name, address, phone. Lines: item, serial, warranty (if the store has warranty on and `printInInvoice`), custom fields (max 3 flagged `printInInvoice`). Totals, paid, due, footer note.
 
 ## 9. App icon, splash, store listing
 

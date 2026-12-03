@@ -4219,6 +4219,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get claimsDisabled => 'আইটেম সেটিংসে ওয়ারেন্টি ক্লেইম বন্ধ আছে।';
 
   @override
+  String get warrantyOff => 'ওয়ারেন্টি বন্ধ আছে';
+
+  @override
+  String get warrantyOffHelp =>
+      'ওয়ারেন্টি যাচাই, ক্লেইম নেওয়া ও ওয়ারেন্টি স্টক দেখতে পণ্যের সেটিংসে ওয়ারেন্টি চালু করুন।';
+
+  @override
   String get filterOpen => 'চলমান';
 
   @override

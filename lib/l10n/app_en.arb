@@ -2521,6 +2521,8 @@
     }
   },
   "claimsDisabled": "Warranty claims are turned off in item settings.",
+  "warrantyOff": "Warranty is turned off",
+  "warrantyOffHelp": "Turn on warranty in Item settings to check warranties, take claims and track warranty stock.",
   "filterOpen": "Open",
   "filterAwaitingStock": "Awaiting stock",
   "filterReady": "Ready",

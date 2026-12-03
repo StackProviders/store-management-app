@@ -4344,6 +4344,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Warranty claims are turned off in item settings.';
 
   @override
+  String get warrantyOff => 'Warranty is turned off';
+
+  @override
+  String get warrantyOffHelp =>
+      'Turn on warranty in Item settings to check warranties, take claims and track warranty stock.';
+
+  @override
   String get filterOpen => 'Open';
 
   @override
