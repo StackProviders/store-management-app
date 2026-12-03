@@ -297,7 +297,8 @@ class NotificationService {
 
     await _local.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // The white My Store mark: the status bar draws only an icon's alpha.
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
         // FCM's own `requestPermission` is what asks on iOS, so the plugin
         // must not also prompt: two dialogs for one decision.
         iOS: DarwinInitializationSettings(

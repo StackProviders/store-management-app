@@ -63,6 +63,17 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="general" />
+        <!-- Status-bar icon for pushes shown while the app is in the
+             background: the white My Store mark (tool/make_icons.py). Android
+             draws only its alpha, so the full-colour launcher icon would show
+             as a white square. Also keeps the drawable in shrunk release
+             builds, where the Dart reference alone would not. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/ic_launcher_background" />
         <!-- Which of Firebase's two addressing schemes this build uses, and
              they are mutually exclusive: "true" makes `register()` work and
              disables `getToken()` app-wide ("API disabled"), "false" does the

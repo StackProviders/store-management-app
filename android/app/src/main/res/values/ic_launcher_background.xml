@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The logo's background: adaptive icon, launch screen and Android 12 splash. -->
-    <color name="ic_launcher_background">#171717</color>
+    <!-- Brand green (My Store brand kit "Primary"): launch screen and
+         Android 12 splash. tool/make_icons.py -->
+    <color name="ic_launcher_background">#087F5B</color>
 </resources>

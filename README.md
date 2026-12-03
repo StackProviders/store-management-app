@@ -125,8 +125,9 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   key stored beside it, so any script running on the app's origin can read it. Serve the
   build from an origin of its own with a strict Content-Security-Policy, and sign out on
   shared computers.
-- **Icons:** `python tool/make_icons.py .` redraws every Android/iOS icon (needs Pillow);
-  `windows/runner/resources/app_icon.ico` is made from `assets/branding/app_icon_1024.png`.
+- **Icons:** `python tool/make_icons.py .` redraws every Android, iOS, web and Windows
+  icon (`windows/runner/resources/app_icon.ico` included) and the in-app logo from
+  `assets/branding/logo_source.png` (needs Pillow and numpy).
 
 ## Everyday commands
 
@@ -139,7 +140,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Tests | `flutter test` |
 | Screen screenshots (design review) | `flutter test --tags screenshots --run-skipped --update-goldens` → `test/screens/goldens/*.png` (fake API, real fonts) |
 | Layout safety net (runs with `flutter test`) | `flutter test test/screens/layout_test.dart` — every main screen at 1.0–2.0× text and 320–412 dp wide, en and bn; fails on any overflow |
-| App icons | `python tool/make_icons.py .` (needs Pillow) |
+| App icons | `python tool/make_icons.py .` (needs Pillow and numpy) |
 | Integration tests | `flutter test integration_test` |
 | Android release | `flutter build appbundle --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |
 | iOS release | `flutter build ipa --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols` |
