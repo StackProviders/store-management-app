@@ -323,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qaAddParty => 'Add party';
 
   @override
-  String get qaPriceCheck => 'Price check';
+  String get qaPriceCheck => 'Price checker';
 
   @override
   String get groupTransactions => 'Transactions';
@@ -1018,6 +1018,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cartEmptyHelp =>
       'Search, scan a barcode, or take a photo to add items.';
+
+  @override
+  String get cartEmptyHelpNoScan => 'Search or take a photo to add items.';
 
   @override
   String get subtotal => 'Subtotal';

@@ -7,7 +7,7 @@ optimizes for **speed at the counter**, **zero confusion** and **trust in the nu
 ## 1. Experience principles
 
 1. **Two taps to money.** From any screen: FAB → New sale → scan → collect payment.
-2. **Scan beats typing.** Every item, serial, invoice or warranty field has a scan button.
+2. **Scan beats typing.** Every item, serial, invoice or warranty field has a scan button. Item searches (New sale, the item picker, the return exchange, the Items, Sales and Purchases lists, Search) show it only when a scan has something to find: the store tracks serial numbers, or some item has an item code (`itemScanProvider`). A USB reader typing into the field works either way.
 3. **Never lose work.** Drafts autosave, saves are retry-safe, deletes offer undo or a confirmation sheet.
 4. **Show the number that matters.** Totals, due amounts and stock are large, aligned and colored by meaning.
 5. **Only show what the role can do.** Sellers never see disabled purchase or report buttons. Those buttons just aren't there.
@@ -160,10 +160,10 @@ See ARCHITECTURE.md §14.
 | Entry point | Actions (permission-filtered) |
 | --- | --- |
 | **The "+"** (phone and tablet, bottom right) | Tap: the tab's own thing (§3: New sale, Add customer / supplier, Add item). Long press: the create sheet below |
-| **Create sheet** (the "+" long press; its tap where the role may not add the tab's own thing) | New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party · Price check (`QuickAction.all`, `lib/app/shell.dart`) |
+| **Create sheet** (the "+" long press; its tap where the role may not add the tab's own thing) | New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (`QuickAction.available`, `lib/app/shell.dart`). Scan & sell is for a store that tracks serial numbers (Item settings); a store that does not gets **Price checker** in its place, never both, switched as soon as the setting is saved. Price checker stays in More → Tools either way |
 | **Sidebar New sale** (desktop) | New sale |
-| **Home "Quick actions"** (`QuickActionGrid`, under the Overview) | The create sheet's list but Price check (a lookup; it stays in the sheet and More → Tools), in its order and colours, each on its own card: two rows of 4 on a phone, 320 wide included (3 to a row past 1.3× text, 2 past 1.6×), 4 + 4 on a tablet, one row on desktop. Seller home too. |
-| **App-icon long-press** (`quick_actions`) | New sale · Scan & sell · Price check · Add expense |
+| **Home "Quick actions"** (`QuickActionGrid`, under the Overview) | The create sheet's list (Scan & sell or Price checker as above), in its order and colours, each on its own card: two rows of 4 on a phone, 320 wide included (3 to a row past 1.3× text, 2 past 1.6×), 4 + 4 on a tablet, one row on desktop. Seller home too. |
+| **App-icon long-press** (`quick_actions`) | New sale · Scan & sell (or Price checker, as above) · Add expense |
 | **Swipe on list rows** | Parties: call / WhatsApp / collect. Sales: share invoice / collect due. Expenses: delete (undo). |
 | **Long-press on rows** | Context sheet: view, edit, share, duplicate (sale/purchase), delete |
 | **Search everywhere** (Home app bar) | One field across items (local), parties, invoices (server) with grouped results |
@@ -188,7 +188,8 @@ Overview
 ┌ Expenses (month)     ┐ ┌ Purchases (month)    ┐     phone, 1 from 1.5× text, 3–4 on a tablet;
 ┌ Stock value                                    ┐     an odd tile out takes the whole row
 Quick actions                                          ← the create sheet's actions the role may use
-┌New sale┐ ┌Scan & sell┐ ┌Payment in┐ ┌Payment out┐     (`can(resource, action)`) but Price check,
+┌New sale┐ ┌Scan & sell┐ ┌Payment in┐ ┌Payment out┐     (`can(resource, action)`); Price checker in
+                                                       Scan & sell's place when serials aren't tracked,
 ┌Add expense┐ ┌New purchase┐ ┌Add item┐ ┌Add party┐     each on a card: two rows
 Recent sales                                     See all ›
 Low stock · (1 out of stock ›) (2 running low ›) See all ›

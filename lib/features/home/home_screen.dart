@@ -567,21 +567,18 @@ class _HeroPill extends StatelessWidget {
   }
 }
 
-/// Create sheet actions Home leaves out. Price check looks a price up rather
-/// than records anything; it stays in the sheet and under More → Tools, and
-/// without it the eight others make two full rows on a phone.
-const _notOnHome = {'price_check'};
-
-/// "Quick actions": what the create sheet offers (but [_notOnHome]), on Home
-/// itself and for the same roles, each on its own card. Nothing at all for a
-/// role that may create nothing.
+/// "Quick actions": what the create sheet offers, on Home itself and for the
+/// same roles, each on its own card: eight, two full rows on a phone. The
+/// second is Scan & sell, or Price checker for a store that tracks no serial
+/// numbers ([QuickAction.available]). Nothing at all for a role that may
+/// create nothing.
 class _QuickActions extends StatelessWidget {
   const _QuickActions({required this.store});
   final StoreContext store;
 
   @override
   Widget build(BuildContext context) {
-    final actions = QuickAction.available(store).where((a) => !_notOnHome.contains(a.id)).toList();
+    final actions = QuickAction.available(store);
     if (actions.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

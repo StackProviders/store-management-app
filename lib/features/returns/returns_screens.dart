@@ -714,11 +714,12 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                 context.l10n.itemsTakenInstead,
                 padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(
-                    tooltip: context.l10n.scan,
-                    icon: const Icon(AppIcons.scan),
-                    onPressed: _scanExchangeItems,
-                  ),
+                  if (ref.watch(itemScanProvider))
+                    IconButton(
+                      tooltip: context.l10n.scan,
+                      icon: const Icon(AppIcons.scan),
+                      onPressed: _scanExchangeItems,
+                    ),
                   TextButton.icon(
                     onPressed: _addExchangeItem,
                     icon: const Icon(AppIcons.add),

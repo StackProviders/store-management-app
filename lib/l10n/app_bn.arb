@@ -296,6 +296,7 @@
   "searchOrAddItem": "পণ্য খুঁজুন বা যোগ করুন",
   "cartEmpty": "কার্ট খালি",
   "cartEmptyHelp": "পণ্য যোগ করতে খুঁজুন, বারকোড স্ক্যান করুন বা ছবি তুলুন।",
+  "cartEmptyHelpNoScan": "পণ্য যোগ করতে খুঁজুন বা ছবি তুলুন।",
   "subtotal": "উপমোট",
   "discount": "ছাড়",
   "discountInTaka": "টাকায় ছাড়",

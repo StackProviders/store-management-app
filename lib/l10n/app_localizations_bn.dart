@@ -1000,6 +1000,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'পণ্য যোগ করতে খুঁজুন, বারকোড স্ক্যান করুন বা ছবি তুলুন।';
 
   @override
+  String get cartEmptyHelpNoScan => 'পণ্য যোগ করতে খুঁজুন বা ছবি তুলুন।';
+
+  @override
   String get subtotal => 'উপমোট';
 
   @override

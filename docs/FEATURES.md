@@ -78,7 +78,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `@bar_stats`, `@area_stats`, `@pie_stats` | ✅ Charts (`fl_chart`): sales vs purchases bars, revenue trend area, payment-method pie | Tap a chart → Reports with the same range |
 | `@min_stock` | ✅ Low-stock list → item detail / "Purchase" shortcut | |
 | `@sales` recent sales | ✅ Last 5 sales → sale detail | |
-| — | ➕ **Quick actions** (under the Overview): the create sheet's actions on Home, each on its own card, two rows on a phone: New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (filtered by permission, same list as the sheet; Price check stays in the sheet and More → Tools) | Some are also on the app-icon long-press menu |
+| — | ➕ **Quick actions** (under the Overview): the create sheet's actions on Home, each on its own card, two rows on a phone: New sale · Scan & sell · Payment in · Payment out · Add expense · New purchase · Add item · Add party (filtered by permission, same list as the sheet). A store that does not track serial numbers gets Price checker in Scan & sell's place (Item settings → Serial number tracking, off for new stores); Price checker stays in More → Tools either way | Some are also on the app-icon long-press menu |
 | — | ➕ **Seller home**: sellers lack `report:read`, so they see "My sales today" (`/sales/summary`), recent own sales, quick actions | |
 | — | ➕ Pull to refresh, last-updated stamp, offline banner | |
 
@@ -179,7 +179,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | ➕ Improvement | Where |
 | --- | --- |
-| App-icon shortcuts: New sale, Scan, Price check, Add expense | `quick_actions` |
+| App-icon shortcuts: New sale, Scan & sell (Price checker when serials aren't tracked), Add expense | `quick_actions` |
 | A "+" on each tab for what that tab adds (New sale, Add customer / supplier, Add item); long press → the quick create sheet (permission-filtered) | Shell (`ContextFab`) |
 | Continuous barcode/QR/IMEI scanning with beep + haptic (native beep on Android, follows media volume) · 1080p camera, auto zoom steps while nothing reads, pinch / slider zoom, tap to focus · scan from a gallery photo or a full-resolution camera shot | POS, purchase, serial manager, price/warranty checker, items search |
 | Offline catalog: instant search and scan, works without a network | Drift cache + `/catalog/sync` |

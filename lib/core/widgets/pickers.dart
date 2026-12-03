@@ -278,7 +278,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
             onChanged: (v) => setState(() => _query = v),
             onSubmitted: _submit,
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+              if (ref.watch(itemScanProvider)) IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
               IconButton(
                 tooltip: context.l10n.findByPhoto,
                 icon: const Icon(AppIcons.photoSearch),

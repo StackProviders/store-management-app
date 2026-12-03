@@ -713,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @qaPriceCheck.
   ///
   /// In en, this message translates to:
-  /// **'Price check'**
+  /// **'Price checker'**
   String get qaPriceCheck;
 
   /// No description provided for @groupTransactions.
@@ -1873,6 +1873,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search, scan a barcode, or take a photo to add items.'**
   String get cartEmptyHelp;
+
+  /// No description provided for @cartEmptyHelpNoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or take a photo to add items.'**
+  String get cartEmptyHelpNoScan;
 
   /// No description provided for @subtotal.
   ///

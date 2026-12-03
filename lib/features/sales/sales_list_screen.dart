@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -123,7 +124,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
               controller: _searchController,
               hint: l10n.searchSalesHint,
               onChanged: _searchChanged,
-              trailing: IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
+              trailing: ref.watch(itemScanProvider) ? IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan) : null,
             ),
           ),
           FilterBar(children: [

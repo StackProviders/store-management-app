@@ -3,8 +3,9 @@
 //
 // Home used to reach four of them (New sale, Scan & sell, Payment in, Add
 // expense) from its header; Payment out, New purchase, Add item and Add party
-// were only in the sheet behind the Sell button's long press. Price check
-// stays in the sheet only, so the eight make two full rows on a phone. These
+// were only in the sheet behind the Sell button's long press. The sheet holds
+// the same eight, Price checker in Scan & sell's place for a store that tracks
+// no serials (test/serial_tracking_switch_test.dart): two full rows. These
 // pin that the grid holds the sheet's list in its order for the same roles,
 // and that it stays on screen at the sizes that squeeze it: the 320-wide
 // floor, 2× text, and Bangla at 1.6×.
@@ -87,14 +88,14 @@ void main() {
     demoCategories = categories();
   });
 
-  testWidgets('an owner gets the sheet\'s actions but Price check, in its order, in two rows', (tester) async {
+  testWidgets('an owner gets the sheet\'s actions, in its order, in two rows', (tester) async {
     await _pumpHome(tester);
     expect(find.text('Quick actions'), findsOneWidget);
     final shown = [for (final t in tester.widgetList<QuickActionTile>(find.byType(QuickActionTile))) t.action.label];
     expect(shown, _all);
-    // Still in the create sheet, just not on Home.
-    expect(QuickAction.available(demoStore()).map((a) => a.id), contains('price_check'));
-    expect(find.text('Price check'), findsNothing);
+    expect(QuickAction.available(demoStore()).map((a) => a.label), _all);
+    // The demo store tracks serials: Scan & sell, and no Price checker.
+    expect(find.text('Price checker'), findsNothing);
     for (final label in _all) {
       final at = tester.getRect(_tile(label));
       expect(at.left >= 0 && at.right <= 412, isTrue, reason: '$label is inside the screen');
@@ -115,7 +116,7 @@ void main() {
     final seller = demoStore(owner: false);
     await _pumpHome(tester, store: seller);
     final shown = [for (final t in tester.widgetList<QuickActionTile>(find.byType(QuickActionTile))) t.action.id];
-    expect(shown, [for (final a in QuickAction.available(seller)) if (a.id != 'price_check') a.id]);
+    expect(shown, [for (final a in QuickAction.available(seller)) a.id]);
     for (final label in ['Add expense', 'New purchase', 'Add item']) {
       expect(find.text(label), findsNothing, reason: 'a seller may not $label');
     }

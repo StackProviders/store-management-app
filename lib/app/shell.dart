@@ -574,7 +574,9 @@ class QuickAction {
     QuickAction('purchase', 'New purchase', AppIcons.purchase, '/purchases/new', 'purchase', 'create'),
     QuickAction('item', 'Add item', AppIcons.addItem, '/items/new', 'items', 'create'),
     QuickAction('party', 'Add party', AppIcons.personAdd, '/parties/new', 'parties', 'create'),
-    QuickAction('price_check', 'Price check', AppIcons.priceTag, '/price-checker', 'items', 'read'),
+    // Offered in Scan & sell's place when the store tracks no serial numbers
+    // ([available]).
+    QuickAction('price_check', 'Price checker', AppIcons.priceTag, '/price-checker', 'items', 'read'),
   ];
 
   /// The label in the app language.
@@ -608,9 +610,21 @@ class QuickAction {
     };
   }
 
+  /// What the create sheet, Home and the app-icon menu offer this role, in
+  /// [all]'s order. Scan & sell is for a store that tracks serial numbers; a
+  /// store that does not gets Price checker in its place, so the list never
+  /// holds both. Price checker stays in More → Tools either way.
   static List<QuickAction> available(StoreContext? store) {
     if (store == null) return const [];
-    return all.where((a) => store.can(a.resource, a.action)).toList();
+    final serials = store.itemSettings.serialNoTracking;
+    final priceCheck = all.firstWhere((a) => a.id == 'price_check');
+    return [
+      for (final action in all)
+        if (action.id == 'scan_sell')
+          serials ? action : priceCheck
+        else if (action.id != 'price_check')
+          action,
+    ].where((a) => store.can(a.resource, a.action)).toList();
   }
 }
 

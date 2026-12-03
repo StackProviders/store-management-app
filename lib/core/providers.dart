@@ -315,6 +315,11 @@ final storeContextProvider = AsyncNotifierProvider<StoreContextController, Store
 /// permission checks: `ref.watch(storeProvider)?.can('sales', 'create')`.
 final storeProvider = Provider<StoreContext?>((ref) => ref.watch(storeContextProvider).value);
 
+/// The store tracks serial numbers (Store settings → Item settings). A store
+/// that never saved the setting reads it on, as the server does; a store
+/// created since starts with it off (API_CONTRACT: POST /stores).
+final serialTrackingProvider = Provider<bool>((ref) => ref.watch(storeProvider.select((store) => store?.itemSettings.serialNoTracking ?? true)));
+
 // ── Change signals: lists reload when a resource they show was modified ───
 
 /// Every resource [ChangeTracker] counts. `syncScopeResources` (live_sync.dart)

@@ -183,7 +183,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           action: SnackBarAction(label: context.l10n.startOver, onPressed: _reset),
         ));
       }
-      if (widget.startWithScan) _scanToCart();
+      if (widget.startWithScan) unawaited(_scanIfOffered());
     });
   }
 
@@ -495,6 +495,20 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _scanToCart() => scanContinuous(context, title: context.l10n.scanItems, hint: context.l10n.scanItemsHint, onScan: _handleCode);
+
+  /// Scan & sell: the scanner over the till, if the till offers one
+  /// ([itemScanProvider]). Opened from the app-icon menu on a cold start, the
+  /// store's settings may still be loading, so it waits for them; a menu set
+  /// before the store stopped tracking serials opens a plain till.
+  Future<void> _scanIfOffered() async {
+    try {
+      await ref.read(storeContextProvider.future);
+    } catch (_) {
+      // No store context: the till shows its error, and offers no scanner.
+      return;
+    }
+    if (mounted && ref.read(itemScanProvider)) await _scanToCart();
+  }
 
   Future<void> _visualSearch() async {
     final item = await findItemByPhoto(context, ref);
@@ -1290,11 +1304,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           message: context.l10n.findByPhoto,
           child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
         ),
-        const SizedBox(width: Insets.sm),
-        Tooltip(
-          message: context.l10n.scan,
-          child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
-        ),
+        // Only when a scan has something to find: serials, or item codes.
+        if (ref.watch(itemScanProvider)) ...[
+          const SizedBox(width: Insets.sm),
+          Tooltip(
+            message: context.l10n.scan,
+            child: Pressable(onTap: _scanToCart, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+          ),
+        ],
       ],
     );
   }
@@ -1304,7 +1321,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (_lines.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Insets.xxl),
-          child: EmptyState(icon: AppIcons.cart, title: context.l10n.cartEmpty, message: context.l10n.cartEmptyHelp),
+          child: EmptyState(
+            icon: AppIcons.cart,
+            title: context.l10n.cartEmpty,
+            message: ref.watch(itemScanProvider) ? context.l10n.cartEmptyHelp : context.l10n.cartEmptyHelpNoScan,
+          ),
         )
       else
         for (final line in _lines)
