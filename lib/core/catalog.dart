@@ -61,6 +61,9 @@ class CatalogState {
     return null;
   }
 
+  /// Some item has an item code, so a barcode scan has something to find.
+  bool get hasItemCodes => items.any((item) => (item.itemCode ?? '').trim().isNotEmpty);
+
   /// Exact (case-insensitive) item code match — what a barcode scan resolves to.
   /// A UPC-A code also matches its EAN-13 spelling (leading `0`) and back,
   /// because scanners and manual entry disagree on which one they produce.

@@ -1799,6 +1799,7 @@
   "billNoValue": "বিল {number}",
   "purchaseEmpty": "এখনও কোনো পণ্য নেই",
   "purchaseEmptyHelp": "যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন বা স্ক্যান করুন।",
+  "purchaseEmptyHelpNoScan": "যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন।",
   "addCost": "ক্রয়মূল্য দিন",
   "itemsNeedSerials": "{count}টি পণ্যের সিরিয়াল নম্বর এখনও বাকি",
   "itemsNeedQuantity": "{count}টি পণ্যের পরিমাণ দেওয়া হয়নি",

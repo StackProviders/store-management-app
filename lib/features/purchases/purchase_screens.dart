@@ -854,7 +854,11 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           if (_lines.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Insets.lg),
-              child: EmptyState(icon: AppIcons.purchase, title: l10n.purchaseEmpty, message: l10n.purchaseEmptyHelp),
+              child: EmptyState(
+                icon: AppIcons.purchase,
+                title: l10n.purchaseEmpty,
+                message: ref.watch(itemScanProvider) ? l10n.purchaseEmptyHelp : l10n.purchaseEmptyHelpNoScan,
+              ),
             )
           else ...[
             for (final line in _lines)
@@ -1025,15 +1029,18 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           ),
         ),
       ),
-      const SizedBox(width: Insets.sm),
-      Tooltip(
-        message: context.l10n.scanItems,
-        child: Semantics(
-          button: true,
-          label: context.l10n.scanItems,
-          child: Pressable(onTap: _scanItems, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+      // Only when a scan has something to find: serials, or item codes.
+      if (ref.watch(itemScanProvider)) ...[
+        const SizedBox(width: Insets.sm),
+        Tooltip(
+          message: context.l10n.scanItems,
+          child: Semantics(
+            button: true,
+            label: context.l10n.scanItems,
+            child: Pressable(onTap: _scanItems, haptic: true, child: const IconTile(AppIcons.scan, size: 52, radius: Radii.md + 2, solid: true)),
+          ),
         ),
-      ),
+      ],
     ]);
   }
 

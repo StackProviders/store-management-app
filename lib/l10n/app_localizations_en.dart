@@ -6170,6 +6170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseEmptyHelp => 'Search or scan the items you’re buying.';
 
   @override
+  String get purchaseEmptyHelpNoScan => 'Search for the items you’re buying.';
+
+  @override
   String get addCost => 'Add cost';
 
   @override

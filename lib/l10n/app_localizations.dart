@@ -10106,6 +10106,12 @@ abstract class AppLocalizations {
   /// **'Search or scan the items you’re buying.'**
   String get purchaseEmptyHelp;
 
+  /// No description provided for @purchaseEmptyHelpNoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for the items you’re buying.'**
+  String get purchaseEmptyHelpNoScan;
+
   /// No description provided for @addCost.
   ///
   /// In en, this message translates to:

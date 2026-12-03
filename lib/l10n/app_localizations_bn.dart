@@ -6000,6 +6000,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন বা স্ক্যান করুন।';
 
   @override
+  String get purchaseEmptyHelpNoScan => 'যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন।';
+
+  @override
   String get addCost => 'ক্রয়মূল্য দিন';
 
   @override

@@ -3603,6 +3603,7 @@
   },
   "purchaseEmpty": "No items yet",
   "purchaseEmptyHelp": "Search or scan the items you’re buying.",
+  "purchaseEmptyHelpNoScan": "Search for the items you’re buying.",
   "addCost": "Add cost",
   "itemsNeedSerials": "{count, plural, =1{1 item still needs serial numbers} other{{count} items still need serial numbers}}",
   "@itemsNeedSerials": {
