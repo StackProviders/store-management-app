@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
@@ -35,14 +36,22 @@ void showSuccess(BuildContext context, String message) {
 
 void showError(BuildContext context, Object error, {VoidCallback? onRetry}) {
   HapticFeedback.mediumImpact();
+  // The store's plan refused it (402, API_CONTRACT 17.2): offer the plans.
+  // The screen checks who may change the plan; the link is harmless.
+  final planRefusal = error is ApiException && (error.code == 'PLAN_REQUIRED' || error.code == 'PLAN_LIMIT');
+  final router = planRefusal ? GoRouter.maybeOf(context) : null;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(_toast(
       context,
-      icon: AppIcons.warning,
-      color: AppColors.dangerDark,
+      icon: planRefusal ? AppIcons.lockFilled : AppIcons.warning,
+      color: planRefusal ? AppColors.warningDark : AppColors.dangerDark,
       message: errorMessage(error),
-      action: onRetry == null ? null : SnackBarAction(label: context.l10n.retry, onPressed: onRetry),
+      action: router != null
+          ? SnackBarAction(label: context.l10n.seePlans, onPressed: () => router.push('/billing'))
+          : onRetry == null
+              ? null
+              : SnackBarAction(label: context.l10n.retry, onPressed: onRetry),
     ));
 }
 

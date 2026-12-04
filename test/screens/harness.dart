@@ -109,7 +109,7 @@ Map<String, List<String>> ownerPermissions() {
 ///
 /// The demo shop sells phones with warranties, so it has warranty turned on
 /// (Item settings → Enable warranty); [warranty] false is a shop without.
-StoreContext demoStore({bool owner = true, String? role, bool warranty = true}) {
+StoreContext demoStore({bool owner = true, String? role, bool warranty = true, StoreBilling billing = StoreBilling.unrestricted}) {
   final actual = role ?? (owner ? 'owner' : 'seller');
   final privileged = actual == 'owner' || actual == 'manager';
   return StoreContext(
@@ -133,6 +133,7 @@ StoreContext demoStore({bool owner = true, String? role, bool warranty = true}) 
     itemSettings: ItemSettings.fromJson({
       'warranty': {'enabled': warranty},
     }),
+    billing: billing,
   );
 }
 

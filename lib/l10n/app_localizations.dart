@@ -10327,6 +10327,1278 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} added. Scan its serials on the bill.'**
   String scanSerialsOnBill(String name);
+
+  /// No description provided for @planAndBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan & billing'**
+  String get planAndBilling;
+
+  /// No description provided for @planFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get planFree;
+
+  /// No description provided for @planBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get planBasic;
+
+  /// No description provided for @planBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get planBusiness;
+
+  /// No description provided for @planPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get planPro;
+
+  /// No description provided for @planUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get planUnlimited;
+
+  /// No description provided for @featureReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and purchase returns'**
+  String get featureReturns;
+
+  /// No description provided for @featureFullReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Full report history'**
+  String get featureFullReports;
+
+  /// No description provided for @featureCustomBranding.
+  ///
+  /// In en, this message translates to:
+  /// **'Your logo on invoices'**
+  String get featureCustomBranding;
+
+  /// No description provided for @featureAdvancedPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP, wholesale price and tax'**
+  String get featureAdvancedPricing;
+
+  /// No description provided for @featureSms.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS to customers'**
+  String get featureSms;
+
+  /// No description provided for @featureSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number tracking'**
+  String get featureSerials;
+
+  /// No description provided for @featureVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by size, colour and other options'**
+  String get featureVariants;
+
+  /// No description provided for @featureCustomFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom item fields'**
+  String get featureCustomFields;
+
+  /// No description provided for @featureVisualSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find items by photo'**
+  String get featureVisualSearch;
+
+  /// No description provided for @featureWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty and service claims'**
+  String get featureWarranty;
+
+  /// No description provided for @featureLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get featureLoans;
+
+  /// No description provided for @featureStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff and attendance'**
+  String get featureStaff;
+
+  /// No description provided for @featureCustomRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom roles'**
+  String get featureCustomRoles;
+
+  /// No description provided for @featureDuePromises.
+  ///
+  /// In en, this message translates to:
+  /// **'Due reminders by SMS'**
+  String get featureDuePromises;
+
+  /// No description provided for @featureReportDigests.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled report summaries'**
+  String get featureReportDigests;
+
+  /// No description provided for @featureOnlineStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Online store'**
+  String get featureOnlineStore;
+
+  /// No description provided for @featureApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get featureApiKeys;
+
+  /// No description provided for @featureNeedsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} needs the {plan} plan'**
+  String featureNeedsPlan(String feature, String plan);
+
+  /// No description provided for @billingStatusTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get billingStatusTrial;
+
+  /// No description provided for @billingStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get billingStatusActive;
+
+  /// No description provided for @billingStatusGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace days'**
+  String get billingStatusGrace;
+
+  /// No description provided for @billingStatusEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get billingStatusEnded;
+
+  /// No description provided for @billingStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get billingStatusCancelled;
+
+  /// No description provided for @cycleMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get cycleMonthly;
+
+  /// No description provided for @cycleYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get cycleYearly;
+
+  /// No description provided for @cycleThreeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'3 years'**
+  String get cycleThreeYears;
+
+  /// No description provided for @cycleNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end'**
+  String get cycleNoEnd;
+
+  /// No description provided for @cycleCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get cycleCustom;
+
+  /// No description provided for @paymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get paymentStatusPending;
+
+  /// No description provided for @paymentStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentStatusPaid;
+
+  /// No description provided for @paymentStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get paymentStatusReview;
+
+  /// No description provided for @paymentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentStatusFailed;
+
+  /// No description provided for @paymentStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get paymentStatusCancelled;
+
+  /// No description provided for @paymentStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get paymentStatusExpired;
+
+  /// No description provided for @paymentStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentStatusRefunded;
+
+  /// No description provided for @smsPackName.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SMS'**
+  String smsPackName(String count);
+
+  /// No description provided for @planWithCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan}, {cycle}'**
+  String planWithCycle(String plan, String cycle);
+
+  /// No description provided for @unlimitedLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get unlimitedLimit;
+
+  /// No description provided for @planUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade your plan'**
+  String get planUpgradeTitle;
+
+  /// No description provided for @planUpgradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade the plan to use it. Everything you already have stays.'**
+  String get planUpgradeBody;
+
+  /// No description provided for @seePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get seePlans;
+
+  /// No description provided for @askOwnerToUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the store owner to upgrade the plan.'**
+  String get askOwnerToUpgrade;
+
+  /// No description provided for @planEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan has ended'**
+  String get planEndedTitle;
+
+  /// No description provided for @planEndedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid features are locked; your data is safe. Renew to unlock them.'**
+  String get planEndedBody;
+
+  /// No description provided for @planGraceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan ended: {days} days to renew'**
+  String planGraceTitle(String days);
+
+  /// No description provided for @planGraceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now to keep every feature'**
+  String get planGraceBody;
+
+  /// No description provided for @trialDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} trial: {days} days left'**
+  String trialDaysLeft(String plan, String days);
+
+  /// No description provided for @trialBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan to keep everything after the trial'**
+  String get trialBannerBody;
+
+  /// No description provided for @planEndsInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} ends in {days} days'**
+  String planEndsInDays(String plan, String days);
+
+  /// No description provided for @planRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew now so nothing stops'**
+  String get planRenewBody;
+
+  /// No description provided for @choosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan'**
+  String get choosePlan;
+
+  /// No description provided for @yearlySaving.
+  ///
+  /// In en, this message translates to:
+  /// **'2 months free'**
+  String get yearlySaving;
+
+  /// No description provided for @threeYearSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'About 11 months free'**
+  String get threeYearSaving;
+
+  /// No description provided for @bkashUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash payments are not available right now. Contact support to pay.'**
+  String get bkashUnavailable;
+
+  /// No description provided for @smsPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS packs'**
+  String get smsPacks;
+
+  /// No description provided for @smsPackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra SMS, used after the monthly ones'**
+  String get smsPackHint;
+
+  /// No description provided for @noBillingPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get noBillingPayments;
+
+  /// No description provided for @unlimitedPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature is on, with no limits and no end date.'**
+  String get unlimitedPlanBody;
+
+  /// No description provided for @currentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get currentPlan;
+
+  /// No description provided for @planNeverEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Never expires'**
+  String get planNeverEnds;
+
+  /// No description provided for @planLapsedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} ended. Paid features are locked.'**
+  String planLapsedLine(String plan);
+
+  /// No description provided for @trialEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ends {date} ({days} days left)'**
+  String trialEndsOn(String date, String days);
+
+  /// No description provided for @graceEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid features stay on until {date} ({days} days)'**
+  String graceEndsOn(String date, String days);
+
+  /// No description provided for @planActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date} ({days} days left)'**
+  String planActiveUntil(String date, String days);
+
+  /// No description provided for @discountPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String discountPercentOff(String percent);
+
+  /// No description provided for @discountAmountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String discountAmountOff(String amount);
+
+  /// No description provided for @planUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get planUsage;
+
+  /// No description provided for @smsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS this month'**
+  String get smsThisMonth;
+
+  /// No description provided for @smsCreditsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} extra SMS left'**
+  String smsCreditsLeft(String count);
+
+  /// No description provided for @usedOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit}'**
+  String usedOfLimit(String used, String limit);
+
+  /// No description provided for @usedOfUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} · no limit'**
+  String usedOfUnlimited(String used);
+
+  /// No description provided for @renewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renewPlan;
+
+  /// No description provided for @choosePlanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {plan}'**
+  String choosePlanAction(String plan);
+
+  /// No description provided for @switchToPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {plan}'**
+  String switchToPlan(String plan);
+
+  /// No description provided for @perMonthEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String perMonthEquivalent(String amount);
+
+  /// No description provided for @limitMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String limitMembers(String count);
+
+  /// No description provided for @limitProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String limitProducts(String count);
+
+  /// No description provided for @limitSms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SMS a month'**
+  String limitSms(String count);
+
+  /// No description provided for @everythingInPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in {plan}, plus:'**
+  String everythingInPlus(String plan);
+
+  /// No description provided for @recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get recommended;
+
+  /// No description provided for @bkashTrxId.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash TrxID'**
+  String get bkashTrxId;
+
+  /// No description provided for @bkashWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash wallet'**
+  String get bkashWallet;
+
+  /// No description provided for @coversUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers until'**
+  String get coversUntil;
+
+  /// No description provided for @payWithBkash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with bKash'**
+  String get payWithBkash;
+
+  /// No description provided for @payWithBkashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}?'**
+  String payWithBkashTitle(String amount);
+
+  /// No description provided for @payWithBkashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}. bKash opens to take the payment; come back here when it\'s done.'**
+  String payWithBkashBody(String item);
+
+  /// No description provided for @planActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan activated'**
+  String get planActivated;
+
+  /// No description provided for @couldNotOpenBkash.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open bKash. Try again.'**
+  String get couldNotOpenBkash;
+
+  /// No description provided for @paymentReceivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your plan is updated.'**
+  String get paymentReceivedBody;
+
+  /// No description provided for @paymentInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking this payment'**
+  String get paymentInReview;
+
+  /// No description provided for @paymentInReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash took the payment but something didn\'t match. We\'ll check it and apply it; there\'s nothing more to do.'**
+  String get paymentInReviewBody;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment didn\'t go through'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentNotCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'No money was taken. You can try again.'**
+  String get paymentNotCharged;
+
+  /// No description provided for @paymentStillWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for bKash'**
+  String get paymentStillWaiting;
+
+  /// No description provided for @paymentStillWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you paid, your plan updates on its own within a few minutes. You can close this.'**
+  String get paymentStillWaitingBody;
+
+  /// No description provided for @waitingForBkash.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for bKash'**
+  String get waitingForBkash;
+
+  /// No description provided for @waitingForBkashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the payment in bKash. This updates on its own.'**
+  String get waitingForBkashBody;
+
+  /// No description provided for @bkashTrxIdValue.
+  ///
+  /// In en, this message translates to:
+  /// **'TrxID: {trxId}'**
+  String bkashTrxIdValue(String trxId);
+
+  /// No description provided for @openBkashAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bKash again'**
+  String get openBkashAgain;
+
+  /// No description provided for @checkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkAgain;
+
+  /// No description provided for @adminBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get adminBilling;
+
+  /// No description provided for @adminBillingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans, payments and bKash checks'**
+  String get adminBillingHelp;
+
+  /// No description provided for @adminBillingStoreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan, discounts, SMS and payments'**
+  String get adminBillingStoreHelp;
+
+  /// No description provided for @adminPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get adminPayments;
+
+  /// No description provided for @adminPaymentsToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'To review'**
+  String get adminPaymentsToReview;
+
+  /// No description provided for @adminPaymentsToReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'bKash payments that didn\'t match; check them in the merchant portal'**
+  String get adminPaymentsToReviewHelp;
+
+  /// No description provided for @adminAllPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'All payments'**
+  String get adminAllPayments;
+
+  /// No description provided for @adminPaymentsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting for bKash'**
+  String adminPaymentsWaiting(String count);
+
+  /// No description provided for @adminStoresByPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Stores by plan'**
+  String get adminStoresByPlan;
+
+  /// No description provided for @adminRecentPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments'**
+  String get adminRecentPayments;
+
+  /// No description provided for @adminMonthlyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly revenue'**
+  String get adminMonthlyRevenue;
+
+  /// No description provided for @adminMonthlyRevenueHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid plans, per month'**
+  String get adminMonthlyRevenueHelp;
+
+  /// No description provided for @adminRevenue30.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, last 30 days'**
+  String get adminRevenue30;
+
+  /// No description provided for @adminPaymentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payments'**
+  String adminPaymentsCount(String count);
+
+  /// No description provided for @adminPayingAndTrials.
+  ///
+  /// In en, this message translates to:
+  /// **'{paying} paying · {trials} on trial'**
+  String adminPayingAndTrials(String paying, String trials);
+
+  /// No description provided for @adminEndingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending in 7 days'**
+  String get adminEndingSoon;
+
+  /// No description provided for @adminEndingSoonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Trials and paid plans'**
+  String get adminEndingSoonHelp;
+
+  /// No description provided for @adminSearchPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Store, invoice or TrxID'**
+  String get adminSearchPayments;
+
+  /// No description provided for @adminVerifyWithBkash.
+  ///
+  /// In en, this message translates to:
+  /// **'Check with bKash'**
+  String get adminVerifyWithBkash;
+
+  /// No description provided for @adminPaymentVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with bKash'**
+  String get adminPaymentVerified;
+
+  /// No description provided for @adminApprovePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and apply'**
+  String get adminApprovePayment;
+
+  /// No description provided for @adminApprovePaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {amount}?'**
+  String adminApprovePaymentTitle(String amount);
+
+  /// No description provided for @adminApprovePaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve only after you have found this transaction, for the same amount, in the bKash merchant portal. The plan or SMS is applied at once.'**
+  String get adminApprovePaymentBody;
+
+  /// No description provided for @adminPaymentApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment approved and applied'**
+  String get adminPaymentApproved;
+
+  /// No description provided for @adminRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get adminRefund;
+
+  /// No description provided for @adminRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund of {amount}'**
+  String adminRefundTitle(String amount);
+
+  /// No description provided for @adminRefundBkashHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes back to the payer\'s bKash wallet. The plan doesn\'t change; change it separately if needed.'**
+  String get adminRefundBkashHelp;
+
+  /// No description provided for @adminRefundManualHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the payment refunded. Give the money back yourself; the plan doesn\'t change.'**
+  String get adminRefundManualHelp;
+
+  /// No description provided for @adminRefundAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount up to what was paid'**
+  String get adminRefundAmountInvalid;
+
+  /// No description provided for @adminReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason'**
+  String get adminReasonRequired;
+
+  /// No description provided for @adminRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get adminRefunded;
+
+  /// No description provided for @adminOpenStoreBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the store\'s plan'**
+  String get adminOpenStoreBilling;
+
+  /// No description provided for @adminPlanControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get adminPlanControls;
+
+  /// No description provided for @adminChangePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get adminChangePlan;
+
+  /// No description provided for @adminChangePlanHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Any plan, for any length, or a trial'**
+  String get adminChangePlanHelp;
+
+  /// No description provided for @adminMakeUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Make unlimited'**
+  String get adminMakeUnlimited;
+
+  /// No description provided for @adminMakeUnlimitedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature, no limits, never expires'**
+  String get adminMakeUnlimitedHelp;
+
+  /// No description provided for @adminMakeUnlimitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this store Unlimited?'**
+  String get adminMakeUnlimitedTitle;
+
+  /// No description provided for @adminMakeUnlimitedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature unlocks, with no limits and no end date, until an administrator changes it.'**
+  String get adminMakeUnlimitedBody;
+
+  /// No description provided for @adminExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add days'**
+  String get adminExtend;
+
+  /// No description provided for @adminEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String adminEndsOn(String date);
+
+  /// No description provided for @adminDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get adminDiscount;
+
+  /// No description provided for @adminNoDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get adminNoDiscount;
+
+  /// No description provided for @adminUntilRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'until removed'**
+  String get adminUntilRemoved;
+
+  /// No description provided for @adminUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String adminUntilDate(String date);
+
+  /// No description provided for @adminSmsCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS credits'**
+  String get adminSmsCredits;
+
+  /// No description provided for @adminExtraSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra members'**
+  String get adminExtraSeats;
+
+  /// No description provided for @adminExtraSeatsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on top of the plan'**
+  String adminExtraSeatsValue(String count);
+
+  /// No description provided for @adminExtraSeatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Members allowed on top of the plan\'s limit'**
+  String get adminExtraSeatsHelp;
+
+  /// No description provided for @adminRecordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment'**
+  String get adminRecordPayment;
+
+  /// No description provided for @adminRecordPaymentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash, bank or bKash taken by hand; applied at once'**
+  String get adminRecordPaymentHelp;
+
+  /// No description provided for @adminNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get adminNote;
+
+  /// No description provided for @adminNoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only administrators see it'**
+  String get adminNoNote;
+
+  /// No description provided for @adminNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For administrators only; the store never sees it'**
+  String get adminNoteHelp;
+
+  /// No description provided for @adminBillingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan history'**
+  String get adminBillingHistory;
+
+  /// No description provided for @adminNoBillingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet'**
+  String get adminNoBillingHistory;
+
+  /// No description provided for @adminPlanUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan updated'**
+  String get adminPlanUpdated;
+
+  /// No description provided for @adminDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get adminDays;
+
+  /// No description provided for @adminDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String adminDaysCount(String count);
+
+  /// No description provided for @adminDaysHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A minus number takes days away'**
+  String get adminDaysHelp;
+
+  /// No description provided for @adminDaysInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of days (up to 3650)'**
+  String get adminDaysInvalid;
+
+  /// No description provided for @adminDiscountRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount removed'**
+  String get adminDiscountRemoved;
+
+  /// No description provided for @adminDiscountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount saved'**
+  String get adminDiscountSaved;
+
+  /// No description provided for @adminSmsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of SMS'**
+  String get adminSmsInvalid;
+
+  /// No description provided for @adminSmsToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS to add'**
+  String get adminSmsToAdd;
+
+  /// No description provided for @adminSmsToAddHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A minus number takes credits away'**
+  String get adminSmsToAddHelp;
+
+  /// No description provided for @adminSmsCreditsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS credits updated'**
+  String get adminSmsCreditsSaved;
+
+  /// No description provided for @adminSeatsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to 500'**
+  String get adminSeatsInvalid;
+
+  /// No description provided for @adminPaymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get adminPaymentRecorded;
+
+  /// No description provided for @adminChooseEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the end date'**
+  String get adminChooseEndDate;
+
+  /// No description provided for @adminUnlimitedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature, no limits, and it never expires.'**
+  String get adminUnlimitedHelp;
+
+  /// No description provided for @adminFreeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Free never ends. Paid features lock; nothing is deleted.'**
+  String get adminFreeHelp;
+
+  /// No description provided for @adminAsTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'As a trial'**
+  String get adminAsTrial;
+
+  /// No description provided for @adminAsTrialHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The store sees a trial that ends on the date you choose'**
+  String get adminAsTrialHelp;
+
+  /// No description provided for @adminOneCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'One cycle'**
+  String get adminOneCycle;
+
+  /// No description provided for @adminUntilADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Until a date'**
+  String get adminUntilADate;
+
+  /// No description provided for @adminEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get adminEndDate;
+
+  /// No description provided for @adminNoEndHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan stays until an administrator changes it.'**
+  String get adminNoEndHelp;
+
+  /// No description provided for @adminDiscountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a discount (a percentage up to 100)'**
+  String get adminDiscountInvalid;
+
+  /// No description provided for @adminDiscountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off every plan price this store sees, until it ends or you remove it.'**
+  String get adminDiscountHelp;
+
+  /// No description provided for @adminPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent off'**
+  String get adminPercentOff;
+
+  /// No description provided for @adminAmountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount off'**
+  String get adminAmountOff;
+
+  /// No description provided for @adminPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get adminPercent;
+
+  /// No description provided for @adminAmountOffEachPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount off each payment'**
+  String get adminAmountOffEachPayment;
+
+  /// No description provided for @adminDiscountEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount ends (optional)'**
+  String get adminDiscountEnds;
+
+  /// No description provided for @adminRemoveDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove discount'**
+  String get adminRemoveDiscount;
+
+  /// No description provided for @adminAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount received'**
+  String get adminAmountInvalid;
+
+  /// No description provided for @adminTrxRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the bKash TrxID'**
+  String get adminTrxRequired;
+
+  /// No description provided for @adminForPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get adminForPlan;
+
+  /// No description provided for @adminAmountReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get adminAmountReceived;
+
+  /// No description provided for @adminMethodBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get adminMethodBank;
+
+  /// No description provided for @adminMethodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get adminMethodOther;
+
+  /// No description provided for @adminReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (optional)'**
+  String get adminReference;
+
+  /// No description provided for @eventPlanChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan set to {plan}'**
+  String eventPlanChanged(String plan);
+
+  /// No description provided for @eventTrialStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} trial started'**
+  String eventTrialStarted(String plan);
+
+  /// No description provided for @eventPaymentCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String eventPaymentCompleted(String amount);
+
+  /// No description provided for @eventSmsPack.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS pack bought for {amount}'**
+  String eventSmsPack(String amount);
+
+  /// No description provided for @eventPeriodExtended.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days added'**
+  String eventPeriodExtended(String days);
+
+  /// No description provided for @eventDiscountSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount set'**
+  String get eventDiscountSet;
+
+  /// No description provided for @eventDiscountCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount removed'**
+  String get eventDiscountCleared;
+
+  /// No description provided for @eventSmsCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS credits changed by {count}'**
+  String eventSmsCredits(String count);
+
+  /// No description provided for @eventSeatsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra members set to {count}'**
+  String eventSeatsChanged(String count);
+
+  /// No description provided for @eventPaymentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment held for review'**
+  String get eventPaymentReview;
+
+  /// No description provided for @eventPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get eventPaymentFailed;
+
+  /// No description provided for @eventRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded {amount}'**
+  String eventRefunded(String amount);
+
+  /// No description provided for @eventExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} ended'**
+  String eventExpired(String plan);
 }
 
 class _AppLocalizationsDelegate

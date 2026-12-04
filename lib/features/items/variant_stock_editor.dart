@@ -8,6 +8,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart';
 
 /// What the item form holds about counting this item's stock by option, and
 /// the write it builds from it (docs/VARIANT_STOCK_PLAN.md).
@@ -162,6 +163,7 @@ class VariantStockEditor extends StatefulWidget {
     required this.stockOnHand,
     required this.onChanged,
     this.stockUnit,
+    this.locked = false,
   });
 
   final VariantStockDraft draft;
@@ -177,6 +179,11 @@ class VariantStockEditor extends StatefulWidget {
   final Qty stockOnHand;
   final VoidCallback onChanged;
   final String? stockUnit;
+
+  /// The store's plan doesn't count stock by option: an item already counted
+  /// that way keeps its fields, but no field can be added (the server
+  /// refuses it, API_CONTRACT 17.2).
+  final bool locked;
 
   @override
   State<VariantStockEditor> createState() => _VariantStockEditorState();
@@ -271,7 +278,13 @@ class _VariantStockEditorState extends State<VariantStockEditor> {
                 FilterChip(
                   label: Text(field.name),
                   selected: _draft.fields.contains(field.name),
-                  onSelected: (_) => _change(() => _draft.toggleField(field.name)),
+                  onSelected: (_) {
+                    if (widget.locked && !_draft.fields.contains(field.name) && !_draft.savedFields.contains(field.name)) {
+                      showPlanUpgradeSheet(context, feature: PlanFeature.variants);
+                      return;
+                    }
+                    _change(() => _draft.toggleField(field.name));
+                  },
                 ),
             ],
           ),

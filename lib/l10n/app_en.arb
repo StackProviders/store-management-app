@@ -3683,5 +3683,545 @@
         "type": "String"
       }
     }
+  },
+  "planAndBilling": "Plan & billing",
+  "planFree": "Free",
+  "planBasic": "Basic",
+  "planBusiness": "Business",
+  "planPro": "Pro",
+  "planUnlimited": "Unlimited",
+  "featureReturns": "Sales and purchase returns",
+  "featureFullReports": "Full report history",
+  "featureCustomBranding": "Your logo on invoices",
+  "featureAdvancedPricing": "MRP, wholesale price and tax",
+  "featureSms": "SMS to customers",
+  "featureSerials": "Serial number tracking",
+  "featureVariants": "Stock by size, colour and other options",
+  "featureCustomFields": "Custom item fields",
+  "featureVisualSearch": "Find items by photo",
+  "featureWarranty": "Warranty and service claims",
+  "featureLoans": "Loans",
+  "featureStaff": "Staff and attendance",
+  "featureCustomRoles": "Custom roles",
+  "featureDuePromises": "Due reminders by SMS",
+  "featureReportDigests": "Scheduled report summaries",
+  "featureOnlineStore": "Online store",
+  "featureApiKeys": "API keys",
+  "featureNeedsPlan": "{feature} needs the {plan} plan",
+  "@featureNeedsPlan": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "billingStatusTrial": "Trial",
+  "billingStatusActive": "Active",
+  "billingStatusGrace": "Grace days",
+  "billingStatusEnded": "Ended",
+  "billingStatusCancelled": "Cancelled",
+  "cycleMonthly": "Monthly",
+  "cycleYearly": "Yearly",
+  "cycleThreeYears": "3 years",
+  "cycleNoEnd": "No end",
+  "cycleCustom": "Custom",
+  "paymentStatusPending": "Waiting",
+  "paymentStatusPaid": "Paid",
+  "paymentStatusReview": "Checking",
+  "paymentStatusFailed": "Failed",
+  "paymentStatusCancelled": "Cancelled",
+  "paymentStatusExpired": "Expired",
+  "paymentStatusRefunded": "Refunded",
+  "smsPackName": "{count} SMS",
+  "@smsPackName": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planWithCycle": "{plan}, {cycle}",
+  "@planWithCycle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "cycle": {
+        "type": "String"
+      }
+    }
+  },
+  "unlimitedLimit": "Unlimited",
+  "planUpgradeTitle": "Upgrade your plan",
+  "planUpgradeBody": "Upgrade the plan to use it. Everything you already have stays.",
+  "seePlans": "See plans",
+  "askOwnerToUpgrade": "Ask the store owner to upgrade the plan.",
+  "planEndedTitle": "Your plan has ended",
+  "planEndedBody": "Paid features are locked; your data is safe. Renew to unlock them.",
+  "planGraceTitle": "Plan ended: {days} days to renew",
+  "@planGraceTitle": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "planGraceBody": "Pay now to keep every feature",
+  "trialDaysLeft": "{plan} trial: {days} days left",
+  "@trialDaysLeft": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "trialBannerBody": "Choose a plan to keep everything after the trial",
+  "planEndsInDays": "{plan} ends in {days} days",
+  "@planEndsInDays": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "planRenewBody": "Renew now so nothing stops",
+  "choosePlan": "Choose a plan",
+  "yearlySaving": "2 months free",
+  "threeYearSaving": "About 11 months free",
+  "bkashUnavailable": "bKash payments are not available right now. Contact support to pay.",
+  "smsPacks": "SMS packs",
+  "smsPackHint": "Extra SMS, used after the monthly ones",
+  "noBillingPayments": "No payments yet",
+  "unlimitedPlanBody": "Every feature is on, with no limits and no end date.",
+  "currentPlan": "Current plan",
+  "planNeverEnds": "Never expires",
+  "planLapsedLine": "{plan} ended. Paid features are locked.",
+  "@planLapsedLine": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "trialEndsOn": "Trial ends {date} ({days} days left)",
+  "@trialEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "graceEndsOn": "Paid features stay on until {date} ({days} days)",
+  "@graceEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "planActiveUntil": "Active until {date} ({days} days left)",
+  "@planActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercentOff": "{percent}% off",
+  "@discountPercentOff": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "discountAmountOff": "{amount} off",
+  "@discountAmountOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planUsage": "Usage",
+  "smsThisMonth": "SMS this month",
+  "smsCreditsLeft": "{count} extra SMS left",
+  "@smsCreditsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "usedOfLimit": "{used} of {limit}",
+  "@usedOfLimit": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "usedOfUnlimited": "{used} · no limit",
+  "@usedOfUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "renewPlan": "Renew",
+  "choosePlanAction": "Choose {plan}",
+  "@choosePlanAction": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "switchToPlan": "Switch to {plan}",
+  "@switchToPlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "perMonthEquivalent": "{amount} a month",
+  "@perMonthEquivalent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitMembers": "{count} members",
+  "@limitMembers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "limitProducts": "{count} products",
+  "@limitProducts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "limitSms": "{count} SMS a month",
+  "@limitSms": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "everythingInPlus": "Everything in {plan}, plus:",
+  "@everythingInPlus": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "recommended": "Recommended",
+  "bkashTrxId": "bKash TrxID",
+  "bkashWallet": "bKash wallet",
+  "coversUntil": "Covers until",
+  "payWithBkash": "Pay with bKash",
+  "payWithBkashTitle": "Pay {amount}?",
+  "@payWithBkashTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payWithBkashBody": "{item}. bKash opens to take the payment; come back here when it's done.",
+  "@payWithBkashBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "planActivated": "Plan activated",
+  "couldNotOpenBkash": "Couldn't open bKash. Try again.",
+  "paymentReceivedBody": "Thank you. Your plan is updated.",
+  "paymentInReview": "We're checking this payment",
+  "paymentInReviewBody": "bKash took the payment but something didn't match. We'll check it and apply it; there's nothing more to do.",
+  "paymentFailed": "Payment didn't go through",
+  "paymentNotCharged": "No money was taken. You can try again.",
+  "paymentStillWaiting": "Still waiting for bKash",
+  "paymentStillWaitingBody": "If you paid, your plan updates on its own within a few minutes. You can close this.",
+  "waitingForBkash": "Waiting for bKash",
+  "waitingForBkashBody": "Finish the payment in bKash. This updates on its own.",
+  "bkashTrxIdValue": "TrxID: {trxId}",
+  "@bkashTrxIdValue": {
+    "placeholders": {
+      "trxId": {
+        "type": "String"
+      }
+    }
+  },
+  "openBkashAgain": "Open bKash again",
+  "checkAgain": "Check again",
+  "adminBilling": "Billing",
+  "adminBillingHelp": "Plans, payments and bKash checks",
+  "adminBillingStoreHelp": "Plan, discounts, SMS and payments",
+  "adminPayments": "Payments",
+  "adminPaymentsToReview": "To review",
+  "adminPaymentsToReviewHelp": "bKash payments that didn't match; check them in the merchant portal",
+  "adminAllPayments": "All payments",
+  "adminPaymentsWaiting": "{count} waiting for bKash",
+  "@adminPaymentsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminStoresByPlan": "Stores by plan",
+  "adminRecentPayments": "Recent payments",
+  "adminMonthlyRevenue": "Monthly revenue",
+  "adminMonthlyRevenueHelp": "Paid plans, per month",
+  "adminRevenue30": "Paid, last 30 days",
+  "adminPaymentsCount": "{count} payments",
+  "@adminPaymentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminPayingAndTrials": "{paying} paying · {trials} on trial",
+  "@adminPayingAndTrials": {
+    "placeholders": {
+      "paying": {
+        "type": "String"
+      },
+      "trials": {
+        "type": "String"
+      }
+    }
+  },
+  "adminEndingSoon": "Ending in 7 days",
+  "adminEndingSoonHelp": "Trials and paid plans",
+  "adminSearchPayments": "Store, invoice or TrxID",
+  "adminVerifyWithBkash": "Check with bKash",
+  "adminPaymentVerified": "Checked with bKash",
+  "adminApprovePayment": "Approve and apply",
+  "adminApprovePaymentTitle": "Approve {amount}?",
+  "@adminApprovePaymentTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adminApprovePaymentBody": "Approve only after you have found this transaction, for the same amount, in the bKash merchant portal. The plan or SMS is applied at once.",
+  "adminPaymentApproved": "Payment approved and applied",
+  "adminRefund": "Refund",
+  "adminRefundTitle": "Refund of {amount}",
+  "@adminRefundTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRefundBkashHelp": "The money goes back to the payer's bKash wallet. The plan doesn't change; change it separately if needed.",
+  "adminRefundManualHelp": "Marks the payment refunded. Give the money back yourself; the plan doesn't change.",
+  "adminRefundAmountInvalid": "Enter an amount up to what was paid",
+  "adminReasonRequired": "Write a reason",
+  "adminRefunded": "Refunded",
+  "adminOpenStoreBilling": "Open the store's plan",
+  "adminPlanControls": "Manage",
+  "adminChangePlan": "Change plan",
+  "adminChangePlanHelp": "Any plan, for any length, or a trial",
+  "adminMakeUnlimited": "Make unlimited",
+  "adminMakeUnlimitedHelp": "Every feature, no limits, never expires",
+  "adminMakeUnlimitedTitle": "Give this store Unlimited?",
+  "adminMakeUnlimitedBody": "Every feature unlocks, with no limits and no end date, until an administrator changes it.",
+  "adminExtend": "Add days",
+  "adminEndsOn": "Ends {date}",
+  "@adminEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDiscount": "Discount",
+  "adminNoDiscount": "None",
+  "adminUntilRemoved": "until removed",
+  "adminUntilDate": "until {date}",
+  "@adminUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSmsCredits": "SMS credits",
+  "adminExtraSeats": "Extra members",
+  "adminExtraSeatsValue": "{count} on top of the plan",
+  "@adminExtraSeatsValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminExtraSeatsHelp": "Members allowed on top of the plan's limit",
+  "adminRecordPayment": "Record a payment",
+  "adminRecordPaymentHelp": "Cash, bank or bKash taken by hand; applied at once",
+  "adminNote": "Note",
+  "adminNoNote": "Only administrators see it",
+  "adminNoteHelp": "For administrators only; the store never sees it",
+  "adminBillingHistory": "Plan history",
+  "adminNoBillingHistory": "No changes yet",
+  "adminPlanUpdated": "Plan updated",
+  "adminDays": "Days",
+  "adminDaysCount": "{count} days",
+  "@adminDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDaysHelp": "A minus number takes days away",
+  "adminDaysInvalid": "Enter a number of days (up to 3650)",
+  "adminDiscountRemoved": "Discount removed",
+  "adminDiscountSaved": "Discount saved",
+  "adminSmsInvalid": "Enter a number of SMS",
+  "adminSmsToAdd": "SMS to add",
+  "adminSmsToAddHelp": "A minus number takes credits away",
+  "adminSmsCreditsSaved": "SMS credits updated",
+  "adminSeatsInvalid": "Enter 0 to 500",
+  "adminPaymentRecorded": "Payment recorded",
+  "adminChooseEndDate": "Choose the end date",
+  "adminUnlimitedHelp": "Every feature, no limits, and it never expires.",
+  "adminFreeHelp": "Free never ends. Paid features lock; nothing is deleted.",
+  "adminAsTrial": "As a trial",
+  "adminAsTrialHelp": "The store sees a trial that ends on the date you choose",
+  "adminOneCycle": "One cycle",
+  "adminUntilADate": "Until a date",
+  "adminEndDate": "End date",
+  "adminNoEndHelp": "The plan stays until an administrator changes it.",
+  "adminDiscountInvalid": "Enter a discount (a percentage up to 100)",
+  "adminDiscountHelp": "Taken off every plan price this store sees, until it ends or you remove it.",
+  "adminPercentOff": "Percent off",
+  "adminAmountOff": "Amount off",
+  "adminPercent": "Percent",
+  "adminAmountOffEachPayment": "Amount off each payment",
+  "adminDiscountEnds": "Discount ends (optional)",
+  "adminRemoveDiscount": "Remove discount",
+  "adminAmountInvalid": "Enter the amount received",
+  "adminTrxRequired": "Enter the bKash TrxID",
+  "adminForPlan": "Plan",
+  "adminAmountReceived": "Amount received",
+  "adminMethodBank": "Bank",
+  "adminMethodOther": "Other",
+  "adminReference": "Reference (optional)",
+  "eventPlanChanged": "Plan set to {plan}",
+  "@eventPlanChanged": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "eventTrialStarted": "{plan} trial started",
+  "@eventTrialStarted": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPaymentCompleted": "Paid {amount}",
+  "@eventPaymentCompleted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSmsPack": "SMS pack bought for {amount}",
+  "@eventSmsPack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPeriodExtended": "{days} days added",
+  "@eventPeriodExtended": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "eventDiscountSet": "Discount set",
+  "eventDiscountCleared": "Discount removed",
+  "eventSmsCredits": "SMS credits changed by {count}",
+  "@eventSmsCredits": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSeatsChanged": "Extra members set to {count}",
+  "@eventSeatsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPaymentReview": "Payment held for review",
+  "eventPaymentFailed": "Payment failed",
+  "eventRefunded": "Refunded {amount}",
+  "@eventRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eventExpired": "{plan} ended",
+  "@eventExpired": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
   }
 }

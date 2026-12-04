@@ -20,9 +20,12 @@ import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
+import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
+import 'package:store_management_app/features/admin/admin_billing_screens.dart';
 import 'package:store_management_app/features/admin/admin_screens.dart';
+import 'package:store_management_app/features/billing/billing_screen.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/item_form_screen.dart';
@@ -236,6 +239,20 @@ void main() {
         'admin console': (const AdminHomeScreen(), await baseOverrides(adminRoutes())),
         'admin stores': (const AdminStoresScreen(), await baseOverrides(adminRoutes())),
         'admin store': (const AdminStoreDetailScreen(id: 's9'), await baseOverrides(adminRoutes())),
+        'admin billing': (const AdminBillingScreen(), await baseOverrides(adminBillingRoutes())),
+        'admin billing payments': (const AdminBillingPaymentsScreen(), await baseOverrides(adminBillingRoutes())),
+        'admin store billing': (const AdminStoreBillingScreen(storeId: 's9'), await baseOverrides(adminBillingRoutes())),
+        'billing': (const BillingScreen(), await baseOverrides(billingRoutes())),
+        // Home for an owner whose trial is running out: the plan banner on top.
+        'home trial': (
+          const HomeScreen(),
+          await baseOverrides(routes(), store: demoStore(billing: StoreBilling.fromJson({...trialSubscription(), 'daysLeft': 2}))),
+        ),
+        // A page the plan doesn't include, standing in for the page.
+        'plan gate': (
+          const PlanGate(feature: PlanFeature.loans, child: SizedBox.shrink()),
+          await baseOverrides(routes(), store: demoStore(billing: StoreBilling.fromJson({...trialSubscription(), 'features': const ['returns']}))),
+        ),
         'reports': (const ReportsScreen(), await baseOverrides(routes())),
         'report breakdown': (
           const ReportBreakdownScreen(query: 'from=2026-11-01&to=2026-11-18&groupBy=day'),
@@ -394,6 +411,12 @@ void main() {
         'admin console',
         'admin stores',
         'admin store',
+        'admin billing',
+        'admin billing payments',
+        'admin store billing',
+        'billing',
+        'home trial',
+        'plan gate',
       ]) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
@@ -406,7 +429,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'update sheet', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+      for (final name in ['home', 'update sheet', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -417,7 +440,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'update sheet', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store']) {
+    for (final name in ['home', 'update sheet', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

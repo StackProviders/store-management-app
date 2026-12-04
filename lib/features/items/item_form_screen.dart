@@ -621,6 +621,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   stockOnHand: _isEdit ? _stockOnHand : _counted(_opening),
                   stockUnit: stockUnit,
                   onChanged: () => setState(() {}),
+                  locked: !(ref.watch(storeProvider)?.has(PlanFeature.variants) ?? true),
                 ),
               ],
               if (_serialTracking) ...[

@@ -1,5 +1,8 @@
 import '../utils/json.dart';
 import '../utils/money.dart';
+import 'billing.dart';
+
+export 'billing.dart';
 
 /// Page of a list endpoint: `{ data: [...], meta: { total, limit, offset, hasMore } }`.
 class PageResult<T> {
@@ -438,6 +441,7 @@ class StoreContext {
     required this.itemSettings,
     this.invoiceSettings = InvoiceSettings.defaults,
     this.adminAccess = false,
+    this.billing = StoreBilling.unrestricted,
   });
 
   final String id;
@@ -473,6 +477,10 @@ class StoreContext {
   /// here in the belief that it belongs to the signed-in user.
   final bool adminAccess;
 
+  /// The store's plan (API_CONTRACT 17.1). A server without billing sends
+  /// none, and nothing is locked.
+  final StoreBilling billing;
+
   factory StoreContext.fromJson(Json json) {
     final store = json.obj('store');
     final rawPermissions = json.obj('permissions');
@@ -498,11 +506,19 @@ class StoreContext {
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
       invoiceSettings: InvoiceSettings.fromJson(json.obj('invoiceSettings')),
       adminAccess: json.boolean('adminAccess'),
+      billing: json.objOrNull('billing') == null ? StoreBilling.unrestricted : StoreBilling.fromJson(json.obj('billing')),
     );
   }
 
   /// The only way UI decides what to show. Never compare role names in widgets.
   bool can(String resource, String action) => permissions[resource]?.contains(action) ?? false;
+
+  /// The store's plan includes [feature] (`PlanFeature`). The server refuses
+  /// the write anyway; this lets the app offer the upgrade first.
+  bool has(String feature) => billing.has(feature);
+
+  /// This member may see and change the store's plan and payments.
+  bool get canManageBilling => can('organization', 'update');
 
   /// `all`, `own` or `none` for [action] on [resource]. Features the store
   /// can't change per role (and an older server) answer from [can].
@@ -2529,6 +2545,7 @@ class AdminStore {
     this.itemCount = 0,
     this.salesCount = 0,
     this.owner,
+    this.billing,
   });
 
   final String id;
@@ -2543,6 +2560,9 @@ class AdminStore {
   /// The first owner on the member list; null for a store that has none.
   final AppUser? owner;
 
+  /// Its plan badge; null for a store not opened since billing started.
+  final BillingBadge? billing;
+
   factory AdminStore.fromJson(Json json) => AdminStore(
         id: json.str('id'),
         name: json.str('name'),
@@ -2553,6 +2573,7 @@ class AdminStore {
         itemCount: json.integer('itemCount'),
         salesCount: json.integer('salesCount'),
         owner: json.objOrNull('owner') == null ? null : AppUser.fromJson(json.obj('owner')),
+        billing: BillingBadge.fromJson(json.objOrNull('billing')),
       );
 }
 

@@ -8,6 +8,7 @@ import '../core/providers.dart';
 import '../core/utils/dates.dart';
 import '../core/widgets/readable_width.dart';
 import '../features/account/account_screens.dart';
+import '../features/admin/admin_billing_screens.dart';
 import '../features/admin/admin_screens.dart';
 import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
@@ -15,6 +16,7 @@ import '../features/auth/lock_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
+import '../features/billing/billing_screen.dart';
 import '../features/catalog/catalog_screens.dart';
 import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
@@ -201,7 +203,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Full-screen pages pushed over the tabs.
       _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1'), wide: true),
       _page('/sales-returns', (_) => const ReturnsListScreen(kind: ReturnKind.sales), routes: [
-        _page('new', (s) => NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q'])),
+        _page('new', (s) => PlanGate(feature: PlanFeature.returns, child: NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q']))),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
       ]),
       _page('/purchases', (_) => const PurchasesListScreen(), routes: [
@@ -212,10 +214,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/purchase-returns', (_) => const ReturnsListScreen(kind: ReturnKind.purchase), routes: [
         _page(
           'new',
-          (s) => NewReturnScreen(
-            kind: ReturnKind.purchase,
-            initialQuery: s.uri.queryParameters['q'],
-            initialType: s.uri.queryParameters['type'],
+          (s) => PlanGate(
+            feature: PlanFeature.returns,
+            child: NewReturnScreen(
+              kind: ReturnKind.purchase,
+              initialQuery: s.uri.queryParameters['q'],
+              initialType: s.uri.queryParameters['type'],
+            ),
           ),
         ),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.purchase, id: s.pathParameters['id']!)),
@@ -238,13 +243,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id/edit', (s) => ExpenseFormScreen(editId: s.pathParameters['id'])),
       ]),
       _page('/loans', (_) => const LoansScreen(), routes: [
-        _page('new', (_) => const LoanFormScreen()),
+        _page('new', (_) => const PlanGate(feature: PlanFeature.loans, child: LoanFormScreen())),
         _page(':id', (s) => LoanDetailScreen(id: s.pathParameters['id']!)),
       ]),
       _page('/staff', (_) => const StaffScreen(), routes: [
-        _page('new', (_) => const StaffFormScreen()),
+        _page('new', (_) => const PlanGate(feature: PlanFeature.staff, child: StaffFormScreen())),
         _page(':id', (s) => StaffDetailScreen(id: s.pathParameters['id']!)),
-        _page(':id/edit', (s) => StaffFormScreen(editId: s.pathParameters['id'])),
+        _page(':id/edit', (s) => PlanGate(feature: PlanFeature.staff, child: StaffFormScreen(editId: s.pathParameters['id']))),
       ]),
       _page('/leaves', (s) => LeavesScreen(initialStatus: s.uri.queryParameters['status'])),
       _page('/online-orders', (_) => const OnlineOrdersScreen(), routes: [
@@ -283,8 +288,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
       _page('/roles', (_) => const RolesScreen()),
-      _page('/roles/:role', (s) => RoleEditorScreen(role: s.pathParameters['role']!)),
-      _page('/api-keys', (_) => const ApiKeysScreen()),
+      _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
+      _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),
+      _page('/billing', (_) => const BillingScreen()),
       _page('/account', (_) => const AccountScreen()),
       _page('/devices', (_) => const DevicesScreen()),
       _page('/settings', (_) => const AppSettingsScreen()),
@@ -292,7 +298,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       // platform admin; the server answers everyone else with a 404.
       _page('/admin', (_) => const AdminHomeScreen(), routes: [
         _page('stores', (_) => const AdminStoresScreen(), routes: [
-          _page(':id', (s) => AdminStoreDetailScreen(id: s.pathParameters['id']!)),
+          _page(':id', (s) => AdminStoreDetailScreen(id: s.pathParameters['id']!), routes: [
+            _page('billing', (s) => AdminStoreBillingScreen(storeId: s.pathParameters['id']!)),
+          ]),
+        ]),
+        _page('billing', (_) => const AdminBillingScreen(), routes: [
+          _page('payments', (s) => AdminBillingPaymentsScreen(initialStatus: s.uri.queryParameters['status'])),
         ]),
         _page('users', (_) => const AdminUsersScreen(), routes: [
           _page(':id', (s) => AdminUserDetailScreen(id: s.pathParameters['id']!)),

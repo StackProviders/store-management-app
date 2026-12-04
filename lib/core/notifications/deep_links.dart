@@ -58,6 +58,7 @@ String? appRouteForWebLink(String? link) {
   // every product the shop has.
   if (RegExp(r'^/items/products/?$').hasMatch(path)) return lowStockRoute;
   if (path.startsWith('/items')) return '/items';
+  if (path.startsWith('/billing')) return '/billing';
   if (path.startsWith('/online-orders')) return '/online-orders';
   if (path.startsWith('/expenses/loans')) return '/loans';
   if (path.startsWith('/warranty/claims')) return '/warranty/claims';

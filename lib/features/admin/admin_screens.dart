@@ -13,6 +13,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../store/store_screens.dart' show memberRoles, roleLabel;
+import 'admin_billing_screens.dart' show billingBadgeLabel, billingBadgeTone;
 
 // The platform console: every store, user, device and admin action on this
 // deployment (`/admin/*`, ../store-management/docs/mobile-api/API_CONTRACT.md
@@ -54,9 +55,9 @@ class _AdminRevision extends Notifier<int> {
   void bump() => state = state + 1;
 }
 
-final _adminRevisionProvider = NotifierProvider<_AdminRevision, int>(_AdminRevision.new);
+final adminRevisionProvider = NotifierProvider<_AdminRevision, int>(_AdminRevision.new);
 
-void _changed(WidgetRef ref) => ref.read(_adminRevisionProvider.notifier).bump();
+void adminChanged(WidgetRef ref) => ref.read(adminRevisionProvider.notifier).bump();
 
 // ── Overview ───────────────────────────────────────────────────────────────
 
@@ -66,7 +67,7 @@ class AdminHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    ref.watch(_adminRevisionProvider);
+    ref.watch(adminRevisionProvider);
     final overview = ref.watch(_overviewProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.adminConsole)),
@@ -114,6 +115,13 @@ class AdminHomeScreen extends ConsumerWidget {
                         ].join(' · ')
                       : null,
                   onTap: () => context.push('/admin/users'),
+                ),
+                SettingsRow(
+                  icon: AppIcons.sparkle,
+                  iconColor: context.status.success,
+                  title: l10n.adminBilling,
+                  subtitle: l10n.adminBillingHelp,
+                  onTap: () => context.push('/admin/billing'),
                 ),
                 SettingsRow(
                   icon: AppIcons.clockCounter,
@@ -221,7 +229,7 @@ class _AdminStoresScreenState extends ConsumerState<AdminStoresScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.adminStores)),
       body: PagedListView<AdminStore>(
-        reloadKey: '$_query|$_sort|${ref.watch(_adminRevisionProvider)}',
+        reloadKey: '$_query|$_sort|${ref.watch(adminRevisionProvider)}',
         pageSize: _adminPageSize,
         fetch: (offset, limit) => api.getPage(
           '/admin/stores',
@@ -264,6 +272,10 @@ class _AdminStoresScreenState extends ConsumerState<AdminStoresScreen> {
             children: [
               Text(l10n.adminStatMembers, style: context.text.labelSmall?.copyWith(color: context.palette.subtle)),
               Text(formatNumber(store.memberCount), style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              if (store.billing case final badge?) ...[
+                const SizedBox(height: 2),
+                StatusChip(badge.plan, label: billingBadgeLabel(l10n, badge), tone: billingBadgeTone(badge), dense: true),
+              ],
             ],
           ),
           onTap: () => context.push('/admin/stores/${store.id}'),
@@ -279,7 +291,7 @@ class AdminStoreDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(_adminRevisionProvider);
+    ref.watch(adminRevisionProvider);
     final detail = ref.watch(_storeDetailProvider(id));
     return Scaffold(
       appBar: AppBar(title: Text(detail.value?.store.name ?? context.l10n.adminStores)),
@@ -382,6 +394,13 @@ class _StoreDetailBody extends ConsumerWidget {
           title: l10n.storeSettings,
           children: [
             SettingsRow(
+              icon: AppIcons.sparkle,
+              iconColor: context.status.success,
+              title: l10n.planAndBilling,
+              subtitle: store.billing == null ? l10n.adminBillingStoreHelp : billingBadgeLabel(l10n, store.billing!),
+              onTap: () => context.push('/admin/stores/${store.id}/billing'),
+            ),
+            SettingsRow(
               icon: AppIcons.edit,
               title: l10n.adminEditStore,
               onTap: () => _editStore(context, ref, store),
@@ -457,14 +476,14 @@ class _StoreDetailBody extends ConsumerWidget {
       );
       if (!ok || !context.mounted) return;
       if (await runTask(context, () => api.delete(base, noStore: true), success: l10n.memberRemoved)) {
-        _changed(ref);
+        adminChanged(ref);
       }
       return;
     }
     final role = choice.substring(5);
     if (role == member.role) return;
     if (await runTask(context, () => api.patch(base, body: {'role': role}, noStore: true), success: l10n.roleUpdated)) {
-      _changed(ref);
+      adminChanged(ref);
     }
   }
 
@@ -508,7 +527,7 @@ class _StoreDetailBody extends ConsumerWidget {
         ),
       ),
     );
-    if (saved == true) _changed(ref);
+    if (saved == true) adminChanged(ref);
   }
 
   /// Typing the store's name is the only guard against deleting the wrong
@@ -552,7 +571,7 @@ class _StoreDetailBody extends ConsumerWidget {
       success: context.l10n.adminStoreDeleted,
     );
     if (!done) return;
-    _changed(ref);
+    adminChanged(ref);
     // The store this screen is about is gone; the list behind it reloads.
     router.pop();
   }
@@ -629,7 +648,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.adminUsers)),
       body: PagedListView<AdminUser>(
-        reloadKey: '$_query|$_filter|${ref.watch(_adminRevisionProvider)}',
+        reloadKey: '$_query|$_filter|${ref.watch(adminRevisionProvider)}',
         pageSize: _adminPageSize,
         fetch: (offset, limit) => api.getPage(
           '/admin/users',
@@ -692,7 +711,7 @@ class AdminUserDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(_adminRevisionProvider);
+    ref.watch(adminRevisionProvider);
     final detail = ref.watch(_userDetailProvider(id));
     return Scaffold(
       appBar: AppBar(title: Text(detail.value?.user.name ?? context.l10n.adminUsers)),
@@ -940,7 +959,7 @@ class _UserDetailBody extends ConsumerWidget {
   }
 
   Future<void> _reload(WidgetRef ref, String userId) async {
-    _changed(ref);
+    adminChanged(ref);
     ref.invalidate(_userDetailProvider(userId));
   }
 }
@@ -964,7 +983,7 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.adminAudit)),
       body: PagedListView<AdminAuditEvent>(
-        reloadKey: '$_filter|${ref.watch(_adminRevisionProvider)}',
+        reloadKey: '$_filter|${ref.watch(adminRevisionProvider)}',
         pageSize: _adminPageSize,
         fetch: (offset, limit) => api.getPage(
           '/admin/audit',

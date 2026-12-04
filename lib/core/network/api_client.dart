@@ -349,7 +349,8 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body, bool noStore = false}) =>
       _send('PATCH', path, body: body ?? const <String, dynamic>{}, noStore: noStore);
 
-  Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body ?? const <String, dynamic>{});
+  Future<dynamic> put(String path, {Object? body, bool noStore = false}) =>
+      _send('PUT', path, body: body ?? const <String, dynamic>{}, noStore: noStore);
 
   Future<dynamic> delete(String path, {bool noStore = false}) => _send('DELETE', path, noStore: noStore);
 

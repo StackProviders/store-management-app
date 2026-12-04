@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../features/billing/billing_screen.dart';
 import '../../features/visual_search/server_visual_search.dart';
 import '../../features/visual_search/visual_search_sheet.dart';
 import '../../l10n/l10n.dart';
@@ -100,7 +101,13 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
 /// sheet, which installs the model on request and then searches offline, and
 /// which still offers the server search beside every failure. Builds without
 /// it go straight to the server search, exactly as before.
-Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) {
+Future<Item?> findItemByPhoto(BuildContext context, WidgetRef ref) async {
+  // A plan without photo search: say what it needs instead (API_CONTRACT 17.2).
+  if (ref.read(storeProvider)?.has(PlanFeature.visualSearch) == false) {
+    await showPlanUpgradeSheet(context, feature: PlanFeature.visualSearch);
+    return null;
+  }
+  if (!context.mounted) return null;
   return ref.read(visualSearchConfiguredProvider)
       ? showVisualSearchSheet(context)
       : findItemByPhotoOnServer(context, ref);

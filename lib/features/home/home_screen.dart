@@ -21,6 +21,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/readable_width.dart';
 import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart';
 import '../items/stock_filter.dart';
 
 const _dashboardResources = ['sales', 'purchases', 'expenses', 'payments', 'items', 'returns'];
@@ -455,6 +456,8 @@ class _Dashboard extends ConsumerWidget {
         sliver: SliverLayoutBuilder(
           builder: (context, constraints) => SliverList.list(
           children: [
+            // A trial running out, a plan in its grace days: for the owner.
+            const PlanBanner(),
             if (dashboard.hasError && data == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),

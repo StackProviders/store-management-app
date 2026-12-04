@@ -571,3 +571,191 @@ Map<String, Object Function(RequestOptions)> adminRoutes() => {
       '/admin/stores': (_) => adminStoresPage(),
       '/admin/stores/s9': (_) => adminStoreDetail(),
     };
+
+// ── Plans and billing (API_CONTRACT §17, §16.3) ────────────────────────────
+
+const _basicFeatures = ['returns', 'fullReports', 'customBranding', 'advancedPricing', 'sms'];
+const _businessFeatures = [
+  ..._basicFeatures,
+  'serials',
+  'variants',
+  'customFields',
+  'visualSearch',
+  'warranty',
+  'loans',
+  'staff',
+  'customRoles',
+  'duePromises',
+  'reportDigests',
+];
+
+Map<String, Object> _prices(int monthly, int yearly, int threeYear, {double percentOff = 0}) {
+  Map<String, Object> price(int months, int list) {
+    final discount = (list * percentOff / 100).roundToDouble();
+    return {'months': months, 'list': list, 'discount': discount, 'amount': list - discount};
+  }
+
+  return {'monthly': price(1, monthly), 'yearly': price(12, yearly), 'three_year': price(36, threeYear)};
+}
+
+/// A store eleven days into its Business trial, with a 10% discount: every
+/// line the plan screen can show, in the longest form it takes.
+Map<String, Object?> trialSubscription() => {
+      'enforced': true,
+      'plan': 'business',
+      'planName': 'Business',
+      'effectivePlan': 'business',
+      'effectivePlanName': 'Business',
+      'status': 'trialing',
+      'cycle': 'trial',
+      'unlimited': false,
+      'trialEndsAt': _ago(days: -19).toIso8601String(),
+      'endsAt': _ago(days: -19).toIso8601String(),
+      'daysLeft': 19,
+      'features': _businessFeatures,
+      'limits': {'members': 8, 'products': null, 'smsMonthly': 200},
+      'discount': {'type': 'percent', 'value': 10, 'endsAt': null},
+      'sms': {'included': 200, 'used': 164, 'credits': 500},
+      'extraSeats': 2,
+      'note': 'অক্টোবরে ক্যাশে পেমেন্ট দিয়েছেন; বকেয়া নেই।',
+    };
+
+Map<String, Object?> billingPayment({
+  required String id,
+  required String status,
+  String purpose = 'subscription',
+  num amount = 8991,
+  String? storeName,
+}) =>
+    {
+      'id': id,
+      'purpose': purpose,
+      'plan': purpose == 'subscription' ? 'business' : null,
+      'cycle': purpose == 'subscription' ? 'yearly' : null,
+      'smsParts': purpose == 'sms_pack' ? 500 : null,
+      'listAmount': amount,
+      'discountAmount': purpose == 'subscription' ? 999 : 0,
+      'amount': amount,
+      'provider': 'bkash',
+      'status': status,
+      'invoiceNumber': 'SUB-2026-000$id',
+      'trxId': status == 'initiated' ? null : 'DKL8X2QW9$id',
+      'payerAccount': '01712****78',
+      'failureReason': status == 'review' ? 'bKash reported 8,990.00, the invoice was 8,991.00' : null,
+      'createdAt': _ago(days: 2).toIso8601String(),
+      'storeId': storeName == null ? null : 's9',
+      'storeName': storeName,
+    };
+
+Map<String, Object> billingSummary() => {
+      'data': {
+        'subscription': trialSubscription(),
+        'plans': [
+          {
+            'id': 'free',
+            'name': 'Free',
+            'rank': 0,
+            'purchasable': false,
+            'limits': {'members': 1, 'products': 100, 'smsMonthly': 0},
+            'features': <String>[],
+            'prices': <String, Object>{},
+          },
+          {
+            'id': 'basic',
+            'name': 'Basic',
+            'rank': 1,
+            'purchasable': true,
+            'limits': {'members': 3, 'products': 1000, 'smsMonthly': 50},
+            'features': _basicFeatures,
+            'prices': _prices(499, 4990, 12490, percentOff: 10),
+          },
+          {
+            'id': 'business',
+            'name': 'Business',
+            'rank': 2,
+            'purchasable': true,
+            'limits': {'members': 8, 'products': null, 'smsMonthly': 200},
+            'features': _businessFeatures,
+            'prices': _prices(999, 9990, 24990, percentOff: 10),
+          },
+          {
+            'id': 'pro',
+            'name': 'Pro',
+            'rank': 3,
+            'purchasable': true,
+            'limits': {'members': 20, 'products': null, 'smsMonthly': 500},
+            'features': [..._businessFeatures, 'onlineStore', 'apiKeys'],
+            'prices': _prices(1999, 19990, 49990, percentOff: 10),
+          },
+        ],
+        'smsPacks': [
+          {'id': 'sms_500', 'parts': 500, 'price': 249},
+          {'id': 'sms_1000', 'parts': 1000, 'price': 449},
+          {'id': 'sms_5000', 'parts': 5000, 'price': 1999},
+        ],
+        'usage': {'members': 7, 'pendingInvitations': 1, 'products': 1318, 'smsUsed': 164},
+        'payments': [
+          billingPayment(id: '1', status: 'completed'),
+          billingPayment(id: '2', status: 'review'),
+          billingPayment(id: '3', status: 'completed', purpose: 'sms_pack', amount: 249),
+        ],
+        'bkashAvailable': true,
+      },
+    };
+
+Map<String, Object> adminBillingOverview() => {
+      'data': {
+        'stores': 128,
+        'byPlan': {'free': 31, 'basic': 40, 'business': 44, 'pro': 12, 'unlimited': 1},
+        'byStatus': {'trialing': 23, 'active': 89, 'past_due': 6, 'expired': 10, 'canceled': 0},
+        'mrr': 84250,
+        'revenue30d': 412900,
+        'payments30d': 96,
+        'pendingPayments': 3,
+        'reviewPayments': 2,
+        'expiringSoon': 14,
+        'recentPayments': [
+          billingPayment(id: '4', status: 'review', storeName: 'ঢাকা মোবাইল জোন ও এক্সেসরিজ'),
+          billingPayment(id: '5', status: 'completed', storeName: 'Rahman Electronics & Mobile Corner'),
+          billingPayment(id: '6', status: 'initiated', purpose: 'sms_pack', amount: 249, storeName: 'নিউ মার্কেট টেলিকম'),
+        ],
+      },
+    };
+
+Map<String, Object> adminStoreBilling() => {
+      'data': {
+        'subscription': trialSubscription(),
+        'payments': [
+          billingPayment(id: '7', status: 'completed', storeName: 'ঢাকা মোবাইল জোন ও এক্সেসরিজ'),
+          billingPayment(id: '8', status: 'refunded', storeName: 'ঢাকা মোবাইল জোন ও এক্সেসরিজ'),
+        ],
+        'events': [
+          {
+            'id': 'e1',
+            'type': 'period_extended',
+            'data': {'days': 30, 'note': 'ঈদের অফার হিসেবে ৩০ দিন বাড়ানো হলো'},
+            'createdAt': _ago(days: 1).toIso8601String(),
+          },
+          {'id': 'e2', 'type': 'discount_set', 'data': {'type': 'percent', 'value': 10}, 'createdAt': _ago(days: 4).toIso8601String()},
+          {'id': 'e3', 'type': 'trial_started', 'data': {'plan': 'business'}, 'createdAt': _ago(days: 11).toIso8601String()},
+        ],
+      },
+    };
+
+/// The shop's routes with the plan screen's.
+Map<String, Object Function(RequestOptions)> billingRoutes() => {
+      ...routes(),
+      '/billing': (_) => billingSummary(),
+    };
+
+/// The console's routes with its billing pages.
+Map<String, Object Function(RequestOptions)> adminBillingRoutes() => {
+      ...adminRoutes(),
+      '/admin/billing/overview': (_) => adminBillingOverview(),
+      '/admin/billing/payments': (_) => page([
+            billingPayment(id: '4', status: 'review', storeName: 'ঢাকা মোবাইল জোন ও এক্সেসরিজ'),
+            billingPayment(id: '5', status: 'completed', storeName: 'Rahman Electronics & Mobile Corner'),
+            billingPayment(id: '9', status: 'failed', storeName: 'নিউ মার্কেট টেলিকম'),
+          ]),
+      '/admin/stores/s9/subscription': (_) => adminStoreBilling(),
+    };

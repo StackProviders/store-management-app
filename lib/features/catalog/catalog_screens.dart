@@ -16,6 +16,7 @@ import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart';
 import 'custom_field_sheet.dart';
 
 // ── Categories ─────────────────────────────────────────────────────────────
@@ -319,6 +320,18 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
     final current = _settings ?? ref.watch(storeProvider)?.itemSettings;
     if (current == null) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     void update(ItemSettings next) => setState(() => _settings = next);
+    // A switch the store's plan doesn't include explains the upgrade instead
+    // of turning on; turning one off is always allowed (API_CONTRACT 17.2).
+    final store = ref.watch(storeProvider);
+    bool locked(String feature) => store != null && !store.has(feature);
+    ValueChanged<bool> gated(String feature, ValueChanged<bool> apply) => (v) {
+          if (v && locked(feature)) {
+            showPlanUpgradeSheet(context, feature: feature);
+            return;
+          }
+          apply(v);
+        };
+    Widget? lockIcon(String feature) => locked(feature) ? Icon(AppIcons.lock, size: 18, color: context.palette.subtle) : null;
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.itemSettings)),
@@ -326,14 +339,14 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           SectionLabel(context.l10n.itemFormFields),
-          SwitchListTile(title: Text(context.l10n.serialNumberTracking), value: current.serialNoTracking, onChanged: (v) => update(current.copyWith(serialNoTracking: v))),
-          SwitchListTile(title: Text(context.l10n.mrp), value: current.mrpPrice, onChanged: (v) => update(current.copyWith(mrpPrice: v))),
-          SwitchListTile(title: Text(context.l10n.wholesalePrice), value: current.wholesalePrice, onChanged: (v) => update(current.copyWith(wholesalePrice: v))),
-          SwitchListTile(title: Text(context.l10n.taxRate), value: current.taxRate, onChanged: (v) => update(current.copyWith(taxRate: v))),
+          SwitchListTile(title: Text(context.l10n.serialNumberTracking), secondary: lockIcon(PlanFeature.serials), value: current.serialNoTracking, onChanged: gated(PlanFeature.serials, (v) => update(current.copyWith(serialNoTracking: v)))),
+          SwitchListTile(title: Text(context.l10n.mrp), secondary: lockIcon(PlanFeature.advancedPricing), value: current.mrpPrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(mrpPrice: v)))),
+          SwitchListTile(title: Text(context.l10n.wholesalePrice), secondary: lockIcon(PlanFeature.advancedPricing), value: current.wholesalePrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(wholesalePrice: v)))),
+          SwitchListTile(title: Text(context.l10n.taxRate), secondary: lockIcon(PlanFeature.advancedPricing), value: current.taxRate, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(taxRate: v)))),
           SwitchListTile(title: Text(context.l10n.description), value: current.description, onChanged: (v) => update(current.copyWith(description: v))),
           SwitchListTile(title: Text(context.l10n.category), value: current.category, onChanged: (v) => update(current.copyWith(category: v))),
           SectionLabel(context.l10n.warranty),
-          SwitchListTile(title: Text(context.l10n.enableWarranty), value: current.warrantyEnabled, onChanged: (v) => update(current.copyWith(warrantyEnabled: v))),
+          SwitchListTile(title: Text(context.l10n.enableWarranty), secondary: lockIcon(PlanFeature.warranty), value: current.warrantyEnabled, onChanged: gated(PlanFeature.warranty, (v) => update(current.copyWith(warrantyEnabled: v)))),
           if (current.warrantyEnabled) ...[
             SwitchListTile(title: Text(context.l10n.printWarrantyOnInvoice), value: current.warrantyPrintInInvoice, onChanged: (v) => update(current.copyWith(warrantyPrintInInvoice: v))),
             Padding(
@@ -369,6 +382,10 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
                 ? null
                 : TextButton.icon(
                     onPressed: () async {
+                      if (locked(PlanFeature.customFields)) {
+                        await showPlanUpgradeSheet(context, feature: PlanFeature.customFields);
+                        return;
+                      }
                       final added = await editCustomField(context, taken: current.customFields.map((f) => f.name));
                       if (added != null) update(current.copyWith(customFields: [...current.customFields, added]));
                     },

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/models.dart';
 import '../core/providers.dart';
+import '../features/billing/billing_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
 import '../l10n/l10n.dart';
 import 'theme.dart';
@@ -100,6 +101,15 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         '/store-settings',
         hint: l10n.storeSettingsHint,
         covers: const ['/members', '/roles', '/categories', '/units', '/item-settings', '/invoice-settings', '/sms-settings', '/api-keys'],
+      ),
+      MenuEntry(
+        l10n.planAndBilling,
+        AppIcons.sparkle,
+        s.success,
+        '/billing',
+        resource: 'organization',
+        action: 'update',
+        hint: store == null ? null : planHint(l10n, store.billing),
       ),
       MenuEntry(
         l10n.appSettings,

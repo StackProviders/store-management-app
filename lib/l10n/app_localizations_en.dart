@@ -6323,4 +6323,749 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanSerialsOnBill(String name) {
     return '$name added. Scan its serials on the bill.';
   }
+
+  @override
+  String get planAndBilling => 'Plan & billing';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String get planBasic => 'Basic';
+
+  @override
+  String get planBusiness => 'Business';
+
+  @override
+  String get planPro => 'Pro';
+
+  @override
+  String get planUnlimited => 'Unlimited';
+
+  @override
+  String get featureReturns => 'Sales and purchase returns';
+
+  @override
+  String get featureFullReports => 'Full report history';
+
+  @override
+  String get featureCustomBranding => 'Your logo on invoices';
+
+  @override
+  String get featureAdvancedPricing => 'MRP, wholesale price and tax';
+
+  @override
+  String get featureSms => 'SMS to customers';
+
+  @override
+  String get featureSerials => 'Serial number tracking';
+
+  @override
+  String get featureVariants => 'Stock by size, colour and other options';
+
+  @override
+  String get featureCustomFields => 'Custom item fields';
+
+  @override
+  String get featureVisualSearch => 'Find items by photo';
+
+  @override
+  String get featureWarranty => 'Warranty and service claims';
+
+  @override
+  String get featureLoans => 'Loans';
+
+  @override
+  String get featureStaff => 'Staff and attendance';
+
+  @override
+  String get featureCustomRoles => 'Custom roles';
+
+  @override
+  String get featureDuePromises => 'Due reminders by SMS';
+
+  @override
+  String get featureReportDigests => 'Scheduled report summaries';
+
+  @override
+  String get featureOnlineStore => 'Online store';
+
+  @override
+  String get featureApiKeys => 'API keys';
+
+  @override
+  String featureNeedsPlan(String feature, String plan) {
+    return '$feature needs the $plan plan';
+  }
+
+  @override
+  String get billingStatusTrial => 'Trial';
+
+  @override
+  String get billingStatusActive => 'Active';
+
+  @override
+  String get billingStatusGrace => 'Grace days';
+
+  @override
+  String get billingStatusEnded => 'Ended';
+
+  @override
+  String get billingStatusCancelled => 'Cancelled';
+
+  @override
+  String get cycleMonthly => 'Monthly';
+
+  @override
+  String get cycleYearly => 'Yearly';
+
+  @override
+  String get cycleThreeYears => '3 years';
+
+  @override
+  String get cycleNoEnd => 'No end';
+
+  @override
+  String get cycleCustom => 'Custom';
+
+  @override
+  String get paymentStatusPending => 'Waiting';
+
+  @override
+  String get paymentStatusPaid => 'Paid';
+
+  @override
+  String get paymentStatusReview => 'Checking';
+
+  @override
+  String get paymentStatusFailed => 'Failed';
+
+  @override
+  String get paymentStatusCancelled => 'Cancelled';
+
+  @override
+  String get paymentStatusExpired => 'Expired';
+
+  @override
+  String get paymentStatusRefunded => 'Refunded';
+
+  @override
+  String smsPackName(String count) {
+    return '$count SMS';
+  }
+
+  @override
+  String planWithCycle(String plan, String cycle) {
+    return '$plan, $cycle';
+  }
+
+  @override
+  String get unlimitedLimit => 'Unlimited';
+
+  @override
+  String get planUpgradeTitle => 'Upgrade your plan';
+
+  @override
+  String get planUpgradeBody =>
+      'Upgrade the plan to use it. Everything you already have stays.';
+
+  @override
+  String get seePlans => 'See plans';
+
+  @override
+  String get askOwnerToUpgrade => 'Ask the store owner to upgrade the plan.';
+
+  @override
+  String get planEndedTitle => 'Your plan has ended';
+
+  @override
+  String get planEndedBody =>
+      'Paid features are locked; your data is safe. Renew to unlock them.';
+
+  @override
+  String planGraceTitle(String days) {
+    return 'Plan ended: $days days to renew';
+  }
+
+  @override
+  String get planGraceBody => 'Pay now to keep every feature';
+
+  @override
+  String trialDaysLeft(String plan, String days) {
+    return '$plan trial: $days days left';
+  }
+
+  @override
+  String get trialBannerBody =>
+      'Choose a plan to keep everything after the trial';
+
+  @override
+  String planEndsInDays(String plan, String days) {
+    return '$plan ends in $days days';
+  }
+
+  @override
+  String get planRenewBody => 'Renew now so nothing stops';
+
+  @override
+  String get choosePlan => 'Choose a plan';
+
+  @override
+  String get yearlySaving => '2 months free';
+
+  @override
+  String get threeYearSaving => 'About 11 months free';
+
+  @override
+  String get bkashUnavailable =>
+      'bKash payments are not available right now. Contact support to pay.';
+
+  @override
+  String get smsPacks => 'SMS packs';
+
+  @override
+  String get smsPackHint => 'Extra SMS, used after the monthly ones';
+
+  @override
+  String get noBillingPayments => 'No payments yet';
+
+  @override
+  String get unlimitedPlanBody =>
+      'Every feature is on, with no limits and no end date.';
+
+  @override
+  String get currentPlan => 'Current plan';
+
+  @override
+  String get planNeverEnds => 'Never expires';
+
+  @override
+  String planLapsedLine(String plan) {
+    return '$plan ended. Paid features are locked.';
+  }
+
+  @override
+  String trialEndsOn(String date, String days) {
+    return 'Trial ends $date ($days days left)';
+  }
+
+  @override
+  String graceEndsOn(String date, String days) {
+    return 'Paid features stay on until $date ($days days)';
+  }
+
+  @override
+  String planActiveUntil(String date, String days) {
+    return 'Active until $date ($days days left)';
+  }
+
+  @override
+  String discountPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String discountAmountOff(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String get planUsage => 'Usage';
+
+  @override
+  String get smsThisMonth => 'SMS this month';
+
+  @override
+  String smsCreditsLeft(String count) {
+    return '$count extra SMS left';
+  }
+
+  @override
+  String usedOfLimit(String used, String limit) {
+    return '$used of $limit';
+  }
+
+  @override
+  String usedOfUnlimited(String used) {
+    return '$used · no limit';
+  }
+
+  @override
+  String get renewPlan => 'Renew';
+
+  @override
+  String choosePlanAction(String plan) {
+    return 'Choose $plan';
+  }
+
+  @override
+  String switchToPlan(String plan) {
+    return 'Switch to $plan';
+  }
+
+  @override
+  String perMonthEquivalent(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String limitMembers(String count) {
+    return '$count members';
+  }
+
+  @override
+  String limitProducts(String count) {
+    return '$count products';
+  }
+
+  @override
+  String limitSms(String count) {
+    return '$count SMS a month';
+  }
+
+  @override
+  String everythingInPlus(String plan) {
+    return 'Everything in $plan, plus:';
+  }
+
+  @override
+  String get recommended => 'Recommended';
+
+  @override
+  String get bkashTrxId => 'bKash TrxID';
+
+  @override
+  String get bkashWallet => 'bKash wallet';
+
+  @override
+  String get coversUntil => 'Covers until';
+
+  @override
+  String get payWithBkash => 'Pay with bKash';
+
+  @override
+  String payWithBkashTitle(String amount) {
+    return 'Pay $amount?';
+  }
+
+  @override
+  String payWithBkashBody(String item) {
+    return '$item. bKash opens to take the payment; come back here when it\'s done.';
+  }
+
+  @override
+  String get planActivated => 'Plan activated';
+
+  @override
+  String get couldNotOpenBkash => 'Couldn\'t open bKash. Try again.';
+
+  @override
+  String get paymentReceivedBody => 'Thank you. Your plan is updated.';
+
+  @override
+  String get paymentInReview => 'We\'re checking this payment';
+
+  @override
+  String get paymentInReviewBody =>
+      'bKash took the payment but something didn\'t match. We\'ll check it and apply it; there\'s nothing more to do.';
+
+  @override
+  String get paymentFailed => 'Payment didn\'t go through';
+
+  @override
+  String get paymentNotCharged => 'No money was taken. You can try again.';
+
+  @override
+  String get paymentStillWaiting => 'Still waiting for bKash';
+
+  @override
+  String get paymentStillWaitingBody =>
+      'If you paid, your plan updates on its own within a few minutes. You can close this.';
+
+  @override
+  String get waitingForBkash => 'Waiting for bKash';
+
+  @override
+  String get waitingForBkashBody =>
+      'Finish the payment in bKash. This updates on its own.';
+
+  @override
+  String bkashTrxIdValue(String trxId) {
+    return 'TrxID: $trxId';
+  }
+
+  @override
+  String get openBkashAgain => 'Open bKash again';
+
+  @override
+  String get checkAgain => 'Check again';
+
+  @override
+  String get adminBilling => 'Billing';
+
+  @override
+  String get adminBillingHelp => 'Plans, payments and bKash checks';
+
+  @override
+  String get adminBillingStoreHelp => 'Plan, discounts, SMS and payments';
+
+  @override
+  String get adminPayments => 'Payments';
+
+  @override
+  String get adminPaymentsToReview => 'To review';
+
+  @override
+  String get adminPaymentsToReviewHelp =>
+      'bKash payments that didn\'t match; check them in the merchant portal';
+
+  @override
+  String get adminAllPayments => 'All payments';
+
+  @override
+  String adminPaymentsWaiting(String count) {
+    return '$count waiting for bKash';
+  }
+
+  @override
+  String get adminStoresByPlan => 'Stores by plan';
+
+  @override
+  String get adminRecentPayments => 'Recent payments';
+
+  @override
+  String get adminMonthlyRevenue => 'Monthly revenue';
+
+  @override
+  String get adminMonthlyRevenueHelp => 'Paid plans, per month';
+
+  @override
+  String get adminRevenue30 => 'Paid, last 30 days';
+
+  @override
+  String adminPaymentsCount(String count) {
+    return '$count payments';
+  }
+
+  @override
+  String adminPayingAndTrials(String paying, String trials) {
+    return '$paying paying · $trials on trial';
+  }
+
+  @override
+  String get adminEndingSoon => 'Ending in 7 days';
+
+  @override
+  String get adminEndingSoonHelp => 'Trials and paid plans';
+
+  @override
+  String get adminSearchPayments => 'Store, invoice or TrxID';
+
+  @override
+  String get adminVerifyWithBkash => 'Check with bKash';
+
+  @override
+  String get adminPaymentVerified => 'Checked with bKash';
+
+  @override
+  String get adminApprovePayment => 'Approve and apply';
+
+  @override
+  String adminApprovePaymentTitle(String amount) {
+    return 'Approve $amount?';
+  }
+
+  @override
+  String get adminApprovePaymentBody =>
+      'Approve only after you have found this transaction, for the same amount, in the bKash merchant portal. The plan or SMS is applied at once.';
+
+  @override
+  String get adminPaymentApproved => 'Payment approved and applied';
+
+  @override
+  String get adminRefund => 'Refund';
+
+  @override
+  String adminRefundTitle(String amount) {
+    return 'Refund of $amount';
+  }
+
+  @override
+  String get adminRefundBkashHelp =>
+      'The money goes back to the payer\'s bKash wallet. The plan doesn\'t change; change it separately if needed.';
+
+  @override
+  String get adminRefundManualHelp =>
+      'Marks the payment refunded. Give the money back yourself; the plan doesn\'t change.';
+
+  @override
+  String get adminRefundAmountInvalid => 'Enter an amount up to what was paid';
+
+  @override
+  String get adminReasonRequired => 'Write a reason';
+
+  @override
+  String get adminRefunded => 'Refunded';
+
+  @override
+  String get adminOpenStoreBilling => 'Open the store\'s plan';
+
+  @override
+  String get adminPlanControls => 'Manage';
+
+  @override
+  String get adminChangePlan => 'Change plan';
+
+  @override
+  String get adminChangePlanHelp => 'Any plan, for any length, or a trial';
+
+  @override
+  String get adminMakeUnlimited => 'Make unlimited';
+
+  @override
+  String get adminMakeUnlimitedHelp =>
+      'Every feature, no limits, never expires';
+
+  @override
+  String get adminMakeUnlimitedTitle => 'Give this store Unlimited?';
+
+  @override
+  String get adminMakeUnlimitedBody =>
+      'Every feature unlocks, with no limits and no end date, until an administrator changes it.';
+
+  @override
+  String get adminExtend => 'Add days';
+
+  @override
+  String adminEndsOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get adminDiscount => 'Discount';
+
+  @override
+  String get adminNoDiscount => 'None';
+
+  @override
+  String get adminUntilRemoved => 'until removed';
+
+  @override
+  String adminUntilDate(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get adminSmsCredits => 'SMS credits';
+
+  @override
+  String get adminExtraSeats => 'Extra members';
+
+  @override
+  String adminExtraSeatsValue(String count) {
+    return '$count on top of the plan';
+  }
+
+  @override
+  String get adminExtraSeatsHelp =>
+      'Members allowed on top of the plan\'s limit';
+
+  @override
+  String get adminRecordPayment => 'Record a payment';
+
+  @override
+  String get adminRecordPaymentHelp =>
+      'Cash, bank or bKash taken by hand; applied at once';
+
+  @override
+  String get adminNote => 'Note';
+
+  @override
+  String get adminNoNote => 'Only administrators see it';
+
+  @override
+  String get adminNoteHelp =>
+      'For administrators only; the store never sees it';
+
+  @override
+  String get adminBillingHistory => 'Plan history';
+
+  @override
+  String get adminNoBillingHistory => 'No changes yet';
+
+  @override
+  String get adminPlanUpdated => 'Plan updated';
+
+  @override
+  String get adminDays => 'Days';
+
+  @override
+  String adminDaysCount(String count) {
+    return '$count days';
+  }
+
+  @override
+  String get adminDaysHelp => 'A minus number takes days away';
+
+  @override
+  String get adminDaysInvalid => 'Enter a number of days (up to 3650)';
+
+  @override
+  String get adminDiscountRemoved => 'Discount removed';
+
+  @override
+  String get adminDiscountSaved => 'Discount saved';
+
+  @override
+  String get adminSmsInvalid => 'Enter a number of SMS';
+
+  @override
+  String get adminSmsToAdd => 'SMS to add';
+
+  @override
+  String get adminSmsToAddHelp => 'A minus number takes credits away';
+
+  @override
+  String get adminSmsCreditsSaved => 'SMS credits updated';
+
+  @override
+  String get adminSeatsInvalid => 'Enter 0 to 500';
+
+  @override
+  String get adminPaymentRecorded => 'Payment recorded';
+
+  @override
+  String get adminChooseEndDate => 'Choose the end date';
+
+  @override
+  String get adminUnlimitedHelp =>
+      'Every feature, no limits, and it never expires.';
+
+  @override
+  String get adminFreeHelp =>
+      'Free never ends. Paid features lock; nothing is deleted.';
+
+  @override
+  String get adminAsTrial => 'As a trial';
+
+  @override
+  String get adminAsTrialHelp =>
+      'The store sees a trial that ends on the date you choose';
+
+  @override
+  String get adminOneCycle => 'One cycle';
+
+  @override
+  String get adminUntilADate => 'Until a date';
+
+  @override
+  String get adminEndDate => 'End date';
+
+  @override
+  String get adminNoEndHelp =>
+      'The plan stays until an administrator changes it.';
+
+  @override
+  String get adminDiscountInvalid =>
+      'Enter a discount (a percentage up to 100)';
+
+  @override
+  String get adminDiscountHelp =>
+      'Taken off every plan price this store sees, until it ends or you remove it.';
+
+  @override
+  String get adminPercentOff => 'Percent off';
+
+  @override
+  String get adminAmountOff => 'Amount off';
+
+  @override
+  String get adminPercent => 'Percent';
+
+  @override
+  String get adminAmountOffEachPayment => 'Amount off each payment';
+
+  @override
+  String get adminDiscountEnds => 'Discount ends (optional)';
+
+  @override
+  String get adminRemoveDiscount => 'Remove discount';
+
+  @override
+  String get adminAmountInvalid => 'Enter the amount received';
+
+  @override
+  String get adminTrxRequired => 'Enter the bKash TrxID';
+
+  @override
+  String get adminForPlan => 'Plan';
+
+  @override
+  String get adminAmountReceived => 'Amount received';
+
+  @override
+  String get adminMethodBank => 'Bank';
+
+  @override
+  String get adminMethodOther => 'Other';
+
+  @override
+  String get adminReference => 'Reference (optional)';
+
+  @override
+  String eventPlanChanged(String plan) {
+    return 'Plan set to $plan';
+  }
+
+  @override
+  String eventTrialStarted(String plan) {
+    return '$plan trial started';
+  }
+
+  @override
+  String eventPaymentCompleted(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String eventSmsPack(String amount) {
+    return 'SMS pack bought for $amount';
+  }
+
+  @override
+  String eventPeriodExtended(String days) {
+    return '$days days added';
+  }
+
+  @override
+  String get eventDiscountSet => 'Discount set';
+
+  @override
+  String get eventDiscountCleared => 'Discount removed';
+
+  @override
+  String eventSmsCredits(String count) {
+    return 'SMS credits changed by $count';
+  }
+
+  @override
+  String eventSeatsChanged(String count) {
+    return 'Extra members set to $count';
+  }
+
+  @override
+  String get eventPaymentReview => 'Payment held for review';
+
+  @override
+  String get eventPaymentFailed => 'Payment failed';
+
+  @override
+  String eventRefunded(String amount) {
+    return 'Refunded $amount';
+  }
+
+  @override
+  String eventExpired(String plan) {
+    return '$plan ended';
+  }
 }

@@ -6139,4 +6139,750 @@ class AppLocalizationsBn extends AppLocalizations {
   String scanSerialsOnBill(String name) {
     return '$name যোগ হয়েছে। বিলে এর সিরিয়াল স্ক্যান করুন।';
   }
+
+  @override
+  String get planAndBilling => 'প্ল্যান ও বিলিং';
+
+  @override
+  String get planFree => 'ফ্রি';
+
+  @override
+  String get planBasic => 'বেসিক';
+
+  @override
+  String get planBusiness => 'বিজনেস';
+
+  @override
+  String get planPro => 'প্রো';
+
+  @override
+  String get planUnlimited => 'আনলিমিটেড';
+
+  @override
+  String get featureReturns => 'বিক্রয় ও ক্রয় ফেরত';
+
+  @override
+  String get featureFullReports => 'সম্পূর্ণ রিপোর্ট ইতিহাস';
+
+  @override
+  String get featureCustomBranding => 'ইনভয়েসে আপনার লোগো';
+
+  @override
+  String get featureAdvancedPricing => 'MRP, পাইকারি দাম ও ট্যাক্স';
+
+  @override
+  String get featureSms => 'কাস্টমারকে SMS';
+
+  @override
+  String get featureSerials => 'সিরিয়াল নম্বর ট্র্যাকিং';
+
+  @override
+  String get featureVariants => 'সাইজ, রং ও অন্যান্য অপশনে স্টক';
+
+  @override
+  String get featureCustomFields => 'কাস্টম আইটেম ফিল্ড';
+
+  @override
+  String get featureVisualSearch => 'ছবি দিয়ে আইটেম খোঁজা';
+
+  @override
+  String get featureWarranty => 'ওয়ারেন্টি ও সার্ভিস ক্লেইম';
+
+  @override
+  String get featureLoans => 'ঋণ';
+
+  @override
+  String get featureStaff => 'স্টাফ ও হাজিরা';
+
+  @override
+  String get featureCustomRoles => 'কাস্টম রোল';
+
+  @override
+  String get featureDuePromises => 'SMS-এ বাকির রিমাইন্ডার';
+
+  @override
+  String get featureReportDigests => 'নির্ধারিত রিপোর্ট সারাংশ';
+
+  @override
+  String get featureOnlineStore => 'অনলাইন স্টোর';
+
+  @override
+  String get featureApiKeys => 'API কী';
+
+  @override
+  String featureNeedsPlan(String feature, String plan) {
+    return '$feature-এর জন্য $plan প্ল্যান লাগবে';
+  }
+
+  @override
+  String get billingStatusTrial => 'ট্রায়াল';
+
+  @override
+  String get billingStatusActive => 'চালু';
+
+  @override
+  String get billingStatusGrace => 'অতিরিক্ত সময়';
+
+  @override
+  String get billingStatusEnded => 'শেষ';
+
+  @override
+  String get billingStatusCancelled => 'বাতিল';
+
+  @override
+  String get cycleMonthly => 'মাসিক';
+
+  @override
+  String get cycleYearly => 'বার্ষিক';
+
+  @override
+  String get cycleThreeYears => '৩ বছর';
+
+  @override
+  String get cycleNoEnd => 'মেয়াদহীন';
+
+  @override
+  String get cycleCustom => 'কাস্টম';
+
+  @override
+  String get paymentStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get paymentStatusPaid => 'পরিশোধিত';
+
+  @override
+  String get paymentStatusReview => 'যাচাই চলছে';
+
+  @override
+  String get paymentStatusFailed => 'ব্যর্থ';
+
+  @override
+  String get paymentStatusCancelled => 'বাতিল';
+
+  @override
+  String get paymentStatusExpired => 'মেয়াদোত্তীর্ণ';
+
+  @override
+  String get paymentStatusRefunded => 'রিফান্ড হয়েছে';
+
+  @override
+  String smsPackName(String count) {
+    return '$count SMS';
+  }
+
+  @override
+  String planWithCycle(String plan, String cycle) {
+    return '$plan, $cycle';
+  }
+
+  @override
+  String get unlimitedLimit => 'আনলিমিটেড';
+
+  @override
+  String get planUpgradeTitle => 'প্ল্যান আপগ্রেড করুন';
+
+  @override
+  String get planUpgradeBody =>
+      'এটি ব্যবহার করতে প্ল্যান আপগ্রেড করুন। আপনার আগের সব কিছু থাকবে।';
+
+  @override
+  String get seePlans => 'প্ল্যান দেখুন';
+
+  @override
+  String get askOwnerToUpgrade => 'প্ল্যান আপগ্রেড করতে স্টোরের মালিককে বলুন।';
+
+  @override
+  String get planEndedTitle => 'আপনার প্ল্যানের মেয়াদ শেষ';
+
+  @override
+  String get planEndedBody =>
+      'পেইড ফিচার বন্ধ; আপনার ডেটা নিরাপদ। চালু করতে রিনিউ করুন।';
+
+  @override
+  String planGraceTitle(String days) {
+    return 'মেয়াদ শেষ: রিনিউ করতে $days দিন বাকি';
+  }
+
+  @override
+  String get planGraceBody => 'সব ফিচার চালু রাখতে এখনই পেমেন্ট করুন';
+
+  @override
+  String trialDaysLeft(String plan, String days) {
+    return '$plan ট্রায়াল: আর $days দিন';
+  }
+
+  @override
+  String get trialBannerBody =>
+      'ট্রায়ালের পরেও সব চালু রাখতে প্ল্যান বেছে নিন';
+
+  @override
+  String planEndsInDays(String plan, String days) {
+    return '$plan আর $days দিনে শেষ হবে';
+  }
+
+  @override
+  String get planRenewBody => 'কিছু যেন বন্ধ না হয়, এখনই রিনিউ করুন';
+
+  @override
+  String get choosePlan => 'প্ল্যান বেছে নিন';
+
+  @override
+  String get yearlySaving => '২ মাস ফ্রি';
+
+  @override
+  String get threeYearSaving => 'প্রায় ১১ মাস ফ্রি';
+
+  @override
+  String get bkashUnavailable =>
+      'এখন bKash পেমেন্ট চালু নেই। পেমেন্টের জন্য সাপোর্টে যোগাযোগ করুন।';
+
+  @override
+  String get smsPacks => 'SMS প্যাক';
+
+  @override
+  String get smsPackHint => 'অতিরিক্ত SMS, মাসিকগুলো শেষ হলে খরচ হবে';
+
+  @override
+  String get noBillingPayments => 'এখনো কোনো পেমেন্ট নেই';
+
+  @override
+  String get unlimitedPlanBody => 'সব ফিচার চালু, কোনো সীমা বা মেয়াদ নেই।';
+
+  @override
+  String get currentPlan => 'বর্তমান প্ল্যান';
+
+  @override
+  String get planNeverEnds => 'মেয়াদ শেষ হয় না';
+
+  @override
+  String planLapsedLine(String plan) {
+    return '$plan-এর মেয়াদ শেষ। পেইড ফিচার বন্ধ।';
+  }
+
+  @override
+  String trialEndsOn(String date, String days) {
+    return 'ট্রায়াল শেষ $date ($days দিন বাকি)';
+  }
+
+  @override
+  String graceEndsOn(String date, String days) {
+    return '$date পর্যন্ত পেইড ফিচার চালু থাকবে ($days দিন)';
+  }
+
+  @override
+  String planActiveUntil(String date, String days) {
+    return '$date পর্যন্ত চালু ($days দিন বাকি)';
+  }
+
+  @override
+  String discountPercentOff(String percent) {
+    return '$percent% ছাড়';
+  }
+
+  @override
+  String discountAmountOff(String amount) {
+    return '$amount ছাড়';
+  }
+
+  @override
+  String get planUsage => 'ব্যবহার';
+
+  @override
+  String get smsThisMonth => 'এই মাসের SMS';
+
+  @override
+  String smsCreditsLeft(String count) {
+    return '$countটি অতিরিক্ত SMS বাকি';
+  }
+
+  @override
+  String usedOfLimit(String used, String limit) {
+    return '$limit-এর মধ্যে $used';
+  }
+
+  @override
+  String usedOfUnlimited(String used) {
+    return '$used · সীমাহীন';
+  }
+
+  @override
+  String get renewPlan => 'রিনিউ করুন';
+
+  @override
+  String choosePlanAction(String plan) {
+    return '$plan নিন';
+  }
+
+  @override
+  String switchToPlan(String plan) {
+    return '$plan-এ যান';
+  }
+
+  @override
+  String perMonthEquivalent(String amount) {
+    return 'মাসে $amount';
+  }
+
+  @override
+  String limitMembers(String count) {
+    return '$count জন সদস্য';
+  }
+
+  @override
+  String limitProducts(String count) {
+    return '$countটি প্রোডাক্ট';
+  }
+
+  @override
+  String limitSms(String count) {
+    return 'মাসে $count SMS';
+  }
+
+  @override
+  String everythingInPlus(String plan) {
+    return '$plan-এর সব কিছু, সাথে:';
+  }
+
+  @override
+  String get recommended => 'প্রস্তাবিত';
+
+  @override
+  String get bkashTrxId => 'bKash TrxID';
+
+  @override
+  String get bkashWallet => 'bKash ওয়ালেট';
+
+  @override
+  String get coversUntil => 'মেয়াদ পর্যন্ত';
+
+  @override
+  String get payWithBkash => 'bKash-এ পেমেন্ট করুন';
+
+  @override
+  String payWithBkashTitle(String amount) {
+    return '$amount পরিশোধ করবেন?';
+  }
+
+  @override
+  String payWithBkashBody(String item) {
+    return '$item। পেমেন্টের জন্য bKash খুলবে; শেষ হলে এখানে ফিরে আসুন।';
+  }
+
+  @override
+  String get planActivated => 'প্ল্যান চালু হয়েছে';
+
+  @override
+  String get couldNotOpenBkash => 'bKash খোলা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get paymentReceivedBody => 'ধন্যবাদ। আপনার প্ল্যান আপডেট হয়েছে।';
+
+  @override
+  String get paymentInReview => 'পেমেন্টটি যাচাই করা হচ্ছে';
+
+  @override
+  String get paymentInReviewBody =>
+      'bKash পেমেন্ট নিয়েছে, কিন্তু কিছু মেলেনি। আমরা যাচাই করে চালু করে দেব; আপনাকে আর কিছু করতে হবে না।';
+
+  @override
+  String get paymentFailed => 'পেমেন্ট সম্পন্ন হয়নি';
+
+  @override
+  String get paymentNotCharged =>
+      'কোনো টাকা কাটা হয়নি। আবার চেষ্টা করতে পারেন।';
+
+  @override
+  String get paymentStillWaiting => 'এখনো bKash-এর অপেক্ষায়';
+
+  @override
+  String get paymentStillWaitingBody =>
+      'পেমেন্ট করে থাকলে কয়েক মিনিটের মধ্যে প্ল্যান নিজে থেকেই আপডেট হবে। এটি বন্ধ করতে পারেন।';
+
+  @override
+  String get waitingForBkash => 'bKash-এর অপেক্ষায়';
+
+  @override
+  String get waitingForBkashBody =>
+      'bKash-এ পেমেন্ট শেষ করুন। এটি নিজে থেকেই আপডেট হবে।';
+
+  @override
+  String bkashTrxIdValue(String trxId) {
+    return 'TrxID: $trxId';
+  }
+
+  @override
+  String get openBkashAgain => 'আবার bKash খুলুন';
+
+  @override
+  String get checkAgain => 'আবার দেখুন';
+
+  @override
+  String get adminBilling => 'বিলিং';
+
+  @override
+  String get adminBillingHelp => 'প্ল্যান, পেমেন্ট ও bKash যাচাই';
+
+  @override
+  String get adminBillingStoreHelp => 'প্ল্যান, ছাড়, SMS ও পেমেন্ট';
+
+  @override
+  String get adminPayments => 'পেমেন্ট';
+
+  @override
+  String get adminPaymentsToReview => 'যাচাই বাকি';
+
+  @override
+  String get adminPaymentsToReviewHelp =>
+      'যে bKash পেমেন্ট মেলেনি; মার্চেন্ট পোর্টালে মিলিয়ে দেখুন';
+
+  @override
+  String get adminAllPayments => 'সব পেমেন্ট';
+
+  @override
+  String adminPaymentsWaiting(String count) {
+    return '$countটি bKash-এর অপেক্ষায়';
+  }
+
+  @override
+  String get adminStoresByPlan => 'প্ল্যান অনুযায়ী স্টোর';
+
+  @override
+  String get adminRecentPayments => 'সাম্প্রতিক পেমেন্ট';
+
+  @override
+  String get adminMonthlyRevenue => 'মাসিক আয়';
+
+  @override
+  String get adminMonthlyRevenueHelp => 'পেইড প্ল্যান, মাসপ্রতি';
+
+  @override
+  String get adminRevenue30 => 'গত ৩০ দিনে পাওয়া';
+
+  @override
+  String adminPaymentsCount(String count) {
+    return '$countটি পেমেন্ট';
+  }
+
+  @override
+  String adminPayingAndTrials(String paying, String trials) {
+    return '$paying পেইড · $trials ট্রায়ালে';
+  }
+
+  @override
+  String get adminEndingSoon => '৭ দিনে শেষ হচ্ছে';
+
+  @override
+  String get adminEndingSoonHelp => 'ট্রায়াল ও পেইড প্ল্যান';
+
+  @override
+  String get adminSearchPayments => 'স্টোর, ইনভয়েস বা TrxID';
+
+  @override
+  String get adminVerifyWithBkash => 'bKash-এ যাচাই করুন';
+
+  @override
+  String get adminPaymentVerified => 'bKash-এ যাচাই হয়েছে';
+
+  @override
+  String get adminApprovePayment => 'অনুমোদন করে চালু করুন';
+
+  @override
+  String adminApprovePaymentTitle(String amount) {
+    return '$amount অনুমোদন করবেন?';
+  }
+
+  @override
+  String get adminApprovePaymentBody =>
+      'bKash মার্চেন্ট পোর্টালে একই পরিমাণের এই লেনদেনটি খুঁজে পাওয়ার পরই অনুমোদন করুন। প্ল্যান বা SMS সঙ্গে সঙ্গে চালু হবে।';
+
+  @override
+  String get adminPaymentApproved => 'পেমেন্ট অনুমোদিত ও চালু হয়েছে';
+
+  @override
+  String get adminRefund => 'রিফান্ড';
+
+  @override
+  String adminRefundTitle(String amount) {
+    return '$amount রিফান্ড';
+  }
+
+  @override
+  String get adminRefundBkashHelp =>
+      'টাকা পেমেন্টকারীর bKash ওয়ালেটে ফেরত যাবে। প্ল্যান বদলাবে না; দরকার হলে আলাদা করে বদলান।';
+
+  @override
+  String get adminRefundManualHelp =>
+      'পেমেন্টটি রিফান্ড হিসেবে চিহ্নিত হবে। টাকা নিজে ফেরত দিন; প্ল্যান বদলাবে না।';
+
+  @override
+  String get adminRefundAmountInvalid =>
+      'যা দেওয়া হয়েছে তার মধ্যে পরিমাণ লিখুন';
+
+  @override
+  String get adminReasonRequired => 'কারণ লিখুন';
+
+  @override
+  String get adminRefunded => 'রিফান্ড হয়েছে';
+
+  @override
+  String get adminOpenStoreBilling => 'স্টোরের প্ল্যান খুলুন';
+
+  @override
+  String get adminPlanControls => 'পরিচালনা';
+
+  @override
+  String get adminChangePlan => 'প্ল্যান বদলান';
+
+  @override
+  String get adminChangePlanHelp =>
+      'যেকোনো প্ল্যান, যেকোনো মেয়াদে, বা ট্রায়াল';
+
+  @override
+  String get adminMakeUnlimited => 'আনলিমিটেড করুন';
+
+  @override
+  String get adminMakeUnlimitedHelp =>
+      'সব ফিচার, কোনো সীমা নেই, মেয়াদ শেষ হয় না';
+
+  @override
+  String get adminMakeUnlimitedTitle => 'এই স্টোরকে আনলিমিটেড দেবেন?';
+
+  @override
+  String get adminMakeUnlimitedBody =>
+      'সব ফিচার চালু হবে, কোনো সীমা বা মেয়াদ ছাড়া, যতক্ষণ না কোনো অ্যাডমিন বদলান।';
+
+  @override
+  String get adminExtend => 'দিন যোগ করুন';
+
+  @override
+  String adminEndsOn(String date) {
+    return 'শেষ হবে $date';
+  }
+
+  @override
+  String get adminDiscount => 'ছাড়';
+
+  @override
+  String get adminNoDiscount => 'নেই';
+
+  @override
+  String get adminUntilRemoved => 'সরানো পর্যন্ত';
+
+  @override
+  String adminUntilDate(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
+  String get adminSmsCredits => 'SMS ক্রেডিট';
+
+  @override
+  String get adminExtraSeats => 'অতিরিক্ত সদস্য';
+
+  @override
+  String adminExtraSeatsValue(String count) {
+    return 'প্ল্যানের বাইরে $count জন';
+  }
+
+  @override
+  String get adminExtraSeatsHelp =>
+      'প্ল্যানের সীমার বাইরে যতজন সদস্য রাখা যাবে';
+
+  @override
+  String get adminRecordPayment => 'পেমেন্ট লিখুন';
+
+  @override
+  String get adminRecordPaymentHelp =>
+      'হাতে নেওয়া নগদ, ব্যাংক বা bKash; সঙ্গে সঙ্গে চালু হবে';
+
+  @override
+  String get adminNote => 'নোট';
+
+  @override
+  String get adminNoNote => 'শুধু অ্যাডমিনরা দেখেন';
+
+  @override
+  String get adminNoteHelp => 'শুধু অ্যাডমিনদের জন্য; স্টোর এটি দেখে না';
+
+  @override
+  String get adminBillingHistory => 'প্ল্যানের ইতিহাস';
+
+  @override
+  String get adminNoBillingHistory => 'এখনো কোনো পরিবর্তন নেই';
+
+  @override
+  String get adminPlanUpdated => 'প্ল্যান আপডেট হয়েছে';
+
+  @override
+  String get adminDays => 'দিন';
+
+  @override
+  String adminDaysCount(String count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get adminDaysHelp => 'মাইনাস সংখ্যা দিলে দিন কমবে';
+
+  @override
+  String get adminDaysInvalid => 'দিনের সংখ্যা লিখুন (৩৬৫০ পর্যন্ত)';
+
+  @override
+  String get adminDiscountRemoved => 'ছাড় সরানো হয়েছে';
+
+  @override
+  String get adminDiscountSaved => 'ছাড় সংরক্ষণ হয়েছে';
+
+  @override
+  String get adminSmsInvalid => 'SMS-এর সংখ্যা লিখুন';
+
+  @override
+  String get adminSmsToAdd => 'যোগ করার SMS';
+
+  @override
+  String get adminSmsToAddHelp => 'মাইনাস সংখ্যা দিলে ক্রেডিট কমবে';
+
+  @override
+  String get adminSmsCreditsSaved => 'SMS ক্রেডিট আপডেট হয়েছে';
+
+  @override
+  String get adminSeatsInvalid => '০ থেকে ৫০০ লিখুন';
+
+  @override
+  String get adminPaymentRecorded => 'পেমেন্ট লেখা হয়েছে';
+
+  @override
+  String get adminChooseEndDate => 'শেষের তারিখ বেছে নিন';
+
+  @override
+  String get adminUnlimitedHelp =>
+      'সব ফিচার, কোনো সীমা নেই, মেয়াদও শেষ হয় না।';
+
+  @override
+  String get adminFreeHelp =>
+      'ফ্রি প্ল্যানের মেয়াদ শেষ হয় না। পেইড ফিচার বন্ধ হবে, কিছুই মুছবে না।';
+
+  @override
+  String get adminAsTrial => 'ট্রায়াল হিসেবে';
+
+  @override
+  String get adminAsTrialHelp =>
+      'স্টোর এটিকে ট্রায়াল হিসেবে দেখবে, আপনার বেছে নেওয়া তারিখে শেষ হবে';
+
+  @override
+  String get adminOneCycle => 'এক মেয়াদ';
+
+  @override
+  String get adminUntilADate => 'নির্দিষ্ট তারিখ';
+
+  @override
+  String get adminEndDate => 'শেষের তারিখ';
+
+  @override
+  String get adminNoEndHelp =>
+      'কোনো অ্যাডমিন না বদলানো পর্যন্ত প্ল্যানটি থাকবে।';
+
+  @override
+  String get adminDiscountInvalid =>
+      'ছাড়ের পরিমাণ লিখুন (শতাংশ হলে ১০০ পর্যন্ত)';
+
+  @override
+  String get adminDiscountHelp =>
+      'এই স্টোরের প্রতিটি প্ল্যানের দাম থেকে কাটা হবে, শেষ হওয়া বা সরিয়ে দেওয়া পর্যন্ত।';
+
+  @override
+  String get adminPercentOff => 'শতাংশ ছাড়';
+
+  @override
+  String get adminAmountOff => 'টাকা ছাড়';
+
+  @override
+  String get adminPercent => 'শতাংশ';
+
+  @override
+  String get adminAmountOffEachPayment => 'প্রতি পেমেন্টে ছাড়ের টাকা';
+
+  @override
+  String get adminDiscountEnds => 'ছাড় শেষ হবে (ঐচ্ছিক)';
+
+  @override
+  String get adminRemoveDiscount => 'ছাড় সরান';
+
+  @override
+  String get adminAmountInvalid => 'পাওয়া টাকার পরিমাণ লিখুন';
+
+  @override
+  String get adminTrxRequired => 'bKash TrxID লিখুন';
+
+  @override
+  String get adminForPlan => 'প্ল্যান';
+
+  @override
+  String get adminAmountReceived => 'পাওয়া টাকা';
+
+  @override
+  String get adminMethodBank => 'ব্যাংক';
+
+  @override
+  String get adminMethodOther => 'অন্যান্য';
+
+  @override
+  String get adminReference => 'রেফারেন্স (ঐচ্ছিক)';
+
+  @override
+  String eventPlanChanged(String plan) {
+    return 'প্ল্যান $plan করা হয়েছে';
+  }
+
+  @override
+  String eventTrialStarted(String plan) {
+    return '$plan ট্রায়াল শুরু';
+  }
+
+  @override
+  String eventPaymentCompleted(String amount) {
+    return '$amount পরিশোধ';
+  }
+
+  @override
+  String eventSmsPack(String amount) {
+    return '$amount-এ SMS প্যাক কেনা';
+  }
+
+  @override
+  String eventPeriodExtended(String days) {
+    return '$days দিন যোগ হয়েছে';
+  }
+
+  @override
+  String get eventDiscountSet => 'ছাড় দেওয়া হয়েছে';
+
+  @override
+  String get eventDiscountCleared => 'ছাড় সরানো হয়েছে';
+
+  @override
+  String eventSmsCredits(String count) {
+    return 'SMS ক্রেডিট $count পরিবর্তন';
+  }
+
+  @override
+  String eventSeatsChanged(String count) {
+    return 'অতিরিক্ত সদস্য $count জন করা হয়েছে';
+  }
+
+  @override
+  String get eventPaymentReview => 'পেমেন্ট যাচাইয়ের জন্য রাখা হয়েছে';
+
+  @override
+  String get eventPaymentFailed => 'পেমেন্ট ব্যর্থ';
+
+  @override
+  String eventRefunded(String amount) {
+    return '$amount রিফান্ড';
+  }
+
+  @override
+  String eventExpired(String plan) {
+    return '$plan শেষ হয়েছে';
+  }
 }
