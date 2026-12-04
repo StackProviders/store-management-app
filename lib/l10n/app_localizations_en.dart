@@ -6731,6 +6731,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminStoresByPlan => 'Stores by plan';
 
   @override
+  String get adminNotStarted => 'Not opened yet';
+
+  @override
+  String get adminNotStartedHelp =>
+      'Not opened since billing started; the trial starts on the first visit';
+
+  @override
   String get adminRecentPayments => 'Recent payments';
 
   @override

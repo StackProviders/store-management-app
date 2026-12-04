@@ -109,6 +109,14 @@ class AdminBillingScreen extends ConsumerWidget {
                       title: planName(l10n, plan),
                       trailing: Text(formatNumber(data.byPlan[plan] ?? 0), style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                     ),
+                  if (data.notStarted > 0)
+                    SettingsRow(
+                      icon: AppIcons.store,
+                      iconColor: context.palette.subtle,
+                      title: l10n.adminNotStarted,
+                      subtitle: l10n.adminNotStartedHelp,
+                      trailing: Text(formatNumber(data.notStarted), style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    ),
                 ],
               ),
               SettingsSection(
@@ -138,7 +146,6 @@ class _OverviewTiles extends StatelessWidget {
     final l10n = context.l10n;
     final width = (MediaQuery.sizeOf(context).width - Insets.lg * 2 - Insets.sm) / 2;
     final tileWidth = width.clamp(150.0, 260.0);
-    final paying = data.byStatus['active'] ?? 0;
     final trials = data.byStatus['trialing'] ?? 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
@@ -167,7 +174,7 @@ class _OverviewTiles extends StatelessWidget {
             icon: AppIcons.store,
             label: l10n.adminStores,
             value: Text(formatNumber(data.stores)),
-            caption: l10n.adminPayingAndTrials(formatNumber(paying), formatNumber(trials)),
+            caption: l10n.adminPayingAndTrials(formatNumber(data.paying), formatNumber(trials)),
           ),
           KpiCard(
             width: tileWidth,
@@ -744,6 +751,10 @@ class _SheetForm extends StatefulWidget {
 class _SheetFormState extends State<_SheetForm> {
   String? _error;
 
+  void _clearError() {
+    if (_error != null) setState(() => _error = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -752,7 +763,20 @@ class _SheetFormState extends State<_SheetForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ...widget.children,
+          // Typing in or tapping any field (a date, a plan, a switch) takes the
+          // last complaint away; Save checks again.
+          Form(
+            onChanged: _clearError,
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) => _clearError(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: widget.children,
+              ),
+            ),
+          ),
           if (_error != null) ...[
             const SizedBox(height: Insets.sm),
             Text(_error!, style: context.text.bodySmall?.copyWith(color: context.colors.error)),

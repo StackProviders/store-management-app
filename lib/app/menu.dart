@@ -102,15 +102,16 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         hint: l10n.storeSettingsHint,
         covers: const ['/members', '/roles', '/categories', '/units', '/item-settings', '/invoice-settings', '/sms-settings', '/api-keys'],
       ),
-      MenuEntry(
-        l10n.planAndBilling,
-        AppIcons.sparkle,
-        s.success,
-        '/billing',
-        resource: 'organization',
-        action: 'update',
-        hint: store == null ? null : planHint(l10n, store.billing),
-      ),
+      if (store?.billingAvailable ?? false)
+        MenuEntry(
+          l10n.planAndBilling,
+          AppIcons.sparkle,
+          s.success,
+          '/billing',
+          resource: 'organization',
+          action: 'update',
+          hint: planHint(l10n, store!.billing),
+        ),
       MenuEntry(
         l10n.appSettings,
         AppIcons.settings,

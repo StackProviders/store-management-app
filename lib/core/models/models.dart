@@ -520,6 +520,13 @@ class StoreContext {
   /// This member may see and change the store's plan and payments.
   bool get canManageBilling => can('organization', 'update');
 
+  /// The server has plans and billing (it sent `billing`, enforced or not).
+  /// An older server sends none and has no `/billing` to open, so the app
+  /// hides "Plan & billing" rather than offer a page that can only fail.
+  /// [StoreBilling.unrestricted] is a const, so `identical` tells "none sent"
+  /// apart from a plan the server sent.
+  bool get billingAvailable => !identical(billing, StoreBilling.unrestricted);
+
   /// `all`, `own` or `none` for [action] on [resource]. Features the store
   /// can't change per role (and an older server) answer from [can].
   String scope(String resource, String action) =>

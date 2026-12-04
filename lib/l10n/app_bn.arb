@@ -1951,6 +1951,8 @@
   "adminAllPayments": "সব পেমেন্ট",
   "adminPaymentsWaiting": "{count}টি bKash-এর অপেক্ষায়",
   "adminStoresByPlan": "প্ল্যান অনুযায়ী স্টোর",
+  "adminNotStarted": "এখনো খোলা হয়নি",
+  "adminNotStartedHelp": "বিলিং চালুর পর খোলা হয়নি; প্রথমবার খুললে ট্রায়াল শুরু হবে",
   "adminRecentPayments": "সাম্প্রতিক পেমেন্ট",
   "adminMonthlyRevenue": "মাসিক আয়",
   "adminMonthlyRevenueHelp": "পেইড প্ল্যান, মাসপ্রতি",

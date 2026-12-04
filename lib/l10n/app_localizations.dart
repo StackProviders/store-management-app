@@ -11018,6 +11018,18 @@ abstract class AppLocalizations {
   /// **'Stores by plan'**
   String get adminStoresByPlan;
 
+  /// No description provided for @adminNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not opened yet'**
+  String get adminNotStarted;
+
+  /// No description provided for @adminNotStartedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not opened since billing started; the trial starts on the first visit'**
+  String get adminNotStartedHelp;
+
   /// No description provided for @adminRecentPayments.
   ///
   /// In en, this message translates to:

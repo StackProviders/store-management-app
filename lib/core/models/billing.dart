@@ -486,6 +486,8 @@ class AdminStoreBilling {
 class AdminBillingOverview {
   const AdminBillingOverview({
     required this.stores,
+    required this.paying,
+    required this.notStarted,
     required this.byPlan,
     required this.byStatus,
     required this.mrr,
@@ -497,7 +499,16 @@ class AdminBillingOverview {
     required this.recentPayments,
   });
 
+  /// Every store on the platform.
   final int stores;
+
+  /// Stores on a paid plan bought for a billing cycle (not Unlimited, Free
+  /// or a trial).
+  final int paying;
+
+  /// Stores not opened since billing started: no plan yet, so [byPlan]
+  /// leaves them out. Their trial starts on that first visit.
+  final int notStarted;
   final Map<String, int> byPlan;
   final Map<String, int> byStatus;
   final double mrr;
@@ -512,6 +523,8 @@ class AdminBillingOverview {
     Map<String, int> counts(Json raw) => {for (final key in raw.keys) key: raw.integer(key)};
     return AdminBillingOverview(
       stores: json.integer('stores'),
+      paying: json.integer('paying'),
+      notStarted: json.integer('notStarted'),
       byPlan: counts(json.obj('byPlan')),
       byStatus: counts(json.obj('byStatus')),
       mrr: json.money('mrr'),

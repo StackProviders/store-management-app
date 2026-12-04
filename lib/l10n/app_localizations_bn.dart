@@ -6547,6 +6547,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminStoresByPlan => 'প্ল্যান অনুযায়ী স্টোর';
 
   @override
+  String get adminNotStarted => 'এখনো খোলা হয়নি';
+
+  @override
+  String get adminNotStartedHelp =>
+      'বিলিং চালুর পর খোলা হয়নি; প্রথমবার খুললে ট্রায়াল শুরু হবে';
+
+  @override
   String get adminRecentPayments => 'সাম্প্রতিক পেমেন্ট';
 
   @override

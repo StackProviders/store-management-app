@@ -507,6 +507,7 @@ Map<String, Object> adminStoreDetail() => {
           'slug': 'dhaka-mobile-zone',
           'logo': null,
           'createdAt': _ago(days: 220).toIso8601String(),
+          'billing': {'plan': 'business', 'effectivePlan': 'business', 'status': 'trialing', 'endsAt': _ago(days: -12).toIso8601String()},
         },
         'stats': {
           'memberCount': 4,
@@ -705,7 +706,9 @@ Map<String, Object> billingSummary() => {
 
 Map<String, Object> adminBillingOverview() => {
       'data': {
-        'stores': 128,
+        'stores': 140,
+        'paying': 95,
+        'notStarted': 12,
         'byPlan': {'free': 31, 'basic': 40, 'business': 44, 'pro': 12, 'unlimited': 1},
         'byStatus': {'trialing': 23, 'active': 89, 'past_due': 6, 'expired': 10, 'canceled': 0},
         'mrr': 84250,

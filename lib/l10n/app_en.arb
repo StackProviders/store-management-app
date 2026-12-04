@@ -4005,6 +4005,8 @@
     }
   },
   "adminStoresByPlan": "Stores by plan",
+  "adminNotStarted": "Not opened yet",
+  "adminNotStartedHelp": "Not opened since billing started; the trial starts on the first visit",
   "adminRecentPayments": "Recent payments",
   "adminMonthlyRevenue": "Monthly revenue",
   "adminMonthlyRevenueHelp": "Paid plans, per month",
