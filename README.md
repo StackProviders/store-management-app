@@ -150,7 +150,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Key | Example | Meaning |
 | --- | --- | --- |
 | `APP_ENV` | `dev` / `staging` / `prod` | Switches logging, banners and Sentry environment |
-| `API_BASE_URL` | `https://app.shakibelectro.com/api/mobile/v1` (prod, also the built-in default) | Mobile API root |
+| `API_BASE_URL` | `https://mystore.stackprovider.com/api/mobile/v1` (prod, also the built-in default) | Mobile API root |
 | `GOOGLE_SERVER_CLIENT_ID` | `xxxx.apps.googleusercontent.com` | The **web** OAuth client ID (ID-token audience the server verifies) |
 | `SENTRY_DSN` | *(empty in dev)* | Crash reporting |
 | `VISUAL_MODEL_MANIFEST_URL` | *(empty)* | HTTPS manifest for the optional on-device visual-search model. Empty turns the on-device path off: photo search keeps using the server ([docs/VISUAL_SEARCH.md](docs/VISUAL_SEARCH.md)) |
