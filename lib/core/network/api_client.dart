@@ -359,6 +359,30 @@ class ApiClient {
   /// Public app configuration (minimum version, maintenance, store links).
   Future<Json> getConfig() => getJson('/config', public: true);
 
+  /// Where a public endpoint that answers with a redirect points, without
+  /// following it. `GET /app/releases/latest/download?platform=windows` is one:
+  /// it redirects to a short-lived link for the Windows installer.
+  Future<String> redirectLocation(String path, {Map<String, dynamic>? query}) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        path,
+        queryParameters: query == null ? null : _cleanQuery(query),
+        options: Options(
+          extra: {'public': true, 'noStore': true, 'cache': false},
+          responseType: ResponseType.plain,
+          validateStatus: (status) => status != null && status >= 300 && status < 400,
+        ),
+      );
+      final location = response.headers.value('location');
+      if (location == null || location.isEmpty) {
+        throw ApiException(code: 'BAD_RESPONSE', message: currentL10n.errServer, status: response.statusCode ?? 0);
+      }
+      return location;
+    } catch (error) {
+      throw ApiException.from(error);
+    }
+  }
+
   /// `GET /sync`: the store's change counters. With [token] and [wait] it is a
   /// long-poll: the server holds the request until something changes (→ the
   /// new counters) or [wait] seconds pass (→ `null`, nothing changed).

@@ -64,3 +64,12 @@ Name: "{autodesktop}\My Store"; Filename: "{app}\my_store.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\my_store.exe"; Description: "{cm:LaunchProgram,My Store}"; Flags: nowait postinstall skipifsilent
+; The in-app updater (lib/core/update/app_updater.dart) runs this setup with
+; /SILENT /RELAUNCH=1 after closing My Store: open it again once it is updated.
+Filename: "{app}\my_store.exe"; Flags: nowait skipifnotsilent; Check: RelaunchRequested
+
+[Code]
+function RelaunchRequested: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

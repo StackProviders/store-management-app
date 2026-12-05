@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_gate.dart';
 import '../../core/providers.dart';
 import '../../core/update/app_updater.dart';
 import '../../core/utils/bytes.dart';
@@ -50,6 +52,12 @@ class UpdatePanel extends ConsumerWidget {
     final release = update.release;
     final apk = update.apk;
     final phase = update.phase;
+    // The Windows installer (setup.exe, which closes and reopens the app) or
+    // an APK: what this update installs, else what this build installs.
+    final windows = apk?.isWindows ?? ref.read(apkInstallerProvider).isWindows;
+    // On Windows, the installer download the web page offers: the way out
+    // when the in-app update can't run on this PC.
+    final installerUrl = windows ? ref.watch(appGateProvider.select((g) => g.storeUrl)) : null;
 
     final working = {UpdatePhase.downloading, UpdatePhase.verifying, UpdatePhase.readyToInstall, UpdatePhase.installing}.contains(phase);
     final showHeader = release != null && apk != null && phase != UpdatePhase.upToDate && phase != UpdatePhase.managedByStore;
@@ -90,9 +98,11 @@ class UpdatePanel extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Hint(
-              icon: AppIcons.phone,
-              title: phase == UpdatePhase.installing ? l10n.updateInstalling : l10n.updateReady,
-              body: l10n.updateInstallSteps,
+              icon: windows ? AppIcons.update : AppIcons.phone,
+              title: phase == UpdatePhase.installing
+                  ? (windows ? l10n.updateInstallingWindows : l10n.updateInstalling)
+                  : l10n.updateReady,
+              body: windows ? l10n.updateInstallStepsWindows : l10n.updateInstallSteps,
             ),
             const SizedBox(height: Insets.lg),
             GradientButton(icon: AppIcons.update, label: l10n.updateInstall, onPressed: updater.install),
@@ -114,15 +124,23 @@ class UpdatePanel extends ConsumerWidget {
               color: context.status.danger,
               title: switch (update.failure) {
                 UpdateFailure.network => l10n.updateFailedNetwork,
-                UpdateFailure.storage => l10n.updateFailedStorage,
+                UpdateFailure.storage => windows ? l10n.updateFailedStorageWindows : l10n.updateFailedStorage,
                 UpdateFailure.corrupted => l10n.updateFailedCorrupted,
                 UpdateFailure.untrusted => l10n.updateFailedUntrusted,
-                UpdateFailure.installer => l10n.updateFailedInstaller,
+                UpdateFailure.installer => windows ? l10n.updateFailedInstallerWindows : l10n.updateFailedInstaller,
                 UpdateFailure.server || null => l10n.updateFailedServer,
               },
             ),
             const SizedBox(height: Insets.lg),
             GradientButton(icon: AppIcons.refresh, label: l10n.tryAgain, onPressed: apk == null ? updater.check : updater.downloadAndInstall),
+            if (installerUrl != null) ...[
+              const SizedBox(height: Insets.xs),
+              TextButton.icon(
+                onPressed: () => launchUrl(Uri.parse(installerUrl), mode: LaunchMode.externalApplication),
+                icon: const Icon(AppIcons.openExternal),
+                label: Text(l10n.updateDownloadInstaller),
+              ),
+            ],
           ],
         ),
     };

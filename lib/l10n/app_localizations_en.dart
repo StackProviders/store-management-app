@@ -4133,6 +4133,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'This copy of My Store gets its updates from Google Play.';
 
   @override
+  String get updateInstallStepsWindows =>
+      'My Store closes, installs the update and opens again by itself. Your data stays safe on the server.';
+
+  @override
+  String get updateInstallingWindows =>
+      'Installing the update. My Store opens again in a moment.';
+
+  @override
+  String get updateFailedInstallerWindows =>
+      'Couldn\'t start the Windows installer.';
+
+  @override
+  String get updateFailedStorageWindows =>
+      'Not enough free space on this PC for the update.';
+
+  @override
+  String get updateDownloadInstaller => 'Download the installer instead';
+
+  @override
   String get updateRequiredShort => 'Required update';
 
   @override

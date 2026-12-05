@@ -6908,6 +6908,36 @@ abstract class AppLocalizations {
   /// **'This copy of My Store gets its updates from Google Play.'**
   String get updateManagedByStore;
 
+  /// No description provided for @updateInstallStepsWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'My Store closes, installs the update and opens again by itself. Your data stays safe on the server.'**
+  String get updateInstallStepsWindows;
+
+  /// No description provided for @updateInstallingWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing the update. My Store opens again in a moment.'**
+  String get updateInstallingWindows;
+
+  /// No description provided for @updateFailedInstallerWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the Windows installer.'**
+  String get updateFailedInstallerWindows;
+
+  /// No description provided for @updateFailedStorageWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on this PC for the update.'**
+  String get updateFailedStorageWindows;
+
+  /// No description provided for @updateDownloadInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the installer instead'**
+  String get updateDownloadInstaller;
+
   /// No description provided for @updateRequiredShort.
   ///
   /// In en, this message translates to:

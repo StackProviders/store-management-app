@@ -68,6 +68,12 @@ void main() {
       expect(old.storeUrl, isNull);
     });
 
+    test('Windows "Update now" downloads the latest installer, not the Play listing', () {
+      final gate = AppGateController.gateFromConfig(config(min: '1.2.0'), '1.1.9', isIOS: false, isWindows: true);
+      expect(gate.reason, GateReason.upgradeRequired);
+      expect(gate.storeUrl, endsWith('/app/releases/latest/download?platform=windows'));
+    });
+
     test('a ban stays until acknowledged', () {
       const banned = AppGateState(reason: GateReason.banned, message: 'Fraud');
       final gate = AppGateController.gateFromConfig(config(), '1.0.0', isIOS: false, current: banned);

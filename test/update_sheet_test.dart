@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/auth/device_profile.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
@@ -27,11 +28,26 @@ const _release = AppRelease(
   apks: [ReleaseApk(id: 1, abi: 'arm64-v8a', fileName: 'my-store.apk', size: 26 * 1024 * 1024)],
 );
 
+const _windowsRelease = AppRelease(
+  version: '2.22.4',
+  buildNumber: 43,
+  title: 'My Store 2.22.4',
+  notes: '- Updates itself on Windows.',
+  apks: [],
+  windows: ReleaseApk(id: 2, abi: ReleaseApk.windowsAbi, fileName: 'my-store-2.22.4+43-windows-x64-setup.exe', size: 20 * 1024 * 1024),
+);
+
 class _Fixed extends AppUpdateController {
   _Fixed(this.fixed);
   final UpdateState fixed;
   @override
   UpdateState build() => fixed;
+}
+
+/// `/config` already read: on Windows the link to the latest installer.
+class _Gate extends AppGateController {
+  @override
+  AppGateState build() => const AppGateState(storeUrl: 'https://api.test/app/releases/latest/download?platform=windows');
 }
 
 Future<void> _pump(WidgetTester tester, UpdateState state, {Locale locale = const Locale('en'), VoidCallback? onLater}) async {
@@ -42,6 +58,7 @@ Future<void> _pump(WidgetTester tester, UpdateState state, {Locale locale = cons
     ProviderScope(
       overrides: [
         appUpdateProvider.overrideWith(() => _Fixed(state)),
+        appGateProvider.overrideWith(_Gate.new),
         deviceProfileProvider.overrideWithValue(const DeviceProfile(name: 'Pixel', platform: 'android', osVersion: '15', appVersion: '2.12.0+29')),
       ],
       child: MaterialApp(
@@ -120,6 +137,27 @@ void main() {
       await _pump(tester, UpdateState(phase: UpdatePhase.available, release: _release, apk: _release.apks.first), onLater: () => later++);
       await tester.tap(find.text('Later'));
       expect(later, 1);
+    });
+
+    testWidgets('on Windows, says the installer closes and reopens My Store', (tester) async {
+      final setup = _windowsRelease.windows!;
+      await _pump(tester, UpdateState(phase: UpdatePhase.installing, release: _windowsRelease, apk: setup, received: setup.size));
+      expect(find.text('Installing the update. My Store opens again in a moment.'), findsOneWidget);
+      expect(find.textContaining('opens again by itself'), findsOneWidget);
+      expect(find.textContaining('Android'), findsNothing);
+    });
+
+    testWidgets('on Windows, a failed update offers the installer download', (tester) async {
+      final setup = _windowsRelease.windows!;
+      await _pump(tester, UpdateState(phase: UpdatePhase.failed, release: _windowsRelease, apk: setup, failure: UpdateFailure.installer));
+      expect(find.text("Couldn't start the Windows installer."), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Download the installer instead'), findsOneWidget);
+    });
+
+    testWidgets('an Android update that fails has no installer link', (tester) async {
+      await _pump(tester, UpdateState(phase: UpdatePhase.failed, release: _release, apk: _release.apks.first, failure: UpdateFailure.network));
+      expect(find.text('Download the installer instead'), findsNothing);
     });
   });
 }

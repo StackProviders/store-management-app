@@ -22,7 +22,25 @@ const _device = DeviceProfile(name: 'Test', platform: 'android', osVersion: '15'
 final _apkBytes = Uint8List.fromList(List.generate(50_000, (i) => i % 251));
 final _apkSha = sha256.convert(_apkBytes).toString();
 
-Json _release({String version = '1.0.1', int build = 2, String? sha, List<String> abis = const ['arm64-v8a', 'armeabi-v7a', 'universal']}) => {
+/// A Windows executable starts with "MZ".
+final _exeBytes = Uint8List.fromList([0x4D, 0x5A, ...List.generate(30_000, (i) => i % 241)]);
+final _exeSha = sha256.convert(_exeBytes).toString();
+
+Json _windowsFile({String fileName = 'my-store-1.0.1+2-windows-x64-setup.exe', String? sha = '', int? size}) => {
+      'id': 99,
+      'fileName': fileName,
+      'size': size ?? _exeBytes.length,
+      'sha256': sha == '' ? _exeSha : sha,
+    };
+
+Json _release({
+  String version = '1.0.1',
+  int build = 2,
+  String? sha,
+  List<String> abis = const ['arm64-v8a', 'armeabi-v7a', 'universal'],
+  Json? windows,
+}) =>
+    {
       'version': version,
       'buildNumber': build,
       'tag': 'v$version',
@@ -34,6 +52,7 @@ Json _release({String version = '1.0.1', int build = 2, String? sha, List<String
         for (final (i, abi) in abis.indexed)
           {'id': 10 + i, 'abi': abi, 'fileName': 'my-store-$version+$build-$abi.apk', 'size': _apkBytes.length, 'sha256': sha ?? _apkSha},
       ],
+      'windows': ?windows,
     };
 
 typedef Json = Map<String, dynamic>;
@@ -46,7 +65,13 @@ class _Api implements HttpClientAdapter {
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
-    requests.add('${options.method} ${options.path}');
+    requests.add('${options.method} ${options.path}${options.queryParameters.isEmpty ? '' : '?${Uri(queryParameters: options.queryParameters).query}'}');
+    // The browser download (the Windows installer): a redirect to storage.
+    if (options.path.endsWith('/download')) {
+      return ResponseBody.fromString('', 302, headers: {
+        'location': ['https://storage.test/setup'],
+      });
+    }
     final body = options.path.endsWith('/download-url') ? {'url': 'https://storage.test/apk', 'expiresAt': '2026-10-12T10:05:00Z'} : release;
     return ResponseBody.fromString(jsonEncode({'data': body}), 200, headers: {
       Headers.contentTypeHeader: ['application/json'],
@@ -60,14 +85,17 @@ class _Api implements HttpClientAdapter {
 /// GitHub's asset storage: honours Range, and can drop the connection once.
 class _Storage implements HttpClientAdapter {
   int? dropAfterBytes;
+  Uint8List file = _apkBytes;
   final ranges = <String?>[];
+  final urls = <String>[];
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     final range = options.headers['Range'] as String?;
     ranges.add(range);
+    urls.add(options.uri.toString());
     final start = range == null ? 0 : int.parse(RegExp(r'bytes=(\d+)-').firstMatch(range)![1]!);
-    final bytes = _apkBytes.sublist(start);
+    final bytes = file.sublist(start);
     final drop = dropAfterBytes;
     dropAfterBytes = null;
     Stream<Uint8List> stream() async* {
@@ -96,6 +124,11 @@ class _Installer extends ApkInstaller {
   final installed = <String>[];
   int settingsOpened = 0;
 
+  /// The tests run on any host: Android unless a test says Windows.
+  bool windows = false;
+
+  @override
+  bool get isWindows => windows;
   @override
   bool get supported => true;
   @override
@@ -317,6 +350,66 @@ void main() {
       await AppUpdateController.cleanUpDownloads(installer, '1.0.0+1');
       expect(await old.exists(), isFalse);
       expect(await next.exists(), isTrue);
+    });
+
+    group('on Windows', () {
+      setUp(() {
+        installer.windows = true;
+        storage.file = _exeBytes;
+        api.release = _release(windows: _windowsFile());
+      });
+
+      test('downloads the installer through the download redirect, checks it and runs it', () async {
+        await updater().check();
+        expect(state().phase, UpdatePhase.available);
+        expect(state().apk?.isWindows, isTrue);
+        expect(state().apk?.size, _exeBytes.length);
+
+        await updater().downloadAndInstall();
+        expect(state().phase, UpdatePhase.installing);
+        final path = installer.installed.single;
+        expect(path, endsWith('my-store-1.0.1+2-windows-x64.exe'));
+        expect(await File(path).readAsBytes(), _exeBytes);
+        expect(api.requests, contains('GET /app/releases/latest/download?platform=windows'));
+        expect(api.requests.where((r) => r.endsWith('/download-url')), isEmpty);
+        expect(storage.urls, ['https://storage.test/setup']);
+      });
+
+      test('never runs an installer without a checksum, with a wrong one, or that is not a program', () async {
+        api.release = _release(windows: _windowsFile(sha: null));
+        await updater().check();
+        await updater().downloadAndInstall();
+        expect(state().failure, UpdateFailure.untrusted);
+
+        api.release = _release(windows: _windowsFile(sha: 'f' * 64));
+        await updater().check();
+        await updater().downloadAndInstall();
+        expect(state().failure, UpdateFailure.corrupted);
+
+        final notExe = Uint8List.fromList(List.generate(30_000, (i) => i % 13));
+        storage.file = notExe;
+        api.release = _release(windows: _windowsFile(sha: sha256.convert(notExe).toString(), size: notExe.length));
+        await updater().check();
+        await updater().downloadAndInstall();
+        expect(state().failure, UpdateFailure.corrupted);
+
+        expect(installer.installed, isEmpty);
+        expect(await Directory('${dir.path}/updates').list().toList(), isEmpty);
+      });
+
+      test('a release with only the zip, or no Windows file, has nothing to install', () async {
+        api.release = _release(windows: _windowsFile(fileName: 'my-store-1.0.1+2-windows-x64.zip'));
+        await updater().check();
+        expect(state().phase, UpdatePhase.upToDate);
+
+        api.release = _release();
+        await updater().check();
+        expect(state().phase, UpdatePhase.upToDate);
+      });
+
+      test('runs setup silently and asks it to reopen My Store', () {
+        expect(ApkInstaller.windowsInstallerArgs, containsAll(['/SILENT', '/RELAUNCH=1']));
+      });
     });
   });
 }

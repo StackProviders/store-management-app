@@ -4007,6 +4007,25 @@ class AppLocalizationsBn extends AppLocalizations {
       'My Store-এর এই কপি Google Play থেকে আপডেট পায়।';
 
   @override
+  String get updateInstallStepsWindows =>
+      'My Store বন্ধ হয়ে আপডেট ইনস্টল করবে, তারপর নিজেই আবার খুলবে। আপনার তথ্য সার্ভারে নিরাপদ থাকবে।';
+
+  @override
+  String get updateInstallingWindows =>
+      'আপডেট ইনস্টল হচ্ছে। My Store কিছুক্ষণের মধ্যে আবার খুলবে।';
+
+  @override
+  String get updateFailedInstallerWindows =>
+      'Windows ইনস্টলার চালু করা যায়নি।';
+
+  @override
+  String get updateFailedStorageWindows =>
+      'আপডেটের জন্য এই কম্পিউটারে যথেষ্ট জায়গা নেই।';
+
+  @override
+  String get updateDownloadInstaller => 'এর বদলে ইনস্টলার ডাউনলোড করুন';
+
+  @override
   String get updateRequiredShort => 'আবশ্যক আপডেট';
 
   @override

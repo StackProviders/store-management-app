@@ -104,8 +104,13 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   `%LOCALAPPDATA%\Programs\My Store` with no administrator prompt, adds Start menu and
   desktop shortcuts and an uninstaller, and a newer one upgrades in place (sign-in and
   settings live in AppData and survive). Releases attach the installer and the zip
-  (`release.yml`); the web Download page offers the installer. The in-app updater stays
-  Android-only.
+  (`release.yml`); the web Download page offers the installer. The in-app updater
+  (`lib/core/update/app_updater.dart`) updates Windows too, from 2.22.4 on: it downloads
+  the release's setup.exe (the API's `windows` file, its link read from the redirect of
+  `/app/releases/latest/download?platform=windows`), checks GitHub's SHA-256, runs it with
+  `/SILENT /RELAUNCH=1` and closes; the installer replaces the files and opens My Store
+  again. A copy older than 2.22.4 can't do that and is updated once by hand from the
+  Download page. If the in-app update can't run, "Update now" opens that download link.
   No camera scanning, Google sign-in, camera capture or app shortcuts on Windows
   (`lib/core/device_caps.dart`): scanning goes through a USB / Bluetooth barcode
   reader or typing, photos come from files, sign-in uses the email code.

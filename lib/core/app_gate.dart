@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_platform.dart';
+import 'config/env.dart';
 import 'network/api_exception.dart';
 import 'providers.dart';
 import 'utils/json.dart';
@@ -19,7 +20,8 @@ class AppGateState {
   final GateReason? reason;
   final String? message;
 
-  /// Play Store / App Store link from `GET /config` (may be null in dev).
+  /// Play Store / App Store link from `GET /config` (may be null in dev); on
+  /// Windows the latest installer ([AppGateController.storeUrlFor]).
   final String? storeUrl;
   final String? latestVersion;
 
@@ -47,7 +49,10 @@ class AppGateController extends Notifier<AppGateState> {
   Future<void> check() async {
     try {
       final config = await ref.read(apiClientProvider).getConfig();
-      if (ref.mounted) state = gateFromConfig(config, ref.read(deviceProfileProvider).appVersion, isIOS: AppPlatform.isIOS, isWeb: AppPlatform.isWeb, current: state);
+      if (ref.mounted) {
+        state = gateFromConfig(config, ref.read(deviceProfileProvider).appVersion,
+            isIOS: AppPlatform.isIOS, isWeb: AppPlatform.isWeb, isWindows: AppPlatform.isWindows, current: state);
+      }
     } catch (_) {
       // Offline: keep whatever we know; requests will report problems themselves.
     }
@@ -58,9 +63,15 @@ class AppGateController extends Notifier<AppGateState> {
   /// [isWeb]: the browser build has no store listing to send anyone to, and
   /// `latestVersion` describes the app releases, not what the web server
   /// serves; a reload is its update. So no store link and no update prompt.
-  static AppGateState gateFromConfig(Json config, String appVersion, {required bool isIOS, bool isWeb = false, AppGateState current = const AppGateState()}) {
-    final urls = config.obj('storeUrls');
-    final storeUrl = isWeb ? null : urls.strOrNull(isIOS ? 'ios' : 'android');
+  static AppGateState gateFromConfig(
+    Json config,
+    String appVersion, {
+    required bool isIOS,
+    bool isWeb = false,
+    bool isWindows = false,
+    AppGateState current = const AppGateState(),
+  }) {
+    final storeUrl = storeUrlFor(config, isIOS: isIOS, isWeb: isWeb, isWindows: isWindows);
     final latest = config.strOrNull('latestVersion');
     final minimum = config.strOrNull('minSupportedVersion');
     if (config.boolean('maintenance')) {
@@ -76,6 +87,16 @@ class AppGateController extends Notifier<AppGateState> {
       latestVersion: latest,
       updateAvailable: !isWeb && latest != null && compareVersions(appVersion, latest) < 0,
     );
+  }
+
+  /// Where "Update now" sends someone when the in-app updater can't help: the
+  /// store listing, or on Windows the latest installer (the web Download
+  /// page's link: `GET /app/releases/latest/download?platform=windows`).
+  static String? storeUrlFor(Json config, {required bool isIOS, bool isWeb = false, bool isWindows = false}) {
+    if (isWeb) return null;
+    final urls = config.obj('storeUrls');
+    if (isWindows) return urls.strOrNull('windows') ?? '${Env.apiBaseUrl}/app/releases/latest/download?platform=windows';
+    return urls.strOrNull(isIOS ? 'ios' : 'android');
   }
 
   void _onBlocked(ApiException error) {
@@ -105,7 +126,7 @@ class AppGateController extends Notifier<AppGateState> {
   Future<void> _loadStoreLink() async {
     try {
       final config = await ref.read(apiClientProvider).getConfig();
-      _storeUrl = AppPlatform.isWeb ? null : config.obj('storeUrls').strOrNull(AppPlatform.isIOS ? 'ios' : 'android');
+      _storeUrl = storeUrlFor(config, isIOS: AppPlatform.isIOS, isWeb: AppPlatform.isWeb, isWindows: AppPlatform.isWindows);
       _latest = config.strOrNull('latestVersion');
       if (ref.mounted && state.reason == GateReason.upgradeRequired) {
         state = AppGateState(reason: state.reason, message: state.message, storeUrl: _storeUrl, latestVersion: state.latestVersion ?? _latest);

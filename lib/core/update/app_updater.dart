@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show AppExitType;
 
+import 'package:crypto/crypto.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -20,7 +22,11 @@ import '../utils/version.dart';
 ///
 /// check → download (resumable, through a short-lived link) → verify
 /// (GitHub's SHA-256, package name, signing key) → hand to the system
-/// installer. Android only; a copy installed from Google Play updates there.
+/// installer. A copy installed from Google Play updates there.
+///
+/// Windows takes the same path with the release's setup.exe: GitHub's SHA-256
+/// is the check (the installer isn't code-signed), and the installer runs
+/// silently, closes My Store and opens it again.
 
 /// `candidate` ("1.0.2+5") is newer than `installed` ("1.0.1+4"): by version,
 /// then by build number when both have one.
@@ -33,7 +39,7 @@ bool isNewerBuild(String candidate, String installed) {
   return a != null && b != null && a > b;
 }
 
-/// One APK of a release.
+/// One file of a release: an APK, or the Windows installer.
 class ReleaseApk {
   const ReleaseApk({required this.id, required this.abi, required this.fileName, required this.size, this.sha256});
 
@@ -45,11 +51,16 @@ class ReleaseApk {
         sha256: json.strOrNull('sha256')?.toLowerCase(),
       );
 
+  /// What [abi] says for the Windows download (the API sends it without one).
+  static const windowsAbi = 'windows-x64';
+
   final int id;
   final String abi;
   final String fileName;
   final int size;
   final String? sha256;
+
+  bool get isWindows => abi == windowsAbi;
 }
 
 /// `GET /app/releases/latest`.
@@ -62,17 +73,22 @@ class AppRelease {
     this.buildNumber,
     this.publishedAt,
     this.minSupportedVersion,
+    this.windows,
   });
 
-  factory AppRelease.fromJson(Json json) => AppRelease(
-        version: json.str('version'),
-        buildNumber: json.intOrNull('buildNumber'),
-        title: json.str('title'),
-        notes: json.str('notes'),
-        publishedAt: json.date('publishedAt'),
-        minSupportedVersion: json.strOrNull('minSupportedVersion'),
-        apks: json.objList('apks').map(ReleaseApk.fromJson).toList(),
-      );
+  factory AppRelease.fromJson(Json json) {
+    final windows = json.objOrNull('windows');
+    return AppRelease(
+      version: json.str('version'),
+      buildNumber: json.intOrNull('buildNumber'),
+      title: json.str('title'),
+      notes: json.str('notes'),
+      publishedAt: json.date('publishedAt'),
+      minSupportedVersion: json.strOrNull('minSupportedVersion'),
+      apks: json.objList('apks').map(ReleaseApk.fromJson).toList(),
+      windows: windows == null ? null : ReleaseApk.fromJson({...windows, 'abi': ReleaseApk.windowsAbi}),
+    );
+  }
 
   final String version;
   final int? buildNumber;
@@ -81,6 +97,13 @@ class AppRelease {
   final DateTime? publishedAt;
   final String? minSupportedVersion;
   final List<ReleaseApk> apks;
+
+  /// The Windows download: the setup.exe (`…-windows-x64-setup.exe`), or the
+  /// zip for releases before the installer existed.
+  final ReleaseApk? windows;
+
+  /// [windows] when it is the installer, the only kind the app can run.
+  ReleaseApk? get windowsInstaller => windows != null && windows!.fileName.toLowerCase().endsWith('.exe') ? windows : null;
 
   String get label => buildNumber == null ? version : '$version+$buildNumber';
 
@@ -124,22 +147,44 @@ class ApkInspection {
   final bool? sameSigner;
 }
 
-/// Platform side (android/.../AppUpdater.kt). Replaced by a fake in tests.
+/// Platform side: android/.../AppUpdater.kt on Android, the release's
+/// Inno Setup installer on Windows. Replaced by a fake in tests.
 class ApkInstaller {
   static const _channel = MethodChannel('my_store/app_updater');
 
-  bool get supported => AppPlatform.isAndroid;
+  /// How the in-app updater runs setup.exe (windows/installer/my_store.iss):
+  /// only its progress window, no cancel and no reboot, closing My Store if it
+  /// still runs, and `/RELAUNCH=1` to open My Store again once it is done.
+  static const windowsInstallerArgs = ['/SP-', '/SILENT', '/NOCANCEL', '/NORESTART', '/CLOSEAPPLICATIONS', '/RELAUNCH=1'];
 
-  Future<String?> installSource() => _channel.invokeMethod<String>('installSource');
+  /// The Windows build: updates with the release's setup.exe instead of an APK.
+  bool get isWindows => AppPlatform.isWindows;
 
-  Future<bool> canInstallPackages() async => await _channel.invokeMethod<bool>('canInstallPackages') ?? false;
+  bool get supported => AppPlatform.isAndroid || isWindows;
+
+  /// Who installed the app (Android: `com.android.vending` for Google Play).
+  Future<String?> installSource() async => isWindows ? null : _channel.invokeMethod<String>('installSource');
+
+  Future<bool> canInstallPackages() async => isWindows || (await _channel.invokeMethod<bool>('canInstallPackages') ?? false);
 
   Future<bool> openInstallSettings() async => await _channel.invokeMethod<bool>('openInstallSettings') ?? false;
 
   Future<ApkInspection> inspect(String path) async =>
       ApkInspection.fromMap(await _channel.invokeMapMethod<String, dynamic>('inspectApk', {'path': path}) ?? const {});
 
-  Future<bool> install(String path) async => await _channel.invokeMethod<bool>('install', {'path': path}) ?? false;
+  /// Android: open the system installer. Windows: start setup.exe, then quit
+  /// so it can replace my_store.exe, which Windows keeps locked while it runs.
+  Future<bool> install(String path) async {
+    if (!isWindows) return await _channel.invokeMethod<bool>('install', {'path': path}) ?? false;
+    try {
+      await Process.start(path, windowsInstallerArgs, mode: ProcessStartMode.detached);
+    } catch (_) {
+      return false;
+    }
+    // A moment on the "Installing" screen while setup starts, then close.
+    unawaited(Future<void>.delayed(const Duration(seconds: 2), () => ServicesBinding.instance.exitApplication(AppExitType.required)));
+    return true;
+  }
 
   Future<List<String>> supportedAbis() async => (await DeviceInfoPlugin().androidInfo).supportedAbis;
 
@@ -241,7 +286,7 @@ class AppUpdateController extends Notifier<UpdateState> {
         state = UpdateState(phase: UpdatePhase.upToDate, release: release);
         return;
       }
-      final apk = release.apkFor(await _installer.supportedAbis());
+      final apk = _installer.isWindows ? release.windowsInstaller : release.apkFor(await _installer.supportedAbis());
       if (apk == null) {
         state = UpdateState(phase: UpdatePhase.upToDate, release: release);
         return;
@@ -338,9 +383,13 @@ class AppUpdateController extends Notifier<UpdateState> {
       if (start == apk.size) break;
       _download = CancelToken();
       try {
-        final link = Json.from(await api.post('/app/releases/latest/apks/${apk.id}/download-url', public: true) as Map);
+        // The Windows installer has no link endpoint of its own: the browser
+        // download redirects to a fresh link, which is read without following.
+        final url = apk.isWindows
+            ? await api.redirectLocation('/app/releases/latest/download', query: {'platform': 'windows'})
+            : Json.from(await api.post('/app/releases/latest/apks/${apk.id}/download-url', public: true) as Map).str('url');
         final response = await dio.get<ResponseBody>(
-          link.str('url'),
+          url,
           cancelToken: _download,
           options: Options(
             responseType: ResponseType.stream,
@@ -381,6 +430,7 @@ class AppUpdateController extends Notifier<UpdateState> {
   }
 
   Future<UpdateFailure?> _verify(String path, ReleaseApk apk) async {
+    if (apk.isWindows) return _verifyWindowsInstaller(path, apk);
     final ApkInspection inspection;
     try {
       inspection = await _installer.inspect(path);
@@ -393,6 +443,23 @@ class AppUpdateController extends Notifier<UpdateState> {
     if (inspection.packageName != await _installer.packageName()) return UpdateFailure.untrusted;
     if (inspection.sameSigner == false) return UpdateFailure.untrusted;
     return null;
+  }
+
+  /// The installer isn't code-signed, so GitHub's SHA-256 (from the API, over
+  /// HTTPS) is what vouches for it: without one it is never run.
+  Future<UpdateFailure?> _verifyWindowsInstaller(String path, ReleaseApk apk) async {
+    final expected = apk.sha256;
+    if (expected == null) return UpdateFailure.untrusted;
+    try {
+      final file = File(path);
+      final digest = await sha256.bind(file.openRead()).first;
+      if (digest.toString() != expected) return UpdateFailure.corrupted;
+      // A Windows executable starts with "MZ".
+      final head = await file.openRead(0, 2).expand((bytes) => bytes).toList();
+      return head.length == 2 && head[0] == 0x4D && head[1] == 0x5A ? null : UpdateFailure.corrupted;
+    } catch (_) {
+      return UpdateFailure.corrupted;
+    }
   }
 
   /// Bytes already downloaded: the whole file, or a partial `.part`.
@@ -408,7 +475,9 @@ class AppUpdateController extends Notifier<UpdateState> {
 
   Future<String> _apkPath(AppRelease release, ReleaseApk apk) async {
     final dir = await _installer.downloadDir();
-    return '${dir.path}/my-store-${release.label}-${apk.abi}.apk';
+    // No "setup" in the Windows name: Windows asks for administrator rights
+    // before running an exe called that, unless its manifest says otherwise.
+    return '${dir.path}/my-store-${release.label}-${apk.abi}.${apk.isWindows ? 'exe' : 'apk'}';
   }
 
   Future<void> _delete(String path) async {
@@ -419,7 +488,11 @@ class AppUpdateController extends Notifier<UpdateState> {
     }
   }
 
-  static bool _isOutOfSpace(FileSystemException error) => error.osError?.errorCode == 28; // ENOSPC
+  /// ENOSPC; on Windows ERROR_DISK_FULL or ERROR_HANDLE_DISK_FULL.
+  static bool _isOutOfSpace(FileSystemException error) {
+    final code = error.osError?.errorCode;
+    return AppPlatform.isWindows ? code == 112 || code == 39 : code == 28;
+  }
 
   static UpdateFailure _classify(Object error) {
     if (error is FileSystemException) return _isOutOfSpace(error) ? UpdateFailure.storage : UpdateFailure.network;
