@@ -146,6 +146,29 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# The Visual C++ runtime, next to the exe in Profile and Release builds. The exe,
+# the plugins and onnxruntime.dll load msvcp140.dll, msvcp140_1.dll and
+# vcruntime140*.dll, and a PC without the "Microsoft Visual C++ Redistributable"
+# has none of them: Windows then refuses to start the app ("MSVCP140_1.dll was
+# not found"). The whole set comes from this Visual Studio's own redist folder,
+# so it is never older than the compiler that built the binaries (an older
+# msvcp140.dll can crash newer code), and Windows loads DLLs from the exe's
+# folder before System32. App-local deployment like this is allowed by the
+# redistributable's licence. tool/package_windows.ps1 refuses to package a build
+# where a binary needs a runtime DLL that is not here.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+include(InstallRequiredSystemLibraries)
+if(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+  install(FILES ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    CONFIGURATIONS Profile Release
+    COMPONENT Runtime)
+else()
+  message(WARNING "Visual C++ runtime DLLs not found (MSVC_REDIST_DIR: "
+    "'${MSVC_REDIST_DIR}'). Release builds will not start on PCs without the "
+    "VC++ Redistributable: add Visual Studio's C++ desktop workload.")
+endif()
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

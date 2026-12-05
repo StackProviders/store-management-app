@@ -90,7 +90,12 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   Google sign-in also needs the iOS client ID and its reversed URL scheme in `Info.plist`.
 - **Windows desktop:** `flutter build windows --release --dart-define-from-file=env/prod.json`,
   then `./tool/package_windows.ps1 -Output my-store.zip -Installer my-store-setup.exe`
-  (bundles the VC++ runtime DLLs; the installer needs [Inno Setup 6](https://jrsoftware.org/isdl.php)).
+  (the installer needs [Inno Setup 6](https://jrsoftware.org/isdl.php)).
+  The Release build carries the whole Visual C++ runtime (`msvcp140*.dll`, `vcruntime140*.dll`,
+  `concrt140.dll`) next to `my_store.exe`, copied from Visual Studio's redist folder by
+  `windows/CMakeLists.txt`, so PCs without the VC++ Redistributable start the app. The
+  packaging script reads every bundled exe and DLL and refuses to package if one needs a
+  runtime DLL that isn't there (`onnxruntime.dll` needs `msvcp140_1.dll`, for example).
   ONNX Runtime (for `flutter_onnxruntime`) comes from the official NuGet package
   `Microsoft.ML.OnnxRuntime`, pinned by version and SHA-256 in `windows/CMakeLists.txt`,
   because the plugin's own download host, github.com/microsoft/onnxruntime, is gone.
