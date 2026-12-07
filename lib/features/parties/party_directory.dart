@@ -42,6 +42,23 @@ final partyDirectoryProvider = FutureProvider.autoDispose.family<List<Party>, St
   return byId.values.toList();
 });
 
+/// Parties of [type] whose whole NID number is [digits]. Only the server
+/// has whole numbers; a party on the phone carries the last four digits
+/// (API_CONTRACT 3.4).
+final partyNidSearchProvider = FutureProvider.autoDispose.family<List<Party>, (String, String)>((ref, args) async {
+  final (type, digits) = args;
+  final page = await ref.read(apiClientProvider).getPage('/parties', Party.fromJson, query: {'type': type, 'search': digits, 'limit': 20});
+  return page.items;
+});
+
+/// The digits of [query] when it could be a whole NID number (10, 13 or 17
+/// digits, Bangla or not, spaces allowed), else null.
+String? nidQuery(String query) {
+  final digits = normalizeSearch(query).replaceAll(RegExp(r'[\s-]'), '');
+  if (!RegExp(r'^\d+$').hasMatch(digits)) return null;
+  return const {10, 13, 17}.contains(digits.length) ? digits : null;
+}
+
 /// The API's own ceiling for one page.
 const _pageSize = 100;
 
@@ -128,7 +145,7 @@ List<Party> filterParties(List<Party> parties, {PartyBalanceFilter filter = Part
 
 /// A search typed into the Parties tab.
 ///
-/// Matches the name or address the way the catalog matches item names
+/// Matches the name, address or father's name the way the catalog matches item names
 /// (`core/catalog.dart`): each word typed must start some word of the party,
 /// spelled as typed, romanized, or by its consonants, so "rahim" finds
 /// "রহিম" and a typo in the vowels still lands. Three digits or more also
@@ -165,7 +182,7 @@ class _PartyQuery {
 
 class _PartyEntry {
   _PartyEntry(Party party)
-      : text = normalizeSearch('${party.name} ${party.address ?? ''}'),
+      : text = normalizeSearch('${party.name} ${party.address ?? ''} ${party.extra.fatherName ?? ''}'),
         phoneDigits = normalizeSearch(party.phone ?? '').replaceAll(RegExp(r'\D'), '') {
     words = searchWords(text);
     spellings = words.map(romanize).toList();

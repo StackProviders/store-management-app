@@ -12409,6 +12409,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo, barcode, cost, unit, category and the rest. All optional.'**
   String get itemMoreInfoHint;
+
+  /// No description provided for @partyMoreInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, opening balance, {fields}. All optional.'**
+  String partyMoreInfoHint(String fields);
+
+  /// No description provided for @partyMoreInfoHintPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, opening balance, email, photo. All optional.'**
+  String get partyMoreInfoHintPlain;
+
+  /// No description provided for @partyFieldFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s name'**
+  String get partyFieldFatherName;
+
+  /// No description provided for @partyFieldNid.
+  ///
+  /// In en, this message translates to:
+  /// **'NID number'**
+  String get partyFieldNid;
+
+  /// No description provided for @partyFieldNidPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'NID photo'**
+  String get partyFieldNidPhoto;
+
+  /// No description provided for @partyFieldGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarantor'**
+  String get partyFieldGuarantor;
+
+  /// No description provided for @partyFieldOtherPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other papers'**
+  String get partyFieldOtherPapers;
+
+  /// No description provided for @guarantorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarantor\'s name'**
+  String get guarantorName;
+
+  /// No description provided for @guarantorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarantor\'s mobile'**
+  String get guarantorPhone;
+
+  /// No description provided for @guarantorRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get guarantorRelation;
+
+  /// No description provided for @guarantorRelationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Brother'**
+  String get guarantorRelationHint;
+
+  /// No description provided for @nidHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'10, 13 or 17 digits'**
+  String get nidHelp;
+
+  /// No description provided for @nidInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'An NID number has 10, 13 or 17 digits'**
+  String get nidInvalid;
+
+  /// No description provided for @nidSavedOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can change a saved NID'**
+  String get nidSavedOwnerOnly;
+
+  /// No description provided for @nidChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get nidChange;
+
+  /// No description provided for @nidWillBeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed when you save'**
+  String get nidWillBeRemoved;
+
+  /// No description provided for @nidFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get nidFront;
+
+  /// No description provided for @nidBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get nidBack;
+
+  /// No description provided for @paperSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get paperSaved;
+
+  /// No description provided for @paperOwnerReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can replace it'**
+  String get paperOwnerReplaces;
+
+  /// No description provided for @paperNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New, goes up when you save'**
+  String get paperNew;
+
+  /// No description provided for @addPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Add paper'**
+  String get addPaper;
+
+  /// No description provided for @paperPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF file'**
+  String get paperPdf;
+
+  /// No description provided for @paperName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the paper'**
+  String get paperName;
+
+  /// No description provided for @paperNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Trade licence'**
+  String get paperNameHint;
+
+  /// No description provided for @paperTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'A file must be under 5 MB'**
+  String get paperTooLarge;
+
+  /// No description provided for @papersMax.
+  ///
+  /// In en, this message translates to:
+  /// **'A party can keep up to 10 papers'**
+  String get papersMax;
+
+  /// No description provided for @papersUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} papers didn\'t go up. Add them again from the party\'s page.'**
+  String papersUploadFailed(int count);
+
+  /// No description provided for @nidInUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same NID on another party'**
+  String get nidInUseTitle;
+
+  /// No description provided for @nidInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has this NID number too. Save anyway?'**
+  String nidInUseBody(String name);
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @partyPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Papers'**
+  String get partyPapers;
+
+  /// No description provided for @showNid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showNid;
+
+  /// No description provided for @nidRevealLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'This look is kept in the log.'**
+  String get nidRevealLogged;
+
+  /// No description provided for @paperOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can open papers'**
+  String get paperOwnerOnly;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @deletePaperBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is deleted for good.'**
+  String get deletePaperBody;
+
+  /// No description provided for @paperDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper deleted'**
+  String get paperDeleted;
+
+  /// No description provided for @paperAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper added'**
+  String get paperAdded;
+
+  /// No description provided for @accessLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Who opened them'**
+  String get accessLog;
+
+  /// No description provided for @accessLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has opened the NID or papers yet.'**
+  String get accessLogEmpty;
+
+  /// No description provided for @accessLogNid.
+  ///
+  /// In en, this message translates to:
+  /// **'saw the NID number'**
+  String get accessLogNid;
+
+  /// No description provided for @accessLogDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'opened {name}'**
+  String accessLogDocument(String name);
+
+  /// No description provided for @neededForCreditMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed before credit: {fields}'**
+  String neededForCreditMissing(String fields);
+
+  /// No description provided for @partyInfoNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details needed for credit'**
+  String get partyInfoNeededTitle;
+
+  /// No description provided for @partyInfoNeededBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Before selling on credit to {name}, fill in: {fields}.'**
+  String partyInfoNeededBody(String name, String fields);
+
+  /// No description provided for @partyInfoNeededNoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner or a manager to fill them in.'**
+  String get partyInfoNeededNoEdit;
+
+  /// No description provided for @fillDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get fillDetails;
+
+  /// No description provided for @partySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Party details'**
+  String get partySettingsTitle;
+
+  /// No description provided for @partySettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What customers and suppliers carry beyond name and mobile'**
+  String get partySettingsHint;
+
+  /// No description provided for @partyFieldShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the form'**
+  String get partyFieldShown;
+
+  /// No description provided for @partyFieldNeededForCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed before credit'**
+  String get partyFieldNeededForCredit;
+
+  /// No description provided for @partyFieldNeededForCreditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A sale on credit or installment waits until it is filled'**
+  String get partyFieldNeededForCreditHint;
+
+  /// No description provided for @partyFieldPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print on memo and statement'**
+  String get partyFieldPrint;
+
+  /// No description provided for @partyFieldNeverPrints.
+  ///
+  /// In en, this message translates to:
+  /// **'The NID and papers never print'**
+  String get partyFieldNeverPrints;
+
+  /// No description provided for @partyFieldOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get partyFieldOff;
+
+  /// No description provided for @partyCustomFieldsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own fields ({count}/10)'**
+  String partyCustomFieldsCount(int count);
+
+  /// No description provided for @partyBuiltInFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made fields'**
+  String get partyBuiltInFields;
+
+  /// No description provided for @fieldTypeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get fieldTypeDate;
+
+  /// No description provided for @fieldTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or paper'**
+  String get fieldTypeFile;
+
+  /// No description provided for @fieldNamePartyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Shop name, Area'**
+  String get fieldNamePartyHint;
+
+  /// No description provided for @searchPartyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, mobile, NID or father\'s name'**
+  String get searchPartyHint;
+
+  /// No description provided for @partyEditFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Field: {name}'**
+  String partyEditFieldTitle(String name);
 }
 
 class _AppLocalizationsDelegate

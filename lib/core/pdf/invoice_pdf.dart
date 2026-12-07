@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 
 import '../../l10n/l10n.dart';
 import '../models/models.dart';
+import '../party_labels.dart';
 import '../utils/amount_words.dart';
 import '../utils/dates.dart';
 import '../utils/json.dart';
@@ -107,6 +108,7 @@ class _InvoiceView {
     required this.partyName,
     required this.phone,
     required this.address,
+    required this.partyLines,
     required this.lines,
     required this.totalQuantity,
     required this.subtotal,
@@ -147,6 +149,11 @@ class _InvoiceView {
       partyName: invoice.str('partyName', '—'),
       phone: invoice.strOrNull('customerPhone'),
       address: invoice.strOrNull('billingAddress'),
+      partyLines: [
+        for (final field in invoice.objList('partyPrintFields').map(PartyPrintField.fromJson))
+          if (field.value.trim().isNotEmpty)
+            '${partyFieldLabel(l10n, PartyFieldSetting(key: field.key, name: field.name))}: ${field.value}',
+      ],
       lines: lines,
       totalQuantity: roundQty(invoice.objList('items').fold<double>(0, (sum, line) => sum + line.qty('quantity'))),
       subtotal: invoice.money('subtotal'),
@@ -170,6 +177,10 @@ class _InvoiceView {
   final String partyName;
   final String? phone;
   final String? address;
+
+  /// The party's details the owner prints under their name: "Father's
+  /// name: Abdul Hamid" (API_CONTRACT 3.4). Never the NID or papers.
+  final List<String> partyLines;
   final List<_Line> lines;
   final Qty totalQuantity;
   final Money subtotal;
@@ -431,6 +442,7 @@ pw.Widget _sheetParty(PdfKit kit, _InvoiceView v, _Sheet m) {
           kit.text(v.partyName, size: m.body + 2.5, bold: true),
           if (v.phone != null) ...[pw.SizedBox(height: 2), kit.text(v.phone!, size: m.small)],
           if (v.address != null) ...[pw.SizedBox(height: 1), kit.text(v.address!, size: m.small, color: PdfInk.muted)],
+          for (final line in v.partyLines) ...[pw.SizedBox(height: 1), kit.text(line, size: m.small)],
         ]),
       ),
     ),
@@ -617,6 +629,7 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       kit.text(v.partyName, size: name, bold: true),
       if (v.phone != null) kit.text(v.phone!, size: base),
       if (v.address != null && !narrow) kit.text(v.address!, size: base),
+      for (final line in v.partyLines) kit.text(line, size: base),
       dashed(),
       pw.Row(children: [
         pw.Expanded(child: kit.text(l10n.pdfDescription, size: tiny + 0.5, bold: true)),

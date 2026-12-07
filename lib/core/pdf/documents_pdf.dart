@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 
 import '../../l10n/l10n.dart';
 import '../models/models.dart';
+import '../party_labels.dart';
 import '../utils/amount_words.dart';
 import '../utils/dates.dart';
 import '../utils/json.dart';
@@ -142,10 +143,23 @@ const _colAmount = 92.0;
 
 /// Account statement: recent activity plus the current balance, for sharing
 /// with a customer or supplier (FEATURES.md §5 "share statement (PDF)").
-Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {required String storeName, String? storeLogo}) async {
+Future<Uint8List> buildPartyStatementPdf(
+  Party party,
+  List<StatementRow> rows, {
+  required String storeName,
+  String? storeLogo,
+  List<PartyFieldSetting> partyFields = const [],
+}) async {
   final kit = await PdfKit.load();
   final logo = await loadPdfLogo(storeLogo);
   final l10n = currentL10n;
+  // The details the owner prints under the party's name, as on a memo
+  // (API_CONTRACT 3.4). Never the NID or papers.
+  final partyLines = [
+    for (final field in partyFields)
+      if (field.on && field.printOnMemo)
+        if (party.extra.printValue(field) case final value?) '${partyFieldLabel(l10n, field)}: $value',
+  ];
   final balanceLabel = !party.hasDue && !party.inAdvance
       ? l10n.balance
       : party.hasDue
@@ -190,6 +204,7 @@ Future<Uint8List> buildPartyStatementPdf(Party party, List<StatementRow> rows, {
               kit.text(party.name, size: 13, bold: true),
               if (party.phone != null) kit.text(party.phone!, size: 10),
               if (party.address != null) kit.text(party.address!, size: 10, color: PdfInk.muted),
+              for (final line in partyLines) kit.text(line, size: 10),
             ]),
           ),
           pw.SizedBox(width: 16),

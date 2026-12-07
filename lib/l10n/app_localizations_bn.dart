@@ -7362,4 +7362,213 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get itemMoreInfoHint =>
       'ছবি, বারকোড, কেনা দাম, একক, ধরন ইত্যাদি। কোনোটাই বাধ্যতামূলক নয়।';
+
+  @override
+  String partyMoreInfoHint(String fields) {
+    return 'ঠিকানা, আগের হিসাব, $fields। কোনোটাই বাধ্যতামূলক নয়।';
+  }
+
+  @override
+  String get partyMoreInfoHintPlain =>
+      'ঠিকানা, আগের হিসাব, ইমেইল, ছবি। কোনোটাই বাধ্যতামূলক নয়।';
+
+  @override
+  String get partyFieldFatherName => 'বাবার নাম';
+
+  @override
+  String get partyFieldNid => 'NID নম্বর';
+
+  @override
+  String get partyFieldNidPhoto => 'NID-এর ছবি';
+
+  @override
+  String get partyFieldGuarantor => 'জামিনদার';
+
+  @override
+  String get partyFieldOtherPapers => 'অন্য কাগজপত্র';
+
+  @override
+  String get guarantorName => 'জামিনদারের নাম';
+
+  @override
+  String get guarantorPhone => 'জামিনদারের মোবাইল';
+
+  @override
+  String get guarantorRelation => 'সম্পর্ক';
+
+  @override
+  String get guarantorRelationHint => 'যেমন: ভাই';
+
+  @override
+  String get nidHelp => '১০, ১৩ বা ১৭ সংখ্যার';
+
+  @override
+  String get nidInvalid => 'NID নম্বর ১০, ১৩ বা ১৭ সংখ্যার হয়';
+
+  @override
+  String get nidSavedOwnerOnly => 'সেভ করা NID শুধু মালিক বদলাতে পারবেন';
+
+  @override
+  String get nidChange => 'বদলান';
+
+  @override
+  String get nidWillBeRemoved => 'সেভ করলে মুছে যাবে';
+
+  @override
+  String get nidFront => 'সামনের দিক';
+
+  @override
+  String get nidBack => 'পেছনের দিক';
+
+  @override
+  String get paperSaved => 'সেভ করা আছে';
+
+  @override
+  String get paperOwnerReplaces => 'বদলাতে পারবেন শুধু মালিক';
+
+  @override
+  String get paperNew => 'নতুন, সেভ করলে উঠবে';
+
+  @override
+  String get addPaper => 'কাগজ যোগ করুন';
+
+  @override
+  String get paperPdf => 'PDF ফাইল';
+
+  @override
+  String get paperName => 'কাগজের নাম';
+
+  @override
+  String get paperNameHint => 'যেমন: ট্রেড লাইসেন্স';
+
+  @override
+  String get paperTooLarge => 'ফাইল ৫ MB-এর কম হতে হবে';
+
+  @override
+  String get papersMax => 'একজনের সর্বোচ্চ ১০টা কাগজ রাখা যায়';
+
+  @override
+  String papersUploadFailed(int count) {
+    return '$countটা কাগজ ওঠেনি। পার্টির পাতা থেকে আবার দিন।';
+  }
+
+  @override
+  String get nidInUseTitle => 'এই NID আরেকজনেরও আছে';
+
+  @override
+  String nidInUseBody(String name) {
+    return '$name-এর সাথেও এই NID নম্বর দেওয়া আছে। তবুও সেভ করবেন?';
+  }
+
+  @override
+  String get saveAnyway => 'তবুও সেভ করুন';
+
+  @override
+  String get partyPapers => 'কাগজপত্র';
+
+  @override
+  String get showNid => 'দেখুন';
+
+  @override
+  String get nidRevealLogged => 'দেখার কথাটা লগে রাখা হলো।';
+
+  @override
+  String get paperOwnerOnly => 'কাগজ খুলতে পারেন শুধু মালিক';
+
+  @override
+  String get openInBrowser => 'ব্রাউজারে খুলুন';
+
+  @override
+  String get deletePaperBody => 'ফাইলটা একেবারে মুছে যাবে।';
+
+  @override
+  String get paperDeleted => 'কাগজ মুছে ফেলা হলো';
+
+  @override
+  String get paperAdded => 'কাগজ যোগ হলো';
+
+  @override
+  String get accessLog => 'কে দেখেছে';
+
+  @override
+  String get accessLogEmpty => 'এখনো কেউ NID বা কাগজ খোলেনি।';
+
+  @override
+  String get accessLogNid => 'NID নম্বর দেখেছেন';
+
+  @override
+  String accessLogDocument(String name) {
+    return '$name খুলেছেন';
+  }
+
+  @override
+  String neededForCreditMissing(String fields) {
+    return 'বাকির আগে লাগবে: $fields';
+  }
+
+  @override
+  String get partyInfoNeededTitle => 'বাকির জন্য তথ্য লাগবে';
+
+  @override
+  String partyInfoNeededBody(String name, String fields) {
+    return '$name-কে বাকিতে দেওয়ার আগে এগুলো দিন: $fields।';
+  }
+
+  @override
+  String get partyInfoNeededNoEdit =>
+      'মালিক বা ম্যানেজারকে তথ্যগুলো দিতে বলুন।';
+
+  @override
+  String get fillDetails => 'তথ্য দিন';
+
+  @override
+  String get partySettingsTitle => 'পার্টির তথ্য';
+
+  @override
+  String get partySettingsHint =>
+      'নাম-মোবাইলের বাইরে কাস্টমার ও মহাজনের কী তথ্য রাখবেন';
+
+  @override
+  String get partyFieldShown => 'ফর্মে দেখাবে';
+
+  @override
+  String get partyFieldNeededForCredit => 'বাকির আগে লাগবে';
+
+  @override
+  String get partyFieldNeededForCreditHint =>
+      'এটা না দিলে বাকি বা কিস্তিতে বিক্রি হবে না';
+
+  @override
+  String get partyFieldPrint => 'মেমো ও স্টেটমেন্টে ছাপা হবে';
+
+  @override
+  String get partyFieldNeverPrints => 'NID আর কাগজপত্র কখনো ছাপা হয় না';
+
+  @override
+  String get partyFieldOff => 'বন্ধ';
+
+  @override
+  String partyCustomFieldsCount(int count) {
+    return 'নিজের ঘর ($count/১০)';
+  }
+
+  @override
+  String get partyBuiltInFields => 'আগে থেকে দেওয়া ঘর';
+
+  @override
+  String get fieldTypeDate => 'তারিখ';
+
+  @override
+  String get fieldTypeFile => 'ছবি বা কাগজ';
+
+  @override
+  String get fieldNamePartyHint => 'যেমন: দোকানের নাম, এলাকা';
+
+  @override
+  String get searchPartyHint => 'নাম, মোবাইল, NID বা বাবার নাম';
+
+  @override
+  String partyEditFieldTitle(String name) {
+    return 'ঘর: $name';
+  }
 }

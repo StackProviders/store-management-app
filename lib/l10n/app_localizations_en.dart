@@ -7559,4 +7559,213 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get itemMoreInfoHint =>
       'Photo, barcode, cost, unit, category and the rest. All optional.';
+
+  @override
+  String partyMoreInfoHint(String fields) {
+    return 'Address, opening balance, $fields. All optional.';
+  }
+
+  @override
+  String get partyMoreInfoHintPlain =>
+      'Address, opening balance, email, photo. All optional.';
+
+  @override
+  String get partyFieldFatherName => 'Father\'s name';
+
+  @override
+  String get partyFieldNid => 'NID number';
+
+  @override
+  String get partyFieldNidPhoto => 'NID photo';
+
+  @override
+  String get partyFieldGuarantor => 'Guarantor';
+
+  @override
+  String get partyFieldOtherPapers => 'Other papers';
+
+  @override
+  String get guarantorName => 'Guarantor\'s name';
+
+  @override
+  String get guarantorPhone => 'Guarantor\'s mobile';
+
+  @override
+  String get guarantorRelation => 'Relation';
+
+  @override
+  String get guarantorRelationHint => 'e.g. Brother';
+
+  @override
+  String get nidHelp => '10, 13 or 17 digits';
+
+  @override
+  String get nidInvalid => 'An NID number has 10, 13 or 17 digits';
+
+  @override
+  String get nidSavedOwnerOnly => 'Only the owner can change a saved NID';
+
+  @override
+  String get nidChange => 'Change';
+
+  @override
+  String get nidWillBeRemoved => 'Will be removed when you save';
+
+  @override
+  String get nidFront => 'Front';
+
+  @override
+  String get nidBack => 'Back';
+
+  @override
+  String get paperSaved => 'Saved';
+
+  @override
+  String get paperOwnerReplaces => 'Only the owner can replace it';
+
+  @override
+  String get paperNew => 'New, goes up when you save';
+
+  @override
+  String get addPaper => 'Add paper';
+
+  @override
+  String get paperPdf => 'PDF file';
+
+  @override
+  String get paperName => 'Name of the paper';
+
+  @override
+  String get paperNameHint => 'e.g. Trade licence';
+
+  @override
+  String get paperTooLarge => 'A file must be under 5 MB';
+
+  @override
+  String get papersMax => 'A party can keep up to 10 papers';
+
+  @override
+  String papersUploadFailed(int count) {
+    return '$count papers didn\'t go up. Add them again from the party\'s page.';
+  }
+
+  @override
+  String get nidInUseTitle => 'Same NID on another party';
+
+  @override
+  String nidInUseBody(String name) {
+    return '$name has this NID number too. Save anyway?';
+  }
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String get partyPapers => 'Papers';
+
+  @override
+  String get showNid => 'Show';
+
+  @override
+  String get nidRevealLogged => 'This look is kept in the log.';
+
+  @override
+  String get paperOwnerOnly => 'Only the owner can open papers';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get deletePaperBody => 'The file is deleted for good.';
+
+  @override
+  String get paperDeleted => 'Paper deleted';
+
+  @override
+  String get paperAdded => 'Paper added';
+
+  @override
+  String get accessLog => 'Who opened them';
+
+  @override
+  String get accessLogEmpty => 'Nobody has opened the NID or papers yet.';
+
+  @override
+  String get accessLogNid => 'saw the NID number';
+
+  @override
+  String accessLogDocument(String name) {
+    return 'opened $name';
+  }
+
+  @override
+  String neededForCreditMissing(String fields) {
+    return 'Needed before credit: $fields';
+  }
+
+  @override
+  String get partyInfoNeededTitle => 'Details needed for credit';
+
+  @override
+  String partyInfoNeededBody(String name, String fields) {
+    return 'Before selling on credit to $name, fill in: $fields.';
+  }
+
+  @override
+  String get partyInfoNeededNoEdit =>
+      'Ask the owner or a manager to fill them in.';
+
+  @override
+  String get fillDetails => 'Fill in';
+
+  @override
+  String get partySettingsTitle => 'Party details';
+
+  @override
+  String get partySettingsHint =>
+      'What customers and suppliers carry beyond name and mobile';
+
+  @override
+  String get partyFieldShown => 'Show in the form';
+
+  @override
+  String get partyFieldNeededForCredit => 'Needed before credit';
+
+  @override
+  String get partyFieldNeededForCreditHint =>
+      'A sale on credit or installment waits until it is filled';
+
+  @override
+  String get partyFieldPrint => 'Print on memo and statement';
+
+  @override
+  String get partyFieldNeverPrints => 'The NID and papers never print';
+
+  @override
+  String get partyFieldOff => 'Off';
+
+  @override
+  String partyCustomFieldsCount(int count) {
+    return 'Your own fields ($count/10)';
+  }
+
+  @override
+  String get partyBuiltInFields => 'Ready-made fields';
+
+  @override
+  String get fieldTypeDate => 'Date';
+
+  @override
+  String get fieldTypeFile => 'Photo or paper';
+
+  @override
+  String get fieldNamePartyHint => 'e.g. Shop name, Area';
+
+  @override
+  String get searchPartyHint => 'Name, mobile, NID or father\'s name';
+
+  @override
+  String partyEditFieldTitle(String name) {
+    return 'Field: $name';
+  }
 }

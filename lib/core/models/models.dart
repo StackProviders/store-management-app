@@ -2,8 +2,10 @@ import '../shop_types.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
 import 'billing.dart';
+import 'party_fields.dart';
 
 export 'billing.dart';
+export 'party_fields.dart';
 
 /// Page of a list endpoint: `{ data: [...], meta: { total, limit, offset, hasMore } }`.
 class PageResult<T> {
@@ -625,10 +627,16 @@ class StoreContext {
     this.branch,
     this.shopProfile,
     this.modules,
+    this.partySettings,
   });
 
   final String id;
   final String name;
+
+  /// The fields customers and suppliers carry beyond name and phone
+  /// (API_CONTRACT 3.4). Null from a server that predates them, where the
+  /// party form and page show none.
+  final PartySettings? partySettings;
 
   /// The kind of shop. Null until the owner picks one (a store from before
   /// types: API_CONTRACT 3.3), which Home asks once.
@@ -715,8 +723,16 @@ class StoreContext {
       branch: json.objOrNull('branch') == null ? null : StoreBranchInfo.fromJson(json.obj('branch')),
       shopProfile: ShopProfile.fromJson(json['shopProfile']),
       modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
+      partySettings: json.objOrNull('partySettings') == null ? null : PartySettings.fromJson(json.obj('partySettings')),
     );
   }
+
+  /// The fields that are on for a [type] of party, in the owner's order.
+  List<PartyFieldSetting> partyFields(String type) => [...?partySettings?.forType(type).where((f) => f.on)];
+
+  /// Only the owner sees a whole NID number, opens papers and changes a
+  /// saved NID (API_CONTRACT 3.4). Not a platform admin working in the store.
+  bool get ownsPartyPapers => isOwner && !adminAccess;
 
   /// The only way UI decides what to show. Never compare role names in widgets.
   bool can(String resource, String action) => permissions[resource]?.contains(action) ?? false;
@@ -1176,6 +1192,7 @@ class Party {
     this.email,
     this.address,
     this.updatedAt,
+    this.extra = PartyExtra.empty,
   });
 
   final String id;
@@ -1188,6 +1205,10 @@ class Party {
   final String? email;
   final String? address;
   final DateTime? updatedAt;
+
+  /// Father's name, NID, guarantor, the owner's own fields and papers
+  /// (API_CONTRACT 3.4). Empty from a server that predates them.
+  final PartyExtra extra;
 
   bool get isCustomer => type == 'customer';
 
@@ -1222,6 +1243,7 @@ class Party {
       email: contact.strOrNull('email'),
       address: contact.strOrNull('address'),
       updatedAt: json.date('updatedAt'),
+      extra: json.objOrNull('extra') == null ? PartyExtra.empty : PartyExtra.fromJson(json.obj('extra')),
     );
   }
 

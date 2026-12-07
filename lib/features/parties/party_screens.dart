@@ -10,6 +10,7 @@ import '../../app/shell.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
@@ -28,6 +29,8 @@ import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 import 'customer_after_sales.dart';
 import 'party_directory.dart';
+import 'party_extra_form.dart';
+import 'party_papers_section.dart';
 import 'supplier_units_section.dart';
 
 /// "Customer" / "Supplier" in the app language.
@@ -172,7 +175,7 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTicker
         Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
           child: SearchField(
-            hint: l10n.searchNameOrPhone,
+            hint: ref.watch(storeProvider)?.partySettings == null ? l10n.searchNameOrPhone : l10n.searchPartyHint,
             onChanged: (v) => setState(() => _search[index] = v),
             // In the box rather than at the end of the chips, where a phone
             // has already scrolled it off the screen. Tinted while an order
@@ -220,7 +223,14 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTicker
       return const SkeletonList();
     }
 
-    final shown = filterParties(all, filter: filter, query: search, sort: _sort);
+    var shown = filterParties(all, filter: filter, query: search, sort: _sort);
+    // A whole NID number is looked up on the server, which alone has it.
+    final nid = nidQuery(search);
+    if (nid != null) {
+      final found = ref.watch(partyNidSearchProvider((type, nid))).value ?? const <Party>[];
+      final listed = {for (final p in shown) p.id};
+      shown = [...shown, for (final p in found) if (!listed.contains(p.id) && filter.matches(p)) p];
+    }
     if (shown.isEmpty) {
       final none = all.isEmpty;
       final clear = filter == PartyBalanceFilter.due && search.isEmpty;
@@ -565,6 +575,7 @@ class PartyDetailScreen extends ConsumerWidget {
                   ]),
                 ),
               ],
+              PartyPapersSection(party: p, onChanged: () => ref.invalidate(partyDetailProvider(id))),
               PartyDueSmsCard(party: p),
               if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),
               if (!p.isCustomer && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
@@ -629,6 +640,7 @@ class PartyDetailScreen extends ConsumerWidget {
         rows.map(StatementRow.fromJson).toList(),
         storeName: store?.name ?? 'Store',
         storeLogo: store?.logo,
+        partyFields: store?.partySettings?.forType(party.type) ?? const [],
       );
     });
     if (bytes != null) await sharePdfBytes(bytes, 'statement-${pdfFileSlug(party.name)}.pdf');
@@ -654,6 +666,9 @@ class PartyDetailScreen extends ConsumerWidget {
 // ── Form ───────────────────────────────────────────────────────────────────
 
 /// Create (returns the new [Party] via pop) or edit.
+///
+/// Name and mobile up front; the rest, the party's details and papers
+/// included (plan step 2), under "More details".
 class PartyFormScreen extends ConsumerStatefulWidget {
   const PartyFormScreen({super.key, this.editId, this.initialType = 'customer'});
   final String? editId;
@@ -676,8 +691,22 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   bool _loading = false;
   Map<String, String> _errors = {};
   final _key = IdempotencyKey();
+  final _extra = PartyExtraDraft();
+
+  /// "More details" is open: always while editing, where what is there
+  /// should be seen.
+  late bool _moreOpen = _isEdit;
 
   bool get _isEdit => widget.editId != null;
+
+  /// The details this kind of party carries in this store, in the owner's order.
+  List<PartyFieldSetting> get _fields => ref.read(storeProvider)?.partyFields(_type) ?? const [];
+
+  @override
+  void dispose() {
+    _extra.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -690,15 +719,17 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   }
 
   @override
-  Object? formFingerprint() => _body();
+  Object? formFingerprint() => [_body(), _extra.fingerprint(_fields)];
 
-  Map<String, dynamic> _body() => {
+  Map<String, dynamic> _body({bool allowSameNid = false}) => {
         'type': _type,
         'name': _name.text.trim(),
         'image': _image.isEmpty ? null : _image.first,
         'contactInfo': {'phone': _phone.text.trim(), 'email': _email.text.trim(), 'address': _address.text.trim()},
         'balance': jsonNumber(roundMoney(parseDecimal(_balance.text) ?? 0)),
         'status': _status,
+        'extra': ?_extra.body(_fields),
+        if (allowSameNid) 'allowSameNid': true,
       };
 
   Future<void> _load() async {
@@ -713,6 +744,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
       _type = p.type;
       _status = p.status;
       _image = p.image == null ? [] : [p.image!];
+      _extra.load(p.extra);
       rememberPristine();
     } catch (error) {
       if (mounted) showError(context, error);
@@ -720,25 +752,63 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool allowSameNid = false}) async {
     setState(() => _errors = {});
-    if (!_form.currentState!.validate()) return;
-    final body = _body();
+    if (!_form.currentState!.validate()) {
+      // A problem in the closed part would otherwise go unseen.
+      if (!_moreOpen) setState(() => _moreOpen = true);
+      return;
+    }
+    final body = _body(allowSameNid: allowSameNid);
     final api = ref.read(apiClientProvider);
+    ApiException? sameNid;
+    var failedPapers = 0;
     final result = await runWithProgress<Party?>(
       context,
       () async {
-        if (_isEdit) {
-          return Party.fromJson(Json.from(await api.patch('/parties/${widget.editId}', body: body) as Map));
+        Party party;
+        try {
+          party = _isEdit
+              ? Party.fromJson(Json.from(await api.patch('/parties/${widget.editId}', body: body) as Map))
+              : Party.fromJson(Json.from(await api.create('/parties', body, idempotencyKey: _key.forBody(body)) as Map));
+        } on ApiException catch (error) {
+          // Another party has this NID: a warning, asked below (API_CONTRACT 3.4).
+          if (error.code != 'NID_IN_USE') rethrow;
+          sameNid = error;
+          return null;
         }
-        return Party.fromJson(Json.from(await api.create('/parties', body, idempotencyKey: _key.forBody(body)) as Map));
+        // Papers need the party saved first.
+        if (_extra.pending.isNotEmpty) {
+          failedPapers = await uploadPapers(api, party.id, _extra.pending);
+          _extra.pending.clear();
+        }
+        return party;
       },
-      onFieldErrors: (errors) => setState(() => _errors = errors),
+      onFieldErrors: (errors) => setState(() {
+        _errors = errors;
+        if (errors.keys.any((k) => k.startsWith('extra.') || k.startsWith('contactInfo.'))) _moreOpen = true;
+      }),
     );
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    if (sameNid != null) {
+      final l10n = context.l10n;
+      final again = await confirmAction(
+        context,
+        title: l10n.nidInUseTitle,
+        message: l10n.nidInUseBody(sameNid!.details['partyName']?.toString() ?? ''),
+        confirmLabel: l10n.saveAnyway,
+      );
+      if (again && mounted) await _save(allowSameNid: true);
+      return;
+    }
+    if (result == null) return;
     markSaved();
     ref.notifyChanged(['parties']);
-    showSuccess(context, _isEdit ? context.l10n.saved : context.l10n.partyAdded(result.name));
+    if (failedPapers > 0) {
+      showInfo(context, context.l10n.papersUploadFailed(failedPapers));
+    } else {
+      showSuccess(context, _isEdit ? context.l10n.saved : context.l10n.partyAdded(result.name));
+    }
     context.pop(result);
   }
 
@@ -748,6 +818,8 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   Widget _buildForm(BuildContext context) {
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final l10n = context.l10n;
+    final store = ref.watch(storeProvider);
+    final fields = store?.partyFields(_type) ?? const <PartyFieldSetting>[];
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l10n.editParty : l10n.newParty)),
       body: Form(
@@ -764,8 +836,6 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
               onSelectionChanged: (s) => setState(() => _type = s.first),
             ),
             const SizedBox(height: Insets.lg),
-            PhotoPickerField(urls: _image, purpose: 'parties', maxPhotos: 1, label: l10n.photo, onChanged: (v) => setState(() => _image = v)),
-            const SizedBox(height: Insets.lg),
             AppTextField(
               controller: _name,
               label: l10n.name,
@@ -776,44 +846,103 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
             ),
             const SizedBox(height: Insets.md),
             AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
-            const SizedBox(height: Insets.md),
-            AppTextField(
-              controller: _email,
-              label: l10n.email,
-              keyboardType: TextInputType.emailAddress,
-              textCapitalization: TextCapitalization.none,
-              prefixIcon: AppIcons.mail,
-              validator: optionalEmail,
-              errorText: _errors['contactInfo.email'],
+            const SizedBox(height: Insets.lg),
+            _MoreDetailsToggle(
+              open: _moreOpen,
+              hint: fields.isEmpty
+                  ? l10n.partyMoreInfoHintPlain
+                  : l10n.partyMoreInfoHint(fields.take(4).map((f) => partyFieldLabel(l10n, f)).join(', ')),
+              onTap: () => setState(() => _moreOpen = !_moreOpen),
             ),
-            const SizedBox(height: Insets.md),
-            AppTextField(controller: _address, label: l10n.address, maxLines: 2, prefixIcon: AppIcons.place),
-            const SizedBox(height: Insets.md),
-            TextFormField(
-              controller: _balance,
-              keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
-              // An opening balance may be negative (an advance) and may carry
-              // paisa, and a Bangla keyboard types ০-৯; all of it arrives as
-              // digits this can parse.
-              inputFormatters: [DigitsInputFormatter.moneySigned, LengthLimitingTextInputFormatter(15)],
-              decoration: InputDecoration(
-                labelText: _isEdit ? l10n.balance : l10n.openingBalance,
-                prefixText: '৳ ',
-                helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
+            // Kept in the tree while closed, so its fields still validate
+            // and a value typed before closing is still sent.
+            Offstage(
+              offstage: !_moreOpen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: Insets.lg),
+                  AppTextField(controller: _address, label: l10n.address, maxLines: 2, prefixIcon: AppIcons.place),
+                  if (fields.isNotEmpty) ...[
+                    const SizedBox(height: Insets.md),
+                    PartyExtraFields(
+                      draft: _extra,
+                      fields: fields,
+                      ownsPapers: store?.ownsPartyPapers ?? false,
+                      errors: _errors,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ],
+                  const SizedBox(height: Insets.md),
+                  TextFormField(
+                    controller: _balance,
+                    keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                    // An opening balance may be negative (an advance) and may carry
+                    // paisa, and a Bangla keyboard types ০-৯; all of it arrives as
+                    // digits this can parse.
+                    inputFormatters: [DigitsInputFormatter.moneySigned, LengthLimitingTextInputFormatter(15)],
+                    decoration: InputDecoration(
+                      labelText: _isEdit ? l10n.balance : l10n.openingBalance,
+                      prefixText: '৳ ',
+                      helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
+                    ),
+                    validator: (v) => (v ?? '').trim().isEmpty || parseDecimal(v!) != null ? null : l10n.enterAmount,
+                  ),
+                  const SizedBox(height: Insets.md),
+                  AppTextField(
+                    controller: _email,
+                    label: l10n.email,
+                    keyboardType: TextInputType.emailAddress,
+                    textCapitalization: TextCapitalization.none,
+                    prefixIcon: AppIcons.mail,
+                    validator: optionalEmail,
+                    errorText: _errors['contactInfo.email'],
+                  ),
+                  const SizedBox(height: Insets.md),
+                  PhotoPickerField(urls: _image, purpose: 'parties', maxPhotos: 1, label: l10n.photo, onChanged: (v) => setState(() => _image = v)),
+                  const SizedBox(height: Insets.md),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.statusActive),
+                    value: _status == 'active',
+                    onChanged: (v) => setState(() => _status = v ? 'active' : 'inactive'),
+                  ),
+                ],
               ),
-              validator: (v) => (v ?? '').trim().isEmpty || parseDecimal(v!) != null ? null : l10n.enterAmount,
-            ),
-            const SizedBox(height: Insets.md),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.statusActive),
-              value: _status == 'active',
-              onChanged: (v) => setState(() => _status = v ? 'active' : 'inactive'),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: BottomActionBar(child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.save : l10n.addParty))),
+      bottomNavigationBar: BottomActionBar(child: FilledButton(onPressed: () => _save(), child: Text(_isEdit ? l10n.save : l10n.addParty))),
+    );
+  }
+}
+
+/// The row that opens the form's "More details": the party's address,
+/// opening balance, details and papers.
+class _MoreDetailsToggle extends StatelessWidget {
+  const _MoreDetailsToggle({required this.open, required this.hint, required this.onTap});
+
+  final bool open;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+      child: Row(children: [
+        Icon(AppIcons.moreHoriz, color: context.colors.primary),
+        const SizedBox(width: Insets.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.l10n.itemMoreInfo, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(hint, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+          ]),
+        ),
+        Icon(open ? AppIcons.expandLess : AppIcons.expandMore),
+      ]),
     );
   }
 }

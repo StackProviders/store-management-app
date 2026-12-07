@@ -305,8 +305,10 @@ class ApiClient {
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
-  Future<List<Json>> getList(String path, {Map<String, dynamic>? query, bool noStore = false}) async {
-    final data = await _send('GET', path, query: query, noStore: noStore);
+  /// [cache] false reads fresh past the HTTP cache, for a list the store's
+  /// change counters don't follow (a party's access log).
+  Future<List<Json>> getList(String path, {Map<String, dynamic>? query, bool noStore = false, bool cache = true}) async {
+    final data = await _send('GET', path, query: query, noStore: noStore, cache: cache);
     if (data is List) {
       return data.whereType<Map<dynamic, dynamic>>().map((e) => Map<String, dynamic>.from(e)).toList();
     }
@@ -427,6 +429,20 @@ class ApiClient {
     final url = json.strOrNull('url');
     if (url == null) throw ApiException(code: 'UPLOAD_FAILED', message: currentL10n.errUploadFailed);
     return url;
+  }
+
+  /// Adds a paper to a saved party (API_CONTRACT 3.4): an NID side ([slot]
+  /// `front` or `back`), a page of other papers, or a file field the owner
+  /// added. A photo is shrunk before it gets here. Returns the party.
+  Future<Json> uploadPartyDocument(String partyId, XFile file, {required String field, String? slot, String? name}) async {
+    final form = FormData.fromMap({
+      'field': field,
+      'slot': ?slot,
+      if ((name ?? '').trim().isNotEmpty) 'name': name!.trim(),
+      'file': await _multipartFile(file, file.name),
+    });
+    final data = await _send('POST', '/parties/$partyId/documents', body: form, receiveTimeout: const Duration(seconds: 90));
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
   /// Photo search (multipart `image`). Returns `[{ item: ItemSummary, score }]`.

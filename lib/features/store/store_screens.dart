@@ -201,6 +201,21 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                 SettingsRow(icon: AppIcons.filter, iconColor: s.violet, title: l10n.itemSettings, onTap: () => open('/item-settings')),
             ],
           ),
+          // What customers and suppliers carry beyond name and mobile
+          // (API_CONTRACT 3.4); an older server has no such settings.
+          if (canEdit && store.partySettings != null)
+            SettingsSection(
+              title: l10n.navParties,
+              children: [
+                SettingsRow(
+                  icon: AppIcons.badge,
+                  iconColor: AppColors.teal,
+                  title: l10n.partySettingsTitle,
+                  subtitle: l10n.partySettingsHint,
+                  onTap: () => open('/party-settings'),
+                ),
+              ],
+            ),
           SettingsSection(
             title: l10n.invoicesAndMessages,
             children: [

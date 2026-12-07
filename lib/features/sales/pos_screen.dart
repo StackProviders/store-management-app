@@ -15,6 +15,7 @@ import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
@@ -945,15 +946,29 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   Future<void> _submit(Map<String, dynamic> body, {bool sendSms = false}) async {
     final api = ref.read(apiClientProvider);
+    ApiException? infoNeeded;
     final id = await runWithProgress<String?>(context, () async {
       if (_isEdit) {
         await api.patch('/sales/${widget.editId}', body: body);
         return widget.editId;
       }
-      final created = await api.create('/sales', body, idempotencyKey: _saveKey.forBody(body)) as Map;
-      return created['id']?.toString();
+      try {
+        final created = await api.create('/sales', body, idempotencyKey: _saveKey.forBody(body)) as Map;
+        return created['id']?.toString();
+      } on ApiException catch (error) {
+        // A sale on credit to a customer missing what the owner marked
+        // "needed before credit" (API_CONTRACT 3.4): said below, the cart kept.
+        if (error.code != 'PARTY_INFO_NEEDED') rethrow;
+        infoNeeded = error;
+        return null;
+      }
     });
-    if (id == null || !mounted) return;
+    if (!mounted) return;
+    if (infoNeeded != null) {
+      await _askPartyInfo(infoNeeded!);
+      return;
+    }
+    if (id == null) return;
     ref.notifyChanged(['sales', 'items', 'parties', 'payments']);
     unawaited(ref.read(catalogProvider.notifier).sync());
     if (_isEdit) {
@@ -997,6 +1012,35 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       // customer ends up with two messages about one bill.
       smsSent: smsSent || body['notifyCustomerOnDue'] == true,
     );
+  }
+
+  /// Names what the customer's details still lack and, for someone who may
+  /// edit parties, opens their form at "More details".
+  Future<void> _askPartyInfo(ApiException error) async {
+    final l10n = context.l10n;
+    final store = ref.read(storeProvider);
+    final partyId = error.details['partyId']?.toString() ?? _party?.id;
+    final keys = [for (final k in (error.details['fields'] as List?) ?? const []) k.toString()];
+    final fields = store?.partySettings?.customer ?? const <PartyFieldSetting>[];
+    final names = [
+      for (final key in keys) partyFieldLabel(l10n, fields.where((f) => f.key == key).firstOrNull ?? PartyFieldSetting(key: key, name: key)),
+    ].join(', ');
+    final canEdit = partyId != null && (store?.can('parties', 'update') ?? false);
+    final fill = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(AppIcons.badge),
+        title: Text(l10n.partyInfoNeededTitle),
+        content: Text([l10n.partyInfoNeededBody(_party?.name ?? l10n.customer, names), if (!canEdit) l10n.partyInfoNeededNoEdit].join('\n\n')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(canEdit ? l10n.cancel : l10n.ok)),
+          if (canEdit) FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.fillDetails)),
+        ],
+      ),
+    );
+    if (fill != true || !mounted) return;
+    await context.push('/parties/$partyId/edit');
+    // The cart is still here: the cashier checks out again.
   }
 
   Future<void> _showSuccess(
