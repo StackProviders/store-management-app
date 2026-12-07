@@ -14,6 +14,7 @@ import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/auth/otp_screen.dart';
+import '../features/auth/phone_prompts.dart';
 import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/billing/billing_screen.dart';
@@ -62,7 +63,12 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(Ref ref) {
     ref.listen(sessionProvider, (previous, next) {
-      if (previous?.status != next.status || previous?.activeStoreId != next.activeStoreId) notifyListeners();
+      if (previous?.status != next.status ||
+          previous?.activeStoreId != next.activeStoreId ||
+          previous?.needsName != next.needsName ||
+          previous?.askPhone != next.askPhone) {
+        notifyListeners();
+      }
     });
     ref.listen(appLockProvider.select((s) => s.locked), (_, _) => notifyListeners());
     ref.listen(appGateProvider.select((s) => s.reason), (_, _) => notifyListeners());
@@ -71,19 +77,31 @@ class _RouterRefresh extends ChangeNotifier {
 
 /// Where the router sends a location given the app state
 /// (docs/ARCHITECTURE.md §5). Pure so it can be unit tested.
-String? appRedirect({required String location, required SessionStatus session, required bool locked, required bool blocked}) {
+String? appRedirect({
+  required String location,
+  required SessionStatus session,
+  required bool locked,
+  required bool blocked,
+  bool needsName = false,
+  bool askPhone = false,
+}) {
   if (blocked) return location == '/blocked' ? null : '/blocked';
   final onAuth = location == '/welcome' || location == '/otp';
   if (session == SessionStatus.signedOut) return onAuth ? null : '/welcome';
   if (locked) return location == '/lock' ? null : '/lock';
+  // Plan step 3: a new account by number gives its name first, then an
+  // account without a number is asked for one once.
+  if (needsName) return location == '/your-name' ? null : '/your-name';
+  final addingPhone = location.startsWith('/add-phone');
+  if (askPhone) return addingPhone ? null : '/add-phone';
   if (session == SessionStatus.needsStore) {
     // The admin console is store-less by nature, and a platform admin may own
     // no shop at all: sending them to the store picker would leave them with
     // nowhere to go (API_CONTRACT 16).
-    final allowed = location.startsWith('/stores') || location.startsWith('/invitations') || location.startsWith('/admin');
+    final allowed = location.startsWith('/stores') || location.startsWith('/invitations') || location.startsWith('/admin') || addingPhone;
     return allowed ? null : '/stores';
   }
-  if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked') return '/home';
+  if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked' || location == '/your-name') return '/home';
   return null;
 }
 
@@ -132,16 +150,35 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/home',
     refreshListenable: refresh,
-    redirect: (context, state) => appRedirect(
-      location: state.matchedLocation,
-      session: ref.read(sessionProvider).status,
-      locked: ref.read(appLockProvider).locked,
-      blocked: ref.read(appGateProvider).blocked,
-    ),
+    redirect: (context, state) {
+      final session = ref.read(sessionProvider);
+      return appRedirect(
+        location: state.matchedLocation,
+        session: session.status,
+        locked: ref.read(appLockProvider).locked,
+        blocked: ref.read(appGateProvider).blocked,
+        needsName: session.needsName,
+        askPhone: session.askPhone,
+      );
+    },
     routes: [
       GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
-      GoRoute(path: '/otp', builder: (_, state) => OtpScreen(email: state.uri.queryParameters['email'] ?? '')),
+      GoRoute(
+        path: '/otp',
+        builder: (_, state) => OtpScreen(email: state.uri.queryParameters['email'] ?? '', phone: state.uri.queryParameters['phone'] ?? ''),
+      ),
+      GoRoute(path: '/your-name', builder: (_, _) => const YourNameScreen()),
+      GoRoute(
+        path: '/add-phone',
+        builder: (_, _) => const AddPhoneScreen(),
+        routes: [
+          GoRoute(
+            path: 'code',
+            builder: (_, state) => OtpScreen(phone: state.uri.queryParameters['phone'] ?? '', addingPhone: true),
+          ),
+        ],
+      ),
       GoRoute(path: '/lock', builder: (_, _) => const LockScreen()),
       GoRoute(path: '/stores', builder: (_, _) => const StorePickerScreen()),
       _page('/stores/switch', (_) => const StorePickerScreen(switching: true)),

@@ -557,6 +557,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'প্রথম দোকান তৈরি করুন, অথবা দোকান মালিককে আপনার ইমেইলে আমন্ত্রণ পাঠাতে বলুন।';
 
   @override
+  String get noStoresMessagePhone =>
+      'প্রথম দোকান তৈরি করুন, অথবা দোকান মালিককে আপনার মোবাইল নম্বরে আমন্ত্রণ দিতে বলুন।';
+
+  @override
   String get createNewStore => 'নতুন দোকান তৈরি করুন';
 
   @override
@@ -7571,4 +7575,97 @@ class AppLocalizationsBn extends AppLocalizations {
   String partyEditFieldTitle(String name) {
     return 'ঘর: $name';
   }
+
+  @override
+  String get mobileNumber => 'মোবাইল নম্বর';
+
+  @override
+  String get enterMobileNumber => 'মোবাইল নম্বর লিখুন';
+
+  @override
+  String get invalidMobileNumber =>
+      'সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ অঙ্ক)';
+
+  @override
+  String get sendSmsCode => 'SMS-এ কোড পাঠান';
+
+  @override
+  String get signInWithEmail => 'ইমেইল দিয়ে ঢুকুন';
+
+  @override
+  String get signInWithMobile => 'মোবাইল নম্বর দিয়ে ঢুকুন';
+
+  @override
+  String get checkYourSms => 'SMS দেখুন';
+
+  @override
+  String get codeSentToNumber => '৬ অঙ্কের কোড পাঠানো হয়েছে এই নম্বরে: ';
+
+  @override
+  String get verifyAndSave => 'মিলিয়ে সেভ করুন';
+
+  @override
+  String get yourNameTitle => 'আপনার নাম কী?';
+
+  @override
+  String get yourNameHelp =>
+      'মেমো আর কর্মচারীর তালিকায় এই নাম দেখা যাবে। পরে বদলাতে পারবেন।';
+
+  @override
+  String get enterYourName => 'আপনার নাম লিখুন';
+
+  @override
+  String get addMobileTitle => 'মোবাইল নম্বর যোগ করুন';
+
+  @override
+  String get changeMobileTitle => 'মোবাইল নম্বর বদলান';
+
+  @override
+  String get addMobileHelp =>
+      'এরপর এই নম্বর দিয়েও ঢুকতে পারবেন, আর দোকানের আমন্ত্রণও এই নম্বরে আসবে।';
+
+  @override
+  String get mobileNumberSaved => 'মোবাইল নম্বর সেভ হয়েছে';
+
+  @override
+  String get noMobileNumber => 'যোগ করা নেই';
+
+  @override
+  String get smsSignInCode => 'নম্বরে SMS কোড';
+
+  @override
+  String get errWrongCode => 'কোড মেলেনি। আবার দেখে লিখুন।';
+
+  @override
+  String get errCodeExpired => 'কোডের সময় শেষ। নতুন কোড নিন।';
+
+  @override
+  String get errTooManyTries => 'অনেকবার ভুল হয়েছে। নতুন কোড নিন।';
+
+  @override
+  String get errSmsFailed =>
+      'কোড পাঠানো যায়নি। এক মিনিট পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get errPhoneInUse => 'এই নম্বর দিয়ে অন্য একটা অ্যাকাউন্টে ঢোকা হয়।';
+
+  @override
+  String get errAlreadyMember => 'এই নম্বরের মানুষ আগে থেকেই দোকানে আছেন।';
+
+  @override
+  String get errTryLater => 'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get inviteByMobileHelp =>
+      'উনি এই নম্বর দিয়ে My Store-এ ঢুকে আমন্ত্রণ গ্রহণ করবেন। কোনো SMS যাবে না, আপনি মুখে বলে দিন।';
+
+  @override
+  String get inviteByMobileInstead => 'মোবাইল নম্বরে আমন্ত্রণ';
+
+  @override
+  String get inviteByEmailInstead => 'ইমেইলে আমন্ত্রণ পাঠান';
+
+  @override
+  String get invitationReadyByMobile =>
+      'আমন্ত্রণ তৈরি। ওনাকে এই নম্বর দিয়ে ঢুকতে বলুন।';
 }

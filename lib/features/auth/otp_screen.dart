@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
-import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import 'phone_prompts.dart';
 
 const _codeLength = 6;
 final _codeRun = RegExp(r'(?<!\d)\d{6}(?!\d)');
@@ -47,9 +48,17 @@ class OtpInputFormatter extends TextInputFormatter {
 }
 
 /// 6-digit code entry with paste/autofill support and a resend timer.
+///
+/// Signs in with a code sent to [email] or, by SMS, to [phone] (plan step 3).
+/// With [addingPhone] it saves [phone] as the signed-in account's login
+/// number instead, and pops `true`.
 class OtpScreen extends ConsumerStatefulWidget {
-  const OtpScreen({super.key, required this.email});
+  const OtpScreen({super.key, this.email = '', this.phone = '', this.addingPhone = false});
   final String email;
+  final String phone;
+  final bool addingPhone;
+
+  bool get bySms => phone.isNotEmpty;
 
   @override
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
@@ -142,12 +151,22 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
       _error = null;
     });
     try {
-      await ref.read(sessionProvider.notifier).verifyOtp(widget.email, code);
-      // The router redirects to the store picker or Home.
+      final session = ref.read(sessionProvider.notifier);
+      if (widget.addingPhone) {
+        await session.verifyAddPhone(widget.phone, code);
+        if (mounted) context.pop(true);
+        return;
+      }
+      if (widget.bySms) {
+        await session.verifyPhone(widget.phone, code);
+      } else {
+        await session.verifyOtp(widget.email, code);
+      }
+      // The router redirects to the name, the store picker or Home.
     } catch (error) {
       if (!mounted) return;
       unawaited(HapticFeedback.heavyImpact());
-      setState(() => _error = errorMessage(error));
+      setState(() => _error = authErrorText(error));
       _code.clear();
       _showKeyboard();
     } finally {
@@ -157,11 +176,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
 
   Future<void> _resend() async {
     try {
-      await ref.read(sessionProvider.notifier).sendOtp(widget.email);
+      final session = ref.read(sessionProvider.notifier);
+      if (widget.addingPhone) {
+        await session.sendAddPhoneCode(widget.phone);
+      } else if (widget.bySms) {
+        await session.sendPhoneCode(widget.phone);
+      } else {
+        await session.sendOtp(widget.email);
+      }
       _startTimer();
       if (mounted) showSuccess(context, context.l10n.newCodeSent);
     } catch (error) {
-      if (mounted) showError(context, error);
+      if (mounted) showInfo(context, authErrorText(error));
     }
   }
 
@@ -178,14 +204,17 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(alignment: Alignment.centerLeft, child: FadeSlideIn(child: IconTile(AppIcons.mailRead, size: 64, radius: 22))),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FadeSlideIn(child: IconTile(widget.bySms ? AppIcons.sms : AppIcons.mailRead, size: 64, radius: 22)),
+              ),
               const SizedBox(height: Insets.xl),
-              Text(l10n.checkYourEmail, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(widget.bySms ? l10n.checkYourSms : l10n.checkYourEmail, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: Insets.sm),
               Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: l10n.codeSentTo),
-                  TextSpan(text: widget.email, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: widget.bySms ? l10n.codeSentToNumber : l10n.codeSentTo),
+                  TextSpan(text: widget.bySms ? widget.phone : widget.email, style: const TextStyle(fontWeight: FontWeight.w700)),
                 ]),
                 style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
               ),
@@ -299,7 +328,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
                 onPressed: _verifying ? null : _verify,
                 loading: _verifying,
                 icon: AppIcons.lockKey,
-                label: l10n.verifyAndSignIn,
+                label: widget.addingPhone ? l10n.verifyAndSave : l10n.verifyAndSignIn,
               ),
               const SizedBox(height: Insets.md),
               TextButton(

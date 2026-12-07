@@ -27,6 +27,7 @@ class TokenStore {
   static const _kUser = 'user_json';
   static const _kStores = 'stores_json';
   static const _kActiveStore = 'active_store_id';
+  static const _kPhonePrompted = 'phone_prompted_users';
 
   String? accessToken;
   DateTime? accessTokenExpiresAt;
@@ -36,6 +37,10 @@ class TokenStore {
   AppUser? user;
   List<StoreSummary> stores = const [];
   String? activeStoreId;
+
+  /// Accounts already asked for a mobile number on this device (plan step 3:
+  /// asked once). Kept on sign-out, so signing in again doesn't ask again.
+  Set<String> _phonePrompted = {};
 
   bool get hasSession => refreshToken != null && refreshToken!.isNotEmpty;
 
@@ -54,6 +59,7 @@ class TokenStore {
     refreshToken = values[_kRefresh];
     deviceId = values[_kDeviceId];
     activeStoreId = values[_kActiveStore];
+    _phonePrompted = (values[_kPhonePrompted] ?? '').split(',').where((id) => id.isNotEmpty).toSet();
 
     final existingInstallation = values[_kInstallation];
     if (existingInstallation == null || existingInstallation.isEmpty) {
@@ -127,6 +133,13 @@ class TokenStore {
       for (final key in [_kAccess, _kAccessExpires, _kRefresh, _kDeviceId, _kUser, _kStores, _kActiveStore])
         _storage.delete(key: key),
     ]);
+  }
+
+  bool phonePrompted(String userId) => _phonePrompted.contains(userId);
+
+  Future<void> markPhonePrompted(String userId) async {
+    _phonePrompted = {..._phonePrompted, userId};
+    await _storage.write(key: _kPhonePrompted, value: _phonePrompted.join(','));
   }
 
   // App lock PIN (salted hash only) lives in the same keystore.

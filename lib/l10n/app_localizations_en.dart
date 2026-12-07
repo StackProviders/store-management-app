@@ -559,6 +559,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create your first store, or ask a store owner to invite your email.';
 
   @override
+  String get noStoresMessagePhone =>
+      'Create your first store, or ask a store owner to invite your mobile number.';
+
+  @override
   String get createNewStore => 'Create a new store';
 
   @override
@@ -7768,4 +7772,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String partyEditFieldTitle(String name) {
     return 'Field: $name';
   }
+
+  @override
+  String get mobileNumber => 'Mobile number';
+
+  @override
+  String get enterMobileNumber => 'Enter your mobile number';
+
+  @override
+  String get invalidMobileNumber =>
+      'Enter a Bangladeshi mobile number (11 digits, starting 01)';
+
+  @override
+  String get sendSmsCode => 'Send code by SMS';
+
+  @override
+  String get signInWithEmail => 'Sign in with email';
+
+  @override
+  String get signInWithMobile => 'Sign in with mobile number';
+
+  @override
+  String get checkYourSms => 'Check your SMS';
+
+  @override
+  String get codeSentToNumber => 'We sent a 6-digit code to ';
+
+  @override
+  String get verifyAndSave => 'Verify and save';
+
+  @override
+  String get yourNameTitle => 'What\'s your name?';
+
+  @override
+  String get yourNameHelp =>
+      'It shows on memos and in the staff list. You can change it later.';
+
+  @override
+  String get enterYourName => 'Enter your name';
+
+  @override
+  String get addMobileTitle => 'Add your mobile number';
+
+  @override
+  String get changeMobileTitle => 'Change mobile number';
+
+  @override
+  String get addMobileHelp =>
+      'Then you can also sign in with it, and shop invitations reach you by it.';
+
+  @override
+  String get mobileNumberSaved => 'Mobile number saved';
+
+  @override
+  String get noMobileNumber => 'Not added';
+
+  @override
+  String get smsSignInCode => 'SMS code to your number';
+
+  @override
+  String get errWrongCode =>
+      'That code doesn\'t match. Check it and try again.';
+
+  @override
+  String get errCodeExpired => 'This code has expired. Ask for a new one.';
+
+  @override
+  String get errTooManyTries => 'Too many wrong tries. Ask for a new code.';
+
+  @override
+  String get errSmsFailed =>
+      'The code couldn\'t be sent. Try again in a minute.';
+
+  @override
+  String get errPhoneInUse =>
+      'This number already signs in to another account.';
+
+  @override
+  String get errAlreadyMember =>
+      'Someone with this number is already in the shop.';
+
+  @override
+  String get errTryLater => 'Too many tries. Wait a little and try again.';
+
+  @override
+  String get inviteByMobileHelp =>
+      'They sign in to My Store with this number and accept. No SMS is sent: tell them yourself.';
+
+  @override
+  String get inviteByMobileInstead => 'Invite by mobile number';
+
+  @override
+  String get inviteByEmailInstead => 'Invite by email instead';
+
+  @override
+  String get invitationReadyByMobile =>
+      'Invitation ready. Ask them to sign in with this number.';
 }

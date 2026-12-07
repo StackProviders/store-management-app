@@ -34,13 +34,35 @@ class AppUser {
     this.image,
     this.emailVerified = false,
     this.platformAdmin = false,
+    this.phoneNumber,
+    this.needsName = false,
+    this.knowsPhone = false,
   });
 
   final String id;
   final String name;
+
+  /// Empty for an account made from a mobile number (plan step 3): it has no
+  /// address of its own.
   final String email;
   final String? image;
   final bool emailVerified;
+
+  /// The verified login number, `8801XXXXXXXXX`, or null.
+  final String? phoneNumber;
+
+  /// The name is still the number it signed up with: asked once.
+  final bool needsName;
+
+  /// The server sent [phoneNumber] at all (step 3 or later). An older server
+  /// can't add a number, so the app never asks for one there.
+  final bool knowsPhone;
+
+  /// The number as a shopkeeper writes it: `01712345678`.
+  String? get localPhone => phoneNumber == null ? null : (phoneNumber!.startsWith('88') ? phoneNumber!.substring(2) : phoneNumber);
+
+  /// What identifies this person under their name: email, else the number.
+  String get contact => email.isNotEmpty ? email : (localPhone ?? '');
 
   /// Runs the service itself, not just a shop: the admin console appears in
   /// App settings (`user.platformAdmin`, API_CONTRACT 16). The server decides
@@ -55,6 +77,9 @@ class AppUser {
         image: json.strOrNull('image'),
         emailVerified: json.boolean('emailVerified'),
         platformAdmin: json.boolean('platformAdmin'),
+        phoneNumber: json.strOrNull('phoneNumber'),
+        needsName: json.boolean('needsName'),
+        knowsPhone: json.containsKey('phoneNumber'),
       );
 
   Json toJson() => {
@@ -64,6 +89,8 @@ class AppUser {
         'image': image,
         'emailVerified': emailVerified,
         'platformAdmin': platformAdmin,
+        if (knowsPhone) 'phoneNumber': phoneNumber,
+        'needsName': needsName,
       };
 
   String get initials {
@@ -2257,13 +2284,20 @@ class AppDevice {
 }
 
 class StoreMember {
-  const StoreMember({required this.id, required this.role, required this.userId, required this.name, required this.email, this.image});
+  const StoreMember({required this.id, required this.role, required this.userId, required this.name, required this.email, this.image, this.phone});
   final String id;
   final String role;
   final String userId;
   final String name;
+
+  /// Empty for someone who logs in by mobile number only.
   final String email;
   final String? image;
+
+  /// Their login number, `01712345678` (plan step 3).
+  final String? phone;
+
+  String get contact => email.isNotEmpty ? email : (phone ?? '');
 
   factory StoreMember.fromJson(Json json) {
     final user = json.obj('user');
@@ -2274,6 +2308,7 @@ class StoreMember {
       name: user.str('name'),
       email: user.str('email'),
       image: user.strOrNull('image'),
+      phone: user.strOrNull('phone'),
     );
   }
 }

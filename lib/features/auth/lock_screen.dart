@@ -88,7 +88,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           const Icon(AppIcons.lockFilled, size: 48, color: Colors.white),
         const SizedBox(height: Insets.lg),
         Text(l10n.appLocked, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
-        if (user != null) Text(user.email, style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.75))),
+        if (user != null) Text(user.contact, style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.75))),
         const SizedBox(height: Insets.xl),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

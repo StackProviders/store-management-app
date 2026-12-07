@@ -7,12 +7,14 @@ import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
+import '../../core/shop_types.dart' show normalizeBdMobile;
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../auth/phone_prompts.dart';
 
 const memberRoles = ['owner', 'manager', 'seller', 'viewer'];
 
@@ -328,7 +330,7 @@ class MembersScreen extends ConsumerWidget {
                       ListTile(
                         leading: AppAvatar(imageUrl: m.image, label: m.name, size: 40),
                         title: Text(m.userId == me?.id ? context.l10n.you(m.name) : m.name),
-                        subtitle: Text(m.email),
+                        subtitle: Text(m.contact),
                         trailing: StatusChip(m.role, label: roleLabel(m.role), tone: Tone.primary, dense: true),
                         onTap: m.userId == me?.id || !(store?.can('member', 'update') ?? false) ? null : () => _memberActions(context, ref, m, store!),
                       ),
@@ -340,8 +342,8 @@ class MembersScreen extends ConsumerWidget {
                     child: Column(children: [
                       for (final invite in invitations)
                         ListTile(
-                          leading: const CircleAvatar(child: Icon(AppIcons.mail)),
-                          title: Text(invite.str('email')),
+                          leading: CircleAvatar(child: Icon(invite.strOrNull('phone') != null ? AppIcons.phone : AppIcons.mail)),
+                          title: Text(invite.strOrNull('phone') ?? invite.str('email')),
                           subtitle: Text(context.l10n.roleExpires(roleLabel(invite.str('role', 'member')), formatDate(invite.date('expiresAt')))),
                           trailing: (store?.can('invitation', 'cancel') ?? false)
                               ? IconButton(
@@ -392,8 +394,13 @@ class MembersScreen extends ConsumerWidget {
     }
   }
 
+  /// Plan step 3: staff are invited by mobile number. They log in with it and
+  /// accept; no SMS goes out, the owner tells them. Email stays for someone
+  /// who signs in with Google.
   Future<void> _invite(BuildContext context, WidgetRef ref, StoreContext store) async {
     final email = TextEditingController();
+    final phone = TextEditingController();
+    var byEmail = false;
     var role = 'seller';
     final key = IdempotencyKey();
     await showModalBottomSheet<void>(
@@ -405,8 +412,21 @@ class MembersScreen extends ConsumerWidget {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(sheetContext.l10n.inviteTo(store.name), style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: Insets.lg),
-            AppTextField(controller: email, label: sheetContext.l10n.email, autofocus: true, keyboardType: TextInputType.emailAddress, textCapitalization: TextCapitalization.none),
-            const SizedBox(height: Insets.md),
+            if (byEmail)
+              AppTextField(controller: email, label: sheetContext.l10n.email, autofocus: true, keyboardType: TextInputType.emailAddress, textCapitalization: TextCapitalization.none)
+            else ...[
+              PhoneNumberField(controller: phone, autofocus: true),
+              const SizedBox(height: Insets.xs),
+              Text(sheetContext.l10n.inviteByMobileHelp, style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.subtle)),
+            ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                key: const ValueKey('invite-other-way'),
+                onPressed: () => setSheet(() => byEmail = !byEmail),
+                child: Text(byEmail ? sheetContext.l10n.inviteByMobileInstead : sheetContext.l10n.inviteByEmailInstead),
+              ),
+            ),
             RadioGroup<String>(
               groupValue: role,
               onChanged: (v) => setSheet(() => role = v ?? role),
@@ -418,16 +438,35 @@ class MembersScreen extends ConsumerWidget {
             const SizedBox(height: Insets.md),
             FilledButton(
               onPressed: () async {
-                if (optionalEmail(email.text) != null || email.text.trim().isEmpty) {
-                  showInfo(sheetContext, sheetContext.l10n.invalidEmail);
-                  return;
+                final Map<String, String> body;
+                if (byEmail) {
+                  if (optionalEmail(email.text) != null || email.text.trim().isEmpty) {
+                    showInfo(sheetContext, sheetContext.l10n.invalidEmail);
+                    return;
+                  }
+                  body = {'email': email.text.trim().toLowerCase(), 'role': role};
+                } else {
+                  final number = normalizeBdMobile(phone.text);
+                  if (number == null) {
+                    showInfo(sheetContext, sheetContext.l10n.invalidMobileNumber);
+                    return;
+                  }
+                  body = {'phone': number, 'role': role};
                 }
-                final body = {'email': email.text.trim().toLowerCase(), 'role': role};
-                final ok = await runTask(
-                  sheetContext,
-                  () => ref.read(apiClientProvider).create('/stores/current/invitations', body, idempotencyKey: key.forBody(body)),
-                  success: sheetContext.l10n.invitationSent,
-                );
+                String? problem;
+                final ok = await runWithProgress<bool>(sheetContext, () async {
+                  try {
+                    await ref.read(apiClientProvider).create('/stores/current/invitations', body, idempotencyKey: key.forBody(body));
+                    return true;
+                  } catch (error) {
+                    // In the app's words (someone already in the store, …).
+                    problem = authErrorText(error);
+                    return false;
+                  }
+                }) ?? false;
+                if (!sheetContext.mounted) return;
+                if (problem != null) showInfo(sheetContext, problem!);
+                if (ok) showSuccess(sheetContext, byEmail ? sheetContext.l10n.invitationSent : sheetContext.l10n.invitationReadyByMobile);
                 if (ok) {
                   ref.notifyChanged(['members']);
                   if (sheetContext.mounted) Navigator.pop(sheetContext);

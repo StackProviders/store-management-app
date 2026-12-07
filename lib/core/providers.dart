@@ -42,12 +42,26 @@ class SessionState {
     this.stores = const [],
     this.activeStoreId,
     this.notice,
+    this.phonePrompted = true,
   });
 
   final SessionStatus status;
   final AppUser? user;
   final List<StoreSummary> stores;
   final String? activeStoreId;
+
+  /// This account was already asked for a mobile number on this device.
+  final bool phonePrompted;
+
+  /// The account has no login number and hasn't been asked for one yet
+  /// (plan step 3: asked once after sign-in, "পরে" skips it).
+  bool get askPhone {
+    final user = this.user;
+    return status != SessionStatus.signedOut && user != null && user.knowsPhone && user.phoneNumber == null && !phonePrompted;
+  }
+
+  /// Signed in, but the name is still the number: asked before anything else.
+  bool get needsName => status != SessionStatus.signedOut && (user?.needsName ?? false);
 
   /// One-shot message for the sign-in screen ("This device was signed out").
   final String? notice;
@@ -66,6 +80,7 @@ class SessionState {
     String? activeStoreId,
     String? notice,
     bool clearStore = false,
+    bool? phonePrompted,
   }) =>
       SessionState(
         status: status ?? this.status,
@@ -73,6 +88,7 @@ class SessionState {
         stores: stores ?? this.stores,
         activeStoreId: clearStore ? null : (activeStoreId ?? this.activeStoreId),
         notice: notice,
+        phonePrompted: phonePrompted ?? this.phonePrompted,
       );
 }
 
@@ -108,7 +124,49 @@ class SessionController extends Notifier<SessionState> {
       stores: tokens.stores,
       activeStoreId: active,
       notice: notice,
+      phonePrompted: tokens.phonePrompted(tokens.user!.id),
     );
+  }
+
+  Json get _device => ref.read(deviceProfileProvider).toJson(_tokens.installationId);
+
+  /// Step 1 of mobile-number sign-in (plan step 3): an SMS code to [phone].
+  Future<void> sendPhoneCode(String phone) async {
+    await _api.post('/auth/phone/send', body: {'phone': phone.trim()}, public: true);
+  }
+
+  /// Step 2: check the code. A number nobody used yet becomes a new account.
+  Future<void> verifyPhone(String phone, String code) async {
+    final result = await _api.post(
+      '/auth/phone/verify',
+      body: {'phone': phone.trim(), 'code': code.trim(), 'device': _device},
+      public: true,
+    );
+    await _applyAuthResult(Map<String, dynamic>.from(result as Map));
+  }
+
+  /// The name asked once after the first login by number.
+  Future<void> saveName(String name) async {
+    final result = await _api.patch('/me', body: {'name': name.trim()}, noStore: true);
+    await updateUser(AppUser.fromJson(Json.from(result as Map)));
+  }
+
+  /// A code to add or change this account's login number.
+  Future<void> sendAddPhoneCode(String phone) async {
+    await _api.post('/me/phone/send', body: {'phone': phone.trim()}, noStore: true);
+  }
+
+  Future<void> verifyAddPhone(String phone, String code) async {
+    final result = await _api.post('/me/phone/verify', body: {'phone': phone.trim(), 'code': code.trim()}, noStore: true);
+    await updateUser(AppUser.fromJson(Json.from(result as Map)));
+  }
+
+  /// "পরে" on the add-number page: not asked again on this device.
+  Future<void> skipPhonePrompt() async {
+    final user = state.user;
+    if (user == null) return;
+    await _tokens.markPhonePrompted(user.id);
+    state = state.copyWith(phonePrompted: true);
   }
 
   /// Step 1 of email sign-in.

@@ -1154,6 +1154,12 @@ abstract class AppLocalizations {
   /// **'Create your first store, or ask a store owner to invite your email.'**
   String get noStoresMessage;
 
+  /// No description provided for @noStoresMessagePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first store, or ask a store owner to invite your mobile number.'**
+  String get noStoresMessagePhone;
+
   /// No description provided for @createNewStore.
   ///
   /// In en, this message translates to:
@@ -12787,6 +12793,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Field: {name}'**
   String partyEditFieldTitle(String name);
+
+  /// No description provided for @mobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get mobileNumber;
+
+  /// No description provided for @enterMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get enterMobileNumber;
+
+  /// No description provided for @invalidMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Bangladeshi mobile number (11 digits, starting 01)'**
+  String get invalidMobileNumber;
+
+  /// No description provided for @sendSmsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code by SMS'**
+  String get sendSmsCode;
+
+  /// No description provided for @signInWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get signInWithEmail;
+
+  /// No description provided for @signInWithMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with mobile number'**
+  String get signInWithMobile;
+
+  /// No description provided for @checkYourSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your SMS'**
+  String get checkYourSms;
+
+  /// No description provided for @codeSentToNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to '**
+  String get codeSentToNumber;
+
+  /// No description provided for @verifyAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and save'**
+  String get verifyAndSave;
+
+  /// No description provided for @yourNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your name?'**
+  String get yourNameTitle;
+
+  /// No description provided for @yourNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows on memos and in the staff list. You can change it later.'**
+  String get yourNameHelp;
+
+  /// No description provided for @enterYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get enterYourName;
+
+  /// No description provided for @addMobileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your mobile number'**
+  String get addMobileTitle;
+
+  /// No description provided for @changeMobileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change mobile number'**
+  String get changeMobileTitle;
+
+  /// No description provided for @addMobileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you can also sign in with it, and shop invitations reach you by it.'**
+  String get addMobileHelp;
+
+  /// No description provided for @mobileNumberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number saved'**
+  String get mobileNumberSaved;
+
+  /// No description provided for @noMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get noMobileNumber;
+
+  /// No description provided for @smsSignInCode.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS code to your number'**
+  String get smsSignInCode;
+
+  /// No description provided for @errWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t match. Check it and try again.'**
+  String get errWrongCode;
+
+  /// No description provided for @errCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Ask for a new one.'**
+  String get errCodeExpired;
+
+  /// No description provided for @errTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Ask for a new code.'**
+  String get errTooManyTries;
+
+  /// No description provided for @errSmsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code couldn\'t be sent. Try again in a minute.'**
+  String get errSmsFailed;
+
+  /// No description provided for @errPhoneInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This number already signs in to another account.'**
+  String get errPhoneInUse;
+
+  /// No description provided for @errAlreadyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone with this number is already in the shop.'**
+  String get errAlreadyMember;
+
+  /// No description provided for @errTryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a little and try again.'**
+  String get errTryLater;
+
+  /// No description provided for @inviteByMobileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in to My Store with this number and accept. No SMS is sent: tell them yourself.'**
+  String get inviteByMobileHelp;
+
+  /// No description provided for @inviteByMobileInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite by mobile number'**
+  String get inviteByMobileInstead;
+
+  /// No description provided for @inviteByEmailInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite by email instead'**
+  String get inviteByEmailInstead;
+
+  /// No description provided for @invitationReadyByMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation ready. Ask them to sign in with this number.'**
+  String get invitationReadyByMobile;
 }
 
 class _AppLocalizationsDelegate

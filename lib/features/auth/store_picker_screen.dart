@@ -47,14 +47,14 @@ class StorePickerScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(Insets.lg),
           children: [
             if (session.user != null) ...[
-              Text(l10n.signedInAs(session.user!.email), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+              Text(l10n.signedInAs(session.user!.contact), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
               const SizedBox(height: Insets.lg),
             ],
             if (session.stores.isEmpty)
               EmptyState(
                 icon: AppIcons.store,
                 title: l10n.noStoresTitle,
-                message: l10n.noStoresMessage,
+                message: session.user?.localPhone != null ? l10n.noStoresMessagePhone : l10n.noStoresMessage,
               ),
             // A main store with its branches under it (API_CONTRACT 3.2).
             for (final group in groupStores(session.stores)) ...[

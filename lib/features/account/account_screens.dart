@@ -156,30 +156,47 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ]),
                 const SizedBox(height: Insets.md),
                 Text(user.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
-                Text(user.email, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant), textAlign: TextAlign.center),
+                Text(user.contact, style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant), textAlign: TextAlign.center),
               ]),
             ),
           ),
           SettingsSection(
             children: [
               SettingsRow(icon: AppIcons.badge, title: context.l10n.name, subtitle: user.name, trailing: const Icon(AppIcons.edit, size: 18), onTap: () => _editName(user)),
-              SettingsRow(icon: AppIcons.email, iconColor: context.status.info, title: context.l10n.email, subtitle: user.email, trailing: const Icon(AppIcons.edit, size: 18), onTap: _changeEmail),
+              // Plan step 3: the login number, added or changed with an SMS code.
+              if (user.knowsPhone)
+                SettingsRow(
+                  key: const ValueKey('account-phone'),
+                  icon: AppIcons.phone,
+                  iconColor: context.status.success,
+                  title: context.l10n.mobileNumber,
+                  subtitle: user.localPhone ?? context.l10n.noMobileNumber,
+                  trailing: Icon(user.phoneNumber == null ? AppIcons.add : AppIcons.edit, size: 18),
+                  onTap: () => context.push<bool>('/add-phone'),
+                ),
+              // An account made from a number has no address to change: the
+              // change is confirmed by mail to the old one.
+              if (user.email.isNotEmpty)
+                SettingsRow(icon: AppIcons.email, iconColor: context.status.info, title: context.l10n.email, subtitle: user.email, trailing: const Icon(AppIcons.edit, size: 18), onTap: _changeEmail),
               SettingsRow(icon: AppIcons.devices, iconColor: context.status.violet, title: context.l10n.signedInDevices, onTap: () => context.push('/devices')),
             ],
           ),
           const _LinkedAccounts(),
           // Sign out is on More, once; App settings is its own row there.
-          SettingsSection(
-            children: [
-              SettingsRow(
-                icon: AppIcons.personRemove,
-                destructive: true,
-                title: context.l10n.deleteAccount,
-                trailing: const SizedBox.shrink(),
-                onTap: _deleteAccount,
-              ),
-            ],
-          ),
+          // Deleting is confirmed by a mailed link, which an account made
+          // from a number can't receive: left out there for now.
+          if (user.email.isNotEmpty)
+            SettingsSection(
+              children: [
+                SettingsRow(
+                  icon: AppIcons.personRemove,
+                  destructive: true,
+                  title: context.l10n.deleteAccount,
+                  trailing: const SizedBox.shrink(),
+                  onTap: _deleteAccount,
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -203,6 +220,7 @@ class _LinkedAccounts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(_accountsProvider);
+    final user = ref.watch(sessionProvider).user;
     return accounts.when(
       loading: () => const Padding(padding: EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0), child: AppCard(child: SkeletonBox(height: 40))),
       error: (error, _) => Padding(
@@ -212,11 +230,14 @@ class _LinkedAccounts extends ConsumerWidget {
       data: (list) => SettingsSection(
         title: context.l10n.signInMethods,
         children: [
-          SettingsRow(
-            icon: AppIcons.mail,
-            title: context.l10n.emailSignInCode,
-            subtitle: context.l10n.emailCodeAlwaysAvailable,
-          ),
+          if (user?.phoneNumber != null)
+            SettingsRow(icon: AppIcons.sms, title: context.l10n.smsSignInCode, subtitle: user!.localPhone),
+          if (user?.email.isNotEmpty ?? true)
+            SettingsRow(
+              icon: AppIcons.mail,
+              title: context.l10n.emailSignInCode,
+              subtitle: context.l10n.emailCodeAlwaysAvailable,
+            ),
           for (final account in list.where((a) => a.str('providerId') != 'email-otp'))
             Builder(builder: (context) {
               final (label, icon) = _describe(account.str('providerId'));

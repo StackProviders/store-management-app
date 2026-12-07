@@ -360,11 +360,13 @@ Future<GoRouter> pumpRoutedApp(
   required Map<String, Object Function(RequestOptions)> routes,
   StoreContext? store,
   Size size = const Size(412, 1600),
+  /// A session other than the signed-in [FakeSession] (signed out, …).
+  SessionController Function()? session,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await baseOverrides(routes, store: store);
+  final overrides = await baseOverrides(routes, store: store, session: session);
   late GoRouter router;
   await tester.pumpWidget(
     ProviderScope(

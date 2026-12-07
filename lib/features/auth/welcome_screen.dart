@@ -10,10 +10,12 @@ import '../../app/theme.dart';
 import '../../core/config/env.dart';
 import '../../core/device_caps.dart';
 import '../../core/providers.dart';
+import '../../core/shop_types.dart' show normalizeBdMobile;
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import 'phone_prompts.dart';
 
 /// The app isn't registered with Google for this signing key: no Android
 /// OAuth client with this package name + SHA-1 in the web client's Google
@@ -40,8 +42,9 @@ bool isGoogleMisconfigured(GoogleSignInException error) {
 String googleErrorDetails(GoogleSignInException error) =>
     [error.code.name, if (error.description?.trim().isNotEmpty ?? false) error.description!.trim()].join(' · ');
 
-/// Sign in: email one-time code (primary) or Google. Accounts are created on
-/// first sign-in, same as the web.
+/// Sign in: mobile number with an SMS code (primary, plan step 3) or Google.
+/// Email codes stay behind a small link for accounts made before. Accounts are
+/// created on first sign-in.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -52,8 +55,12 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   bool _sending = false;
   bool _google = false;
+
+  /// The email form instead of the number ("ইমেইল দিয়ে ঢুকুন").
+  bool _byEmail = false;
 
   @override
   void initState() {
@@ -67,6 +74,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   void dispose() {
     _email.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -74,10 +82,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _sending = true);
     try {
-      await ref.read(sessionProvider.notifier).sendOtp(_email.text);
-      if (mounted) unawaited(context.push('/otp?email=${Uri.encodeComponent(_email.text.trim().toLowerCase())}'));
+      final session = ref.read(sessionProvider.notifier);
+      if (_byEmail) {
+        await session.sendOtp(_email.text);
+        if (mounted) unawaited(context.push('/otp?email=${Uri.encodeComponent(_email.text.trim().toLowerCase())}'));
+      } else {
+        final phone = normalizeBdMobile(_phone.text)!;
+        await session.sendPhoneCode(phone);
+        if (mounted) unawaited(context.push('/otp?phone=$phone'));
+      }
     } catch (error) {
-      if (mounted) showError(context, error);
+      if (mounted) showInfo(context, authErrorText(error));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -221,22 +236,25 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              AppTextField(
-                                controller: _email,
-                                label: l10n.email,
-                                hint: 'you@example.com',
-                                prefixIcon: AppIcons.mail,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.done,
-                                textCapitalization: TextCapitalization.none,
-                                validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
-                              ),
+                              if (_byEmail)
+                                AppTextField(
+                                  controller: _email,
+                                  label: l10n.email,
+                                  hint: 'you@example.com',
+                                  prefixIcon: AppIcons.mail,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.done,
+                                  textCapitalization: TextCapitalization.none,
+                                  validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
+                                )
+                              else
+                                PhoneNumberField(controller: _phone),
                               const SizedBox(height: Insets.lg),
                               GradientButton(
                                 onPressed: _sending ? null : _sendCode,
                                 loading: _sending,
-                                icon: AppIcons.arrowForward,
-                                label: l10n.sendSignInCode,
+                                icon: _byEmail ? AppIcons.arrowForward : AppIcons.sms,
+                                label: _byEmail ? l10n.sendSignInCode : l10n.sendSmsCode,
                               ),
                               if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[
                                 const SizedBox(height: Insets.lg),
@@ -258,7 +276,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                   label: Text(l10n.continueWithGoogle),
                                 ),
                               ],
-                              const SizedBox(height: Insets.xl),
+                              const SizedBox(height: Insets.lg),
+                              // For accounts made with an email before plan
+                              // step 3: kept, but out of the way.
+                              Center(
+                                child: TextButton(
+                                  key: const ValueKey('sign-in-other-way'),
+                                  onPressed: _sending ? null : () => setState(() => _byEmail = !_byEmail),
+                                  child: Text(_byEmail ? l10n.signInWithMobile : l10n.signInWithEmail),
+                                ),
+                              ),
+                              const SizedBox(height: Insets.sm),
                               Text(
                                 l10n.termsNote,
                                 textAlign: TextAlign.center,
