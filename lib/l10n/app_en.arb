@@ -4230,5 +4230,105 @@
         "type": "String"
       }
     }
-  }
+  },
+  "branches": "Branches",
+  "branchesHint": "Your shops in other places",
+  "mainStore": "Main store",
+  "branchLabel": "Branch",
+  "branchOf": "Branch of {store}",
+  "@branchOf": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "addBranch": "Add branch",
+  "linkStore": "Link a store",
+  "linkStoreHelp": "Make a store you already run a branch of this one",
+  "branchName": "Branch name",
+  "branchCode": "Short code",
+  "branchCodeHelp": "2 to 6 letters or digits, like MIR",
+  "branchCodeInvalid": "Use 2 to 6 letters or digits",
+  "copyFromMain": "Start with the main store's",
+  "copyItems": "Items and prices",
+  "copySettings": "Item, invoice and SMS settings",
+  "copyPartiesHelp": "Without their dues: a due belongs to the shop that sold",
+  "branchStockStartsZero": "Stock starts at 0. Fill it with a purchase or opening stock.",
+  "createBranch": "Create branch",
+  "branchCreated": "{store} is ready",
+  "@branchCreated": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "branchCopiedItems": "{count, plural, =0{No items copied} =1{1 item copied} other{{count} items copied}}",
+  "@branchCopiedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "openStore": "Open",
+  "editBranch": "Edit branch",
+  "branchUpdated": "Branch updated",
+  "unlinkBranch": "Unlink",
+  "unlinkBranchTitle": "Unlink {store}?",
+  "@unlinkBranchTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "unlinkBranchBody": "It becomes a separate store again and keeps all its sales, stock and staff. It will need a plan of its own.",
+  "branchUnlinked": "Branch unlinked",
+  "storeLinked": "Linked. {matched} items matched the main store's, {unmatched} didn't.",
+  "@storeLinked": {
+    "placeholders": {
+      "matched": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "unmatched": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "pickStoreToLink": "Store to link",
+  "noStoresToLink": "You don't own another separate store to link.",
+  "branchesUsed": "{used} of {max} branches on your plan",
+  "@branchesUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "branchesNoLimit": "No limit on branches with your plan",
+  "noBranchesTitle": "No branches yet",
+  "noBranchesMessage": "Opened a shop somewhere else? Add it as a branch: one sign-in for every shop, each with its own stock and cash.",
+  "branchPlanNote": "Uses the plan of {store}",
+  "@branchPlanNote": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "notAMember": "Not a member",
+  "openNow": "Open now",
+  "branchesOwnerOnly": "Only the main store's owner can add or change branches.",
+  "branchesNeedPlan": "Your plan doesn't include branches. Upgrade to add one.",
+  "linkThisStore": "Link"
 }

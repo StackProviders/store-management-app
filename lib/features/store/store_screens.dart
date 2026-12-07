@@ -165,6 +165,16 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                   subtitle: l10n.rolesAndPermissionsHelp,
                   onTap: () => open('/roles'),
                 ),
+              // Every shop of a group, the main store's included, lists the
+              // group; the main store's owner adds and links branches there.
+              if (store.can('branches', 'read'))
+                SettingsRow(
+                  icon: AppIcons.branches,
+                  iconColor: AppColors.teal,
+                  title: l10n.branches,
+                  subtitle: store.isBranch ? l10n.branchOf(store.branch!.mainStoreName) : l10n.branchesHint,
+                  onTap: () => open('/branches'),
+                ),
             ],
           ),
           SettingsSection(

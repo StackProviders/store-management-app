@@ -79,6 +79,8 @@ class StoreSummary {
     this.logo,
     required this.role,
     this.viaAdmin = false,
+    this.headOfficeId,
+    this.code,
   });
 
   final String id;
@@ -92,6 +94,15 @@ class StoreSummary {
   /// keeps it alongside the real stores until the admin leaves.
   final bool viaAdmin;
 
+  /// Set on a branch: its main store's id (API_CONTRACT 3.2). The store
+  /// switcher lists a main store and its branches together.
+  final String? headOfficeId;
+
+  /// The shop's short code in its group of branches ("MIR"), if it has one.
+  final String? code;
+
+  bool get isBranch => headOfficeId != null;
+
   factory StoreSummary.fromJson(Json json) => StoreSummary(
         id: json.str('id'),
         name: json.str('name'),
@@ -99,9 +110,177 @@ class StoreSummary {
         logo: json.strOrNull('logo'),
         role: json.str('role', 'viewer'),
         viaAdmin: json.boolean('viaAdmin'),
+        headOfficeId: json.strOrNull('headOfficeId'),
+        code: json.strOrNull('code'),
       );
 
-  Json toJson() => {'id': id, 'name': name, 'slug': slug, 'logo': logo, 'role': role, 'viaAdmin': viaAdmin};
+  Json toJson() => {
+        'id': id,
+        'name': name,
+        'slug': slug,
+        'logo': logo,
+        'role': role,
+        'viaAdmin': viaAdmin,
+        'headOfficeId': headOfficeId,
+        'code': code,
+      };
+}
+
+/// The shops of one owner's business as the store switcher lists them: a
+/// main store with its branches under it, or a store on its own.
+class StoreGroupView {
+  const StoreGroupView({required this.main, this.branches = const []});
+
+  /// The group's main store, or the only store. Null when the user works only
+  /// in branches of a main store they are not a member of: the group is then
+  /// headed by [mainStoreId] alone.
+  final StoreSummary? main;
+  final List<StoreSummary> branches;
+
+  String get mainStoreId => main?.id ?? branches.first.headOfficeId!;
+  bool get hasBranches => branches.isNotEmpty;
+}
+
+/// [stores] in groups, in the order the server lists them (oldest first): a
+/// branch goes under its main store, wherever each appears; a branch whose main
+/// store the user can't open still groups with its sister branches.
+List<StoreGroupView> groupStores(List<StoreSummary> stores) {
+  final ids = {for (final store in stores) store.id};
+  final branchesOf = <String, List<StoreSummary>>{};
+  for (final store in stores) {
+    if (store.headOfficeId != null) (branchesOf[store.headOfficeId!] ??= []).add(store);
+  }
+  final groups = <StoreGroupView>[];
+  final placed = <String>{};
+  for (final store in stores) {
+    if (placed.contains(store.id)) continue;
+    final headOffice = store.headOfficeId;
+    if (headOffice != null && ids.contains(headOffice)) continue; // listed under its main store
+    final mainId = headOffice ?? store.id;
+    final main = headOffice == null ? store : null;
+    final branches = branchesOf[mainId] ?? const <StoreSummary>[];
+    groups.add(StoreGroupView(main: main, branches: branches));
+    placed
+      ..add(store.id)
+      ..addAll(branches.map((branch) => branch.id));
+  }
+  return groups;
+}
+
+/// Where the store in use sits in a group of branches (`GET /stores/current`
+/// → `branch`, API_CONTRACT 3.2).
+class StoreBranchInfo {
+  const StoreBranchInfo({
+    required this.mainStoreId,
+    required this.mainStoreName,
+    this.code,
+    this.isMain = false,
+    this.isBranch = false,
+    this.branchCount = 0,
+  });
+
+  final String mainStoreId;
+  final String mainStoreName;
+  final String? code;
+
+  /// A main store with at least one branch.
+  final bool isMain;
+
+  /// A branch: its plan and SMS come from its main store.
+  final bool isBranch;
+  final int branchCount;
+
+  factory StoreBranchInfo.fromJson(Json json) => StoreBranchInfo(
+        mainStoreId: json.str('mainStoreId'),
+        mainStoreName: json.str('mainStoreName'),
+        code: json.strOrNull('code'),
+        isMain: json.boolean('isMain'),
+        isBranch: json.boolean('isBranch'),
+        branchCount: json.integer('branchCount'),
+      );
+}
+
+/// One shop of a group in `GET /branches` (API_CONTRACT 3.2).
+class BranchStore {
+  const BranchStore({
+    required this.id,
+    required this.name,
+    this.slug,
+    this.logo,
+    this.code,
+    this.isMain = false,
+    this.phone,
+    this.address,
+    this.role,
+  });
+
+  final String id;
+  final String name;
+  final String? slug;
+  final String? logo;
+  final String? code;
+  final bool isMain;
+
+  /// From the shop's invoice settings: what its own invoices print.
+  final String? phone;
+  final String? address;
+
+  /// The signed-in user's role there; null when they aren't a member.
+  final String? role;
+
+  bool get isMember => role != null;
+
+  factory BranchStore.fromJson(Json json) => BranchStore(
+        id: json.str('id'),
+        name: json.str('name'),
+        slug: json.strOrNull('slug'),
+        logo: json.strOrNull('logo'),
+        code: json.strOrNull('code'),
+        isMain: json.boolean('isMain'),
+        phone: json.strOrNull('phone'),
+        address: json.strOrNull('address'),
+        role: json.strOrNull('role'),
+      );
+}
+
+/// `GET /branches`: the current store's group of shops.
+class BranchGroup {
+  const BranchGroup({
+    required this.currentStoreId,
+    required this.main,
+    this.branches = const [],
+    this.canManage = false,
+    this.maxBranches,
+    this.usedBranches = 0,
+  });
+
+  final String currentStoreId;
+  final BranchStore main;
+
+  /// The main store's owner sees every branch; anyone else the ones they work in.
+  final List<BranchStore> branches;
+
+  /// May add, edit and unlink branches (the main store's owner).
+  final bool canManage;
+
+  /// How many branches the plan allows; null = no limit.
+  final int? maxBranches;
+  final int usedBranches;
+
+  bool get atLimit => maxBranches != null && usedBranches >= maxBranches!;
+  List<BranchStore> get stores => [main, ...branches];
+
+  factory BranchGroup.fromJson(Json json) {
+    final limit = json.obj('limit');
+    return BranchGroup(
+      currentStoreId: json.str('currentStoreId'),
+      main: BranchStore.fromJson(json.obj('main')),
+      branches: json.objList('branches').map(BranchStore.fromJson).toList(),
+      canManage: json.boolean('canManage'),
+      maxBranches: limit.intOrNull('max'),
+      usedBranches: limit.integer('used'),
+    );
+  }
 }
 
 class WarrantyPeriod {
@@ -442,6 +621,7 @@ class StoreContext {
     this.invoiceSettings = InvoiceSettings.defaults,
     this.adminAccess = false,
     this.billing = StoreBilling.unrestricted,
+    this.branch,
   });
 
   final String id;
@@ -451,6 +631,13 @@ class StoreContext {
   final String role;
   final String memberId;
   final Map<String, List<String>> permissions;
+
+  /// Where this store sits in a group of branches. Null from a server that
+  /// predates branches (API_CONTRACT 3.2).
+  final StoreBranchInfo? branch;
+
+  /// A branch: its plan comes from its main store, so it buys none itself.
+  bool get isBranch => branch?.isBranch ?? false;
 
   /// How far each action reaches in this store: `all` records, only the
   /// member's `own`, or `none` (API_CONTRACT 3.1). Only the features a store
@@ -507,6 +694,7 @@ class StoreContext {
       invoiceSettings: InvoiceSettings.fromJson(json.obj('invoiceSettings')),
       adminAccess: json.boolean('adminAccess'),
       billing: json.objOrNull('billing') == null ? StoreBilling.unrestricted : StoreBilling.fromJson(json.obj('billing')),
+      branch: json.objOrNull('branch') == null ? null : StoreBranchInfo.fromJson(json.obj('branch')),
     );
   }
 

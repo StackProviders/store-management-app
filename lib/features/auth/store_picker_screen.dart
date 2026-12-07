@@ -11,6 +11,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../branches/branches_screen.dart' show BranchCodeChip;
 
 final myInvitationsProvider = FutureProvider.autoDispose<List<Json>>((ref) {
   return ref.watch(apiClientProvider).getList('/me/invitations', noStore: true);
@@ -56,30 +57,12 @@ class StorePickerScreen extends ConsumerWidget {
                 title: l10n.noStoresTitle,
                 message: l10n.noStoresMessage,
               ),
-            for (final store in session.stores)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Insets.sm),
-                child: Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 6),
-                    leading: AppAvatar(imageUrl: store.logo, label: store.name, square: true),
-                    title: Text(store.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(humanize(store.role)),
-                    trailing: store.id == session.activeStoreId
-                        ? Icon(AppIcons.checkCircleFilled, color: context.colors.primary)
-                        : const Icon(AppIcons.chevronRight),
-                    onTap: () async {
-                      // Held before the await: the new store refreshes the
-                      // router, which rebuilds the stack from this page's own
-                      // URL, so by then there is nothing to pop back to —
-                      // hence `go` to the new store's home, not `pop`.
-                      final router = GoRouter.of(context);
-                      await ref.read(sessionProvider.notifier).selectStore(store.id);
-                      if (switching) router.go('/home');
-                    },
-                  ),
-                ),
-              ),
+            // A main store with its branches under it (API_CONTRACT 3.2).
+            for (final group in groupStores(session.stores)) ...[
+              if (group.main case final main?)
+                _StoreTile(store: main, switching: switching, isMainStore: group.hasBranches),
+              for (final branch in group.branches) _StoreTile(store: branch, switching: switching, indent: group.main != null),
+            ],
             const SizedBox(height: Insets.sm),
             OutlinedButton.icon(
               onPressed: () => showCreateStoreSheet(context, ref),
@@ -111,6 +94,50 @@ class StorePickerScreen extends ConsumerWidget {
               error: (_, _) => const SizedBox.shrink(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StoreTile extends ConsumerWidget {
+  const _StoreTile({required this.store, required this.switching, this.isMainStore = false, this.indent = false});
+  final StoreSummary store;
+  final bool switching;
+
+  /// Heads a group of branches.
+  final bool isMainStore;
+
+  /// A branch listed under its main store.
+  final bool indent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = store.id == ref.watch(sessionProvider.select((session) => session.activeStoreId));
+    final l10n = context.l10n;
+    return Padding(
+      padding: EdgeInsets.only(bottom: Insets.sm, left: indent ? Insets.xl : 0),
+      child: Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 6),
+          leading: AppAvatar(imageUrl: store.logo, label: store.name, square: true),
+          title: Row(
+            children: [
+              Flexible(child: Text(store.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+              if (store.code != null) ...[const SizedBox(width: 6), BranchCodeChip(store.code!)],
+            ],
+          ),
+          subtitle: Text(isMainStore ? '${humanize(store.role)} · ${l10n.mainStore}' : humanize(store.role)),
+          trailing: active ? Icon(AppIcons.checkCircleFilled, color: context.colors.primary) : const Icon(AppIcons.chevronRight),
+          onTap: () async {
+            // Held before the await: the new store refreshes the router,
+            // which rebuilds the stack from this page's own URL, so by then
+            // there is nothing to pop back to — hence `go` to the new
+            // store's home, not `pop`.
+            final router = GoRouter.of(context);
+            await ref.read(sessionProvider.notifier).selectStore(store.id);
+            if (switching) router.go('/home');
+          },
         ),
       ),
     );

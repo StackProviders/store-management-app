@@ -100,7 +100,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         brand,
         '/store-settings',
         hint: l10n.storeSettingsHint,
-        covers: const ['/members', '/roles', '/categories', '/units', '/item-settings', '/invoice-settings', '/sms-settings', '/api-keys'],
+        covers: const ['/members', '/roles', '/branches', '/categories', '/units', '/item-settings', '/invoice-settings', '/sms-settings', '/api-keys'],
       ),
       if (store?.billingAvailable ?? false)
         MenuEntry(

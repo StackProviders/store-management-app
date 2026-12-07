@@ -7094,4 +7094,172 @@ class AppLocalizationsEn extends AppLocalizations {
   String eventExpired(String plan) {
     return '$plan ended';
   }
+
+  @override
+  String get branches => 'Branches';
+
+  @override
+  String get branchesHint => 'Your shops in other places';
+
+  @override
+  String get mainStore => 'Main store';
+
+  @override
+  String get branchLabel => 'Branch';
+
+  @override
+  String branchOf(String store) {
+    return 'Branch of $store';
+  }
+
+  @override
+  String get addBranch => 'Add branch';
+
+  @override
+  String get linkStore => 'Link a store';
+
+  @override
+  String get linkStoreHelp =>
+      'Make a store you already run a branch of this one';
+
+  @override
+  String get branchName => 'Branch name';
+
+  @override
+  String get branchCode => 'Short code';
+
+  @override
+  String get branchCodeHelp => '2 to 6 letters or digits, like MIR';
+
+  @override
+  String get branchCodeInvalid => 'Use 2 to 6 letters or digits';
+
+  @override
+  String get copyFromMain => 'Start with the main store\'s';
+
+  @override
+  String get copyItems => 'Items and prices';
+
+  @override
+  String get copySettings => 'Item, invoice and SMS settings';
+
+  @override
+  String get copyPartiesHelp =>
+      'Without their dues: a due belongs to the shop that sold';
+
+  @override
+  String get branchStockStartsZero =>
+      'Stock starts at 0. Fill it with a purchase or opening stock.';
+
+  @override
+  String get createBranch => 'Create branch';
+
+  @override
+  String branchCreated(String store) {
+    return '$store is ready';
+  }
+
+  @override
+  String branchCopiedItems(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString items copied',
+      one: '1 item copied',
+      zero: 'No items copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openStore => 'Open';
+
+  @override
+  String get editBranch => 'Edit branch';
+
+  @override
+  String get branchUpdated => 'Branch updated';
+
+  @override
+  String get unlinkBranch => 'Unlink';
+
+  @override
+  String unlinkBranchTitle(String store) {
+    return 'Unlink $store?';
+  }
+
+  @override
+  String get unlinkBranchBody =>
+      'It becomes a separate store again and keeps all its sales, stock and staff. It will need a plan of its own.';
+
+  @override
+  String get branchUnlinked => 'Branch unlinked';
+
+  @override
+  String storeLinked(int matched, int unmatched) {
+    final intl.NumberFormat matchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String matchedString = matchedNumberFormat.format(matched);
+    final intl.NumberFormat unmatchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String unmatchedString = unmatchedNumberFormat.format(unmatched);
+
+    return 'Linked. $matchedString items matched the main store\'s, $unmatchedString didn\'t.';
+  }
+
+  @override
+  String get pickStoreToLink => 'Store to link';
+
+  @override
+  String get noStoresToLink => 'You don\'t own another separate store to link.';
+
+  @override
+  String branchesUsed(int used, int max) {
+    final intl.NumberFormat usedNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String usedString = usedNumberFormat.format(used);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$usedString of $maxString branches on your plan';
+  }
+
+  @override
+  String get branchesNoLimit => 'No limit on branches with your plan';
+
+  @override
+  String get noBranchesTitle => 'No branches yet';
+
+  @override
+  String get noBranchesMessage =>
+      'Opened a shop somewhere else? Add it as a branch: one sign-in for every shop, each with its own stock and cash.';
+
+  @override
+  String branchPlanNote(String store) {
+    return 'Uses the plan of $store';
+  }
+
+  @override
+  String get notAMember => 'Not a member';
+
+  @override
+  String get openNow => 'Open now';
+
+  @override
+  String get branchesOwnerOnly =>
+      'Only the main store\'s owner can add or change branches.';
+
+  @override
+  String get branchesNeedPlan =>
+      'Your plan doesn\'t include branches. Upgrade to add one.';
+
+  @override
+  String get linkThisStore => 'Link';
 }

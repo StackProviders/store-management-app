@@ -15,6 +15,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import '../branches/branches_screen.dart' show openStore;
 
 // Plan & billing (../store-management/docs/mobile-api/API_CONTRACT.md §17).
 //
@@ -316,6 +317,37 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final store = ref.watch(storeProvider);
+    final branch = store?.branch;
+    if (store != null && branch != null && branch.isBranch) {
+      // A branch uses its main store's plan (API_CONTRACT 3.2): it shows here
+      // and is changed in the main store, for whoever may open that.
+      final canOpenMain = ref.watch(sessionProvider.select((session) => session.stores.any((s) => s.id == branch.mainStoreId)));
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.planAndBilling)),
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: Insets.xxl),
+          children: [
+            CurrentPlanCard(billing: store.billing),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.xl, Insets.md),
+              child: Text(
+                l10n.branchPlanNote(branch.mainStoreName),
+                textAlign: TextAlign.center,
+                style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
+              ),
+            ),
+            if (canOpenMain && store.canManageBilling)
+              Center(
+                child: OutlinedButton.icon(
+                  onPressed: () => openStore(context, ref, branch.mainStoreId, to: '/billing'),
+                  icon: const Icon(AppIcons.store),
+                  label: Text(branch.mainStoreName),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     if (store != null && !store.canManageBilling) {
       // Only the owner manages the plan; everyone else sees which it is.
       return Scaffold(

@@ -96,7 +96,7 @@ const demoStores = [StoreSummary(id: 's1', name: 'Shakib Electronics', role: 'ow
 Map<String, List<String>> ownerPermissions() {
   const all = ['read', 'create', 'update', 'delete'];
   return {
-    for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'warranty', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation'])
+    for (final r in ['sales', 'items', 'parties', 'payment', 'purchase', 'warranty', 'expenses', 'report', 'staff', 'onlineOrders', 'categories', 'units', 'organization', 'member', 'invitation', 'branches'])
       r: all,
     // Roles & permissions: an owner opens and changes them.
     'roles': ['read', 'update'],

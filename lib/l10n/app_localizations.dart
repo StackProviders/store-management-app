@@ -11641,6 +11641,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{plan} ended'**
   String eventExpired(String plan);
+
+  /// No description provided for @branches.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get branches;
+
+  /// No description provided for @branchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shops in other places'**
+  String get branchesHint;
+
+  /// No description provided for @mainStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Main store'**
+  String get mainStore;
+
+  /// No description provided for @branchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get branchLabel;
+
+  /// No description provided for @branchOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch of {store}'**
+  String branchOf(String store);
+
+  /// No description provided for @addBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add branch'**
+  String get addBranch;
+
+  /// No description provided for @linkStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a store'**
+  String get linkStore;
+
+  /// No description provided for @linkStoreHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a store you already run a branch of this one'**
+  String get linkStoreHelp;
+
+  /// No description provided for @branchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name'**
+  String get branchName;
+
+  /// No description provided for @branchCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Short code'**
+  String get branchCode;
+
+  /// No description provided for @branchCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'2 to 6 letters or digits, like MIR'**
+  String get branchCodeHelp;
+
+  /// No description provided for @branchCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2 to 6 letters or digits'**
+  String get branchCodeInvalid;
+
+  /// No description provided for @copyFromMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the main store\'s'**
+  String get copyFromMain;
+
+  /// No description provided for @copyItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items and prices'**
+  String get copyItems;
+
+  /// No description provided for @copySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Item, invoice and SMS settings'**
+  String get copySettings;
+
+  /// No description provided for @copyPartiesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Without their dues: a due belongs to the shop that sold'**
+  String get copyPartiesHelp;
+
+  /// No description provided for @branchStockStartsZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock starts at 0. Fill it with a purchase or opening stock.'**
+  String get branchStockStartsZero;
+
+  /// No description provided for @createBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Create branch'**
+  String get createBranch;
+
+  /// No description provided for @branchCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{store} is ready'**
+  String branchCreated(String store);
+
+  /// No description provided for @branchCopiedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No items copied} =1{1 item copied} other{{count} items copied}}'**
+  String branchCopiedItems(int count);
+
+  /// No description provided for @openStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openStore;
+
+  /// No description provided for @editBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit branch'**
+  String get editBranch;
+
+  /// No description provided for @branchUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch updated'**
+  String get branchUpdated;
+
+  /// No description provided for @unlinkBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get unlinkBranch;
+
+  /// No description provided for @unlinkBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink {store}?'**
+  String unlinkBranchTitle(String store);
+
+  /// No description provided for @unlinkBranchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It becomes a separate store again and keeps all its sales, stock and staff. It will need a plan of its own.'**
+  String get unlinkBranchBody;
+
+  /// No description provided for @branchUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch unlinked'**
+  String get branchUnlinked;
+
+  /// No description provided for @storeLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. {matched} items matched the main store\'s, {unmatched} didn\'t.'**
+  String storeLinked(int matched, int unmatched);
+
+  /// No description provided for @pickStoreToLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Store to link'**
+  String get pickStoreToLink;
+
+  /// No description provided for @noStoresToLink.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t own another separate store to link.'**
+  String get noStoresToLink;
+
+  /// No description provided for @branchesUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {max} branches on your plan'**
+  String branchesUsed(int used, int max);
+
+  /// No description provided for @branchesNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit on branches with your plan'**
+  String get branchesNoLimit;
+
+  /// No description provided for @noBranchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No branches yet'**
+  String get noBranchesTitle;
+
+  /// No description provided for @noBranchesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened a shop somewhere else? Add it as a branch: one sign-in for every shop, each with its own stock and cash.'**
+  String get noBranchesMessage;
+
+  /// No description provided for @branchPlanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the plan of {store}'**
+  String branchPlanNote(String store);
+
+  /// No description provided for @notAMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a member'**
+  String get notAMember;
+
+  /// No description provided for @openNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get openNow;
+
+  /// No description provided for @branchesOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the main store\'s owner can add or change branches.'**
+  String get branchesOwnerOnly;
+
+  /// No description provided for @branchesNeedPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan doesn\'t include branches. Upgrade to add one.'**
+  String get branchesNeedPlan;
+
+  /// No description provided for @linkThisStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get linkThisStore;
 }
 
 class _AppLocalizationsDelegate

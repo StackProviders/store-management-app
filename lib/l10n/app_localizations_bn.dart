@@ -6911,4 +6911,170 @@ class AppLocalizationsBn extends AppLocalizations {
   String eventExpired(String plan) {
     return '$plan শেষ হয়েছে';
   }
+
+  @override
+  String get branches => 'শাখা';
+
+  @override
+  String get branchesHint => 'অন্য জায়গার দোকানগুলো';
+
+  @override
+  String get mainStore => 'মূল স্টোর';
+
+  @override
+  String get branchLabel => 'শাখা';
+
+  @override
+  String branchOf(String store) {
+    return '$store-এর শাখা';
+  }
+
+  @override
+  String get addBranch => 'শাখা যোগ করুন';
+
+  @override
+  String get linkStore => 'স্টোর যুক্ত করুন';
+
+  @override
+  String get linkStoreHelp =>
+      'আপনার চালানো আরেকটি স্টোরকে এই স্টোরের শাখা বানান';
+
+  @override
+  String get branchName => 'শাখার নাম';
+
+  @override
+  String get branchCode => 'সংক্ষিপ্ত কোড';
+
+  @override
+  String get branchCodeHelp => '২ থেকে ৬টি অক্ষর বা সংখ্যা, যেমন MIR';
+
+  @override
+  String get branchCodeInvalid => '২ থেকে ৬টি অক্ষর বা সংখ্যা দিন';
+
+  @override
+  String get copyFromMain => 'মূল স্টোর থেকে নিন';
+
+  @override
+  String get copyItems => 'পণ্য ও দাম';
+
+  @override
+  String get copySettings => 'পণ্য, ইনভয়েস ও SMS সেটিংস';
+
+  @override
+  String get copyPartiesHelp => 'বাকি ছাড়া: বাকি সেই দোকানের, যে বিক্রি করেছে';
+
+  @override
+  String get branchStockStartsZero =>
+      'স্টক ০ থেকে শুরু হবে। ক্রয় বা শুরুর স্টক দিয়ে পূরণ করুন।';
+
+  @override
+  String get createBranch => 'শাখা তৈরি করুন';
+
+  @override
+  String branchCreated(String store) {
+    return '$store তৈরি হয়েছে';
+  }
+
+  @override
+  String branchCopiedItems(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countStringটি পণ্য কপি হয়েছে',
+      zero: 'কোনো পণ্য কপি হয়নি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openStore => 'খুলুন';
+
+  @override
+  String get editBranch => 'শাখা সম্পাদনা';
+
+  @override
+  String get branchUpdated => 'শাখা আপডেট হয়েছে';
+
+  @override
+  String get unlinkBranch => 'আলাদা করুন';
+
+  @override
+  String unlinkBranchTitle(String store) {
+    return '$store আলাদা করবেন?';
+  }
+
+  @override
+  String get unlinkBranchBody =>
+      'এটি আবার আলাদা স্টোর হবে, এর সব বিক্রি, স্টক ও স্টাফ থেকে যাবে। এর জন্য আলাদা প্ল্যান লাগবে।';
+
+  @override
+  String get branchUnlinked => 'শাখা আলাদা করা হয়েছে';
+
+  @override
+  String storeLinked(int matched, int unmatched) {
+    final intl.NumberFormat matchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String matchedString = matchedNumberFormat.format(matched);
+    final intl.NumberFormat unmatchedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String unmatchedString = unmatchedNumberFormat.format(unmatched);
+
+    return 'যুক্ত হয়েছে। $matchedStringটি পণ্য মূল স্টোরের সাথে মিলেছে, $unmatchedStringটি মেলেনি।';
+  }
+
+  @override
+  String get pickStoreToLink => 'যে স্টোর যুক্ত করবেন';
+
+  @override
+  String get noStoresToLink => 'যুক্ত করার মতো আপনার আর কোনো আলাদা স্টোর নেই।';
+
+  @override
+  String branchesUsed(int used, int max) {
+    final intl.NumberFormat usedNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String usedString = usedNumberFormat.format(used);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'আপনার প্ল্যানে $maxStringটির মধ্যে $usedStringটি শাখা';
+  }
+
+  @override
+  String get branchesNoLimit => 'আপনার প্ল্যানে শাখার কোনো সীমা নেই';
+
+  @override
+  String get noBranchesTitle => 'এখনো কোনো শাখা নেই';
+
+  @override
+  String get noBranchesMessage =>
+      'অন্য জায়গায় দোকান খুলেছেন? শাখা হিসেবে যোগ করুন: এক লগইনে সব দোকান, প্রতিটির নিজের স্টক ও ক্যাশ।';
+
+  @override
+  String branchPlanNote(String store) {
+    return '$store-এর প্ল্যান ব্যবহার করে';
+  }
+
+  @override
+  String get notAMember => 'সদস্য নন';
+
+  @override
+  String get openNow => 'এখন খোলা';
+
+  @override
+  String get branchesOwnerOnly =>
+      'শুধু মূল স্টোরের মালিক শাখা যোগ বা পরিবর্তন করতে পারেন।';
+
+  @override
+  String get branchesNeedPlan =>
+      'আপনার প্ল্যানে শাখা নেই। শাখা যোগ করতে প্ল্যান আপগ্রেড করুন।';
+
+  @override
+  String get linkThisStore => 'যুক্ত করুন';
 }

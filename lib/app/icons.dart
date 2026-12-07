@@ -25,6 +25,7 @@ abstract final class AppIcons {
   static const IconData bellOff = IconData(0xe0d4, fontFamily: _regular); // bellSlash regular
   static const IconData block = IconData(0xe3de, fontFamily: _regular); // prohibit regular
   static const IconData bolt = IconData(0xe2de, fontFamily: _regular); // lightning regular
+  static const IconData branches = IconData(0xe67c, fontFamily: _regular); // treeStructure regular
   static const IconData build = IconData(0xe5d4, fontFamily: _regular); // wrench regular
   static const IconData calendar = IconData(0xe10a, fontFamily: _regular); // calendarBlank regular
   static const IconData call = IconData(0xe3b8, fontFamily: _regular); // phone regular
@@ -181,6 +182,7 @@ abstract final class AppIcons {
   static const IconData trendDown = IconData(0xe4ac, fontFamily: _regular); // trendDown regular
   static const IconData trendUp = IconData(0xe4ae, fontFamily: _regular); // trendUp regular
   static const IconData units = IconData(0xe6b8, fontFamily: _regular); // ruler regular
+  static const IconData unlink = IconData(0xe2e4, fontFamily: _regular); // linkBreak regular
   static const IconData update = IconData(0xe3fe, fontFamily: _regular); // rocketLaunch regular
   static const IconData userCircle = IconData(0xe4c4, fontFamily: _regular); // userCircle regular
   static const IconData vibrate = IconData(0xe4d8, fontFamily: _regular); // vibrate regular

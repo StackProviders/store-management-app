@@ -20,6 +20,7 @@ Map<String, dynamic> _arb(String name) => jsonDecode(File('lib/l10n/$name').read
 String? _renderPlural(AppLocalizations l10n, String key, int count) {
   final cases = <String, String Function()>{
       'billsCount': () => l10n.billsCount(count),
+      'branchCopiedItems': () => l10n.branchCopiedItems(count),
       'combinationsCount': () => l10n.combinationsCount(count),
       'daysLate': () => l10n.daysLate(count),
       'deleteSaleClaimsToo': () => l10n.deleteSaleClaimsToo(count),

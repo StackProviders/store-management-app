@@ -782,6 +782,15 @@ class StoreSwitcherTitle extends ConsumerWidget {
                 style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: fg, letterSpacing: -0.3),
               ),
             ),
+            // A branch's code tells two shops of the same name apart.
+            if (store?.code case final code?) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: fg.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
+                child: Text(code, style: context.text.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w800, letterSpacing: 0.4)),
+              ),
+            ],
             if (session.stores.length > 1) ...[
               const SizedBox(width: 4),
               Icon(AppIcons.caretUpDown, size: 16, color: fg.withValues(alpha: 0.7)),

@@ -17,6 +17,7 @@ import '../features/auth/otp_screen.dart';
 import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/billing/billing_screen.dart';
+import '../features/branches/branches_screen.dart';
 import '../features/catalog/catalog_screens.dart';
 import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
@@ -288,6 +289,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/store-settings', (_) => const StoreSettingsScreen()),
       _page('/members', (_) => const MembersScreen()),
       _page('/roles', (_) => const RolesScreen()),
+      _page('/branches', (_) => const BranchesScreen()),
       _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),
       _page('/billing', (_) => const BillingScreen()),
