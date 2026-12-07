@@ -41,6 +41,8 @@ import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_list_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/shop/create_store_screen.dart';
+import '../features/shop/more_features_screen.dart';
 import '../features/sms/sms_settings_screen.dart';
 import '../features/staff/staff_screens.dart';
 import '../features/store/invoice_settings_screen.dart';
@@ -142,6 +144,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/lock', builder: (_, _) => const LockScreen()),
       GoRoute(path: '/stores', builder: (_, _) => const StorePickerScreen()),
       _page('/stores/switch', (_) => const StorePickerScreen(switching: true)),
+      GoRoute(path: '/stores/new', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const CreateStoreScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -290,6 +293,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/members', (_) => const MembersScreen()),
       _page('/roles', (_) => const RolesScreen()),
       _page('/branches', (_) => const BranchesScreen()),
+      _page('/more-features', (_) => const MoreFeaturesScreen()),
       _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),
       _page('/billing', (_) => const BillingScreen()),

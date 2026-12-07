@@ -21,6 +21,7 @@ class MenuEntry {
     this.badge = 0,
     this.hint,
     this.covers = const [],
+    this.module,
   });
   final String label;
   final IconData icon;
@@ -40,7 +41,13 @@ class MenuEntry {
   /// sidebar's highlight (Members → Store settings).
   final List<String> covers;
 
-  bool allowedFor(StoreContext? store) => resource == null || (store?.can(resource!, action) ?? false);
+  /// Shown only while this module is on (API_CONTRACT 3.3): a page the shop
+  /// doesn't use stays out of the menu until it is switched on in More
+  /// features.
+  final String? module;
+
+  bool allowedFor(StoreContext? store) =>
+      (resource == null || (store?.can(resource!, action) ?? false)) && (module == null || (store?.isOn(module!) ?? true));
 }
 
 class MenuGroup {
@@ -77,10 +84,10 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       // Money in and out are the two tabs of one page.
       MenuEntry(l10n.payments, AppIcons.payments, s.success, '/payments', resource: 'payment'),
       MenuEntry(l10n.expenses, AppIcons.expense, s.warning, '/expenses', resource: 'expenses'),
-      MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses'),
+      MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses', module: 'shopLoan'),
       MenuEntry(l10n.salesReturns, AppIcons.returns, _orange, '/sales-returns', resource: 'sales'),
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
-      MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders),
+      MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),
       MenuEntry(l10n.reports, AppIcons.chart, AppColors.teal, '/reports', resource: 'report'),
     ]),
     MenuGroup(l10n.groupToolsTeam, [
@@ -90,8 +97,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         MenuEntry(l10n.warrantyService, AppIcons.shieldStar, s.violet, '/warranty/claims', resource: 'warranty'),
         MenuEntry(l10n.warrantyStock, AppIcons.purchase, s.warning, '/warranty/stock', resource: 'purchase'),
       ],
-      MenuEntry(l10n.staff, AppIcons.badge, s.info, '/staff', resource: 'staff'),
-      MenuEntry(l10n.leaves, AppIcons.leave, s.violet, '/leaves', resource: 'staff'),
+      MenuEntry(l10n.staff, AppIcons.badge, s.info, '/staff', resource: 'staff', module: 'salary'),
+      MenuEntry(l10n.leaves, AppIcons.leave, s.violet, '/leaves', resource: 'staff', module: 'salary'),
     ]),
     MenuGroup(l10n.groupSettings, settings: true, [
       MenuEntry(
@@ -102,6 +109,9 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         hint: l10n.storeSettingsHint,
         covers: const ['/members', '/roles', '/branches', '/categories', '/units', '/item-settings', '/invoice-settings', '/sms-settings', '/api-keys'],
       ),
+      // The kind of shop and its switches (plan step 1). Everyone sees what
+      // is on; only the owner switches.
+      MenuEntry(l10n.moreFeatures, AppIcons.toggle, s.success, '/more-features', hint: l10n.moreFeaturesHint),
       if (store?.billingAvailable ?? false)
         MenuEntry(
           l10n.planAndBilling,

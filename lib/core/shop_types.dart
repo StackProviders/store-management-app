@@ -1,0 +1,171 @@
+import 'package:flutter/widgets.dart';
+
+import '../app/icons.dart';
+import '../l10n/app_localizations.dart';
+import 'models/billing.dart';
+
+// Shop types and modules (../store-management/docs/mobile-api/API_CONTRACT.md
+// §3.3, docs/SHOP_TYPES.md).
+//
+// The server decides what is on: `GET /stores/current` sends `modules`, the
+// type's preset plus what the owner switched on, minus what they switched
+// off. This file only says how each type and module looks, and which modules
+// the app has pages for yet. Everything here was approved by the product
+// owner; do not add a type, module or home tile without their yes.
+
+/// The six kinds of shop. The enum name is the server's id.
+enum ShopTypeId { electronics, grocery, pharmacy, construction, clothing, other }
+
+/// One kind of shop, as the setup cards and More features show it.
+@immutable
+class ShopTypeDef {
+  const ShopTypeDef(this.id, this.icon, this.tint, {required this.homeTiles});
+
+  final ShopTypeId id;
+  final IconData icon;
+  final Color tint;
+
+  /// The type's own two home tiles, after the three every shop has. A tile
+  /// whose page isn't built yet is skipped ([HomeTile.forStore]).
+  final List<String> homeTiles;
+
+  String name(AppLocalizations l10n) => switch (id) {
+        ShopTypeId.electronics => l10n.shopTypeElectronics,
+        ShopTypeId.grocery => l10n.shopTypeGrocery,
+        ShopTypeId.pharmacy => l10n.shopTypePharmacy,
+        ShopTypeId.construction => l10n.shopTypeConstruction,
+        ShopTypeId.clothing => l10n.shopTypeClothing,
+        ShopTypeId.other => l10n.shopTypeOther,
+      };
+
+  /// What such a shop sells, under the name.
+  String examples(AppLocalizations l10n) => switch (id) {
+        ShopTypeId.electronics => l10n.shopTypeElectronicsExamples,
+        ShopTypeId.grocery => l10n.shopTypeGroceryExamples,
+        ShopTypeId.pharmacy => l10n.shopTypePharmacyExamples,
+        ShopTypeId.construction => l10n.shopTypeConstructionExamples,
+        ShopTypeId.clothing => l10n.shopTypeClothingExamples,
+        ShopTypeId.other => l10n.shopTypeOtherExamples,
+      };
+}
+
+/// A switchable feature block the app has pages for. The server knows more
+/// (the ones approved for later steps); the app lists only these.
+@immutable
+class ModuleDef {
+  const ModuleDef(this.id, this.icon, {this.planFeature, this.group = ModuleGroup.shop});
+
+  final String id;
+  final IconData icon;
+
+  /// The plan feature it needs, when the plan decides it (API_CONTRACT §17).
+  final String? planFeature;
+  final ModuleGroup group;
+
+  String name(AppLocalizations l10n) => switch (id) {
+        'serial' => l10n.moduleSerial,
+        'warranty' => l10n.moduleWarranty,
+        'mrp' => l10n.moduleMrp,
+        'wholesale' => l10n.moduleWholesale,
+        'variants' => l10n.moduleVariants,
+        'photoSearch' => l10n.modulePhotoSearch,
+        'dualUnit' => l10n.moduleDualUnit,
+        'shopLoan' => l10n.moduleShopLoan,
+        'salary' => l10n.moduleSalary,
+        'onlineStore' => l10n.moduleOnlineStore,
+        'apiKeys' => l10n.moduleApiKeys,
+        'customRoles' => l10n.moduleCustomRoles,
+        _ => id,
+      };
+
+  String description(AppLocalizations l10n) => switch (id) {
+        'serial' => l10n.moduleSerialDesc,
+        'warranty' => l10n.moduleWarrantyDesc,
+        'mrp' => l10n.moduleMrpDesc,
+        'wholesale' => l10n.moduleWholesaleDesc,
+        'variants' => l10n.moduleVariantsDesc,
+        'photoSearch' => l10n.modulePhotoSearchDesc,
+        'dualUnit' => l10n.moduleDualUnitDesc,
+        'shopLoan' => l10n.moduleShopLoanDesc,
+        'salary' => l10n.moduleSalaryDesc,
+        'onlineStore' => l10n.moduleOnlineStoreDesc,
+        'apiKeys' => l10n.moduleApiKeysDesc,
+        'customRoles' => l10n.moduleCustomRolesDesc,
+        _ => '',
+      };
+}
+
+/// Where More features lists a module: with the shop's own, or with the
+/// old app's extras at the bottom (plan answers খ৫, খ৬).
+enum ModuleGroup { shop, advanced }
+
+abstract final class ShopCatalog {
+  static const types = <ShopTypeDef>[
+    ShopTypeDef(ShopTypeId.electronics, AppIcons.phoneAndroid, Color(0xFF2F5BD3), homeTiles: ['serial', 'warranty']),
+    ShopTypeDef(ShopTypeId.grocery, AppIcons.basket, Color(0xFF2E7D4F), homeTiles: ['quickSale', 'loose']),
+    ShopTypeDef(ShopTypeId.pharmacy, AppIcons.pill, Color(0xFF0F7C82), homeTiles: ['expiry', 'generic']),
+    ShopTypeDef(ShopTypeId.construction, AppIcons.bricks, Color(0xFF7A5A3A), homeTiles: ['dailyPrice', 'challan']),
+    ShopTypeDef(ShopTypeId.clothing, AppIcons.shirt, Color(0xFF8E3B78), homeTiles: ['variants', 'returns']),
+    ShopTypeDef(ShopTypeId.other, AppIcons.store, Color(0xFFB07A00), homeTiles: ['expense', 'report']),
+  ];
+
+  /// Modules with pages in the app, in the order More features lists them.
+  static const modules = <ModuleDef>[
+    ModuleDef('serial', AppIcons.barcode, planFeature: PlanFeature.serials),
+    ModuleDef('warranty', AppIcons.warranty, planFeature: PlanFeature.warranty),
+    ModuleDef('variants', AppIcons.layers, planFeature: PlanFeature.variants),
+    ModuleDef('photoSearch', AppIcons.photoSearch, planFeature: PlanFeature.visualSearch),
+    ModuleDef('mrp', AppIcons.priceTag, planFeature: PlanFeature.advancedPricing),
+    ModuleDef('wholesale', AppIcons.storefrontDuo, planFeature: PlanFeature.advancedPricing),
+    ModuleDef('dualUnit', AppIcons.units),
+    ModuleDef('shopLoan', AppIcons.bank, planFeature: PlanFeature.loans),
+    ModuleDef('salary', AppIcons.badge, planFeature: PlanFeature.staff),
+    ModuleDef('onlineStore', AppIcons.orders, planFeature: PlanFeature.onlineStore, group: ModuleGroup.advanced),
+    ModuleDef('apiKeys', AppIcons.key, planFeature: PlanFeature.apiKeys, group: ModuleGroup.advanced),
+    ModuleDef('customRoles', AppIcons.shield, planFeature: PlanFeature.customRoles, group: ModuleGroup.advanced),
+  ];
+
+  static ShopTypeDef type(ShopTypeId id) => types.firstWhere((t) => t.id == id);
+
+  static ModuleDef? module(String id) {
+    for (final m in modules) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+}
+
+/// What the store is and has on, from `GET /stores/current`.
+@immutable
+class ShopProfile {
+  const ShopProfile({required this.type, this.extraOn = const {}, this.presetOff = const {}});
+
+  final ShopTypeId type;
+  final Set<String> extraOn;
+  final Set<String> presetOff;
+
+  ShopTypeDef get def => ShopCatalog.type(type);
+
+  /// Null for anything that isn't a profile this app knows.
+  static ShopProfile? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final type = ShopTypeId.values.asNameMap()[json['type']];
+    if (type == null) return null;
+    Set<String> ids(Object? v) => v is List ? {for (final e in v) e.toString()} : const <String>{};
+    return ShopProfile(type: type, extraOn: ids(json['extraOn']), presetOff: ids(json['presetOff']));
+  }
+}
+
+/// The two numbers a BD mobile can be typed as, cleaned to 01XXXXXXXXX;
+/// null when it isn't one.
+String? normalizeBdMobile(String input) {
+  // A Bangla keyboard types ০১৭…; the server wants 017….
+  const bangla = '০১২৩৪৫৬৭৮৯';
+  final ascii = input.split('').map((c) {
+    final i = bangla.indexOf(c);
+    return i < 0 ? c : '$i';
+  }).join();
+  var digits = ascii.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('8801')) digits = digits.substring(2);
+  return RegExp(r'^01[3-9][0-9]{8}$').hasMatch(digits) ? digits : null;
+}

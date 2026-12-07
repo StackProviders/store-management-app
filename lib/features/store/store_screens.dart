@@ -16,6 +16,17 @@ import '../../l10n/l10n.dart';
 
 const memberRoles = ['owner', 'manager', 'seller', 'viewer'];
 
+/// The roles a store offers: owner and staff (মালিক, কর্মচারী), plus manager
+/// and viewer once "Detailed permissions" is on in More features (plan
+/// answer খ৫). Only an owner makes another owner. [current] keeps a member's
+/// present role in the list even when it is one of the hidden two.
+List<String> rolesFor(StoreContext store, {String? current}) => [
+      for (final role in memberRoles)
+        if ((role != 'owner' || store.isOwner) &&
+            (role == 'owner' || role == 'seller' || role == current || store.isOn('customRoles')))
+          role,
+    ];
+
 String roleDescription(String role) => switch (role) {
       'owner' => currentL10n.roleOwnerHelp,
       'manager' => currentL10n.roleManagerHelp,
@@ -157,7 +168,10 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
             title: l10n.storeTeam,
             children: [
               SettingsRow(icon: AppIcons.group, iconColor: s.info, title: l10n.membersAndInvitations, onTap: () => open('/members')),
-              if (store.can('roles', 'read'))
+              // The detailed permission list is for bigger shops: hidden
+              // until "Detailed permissions" is on in More features (plan
+              // answer খ৫). Owner and staff need nothing more.
+              if (store.can('roles', 'read') && store.isOn('customRoles'))
                 SettingsRow(
                   icon: AppIcons.shield,
                   iconColor: s.violet,
@@ -195,7 +209,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                 SettingsRow(icon: AppIcons.sms, iconColor: const Color(0xFFDB2777), title: l10n.smsSettingsTitle, onTap: () => open('/sms-settings')),
             ],
           ),
-          if (canEdit)
+          if (canEdit && store.isOn('apiKeys'))
             SettingsSection(
               title: l10n.groupOnlineStore,
               children: [
@@ -338,7 +352,7 @@ class MembersScreen extends ConsumerWidget {
   }
 
   Future<void> _memberActions(BuildContext context, WidgetRef ref, StoreMember member, StoreContext store) async {
-    final roles = memberRoles.where((r) => r != 'owner' || store.isOwner).toList();
+    final roles = rolesFor(store, current: member.role);
     final choice = await pickOption<String>(
       context,
       title: member.name,
@@ -382,7 +396,7 @@ class MembersScreen extends ConsumerWidget {
               groupValue: role,
               onChanged: (v) => setSheet(() => role = v ?? role),
               child: Column(children: [
-                for (final r in memberRoles.where((r) => r != 'owner' || store.isOwner))
+                for (final r in rolesFor(store))
                   RadioListTile<String>(value: r, title: Text(roleLabel(r)), subtitle: Text(roleDescription(r))),
               ]),
             ),

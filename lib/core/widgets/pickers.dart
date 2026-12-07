@@ -286,14 +286,15 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
             onSubmitted: _submit,
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (ref.watch(itemScanProvider)) IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
-              IconButton(
-                tooltip: context.l10n.findByPhoto,
-                icon: const Icon(AppIcons.photoSearch),
-                onPressed: () async {
-                  final item = await findItemByPhoto(context, ref);
-                  if (item != null && mounted) _pick(item);
-                },
-              ),
+              if (ref.watch(photoSearchProvider))
+                IconButton(
+                  tooltip: context.l10n.findByPhoto,
+                  icon: const Icon(AppIcons.photoSearch),
+                  onPressed: () async {
+                    final item = await findItemByPhoto(context, ref);
+                    if (item != null && mounted) _pick(item);
+                  },
+                ),
             ]),
           ),
         ),

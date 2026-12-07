@@ -1,0 +1,60 @@
+# Shop types and modules
+
+Step 1 of the My Store upgrade plan ("সহজ করা"). Decided by the product owner on
+the plan page (StockDesk rounds 1–3, and My Store answers খ৫, খ৬, খ৯ of
+2026-12-08). Do not add a type, module or home tile without their yes.
+
+## The rule
+
+A store is one of six kinds of shop: electronics & mobile, grocery, pharmacy,
+rod & cement, clothes & shoes, other. Each kind comes with a preset of
+**modules** (feature blocks). The owner switches any module on or off in
+**More → আরও ফিচার**.
+
+What is on = the type's preset + what the owner switched on − what they
+switched off. The server computes it (`../store-management/lib/shop-profile.ts`)
+and sends it as `modules` in `GET /stores/current` (API_CONTRACT 3.3). The app
+shows a module's pages only while it is listed; the plan still decides whether
+a page can be used.
+
+| Module | On from the start for | Where it shows in the app |
+| --- | --- | --- |
+| IMEI & serial (`serial`) | electronics | serial switch and list in the item form, Scan & sell |
+| Warranty (`warranty`) | electronics | warranty pages, item warranty, home tiles |
+| Colour/size (`variants`) | electronics, clothing | variant stock in the item form |
+| Photo search (`photoSearch`) | electronics, clothing | camera buttons (Items, POS, pickers, price checker) |
+| MRP (`mrp`), Wholesale (`wholesale`) | pharmacy, grocery / grocery, rod & cement | item form prices |
+| Two units (`dualUnit`) | pharmacy, grocery, rod & cement | second unit in the item form |
+| Shop loans (`shopLoan`), Salary & leave (`salary`) | nobody | More menu |
+| Online orders, API keys, Detailed permissions | nobody ("for bigger shops") | More menu, store settings, roles |
+
+`serial`, `warranty`, `mrp` and `wholesale` **are** item settings: switching
+one in Item settings is switching the module.
+
+Modules approved for step 5 (installments, batch, expiry, generic names,
+shelf, loose goods, quick sale, today's price, challan, site dues, barcode
+labels) are already in the server's presets; the app lists each once its pages
+exist.
+
+## Opening a shop
+
+`/stores/new`, three steps: name and phone → kind of shop → what is on. The
+store is created when the type is picked (`POST /stores` with `shopType` and
+`phone`; no slug), so the last step shows what the server turned on. A typed
+shop starts with its own Bangla units and product groups.
+
+An existing store from before types is asked its type once, on Home, by its
+owner. Until then it shows everything it showed before. A branch is the kind
+of shop its main store is.
+
+## Home
+
+Today's sales with the cash that came in and what went on credit (staff: only
+their own), then six tiles: মাল কেনা, বাকির খাতা, স্টক, the type's two, আরও.
+A type tile whose page is not built yet is filled from মেমো, খরচ, হিসাব, ফেরত.
+Then the latest memos. Charts and the month's figures are in Reports (হিসাব).
+
+## Roles
+
+The app offers মালিক (owner) and কর্মচারী (seller). Manager and viewer, and the
+Roles & permissions page, appear once "Detailed permissions" is on.

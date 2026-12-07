@@ -90,7 +90,9 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.priceChecker),
-        actions: [IconButton(tooltip: context.l10n.findByPhoto, icon: const Icon(AppIcons.photoSearch), onPressed: _photo)],
+        actions: [
+          if (ref.watch(photoSearchProvider)) IconButton(tooltip: context.l10n.findByPhoto, icon: const Icon(AppIcons.photoSearch), onPressed: _photo),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(Insets.lg),

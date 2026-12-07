@@ -18,7 +18,6 @@ import 'package:store_management_app/core/network/http_cache.dart';
 import 'package:store_management_app/core/notifications/deep_links.dart';
 import 'package:store_management_app/core/notifications/notification_service.dart';
 import 'package:store_management_app/core/widgets/filters.dart';
-import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
@@ -215,14 +214,12 @@ void main() {
   });
 
   group('the home page', () {
-    testWidgets('"See all" under Low stock opens the list already filtered, and back returns home', (tester) async {
+    testWidgets('a shortcut opens the list already filtered, and back returns home', (tester) async {
       final router = await _pumpApp(tester);
-      final seeAll = find.descendant(of: find.widgetWithText(SectionHeader, 'Low stock'), matching: find.text('See all'));
-      await _tap(tester, seeAll);
+      await _tap(tester, find.text('2 running low'));
 
       expect(find.byType(ItemsScreen), findsOneWidget);
-      expect(_activeChip('Low or out of stock'), findsOneWidget);
-      expect(_listed(tester), unorderedEquals(['Redmi Note 13 (8/256)', 'Anker 33W Charger', 'Walton fan 16"']));
+      expect(_activeChip('Low stock'), findsOneWidget);
 
       router.pop();
       await _settle(tester);

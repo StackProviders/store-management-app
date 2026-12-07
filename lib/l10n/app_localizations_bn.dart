@@ -97,7 +97,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fabHoldForMore => 'যা যা যোগ করা যায়, দেখতে ধরে রাখুন';
 
   @override
-  String get selectSaleToView => 'এখানে দেখতে একটি বিক্রয় বেছে নিন';
+  String get selectSaleToView => 'এখানে দেখতে একটি বিক্রি বেছে নিন';
 
   @override
   String get selectItemToView => 'এখানে দেখতে একটি পণ্য বেছে নিন';
@@ -239,7 +239,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusExpiringSoon => 'শীঘ্রই মেয়াদ শেষ';
 
   @override
-  String get statusResellable => 'আবার বিক্রয়যোগ্য';
+  String get statusResellable => 'আবার বিক্রিযোগ্য';
 
   @override
   String get statusDamaged => 'ক্ষতিগ্রস্ত';
@@ -278,13 +278,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navHome => 'হোম';
 
   @override
-  String get navSales => 'বিক্রয়';
+  String get navSales => 'বিক্রি';
 
   @override
   String get navItems => 'পণ্য';
 
   @override
-  String get navParties => 'পার্টি';
+  String get navParties => 'খাতা';
 
   @override
   String get navMore => 'আরও';
@@ -299,7 +299,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get account => 'অ্যাকাউন্ট';
 
   @override
-  String get qaNewSale => 'নতুন বিক্রয়';
+  String get qaNewSale => 'নতুন বিক্রি';
 
   @override
   String get qaScanSell => 'স্ক্যান করে বিক্রি';
@@ -314,7 +314,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get qaAddExpense => 'খরচ যোগ';
 
   @override
-  String get qaNewPurchase => 'নতুন ক্রয়';
+  String get qaNewPurchase => 'মাল কেনা';
 
   @override
   String get qaAddItem => 'পণ্য যোগ';
@@ -332,13 +332,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get groupTools => 'টুলস';
 
   @override
-  String get groupOnlineStore => 'অনলাইন স্টোর';
+  String get groupOnlineStore => 'অনলাইন দোকান';
 
   @override
   String get groupWorkspace => 'কর্মক্ষেত্র';
 
   @override
-  String get groupStore => 'স্টোর';
+  String get groupStore => 'দোকান';
 
   @override
   String get groupYou => 'আপনি';
@@ -353,7 +353,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get groupSettings => 'সেটিংস';
 
   @override
-  String get storeSettingsHint => 'প্রোফাইল, সদস্য, ইনভয়েস, এসএমএস';
+  String get storeSettingsHint => 'প্রোফাইল, সদস্য, মেমো, এসএমএস';
 
   @override
   String get appSettingsHint => 'লক, থিম, ভাষা, নোটিফিকেশন';
@@ -365,25 +365,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themeSystemShort => 'সিস্টেম';
 
   @override
-  String get editStoreProfile => 'স্টোর প্রোফাইল এডিট করুন';
+  String get editStoreProfile => 'দোকান প্রোফাইল এডিট করুন';
 
   @override
   String get storeTeam => 'টিম';
 
   @override
-  String get invoicesAndMessages => 'ইনভয়েস ও মেসেজ';
+  String get invoicesAndMessages => 'মেমো ও মেসেজ';
 
   @override
   String get notificationSettingsHint => 'কী জানাবে, বিরতির সময়';
 
   @override
-  String get purchases => 'ক্রয়';
+  String get purchases => 'মাল কেনা';
 
   @override
-  String get salesReturns => 'বিক্রয় ফেরত';
+  String get salesReturns => 'বিক্রি ফেরত';
 
   @override
-  String get purchaseReturns => 'ক্রয় ফেরত';
+  String get purchaseReturns => 'কেনা ফেরত';
 
   @override
   String get paymentsIn => 'টাকা গ্রহণ';
@@ -416,7 +416,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reports => 'রিপোর্ট';
 
   @override
-  String get storeSettings => 'স্টোর সেটিংস';
+  String get storeSettings => 'দোকান সেটিংস';
 
   @override
   String get members => 'সদস্য';
@@ -466,7 +466,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get termsNote =>
-      'চালিয়ে গেলে আপনি স্টোর মালিকের ব্যবহারের শর্তে সম্মত হচ্ছেন।';
+      'চালিয়ে গেলে আপনি দোকান মালিকের ব্যবহারের শর্তে সম্মত হচ্ছেন।';
 
   @override
   String get checkYourEmail => 'আপনার ইমেইল দেখুন';
@@ -539,10 +539,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get unlockReason => 'My Store আনলক করুন';
 
   @override
-  String get chooseStore => 'একটি স্টোর বেছে নিন';
+  String get chooseStore => 'একটি দোকান বেছে নিন';
 
   @override
-  String get switchStoreTitle => 'স্টোর বদলান';
+  String get switchStoreTitle => 'দোকান বদলান';
 
   @override
   String signedInAs(String email) {
@@ -550,14 +550,14 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get noStoresTitle => 'এখনো কোনো স্টোর নেই';
+  String get noStoresTitle => 'এখনো কোনো দোকান নেই';
 
   @override
   String get noStoresMessage =>
-      'প্রথম স্টোর তৈরি করুন, অথবা স্টোর মালিককে আপনার ইমেইলে আমন্ত্রণ পাঠাতে বলুন।';
+      'প্রথম দোকান তৈরি করুন, অথবা দোকান মালিককে আপনার ইমেইলে আমন্ত্রণ পাঠাতে বলুন।';
 
   @override
-  String get createNewStore => 'নতুন স্টোর তৈরি করুন';
+  String get createNewStore => 'নতুন দোকান তৈরি করুন';
 
   @override
   String get invitations => 'আমন্ত্রণ';
@@ -586,7 +586,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get invitedToJoin =>
-      'আপনাকে একটি স্টোরে যোগ দেওয়ার আমন্ত্রণ জানানো হয়েছে।';
+      'আপনাকে একটি দোকানে যোগ দেওয়ার আমন্ত্রণ জানানো হয়েছে।';
 
   @override
   String get invitationNotFound => 'আমন্ত্রণ পাওয়া যায়নি';
@@ -596,16 +596,16 @@ class AppLocalizationsBn extends AppLocalizations {
       'এটি হয়তো গ্রহণ, প্রত্যাখ্যান বা বাতিল করা হয়েছে, অথবা অন্য ইমেইলে পাঠানো হয়েছে।';
 
   @override
-  String get yourStores => 'আপনার স্টোর';
+  String get yourStores => 'আপনার দোকান';
 
   @override
-  String get newStore => 'নতুন স্টোর';
+  String get newStore => 'নতুন দোকান';
 
   @override
-  String get storeName => 'স্টোরের নাম';
+  String get storeName => 'দোকানের নাম';
 
   @override
-  String get storeUrlName => 'স্টোরের URL নাম';
+  String get storeUrlName => 'দোকানের URL নাম';
 
   @override
   String get storeUrlHelp => 'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও ড্যাশ';
@@ -614,10 +614,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get atLeastTwoChars => 'অন্তত ২টি অক্ষর লিখুন';
 
   @override
-  String get createStore => 'স্টোর তৈরি করুন';
+  String get createStore => 'দোকান তৈরি করুন';
 
   @override
-  String get storeCreated => 'স্টোর তৈরি হয়েছে';
+  String get storeCreated => 'দোকান তৈরি হয়েছে';
 
   @override
   String get updateRequired => 'আপডেট প্রয়োজন';
@@ -713,7 +713,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get expensesMonth => 'খরচ (মাস)';
 
   @override
-  String get purchasesMonth => 'ক্রয় (মাস)';
+  String get purchasesMonth => 'কেনা (মাস)';
 
   @override
   String get profitMonth => 'লাভ (মাস)';
@@ -722,10 +722,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stockValue => 'স্টকের মূল্য';
 
   @override
-  String get salesLast30Days => 'বিক্রয় — গত ৩০ দিন';
+  String get salesLast30Days => 'বিক্রি — গত ৩০ দিন';
 
   @override
-  String get salesPurchasesExpenses => 'বিক্রয় · ক্রয় · খরচ';
+  String get salesPurchasesExpenses => 'বিক্রি · কেনা · খরচ';
 
   @override
   String get revenueByPaymentStatus => 'পেমেন্টের অবস্থা অনুযায়ী আয়';
@@ -773,16 +773,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stockLooksGood => 'স্টক ঠিক আছে';
 
   @override
-  String get recentSales => 'সাম্প্রতিক বিক্রয়';
+  String get recentSales => 'সাম্প্রতিক বিক্রি';
 
   @override
-  String get allSales => 'সব বিক্রয়';
+  String get allSales => 'সব বিক্রি';
 
   @override
-  String get noSalesYet => 'এখনো কোনো বিক্রয় নেই';
+  String get noSalesYet => 'এখনো কোনো বিক্রি নেই';
 
   @override
-  String get noSalesLast30Days => 'গত ৩০ দিনে কোনো বিক্রয় নেই';
+  String get noSalesLast30Days => 'গত ৩০ দিনে কোনো বিক্রি নেই';
 
   @override
   String dueAmount(String amount) {
@@ -795,7 +795,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get mySalesToday => 'আজ আমার বিক্রয়';
+  String get mySalesToday => 'আজ আমার বিক্রি';
 
   @override
   String invoicesReceived(int count, String amount) {
@@ -803,33 +803,33 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countStringটি ইনভয়েস · $amount গৃহীত';
+    return '$countStringটি মেমো · $amount গৃহীত';
   }
 
   @override
-  String get myRecentSales => 'আমার সাম্প্রতিক বিক্রয়';
+  String get myRecentSales => 'আমার সাম্প্রতিক বিক্রি';
 
   @override
-  String get noSalesToday => 'আজ এখনো কোনো বিক্রয় নেই';
+  String get noSalesToday => 'আজ এখনো কোনো বিক্রি নেই';
 
   @override
-  String get legendSales => 'বিক্রয়';
+  String get legendSales => 'বিক্রি';
 
   @override
-  String get legendPurchases => 'ক্রয়';
+  String get legendPurchases => 'কেনা';
 
   @override
   String get legendExpenses => 'খরচ';
 
   @override
-  String get searchHint => 'পণ্য, কাস্টমার, ইনভয়েস, সিরিয়াল…';
+  String get searchHint => 'পণ্য, কাস্টমার, মেমো, সিরিয়াল…';
 
   @override
   String get searchEverything => 'সবকিছু খুঁজুন';
 
   @override
   String get searchEverythingHelp =>
-      'নাম বা বারকোড দিয়ে পণ্য, কাস্টমার ও সাপ্লায়ার, এবং ইনভয়েস, কাস্টমার, পণ্য বা সিরিয়াল নম্বর দিয়ে বিক্রয় খুঁজুন।';
+      'নাম বা বারকোড দিয়ে পণ্য, কাস্টমার ও মহাজন, এবং মেমো, কাস্টমার, পণ্য বা সিরিয়াল নম্বর দিয়ে বিক্রি খুঁজুন।';
 
   @override
   String nothingMatches(String query) {
@@ -912,22 +912,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get usePhoneLanguage => 'ফোনের ভাষা অনুযায়ী';
 
   @override
-  String get invoicesAndScanning => 'ইনভয়েস ও স্ক্যানিং';
+  String get invoicesAndScanning => 'মেমো ও স্ক্যানিং';
 
   @override
-  String get invoiceFormat => 'ইনভয়েসের ধরন';
+  String get invoiceFormat => 'মেমোর ধরন';
 
   @override
-  String get invoiceFormatTitle => 'ইনভয়েস শেয়ার ও প্রিন্ট হবে';
+  String get invoiceFormatTitle => 'মেমো শেয়ার ও প্রিন্ট হবে';
 
   @override
   String get askEveryTime => 'প্রতিবার জিজ্ঞেস করুন';
 
   @override
-  String get a4Invoice => 'A4 ইনভয়েস';
+  String get a4Invoice => 'A4 মেমো';
 
   @override
-  String get a5Invoice => 'A5 ইনভয়েস (মাঝারি)';
+  String get a5Invoice => 'A5 মেমো (মাঝারি)';
 
   @override
   String get receipt80mm => '৮০ মিমি রসিদ';
@@ -979,7 +979,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get server => 'সার্ভার';
 
   @override
-  String get newSale => 'নতুন বিক্রয়';
+  String get newSale => 'নতুন বিক্রি';
 
   @override
   String editSaleTitle(String invoice) {
@@ -1133,19 +1133,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noteAndPhotoOptional => 'নোট ও ছবি (ঐচ্ছিক)';
 
   @override
-  String get completeSale => 'বিক্রয় সম্পন্ন করুন';
+  String get completeSale => 'বিক্রি সম্পন্ন করুন';
 
   @override
-  String get saleCompleted => 'বিক্রয় সম্পন্ন হয়েছে';
+  String get saleCompleted => 'বিক্রি সম্পন্ন হয়েছে';
 
   @override
   String get draftSaved => 'খসড়া সেভ হয়েছে';
 
   @override
-  String get shareInvoice => 'ইনভয়েস শেয়ার';
+  String get shareInvoice => 'মেমো শেয়ার';
 
   @override
-  String get viewSale => 'বিক্রয় দেখুন';
+  String get viewSale => 'বিক্রি দেখুন';
 
   @override
   String get restoredCart => 'সেভ না করা কার্ট ফিরিয়ে আনা হয়েছে';
@@ -1154,17 +1154,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get startOver => 'নতুন করে শুরু';
 
   @override
-  String get leaveSaleTitle => 'এই বিক্রয় ছেড়ে যাবেন?';
+  String get leaveSaleTitle => 'এই বিক্রি ছেড়ে যাবেন?';
 
   @override
   String get leaveSaleBody =>
-      'কার্টটি এই ফোনে সেভ আছে। চালিয়ে যেতে আবার নতুন বিক্রয় খুলুন।';
+      'কার্টটি এই ফোনে সেভ আছে। চালিয়ে যেতে আবার নতুন বিক্রি খুলুন।';
 
   @override
   String get keepCartForLater => 'কার্ট পরে জন্য রাখুন';
 
   @override
-  String get discardSale => 'বিক্রয় বাদ দিন';
+  String get discardSale => 'বিক্রি বাদ দিন';
 
   @override
   String get stay => 'থাকুন';
@@ -1209,16 +1209,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get undo => 'আগের মতো';
 
   @override
-  String get saleUpdated => 'বিক্রয় আপডেট হয়েছে';
+  String get saleUpdated => 'বিক্রি আপডেট হয়েছে';
 
   @override
-  String get noAccessSales => 'আপনার ভূমিকায় বিক্রয় তৈরি করা যায় না।';
+  String get noAccessSales => 'আপনার ভূমিকায় বিক্রি তৈরি করা যায় না।';
 
   @override
-  String get editSale => 'বিক্রয় এডিট';
+  String get editSale => 'বিক্রি এডিট';
 
   @override
-  String get discardSaleChanges => 'এই বিক্রয়ের পরিবর্তনগুলো সেভ হবে না।';
+  String get discardSaleChanges => 'এই বিক্রির পরিবর্তনগুলো সেভ হবে না।';
 
   @override
   String serialNumbersFor(String name) {
@@ -1256,10 +1256,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get removeLine => 'সরান';
 
   @override
-  String get sales => 'বিক্রয়';
+  String get sales => 'বিক্রি';
 
   @override
-  String get searchSalesHint => 'ইনভয়েস, কাস্টমার, পণ্য বা সিরিয়াল';
+  String get searchSalesHint => 'মেমো, কাস্টমার, পণ্য বা সিরিয়াল';
 
   @override
   String get payment => 'পেমেন্ট';
@@ -1268,7 +1268,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get status => 'অবস্থা';
 
   @override
-  String get totalSales => 'মোট বিক্রয়';
+  String get totalSales => 'মোট বিক্রি';
 
   @override
   String get received => 'গৃহীত';
@@ -1285,14 +1285,14 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countStringটি ইনভয়েস';
+    return '$countStringটি মেমো';
   }
 
   @override
-  String get noSalesMatch => 'কোনো বিক্রয় মেলেনি';
+  String get noSalesMatch => 'কোনো বিক্রি মেলেনি';
 
   @override
-  String get firstSaleHint => 'প্রথম বিক্রয় করতে + চাপুন।';
+  String get firstSaleHint => 'প্রথম বিক্রি করতে + চাপুন।';
 
   @override
   String collectAmount(String amount) {
@@ -1315,10 +1315,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'স্টক ও সিরিয়াল নম্বর ফিরিয়ে আনা হবে এবং কাস্টমারের ব্যালান্স ঠিক করা হবে। এটি আর ফেরানো যাবে না।';
 
   @override
-  String get deleteSale => 'বিক্রয় মুছুন';
+  String get deleteSale => 'বিক্রি মুছুন';
 
   @override
-  String get saleDeleted => 'বিক্রয় মুছে ফেলা হয়েছে';
+  String get saleDeleted => 'বিক্রি মুছে ফেলা হয়েছে';
 
   @override
   String get method => 'মাধ্যম';
@@ -1341,7 +1341,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get shareAs => 'যেভাবে শেয়ার হবে';
 
   @override
-  String get sale => 'বিক্রয়';
+  String get sale => 'বিক্রি';
 
   @override
   String noItemWithCode(String code) {
@@ -1419,7 +1419,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String costAmount(String amount) {
-    return 'ক্রয়মূল্য $amount';
+    return 'কেনা দাম $amount';
   }
 
   @override
@@ -1432,7 +1432,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deleteItemBody =>
-      'বিক্রয় বা ক্রয়ে ব্যবহৃত পণ্য মোছা যায় না — বরং নিষ্ক্রিয় করুন।';
+      'বিক্রি বা কেনায় ব্যবহৃত পণ্য মোছা যায় না — বরং নিষ্ক্রিয় করুন।';
 
   @override
   String get itemDeleted => 'পণ্য মুছে ফেলা হয়েছে';
@@ -1446,7 +1446,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get salePrice => 'বিক্রয়মূল্য';
+  String get salePrice => 'বিক্রির দাম';
 
   @override
   String pricePerUnit(String price, String unit) {
@@ -1467,10 +1467,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pricing => 'দাম';
 
   @override
-  String get purchasePrice => 'ক্রয়মূল্য';
+  String get purchasePrice => 'কেনা দাম';
 
   @override
-  String get belowCost => 'এই দাম ক্রয়মূল্যের চেয়ে কম';
+  String get belowCost => 'এই দাম কেনা দামের চেয়ে কম';
 
   @override
   String stockOnHand(String count) {
@@ -1479,7 +1479,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String profitOnCost(String percent) {
-    return 'ক্রয়মূল্যের $percent';
+    return 'কেনা দামের $percent';
   }
 
   @override
@@ -1498,13 +1498,13 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get maxSalePrice => 'সর্বোচ্চ বিক্রয়মূল্য';
+  String get maxSalePrice => 'সর্বোচ্চ বিক্রির দাম';
 
   @override
   String get tax => 'ট্যাক্স';
 
   @override
-  String get showInOnlineStore => 'অনলাইন স্টোরে দেখান';
+  String get showInOnlineStore => 'অনলাইন দোকানে দেখান';
 
   @override
   String get publishesToStorefront =>
@@ -1514,7 +1514,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get publishedOnline => 'অনলাইনে প্রকাশিত';
 
   @override
-  String get removedFromOnlineStore => 'অনলাইন স্টোর থেকে সরানো হয়েছে';
+  String get removedFromOnlineStore => 'অনলাইন দোকান থেকে সরানো হয়েছে';
 
   @override
   String serialNumbersInStock(int count) {
@@ -1727,10 +1727,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get customers => 'কাস্টমার';
 
   @override
-  String get suppliers => 'সাপ্লায়ার';
+  String get suppliers => 'মহাজন';
 
   @override
-  String get supplier => 'সাপ্লায়ার';
+  String get supplier => 'মহাজন';
 
   @override
   String get party => 'পার্টি';
@@ -1772,7 +1772,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get partyNobodyOwes => 'কারও কাছে বাকি নেই';
 
   @override
-  String get partyOweNobody => 'কোনো সাপ্লায়ারকে দেওয়ার কিছু নেই';
+  String get partyOweNobody => 'কোনো মহাজনকে দেওয়ার কিছু নেই';
 
   @override
   String partyCustomersCount(int count) {
@@ -1789,20 +1789,20 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString জন সাপ্লায়ার';
+    return '$countString জন মহাজন';
   }
 
   @override
   String get noCustomersYet => 'এখনো কোনো কাস্টমার নেই';
 
   @override
-  String get noSuppliersYet => 'এখনো কোনো সাপ্লায়ার নেই';
+  String get noSuppliersYet => 'এখনো কোনো মহাজন নেই';
 
   @override
   String get addCustomer => 'কাস্টমার যোগ করুন';
 
   @override
-  String get addSupplier => 'সাপ্লায়ার যোগ করুন';
+  String get addSupplier => 'মহাজন যোগ করুন';
 
   @override
   String get whatsapp => 'হোয়াটসঅ্যাপ';
@@ -1832,7 +1832,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deletePartyBody =>
-      'বিক্রয়, ক্রয় বা পেমেন্ট আছে এমন পার্টি মোছা যায় না।';
+      'বিক্রি, কেনা বা পেমেন্ট আছে এমন পার্টি মোছা যায় না।';
 
   @override
   String get partyDeleted => 'পার্টি মুছে ফেলা হয়েছে';
@@ -1864,7 +1864,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noTransactionsYet => 'এখনো কোনো লেনদেন নেই';
 
   @override
-  String get purchase => 'ক্রয়';
+  String get purchase => 'কেনা';
 
   @override
   String get expense => 'খরচ';
@@ -1902,7 +1902,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get customerBalanceHelp => 'ধনাত্মক = কাস্টমার আপনার কাছে বাকি';
 
   @override
-  String get supplierBalanceHelp => 'ধনাত্মক = আপনি সাপ্লায়ারের কাছে বাকি';
+  String get supplierBalanceHelp => 'ধনাত্মক = আপনি মহাজনের কাছে বাকি';
 
   @override
   String get wholeNumber => 'পূর্ণ সংখ্যা';
@@ -1990,7 +1990,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get chooseCustomer => 'কাস্টমার বেছে নিন';
 
   @override
-  String get chooseSupplier => 'সাপ্লায়ার বেছে নিন';
+  String get chooseSupplier => 'মহাজন বেছে নিন';
 
   @override
   String get noBalance => 'কোনো ব্যালান্স নেই';
@@ -2009,7 +2009,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get applyToInvoices => 'ইনভয়েসে সমন্বয়';
+  String get applyToInvoices => 'মেমোতে সমন্বয়';
 
   @override
   String get auto => 'স্বয়ংক্রিয়';
@@ -2138,7 +2138,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'কিস্তি, কট ও ব্যাংক ঋণের হিসাব রাখুন, কোনো কিস্তি বাদ যাবে না।';
 
   @override
-  String get outstanding => 'বকেয়া';
+  String get outstanding => 'বাকি';
 
   @override
   String get activeLoans => 'সক্রিয় ঋণ';
@@ -2212,7 +2212,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get principalRepaid => 'আসল পরিশোধিত';
 
   @override
-  String get principalOutstanding => 'আসল বকেয়া';
+  String get principalOutstanding => 'আসল বাকি';
 
   @override
   String repaidOn(String date) {
@@ -2355,10 +2355,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get worksOffline => 'সেভ করা ক্যাটালগ থেকে অফলাইনেও চলে।';
 
   @override
-  String get cost => 'ক্রয়মূল্য';
+  String get cost => 'কেনা দাম';
 
   @override
-  String get warrantySearchHint => 'সিরিয়াল, ইনভয়েস, ফোন বা নাম';
+  String get warrantySearchHint => 'সিরিয়াল, মেমো, ফোন বা নাম';
 
   @override
   String get scanSerialImei => 'সিরিয়াল / IMEI স্ক্যান';
@@ -2367,7 +2367,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noWarrantyFound => 'কোনো ওয়ারেন্টি পাওয়া যায়নি';
 
   @override
-  String get checkSerialOrInvoice => 'সিরিয়াল বা ইনভয়েস নম্বর যাচাই করুন।';
+  String get checkSerialOrInvoice => 'সিরিয়াল বা মেমো নম্বর যাচাই করুন।';
 
   @override
   String serialNo(String serial) {
@@ -2375,7 +2375,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get invoice => 'ইনভয়েস';
+  String get invoice => 'মেমো';
 
   @override
   String get sold => 'বিক্রি';
@@ -2402,7 +2402,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get openInvoice => 'ইনভয়েস দেখুন';
+  String get openInvoice => 'মেমো দেখুন';
 
   @override
   String get orderSearchHint => 'অর্ডার নং, নাম বা ফোন';
@@ -2448,19 +2448,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get order => 'অর্ডার';
 
   @override
-  String get referenceOrSupplier => 'রেফারেন্স বা সাপ্লায়ার';
+  String get referenceOrSupplier => 'রেফারেন্স বা মহাজন';
 
   @override
-  String get searchPurchasesHint => 'রেফারেন্স, সাপ্লায়ার, পণ্য বা সিরিয়াল';
+  String get searchPurchasesHint => 'রেফারেন্স, মহাজন, পণ্য বা সিরিয়াল';
 
   @override
-  String get noPurchasesYet => 'এখনো কোনো ক্রয় নেই';
+  String get noPurchasesYet => 'এখনো কোনো কেনা নেই';
 
   @override
-  String get noPurchasesMatch => 'কোনো ক্রয় মেলেনি';
+  String get noPurchasesMatch => 'কোনো কেনা মেলেনি';
 
   @override
-  String get purchased => 'ক্রয় করা';
+  String get purchased => 'কেনা';
 
   @override
   String billsCount(int count) {
@@ -2475,14 +2475,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get payable => 'দেনা';
 
   @override
-  String get deletePurchaseTitle => 'এই ক্রয় মুছবেন?';
+  String get deletePurchaseTitle => 'এই কেনা মুছবেন?';
 
   @override
   String get deletePurchaseBody =>
-      'গৃহীত স্টক সরানো হবে এবং সাপ্লায়ারের ব্যালান্স ঠিক করা হবে।';
+      'গৃহীত স্টক সরানো হবে এবং মহাজনের ব্যালান্স ঠিক করা হবে।';
 
   @override
-  String get purchaseDeleted => 'ক্রয় মুছে ফেলা হয়েছে';
+  String get purchaseDeleted => 'কেনা মুছে ফেলা হয়েছে';
 
   @override
   String payAmount(String amount) {
@@ -2513,13 +2513,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিমাণসহ পণ্য যোগ করুন (সিরিয়ালযুক্ত পণ্যের সিরিয়াল স্ক্যান করুন)';
 
   @override
-  String get purchaseUpdated => 'ক্রয় আপডেট হয়েছে';
+  String get purchaseUpdated => 'কেনা আপডেট হয়েছে';
 
   @override
-  String get purchaseSaved => 'ক্রয় সেভ হয়েছে';
+  String get purchaseSaved => 'কেনা সেভ হয়েছে';
 
   @override
-  String get editPurchase => 'ক্রয় এডিট';
+  String get editPurchase => 'কেনা এডিট';
 
   @override
   String get billReferenceNo => 'বিল / রেফারেন্স নং';
@@ -2529,7 +2529,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String costPer(String unit) {
-    return 'ক্রয়মূল্য / $unit';
+    return 'কেনা দাম / $unit';
   }
 
   @override
@@ -2576,7 +2576,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get newReturn => 'নতুন ফেরত';
 
   @override
-  String get invoiceOrCustomer => 'ইনভয়েস বা কাস্টমার';
+  String get invoiceOrCustomer => 'মেমো বা কাস্টমার';
 
   @override
   String get noReturnsYet => 'এখনো কোনো ফেরত নেই';
@@ -2615,19 +2615,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get returnRecorded => 'ফেরত সেভ হয়েছে';
 
   @override
-  String get newSalesReturn => 'নতুন বিক্রয় ফেরত';
+  String get newSalesReturn => 'নতুন বিক্রি ফেরত';
 
   @override
-  String get newPurchaseReturn => 'নতুন ক্রয় ফেরত';
+  String get newPurchaseReturn => 'নতুন কেনা ফেরত';
 
   @override
-  String get invoiceNumberOrSerial => 'ইনভয়েস নম্বর বা সিরিয়াল';
+  String get invoiceNumberOrSerial => 'মেমো নম্বর বা সিরিয়াল';
 
   @override
   String get referenceNumberOrSerial => 'রেফারেন্স নম্বর বা সিরিয়াল';
 
   @override
-  String get scanInvoiceOrSerial => 'ইনভয়েস বা সিরিয়াল স্ক্যান';
+  String get scanInvoiceOrSerial => 'মেমো বা সিরিয়াল স্ক্যান';
 
   @override
   String get find => 'খুঁজুন';
@@ -2679,14 +2679,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noStaffHelp =>
-      'আগে স্টোরে সদস্য আমন্ত্রণ করুন, তারপর তাদের কর্মী হিসেবে যোগ করুন।';
+      'আগে দোকানে সদস্য আমন্ত্রণ করুন, তারপর তাদের কর্মী হিসেবে যোগ করুন।';
 
   @override
   String get removeStaffTitle => 'কর্মীর রেকর্ড সরাবেন?';
 
   @override
   String get removeStaffBody =>
-      'এই ব্যক্তির বেতন ও ছুটির ইতিহাস মুছে যাবে। স্টোরের সদস্যপদ থাকবে।';
+      'এই ব্যক্তির বেতন ও ছুটির ইতিহাস মুছে যাবে। দোকানের সদস্যপদ থাকবে।';
 
   @override
   String get remove => 'সরান';
@@ -2799,7 +2799,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noLeaves => 'কোনো ছুটি নেই';
 
   @override
-  String get chooseStoreMember => 'স্টোরের একজন সদস্য বেছে নিন';
+  String get chooseStoreMember => 'দোকানের একজন সদস্য বেছে নিন';
 
   @override
   String editName(String name) {
@@ -2808,10 +2808,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get everyMemberHasStaff =>
-      'সব সদস্যের কর্মী রেকর্ড আছে। স্টোর সেটিংস → সদস্য থেকে নতুন সদস্য আমন্ত্রণ করুন।';
+      'সব সদস্যের কর্মী রেকর্ড আছে। দোকান সেটিংস → সদস্য থেকে নতুন সদস্য আমন্ত্রণ করুন।';
 
   @override
-  String get storeMember => 'স্টোরের সদস্য';
+  String get storeMember => 'দোকানের সদস্য';
 
   @override
   String get designation => 'পদবি';
@@ -2918,7 +2918,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String shareOfSales(String percent) {
-    return 'বিক্রয়ের $percent%';
+    return 'বিক্রির $percent%';
   }
 
   @override
@@ -2945,7 +2945,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dueApportionedNote =>
-      'প্রতিটি পণ্য যত আয় করেছে সেই অনুপাতে বাকি ভাগ করা হয়েছে। আংশিক পেমেন্ট পুরো বিক্রয়ের বিপরীতে নেওয়া হয়, ভেতরের লাইনের বিপরীতে নয়।';
+      'প্রতিটি পণ্য যত আয় করেছে সেই অনুপাতে বাকি ভাগ করা হয়েছে। আংশিক পেমেন্ট পুরো বিক্রির বিপরীতে নেওয়া হয়, ভেতরের লাইনের বিপরীতে নয়।';
 
   @override
   String get byCategory => 'ক্যাটাগরি অনুযায়ী';
@@ -2987,20 +2987,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get roleManager => 'ম্যানেজার';
 
   @override
-  String get roleSeller => 'বিক্রেতা';
+  String get roleSeller => 'কর্মচারী';
 
   @override
   String get roleViewer => 'দর্শক';
 
   @override
-  String get roleOwnerHelp => 'সবকিছু, স্টোর মোছাসহ';
+  String get roleOwnerHelp => 'সবকিছু, দোকান মোছাসহ';
 
   @override
-  String get roleManagerHelp => 'স্টোর মোছা ছাড়া সবকিছু';
+  String get roleManagerHelp => 'দোকান মোছা ছাড়া সবকিছু';
 
   @override
   String get roleSellerHelp =>
-      'বিক্রয়, পণ্য ও কাস্টমার; শুধু নিজের বিক্রয় দেখেন';
+      'বিক্রি করেন ও মেমো দেন; শুধু নিজের বিক্রি দেখেন';
 
   @override
   String get roleViewerHelp => 'শুধু দেখার অনুমতি';
@@ -3012,7 +3012,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get logo => 'লোগো';
 
   @override
-  String get storeUpdated => 'স্টোর আপডেট হয়েছে';
+  String get storeUpdated => 'দোকান আপডেট হয়েছে';
 
   @override
   String get membersAndInvitations => 'সদস্য ও আমন্ত্রণ';
@@ -3027,7 +3027,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dangerZone => 'ঝুঁকিপূর্ণ';
 
   @override
-  String get leaveThisStore => 'এই স্টোর ছেড়ে দিন';
+  String get leaveThisStore => 'এই দোকান ছেড়ে দিন';
 
   @override
   String leaveStoreTitle(String store) {
@@ -3042,18 +3042,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get leave => 'ছেড়ে দিন';
 
   @override
-  String get deleteThisStore => 'এই স্টোর মুছুন';
+  String get deleteThisStore => 'এই দোকান মুছুন';
 
   @override
-  String get deleteStoreHelp =>
-      'সব বিক্রয়, পণ্য ও রেকর্ড স্থায়ীভাবে মুছে যাবে';
+  String get deleteStoreHelp => 'সব বিক্রি, পণ্য ও রেকর্ড স্থায়ীভাবে মুছে যাবে';
 
   @override
   String get deleteStoreBody =>
-      'এটি স্টোর ও এর সব তথ্য স্থায়ীভাবে মুছে ফেলবে। নিশ্চিত করতে স্টোরের নাম লিখুন।';
+      'এটি দোকান ও এর সব তথ্য স্থায়ীভাবে মুছে ফেলবে। নিশ্চিত করতে দোকানের নাম লিখুন।';
 
   @override
-  String get storeDeleted => 'স্টোর মুছে ফেলা হয়েছে';
+  String get storeDeleted => 'দোকান মুছে ফেলা হয়েছে';
 
   @override
   String get invite => 'আমন্ত্রণ';
@@ -3078,7 +3077,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get invitationCancelled => 'আমন্ত্রণ বাতিল হয়েছে';
 
   @override
-  String get removeFromStore => 'স্টোর থেকে সরান';
+  String get removeFromStore => 'দোকান থেকে সরান';
 
   @override
   String makeRole(String role) {
@@ -3104,14 +3103,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rolesIntro =>
-      'এই স্টোরে প্রতিটি ভূমিকা কী করতে পারবে তা ঠিক করুন। “নিজের” মানে শুধু সেই সদস্যের তৈরি রেকর্ড।';
+      'এই দোকানে প্রতিটি ভূমিকা কী করতে পারবে তা ঠিক করুন। “নিজের” মানে শুধু সেই সদস্যের তৈরি রেকর্ড।';
 
   @override
-  String get rolesOwnerOnly => 'শুধু স্টোরের মালিক ভূমিকা বদলাতে পারেন।';
+  String get rolesOwnerOnly => 'শুধু দোকানের মালিক ভূমিকা বদলাতে পারেন।';
 
   @override
   String get roleLockedHelp =>
-      'মালিকের সব অনুমতি সবসময় থাকে, তাই কেউ মালিককে স্টোর থেকে আটকে দিতে পারবে না।';
+      'মালিকের সব অনুমতি সবসময় থাকে, তাই কেউ মালিককে দোকান থেকে আটকে দিতে পারবে না।';
 
   @override
   String get roleCustomized => 'পরিবর্তিত';
@@ -3160,19 +3159,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get scopeLegend => 'নিজের: শুধু এই সদস্যের তৈরি। সব: সবার।';
 
   @override
-  String get seeCostPrices => 'ক্রয়মূল্য ও লাভ দেখা';
+  String get seeCostPrices => 'কেনা দাম ও লাভ দেখা';
 
   @override
-  String get seeCostPricesHelp => 'ক্রয়মূল্য, লাভ ও স্টকের মূল্য';
+  String get seeCostPricesHelp => 'কেনা দাম, লাভ ও স্টকের মূল্য';
 
   @override
-  String get seeCostPricesRequired => 'ক্রয় যোগ বা এডিট করতে লাগে';
+  String get seeCostPricesRequired => 'কেনা যোগ বা এডিট করতে লাগে';
 
   @override
-  String get featureSalesHint => 'বিক্রয় ফেরতসহ';
+  String get featureSalesHint => 'বিক্রি ফেরতসহ';
 
   @override
-  String get featurePurchaseHint => 'ক্রয় ফেরতসহ';
+  String get featurePurchaseHint => 'কেনা ফেরতসহ';
 
   @override
   String get featureExpensesAndLoans => 'খরচ ও ঋণ';
@@ -3271,7 +3270,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'আপনাকে একটি লিংক ইমেইল করা হবে। লিংক খোলার পরেই অ্যাকাউন্ট মুছবে। আপনার মালিকানাধীন স্টোর আগে হস্তান্তর বা মুছে ফেলুন।';
+      'আপনাকে একটি লিংক ইমেইল করা হবে। লিংক খোলার পরেই অ্যাকাউন্ট মুছবে। আপনার মালিকানাধীন দোকান আগে হস্তান্তর বা মুছে ফেলুন।';
 
   @override
   String get emailMeTheLink => 'আমাকে লিংক ইমেইল করুন';
@@ -3459,7 +3458,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get enableWarranty => 'ওয়ারেন্টি চালু করুন';
 
   @override
-  String get printWarrantyOnInvoice => 'ইনভয়েসে ওয়ারেন্টি প্রিন্ট';
+  String get printWarrantyOnInvoice => 'মেমোতে ওয়ারেন্টি প্রিন্ট';
 
   @override
   String get customPeriod => 'নিজস্ব মেয়াদ';
@@ -3526,23 +3525,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fieldNamesUnique => 'ঘরের নাম আলাদা হতে হবে';
 
   @override
-  String get printedOnInvoice => 'ইনভয়েসে প্রিন্ট হয়';
+  String get printedOnInvoice => 'মেমোতে প্রিন্ট হয়';
 
   @override
   String get notPrinted => 'প্রিন্ট হয় না';
 
   @override
-  String get max3Printed => 'ইনভয়েসে সর্বোচ্চ ৩টি ঘর প্রিন্ট করা যায়';
+  String get max3Printed => 'মেমোতে সর্বোচ্চ ৩টি ঘর প্রিন্ট করা যায়';
 
   @override
   String get settingsSaved => 'সেটিংস সেভ হয়েছে';
 
   @override
-  String get invoiceSettingsTitle => 'ইনভয়েস সেটিংস';
+  String get invoiceSettingsTitle => 'মেমো সেটিংস';
 
   @override
   String get invoiceSettingsHelp =>
-      'আপনার ইনভয়েস কীভাবে প্রিন্ট হবে। ওয়েব আর অ্যাপ একই সেটিংস পড়ে, তাই দুই জায়গাতেই একই রকম দেখাবে।';
+      'আপনার মেমো কীভাবে প্রিন্ট হবে। ওয়েব আর অ্যাপ একই সেটিংস পড়ে, তাই দুই জায়গাতেই একই রকম দেখাবে।';
 
   @override
   String get invoicePaper => 'কাগজ';
@@ -3551,13 +3550,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get invoiceDocumentName => 'ডকুমেন্টের নাম';
 
   @override
-  String get docTitleInvoice => 'ইনভয়েস';
+  String get docTitleInvoice => 'মেমো';
 
   @override
   String get docTitleCashMemo => 'ক্যাশ মেমো';
 
   @override
-  String get docTitleBoth => 'ইনভয়েস / ক্যাশ মেমো';
+  String get docTitleBoth => 'মেমো / ক্যাশ মেমো';
 
   @override
   String get storeContactSection => 'দোকানের যোগাযোগ';
@@ -3567,7 +3566,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'দোকানের নামের নিচে ছাপা হবে। খালি রাখলে কিছুই ছাপা হবে না।';
 
   @override
-  String get invoiceShowsSection => 'ইনভয়েসে যা দেখাবে';
+  String get invoiceShowsSection => 'মেমোতে যা দেখাবে';
 
   @override
   String get showStoreLogo => 'দোকানের লোগো';
@@ -3579,7 +3578,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get showCustomerAddressLabel => 'ক্রেতার ঠিকানা';
 
   @override
-  String get showInvoiceBarcode => 'ইনভয়েস বারকোড';
+  String get showInvoiceBarcode => 'মেমো বারকোড';
 
   @override
   String get showAmountInWordsLabel => 'কথায় টাকার পরিমাণ';
@@ -3594,7 +3593,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get showTotalQuantityLabel => 'মোট পরিমাণ';
 
   @override
-  String get invoiceNotesSection => 'প্রতিটি ইনভয়েসে ছাপা হবে';
+  String get invoiceNotesSection => 'প্রতিটি মেমোতে ছাপা হবে';
 
   @override
   String get invoiceTermsLabel => 'শর্তাবলি';
@@ -4091,16 +4090,16 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'সব $countStringটি বিক্রয় দেখানো হয়েছে';
+    return 'সব $countStringটি বিক্রি দেখানো হয়েছে';
   }
 
   @override
   String noSalesInRange(String range) {
-    return 'কোনো বিক্রয় নেই · $range';
+    return 'কোনো বিক্রি নেই · $range';
   }
 
   @override
-  String get showAllTime => 'সব সময়ের বিক্রয় দেখুন';
+  String get showAllTime => 'সব সময়ের বিক্রি দেখুন';
 
   @override
   String get methodBanglaQr => 'বাংলা QR';
@@ -4117,14 +4116,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get transactionIdHint => 'যেমন 9JH4K2L1MN';
 
   @override
-  String get payForSales => 'কোন বিক্রয়ের টাকা নিচ্ছেন?';
+  String get payForSales => 'কোন বিক্রির টাকা নিচ্ছেন?';
 
   @override
-  String get payForPurchases => 'কোন ক্রয়ের টাকা দিচ্ছেন?';
+  String get payForPurchases => 'কোন কেনার টাকা দিচ্ছেন?';
 
   @override
   String payAllDue(String amount) {
-    return 'সব বকেয়া · $amount';
+    return 'সব বাকি · $amount';
   }
 
   @override
@@ -4133,7 +4132,7 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countStringটি ইনভয়েসে $amount';
+    return '$countStringটি মেমোতে $amount';
   }
 
   @override
@@ -4153,16 +4152,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appliedTo => 'যেখানে জমা হয়েছে';
 
   @override
-  String get advanceNotApplied => 'অগ্রিম (কোনো ইনভয়েসে নয়)';
+  String get advanceNotApplied => 'অগ্রিম (কোনো মেমোতে নয়)';
 
   @override
   String get paymentHistory => 'পেমেন্টের ইতিহাস';
 
   @override
-  String get paidAtSale => 'বিক্রয়ের সময়';
+  String get paidAtSale => 'বিক্রির সময়';
 
   @override
-  String get paidAtPurchase => 'ক্রয়ের সময়';
+  String get paidAtPurchase => 'কেনার সময়';
 
   @override
   String get noPaymentYet => 'এখনো কোনো পেমেন্ট নেই';
@@ -4183,7 +4182,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get useCode => 'কোডটি নিন';
 
   @override
-  String get pdfInvoiceTitle => 'ইনভয়েস';
+  String get pdfInvoiceTitle => 'মেমো';
 
   @override
   String get pdfCashMemoTitle => 'ক্যাশ মেমো';
@@ -4192,16 +4191,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pdfTerms => 'শর্তাবলি';
 
   @override
-  String get pdfPurchaseTitle => 'ক্রয় বিল';
+  String get pdfPurchaseTitle => 'কেনা বিল';
 
   @override
-  String get pdfSalesReturnTitle => 'বিক্রয় ফেরত';
+  String get pdfSalesReturnTitle => 'বিক্রি ফেরত';
 
   @override
-  String get pdfPurchaseReturnTitle => 'ক্রয় ফেরত';
+  String get pdfPurchaseReturnTitle => 'কেনা ফেরত';
 
   @override
-  String get pdfInvoiceNo => 'ইনভয়েস নং';
+  String get pdfInvoiceNo => 'মেমো নং';
 
   @override
   String get pdfDueDate => 'পরিশোধের শেষ তারিখ';
@@ -4350,7 +4349,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get filterReady => 'দেওয়ার জন্য তৈরি';
 
   @override
-  String get filterWithSupplier => 'সাপ্লায়ারের কাছে';
+  String get filterWithSupplier => 'মহাজনের কাছে';
 
   @override
   String get filterClosed => 'শেষ হয়েছে';
@@ -4365,7 +4364,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusAwaitingStock => 'স্টকের অপেক্ষায়';
 
   @override
-  String get statusWithSupplier => 'সাপ্লায়ারের কাছে';
+  String get statusWithSupplier => 'মহাজনের কাছে';
 
   @override
   String get statusReadyForHandover => 'দেওয়ার জন্য তৈরি';
@@ -4436,11 +4435,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get findTheUnit => 'পণ্যটি খুঁজুন';
 
   @override
-  String get claimLookupHint => 'সিরিয়াল, ইনভয়েস, ফোন বা নাম';
+  String get claimLookupHint => 'সিরিয়াল, মেমো, ফোন বা নাম';
 
   @override
-  String get unitNotFound =>
-      'এই সিরিয়াল, ইনভয়েস, ফোন বা নামে কিছু পাওয়া যায়নি।';
+  String get unitNotFound => 'এই সিরিয়াল, মেমো, ফোন বা নামে কিছু পাওয়া যায়নি।';
 
   @override
   String get selectTheUnit => 'পণ্যটি বেছে নিন';
@@ -4492,7 +4490,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get handOverNow => 'এখন দিয়ে দিন';
 
   @override
-  String get sendToSupplier => 'সাপ্লায়ারে পাঠান';
+  String get sendToSupplier => 'মহাজনের কাছে পাঠান';
 
   @override
   String get startRepair => 'মেরামতে পাঠান';
@@ -4580,18 +4578,18 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get supplierClaimRef => 'সাপ্লায়ার ক্লেইম রেফারেন্স';
+  String get supplierClaimRef => 'মহাজন ক্লেইম রেফারেন্স';
 
   @override
   String get expectedBack => 'ফেরত আসার সম্ভাব্য দিন';
 
   @override
   String sentToSupplierOn(String date) {
-    return '$date সাপ্লায়ারে পাঠানো হয়েছে';
+    return '$date মহাজনের কাছে পাঠানো হয়েছে';
   }
 
   @override
-  String get pickSupplier => 'সাপ্লায়ার বেছে নিন';
+  String get pickSupplier => 'মহাজন বেছে নিন';
 
   @override
   String get repairCost => 'মেরামত খরচ';
@@ -4624,7 +4622,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get claimQueued => 'ক্লেইমটি স্টকের অপেক্ষায়';
 
   @override
-  String get claimSentToSupplier => 'সাপ্লায়ারে পাঠানো হয়েছে';
+  String get claimSentToSupplier => 'মহাজনের কাছে পাঠানো হয়েছে';
 
   @override
   String get claimRejectedMsg => 'ক্লেইম বাতিল হয়েছে';
@@ -4721,7 +4719,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get howIsRefundPaid => 'ফেরত কীভাবে দেওয়া হচ্ছে?';
 
   @override
-  String get exchangeInvoice => 'বদলের ইনভয়েস';
+  String get exchangeInvoice => 'বদলের মেমো';
 
   @override
   String get afterSales => 'ফেরত, বদল ও ক্লেইম';
@@ -4759,17 +4757,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get unitsReceived => 'যতটি এসেছে';
 
   @override
-  String get awaitingReplacement => 'সাপ্লায়ারের অপেক্ষায়';
+  String get awaitingReplacement => 'মহাজনের অপেক্ষায়';
 
   @override
   String get replacementPurchase => 'বদলির পারচেজ';
 
   @override
-  String get sentToSupplier => 'সাপ্লায়ারে পাঠানো হয়েছে';
+  String get sentToSupplier => 'মহাজনের কাছে পাঠানো হয়েছে';
 
   @override
   String get freeReplacementHint =>
-      'ফ্রি বদলিতে খরচ শূন্য; সাপ্লায়ার টাকা নিলে তখনই খরচ দিন।';
+      'ফ্রি বদলিতে খরচ শূন্য; মহাজন টাকা নিলে তখনই খরচ দিন।';
 
   @override
   String get noSerialsYet => 'এখনও কোনো সিরিয়াল নেই';
@@ -4817,13 +4815,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pdfHandoverNote =>
-      'উপরের তারিখ পর্যন্ত বদলি পণ্যে ওয়ারেন্টি আছে। স্লিপটি ইনভয়েসের সাথে রাখুন।';
+      'উপরের তারিখ পর্যন্ত বদলি পণ্যে ওয়ারেন্টি আছে। স্লিপটি মেমোর সাথে রাখুন।';
 
   @override
   String get pdfExchangeSlipTitle => 'বদলের স্লিপ';
 
   @override
-  String get pdfOriginalInvoice => 'মূল ইনভয়েস';
+  String get pdfOriginalInvoice => 'মূল মেমো';
 
   @override
   String get pdfItemsReturned => 'ফেরত দেওয়া পণ্য';
@@ -4846,7 +4844,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pdfExchangeSlipNote =>
-      'ফেরত পণ্যের দাম উপরের হিসাবে ধরা হয়েছে। স্লিপটি নতুন ইনভয়েসের সাথে রাখুন।';
+      'ফেরত পণ্যের দাম উপরের হিসাবে ধরা হয়েছে। স্লিপটি নতুন মেমোর সাথে রাখুন।';
 
   @override
   String get exchangeSlip => 'বদলের স্লিপ';
@@ -4884,10 +4882,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get withThisSupplier => 'এই সাপ্লায়ারের কাছে';
+  String get withThisSupplier => 'এই মহাজনের কাছে';
 
   @override
-  String get unitsAtSupplier => 'সাপ্লায়ারের কাছে';
+  String get unitsAtSupplier => 'মহাজনের কাছে';
 
   @override
   String get recoveryRate => 'ফেরত পাওয়ার হার';
@@ -4901,7 +4899,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get nothingDueBackYet => 'এখনো কিছু ফেরত আসার সময় হয়নি';
 
   @override
-  String get nothingWithSupplier => 'এই মুহূর্তে এই সাপ্লায়ারের কাছে কিছু নেই';
+  String get nothingWithSupplier => 'এই মুহূর্তে এই মহাজনের কাছে কিছু নেই';
 
   @override
   String sentOn(String date) {
@@ -4929,8 +4927,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statusAwaitingReplacement => 'বদলির অপেক্ষায়';
 
   @override
-  String get noReturnsAwaitingReplacement =>
-      'সাপ্লায়ারের কাছে কিছুই অপেক্ষায় নেই';
+  String get noReturnsAwaitingReplacement => 'মহাজনের কাছে কিছুই অপেক্ষায় নেই';
 
   @override
   String deleteSaleReturnsToo(int count) {
@@ -4972,7 +4969,7 @@ class AppLocalizationsBn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$countStringটি পণ্য সাপ্লায়ারের কাছে চলে গেছে, তাই সেগুলো আর স্টকে ফিরবে না — আপনার হাতে আছে তাদের পাঠানো বদলি পণ্য, যা নিজের ক্রয়ের হিসাবেই থাকবে।',
+          '$countStringটি পণ্য মহাজনের কাছে চলে গেছে, তাই সেগুলো আর স্টকে ফিরবে না — আপনার হাতে আছে তাদের পাঠানো বদলি পণ্য, যা নিজের কেনার হিসাবেই থাকবে।',
     );
     return '$_temp0';
   }
@@ -4981,19 +4978,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get warrantyStock => 'ওয়ারেন্টি স্টক';
 
   @override
-  String get warrantyStockSubtitle =>
-      'সাপ্লায়ারের কাছে বদলের অপেক্ষায় থাকা পণ্য';
+  String get warrantyStockSubtitle => 'মহাজনের কাছে বদলের অপেক্ষায় থাকা পণ্য';
 
   @override
-  String get warrantyStockSearchHint =>
-      'পণ্য, সাপ্লায়ার, সিরিয়াল, ক্লেইম বা ক্রয়';
+  String get warrantyStockSearchHint => 'পণ্য, মহাজন, সিরিয়াল, ক্লেইম বা কেনা';
 
   @override
   String get noWarrantyStock => 'ট্র্যাক করার মতো ওয়ারেন্টি পণ্য নেই';
 
   @override
   String get warrantyStockEmptyHint =>
-      'কাস্টমারকে নিজের স্টক থেকে বদলে দিলে সে যে পণ্যটি ফেরত দেয় সেটি এখানে অপেক্ষমাণ হিসেবে আসবে। সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য সরাসরি আপনার স্টকে যোগ হবে।';
+      'কাস্টমারকে নিজের স্টক থেকে বদলে দিলে সে যে পণ্যটি ফেরত দেয় সেটি এখানে অপেক্ষমাণ হিসেবে আসবে। মহাজনের কাছে পাঠান, তাদের বদলি পণ্য সরাসরি আপনার স্টকে যোগ হবে।';
 
   @override
   String get filterPending => 'অপেক্ষমাণ';
@@ -5002,10 +4997,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get filterCompleted => 'সম্পন্ন';
 
   @override
-  String get atTheSupplier => 'সাপ্লায়ারের কাছে';
+  String get atTheSupplier => 'মহাজনের কাছে';
 
   @override
-  String get supplierTicket => 'সাপ্লায়ার টিকিট';
+  String get supplierTicket => 'মহাজন টিকিট';
 
   @override
   String get turnaround => 'সময় লেগেছে';
@@ -5027,7 +5022,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String supplierRecoveryRate(String rate, String suppliers) {
-    return 'ফেরত পাওয়ার কথা এমন পণ্যের $rate% ফিরে এসেছে · এখন $suppliers জন সাপ্লায়ারের কাছে পণ্য আছে';
+    return 'ফেরত পাওয়ার কথা এমন পণ্যের $rate% ফিরে এসেছে · এখন $suppliers জন মহাজনের কাছে পণ্য আছে';
   }
 
   @override
@@ -5036,7 +5031,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get filterAtSupplier => 'সাপ্লায়ারের কাছে';
+  String get filterAtSupplier => 'মহাজনের কাছে';
 
   @override
   String get inYourShop => 'আপনার দোকানে';
@@ -5049,18 +5044,18 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sendToSupplierHint =>
-      'এই পণ্যটি বদলের জন্য সাপ্লায়ারের কাছে পাঠান। তারা যে বদলি পণ্য পাঠাবে সেটি আপনার স্টকে যোগ হবে।';
+      'এই পণ্যটি বদলের জন্য মহাজনের কাছে পাঠান। তারা যে বদলি পণ্য পাঠাবে সেটি আপনার স্টকে যোগ হবে।';
 
   @override
   String get stepPendingHint =>
-      'পণ্যটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান।';
+      'পণ্যটি আপনার কাছে আছে। বদলের জন্য মহাজনের কাছে পাঠান।';
 
   @override
-  String get stepSentHint => 'সাপ্লায়ারের কাছে আছে। বদলি পণ্য এলে গ্রহণ করুন।';
+  String get stepSentHint => 'মহাজনের কাছে আছে। বদলি পণ্য এলে গ্রহণ করুন।';
 
   @override
   String get stepCompletedHint =>
-      'সম্পন্ন — সাপ্লায়ারের বদলি পণ্য আপনার স্টকে আছে।';
+      'সম্পন্ন — মহাজনের বদলি পণ্য আপনার স্টকে আছে।';
 
   @override
   String get newSerialNumbers => 'নতুন সিরিয়াল নম্বর';
@@ -5070,7 +5065,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get unitLeftBehindHint =>
-      'কাস্টমার যে পণ্যটি ফেরত দিয়েছে সেটি আপনার কাছে আছে। বদলের জন্য সাপ্লায়ারে পাঠান, তাদের বদলি পণ্য আপনার স্টকে যোগ হবে।';
+      'কাস্টমার যে পণ্যটি ফেরত দিয়েছে সেটি আপনার কাছে আছে। বদলের জন্য মহাজনের কাছে পাঠান, তাদের বদলি পণ্য আপনার স্টকে যোগ হবে।';
 
   @override
   String get openWarrantyStock => 'ওয়ারেন্টি স্টক দেখুন';
@@ -5580,7 +5575,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get smsPlaceholderDate => 'আজের তারিখ';
 
   @override
-  String get smsPlaceholderStorePhone => 'ইনভয়েস সেটিংসের দোকানের ফোন';
+  String get smsPlaceholderStorePhone => 'মেমো সেটিংসের দোকানের ফোন';
 
   @override
   String get smsDueReminderSection => 'বাকির রিমাইন্ডার';
@@ -5652,18 +5647,18 @@ class AppLocalizationsBn extends AppLocalizations {
       'বাকি আছে এমন কাস্টমারের পাতায় ট্যাপ করলে পাঠানো হয়।';
 
   @override
-  String get smsEventSaleDue => 'বাকি রেখে বিক্রয়';
+  String get smsEventSaleDue => 'বাকি রেখে বিক্রি';
 
   @override
   String get smsEventSaleDueHelp =>
-      'বাকি রেখে বিক্রয়ের পর অফার করা হয়: মোট, জমা, বাকি।';
+      'বাকি রেখে বিক্রির পর অফার করা হয়: মোট, জমা, বাকি।';
 
   @override
   String get smsEventSalePaid => 'সম্পূর্ণ পরিশোধের রিসিপ্ট';
 
   @override
   String get smsEventSalePaidHelp =>
-      'বাকি নেই এমন বিক্রয়ের পর অফার হয়। প্রতিটি বিক্রয়ে একটি এসএমএস খরচ হবে।';
+      'বাকি নেই এমন বিক্রির পর অফার হয়। প্রতিটি বিক্রিতে একটি এসএমএস খরচ হবে।';
 
   @override
   String get smsEventPayment => 'পেমেন্ট পেলে';
@@ -5959,7 +5954,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminDeleteStoreBody =>
-      'পণ্য, ইনভয়েস, পার্টি, রিপোর্ট ও সদস্য সব মুছে যাবে। এটি ফেরানো যাবে না।';
+      'পণ্য, মেমো, পার্টি, রিপোর্ট ও সদস্য সব মুছে যাবে। এটি ফেরানো যাবে না।';
 
   @override
   String get adminStoreDeleted => 'দোকান মুছে ফেলা হয়েছে';
@@ -5992,7 +5987,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminStatParties => 'পার্টি';
 
   @override
-  String get adminStatInvoices => 'ইনভয়েস';
+  String get adminStatInvoices => 'মেমো';
 
   @override
   String get adminStatRevenue => 'আয়';
@@ -6128,7 +6123,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get purchaseEmptyHelpNoScan => 'যে পণ্যগুলো কিনছেন সেগুলো খুঁজুন।';
 
   @override
-  String get addCost => 'ক্রয়মূল্য দিন';
+  String get addCost => 'কেনা দাম দিন';
 
   @override
   String itemsNeedSerials(int count) {
@@ -6178,13 +6173,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get planUnlimited => 'আনলিমিটেড';
 
   @override
-  String get featureReturns => 'বিক্রয় ও ক্রয় ফেরত';
+  String get featureReturns => 'বিক্রি ও কেনা ফেরত';
 
   @override
   String get featureFullReports => 'সম্পূর্ণ রিপোর্ট ইতিহাস';
 
   @override
-  String get featureCustomBranding => 'ইনভয়েসে আপনার লোগো';
+  String get featureCustomBranding => 'মেমোতে আপনার লোগো';
 
   @override
   String get featureAdvancedPricing => 'MRP, পাইকারি দাম ও ট্যাক্স';
@@ -6223,7 +6218,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureReportDigests => 'নির্ধারিত রিপোর্ট সারাংশ';
 
   @override
-  String get featureOnlineStore => 'অনলাইন স্টোর';
+  String get featureOnlineStore => 'অনলাইন দোকান';
 
   @override
   String get featureApiKeys => 'API কী';
@@ -6308,7 +6303,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get seePlans => 'প্ল্যান দেখুন';
 
   @override
-  String get askOwnerToUpgrade => 'প্ল্যান আপগ্রেড করতে স্টোরের মালিককে বলুন।';
+  String get askOwnerToUpgrade => 'প্ল্যান আপগ্রেড করতে দোকানের মালিককে বলুন।';
 
   @override
   String get planEndedTitle => 'আপনার প্ল্যানের মেয়াদ শেষ';
@@ -6563,7 +6558,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminStoresByPlan => 'প্ল্যান অনুযায়ী স্টোর';
+  String get adminStoresByPlan => 'প্ল্যান অনুযায়ী দোকান';
 
   @override
   String get adminNotStarted => 'এখনো খোলা হয়নি';
@@ -6601,7 +6596,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminEndingSoonHelp => 'ট্রায়াল ও পেইড প্ল্যান';
 
   @override
-  String get adminSearchPayments => 'স্টোর, ইনভয়েস বা TrxID';
+  String get adminSearchPayments => 'দোকান, মেমো বা TrxID';
 
   @override
   String get adminVerifyWithBkash => 'bKash-এ যাচাই করুন';
@@ -6651,7 +6646,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRefunded => 'রিফান্ড হয়েছে';
 
   @override
-  String get adminOpenStoreBilling => 'স্টোরের প্ল্যান খুলুন';
+  String get adminOpenStoreBilling => 'দোকানের প্ল্যান খুলুন';
 
   @override
   String get adminPlanControls => 'পরিচালনা';
@@ -6671,7 +6666,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সব ফিচার, কোনো সীমা নেই, মেয়াদ শেষ হয় না';
 
   @override
-  String get adminMakeUnlimitedTitle => 'এই স্টোরকে আনলিমিটেড দেবেন?';
+  String get adminMakeUnlimitedTitle => 'এই দোকানকে আনলিমিটেড দেবেন?';
 
   @override
   String get adminMakeUnlimitedBody =>
@@ -6728,7 +6723,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminNoNote => 'শুধু অ্যাডমিনরা দেখেন';
 
   @override
-  String get adminNoteHelp => 'শুধু অ্যাডমিনদের জন্য; স্টোর এটি দেখে না';
+  String get adminNoteHelp => 'শুধু অ্যাডমিনদের জন্য; দোকান এটি দেখে না';
 
   @override
   String get adminBillingHistory => 'প্ল্যানের ইতিহাস';
@@ -6793,7 +6788,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminAsTrialHelp =>
-      'স্টোর এটিকে ট্রায়াল হিসেবে দেখবে, আপনার বেছে নেওয়া তারিখে শেষ হবে';
+      'দোকান এটিকে ট্রায়াল হিসেবে দেখবে, আপনার বেছে নেওয়া তারিখে শেষ হবে';
 
   @override
   String get adminOneCycle => 'এক মেয়াদ';
@@ -6814,7 +6809,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminDiscountHelp =>
-      'এই স্টোরের প্রতিটি প্ল্যানের দাম থেকে কাটা হবে, শেষ হওয়া বা সরিয়ে দেওয়া পর্যন্ত।';
+      'এই দোকানের প্রতিটি প্ল্যানের দাম থেকে কাটা হবে, শেষ হওয়া বা সরিয়ে দেওয়া পর্যন্ত।';
 
   @override
   String get adminPercentOff => 'শতাংশ ছাড়';
@@ -6919,7 +6914,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get branchesHint => 'অন্য জায়গার দোকানগুলো';
 
   @override
-  String get mainStore => 'মূল স্টোর';
+  String get mainStore => 'মূল দোকান';
 
   @override
   String get branchLabel => 'শাখা';
@@ -6933,11 +6928,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addBranch => 'শাখা যোগ করুন';
 
   @override
-  String get linkStore => 'স্টোর যুক্ত করুন';
+  String get linkStore => 'দোকান যুক্ত করুন';
 
   @override
   String get linkStoreHelp =>
-      'আপনার চালানো আরেকটি স্টোরকে এই স্টোরের শাখা বানান';
+      'আপনার চালানো আরেকটি দোকানকে এই দোকানের শাখা বানান';
 
   @override
   String get branchName => 'শাখার নাম';
@@ -6952,20 +6947,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get branchCodeInvalid => '২ থেকে ৬টি অক্ষর বা সংখ্যা দিন';
 
   @override
-  String get copyFromMain => 'মূল স্টোর থেকে নিন';
+  String get copyFromMain => 'মূল দোকান থেকে নিন';
 
   @override
   String get copyItems => 'পণ্য ও দাম';
 
   @override
-  String get copySettings => 'পণ্য, ইনভয়েস ও SMS সেটিংস';
+  String get copySettings => 'পণ্য, মেমো ও SMS সেটিংস';
 
   @override
   String get copyPartiesHelp => 'বাকি ছাড়া: বাকি সেই দোকানের, যে বিক্রি করেছে';
 
   @override
   String get branchStockStartsZero =>
-      'স্টক ০ থেকে শুরু হবে। ক্রয় বা শুরুর স্টক দিয়ে পূরণ করুন।';
+      'স্টক ০ থেকে শুরু হবে। কেনা বা শুরুর স্টক দিয়ে পূরণ করুন।';
 
   @override
   String get createBranch => 'শাখা তৈরি করুন';
@@ -7009,7 +7004,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get unlinkBranchBody =>
-      'এটি আবার আলাদা স্টোর হবে, এর সব বিক্রি, স্টক ও স্টাফ থেকে যাবে। এর জন্য আলাদা প্ল্যান লাগবে।';
+      'এটি আবার আলাদা দোকান হবে, এর সব বিক্রি, স্টক ও স্টাফ থেকে যাবে। এর জন্য আলাদা প্ল্যান লাগবে।';
 
   @override
   String get branchUnlinked => 'শাখা আলাদা করা হয়েছে';
@@ -7023,14 +7018,14 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String unmatchedString = unmatchedNumberFormat.format(unmatched);
 
-    return 'যুক্ত হয়েছে। $matchedStringটি পণ্য মূল স্টোরের সাথে মিলেছে, $unmatchedStringটি মেলেনি।';
+    return 'যুক্ত হয়েছে। $matchedStringটি পণ্য মূল দোকানের সাথে মিলেছে, $unmatchedStringটি মেলেনি।';
   }
 
   @override
-  String get pickStoreToLink => 'যে স্টোর যুক্ত করবেন';
+  String get pickStoreToLink => 'যে দোকান যুক্ত করবেন';
 
   @override
-  String get noStoresToLink => 'যুক্ত করার মতো আপনার আর কোনো আলাদা স্টোর নেই।';
+  String get noStoresToLink => 'যুক্ত করার মতো আপনার আর কোনো আলাদা দোকান নেই।';
 
   @override
   String branchesUsed(int used, int max) {
@@ -7069,7 +7064,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get branchesOwnerOnly =>
-      'শুধু মূল স্টোরের মালিক শাখা যোগ বা পরিবর্তন করতে পারেন।';
+      'শুধু মূল দোকানের মালিক শাখা যোগ বা পরিবর্তন করতে পারেন।';
 
   @override
   String get branchesNeedPlan =>
@@ -7077,4 +7072,294 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get linkThisStore => 'যুক্ত করুন';
+
+  @override
+  String get shopTypeElectronics => 'ইলেকট্রনিক্স ও মোবাইল';
+
+  @override
+  String get shopTypeElectronicsExamples => 'মোবাইল, টিভি, ফ্রিজ, ফ্যান';
+
+  @override
+  String get shopTypeGrocery => 'মুদি দোকান';
+
+  @override
+  String get shopTypeGroceryExamples => 'চাল, ডাল, তেল, সাবান';
+
+  @override
+  String get shopTypePharmacy => 'ওষুধের দোকান';
+
+  @override
+  String get shopTypePharmacyExamples => 'ট্যাবলেট, সিরাপ, সার্জিক্যাল';
+
+  @override
+  String get shopTypeConstruction => 'রড-সিমেন্ট';
+
+  @override
+  String get shopTypeConstructionExamples => 'রড, সিমেন্ট, বালু, ইট';
+
+  @override
+  String get shopTypeClothing => 'কাপড় ও জুতা';
+
+  @override
+  String get shopTypeClothingExamples => 'শার্ট, শাড়ি, প্যান্ট, জুতা';
+
+  @override
+  String get shopTypeOther => 'অন্যান্য দোকান';
+
+  @override
+  String get shopTypeOtherExamples => 'স্টেশনারি, কসমেটিকস, হার্ডওয়্যার';
+
+  @override
+  String get moduleSerial => 'IMEI ও সিরিয়াল নম্বর';
+
+  @override
+  String get moduleSerialDesc => 'প্রতিটি ফোন বা যন্ত্রের নম্বর ধরে কেনা-বেচা';
+
+  @override
+  String get moduleWarranty => 'ওয়ারেন্টি';
+
+  @override
+  String get moduleWarrantyDesc =>
+      'কোন জিনিসের ওয়ারেন্টি কবে শেষ, ক্লেইম এক জায়গায়';
+
+  @override
+  String get moduleMrp => 'MRP (গায়ের দাম)';
+
+  @override
+  String get moduleMrpDesc => 'প্যাকেটের গায়ের দাম আলাদা রাখা';
+
+  @override
+  String get moduleWholesale => 'পাইকারি দাম';
+
+  @override
+  String get moduleWholesaleDesc => 'খুচরা আর পাইকারি দুই দাম';
+
+  @override
+  String get moduleVariants => 'রঙ, সাইজ বা মডেল';
+
+  @override
+  String get moduleVariantsDesc => 'একই পণ্যের রঙ-সাইজ অনুযায়ী আলাদা স্টক';
+
+  @override
+  String get modulePhotoSearch => 'ছবি তুলে পণ্য খোঁজা';
+
+  @override
+  String get modulePhotoSearchDesc => 'ক্যামেরায় পণ্যের ছবি তুললেই খুঁজে দেবে';
+
+  @override
+  String get moduleDualUnit => 'দুই একক';
+
+  @override
+  String get moduleDualUnitDesc => 'পাতা-বক্স, টন-কেজির মতো বড় ও ছোট একক';
+
+  @override
+  String get moduleShopLoan => 'দোকানের ঋণ ও কিস্তি';
+
+  @override
+  String get moduleShopLoanDesc =>
+      'ব্যাংক, এনজিও বা কারো কাছ থেকে নেওয়া ঋণ, কিস্তির দিন মনে করানো';
+
+  @override
+  String get moduleSalary => 'কর্মচারীর বেতন ও ছুটি';
+
+  @override
+  String get moduleSalaryDesc => 'কার কত বেতন, কত দেওয়া হলো, কে কবে ছুটিতে';
+
+  @override
+  String get moduleOnlineStore => 'অনলাইন অর্ডার';
+
+  @override
+  String get moduleOnlineStoreDesc => 'পণ্য অনলাইনে দেওয়া আর অর্ডার নেওয়া';
+
+  @override
+  String get moduleApiKeys => 'API key';
+
+  @override
+  String get moduleApiKeysDesc =>
+      'নিজের ওয়েবসাইট বা সফটওয়্যার দোকানের তথ্য পড়তে পারবে';
+
+  @override
+  String get moduleCustomRoles => 'বিস্তারিত অনুমতি';
+
+  @override
+  String get moduleCustomRolesDesc =>
+      'ম্যানেজার ও দর্শক পদ, আর কে কী করতে পারবে তা বদলানো';
+
+  @override
+  String setupStepOf(int step, int total) {
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String stepString = stepNumberFormat.format(step);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'ধাপ $stepString/$totalString';
+  }
+
+  @override
+  String get setupNameTitle => 'আপনার দোকানের নাম কী?';
+
+  @override
+  String get setupNameHelp => 'যে নাম মেমোতে ছাপা হবে';
+
+  @override
+  String get shopName => 'দোকানের নাম';
+
+  @override
+  String get shopPhone => 'দোকানের মোবাইল নম্বর';
+
+  @override
+  String get shopPhoneHelp => 'মেমোতে ছাপা হবে। পরেও দেওয়া যাবে।';
+
+  @override
+  String get invalidBdMobile => '০১ দিয়ে শুরু ১১ সংখ্যার নম্বর দিন';
+
+  @override
+  String get nextStep => 'পরের ধাপ';
+
+  @override
+  String get setupTypeTitle => 'কী ধরনের দোকান?';
+
+  @override
+  String get setupTypeHelp =>
+      'আপনার দোকানের যা দরকার তা চালু থাকবে। পরে বদলানো যাবে।';
+
+  @override
+  String get setupReadyTitle => 'দোকান খোলার জন্য তৈরি';
+
+  @override
+  String get setupReadyModules => 'আপনার দোকানে যা চালু থাকবে';
+
+  @override
+  String get setupReadyNone =>
+      'বাড়তি কিছু চালু নেই। দরকার হলে “আরও ফিচার” থেকে যেকোনোটা চালু করবেন।';
+
+  @override
+  String get setupLaterHint => 'সবকিছু পরে “আরও ফিচার” থেকে বদলানো যাবে।';
+
+  @override
+  String get openShop => 'দোকান খুলুন';
+
+  @override
+  String get changeShopTypeLink => 'দোকানের ধরন বদলাবো';
+
+  @override
+  String get shopOpened => 'আপনার দোকান খোলা হলো';
+
+  @override
+  String get pickTypeTitle => 'আপনার দোকান কী ধরনের?';
+
+  @override
+  String get pickTypeBody =>
+      'একবার বেছে নিন, অ্যাপে শুধু আপনার দোকানের দরকারি জিনিস থাকবে। আপনার সব হিসাব যেমন আছে তেমনই থাকবে।';
+
+  @override
+  String get pickTypeSaved => 'দোকানের ধরন রাখা হলো';
+
+  @override
+  String get moreFeatures => 'আরও ফিচার';
+
+  @override
+  String get moreFeaturesHint => 'দোকানের ধরন আর কী কী চালু';
+
+  @override
+  String get shopTypeLabel => 'দোকানের ধরন';
+
+  @override
+  String get changeAction => 'বদলান';
+
+  @override
+  String get modulesOn => 'চালু আছে';
+
+  @override
+  String get modulesOff => 'আরও যা চালু করা যায়';
+
+  @override
+  String get modulesAdvanced => 'বড় দোকানের জন্য';
+
+  @override
+  String get modulesOwnerOnly => 'শুধু মালিক চালু-বন্ধ করতে পারেন।';
+
+  @override
+  String get moduleNotInPlan => 'আপনার প্ল্যানে নেই';
+
+  @override
+  String moduleOnSaved(String name) {
+    return '$name চালু হলো';
+  }
+
+  @override
+  String moduleOffSaved(String name) {
+    return '$name বন্ধ হলো';
+  }
+
+  @override
+  String changeTypeTitle(String type) {
+    return '$type করবেন?';
+  }
+
+  @override
+  String get changeTypeBody =>
+      'এই ধরনের দোকানের দরকারি ফিচার চালু হবে। আপনি নিজে যা চালু করেছিলেন তা থাকবে, আর আপনার হিসাবের কিছুই বদলাবে না।';
+
+  @override
+  String get branchTypeFromMain => 'শাখার ধরন মূল দোকানের মতোই থাকে।';
+
+  @override
+  String get tilePurchase => 'মাল কেনা';
+
+  @override
+  String get tileKhata => 'বাকির খাতা';
+
+  @override
+  String get tileStock => 'স্টক';
+
+  @override
+  String get tileMemo => 'মেমো';
+
+  @override
+  String get tileExpense => 'খরচ';
+
+  @override
+  String get tileReport => 'হিসাব';
+
+  @override
+  String get tileReturns => 'ফেরত ও বদল';
+
+  @override
+  String get tileSerial => 'IMEI খুঁজুন';
+
+  @override
+  String get tileWarranty => 'ওয়ারেন্টি';
+
+  @override
+  String get tileMore => 'আরও';
+
+  @override
+  String get homeCashIn => 'ক্যাশে এসেছে';
+
+  @override
+  String get homeOnCredit => 'বাকিতে গেছে';
+
+  @override
+  String get homeMyCashIn => 'হাতে নিয়েছেন';
+
+  @override
+  String get homeMyOnCredit => 'বাকিতে দিয়েছেন';
+
+  @override
+  String get homeLastMemos => 'শেষ মেমো';
+
+  @override
+  String get homeNoMemos =>
+      'এখনো কোনো মেমো নেই। নিচের “নতুন বিক্রি” বোতামে চাপ দিয়ে প্রথম বিক্রিটা করুন।';
+
+  @override
+  String get itemMoreInfo => 'আরও তথ্য';
+
+  @override
+  String get itemMoreInfoHint =>
+      'ছবি, বারকোড, কেনা দাম, একক, ধরন ইত্যাদি। কোনোটাই বাধ্যতামূলক নয়।';
 }

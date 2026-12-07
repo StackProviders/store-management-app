@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme.dart';
+import '../../core/models/models.dart';
+import '../../l10n/app_localizations.dart';
+
+/// One button on Home's grid (plan step 1, StockDesk's approved home): three
+/// every shop has, the shop type's own two, then "আরও". Everything else is
+/// in More.
+@immutable
+class HomeTile {
+  const HomeTile(this.id, this.icon, this.route, {required this.resource, this.action = 'read', this.module, this.tab = false});
+
+  final String id;
+  final IconData icon;
+  final String route;
+
+  /// The tile shows only for a role that may [action] on [resource].
+  final String resource;
+  final String action;
+
+  /// Shown only while this module is on (API_CONTRACT 3.3).
+  final String? module;
+
+  /// [route] is a tab of the shell, so the tile switches to it rather than
+  /// pushing a page over it.
+  final bool tab;
+
+  String label(AppLocalizations l10n) => switch (id) {
+        'purchase' => l10n.tilePurchase,
+        'khata' => l10n.tileKhata,
+        'stock' => l10n.tileStock,
+        'memo' => l10n.tileMemo,
+        'expense' => l10n.tileExpense,
+        'report' => l10n.tileReport,
+        'returns' => l10n.tileReturns,
+        'serial' => l10n.tileSerial,
+        'warranty' => l10n.tileWarranty,
+        _ => id,
+      };
+
+  Color color(BuildContext context) {
+    final s = context.status;
+    return switch (id) {
+      'purchase' => s.info,
+      'khata' => s.danger,
+      'stock' => s.violet,
+      'memo' => context.colors.primary,
+      'expense' => s.warning,
+      'report' => AppColors.teal,
+      'returns' => const Color(0xFFEA580C),
+      'serial' => AppColors.teal,
+      'warranty' => s.success,
+      _ => context.colors.primary,
+    };
+  }
+
+  bool allowedFor(StoreContext store) => store.can(resource, action) && (module == null || store.isOn(module!));
+
+  /// Every tile Home can show. Tiles a shop type names but the app has no
+  /// page for yet (quick sale, loose goods, expiry, generic names, today's
+  /// price, challan: plan step 5) are missing here, and Home fills their
+  /// place from [_fill].
+  static const all = <HomeTile>[
+    HomeTile('purchase', AppIcons.purchase, '/purchases', resource: 'purchase'),
+    HomeTile('khata', AppIcons.khata, '/parties', resource: 'parties', tab: true),
+    HomeTile('stock', AppIcons.items, '/items', resource: 'items', tab: true),
+    HomeTile('memo', AppIcons.receipt, '/sales', resource: 'sales', tab: true),
+    HomeTile('expense', AppIcons.expense, '/expenses', resource: 'expenses'),
+    HomeTile('report', AppIcons.chart, '/reports', resource: 'report'),
+    HomeTile('returns', AppIcons.returns, '/sales-returns', resource: 'sales', action: 'update'),
+    HomeTile('serial', AppIcons.barcode, '/warranty', resource: 'sales', module: 'warranty'),
+    HomeTile('warranty', AppIcons.warranty, '/warranty/claims', resource: 'warranty', module: 'warranty'),
+  ];
+
+  static const _fixed = ['purchase', 'khata', 'stock'];
+
+  /// What fills a missing type tile, in order.
+  static const _fill = ['memo', 'expense', 'report', 'returns'];
+
+  static HomeTile? byId(String id) {
+    for (final tile in all) {
+      if (tile.id == id) return tile;
+    }
+    return null;
+  }
+
+  /// Home's tiles for this store and role, at most five ("আরও" comes after).
+  static List<HomeTile> forStore(StoreContext store) {
+    final ids = <String>[..._fixed, ...?store.shopProfile?.def.homeTiles];
+    final tiles = <HomeTile>[];
+    for (final id in [...ids, ..._fill]) {
+      if (tiles.length == 5) break;
+      final tile = byId(id);
+      if (tile == null || !tile.allowedFor(store) || tiles.contains(tile)) continue;
+      tiles.add(tile);
+    }
+    return tiles;
+  }
+}

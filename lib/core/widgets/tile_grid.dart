@@ -19,7 +19,7 @@ import 'common.dart';
 /// with room for two kept under every icon, so icons and names line up
 /// across a row whichever names wrap.
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true})
+  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true, this.phoneColumns = 4})
       : assert(tiles.length == labels.length);
 
   final List<Widget> tiles;
@@ -33,14 +33,18 @@ class TileGrid extends StatelessWidget {
   final bool balance;
   final bool animate;
 
+  /// Tiles to a row on a phone at normal text size: Home's six shop tiles
+  /// are three to a row, so they stay big (StockDesk's approved Home).
+  final int phoneColumns;
+
   static const gap = Insets.sm;
 
-  static int columns(BuildContext context, double width, int count, {bool balance = true}) {
+  static int columns(BuildContext context, double width, int count, {bool balance = true, int phoneColumns = 4}) {
     final scale = context.textScale;
     if (width < 560) {
       if (scale > 1.6) return 2;
-      if (scale > 1.3) return 3;
-      return 4;
+      if (scale > 1.3) return math.min(3, phoneColumns);
+      return phoneColumns;
     }
     final fit = math.max(2, ((width + gap) / (96 * scale + gap)).floor());
     if (!balance) return fit;
@@ -53,7 +57,7 @@ class TileGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (tiles.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(builder: (context, constraints) {
-      final perRow = columns(context, constraints.maxWidth, tiles.length, balance: balance);
+      final perRow = columns(context, constraints.maxWidth, tiles.length, balance: balance, phoneColumns: phoneColumns);
       final width = (constraints.maxWidth - gap * (perRow - 1)) / perRow;
       final fit = LabelFit.of(context, sizeWith ?? labels, room: width - MenuTile.sidePadding * 2, style: MenuTile.labelStyle(context));
       final rows = <Widget>[];

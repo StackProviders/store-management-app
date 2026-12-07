@@ -246,13 +246,13 @@ void main() {
       await tester.tap(find.text('Roles & permissions'));
       await settleApp(tester);
 
-      expect(find.text('Seller'), findsOneWidget);
+      expect(find.text('Staff'), findsOneWidget);
       expect(find.textContaining('3 members'), findsOneWidget);
       expect(find.textContaining('No members'), findsOneWidget);
 
-      await tester.tap(find.text('Seller'));
+      await tester.tap(find.text('Staff'));
       await settleApp(tester);
-      expect(find.text('Seller permissions'), findsOneWidget);
+      expect(find.text('Staff permissions'), findsOneWidget);
     });
   });
 
@@ -379,7 +379,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Reset to default'));
       await tester.pumpAndSettle();
-      expect(find.text('Reset Seller to default?'), findsOneWidget);
+      expect(find.text('Reset Staff to default?'), findsOneWidget);
       await tester.tap(find.text('Reset to default').last);
       await tester.pumpAndSettle();
 

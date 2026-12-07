@@ -1786,11 +1786,11 @@
   },
   "roleOwner": "Owner",
   "roleManager": "Manager",
-  "roleSeller": "Seller",
+  "roleSeller": "Staff",
   "roleViewer": "Viewer",
-  "roleOwnerHelp": "Everything, including deleting the store",
+  "roleOwnerHelp": "Everything, including deleting the shop",
   "roleManagerHelp": "Everything except deleting the store",
-  "roleSellerHelp": "Sales, items and customers; sees own sales only",
+  "roleSellerHelp": "Sells and makes memos; sees only their own sales",
   "roleViewerHelp": "Read-only access",
   "profile": "Profile",
   "logo": "Logo",
@@ -4330,5 +4330,126 @@
   "openNow": "Open now",
   "branchesOwnerOnly": "Only the main store's owner can add or change branches.",
   "branchesNeedPlan": "Your plan doesn't include branches. Upgrade to add one.",
-  "linkThisStore": "Link"
+  "linkThisStore": "Link",
+  "shopTypeElectronics": "Electronics & mobile",
+  "shopTypeElectronicsExamples": "Mobiles, TVs, fridges, fans",
+  "shopTypeGrocery": "Grocery",
+  "shopTypeGroceryExamples": "Rice, lentils, oil, soap",
+  "shopTypePharmacy": "Pharmacy",
+  "shopTypePharmacyExamples": "Tablets, syrups, surgical",
+  "shopTypeConstruction": "Rod & cement",
+  "shopTypeConstructionExamples": "Rod, cement, sand, bricks",
+  "shopTypeClothing": "Clothes & shoes",
+  "shopTypeClothingExamples": "Shirts, saris, trousers, shoes",
+  "shopTypeOther": "Other shop",
+  "shopTypeOtherExamples": "Stationery, cosmetics, hardware",
+  "moduleSerial": "IMEI & serial numbers",
+  "moduleSerialDesc": "Buy and sell each phone or set by its number",
+  "moduleWarranty": "Warranty",
+  "moduleWarrantyDesc": "When each warranty ends, and claims in one place",
+  "moduleMrp": "MRP (printed price)",
+  "moduleMrpDesc": "Keep the price printed on the pack apart",
+  "moduleWholesale": "Wholesale price",
+  "moduleWholesaleDesc": "Two prices: retail and wholesale",
+  "moduleVariants": "Colour, size or model",
+  "moduleVariantsDesc": "Separate stock for each colour and size of one product",
+  "modulePhotoSearch": "Find products by photo",
+  "modulePhotoSearchDesc": "Take a photo of a product and it finds it",
+  "moduleDualUnit": "Two units",
+  "moduleDualUnitDesc": "A big and a small unit, like box and strip or tonne and kg",
+  "moduleShopLoan": "Shop loans & instalments",
+  "moduleShopLoanDesc": "Loans from a bank, NGO or person, and their instalment days",
+  "moduleSalary": "Staff salary & leave",
+  "moduleSalaryDesc": "Who earns what, what was paid, who is on leave",
+  "moduleOnlineStore": "Online orders",
+  "moduleOnlineStoreDesc": "Put products online and take orders",
+  "moduleApiKeys": "API keys",
+  "moduleApiKeysDesc": "For your own website or software to read the shop's data",
+  "moduleCustomRoles": "Detailed permissions",
+  "moduleCustomRolesDesc": "Manager and viewer roles, and changing what each may do",
+  "setupStepOf": "Step {step} of {total}",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "setupNameTitle": "What is your shop called?",
+  "setupNameHelp": "The name printed on your memos",
+  "shopName": "Shop name",
+  "shopPhone": "Shop mobile number",
+  "shopPhoneHelp": "Printed on the memo. You can leave it for later.",
+  "invalidBdMobile": "Enter an 11-digit number starting 01",
+  "nextStep": "Next",
+  "setupTypeTitle": "What kind of shop?",
+  "setupTypeHelp": "What your kind of shop needs comes switched on. You can change it later.",
+  "setupReadyTitle": "Ready to open",
+  "setupReadyModules": "Switched on for your shop",
+  "setupReadyNone": "Nothing extra is on. Switch anything on from More features when you need it.",
+  "setupLaterHint": "All of this can be changed later in More features.",
+  "openShop": "Open the shop",
+  "changeShopTypeLink": "Pick another kind of shop",
+  "shopOpened": "Your shop is open",
+  "pickTypeTitle": "What kind of shop is this?",
+  "pickTypeBody": "Pick once and the app shows what your shop needs. All your records stay as they are.",
+  "pickTypeSaved": "Shop type saved",
+  "moreFeatures": "More features",
+  "moreFeaturesHint": "Kind of shop, and what is switched on",
+  "shopTypeLabel": "Kind of shop",
+  "changeAction": "Change",
+  "modulesOn": "Switched on",
+  "modulesOff": "Can be switched on",
+  "modulesAdvanced": "For bigger shops",
+  "modulesOwnerOnly": "Only the owner can switch these.",
+  "moduleNotInPlan": "Not in your plan",
+  "moduleOnSaved": "{name} is on",
+  "@moduleOnSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moduleOffSaved": "{name} is off",
+  "@moduleOffSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTypeTitle": "Change to {type}?",
+  "@changeTypeTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTypeBody": "What this kind of shop needs is switched on. What you switched on yourself stays on, and none of your records change.",
+  "branchTypeFromMain": "A branch is the same kind of shop as its main store.",
+  "tilePurchase": "Buy stock",
+  "tileKhata": "Dues book",
+  "tileStock": "Stock",
+  "tileMemo": "Memos",
+  "tileExpense": "Expenses",
+  "tileReport": "Accounts",
+  "tileReturns": "Returns",
+  "tileSerial": "Find IMEI",
+  "tileWarranty": "Warranty",
+  "tileMore": "More",
+  "homeCashIn": "Cash in",
+  "homeOnCredit": "On credit",
+  "homeMyCashIn": "You took",
+  "homeMyOnCredit": "You gave on credit",
+  "homeLastMemos": "Latest memos",
+  "homeNoMemos": "No memos yet. Tap New sale below for the first one.",
+  "itemMoreInfo": "More details",
+  "itemMoreInfoHint": "Photo, barcode, cost, unit, category and the rest. All optional."
 }

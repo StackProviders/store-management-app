@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleSeller.
   ///
   /// In en, this message translates to:
-  /// **'Seller'**
+  /// **'Staff'**
   String get roleSeller;
 
   /// No description provided for @roleViewer.
@@ -5159,7 +5159,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleOwnerHelp.
   ///
   /// In en, this message translates to:
-  /// **'Everything, including deleting the store'**
+  /// **'Everything, including deleting the shop'**
   String get roleOwnerHelp;
 
   /// No description provided for @roleManagerHelp.
@@ -5171,7 +5171,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleSellerHelp.
   ///
   /// In en, this message translates to:
-  /// **'Sales, items and customers; sees own sales only'**
+  /// **'Sells and makes memos; sees only their own sales'**
   String get roleSellerHelp;
 
   /// No description provided for @roleViewerHelp.
@@ -11881,6 +11881,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get linkThisStore;
+
+  /// No description provided for @shopTypeElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics & mobile'**
+  String get shopTypeElectronics;
+
+  /// No description provided for @shopTypeElectronicsExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobiles, TVs, fridges, fans'**
+  String get shopTypeElectronicsExamples;
+
+  /// No description provided for @shopTypeGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery'**
+  String get shopTypeGrocery;
+
+  /// No description provided for @shopTypeGroceryExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Rice, lentils, oil, soap'**
+  String get shopTypeGroceryExamples;
+
+  /// No description provided for @shopTypePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get shopTypePharmacy;
+
+  /// No description provided for @shopTypePharmacyExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets, syrups, surgical'**
+  String get shopTypePharmacyExamples;
+
+  /// No description provided for @shopTypeConstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rod & cement'**
+  String get shopTypeConstruction;
+
+  /// No description provided for @shopTypeConstructionExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Rod, cement, sand, bricks'**
+  String get shopTypeConstructionExamples;
+
+  /// No description provided for @shopTypeClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothes & shoes'**
+  String get shopTypeClothing;
+
+  /// No description provided for @shopTypeClothingExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirts, saris, trousers, shoes'**
+  String get shopTypeClothingExamples;
+
+  /// No description provided for @shopTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other shop'**
+  String get shopTypeOther;
+
+  /// No description provided for @shopTypeOtherExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Stationery, cosmetics, hardware'**
+  String get shopTypeOtherExamples;
+
+  /// No description provided for @moduleSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'IMEI & serial numbers'**
+  String get moduleSerial;
+
+  /// No description provided for @moduleSerialDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell each phone or set by its number'**
+  String get moduleSerialDesc;
+
+  /// No description provided for @moduleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get moduleWarranty;
+
+  /// No description provided for @moduleWarrantyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When each warranty ends, and claims in one place'**
+  String get moduleWarrantyDesc;
+
+  /// No description provided for @moduleMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP (printed price)'**
+  String get moduleMrp;
+
+  /// No description provided for @moduleMrpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the price printed on the pack apart'**
+  String get moduleMrpDesc;
+
+  /// No description provided for @moduleWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale price'**
+  String get moduleWholesale;
+
+  /// No description provided for @moduleWholesaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two prices: retail and wholesale'**
+  String get moduleWholesaleDesc;
+
+  /// No description provided for @moduleVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour, size or model'**
+  String get moduleVariants;
+
+  /// No description provided for @moduleVariantsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate stock for each colour and size of one product'**
+  String get moduleVariantsDesc;
+
+  /// No description provided for @modulePhotoSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find products by photo'**
+  String get modulePhotoSearch;
+
+  /// No description provided for @modulePhotoSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of a product and it finds it'**
+  String get modulePhotoSearchDesc;
+
+  /// No description provided for @moduleDualUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Two units'**
+  String get moduleDualUnit;
+
+  /// No description provided for @moduleDualUnitDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big and a small unit, like box and strip or tonne and kg'**
+  String get moduleDualUnitDesc;
+
+  /// No description provided for @moduleShopLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop loans & instalments'**
+  String get moduleShopLoan;
+
+  /// No description provided for @moduleShopLoanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans from a bank, NGO or person, and their instalment days'**
+  String get moduleShopLoanDesc;
+
+  /// No description provided for @moduleSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff salary & leave'**
+  String get moduleSalary;
+
+  /// No description provided for @moduleSalaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Who earns what, what was paid, who is on leave'**
+  String get moduleSalaryDesc;
+
+  /// No description provided for @moduleOnlineStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Online orders'**
+  String get moduleOnlineStore;
+
+  /// No description provided for @moduleOnlineStoreDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Put products online and take orders'**
+  String get moduleOnlineStoreDesc;
+
+  /// No description provided for @moduleApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get moduleApiKeys;
+
+  /// No description provided for @moduleApiKeysDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'For your own website or software to read the shop\'s data'**
+  String get moduleApiKeysDesc;
+
+  /// No description provided for @moduleCustomRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed permissions'**
+  String get moduleCustomRoles;
+
+  /// No description provided for @moduleCustomRolesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager and viewer roles, and changing what each may do'**
+  String get moduleCustomRolesDesc;
+
+  /// No description provided for @setupStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String setupStepOf(int step, int total);
+
+  /// No description provided for @setupNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your shop called?'**
+  String get setupNameTitle;
+
+  /// No description provided for @setupNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The name printed on your memos'**
+  String get setupNameHelp;
+
+  /// No description provided for @shopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get shopName;
+
+  /// No description provided for @shopPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop mobile number'**
+  String get shopPhone;
+
+  /// No description provided for @shopPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed on the memo. You can leave it for later.'**
+  String get shopPhoneHelp;
+
+  /// No description provided for @invalidBdMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an 11-digit number starting 01'**
+  String get invalidBdMobile;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextStep;
+
+  /// No description provided for @setupTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of shop?'**
+  String get setupTypeTitle;
+
+  /// No description provided for @setupTypeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What your kind of shop needs comes switched on. You can change it later.'**
+  String get setupTypeHelp;
+
+  /// No description provided for @setupReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to open'**
+  String get setupReadyTitle;
+
+  /// No description provided for @setupReadyModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched on for your shop'**
+  String get setupReadyModules;
+
+  /// No description provided for @setupReadyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing extra is on. Switch anything on from More features when you need it.'**
+  String get setupReadyNone;
+
+  /// No description provided for @setupLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All of this can be changed later in More features.'**
+  String get setupLaterHint;
+
+  /// No description provided for @openShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the shop'**
+  String get openShop;
+
+  /// No description provided for @changeShopTypeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another kind of shop'**
+  String get changeShopTypeLink;
+
+  /// No description provided for @shopOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop is open'**
+  String get shopOpened;
+
+  /// No description provided for @pickTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of shop is this?'**
+  String get pickTypeTitle;
+
+  /// No description provided for @pickTypeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick once and the app shows what your shop needs. All your records stay as they are.'**
+  String get pickTypeBody;
+
+  /// No description provided for @pickTypeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop type saved'**
+  String get pickTypeSaved;
+
+  /// No description provided for @moreFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'More features'**
+  String get moreFeatures;
+
+  /// No description provided for @moreFeaturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of shop, and what is switched on'**
+  String get moreFeaturesHint;
+
+  /// No description provided for @shopTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of shop'**
+  String get shopTypeLabel;
+
+  /// No description provided for @changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeAction;
+
+  /// No description provided for @modulesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched on'**
+  String get modulesOn;
+
+  /// No description provided for @modulesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be switched on'**
+  String get modulesOff;
+
+  /// No description provided for @modulesAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'For bigger shops'**
+  String get modulesAdvanced;
+
+  /// No description provided for @modulesOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can switch these.'**
+  String get modulesOwnerOnly;
+
+  /// No description provided for @moduleNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your plan'**
+  String get moduleNotInPlan;
+
+  /// No description provided for @moduleOnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on'**
+  String moduleOnSaved(String name);
+
+  /// No description provided for @moduleOffSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is off'**
+  String moduleOffSaved(String name);
+
+  /// No description provided for @changeTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change to {type}?'**
+  String changeTypeTitle(String type);
+
+  /// No description provided for @changeTypeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What this kind of shop needs is switched on. What you switched on yourself stays on, and none of your records change.'**
+  String get changeTypeBody;
+
+  /// No description provided for @branchTypeFromMain.
+  ///
+  /// In en, this message translates to:
+  /// **'A branch is the same kind of shop as its main store.'**
+  String get branchTypeFromMain;
+
+  /// No description provided for @tilePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy stock'**
+  String get tilePurchase;
+
+  /// No description provided for @tileKhata.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues book'**
+  String get tileKhata;
+
+  /// No description provided for @tileStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get tileStock;
+
+  /// No description provided for @tileMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos'**
+  String get tileMemo;
+
+  /// No description provided for @tileExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get tileExpense;
+
+  /// No description provided for @tileReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get tileReport;
+
+  /// No description provided for @tileReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get tileReturns;
+
+  /// No description provided for @tileSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Find IMEI'**
+  String get tileSerial;
+
+  /// No description provided for @tileWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get tileWarranty;
+
+  /// No description provided for @tileMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tileMore;
+
+  /// No description provided for @homeCashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in'**
+  String get homeCashIn;
+
+  /// No description provided for @homeOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get homeOnCredit;
+
+  /// No description provided for @homeMyCashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You took'**
+  String get homeMyCashIn;
+
+  /// No description provided for @homeMyOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'You gave on credit'**
+  String get homeMyOnCredit;
+
+  /// No description provided for @homeLastMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest memos'**
+  String get homeLastMemos;
+
+  /// No description provided for @homeNoMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'No memos yet. Tap New sale below for the first one.'**
+  String get homeNoMemos;
+
+  /// No description provided for @itemMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get itemMoreInfo;
+
+  /// No description provided for @itemMoreInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo, barcode, cost, unit, category and the rest. All optional.'**
+  String get itemMoreInfoHint;
 }
 
 class _AppLocalizationsDelegate

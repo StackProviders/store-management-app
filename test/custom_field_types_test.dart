@@ -203,6 +203,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(fieldWithLabel('Sale price'), '1200');
+    // Everything past the first fields is under "More details".
+    await tester.ensureVisible(find.text('More details'));
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
     // The custom fields sit below the stock section, past the first screen.
     await tester.scrollUntilVisible(
       find.byType(DropdownButtonFormField<String>),

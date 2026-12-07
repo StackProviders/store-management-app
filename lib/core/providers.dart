@@ -317,6 +317,10 @@ final storeContextProvider = AsyncNotifierProvider<StoreContextController, Store
 /// comes back when it is turned on. The server refuses new claims meanwhile.
 final warrantyProvider = Provider<bool>((ref) => ref.watch(storeProvider.select((store) => store?.itemSettings.warrantyEnabled ?? false)));
 
+/// "Find products by photo" is on (More features, API_CONTRACT 3.3). Its
+/// camera buttons show only then; the plan still decides whether it works.
+final photoSearchProvider = Provider<bool>((ref) => ref.watch(storeProvider.select((store) => store?.isOn('photoSearch') ?? true)));
+
 /// The loaded store context, or null while loading. Widgets use this for
 /// permission checks: `ref.watch(storeProvider)?.can('sales', 'create')`.
 final storeProvider = Provider<StoreContext?>((ref) => ref.watch(storeContextProvider).value);

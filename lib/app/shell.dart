@@ -13,7 +13,6 @@ import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/feedback.dart';
-import '../core/widgets/tile_grid.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/update/update_banner.dart';
 import '../l10n/l10n.dart';
@@ -555,7 +554,7 @@ class _NavItemState extends State<_NavItem> {
   }
 }
 
-/// A create shortcut shown in the FAB sheet, Home grid and app-icon menu.
+/// A create shortcut shown in the FAB sheet and the app-icon menu.
 class QuickAction {
   const QuickAction(this.id, this.label, this.icon, this.route, this.resource, this.action);
   final String id;
@@ -593,7 +592,7 @@ class QuickAction {
         _ => label,
       };
 
-  /// Each action keeps one color everywhere (sheet, Home, shortcuts).
+  /// Each action keeps one color everywhere (sheet, shortcuts).
   Color color(BuildContext context) {
     final s = context.status;
     return switch (id) {
@@ -610,7 +609,7 @@ class QuickAction {
     };
   }
 
-  /// What the create sheet, Home and the app-icon menu offer this role, in
+  /// What the create sheet and the app-icon menu offer this role, in
   /// [all]'s order. Scan & sell is for a store that tracks serial numbers; a
   /// store that does not gets Price checker in its place, so the list never
   /// holds both. Price checker stays in More → Tools either way.
@@ -697,22 +696,15 @@ Future<void> showQuickCreate(BuildContext context, WidgetRef ref) {
   );
 }
 
-/// Colored icon tile with a label under it: bare on the create sheet, on a
-/// card of its own in Home's grid ([boxed]).
+/// Colored icon tile with a label under it, on the create sheet.
 class QuickActionTile extends StatelessWidget {
-  const QuickActionTile({super.key, required this.action, required this.onTap, this.boxed = false});
+  const QuickActionTile({super.key, required this.action, required this.onTap});
   final QuickAction action;
   final VoidCallback onTap;
-
-  /// Its own card ([MenuTile]) in Home's [QuickActionGrid]; bare on the
-  /// create sheet.
-  final bool boxed;
 
   @override
   Widget build(BuildContext context) {
     final color = action.color(context);
-    // On Home: a card of its own ([MenuTile]), its whole name under the icon.
-    if (boxed) return MenuTile(icon: action.icon, color: color, label: action.localizedLabel(context.l10n), onTap: onTap);
     final label = Text(
       action.localizedLabel(context.l10n),
       textAlign: TextAlign.center,
@@ -737,22 +729,6 @@ class QuickActionTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Create actions, each on its own card: Home's "Quick actions", laid out
-/// by [TileGrid] (four to a row on a phone, rows balanced when wider).
-class QuickActionGrid extends StatelessWidget {
-  const QuickActionGrid({super.key, required this.actions});
-
-  /// From [QuickAction.available], so the role's permissions, the order and
-  /// the colours are the create sheet's and the two never drift apart.
-  final List<QuickAction> actions;
-
-  @override
-  Widget build(BuildContext context) => TileGrid(
-        tiles: [for (final action in actions) QuickActionTile(action: action, boxed: true, onTap: () => context.push(action.route))],
-        labels: [for (final action in actions) action.localizedLabel(context.l10n)],
-      );
 }
 
 /// Store name with a switcher (logo, name, ▾).

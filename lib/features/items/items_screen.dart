@@ -202,15 +202,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
         appBar: AppBar(
           title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
           actions: [
-            TonalIconButton(
-              tooltip: l10n.findByPhoto,
-              icon: AppIcons.photoSearch,
-              onPressed: () async {
-                final item = await findItemByPhoto(context, ref);
-                if (item != null && context.mounted) await MasterDetail.open(context, id: item.id, route: '/items/${item.id}');
-              },
-            ),
-            const SizedBox(width: Insets.sm),
+            if (ref.watch(photoSearchProvider)) ...[
+              TonalIconButton(
+                tooltip: l10n.findByPhoto,
+                icon: AppIcons.photoSearch,
+                onPressed: () async {
+                  final item = await findItemByPhoto(context, ref);
+                  if (item != null && context.mounted) await MasterDetail.open(context, id: item.id, route: '/items/${item.id}');
+                },
+              ),
+              const SizedBox(width: Insets.sm),
+            ],
             PopupMenuButton<String>(
               tooltip: l10n.navMore,
               position: PopupMenuPosition.under,

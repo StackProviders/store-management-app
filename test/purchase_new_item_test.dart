@@ -87,6 +87,10 @@ void main() {
     expect(find.text('New product'), findsOneWidget, reason: 'the item form opened');
     expect(find.text(_name), findsOneWidget, reason: 'named as searched');
     await tester.enterText(fieldWithLabel('Sale price'), '450');
+    // Everything past the first fields is under "More details".
+    await tester.ensureVisible(find.text('More details'));
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
     await tester.enterText(fieldWithLabel('Purchase price'), '300');
     await tester.tap(find.widgetWithText(FilledButton, 'Create item'));
     await tester.pumpAndSettle();

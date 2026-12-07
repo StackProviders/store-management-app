@@ -257,6 +257,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await tester.enterText(fieldWithLabel('Sale price'), '450');
+    // Everything past the first fields is under "More details".
+    await tester.ensureVisible(find.text('More details'));
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
 
     // Count by Color, in Green and Black.
     Future<void> tapChip(String label) async {

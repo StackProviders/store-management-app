@@ -195,4 +195,14 @@ abstract final class AppIcons {
   static const IconData xCircle = IconData(0xe4f8, fontFamily: _fill); // xCircle fill
   static const IconData zoomIn = IconData(0xe310, fontFamily: _regular); // magnifyingGlassPlus regular
   static const IconData zoomOut = IconData(0xe30e, fontFamily: _regular); // magnifyingGlassMinus regular
+  // Shop types and modules (lib/core/shop_types.dart).
+  static const IconData basket = IconData(0xe964, fontFamily: _regular); // basket regular
+  static const IconData pill = IconData(0xe700, fontFamily: _regular); // pill regular
+  static const IconData shirt = IconData(0xe670, fontFamily: _regular); // tShirt regular
+  static const IconData bricks = IconData(0xe688, fontFamily: _regular); // wall regular
+  static const IconData khata = IconData(0xe8f2, fontFamily: _regular); // bookOpenText regular
+  static const IconData moreGrid = IconData(0xe464, fontFamily: _regular); // squaresFour regular
+  static const IconData toggle = IconData(0xe676, fontFamily: _regular); // toggleRight regular
+  static const IconData layers = IconData(0xe466, fontFamily: _regular); // stack regular
+  static const IconData scales = IconData(0xe750, fontFamily: _regular); // scales regular
 }

@@ -3,7 +3,7 @@
 // (API_CONTRACT: POST /stores) and on for a store that never saved it.
 //
 // What follows it:
-// - Quick actions (Home, the create sheet): Scan & sell when it is on, Price
+// - Quick actions (the create sheet): Scan & sell when it is on, Price
 //   checker in the same place when it is off, never both.
 // - The camera scan button beside item searches (New sale, the item picker,
 //   New purchase, the return exchange, the Items, Sales and
@@ -137,9 +137,11 @@ Future<GoRouter> _pumpApp(
   return router;
 }
 
-/// Home's quick action tiles, by label, in reading order.
-List<String> _homeTiles(WidgetTester tester) =>
-    [for (final t in tester.widgetList<QuickActionTile>(find.byType(QuickActionTile))) t.action.label];
+/// What the create sheet offers the store as it is now, by label, in order.
+List<String> _offered(WidgetTester tester) {
+  final container = ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
+  return [for (final action in QuickAction.available(container.read(storeProvider))) action.label];
+}
 
 /// New sale's scan tile beside "Search or add item".
 Finder get _tillScan => find.byTooltip('Scan');
@@ -209,12 +211,6 @@ void main() {
 
     for (final serials in [true, false]) {
       final expected = serials ? _tracking : _notTracking;
-      testWidgets('Home, tracking ${serials ? 'on' : 'off'}', (tester) async {
-        await _pumpApp(tester, overrides: await baseOverrides(routes(), store: _store(serials: serials)));
-        expect(_homeTiles(tester), expected);
-        expect(find.text(serials ? 'Price checker' : 'Scan & sell'), findsNothing);
-      });
-
       testWidgets('the create sheet, tracking ${serials ? 'on' : 'off'}', (tester) async {
         await _pumpApp(tester, location: '/create', overrides: await baseOverrides(routes(), store: _store(serials: serials)));
         await tester.tap(find.text('open create'));
@@ -226,8 +222,10 @@ void main() {
       });
     }
 
-    testWidgets('Price checker on Home opens the price checker', (tester) async {
-      final router = await _pumpApp(tester, overrides: await baseOverrides(routes(), store: _store(serials: false)));
+    testWidgets('Price checker in the create sheet opens the price checker', (tester) async {
+      final router = await _pumpApp(tester, location: '/create', overrides: await baseOverrides(routes(), store: _store(serials: false)));
+      await tester.tap(find.text('open create'));
+      await settleApp(tester);
       await tester.tap(find.text('Price checker'));
       await settleApp(tester);
       expect(router.state.uri.toString(), '/price-checker');
@@ -248,9 +246,11 @@ void main() {
             setCurrentL10n(context.l10n);
             return child!;
           },
-          home: const HomeScreen(),
+          home: const _CreateButton(),
         ),
       ));
+      await settleApp(tester);
+      await tester.tap(find.text('open create'));
       await settleApp(tester);
       expect(find.text('দাম যাচাই'), findsOneWidget);
       expect(find.text('স্ক্যান করে বিক্রি'), findsNothing);
@@ -372,23 +372,23 @@ void main() {
       await settleApp(tester);
     }
 
-    testWidgets('off in Item settings: Home swaps to Price checker, New sale drops its scan button', (tester) async {
+    testWidgets('off in Item settings: the create sheet swaps to Price checker, New sale drops its scan button', (tester) async {
       demoCatalogItems = _itemsWithoutCodes();
       final router = await _pumpApp(tester, overrides: await server(_settings(true)));
-      expect(_homeTiles(tester), _tracking);
+      expect(_offered(tester), _tracking);
 
       await flip(tester, router);
-      expect(_homeTiles(tester), _notTracking, reason: 'Home follows without a restart');
+      expect(_offered(tester), _notTracking, reason: 'the create sheet follows without a restart');
 
       unawaited(router.push('/pos'));
       await settleApp(tester);
       expect(_tillScan, findsNothing);
     });
 
-    testWidgets('on again: an open New sale gets its scan button back, Home its Scan & sell', (tester) async {
+    testWidgets('on again: an open New sale gets its scan button back, the create sheet its Scan & sell', (tester) async {
       demoCatalogItems = _itemsWithoutCodes();
       final router = await _pumpApp(tester, overrides: await server(_settings(false)));
-      expect(_homeTiles(tester), _notTracking);
+      expect(_offered(tester), _notTracking);
       unawaited(router.push('/pos'));
       await settleApp(tester);
       expect(_tillScan, findsNothing);
@@ -400,7 +400,7 @@ void main() {
 
       router.pop();
       await settleApp(tester);
-      expect(_homeTiles(tester), _tracking);
+      expect(_offered(tester), _tracking);
     });
 
     testWidgets('a store that saved settings before keeps the rest of them', (tester) async {

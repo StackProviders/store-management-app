@@ -1304,11 +1304,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             ),
           ),
         ),
-        const SizedBox(width: Insets.sm),
-        Tooltip(
-          message: context.l10n.findByPhoto,
-          child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
-        ),
+        if (ref.watch(photoSearchProvider)) ...[
+          const SizedBox(width: Insets.sm),
+          Tooltip(
+            message: context.l10n.findByPhoto,
+            child: Pressable(onTap: _visualSearch, haptic: true, child: const IconTile(AppIcons.photoSearch, size: 52, radius: Radii.md + 2)),
+          ),
+        ],
         // Only when a scan has something to find: serials, or item codes.
         if (ref.watch(itemScanProvider)) ...[
           const SizedBox(width: Insets.sm),

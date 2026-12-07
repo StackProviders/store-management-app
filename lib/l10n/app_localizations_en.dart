@@ -3101,20 +3101,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleManager => 'Manager';
 
   @override
-  String get roleSeller => 'Seller';
+  String get roleSeller => 'Staff';
 
   @override
   String get roleViewer => 'Viewer';
 
   @override
-  String get roleOwnerHelp => 'Everything, including deleting the store';
+  String get roleOwnerHelp => 'Everything, including deleting the shop';
 
   @override
   String get roleManagerHelp => 'Everything except deleting the store';
 
   @override
   String get roleSellerHelp =>
-      'Sales, items and customers; sees own sales only';
+      'Sells and makes memos; sees only their own sales';
 
   @override
   String get roleViewerHelp => 'Read-only access';
@@ -7262,4 +7262,301 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkThisStore => 'Link';
+
+  @override
+  String get shopTypeElectronics => 'Electronics & mobile';
+
+  @override
+  String get shopTypeElectronicsExamples => 'Mobiles, TVs, fridges, fans';
+
+  @override
+  String get shopTypeGrocery => 'Grocery';
+
+  @override
+  String get shopTypeGroceryExamples => 'Rice, lentils, oil, soap';
+
+  @override
+  String get shopTypePharmacy => 'Pharmacy';
+
+  @override
+  String get shopTypePharmacyExamples => 'Tablets, syrups, surgical';
+
+  @override
+  String get shopTypeConstruction => 'Rod & cement';
+
+  @override
+  String get shopTypeConstructionExamples => 'Rod, cement, sand, bricks';
+
+  @override
+  String get shopTypeClothing => 'Clothes & shoes';
+
+  @override
+  String get shopTypeClothingExamples => 'Shirts, saris, trousers, shoes';
+
+  @override
+  String get shopTypeOther => 'Other shop';
+
+  @override
+  String get shopTypeOtherExamples => 'Stationery, cosmetics, hardware';
+
+  @override
+  String get moduleSerial => 'IMEI & serial numbers';
+
+  @override
+  String get moduleSerialDesc => 'Buy and sell each phone or set by its number';
+
+  @override
+  String get moduleWarranty => 'Warranty';
+
+  @override
+  String get moduleWarrantyDesc =>
+      'When each warranty ends, and claims in one place';
+
+  @override
+  String get moduleMrp => 'MRP (printed price)';
+
+  @override
+  String get moduleMrpDesc => 'Keep the price printed on the pack apart';
+
+  @override
+  String get moduleWholesale => 'Wholesale price';
+
+  @override
+  String get moduleWholesaleDesc => 'Two prices: retail and wholesale';
+
+  @override
+  String get moduleVariants => 'Colour, size or model';
+
+  @override
+  String get moduleVariantsDesc =>
+      'Separate stock for each colour and size of one product';
+
+  @override
+  String get modulePhotoSearch => 'Find products by photo';
+
+  @override
+  String get modulePhotoSearchDesc =>
+      'Take a photo of a product and it finds it';
+
+  @override
+  String get moduleDualUnit => 'Two units';
+
+  @override
+  String get moduleDualUnitDesc =>
+      'A big and a small unit, like box and strip or tonne and kg';
+
+  @override
+  String get moduleShopLoan => 'Shop loans & instalments';
+
+  @override
+  String get moduleShopLoanDesc =>
+      'Loans from a bank, NGO or person, and their instalment days';
+
+  @override
+  String get moduleSalary => 'Staff salary & leave';
+
+  @override
+  String get moduleSalaryDesc =>
+      'Who earns what, what was paid, who is on leave';
+
+  @override
+  String get moduleOnlineStore => 'Online orders';
+
+  @override
+  String get moduleOnlineStoreDesc => 'Put products online and take orders';
+
+  @override
+  String get moduleApiKeys => 'API keys';
+
+  @override
+  String get moduleApiKeysDesc =>
+      'For your own website or software to read the shop\'s data';
+
+  @override
+  String get moduleCustomRoles => 'Detailed permissions';
+
+  @override
+  String get moduleCustomRolesDesc =>
+      'Manager and viewer roles, and changing what each may do';
+
+  @override
+  String setupStepOf(int step, int total) {
+    final intl.NumberFormat stepNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String stepString = stepNumberFormat.format(step);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Step $stepString of $totalString';
+  }
+
+  @override
+  String get setupNameTitle => 'What is your shop called?';
+
+  @override
+  String get setupNameHelp => 'The name printed on your memos';
+
+  @override
+  String get shopName => 'Shop name';
+
+  @override
+  String get shopPhone => 'Shop mobile number';
+
+  @override
+  String get shopPhoneHelp =>
+      'Printed on the memo. You can leave it for later.';
+
+  @override
+  String get invalidBdMobile => 'Enter an 11-digit number starting 01';
+
+  @override
+  String get nextStep => 'Next';
+
+  @override
+  String get setupTypeTitle => 'What kind of shop?';
+
+  @override
+  String get setupTypeHelp =>
+      'What your kind of shop needs comes switched on. You can change it later.';
+
+  @override
+  String get setupReadyTitle => 'Ready to open';
+
+  @override
+  String get setupReadyModules => 'Switched on for your shop';
+
+  @override
+  String get setupReadyNone =>
+      'Nothing extra is on. Switch anything on from More features when you need it.';
+
+  @override
+  String get setupLaterHint =>
+      'All of this can be changed later in More features.';
+
+  @override
+  String get openShop => 'Open the shop';
+
+  @override
+  String get changeShopTypeLink => 'Pick another kind of shop';
+
+  @override
+  String get shopOpened => 'Your shop is open';
+
+  @override
+  String get pickTypeTitle => 'What kind of shop is this?';
+
+  @override
+  String get pickTypeBody =>
+      'Pick once and the app shows what your shop needs. All your records stay as they are.';
+
+  @override
+  String get pickTypeSaved => 'Shop type saved';
+
+  @override
+  String get moreFeatures => 'More features';
+
+  @override
+  String get moreFeaturesHint => 'Kind of shop, and what is switched on';
+
+  @override
+  String get shopTypeLabel => 'Kind of shop';
+
+  @override
+  String get changeAction => 'Change';
+
+  @override
+  String get modulesOn => 'Switched on';
+
+  @override
+  String get modulesOff => 'Can be switched on';
+
+  @override
+  String get modulesAdvanced => 'For bigger shops';
+
+  @override
+  String get modulesOwnerOnly => 'Only the owner can switch these.';
+
+  @override
+  String get moduleNotInPlan => 'Not in your plan';
+
+  @override
+  String moduleOnSaved(String name) {
+    return '$name is on';
+  }
+
+  @override
+  String moduleOffSaved(String name) {
+    return '$name is off';
+  }
+
+  @override
+  String changeTypeTitle(String type) {
+    return 'Change to $type?';
+  }
+
+  @override
+  String get changeTypeBody =>
+      'What this kind of shop needs is switched on. What you switched on yourself stays on, and none of your records change.';
+
+  @override
+  String get branchTypeFromMain =>
+      'A branch is the same kind of shop as its main store.';
+
+  @override
+  String get tilePurchase => 'Buy stock';
+
+  @override
+  String get tileKhata => 'Dues book';
+
+  @override
+  String get tileStock => 'Stock';
+
+  @override
+  String get tileMemo => 'Memos';
+
+  @override
+  String get tileExpense => 'Expenses';
+
+  @override
+  String get tileReport => 'Accounts';
+
+  @override
+  String get tileReturns => 'Returns';
+
+  @override
+  String get tileSerial => 'Find IMEI';
+
+  @override
+  String get tileWarranty => 'Warranty';
+
+  @override
+  String get tileMore => 'More';
+
+  @override
+  String get homeCashIn => 'Cash in';
+
+  @override
+  String get homeOnCredit => 'On credit';
+
+  @override
+  String get homeMyCashIn => 'You took';
+
+  @override
+  String get homeMyOnCredit => 'You gave on credit';
+
+  @override
+  String get homeLastMemos => 'Latest memos';
+
+  @override
+  String get homeNoMemos =>
+      'No memos yet. Tap New sale below for the first one.';
+
+  @override
+  String get itemMoreInfo => 'More details';
+
+  @override
+  String get itemMoreInfoHint =>
+      'Photo, barcode, cost, unit, category and the rest. All optional.';
 }

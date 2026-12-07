@@ -1,3 +1,4 @@
+import '../shop_types.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
 import 'billing.dart';
@@ -622,10 +623,27 @@ class StoreContext {
     this.adminAccess = false,
     this.billing = StoreBilling.unrestricted,
     this.branch,
+    this.shopProfile,
+    this.modules,
   });
 
   final String id;
   final String name;
+
+  /// The kind of shop. Null until the owner picks one (a store from before
+  /// types: API_CONTRACT 3.3), which Home asks once.
+  final ShopProfile? shopProfile;
+
+  /// The modules that are on (API_CONTRACT 3.3). Null from a server that
+  /// predates them, where everything shows as it always did.
+  final Set<String>? modules;
+
+  /// [module] is switched on in this store. The plan still decides whether
+  /// its pages can be used ([has]).
+  bool isOn(String module) => modules?.contains(module) ?? true;
+
+  /// The owner (or whoever may change the store) has a type to pick.
+  bool get needsShopType => modules != null && shopProfile == null && can('organization', 'update');
   final String? slug;
   final String? logo;
   final String role;
@@ -695,6 +713,8 @@ class StoreContext {
       adminAccess: json.boolean('adminAccess'),
       billing: json.objOrNull('billing') == null ? StoreBilling.unrestricted : StoreBilling.fromJson(json.obj('billing')),
       branch: json.objOrNull('branch') == null ? null : StoreBranchInfo.fromJson(json.obj('branch')),
+      shopProfile: ShopProfile.fromJson(json['shopProfile']),
+      modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
     );
   }
 

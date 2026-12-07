@@ -65,6 +65,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   bool _stockManagement = true;
   bool _serialTracking = false;
   bool _publishOnline = false;
+
+  /// "আরও তথ্য": everything past name, price and stock (plan step 1: a
+  /// product needs only a name and a sale price). Open when editing, and
+  /// opened by a failed save so a mistake in it is never out of sight.
+  late bool _showMore = _isEdit;
   String? _unitId;
   String? _secondaryUnitId;
   final _categoryIds = <String>{};
@@ -336,7 +341,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
 
   Future<void> _save() async {
     setState(() => _fieldErrors = {});
-    if (!_form.currentState!.validate() || _codeError != null) return;
+    if (!_form.currentState!.validate() || _codeError != null) {
+      if (!_showMore) setState(() => _showMore = true);
+      return;
+    }
     if (_secondaryUnitId != null && (parseQuantity(_conversion.text) ?? 0) <= 0) {
       showInfo(context, context.l10n.enterConversion);
       return;
@@ -421,6 +429,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     final store = ref.watch(storeProvider);
     final settings = store?.itemSettings ?? const ItemSettings();
     final showCost = store?.viewPurchasePrice ?? false;
+    // Modules the shop has on (More features); an item that already uses one
+    // keeps showing it.
+    final variants = store?.isOn('variants') ?? true;
+    final dualUnit = store?.isOn('dualUnit') ?? true;
+    final onlineStore = store?.isOn('onlineStore') ?? true;
     final catalog = ref.watch(catalogProvider);
     final isProduct = _type == 'product';
     // Stock is counted in the smallest unit, so the quantities below follow
@@ -448,6 +461,45 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
           children: [
+            AppTextField(
+              controller: _name,
+              label: l10n.name,
+              isRequired: true,
+              autofocus: !_isEdit,
+              errorText: _fieldErrors['name'],
+              textCapitalization: TextCapitalization.words,
+              validator: (v) => requiredText(v, l10n.itemNameRequired),
+            ),
+            const SizedBox(height: Insets.md),
+            MoneyField(controller: _sale, label: l10n.salePrice, isRequired: true, validator: (v) => requiredText(v)),
+            // A new product's opening stock and its unit; serials and
+            // variants count stock themselves, under More details.
+            if (!_isEdit && isProduct && _stockManagement && !_serialTracking && !_variants.on) ...[
+              const SizedBox(height: Insets.md),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  flex: 3,
+                  child: QtyField(controller: _opening, label: l10n.openingStock, suffixText: typedUnit, helperText: openingCounted, onChanged: (_) => setState(() {})),
+                ),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  flex: 2,
+                  child: AppDropdownField<String?>(
+                    label: l10n.unitField,
+                    value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
+                    items: [
+                      DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                      for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
+                    ],
+                    onChanged: (v) => setState(() => _unitId = v),
+                  ),
+                ),
+              ]),
+            ],
+            const SizedBox(height: Insets.lg),
+            _MoreToggle(open: _showMore, onTap: () => setState(() => _showMore = !_showMore)),
+            if (_showMore) ...[
+            const SizedBox(height: Insets.lg),
             if (!_isEdit) ...[
               SegmentedButton<String>(
                 segments: [
@@ -461,15 +513,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ],
             PhotoPickerField(urls: _images, purpose: 'items', onChanged: (v) => setState(() => _images = v)),
             const SizedBox(height: Insets.lg),
-            AppTextField(
-              controller: _name,
-              label: l10n.name,
-              isRequired: true,
-              errorText: _fieldErrors['name'],
-              textCapitalization: TextCapitalization.words,
-              validator: (v) => requiredText(v, l10n.itemNameRequired),
-            ),
-            const SizedBox(height: Insets.md),
             Focus(
               onFocusChange: (focused) {
                 if (!focused) _checkCode();
@@ -493,13 +536,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ),
             ),
             SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            Row(children: [
-              Expanded(child: MoneyField(controller: _sale, label: l10n.salePrice, isRequired: true, validator: (v) => requiredText(v))),
-              if (showCost) ...[
-                const SizedBox(width: Insets.sm),
-                Expanded(child: MoneyField(controller: _purchase, label: l10n.purchasePrice)),
-              ],
-            ]),
+            if (showCost) MoneyField(controller: _purchase, label: l10n.purchasePrice),
             if (settings.mrpPrice) ...[const SizedBox(height: Insets.md), MoneyField(controller: _mrp, label: l10n.mrp)],
             if (settings.wholesalePrice) ...[
               const SizedBox(height: Insets.md),
@@ -523,6 +560,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   onChanged: (v) => setState(() => _unitId = v),
                 ),
               ),
+              // A second unit only where the shop counts in two (More
+              // features), or the item already has one.
+              if (dualUnit || _secondaryUnitId != null) ...[
               const SizedBox(width: Insets.sm),
               Expanded(
                 child: AppDropdownField<String?>(
@@ -541,6 +581,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                           }),
                 ),
               ),
+              ],
             ]),
             if (_secondaryUnitId != null) ...[
               const SizedBox(height: Insets.md),
@@ -587,7 +628,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 ]),
                 const SizedBox(height: Insets.sm),
               ],
-              if (_stockManagement && !_serialTracking && !_variants.on) ...[
+              // A new item's opening stock is typed above, beside its name
+              // and price.
+              if (_stockManagement && !_serialTracking && !_variants.on && _isEdit) ...[
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     child: QtyField(
@@ -611,7 +654,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   ),
               ] else if (_stockManagement)
                 QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
-              if (_stockManagement) ...[
+              if (_stockManagement && (variants || _variants.on)) ...[
                 const SizedBox(height: Insets.md),
                 VariantStockEditor(
                   draft: _variants,
@@ -677,6 +720,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             ],
             SectionLabel(l10n.visibility, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
             ChoiceChips<String>(options: const ['active', 'draft', 'inactive'], selected: _status, label: statusLabel, onSelected: (v) => setState(() => _status = v)),
+            if (onlineStore || _publishOnline) ...[
             const SizedBox(height: Insets.sm),
             Card(
               child: SwitchListTile(
@@ -685,12 +729,42 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 onChanged: (v) => setState(() => _publishOnline = v),
               ),
             ),
+            ],
+            ],
           ],
         ),
       ),
       bottomNavigationBar: BottomActionBar(
         child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.saveChanges : l10n.createItem)),
       ),
+    );
+  }
+}
+
+/// The "আরও তথ্য" row: opens the rest of the form under it.
+class _MoreToggle extends StatelessWidget {
+  const _MoreToggle({required this.open, required this.onTap});
+
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+      child: Row(children: [
+        Icon(AppIcons.moreHoriz, color: context.colors.primary),
+        const SizedBox(width: Insets.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l10n.itemMoreInfo, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(l10n.itemMoreInfoHint, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+          ]),
+        ),
+        Icon(open ? AppIcons.expandLess : AppIcons.expandMore),
+      ]),
     );
   }
 }

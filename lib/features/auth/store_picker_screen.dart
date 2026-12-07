@@ -4,14 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
-import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
-import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branches_screen.dart' show BranchCodeChip;
+import '../store/store_screens.dart' show roleLabel;
 
 final myInvitationsProvider = FutureProvider.autoDispose<List<Json>>((ref) {
   return ref.watch(apiClientProvider).getList('/me/invitations', noStore: true);
@@ -64,11 +63,20 @@ class StorePickerScreen extends ConsumerWidget {
               for (final branch in group.branches) _StoreTile(store: branch, switching: switching, indent: group.main != null),
             ],
             const SizedBox(height: Insets.sm),
-            OutlinedButton.icon(
-              onPressed: () => showCreateStoreSheet(context, ref),
-              icon: const Icon(AppIcons.addStore),
-              label: Text(l10n.createNewStore),
-            ),
+            // A new shopkeeper's one way in: the three-step opening.
+            if (session.stores.isEmpty)
+              FilledButton.icon(
+                onPressed: () => context.push('/stores/new'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                icon: const Icon(AppIcons.addStore),
+                label: Text(l10n.openShop),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: () => context.push('/stores/new'),
+                icon: const Icon(AppIcons.addStore),
+                label: Text(l10n.createNewStore),
+              ),
             // A platform admin may run no shop of their own, and this screen is
             // where the app holds them until they pick one: the console has to
             // be reachable from here too (API_CONTRACT 16).
@@ -127,7 +135,7 @@ class _StoreTile extends ConsumerWidget {
               if (store.code != null) ...[const SizedBox(width: 6), BranchCodeChip(store.code!)],
             ],
           ),
-          subtitle: Text(isMainStore ? '${humanize(store.role)} · ${l10n.mainStore}' : humanize(store.role)),
+          subtitle: Text(isMainStore ? '${roleLabel(store.role)} · ${l10n.mainStore}' : roleLabel(store.role)),
           trailing: active ? Icon(AppIcons.checkCircleFilled, color: context.colors.primary) : const Icon(AppIcons.chevronRight),
           onTap: () async {
             // Held before the await: the new store refreshes the router,
@@ -218,7 +226,7 @@ class _InvitationTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(org.str('name'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(context.l10n.invitationFrom(humanize(invite.str('role', 'member')), inviter.str('name', inviter.str('email'))), style: context.text.bodySmall),
+                  Text(context.l10n.invitationFrom(roleLabel(invite.str('role', 'member')), inviter.str('name', inviter.str('email'))), style: context.text.bodySmall),
                 ],
               ),
             ),
@@ -229,71 +237,4 @@ class _InvitationTile extends ConsumerWidget {
       ),
     );
   }
-}
-
-Future<void> showCreateStoreSheet(BuildContext context, WidgetRef ref) async {
-  final name = TextEditingController();
-  final slug = TextEditingController();
-  final form = GlobalKey<FormState>();
-  final key = IdempotencyKey();
-  var slugTouched = false;
-
-  String slugify(String value) =>
-      value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
-
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (sheetContext) => Padding(
-      padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
-      child: Form(
-        key: form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(sheetContext.l10n.newStore, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: Insets.lg),
-            AppTextField(
-              controller: name,
-              label: sheetContext.l10n.storeName,
-              autofocus: true,
-              validator: (v) => (v == null || v.trim().length < 2) ? sheetContext.l10n.atLeastTwoChars : null,
-              onChanged: (value) {
-                if (!slugTouched) slug.text = slugify(value);
-              },
-            ),
-            const SizedBox(height: Insets.md),
-            AppTextField(
-              controller: slug,
-              label: sheetContext.l10n.storeUrlName,
-              helperText: sheetContext.l10n.storeUrlHelp,
-              textCapitalization: TextCapitalization.none,
-              onChanged: (_) => slugTouched = true,
-              validator: (v) => RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$').hasMatch(v ?? '') && (v ?? '').length >= 2
-                  ? null
-                  : sheetContext.l10n.storeUrlHelp,
-            ),
-            const SizedBox(height: Insets.xl),
-            FilledButton(
-              onPressed: () async {
-                if (!form.currentState!.validate()) return;
-                final created = await runWithProgress(sheetContext, () async {
-                  final body = {'name': name.text.trim(), 'slug': slug.text.trim()};
-                  final result = await ref.read(apiClientProvider).create('/stores', body, idempotencyKey: key.forBody(body), noStore: true);
-                  return StoreSummary.fromJson(Json.from(result as Map));
-                }, success: sheetContext.l10n.storeCreated);
-                if (created != null) {
-                  final stores = [...ref.read(sessionProvider).stores, created];
-                  await ref.read(sessionProvider.notifier).setStores(stores, select: created.id);
-                  if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-                }
-              },
-              child: Text(sheetContext.l10n.createStore),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

@@ -95,7 +95,7 @@ void main() {
   // header, tiles and rows, with a bar where each figure will be.
   Future<List<Object>> loading({StoreContextController Function()? storeContext}) async => [
         ...await baseOverrides(routes(), storeContext: storeContext),
-        dashboardProvider.overrideWith((ref) => Completer<Never>().future),
+        homeTodayProvider.overrideWith((ref) => Completer<Never>().future),
       ];
 
   testWidgets('home loading (light)', (tester) async {

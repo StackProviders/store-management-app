@@ -294,7 +294,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('Home\'s "Customers owe" lands on the Customers list', (tester) async {
+    testWidgets('Home\'s dues book lands on the Customers list', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
       await openTab(tester, 4);
@@ -302,7 +302,7 @@ void main() {
       await settleApp(tester);
 
       await openTab(tester, 1);
-      await tester.tap(find.text('Customers owe'));
+      await tester.tap(find.text('Dues book'));
       await settleApp(tester);
       expect(find.byType(PartiesScreen), findsOneWidget);
       expect(_selected(tester, 'Customers'), isTrue);
