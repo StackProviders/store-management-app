@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +21,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../auth/app_lock.dart';
 import '../auth/lock_screen.dart';
+import '../auth/phone_prompts.dart';
 import '../update/update_sheet.dart';
 import '../visual_search/visual_search_sheet.dart';
 
@@ -100,15 +103,32 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _deleteAccount() async {
+    final user = ref.read(sessionProvider).user;
+    // An account made from a number has no mailbox: it confirms by SMS code.
+    final phone = user != null && user.email.isEmpty ? user.localPhone : null;
+    final l10n = context.l10n;
     final ok = await confirmAction(
       context,
-      title: context.l10n.deleteAccountTitle,
-      message: context.l10n.deleteAccountBody,
-      confirmLabel: context.l10n.emailMeTheLink,
+      title: l10n.deleteAccountTitle,
+      message: phone == null ? l10n.deleteAccountBody : l10n.deleteAccountBodyPhone(phone),
+      confirmLabel: phone == null ? l10n.emailMeTheLink : l10n.sendSmsCode,
       destructive: true,
     );
     if (!ok || !mounted) return;
-    await runTask(context, () => ref.read(apiClientProvider).delete('/me', noStore: true), success: context.l10n.confirmationEmailSent);
+    if (phone == null) {
+      await runTask(context, () => ref.read(apiClientProvider).delete('/me', noStore: true), success: l10n.confirmationEmailSent);
+      return;
+    }
+    final sent = await runWithProgress<bool>(context, () async {
+      try {
+        await ref.read(sessionProvider.notifier).requestAccountDeletion();
+        return true;
+      } catch (error) {
+        if (mounted) showInfo(context, authErrorText(error));
+        return false;
+      }
+    });
+    if (sent == true && mounted) unawaited(context.push('/delete-account/code?phone=$phone'));
   }
 
   @override
@@ -183,9 +203,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ),
           const _LinkedAccounts(),
           // Sign out is on More, once; App settings is its own row there.
-          // Deleting is confirmed by a mailed link, which an account made
-          // from a number can't receive: left out there for now.
-          if (user.email.isNotEmpty)
+          // Deleting is confirmed by a mailed link, or by SMS code for an
+          // account made from a number.
+          if (user.email.isNotEmpty || user.localPhone != null)
             SettingsSection(
               children: [
                 SettingsRow(

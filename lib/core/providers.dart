@@ -161,6 +161,26 @@ class SessionController extends Notifier<SessionState> {
     await updateUser(AppUser.fromJson(Json.from(result as Map)));
   }
 
+  /// Asks to delete the account (API_CONTRACT 3). An account made from a
+  /// number gets a code by SMS and this returns true; one with an email gets
+  /// a confirmation link by email and this returns false.
+  Future<bool> requestAccountDeletion() async {
+    final result = await _api.delete('/me', noStore: true);
+    return result is Map && result['status'] == 'code_sent';
+  }
+
+  /// Deletes an account made from a number with the SMS code, then signs out
+  /// here: the server has already ended every session of the account.
+  Future<void> confirmAccountDeletion(String code, {String? notice}) async {
+    await _api.post('/me/delete/confirm', body: {'code': code.trim()}, noStore: true);
+    try {
+      await ref.read(notificationServiceProvider).unregister();
+    } catch (_) {
+      // The account is gone, so the server may refuse; nothing to undo.
+    }
+    await _endLocally(notice);
+  }
+
   /// "পরে" on the add-number page: not asked again on this device.
   Future<void> skipPhonePrompt() async {
     final user = state.user;

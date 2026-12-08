@@ -3277,6 +3277,17 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনাকে একটি লিংক ইমেইল করা হবে। লিংক খোলার পরেই অ্যাকাউন্ট মুছবে। আপনার মালিকানাধীন দোকান আগে হস্তান্তর বা মুছে ফেলুন।';
 
   @override
+  String deleteAccountBodyPhone(String phone) {
+    return '$phone নম্বরে SMS-এ একটা কোড যাবে। কোডটা দিলেই অ্যাকাউন্ট মুছে যাবে। আপনার মালিকানাধীন দোকান আগে হস্তান্তর বা মুছে ফেলুন।';
+  }
+
+  @override
+  String get verifyAndDelete => 'যাচাই করে মুছুন';
+
+  @override
+  String get accountDeleted => 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।';
+
+  @override
   String get emailMeTheLink => 'আমাকে লিংক ইমেইল করুন';
 
   @override

@@ -2952,11 +2952,26 @@ class AdminUser {
     this.emailVerified = false,
     this.createdAt,
     this.storeCount = 0,
+    this.phoneNumber,
   });
 
   final String id;
   final String name;
+
+  /// Empty for an account made from a mobile number; [phoneNumber] is set.
   final String email;
+
+  /// `8801XXXXXXXXX`, sent for an account made from a mobile number.
+  final String? phoneNumber;
+
+  /// Email, else the number as a shopkeeper writes it.
+  String get contact {
+    if (email.isNotEmpty) return email;
+    final number = phoneNumber;
+    if (number == null) return '';
+    return number.startsWith('88') ? number.substring(2) : number;
+  }
+
   final String? image;
   final String? role;
   final bool platformAdmin;
@@ -2982,6 +2997,7 @@ class AdminUser {
         emailVerified: json.boolean('emailVerified'),
         createdAt: json.date('createdAt'),
         storeCount: json.integer('storeCount'),
+        phoneNumber: json.strOrNull('phoneNumber'),
       );
 }
 

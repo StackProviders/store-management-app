@@ -2,9 +2,11 @@
 // with email behind a small link, the name asked once, a number asked once of
 // an account without one, and staff invited by number.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/router.dart';
@@ -32,6 +34,17 @@ class _NoNumber extends SessionController {
         stores: demoStores,
         activeStoreId: 's1',
         phonePrompted: false,
+      );
+}
+
+/// Signed in with an account made from a number: no email at all.
+class _NumberOnly extends SessionController {
+  @override
+  SessionState build() => const SessionState(
+        status: SessionStatus.ready,
+        user: AppUser(id: 'u9', name: 'Karim', email: '', phoneNumber: '8801712345678', knowsPhone: true),
+        stores: demoStores,
+        activeStoreId: 's1',
       );
 }
 
@@ -90,6 +103,12 @@ void main() {
       expect(user.knowsPhone, isTrue);
       // Kept across a restart.
       expect(AppUser.fromJson(user.toJson()).knowsPhone, isTrue);
+    });
+
+    test('the admin console shows the number of an account without email', () {
+      final user = AdminUser.fromJson({'id': 'u9', 'name': 'Karim', 'email': '', 'phoneNumber': '8801712345678'});
+      expect(user.contact, '01712345678');
+      expect(AdminUser.fromJson({'id': 'u1', 'name': 'Rahim', 'email': 'r@example.com'}).contact, 'r@example.com');
     });
 
     test('asked for a number once, and never by a server that cannot take one', () {
@@ -209,6 +228,51 @@ void main() {
       await tester.tap(find.text('Send code by SMS'));
       await settleApp(tester);
       expect(find.text('This number already signs in to another account.'), findsOneWidget);
+    });
+
+    testWidgets('an account made from a number is deleted with an SMS code', (tester) async {
+      // Signing out empties the image cache, which asks path_provider for a
+      // folder; a widget test has no plugin behind that channel.
+      const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
+      final tmp = Directory.systemTemp.createTempSync('phone_login_test');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathProvider, (_) async => tmp.path);
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(pathProvider, null);
+        tmp.deleteSync(recursive: true);
+      });
+      final calls = <String>[];
+      final router = await pumpRoutedApp(
+        tester,
+        session: _NumberOnly.new,
+        routes: {
+          ...routes(),
+          '/me': (RequestOptions o) {
+            calls.add('${o.method} /me');
+            return (202, {'data': {'status': 'code_sent'}});
+          },
+          '/me/delete/confirm': (RequestOptions o) {
+            calls.add('confirm ${(o.data as Map)['code']}');
+            return {'data': {'status': 'deleted'}};
+          },
+        },
+      );
+      unawaited(router.push('/account'));
+      await settleApp(tester);
+      await tester.scrollUntilVisible(find.text('Delete account'), 200);
+      await tester.tap(find.text('Delete account'));
+      await settleApp(tester);
+      expect(find.textContaining('code by SMS to 01712345678'), findsOneWidget);
+      await tester.tap(find.text('Send code by SMS'));
+      await settleApp(tester);
+      expect(calls, ['DELETE /me']);
+      expect(router.state.matchedLocation, '/delete-account/code');
+      expect(find.text('Verify and delete'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '654321');
+      await settleApp(tester);
+      expect(calls.last, 'confirm 654321');
+      expect(router.state.matchedLocation, '/welcome');
+      expect(find.text('Your account has been deleted.'), findsOneWidget);
     });
 
     testWidgets('the owner invites staff by mobile number', (tester) async {

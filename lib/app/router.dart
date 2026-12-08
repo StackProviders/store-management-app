@@ -179,6 +179,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Deleting an account made from a number: confirmed by SMS code.
+      GoRoute(
+        path: '/delete-account/code',
+        builder: (_, state) => OtpScreen(phone: state.uri.queryParameters['phone'] ?? '', deletingAccount: true),
+      ),
       GoRoute(path: '/lock', builder: (_, _) => const LockScreen()),
       GoRoute(path: '/stores', builder: (_, _) => const StorePickerScreen()),
       _page('/stores/switch', (_) => const StorePickerScreen(switching: true)),

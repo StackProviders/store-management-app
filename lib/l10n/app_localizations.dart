@@ -5648,6 +5648,24 @@ abstract class AppLocalizations {
   /// **'We will email you a link. Your account is deleted only after you open it. Stores you own should be transferred or deleted first.'**
   String get deleteAccountBody;
 
+  /// No description provided for @deleteAccountBodyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a code by SMS to {phone}. Your account is deleted once you enter it. Stores you own should be transferred or deleted first.'**
+  String deleteAccountBodyPhone(String phone);
+
+  /// No description provided for @verifyAndDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify and delete'**
+  String get verifyAndDelete;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
+
   /// No description provided for @emailMeTheLink.
   ///
   /// In en, this message translates to:

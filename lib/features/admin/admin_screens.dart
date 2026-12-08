@@ -262,7 +262,7 @@ class _AdminStoresScreenState extends ConsumerState<AdminStoresScreen> {
           title: Text(store.name),
           subtitle: Text(
             [
-              store.owner?.email ?? l10n.adminNoOwner,
+              store.owner?.contact ?? l10n.adminNoOwner,
               if (store.createdAt != null) l10n.adminCreatedOn(formatDate(store.createdAt)),
             ].join(' · '),
             maxLines: 2,
@@ -374,7 +374,7 @@ class _StoreDetailBody extends ConsumerWidget {
                   iconColor: member.banned ? context.status.danger : null,
                   title: member.user.id == me?.id ? l10n.you(member.user.name) : member.user.name,
                   subtitle: [
-                    member.user.email,
+                    member.user.contact,
                     roleLabel(member.role),
                     if (member.banned) l10n.adminSuspendedLabel,
                   ].join(' · '),
@@ -681,7 +681,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           title: Text(user.name),
           subtitle: Text(
             [
-              user.email,
+              user.contact,
               l10n.adminStoresCount(formatNumber(user.storeCount)),
             ].join(' · '),
             maxLines: 2,
@@ -744,7 +744,7 @@ class _UserDetailBody extends ConsumerWidget {
                 AppAvatar(imageUrl: user.image, label: user.name, size: 72),
                 const SizedBox(height: Insets.md),
                 Text(user.name, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-                Text(user.email, style: context.text.bodyMedium?.copyWith(color: context.palette.muted), textAlign: TextAlign.center),
+                Text(user.contact, style: context.text.bodyMedium?.copyWith(color: context.palette.muted), textAlign: TextAlign.center),
                 const SizedBox(height: Insets.md),
                 Wrap(
                   spacing: Insets.xs,
@@ -767,7 +767,8 @@ class _UserDetailBody extends ConsumerWidget {
                         tone: Tone.danger,
                         dense: true,
                       ),
-                    if (!user.emailVerified)
+                    // An account made from a number has no email to verify.
+                    if (!user.emailVerified && user.email.isNotEmpty)
                       StatusChip('unverified', label: l10n.adminEmailNotVerified, tone: Tone.warning, dense: true),
                   ],
                 ),
@@ -891,7 +892,7 @@ class _UserDetailBody extends ConsumerWidget {
     final sent = await showAppSheet<bool>(
       context,
       title: l10n.adminSuspend,
-      subtitle: user.email,
+      subtitle: user.contact,
       builder: (sheetContext) => Padding(
         padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
         child: Column(
@@ -1045,7 +1046,7 @@ class _AuditRow extends StatelessWidget {
         children: [
           Text(
             [
-              event.actor?.name ?? event.actor?.email ?? '',
+              event.actor?.name ?? event.actor?.contact ?? '',
               ?event.ip,
               timeAgo(event.createdAt),
             ].where((part) => part.isNotEmpty).join(' · '),

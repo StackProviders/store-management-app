@@ -51,12 +51,15 @@ class OtpInputFormatter extends TextInputFormatter {
 ///
 /// Signs in with a code sent to [email] or, by SMS, to [phone] (plan step 3).
 /// With [addingPhone] it saves [phone] as the signed-in account's login
-/// number instead, and pops `true`.
+/// number instead, and pops `true`. With [deletingAccount] the code sent to
+/// [phone] deletes the account (one made from a number has no mailbox for the
+/// usual confirmation link), and the app signs out.
 class OtpScreen extends ConsumerStatefulWidget {
-  const OtpScreen({super.key, this.email = '', this.phone = '', this.addingPhone = false});
+  const OtpScreen({super.key, this.email = '', this.phone = '', this.addingPhone = false, this.deletingAccount = false});
   final String email;
   final String phone;
   final bool addingPhone;
+  final bool deletingAccount;
 
   bool get bySms => phone.isNotEmpty;
 
@@ -157,6 +160,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
         if (mounted) context.pop(true);
         return;
       }
+      if (widget.deletingAccount) {
+        // Signs out: the router then shows the welcome screen with the notice.
+        await session.confirmAccountDeletion(code, notice: context.l10n.accountDeleted);
+        return;
+      }
       if (widget.bySms) {
         await session.verifyPhone(widget.phone, code);
       } else {
@@ -179,6 +187,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
       final session = ref.read(sessionProvider.notifier);
       if (widget.addingPhone) {
         await session.sendAddPhoneCode(widget.phone);
+      } else if (widget.deletingAccount) {
+        await session.requestAccountDeletion();
       } else if (widget.bySms) {
         await session.sendPhoneCode(widget.phone);
       } else {
@@ -328,7 +338,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
                 onPressed: _verifying ? null : _verify,
                 loading: _verifying,
                 icon: AppIcons.lockKey,
-                label: widget.addingPhone ? l10n.verifyAndSave : l10n.verifyAndSignIn,
+                label: widget.deletingAccount
+                    ? l10n.verifyAndDelete
+                    : widget.addingPhone
+                        ? l10n.verifyAndSave
+                        : l10n.verifyAndSignIn,
               ),
               const SizedBox(height: Insets.md),
               TextButton(

@@ -3392,6 +3392,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'We will email you a link. Your account is deleted only after you open it. Stores you own should be transferred or deleted first.';
 
   @override
+  String deleteAccountBodyPhone(String phone) {
+    return 'We will send a code by SMS to $phone. Your account is deleted once you enter it. Stores you own should be transferred or deleted first.';
+  }
+
+  @override
+  String get verifyAndDelete => 'Verify and delete';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
+
+  @override
   String get emailMeTheLink => 'Email me the link';
 
   @override
