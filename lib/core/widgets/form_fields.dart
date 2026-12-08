@@ -835,7 +835,7 @@ class ChoiceChips<T> extends StatelessWidget {
 /// order (the server keeps the same list in `lib/payment-methods.ts`). Older
 /// records may carry others (`card`, `other`) or other spellings (`nagad`,
 /// `bank`); they still display through [paymentMethodLabel].
-const paymentMethods = ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer'];
+const paymentMethods = ['cash', 'bkash', 'nogod', 'rocket', 'bangla_qr', 'bank_transfer'];
 
 const _paymentMethodAliases = {'nagad': 'nogod', 'bank': 'bank_transfer', 'banglaqr': 'bangla_qr'};
 
@@ -852,6 +852,7 @@ String paymentMethodLabel(String? method) {
     'cash' => l10n.methodCash,
     'bkash' => l10n.methodBkash,
     'nogod' => l10n.methodNagad,
+    'rocket' => l10n.methodRocket,
     'bangla_qr' => l10n.methodBanglaQr,
     'bank_transfer' => l10n.methodBank,
     'card' => l10n.methodCard,
@@ -864,7 +865,7 @@ String paymentMethodLabel(String? method) {
 IconData paymentMethodIcon(String method) {
   return switch (normalizePaymentMethod(method)) {
     'cash' => AppIcons.cash,
-    'bkash' || 'nogod' => AppIcons.mobileMoney,
+    'bkash' || 'nogod' || 'rocket' => AppIcons.mobileMoney,
     'bangla_qr' => AppIcons.qrCode,
     'bank_transfer' => AppIcons.bank,
     'card' => AppIcons.card,
@@ -874,7 +875,7 @@ IconData paymentMethodIcon(String method) {
 
 /// Methods paid through a provider that issues a transaction ID worth keeping.
 bool paymentMethodNeedsReference(String? method) =>
-    const {'bkash', 'nogod', 'bangla_qr', 'bank_transfer'}.contains(normalizePaymentMethod(method));
+    const {'bkash', 'nogod', 'rocket', 'bangla_qr', 'bank_transfer'}.contains(normalizePaymentMethod(method));
 
 /// Lets the user pick photos (camera/gallery), compresses them to ≤1600px and
 /// uploads to `/uploads` with [purpose]. Holds the resulting URLs.

@@ -332,9 +332,10 @@ void main() {
     });
   });
 
-  group('deleting a sale from the list', () {
+  // Memos are cancelled, never deleted (plan answer ঘ৮).
+  group('cancelling a sale from the list', () {
     /// Long-presses the first sale row as [role] and returns the requests the
-    /// fake server saw, so the test can tell a real DELETE from a no-op.
+    /// fake server saw, so the test can tell a real cancel from a no-op.
     Future<List<String>> openRowActions(WidgetTester tester, {required StoreContext store}) async {
       // A phone, as in test/screens: the sheet's rows need the height.
       tester.view.physicalSize = phoneSize * 2.5;
@@ -345,9 +346,9 @@ void main() {
       final overrides = await baseOverrides(
         {
           ...routes(),
-          '/sales/sa1': (o) {
-            seen.add('${o.method} /sales/sa1');
-            return {'data': {'success': true}};
+          '/sales/sa1/cancel': (o) {
+            seen.add('${o.method} /sales/sa1/cancel');
+            return saleDetail();
           },
         },
         store: store,
@@ -377,19 +378,25 @@ void main() {
       return seen;
     }
 
-    testWidgets('a seller is offered it and the server is asked to delete', (tester) async {
-      final seen = await openRowActions(tester, store: demoStore(role: 'seller'));
-      expect(find.text('Delete'), findsOneWidget, reason: 'a seller deletes their own invoices');
+    testWidgets('an owner is offered it and the server is asked to cancel', (tester) async {
+      final seen = await openRowActions(tester, store: demoStore());
+      expect(find.text('Cancel memo'), findsOneWidget);
 
-      await tester.tap(find.text('Delete'));
+      await tester.tap(find.text('Cancel memo'));
       await tester.pumpAndSettle();
       // The confirm step stands between the sheet and the reversal.
-      expect(find.text('Delete sale'), findsWidgets);
+      expect(find.textContaining('The memo stays in the list'), findsOneWidget);
       expect(seen, isEmpty, reason: 'nothing leaves until it is confirmed');
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete sale').last);
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel memo').last);
       await tester.pumpAndSettle();
-      expect(seen, ['DELETE /sales/sa1']);
+      expect(seen, ['POST /sales/sa1/cancel']);
+    });
+
+    testWidgets('a seller is not: fixing and cancelling memos belong to the owner', (tester) async {
+      await openRowActions(tester, store: demoStore(role: 'seller'));
+      expect(find.text('Cancel memo'), findsNothing);
+      expect(find.text('Edit'), findsNothing);
     });
 
     testWidgets('a role without sales:delete is not', (tester) async {
@@ -406,7 +413,7 @@ void main() {
           itemSettings: ItemSettings.fromJson(const {}),
         ),
       );
-      expect(find.text('Delete'), findsNothing);
+      expect(find.text('Cancel memo'), findsNothing);
     });
   });
 

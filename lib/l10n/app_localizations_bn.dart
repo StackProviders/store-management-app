@@ -269,7 +269,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get methodCard => 'কার্ড';
 
   @override
-  String get methodBank => 'ব্যাংক';
+  String get methodBank => 'ব্যাংক / কার্ড';
+
+  @override
+  String get methodRocket => 'রকেট';
 
   @override
   String get methodOther => 'অন্যান্য';
@@ -5722,7 +5725,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'যেদিন দেওয়ার কথা, সেইদিন এসএমএস যাবে — এখন নয়';
+      'মোট, বাকি আর দেওয়ার দিন — এখনই জানিয়ে দেবে';
 
   @override
   String get smsPaymentHelp => 'কত নিলেন আর কত বাকি — জানিয়ে দেবে';
@@ -7679,4 +7682,77 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get invitationReadyByMobile =>
       'আমন্ত্রণ তৈরি। ওনাকে এই নম্বর দিয়ে ঢুকতে বলুন।';
+
+  @override
+  String get creditCustomerTitle => 'বাকি কার নামে?';
+
+  @override
+  String get creditCustomerHelp =>
+      'বাকিতে বেচতে কাস্টমারের নাম আর মোবাইল নম্বর লাগবে।';
+
+  @override
+  String get creditNameNeeded => 'কাস্টমারের নাম লিখুন';
+
+  @override
+  String get sendDueSms => 'কাস্টমারকে এসএমএস পাঠান';
+
+  @override
+  String errBelowCost(String items) {
+    return '$items: এই দাম কেনা দামের চেয়ে কম। ছাড় কম দিন।';
+  }
+
+  @override
+  String get errSaleCancelled => 'এই মেমো বাতিল করা হয়েছে।';
+
+  @override
+  String get cancelSale => 'মেমো বাতিল';
+
+  @override
+  String cancelSaleTitle(String invoice) {
+    return '$invoice বাতিল করবেন?';
+  }
+
+  @override
+  String get cancelSaleBody =>
+      'মেমোটা তালিকায় থেকে যাবে, বাতিল চিহ্ন নিয়ে। মাল আর সিরিয়াল নম্বর স্টকে ফিরবে, কাস্টমারের হিসাবও ঠিক হয়ে যাবে।';
+
+  @override
+  String get cancelReasonOptional => 'কেন বাতিল? (না লিখলেও চলবে)';
+
+  @override
+  String get keepSale => 'মেমো রেখে দিন';
+
+  @override
+  String get saleCancelled => 'মেমো বাতিল হয়েছে';
+
+  @override
+  String get memoHistory => 'মেমোর ইতিহাস';
+
+  @override
+  String historyCreated(String name) {
+    return '$name বানিয়েছেন';
+  }
+
+  @override
+  String historyEdited(String name) {
+    return '$name বদলেছেন';
+  }
+
+  @override
+  String historyCancelled(String name) {
+    return '$name বাতিল করেছেন';
+  }
+
+  @override
+  String get historySomeone => 'কেউ একজন';
+
+  @override
+  String historyItemAdded(String item) {
+    return '$item যোগ হয়েছে';
+  }
+
+  @override
+  String historyItemRemoved(String item) {
+    return '$item বাদ গেছে';
+  }
 }

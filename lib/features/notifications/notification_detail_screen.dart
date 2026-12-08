@@ -15,6 +15,8 @@ import '../items/item_sort.dart';
 import '../items/stock_filter.dart';
 import '../parties/party_screens.dart';
 import '../sales/sale_detail_screen.dart';
+import '../sms/sms_actions.dart';
+import '../sms/sms_providers.dart';
 import 'notifications_screen.dart';
 
 /// One notification, in full, with what it is about.
@@ -55,7 +57,7 @@ class NotificationDetailScreen extends ConsumerWidget {
                 _Header(notification: notification),
                 const SizedBox(height: Insets.md),
                 // What it is about, when that is a sale this store can read.
-                _SaleContext(link: notification.link),
+                _SaleContext(link: notification.link, offerSms: notification.offersDueSms),
                 // Or the items a stock alert counted.
                 _StockContext(link: notification.link),
                 const SizedBox(height: Insets.md),
@@ -121,8 +123,12 @@ class _Header extends StatelessWidget {
 /// The sale a notice points at: the customer, what is still owed, and what
 /// they promised — with the three things someone would do next.
 class _SaleContext extends ConsumerWidget {
-  const _SaleContext({required this.link});
+  const _SaleContext({required this.link, this.offerSms = false});
   final String? link;
+
+  /// A promised payment's day: the customer is texted from here, by a tap,
+  /// never on their own (plan answer ঘ১০).
+  final bool offerSms;
 
   /// The sale id in a web link like `/sales/<id>`, if that is what this is.
   String? get _saleId {
@@ -187,7 +193,17 @@ class _SaleContext extends ConsumerWidget {
                         icon: const Icon(AppIcons.person, size: 18),
                         label: Text(l10n.customer),
                       ),
-                    if (sale.due > 0 && sale.partyId != null && (ref.watch(storeProvider)?.can('payment', 'create') ?? false))
+                    if (offerSms && sale.due > 0 && !sale.isCancelled && sale.partyId != null && (ref.watch(storeProvider)?.can('parties', 'update') ?? false))
+                      OutlinedButton.icon(
+                        onPressed: () => sendSms(
+                          context,
+                          ref,
+                          SmsTarget.dueToday(saleId: sale.id, partyId: sale.partyId!, partyName: sale.partyName),
+                        ),
+                        icon: const Icon(AppIcons.sms, size: 18),
+                        label: Text(l10n.sendDueSms),
+                      ),
+                    if (sale.due > 0 && !sale.isCancelled && sale.partyId != null && (ref.watch(storeProvider)?.can('payment', 'create') ?? false))
                       FilledButton.icon(
                         onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}'),
                         icon: const Icon(AppIcons.moneyIn, size: 18),

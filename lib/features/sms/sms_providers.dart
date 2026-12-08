@@ -75,6 +75,21 @@ class SmsTarget {
         sendPath: '/sms/sales/$saleId/notify',
       );
 
+  /// The day a customer promised to settle a memo: sent only when someone in
+  /// the shop taps Send on that day's notification (plan answer ঘ১০).
+  factory SmsTarget.dueToday({
+    required String saleId,
+    required String partyId,
+    required String partyName,
+  }) =>
+      SmsTarget(
+        kind: 'payment_due_today',
+        partyId: partyId,
+        partyName: partyName,
+        previewPath: '/sms/sales/$saleId/due-today/preview',
+        sendPath: '/sms/sales/$saleId/due-today',
+      );
+
   /// Money just collected from a customer.
   factory SmsTarget.payment({
     required String paymentId,

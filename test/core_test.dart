@@ -456,13 +456,16 @@ void main() {
   });
 
   group('payment methods', () {
-    test('offers cash, bKash, Nagad, Bangla QR, bank — no card', () {
-      expect(paymentMethods, ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer']);
+    // All six, card under bank (plan answer ঘ৫).
+    test('offers cash, bKash, Nagad, Rocket, Bangla QR, bank or card', () {
+      expect(paymentMethods, ['cash', 'bkash', 'nogod', 'rocket', 'bangla_qr', 'bank_transfer']);
+      expect(paymentMethodLabel('rocket'), 'Rocket');
+      expect(paymentMethodLabel('bank_transfer'), 'Bank / Card');
     });
 
     test('labels every stored spelling, including retired methods', () {
       expect(paymentMethodLabel('nagad'), 'Nagad');
-      expect(paymentMethodLabel('bank'), 'Bank');
+      expect(paymentMethodLabel('bank'), 'Bank / Card');
       expect(paymentMethodLabel('bangla_qr'), 'Bangla QR');
       expect(paymentMethodLabel('card'), 'Card');
       expect(paymentMethodLabel('mobile_banking'), 'Mobile banking');
@@ -473,6 +476,7 @@ void main() {
     test('asks for a transaction ID only where one is issued', () {
       expect(paymentMethodNeedsReference('bkash'), isTrue);
       expect(paymentMethodNeedsReference('bangla_qr'), isTrue);
+      expect(paymentMethodNeedsReference('rocket'), isTrue);
       expect(paymentMethodNeedsReference('cash'), isFalse);
     });
   });

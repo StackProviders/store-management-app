@@ -65,7 +65,9 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
   Widget build(BuildContext context) {
     final kind = widget.kind;
     final api = ref.read(apiClientProvider);
-    final canCreate = ref.watch(storeProvider)?.can(kind.resource, 'create') ?? false;
+    // Taking goods back changes the sale, so a sales return needs the right
+    // to fix sales (plan answer ঘ৫); a purchase return is a new record.
+    final canCreate = ref.watch(storeProvider)?.can(kind.resource, kind.isSales ? 'update' : 'create') ?? false;
     final awaiting = !kind.isSales && _awaitingReplacement;
     final reload = Object.hash(_search, _range.key, awaiting);
     final live = ref.changes(['returns']);

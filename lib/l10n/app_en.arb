@@ -92,7 +92,8 @@
   "methodBkash": "bKash",
   "methodNagad": "Nagad",
   "methodCard": "Card",
-  "methodBank": "Bank",
+  "methodBank": "Bank / Card",
+  "methodRocket": "Rocket",
   "methodOther": "Other",
   "navHome": "Home",
   "navSales": "Sales",
@@ -3442,7 +3443,7 @@
   },
   "salePromisedToPay": "Customer promised to pay",
   "smsSaleHelp": "Tells them the total, what they paid, and what is left",
-  "smsSaleWithDateHelp": "Texts them on the day they promised, not now",
+  "smsSaleWithDateHelp": "Tells them the total, what is left and the day they promised — now",
   "smsPaymentHelp": "Tells them what you took and what is still owed",
   "smsEventSaleDueDated": "With a payment date",
   "notificationTitle": "Notification",
@@ -4556,5 +4557,73 @@
   "inviteByMobileHelp": "They sign in to My Store with this number and accept. No SMS is sent: tell them yourself.",
   "inviteByMobileInstead": "Invite by mobile number",
   "inviteByEmailInstead": "Invite by email instead",
-  "invitationReadyByMobile": "Invitation ready. Ask them to sign in with this number."
+  "invitationReadyByMobile": "Invitation ready. Ask them to sign in with this number.",
+  "creditCustomerTitle": "Who owes this?",
+  "creditCustomerHelp": "A sale on credit needs the customer's name and mobile number.",
+  "creditNameNeeded": "Write the customer's name",
+  "sendDueSms": "Text the customer",
+  "errBelowCost": "{items}: this price is below cost. Give less discount.",
+  "@errBelowCost": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "errSaleCancelled": "This memo is cancelled.",
+  "cancelSale": "Cancel memo",
+  "cancelSaleTitle": "Cancel {invoice}?",
+  "@cancelSaleTitle": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSaleBody": "The memo stays in the list, marked cancelled. Its goods and serial numbers go back into stock and the customer's balance is put right.",
+  "cancelReasonOptional": "Why? (optional)",
+  "keepSale": "Keep the memo",
+  "saleCancelled": "Memo cancelled",
+  "memoHistory": "Memo history",
+  "historyCreated": "{name} made it",
+  "@historyCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyEdited": "{name} changed it",
+  "@historyEdited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancelled": "{name} cancelled it",
+  "@historyCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySomeone": "Someone",
+  "historyItemAdded": "Added {item}",
+  "@historyItemAdded": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "historyItemRemoved": "Removed {item}",
+  "@historyItemRemoved": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -140,7 +140,8 @@ void main() {
 
     testWidgets('a seller gets only the pages a seller may open', (tester) async {
       await _pump(tester, const MoreScreen(), store: _seller());
-      expect(_tileLabels(tester), ['Payments', 'Sales returns', 'Price checker', 'Warranty checker', 'Warranty service']);
+      // Writes expenses, but loans are the owner's (plan answer ঘ৫).
+      expect(_tileLabels(tester), ['Payments', 'Expenses', 'Sales returns', 'Price checker', 'Warranty checker', 'Warranty service']);
       expect(find.text('Store settings'), findsOneWidget);
     });
 

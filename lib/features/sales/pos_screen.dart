@@ -18,6 +18,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
+import '../../core/shop_types.dart' show normalizeBdMobile;
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -849,7 +850,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? notes,
     String? imageUrl,
     DateTime? dueDate,
-    bool notifyCustomerOnDue = false,
+    String? creditPhone,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty) 'invoiceNumber': _invoiceNumber,
@@ -857,7 +858,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         if (_party != null) ...{
           'partyId': _party!.id,
           'partyName': _party!.name,
-          if (_party!.phone != null) 'customerPhone': _party!.phone,
+          // A saved customer with no number gets the one typed at checkout
+          // (a sale on credit needs one, plan answer ঘ৬).
+          if ((creditPhone ?? _party!.phone) != null) 'customerPhone': creditPhone ?? _party!.phone,
         } else ...{
           if (_walkInName.text.trim().isNotEmpty) 'billingName': _walkInName.text.trim(),
           if (_walkInPhone.text.trim().isNotEmpty) 'customerPhone': _walkInPhone.text.trim(),
@@ -876,9 +879,6 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         // UTC on the wire, chosen in the store's timezone. Always sent on an
         // edit, so clearing the promise clears it on the server too.
         if (dueDate != null || _isEdit) 'dueDate': dueDate?.toUtc().toIso8601String(),
-        // Only meaningful alongside a date; the server reads it when the
-        // promise comes due.
-        if (dueDate != null) 'notifyCustomerOnDue': notifyCustomerOnDue,
         'status': status,
       };
 
@@ -927,9 +927,19 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         hasParty: _party != null,
         smsOffered: smsOffered,
         initialDueDate: _editDueDate,
+        needsName: _party == null,
+        needsPhone: _party == null || normalizeBdMobile(_party!.phone ?? '') == null,
+        initialName: _walkInName.text.trim(),
+        initialPhone: _party == null ? _walkInPhone.text.trim() : '',
       ),
     );
     if (result == null) return;
+    // What was typed for the credit customer stays on the bill, as if it had
+    // been typed in the customer card.
+    if (_party == null) {
+      if (result.creditName != null) _walkInName.text = result.creditName!;
+      if (result.creditPhone != null) _walkInPhone.text = result.creditPhone!;
+    }
     await _submit(
       _payload(
         status: 'completed',
@@ -938,9 +948,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         notes: result.notes,
         imageUrl: result.imageUrl,
         dueDate: result.dueDate,
-        notifyCustomerOnDue: result.textOnDueDate,
+        creditPhone: _party != null ? result.creditPhone : null,
       ),
-      sendSms: result.textNow,
+      sendSms: result.sendSms,
     );
   }
 
@@ -1007,10 +1017,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       body['status'] == 'draft',
       customer: customer,
       paidInFull: received >= total,
-      // Already handled, either way: sent just now, or booked for the day the
-      // customer promised. Offering "text them" again here is how the same
-      // customer ends up with two messages about one bill.
-      smsSent: smsSent || body['notifyCustomerOnDue'] == true,
+      // Already sent just now: offering "text them" again here is how the
+      // same customer ends up with two messages about one bill.
+      smsSent: smsSent,
     );
   }
 
@@ -1067,6 +1076,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final action = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
+      // Sized to its buttons: with "Text the customer" too they are taller
+      // than a default sheet allows on a small phone.
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
@@ -1861,6 +1873,8 @@ class CheckoutResult {
     this.imageUrl,
     this.dueDate,
     this.sendSms = false,
+    this.creditName,
+    this.creditPhone,
   });
   final Money received;
   final String method;
@@ -1870,20 +1884,16 @@ class CheckoutResult {
   /// When the customer promised to settle what is left, if a promise was taken.
   final DateTime? dueDate;
 
-  /// The cashier ticked "text the customer" before confirming.
+  /// The cashier ticked "text the customer" before confirming: the short sale
+  /// message goes now, at the counter. Nothing is texted on the promised day
+  /// unless someone taps Send on that day's notification (plan answer ঘ১০).
   final bool sendSms;
 
-  /// Text the customer **on the promised day**, rather than now.
-  ///
-  /// A customer who has just been handed a bill with a date on it does not
-  /// need a text about it today; they need one on the day. So when a date was
-  /// taken, the counter sends nothing and the server's chase does it at that
-  /// moment instead (`queries/due-promises.ts`).
-  bool get textOnDueDate => sendSms && dueDate != null;
-
-  /// Text the customer now, at the counter: no date was taken, so the day the
-  /// message would otherwise wait for never comes.
-  bool get textNow => sendSms && dueDate == null;
+  /// The customer a credit sale is booked to (plan answer ঘ৬), typed in the
+  /// sheet when the cart had none: a name for a walk-in, and a mobile number
+  /// for anyone without one. Null when nothing had to be asked.
+  final String? creditName;
+  final String? creditPhone;
 }
 
 class CheckoutSheet extends StatefulWidget {
@@ -1896,12 +1906,24 @@ class CheckoutSheet extends StatefulWidget {
     required this.hasParty,
     required this.smsOffered,
     this.initialDueDate,
+    this.needsName = false,
+    this.needsPhone = false,
+    this.initialName = '',
+    this.initialPhone = '',
   });
   final Money total;
   final Money initialReceived;
   final String initialMethod;
   final String initialNotes;
   final bool hasParty;
+
+  /// Asked only if the bill is left with something owing: a sale on credit
+  /// needs a customer the shop can find and ring (plan answer ঘ৬). A walk-in
+  /// needs a name and a number; a saved customer with no number, a number.
+  final bool needsName;
+  final bool needsPhone;
+  final String initialName;
+  final String initialPhone;
 
   /// Whether this store would text this customer about a sale left unpaid:
   /// the switch is only worth showing when the answer is yes.
@@ -1931,7 +1953,23 @@ class CheckoutSheetState extends State<CheckoutSheet> {
   /// Telling the customer is opt-in, every time: an SMS costs the shop money.
   bool _sendSms = false;
 
+  late final _creditName = TextEditingController(text: widget.initialName);
+  late final _creditPhone = TextEditingController(text: widget.initialPhone);
+
+  /// Set once the cashier tried to finish without the customer's details.
+  bool _showCreditErrors = false;
+
   Money get _receivedValue => parseMoney(_received.text);
+
+  String? get _creditNameError => widget.needsName && _creditName.text.trim().isEmpty ? context.l10n.creditNameNeeded : null;
+  String? get _creditPhoneError => widget.needsPhone && normalizeBdMobile(_creditPhone.text) == null ? context.l10n.invalidMobileNumber : null;
+
+  @override
+  void dispose() {
+    _creditName.dispose();
+    _creditPhone.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1983,13 +2021,37 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                           key: ValueKey('due$due'),
                           icon: AppIcons.due,
                           color: received > 0 ? context.status.warning : context.status.danger,
-                          text: widget.hasParty ? context.l10n.willBeDue(formatMoney(due)) : context.l10n.addCustomerToTrackDue(formatMoney(due)),
+                          text: context.l10n.willBeDue(formatMoney(due)),
                         )
                       : const SizedBox.shrink(),
             ),
             // Both of these are about an unpaid bill, so they appear with
             // one — and go away again if the cashier takes full payment.
             if (due > 0) ...[
+              if (widget.needsName || widget.needsPhone) ...[
+                const SizedBox(height: Insets.sm),
+                Text(context.l10n.creditCustomerTitle, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: Insets.xs),
+                Text(context.l10n.creditCustomerHelp, style: context.text.bodySmall),
+                const SizedBox(height: Insets.sm),
+                if (widget.needsName) ...[
+                  AppTextField(
+                    controller: _creditName,
+                    label: context.l10n.customerName,
+                    errorText: _showCreditErrors ? _creditNameError : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: Insets.sm),
+                ],
+                if (widget.needsPhone)
+                  AppTextField(
+                    controller: _creditPhone,
+                    label: context.l10n.mobileNumber,
+                    keyboardType: TextInputType.phone,
+                    errorText: _showCreditErrors ? _creditPhoneError : null,
+                    onChanged: (_) => setState(() {}),
+                  ),
+              ],
               const SizedBox(height: Insets.sm),
               DueDateSection(
                 on: _dueDateOn,
@@ -2004,6 +2066,8 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
                   title: Text(context.l10n.smsTellCustomer, style: context.text.titleSmall),
                   subtitle: Text(
+                    // Sent now, at the counter. The promised day has its own
+                    // Send button on that day's notification.
                     _dueDateOn ? context.l10n.smsSaleWithDateHelp : context.l10n.smsSaleHelp,
                     style: context.text.bodySmall,
                   ),
@@ -2038,18 +2102,27 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             ),
             const SizedBox(height: Insets.xl),
             GradientButton(
-              onPressed: () => Navigator.pop(
-                context,
-                CheckoutResult(
-                  received: received.clamp(0, widget.total),
-                  method: _method,
-                  notes: _notes.text,
-                  imageUrl: _photos.isEmpty ? null : _photos.first,
-                  // A promise only means something while something is owed.
-                  dueDate: due > 0 && _dueDateOn ? _dueDate : null,
-                  sendSms: due > 0 && widget.smsOffered && _sendSms,
-                ),
-              ),
+              onPressed: () {
+                final asks = due > 0 && (widget.needsName || widget.needsPhone);
+                if (asks && (_creditNameError != null || _creditPhoneError != null)) {
+                  setState(() => _showCreditErrors = true);
+                  return;
+                }
+                Navigator.pop(
+                  context,
+                  CheckoutResult(
+                    received: received.clamp(0, widget.total),
+                    method: _method,
+                    notes: _notes.text,
+                    imageUrl: _photos.isEmpty ? null : _photos.first,
+                    // A promise only means something while something is owed.
+                    dueDate: due > 0 && _dueDateOn ? _dueDate : null,
+                    sendSms: due > 0 && widget.smsOffered && _sendSms,
+                    creditName: asks && widget.needsName ? _creditName.text.trim() : null,
+                    creditPhone: asks && widget.needsPhone ? normalizeBdMobile(_creditPhone.text) : null,
+                  ),
+                );
+              },
               icon: AppIcons.check,
               label: context.l10n.completeSale,
             ),

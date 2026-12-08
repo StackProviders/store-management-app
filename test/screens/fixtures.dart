@@ -102,9 +102,9 @@ Map<String, Object> saleDetail() => {
         'paymentMethod': 'bkash',
         'notes': 'Deliver the charger tomorrow.',
         'items': [
-          {'id': 'l1', 'itemName': 'Redmi Note 13 (8/256)', 'quantity': 1, 'price': 13650, 'total': 13650, 'serialNo': '864213057712349', 'warrantyLabel': '1 year', 'unit': 'pcs'},
-          {'id': 'l2', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'pcs'},
-          {'id': 'l3', 'itemName': 'Tempered glass 6.7"', 'quantity': 2, 'price': 500, 'total': 1000, 'unit': 'pcs'},
+          {'id': 'l1', 'itemId': 'i1', 'itemName': 'Redmi Note 13 (8/256)', 'quantity': 1, 'price': 13650, 'total': 13650, 'serialNo': '864213057712349', 'warrantyLabel': '1 year', 'unit': 'pcs'},
+          {'id': 'l2', 'itemId': 'i2', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'pcs'},
+          {'id': 'l3', 'itemId': 'i4', 'itemName': 'Tempered glass 6.7"', 'quantity': 2, 'price': 500, 'total': 1000, 'unit': 'pcs'},
         ],
       },
     };

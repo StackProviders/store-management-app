@@ -225,13 +225,16 @@ class _MemoRow extends StatelessWidget {
         children: [
           MoneyText(
             sale.total,
-            style: sale.fullyReturned
+            style: sale.fullyReturned || sale.isCancelled
                 ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: context.palette.muted)
                 : context.text.titleSmall,
             weight: FontWeight.w800,
           ),
           const SizedBox(height: 2),
-          if (sale.returnStatus != null)
+          // A cancelled memo is owed nothing: it says so in red instead.
+          if (sale.isCancelled)
+            const StatusChip('cancelled', dense: true)
+          else if (sale.returnStatus != null)
             StatusChip(sale.returnStatus!, dense: true)
           else if (due > 0)
             Text(l10n.dueAmount(formatMoney(due)), style: context.text.labelSmall?.copyWith(color: context.status.danger))

@@ -87,7 +87,11 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.expenses),
-        actions: [IconButton(tooltip: context.l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans'))],
+        // Loans need more than writing expenses (plan answer ঘ৫).
+        actions: [
+          if (store?.can('expenses', 'update') ?? false)
+            IconButton(tooltip: context.l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
+        ],
       ),
       floatingActionButton: (store?.can('expenses', 'create') ?? false)
           ? FloatingActionButton.extended(

@@ -109,7 +109,14 @@ Map<String, List<String>> ownerPermissions() {
 ///
 /// The demo shop sells phones with warranties, so it has warranty turned on
 /// (Item settings → Enable warranty); [warranty] false is a shop without.
-StoreContext demoStore({bool owner = true, String? role, bool warranty = true, StoreBilling billing = StoreBilling.unrestricted}) {
+/// [canAddItems] false is a seller whose shop took away adding products.
+StoreContext demoStore({
+  bool owner = true,
+  String? role,
+  bool warranty = true,
+  StoreBilling billing = StoreBilling.unrestricted,
+  bool canAddItems = true,
+}) {
   final actual = role ?? (owner ? 'owner' : 'seller');
   final privileged = actual == 'owner' || actual == 'manager';
   return StoreContext(
@@ -120,10 +127,14 @@ StoreContext demoStore({bool owner = true, String? role, bool warranty = true, S
     permissions: privileged
         ? ownerPermissions()
         : {
-            'sales': ['read', 'create', 'delete'],
-            'items': ['read'],
+            // Sells, on credit too, but may not fix or cancel a memo
+            // (plan answer ঘ৫).
+            'sales': ['read', 'create'],
+            // May add a product sold off the list, not change one.
+            'items': canAddItems ? ['read', 'create'] : ['read'],
             'parties': ['read', 'create'],
             'payment': ['read', 'create'],
+            'expenses': ['read', 'create'],
             // A seller runs the counter: opens claims and hands replacements
             // over, but cannot delete one (server: lib/permissions.ts).
             'warranty': ['read', 'create', 'update'],

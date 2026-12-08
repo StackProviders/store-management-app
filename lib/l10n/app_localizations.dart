@@ -605,8 +605,14 @@ abstract class AppLocalizations {
   /// No description provided for @methodBank.
   ///
   /// In en, this message translates to:
-  /// **'Bank'**
+  /// **'Bank / Card'**
   String get methodBank;
+
+  /// No description provided for @methodRocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Rocket'**
+  String get methodRocket;
 
   /// No description provided for @methodOther.
   ///
@@ -9599,7 +9605,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsSaleWithDateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Texts them on the day they promised, not now'**
+  /// **'Tells them the total, what is left and the day they promised — now'**
   String get smsSaleWithDateHelp;
 
   /// No description provided for @smsPaymentHelp.
@@ -12985,6 +12991,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invitation ready. Ask them to sign in with this number.'**
   String get invitationReadyByMobile;
+
+  /// No description provided for @creditCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes this?'**
+  String get creditCustomerTitle;
+
+  /// No description provided for @creditCustomerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A sale on credit needs the customer\'s name and mobile number.'**
+  String get creditCustomerHelp;
+
+  /// No description provided for @creditNameNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the customer\'s name'**
+  String get creditNameNeeded;
+
+  /// No description provided for @sendDueSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Text the customer'**
+  String get sendDueSms;
+
+  /// No description provided for @errBelowCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{items}: this price is below cost. Give less discount.'**
+  String errBelowCost(String items);
+
+  /// No description provided for @errSaleCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This memo is cancelled.'**
+  String get errSaleCancelled;
+
+  /// No description provided for @cancelSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel memo'**
+  String get cancelSale;
+
+  /// No description provided for @cancelSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {invoice}?'**
+  String cancelSaleTitle(String invoice);
+
+  /// No description provided for @cancelSaleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The memo stays in the list, marked cancelled. Its goods and serial numbers go back into stock and the customer\'s balance is put right.'**
+  String get cancelSaleBody;
+
+  /// No description provided for @cancelReasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Why? (optional)'**
+  String get cancelReasonOptional;
+
+  /// No description provided for @keepSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the memo'**
+  String get keepSale;
+
+  /// No description provided for @saleCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo cancelled'**
+  String get saleCancelled;
+
+  /// No description provided for @memoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo history'**
+  String get memoHistory;
+
+  /// No description provided for @historyCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} made it'**
+  String historyCreated(String name);
+
+  /// No description provided for @historyEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed it'**
+  String historyEdited(String name);
+
+  /// No description provided for @historyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cancelled it'**
+  String historyCancelled(String name);
+
+  /// No description provided for @historySomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get historySomeone;
+
+  /// No description provided for @historyItemAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {item}'**
+  String historyItemAdded(String item);
+
+  /// No description provided for @historyItemRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {item}'**
+  String historyItemRemoved(String item);
 }
 
 class _AppLocalizationsDelegate

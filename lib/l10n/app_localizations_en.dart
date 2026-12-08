@@ -269,7 +269,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodCard => 'Card';
 
   @override
-  String get methodBank => 'Bank';
+  String get methodBank => 'Bank / Card';
+
+  @override
+  String get methodRocket => 'Rocket';
 
   @override
   String get methodOther => 'Other';
@@ -5895,7 +5898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'Texts them on the day they promised, not now';
+      'Tells them the total, what is left and the day they promised — now';
 
   @override
   String get smsPaymentHelp =>
@@ -7879,4 +7882,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invitationReadyByMobile =>
       'Invitation ready. Ask them to sign in with this number.';
+
+  @override
+  String get creditCustomerTitle => 'Who owes this?';
+
+  @override
+  String get creditCustomerHelp =>
+      'A sale on credit needs the customer\'s name and mobile number.';
+
+  @override
+  String get creditNameNeeded => 'Write the customer\'s name';
+
+  @override
+  String get sendDueSms => 'Text the customer';
+
+  @override
+  String errBelowCost(String items) {
+    return '$items: this price is below cost. Give less discount.';
+  }
+
+  @override
+  String get errSaleCancelled => 'This memo is cancelled.';
+
+  @override
+  String get cancelSale => 'Cancel memo';
+
+  @override
+  String cancelSaleTitle(String invoice) {
+    return 'Cancel $invoice?';
+  }
+
+  @override
+  String get cancelSaleBody =>
+      'The memo stays in the list, marked cancelled. Its goods and serial numbers go back into stock and the customer\'s balance is put right.';
+
+  @override
+  String get cancelReasonOptional => 'Why? (optional)';
+
+  @override
+  String get keepSale => 'Keep the memo';
+
+  @override
+  String get saleCancelled => 'Memo cancelled';
+
+  @override
+  String get memoHistory => 'Memo history';
+
+  @override
+  String historyCreated(String name) {
+    return '$name made it';
+  }
+
+  @override
+  String historyEdited(String name) {
+    return '$name changed it';
+  }
+
+  @override
+  String historyCancelled(String name) {
+    return '$name cancelled it';
+  }
+
+  @override
+  String get historySomeone => 'Someone';
+
+  @override
+  String historyItemAdded(String item) {
+    return 'Added $item';
+  }
+
+  @override
+  String historyItemRemoved(String item) {
+    return 'Removed $item';
+  }
 }

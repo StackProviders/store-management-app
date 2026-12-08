@@ -27,8 +27,8 @@ const _name = 'Fan repair';
 
 /// The demo store with warranty on and one custom field, so the catalog
 /// line sheet would show both.
-StoreContext _store({String role = 'owner'}) {
-  final base = demoStore(role: role);
+StoreContext _store({String role = 'owner', bool canAddItems = true}) {
+  final base = demoStore(role: role, canAddItems: canAddItems);
   return StoreContext(
     id: base.id,
     name: base.name,
@@ -46,11 +46,11 @@ StoreContext _store({String role = 'owner'}) {
   );
 }
 
-Future<void> _pump(WidgetTester tester, {String role = 'owner', Map<String, Object Function(RequestOptions)>? extra}) async {
+Future<void> _pump(WidgetTester tester, {String role = 'owner', bool canAddItems = true, Map<String, Object Function(RequestOptions)>? extra}) async {
   tester.view.physicalSize = const Size(412, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await baseOverrides({...routes(), ...?extra}, store: _store(role: role));
+  final overrides = await baseOverrides({...routes(), ...?extra}, store: _store(role: role, canAddItems: canAddItems));
   final router = GoRouter(
     initialLocation: '/sales/new',
     routes: [
@@ -324,7 +324,7 @@ void main() {
     });
 
     testWidgets('is not offered without the right to create items', (tester) async {
-      await _pump(tester, role: 'seller');
+      await _pump(tester, role: 'seller', canAddItems: false);
       await tester.tap(find.widgetWithText(TextButton, 'Additional item'));
       await tester.pumpAndSettle();
 

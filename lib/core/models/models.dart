@@ -1403,6 +1403,7 @@ class Sale {
     this.returnStatus,
     this.returnedAmount = 0,
     this.profit,
+    this.history = const [],
   });
 
   final String id;
@@ -1459,8 +1460,16 @@ class Sale {
   /// which a screen shows differently from a zero margin.
   final Money? profit;
 
+  /// Who made the memo, every fix and the cancel, oldest first (detail only;
+  /// plan step 4 ঘ৮).
+  final List<SaleHistoryEntry> history;
+
   DateTime? get date => invoiceDate ?? createdAt;
   bool get isDraft => status == 'draft';
+
+  /// Cancelled memos stay listed with a red mark and are never changed again
+  /// (plan answer ঘ৮). Their stock and due were undone when they were cancelled.
+  bool get isCancelled => status == 'cancelled';
   bool get isExchange => kind == 'exchange';
 
   /// Every unit sold came back (refunded or exchanged).
@@ -1503,6 +1512,30 @@ class Sale {
         returnStatus: json.strOrNull('returnStatus'),
         returnedAmount: json.money('returnedAmount'),
         profit: json.moneyOrNull('profit'),
+        history: json.objList('history').map(SaleHistoryEntry.fromJson).toList(),
+      );
+}
+
+/// One line of a memo's history: made, fixed (with what changed) or
+/// cancelled (API_CONTRACT 7.3).
+class SaleHistoryEntry {
+  const SaleHistoryEntry({required this.action, this.userName, this.at, this.changes = const [], this.reason});
+
+  /// created | edited | cancelled
+  final String action;
+  final String? userName;
+  final DateTime? at;
+
+  /// For `edited`: `{ field, from, to }`, and `name` on an `item` change.
+  final List<Json> changes;
+  final String? reason;
+
+  factory SaleHistoryEntry.fromJson(Json json) => SaleHistoryEntry(
+        action: json.str('action'),
+        userName: json.strOrNull('userName'),
+        at: json.date('at'),
+        changes: json.objList('changes'),
+        reason: json.strOrNull('reason'),
       );
 }
 
@@ -2229,6 +2262,8 @@ class AppNotification {
     required this.isRead,
     this.link,
     this.createdAt,
+    this.kind = 'custom',
+    this.data = const {},
   });
 
   final String id;
@@ -2239,6 +2274,17 @@ class AppNotification {
   final String? link;
   final DateTime? createdAt;
 
+  /// Which business event it is about (`payment_reminder`, `low_stock`, …).
+  final String kind;
+
+  /// The server's small payload for the app, all strings (it travels through
+  /// FCM): a promised payment carries `saleId` and `canText`.
+  final Map<String, String> data;
+
+  /// The day a customer promised to pay, with the store willing to text them:
+  /// the notice offers "Send SMS" (plan answer ঘ১০).
+  bool get offersDueSms => kind == 'payment_reminder' && data['canText'] == 'true';
+
   factory AppNotification.fromJson(Json json) => AppNotification(
         id: json.str('id'),
         title: json.str('title'),
@@ -2247,10 +2293,24 @@ class AppNotification {
         isRead: json.boolean('isRead'),
         link: json.strOrNull('link'),
         createdAt: json.date('createdAt'),
+        kind: json.str('kind', 'custom'),
+        data: {
+          for (final entry in (json.objOrNull('data') ?? const <String, dynamic>{}).entries)
+            if (entry.value != null) entry.key: entry.value.toString(),
+        },
       );
 
-  AppNotification markRead() =>
-      AppNotification(id: id, title: title, message: message, type: type, isRead: true, link: link, createdAt: createdAt);
+  AppNotification markRead() => AppNotification(
+        id: id,
+        title: title,
+        message: message,
+        type: type,
+        isRead: true,
+        link: link,
+        createdAt: createdAt,
+        kind: kind,
+        data: data,
+      );
 }
 
 class AppDevice {

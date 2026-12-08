@@ -13,10 +13,10 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
-import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
+import 'cancel_sale.dart';
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
@@ -96,19 +96,25 @@ class SaleDetailScreen extends ConsumerWidget {
               position: PopupMenuPosition.under,
               onSelected: (action) => _onMenu(context, ref, action, sale.value!),
               itemBuilder: (_) => [
-                if (store?.can('sales', 'update') ?? false)
+                // A cancelled memo is only read: no fixing, returning or
+                // claiming on it (the server refuses those too).
+                if ((store?.can('sales', 'update') ?? false) && !sale.value!.isCancelled)
                   PopupMenuItem(value: 'edit', child: MenuRow(icon: AppIcons.edit, label: l10n.edit)),
-                if ((store?.can('sales', 'create') ?? false) && !sale.value!.isDraft)
+                // Taking goods back changes the memo, so it needs the right to
+                // fix memos (plan answer ঘ৫), not just to sell.
+                if ((store?.can('sales', 'update') ?? false) && !sale.value!.isDraft && !sale.value!.isCancelled)
                   PopupMenuItem(value: 'return', child: MenuRow(icon: AppIcons.returns, label: l10n.returnItems)),
-                if (warranty && (store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft)
+                if (warranty && (store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft && !sale.value!.isCancelled)
                   PopupMenuItem(value: 'claim', child: MenuRow(icon: AppIcons.shieldStar, label: l10n.startClaimForLine)),
                 if (sale.value!.customerPhone != null)
                   PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
-                // Deleting an invoice undoes its returns and warranty claims
+                // Cancelling an invoice undoes its returns and warranty claims
                 // too, which is for owners and managers (the server agrees).
+                // Memos are cancelled, never deleted (plan answer ঘ৮).
                 if ((store?.can('sales', 'delete') ?? false) &&
+                    !sale.value!.isCancelled &&
                     ((sale.value!.returns.isEmpty && sale.value!.claims.isEmpty) || (store?.manageAllSales ?? false)))
-                  PopupMenuItem(value: 'delete', child: MenuRow(icon: AppIcons.delete, label: l10n.delete, color: context.status.danger)),
+                  PopupMenuItem(value: 'cancel', child: MenuRow(icon: AppIcons.xCircle, label: l10n.cancelSale, color: context.status.danger)),
               ],
               child: const IgnorePointer(child: TonalIconButton(icon: AppIcons.dotsVertical, onPressed: null)),
             ),
@@ -132,7 +138,7 @@ class SaleDetailScreen extends ConsumerWidget {
                       label: Text(l10n.share),
                     ),
                   ),
-                  if (sale.value!.due > 0 && sale.value!.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
+                  if (sale.value!.due > 0 && !sale.value!.isCancelled && sale.value!.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
                     const SizedBox(width: Insets.sm),
                     Expanded(
                       flex: 2,
@@ -163,31 +169,19 @@ class SaleDetailScreen extends ConsumerWidget {
         await context.push('/warranty/claims/new?q=${Uri.encodeQueryComponent(sale.invoiceNumber)}');
       case 'call':
         await launchUrl(Uri(scheme: 'tel', path: sale.customerPhone));
-      case 'delete':
-        final ok = await confirmAction(
-          context,
-          title: context.l10n.deleteSaleTitle(sale.invoiceNumber),
-          message: [
-            context.l10n.deleteSaleBody,
-            if (sale.claims.isNotEmpty) context.l10n.deleteSaleClaimsToo(sale.claims.length),
-            // Units a claim has already sent on: those are the supplier's now,
-            // so the server leaves them out of what comes back to the shelf.
-            if (sale.claims.where((c) => c.unitLeftTheShop).isNotEmpty)
-              context.l10n.deleteSaleSupplierUnits(sale.claims.where((c) => c.unitLeftTheShop).length),
-            // A claim's refund is one of these returns; the claim line covers it.
-            if (sale.returns.where((r) => r.claimId == null).isNotEmpty)
-              context.l10n.deleteSaleReturnsToo(sale.returns.where((r) => r.claimId == null).length),
-          ].join('\n\n'),
-          confirmLabel: context.l10n.deleteSale,
-          destructive: true,
-        );
-        if (!ok || !context.mounted) return;
-        final done = await runTask(context, () => ref.read(apiClientProvider).delete('/sales/$id'), success: context.l10n.saleDeleted);
-        if (done) {
-          ref.notifyChanged(['sales', 'items', 'parties', 'returns', 'payments', 'warranty']);
-          // Shown beside the sales list on desktop, so close it there.
-          if (context.mounted) MasterDetail.close(context);
-        }
+      case 'cancel':
+        // The memo stays where it is, now marked cancelled, so the pane
+        // stays open on it.
+        await confirmAndCancelSale(context, ref, sale, consequences: [
+          if (sale.claims.isNotEmpty) context.l10n.deleteSaleClaimsToo(sale.claims.length),
+          // Units a claim has already sent on: those are the supplier's now,
+          // so the server leaves them out of what comes back to the shelf.
+          if (sale.claims.where((c) => c.unitLeftTheShop).isNotEmpty)
+            context.l10n.deleteSaleSupplierUnits(sale.claims.where((c) => c.unitLeftTheShop).length),
+          // A claim's refund is one of these returns; the claim line covers it.
+          if (sale.returns.where((r) => r.claimId == null).isNotEmpty)
+            context.l10n.deleteSaleReturnsToo(sale.returns.where((r) => r.claimId == null).length),
+        ]);
     }
   }
 }
@@ -248,6 +242,7 @@ class _SaleBody extends ConsumerWidget {
     final l10n = context.l10n;
     final white70 = Colors.white.withValues(alpha: 0.75);
     final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final canAddItems = ref.watch(storeProvider)?.can('items', 'create') ?? false;
     final warranty = ref.watch(warrantyProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, Insets.lg),
@@ -277,11 +272,20 @@ class _SaleBody extends ConsumerWidget {
                       ),
                       const SizedBox(width: Insets.xs),
                     ],
-                    InfoPill(
-                      label: sale.isDraft ? statusLabel('draft') : statusLabel(sale.paymentStatus),
-                      color: Colors.white,
-                      background: Colors.white.withValues(alpha: 0.18),
-                    ),
+                    // A cancelled memo says so in red, ahead of anything else.
+                    if (sale.isCancelled)
+                      InfoPill(
+                        icon: AppIcons.xCircle,
+                        label: statusLabel('cancelled'),
+                        color: Colors.white,
+                        background: context.status.danger,
+                      )
+                    else
+                      InfoPill(
+                        label: sale.isDraft ? statusLabel('draft') : statusLabel(sale.paymentStatus),
+                        color: Colors.white,
+                        background: Colors.white.withValues(alpha: 0.18),
+                      ),
                   ],
                 ),
                 const SizedBox(height: Insets.md),
@@ -289,7 +293,7 @@ class _SaleBody extends ConsumerWidget {
                   sale.total,
                   style: context.text.displaySmall?.copyWith(
                     color: Colors.white,
-                    decoration: sale.fullyReturned ? TextDecoration.lineThrough : null,
+                    decoration: sale.fullyReturned || sale.isCancelled ? TextDecoration.lineThrough : null,
                     decorationColor: Colors.white,
                   ),
                 ),
@@ -304,7 +308,7 @@ class _SaleBody extends ConsumerWidget {
                   alignment: WrapAlignment.spaceBetween,
                   children: [
                     Text('${l10n.received} ${formatMoney(sale.receivedAmount)}', style: context.text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                    if (sale.due > 0)
+                    if (sale.due > 0 && !sale.isCancelled)
                       Text('${l10n.due} ${formatMoney(sale.due)}', style: context.text.labelMedium?.copyWith(color: _returnedColor, fontWeight: FontWeight.w700)),
                   ],
                 ),
@@ -375,6 +379,9 @@ class _SaleBody extends ConsumerWidget {
                               ),
                             for (final field in line.customFields.entries)
                               if (field.value.isNotEmpty) Text('${field.key}: ${field.value}', style: context.text.bodySmall),
+                            // A line sold off the list: one tap puts it on
+                            // the product list for next time (plan answer ঘ৩).
+                            if (line.itemId == null && canAddItems) _SaveLineToItems(line: line),
                           ],
                         ),
                       ),
@@ -393,10 +400,10 @@ class _SaleBody extends ConsumerWidget {
             if (sale.discount > 0) KeyValueRow(l10n.discount, '- ${formatMoney(sale.discount)}'),
             KeyValueRow(l10n.total, formatMoney(sale.total), emphasize: true),
             KeyValueRow(l10n.received, formatMoney(sale.receivedAmount)),
-            if (sale.due > 0)
+            if (sale.due > 0 && !sale.isCancelled)
               KeyValueRow(l10n.due, null, valueWidget: Text(formatMoney(sale.due), style: moneyStyle(context.text.titleMedium).copyWith(color: context.status.danger))),
               // What the customer promised, in the shop's own timezone.
-              if (sale.dueDate != null)
+              if (sale.dueDate != null && !sale.isCancelled)
                 KeyValueRow(
                   l10n.salePromisedToPay,
                   null,
@@ -408,7 +415,8 @@ class _SaleBody extends ConsumerWidget {
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
             // The server sends `profit` only to owner and manager
             // (viewPurchasePrice), so the row is simply absent for everyone else.
-            if (showProfit && sale.profit != null) _ProfitRow(sale: sale, profit: sale.profit!),
+            // A cancelled memo earned nothing.
+            if (showProfit && sale.profit != null && !sale.isCancelled) _ProfitRow(sale: sale, profit: sale.profit!),
           ]),
         ),
         if (!sale.isDraft) ...[
@@ -478,8 +486,125 @@ class _SaleBody extends ConsumerWidget {
             child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(sale.imageUrl!, height: 200, fit: BoxFit.cover)),
           ),
         ],
+        if (sale.history.isNotEmpty) ...[
+          const SizedBox(height: Insets.md),
+          SectionCard(
+            title: l10n.memoHistory,
+            child: Column(children: [for (final entry in sale.history) _HistoryEntry(entry)]),
+          ),
+        ],
         const SizedBox(height: 80),
       ],
     );
   }
+}
+
+/// "Save to Items" under a line sold off the list. Gone once saved here; the
+/// server refuses a second item of the same name anyway.
+class _SaveLineToItems extends StatefulWidget {
+  const _SaveLineToItems({required this.line});
+  final SaleLine line;
+
+  @override
+  State<_SaveLineToItems> createState() => _SaveLineToItemsState();
+}
+
+class _SaveLineToItemsState extends State<_SaveLineToItems> {
+  bool _saved = false;
+
+  Future<void> _save() async {
+    final created = await context.push<Item>(Uri(path: '/items/new', queryParameters: {
+      'pick': '1',
+      'name': widget.line.itemName,
+      'price': moneyInputText(widget.line.price),
+    }).toString());
+    if (created != null && mounted) setState(() => _saved = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_saved) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+        onPressed: _save,
+        icon: const Icon(AppIcons.add, size: 16),
+        label: Text(context.l10n.saveToItems),
+      ),
+    );
+  }
+}
+
+/// One line of a memo's history: who made, fixed or cancelled it and when,
+/// with what a fix changed (plan answer ঘ৮).
+class _HistoryEntry extends StatelessWidget {
+  const _HistoryEntry(this.entry);
+  final SaleHistoryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final name = entry.userName ?? l10n.historySomeone;
+    final (icon, title, tone) = switch (entry.action) {
+      'cancelled' => (AppIcons.xCircle, l10n.historyCancelled(name), context.status.danger),
+      'edited' => (AppIcons.edit, l10n.historyEdited(name), context.status.warning),
+      _ => (AppIcons.sales, l10n.historyCreated(name), context.colors.primary),
+    };
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconTile(icon, size: 34, color: tone),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (entry.at != null) Text(formatDateTime(entry.at), style: muted),
+                for (final change in entry.changes)
+                  if (_describeChange(l10n, change) case final text?) Text(text, style: context.text.bodySmall),
+                if (entry.reason != null) Text('${l10n.reason}: ${entry.reason}', style: context.text.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A fix's change as one line: `Total: ৳500 → ৳450`.
+String? _describeChange(AppLocalizations l10n, Map<String, dynamic> change) {
+  String text(Object? value) => value == null || '$value'.isEmpty ? '—' : '$value';
+  String money(Object? value) => value is num ? formatMoney(value.toDouble()) : '—';
+  String day(Object? value) => value is String ? formatDate(DateTime.tryParse(value)) : '—';
+  String method(Object? value) => value is String ? paymentMethodLabel(value) : '—';
+  String line(Object? value) {
+    if (value is! Map) return '—';
+    final quantity = value['quantity'];
+    final price = value['price'];
+    return '${quantity is num ? formatQuantity(quantity.toDouble()) : '?'} × ${money(price)}';
+  }
+
+  final from = change['from'];
+  final to = change['to'];
+  return switch (change['field']) {
+    'partyName' => '${l10n.customer}: ${text(from)} → ${text(to)}',
+    'customerPhone' => '${l10n.phone}: ${text(from)} → ${text(to)}',
+    'paymentMethod' => '${l10n.method}: ${method(from)} → ${method(to)}',
+    'notes' => '${l10n.notes}: ${text(from)} → ${text(to)}',
+    'total' => '${l10n.total}: ${money(from)} → ${money(to)}',
+    'discount' => '${l10n.discount}: ${money(from)} → ${money(to)}',
+    'receivedAmount' => '${l10n.received}: ${money(from)} → ${money(to)}',
+    'invoiceDate' => '${l10n.date}: ${day(from)} → ${day(to)}',
+    'dueDate' => '${l10n.promisedDate}: ${day(from)} → ${day(to)}',
+    'item' when from == null => l10n.historyItemAdded('${change['name']} (${line(to)})'),
+    'item' when to == null => l10n.historyItemRemoved('${change['name']}'),
+    'item' => '${change['name']}: ${line(from)} → ${line(to)}',
+    _ => null,
+  };
 }

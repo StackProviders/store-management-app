@@ -18,6 +18,7 @@ import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import 'cancel_sale.dart';
 import 'sale_detail_screen.dart' show SaleDetailScreen, shareOrPrintInvoice;
 
 class SalesListScreen extends ConsumerStatefulWidget {
@@ -215,7 +216,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
   }
 }
 
-/// Sale row; long-press for share / collect / edit / delete (docs/UI_UX.md §4).
+/// Sale row; long-press for share / collect / edit / cancel (docs/UI_UX.md §4).
 class SaleTile extends ConsumerWidget {
   const SaleTile({super.key, required this.sale, this.highlight});
   final Sale sale;
@@ -232,27 +233,28 @@ class SaleTile extends ConsumerWidget {
       options: [
         'view',
         if (!sale.isDraft) 'share',
-        if (sale.due > 0 && sale.partyId != null && (store?.can('payment', 'create') ?? false)) 'collect',
-        if (store?.can('sales', 'update') ?? false) 'edit',
-        // A seller holds this for their own invoices, which is all this list
-        // ever shows them; the server checks the author either way.
-        if (store?.can('sales', 'delete') ?? false) 'delete',
+        // A cancelled memo is only read.
+        if (sale.due > 0 && !sale.isCancelled && sale.partyId != null && (store?.can('payment', 'create') ?? false)) 'collect',
+        if ((store?.can('sales', 'update') ?? false) && !sale.isCancelled) 'edit',
+        // Owners and managers, and a role the shop has given it; the server
+        // checks the author either way. Memos are cancelled, never deleted.
+        if ((store?.can('sales', 'delete') ?? false) && !sale.isCancelled) 'cancel',
       ],
       label: (o) => switch (o) {
         'share' => context.l10n.shareInvoice,
         'collect' => context.l10n.collectAmount(formatMoney(sale.due)),
         'edit' => context.l10n.edit,
-        'delete' => context.l10n.delete,
+        'cancel' => context.l10n.cancelSale,
         _ => context.l10n.view,
       },
       icon: (o) => switch (o) {
         'share' => AppIcons.share,
         'collect' => AppIcons.payments,
         'edit' => AppIcons.edit,
-        'delete' => AppIcons.delete,
+        'cancel' => AppIcons.xCircle,
         _ => AppIcons.sales,
       },
-      destructive: (o) => o == 'delete',
+      destructive: (o) => o == 'cancel',
     );
     if (!context.mounted) return;
     switch (action) {
@@ -264,31 +266,10 @@ class SaleTile extends ConsumerWidget {
         await context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}');
       case 'edit':
         await context.push('/sales/${sale.id}/edit');
-      case 'delete':
-        await _delete(context, ref);
-    }
-  }
-
-  /// Same confirm + reversal as the detail screen: the server restores stock,
-  /// serials and the party balance.
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final ok = await confirmAction(
-      context,
-      title: l10n.deleteSaleTitle(sale.invoiceNumber),
-      message: l10n.deleteSaleBody,
-      confirmLabel: l10n.deleteSale,
-      destructive: true,
-    );
-    if (!ok || !context.mounted) return;
-    final done = await runTask(
-      context,
-      () => ref.read(apiClientProvider).delete('/sales/${sale.id}'),
-      success: l10n.saleDeleted,
-    );
-    if (done) {
-      ref.notifyChanged(['sales', 'items', 'parties']);
-      if (context.mounted) MasterDetail.forget(context, sale.id);
+      case 'cancel':
+        // The list row stays, marked cancelled; the detail screen names the
+        // returns and claims that go with it, so this asks the plain way.
+        await confirmAndCancelSale(context, ref, sale);
     }
   }
 
@@ -301,7 +282,8 @@ class SaleTile extends ConsumerWidget {
     // to — owner and manager. Checking here as well keeps the margin off the
     // row if a cached invoice from a privileged session is still around.
     final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
-    final profit = showProfit ? sale.profit : null;
+    // A cancelled memo earned nothing.
+    final profit = showProfit && !sale.isCancelled ? sale.profit : null;
 
     if (MasterDetail.isSplit(context)) {
       return _SaleTableRow(
@@ -350,16 +332,13 @@ class SaleTile extends ConsumerWidget {
         children: [
           MoneyText(
             sale.total,
-            style: sale.fullyReturned
+            style: sale.fullyReturned || sale.isCancelled
                 ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: context.palette.muted)
                 : context.text.titleSmall,
             weight: FontWeight.w800,
           ),
           const SizedBox(height: 4),
-          // A return says more about the invoice than how it was paid.
-          sale.isDraft
-              ? const StatusChip('draft', dense: true)
-              : StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true),
+          _SaleStatusChip(sale),
         ],
       ),
     );
@@ -367,6 +346,20 @@ class SaleTile extends ConsumerWidget {
     // A draft is not money yet: tint the whole row so it reads differently
     // from the invoices around it.
     return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
+  }
+}
+
+/// The one chip a sale row shows: cancelled (red) first, then draft, then a
+/// return, which says more about the invoice than how it was paid.
+class _SaleStatusChip extends StatelessWidget {
+  const _SaleStatusChip(this.sale);
+  final Sale sale;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sale.isCancelled) return const StatusChip('cancelled', dense: true);
+    if (sale.isDraft) return const StatusChip('draft', dense: true);
+    return StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true);
   }
 }
 
@@ -492,7 +485,7 @@ class _SaleTableRow extends StatelessWidget {
                     children: [
                       MoneyText(
                         sale.total,
-                        style: sale.fullyReturned
+                        style: sale.fullyReturned || sale.isCancelled
                             ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: palette.muted)
                             : context.text.titleSmall,
                         weight: FontWeight.w800,
@@ -505,7 +498,7 @@ class _SaleTableRow extends StatelessWidget {
                   width: _statusColumn,
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: sale.isDraft ? const StatusChip('draft', dense: true) : StatusChip(sale.returnStatus ?? sale.paymentStatus, dense: true),
+                    child: _SaleStatusChip(sale),
                   ),
                 ),
               ],

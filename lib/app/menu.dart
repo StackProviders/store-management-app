@@ -84,7 +84,9 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       // Money in and out are the two tabs of one page.
       MenuEntry(l10n.payments, AppIcons.payments, s.success, '/payments', resource: 'payment'),
       MenuEntry(l10n.expenses, AppIcons.expense, s.warning, '/expenses', resource: 'expenses'),
-      MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses', module: 'shopLoan'),
+      // Loans are the owner's and manager's: writing expenses alone does not
+      // open them (plan answer ঘ৫).
+      MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses', action: 'update', module: 'shopLoan'),
       MenuEntry(l10n.salesReturns, AppIcons.returns, _orange, '/sales-returns', resource: 'sales'),
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
       MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),

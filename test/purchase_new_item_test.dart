@@ -103,7 +103,7 @@ void main() {
   });
 
   testWidgets('without the right to create items there is no New', (tester) async {
-    await _pump(tester, await baseOverrides(routes(), store: demoStore(role: 'seller')));
+    await _pump(tester, await baseOverrides(routes(), store: demoStore(role: 'seller', canAddItems: false)));
 
     await _searchMissing(tester);
     expect(find.text('New'), findsNothing);

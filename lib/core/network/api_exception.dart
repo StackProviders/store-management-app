@@ -82,9 +82,10 @@ class ApiException implements Exception {
         });
       }
       final retryHeader = response?.headers.value('retry-after');
+      final code = (err['code'] ?? 'ERROR').toString();
       return ApiException(
-        code: (err['code'] ?? 'ERROR').toString(),
-        message: (err['message'] ?? currentL10n.errorGeneric).toString(),
+        code: code,
+        message: _memoRuleMessage(code, details) ?? (err['message'] ?? currentL10n.errorGeneric).toString(),
         status: status,
         fieldErrors: fieldErrors,
         retryAfter: retryHeader == null ? null : Duration(seconds: int.tryParse(retryHeader) ?? 0),
@@ -99,6 +100,15 @@ class ApiException implements Exception {
     );
   }
 }
+
+/// The memo rules the server keeps (plan step 4ক), in the app's language
+/// rather than the server's English.
+String? _memoRuleMessage(String code, Object? details) => switch (code) {
+      'CREDIT_NEEDS_CUSTOMER' => currentL10n.creditCustomerHelp,
+      'BELOW_COST' => currentL10n.errBelowCost(details is Map ? (details['items'] ?? '').toString() : ''),
+      'SALE_CANCELLED' => currentL10n.errSaleCancelled,
+      _ => null,
+    };
 
 /// Short, friendly text for any thrown error.
 String errorMessage(Object error) => ApiException.from(error).message;
