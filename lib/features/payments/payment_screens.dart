@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/providers.dart';
+import '../../core/sync/outbox.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -412,6 +414,10 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
   bool _loading = false;
   final _key = IdempotencyKey();
 
+  /// The phone's id for this payment: booked once however often it is sent
+  /// (API_CONTRACT §7.4), now or from the phone later (plan step 4খ).
+  final _clientRef = ApiClient.newIdempotencyKey();
+
   bool get _isEdit => widget.editId != null;
   Money get _allocated => roundMoney(_allocations.values.fold<double>(0, (sum, value) => sum + value));
 
@@ -612,19 +618,46 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       // On edit the list replaces the payment's split; it's only sent when it
       // loaded, so a failed load never clears the split by accident.
       if (_dueLoaded && (_isEdit || allocations.isNotEmpty)) 'allocations': allocations,
+      if (!_isEdit) 'clientRef': _clientRef,
     };
     final api = ref.read(apiClientProvider);
     String? paymentId;
+    // Money taken from a customer has been taken, internet or not: without
+    // it, it is kept on the phone and goes later (plan step 4খ).
+    final canKeep = !_isEdit && _type == 'IN';
+    var keep = false;
     final ok = await runTask(context, () async {
       if (_isEdit) {
         await api.patch('/payments/${widget.editId}', body: body..remove('type'));
-      } else {
+        return;
+      }
+      if (canKeep && ref.read(onlineProvider).value == false) {
+        keep = true;
+        return;
+      }
+      try {
         final created = await api.create('/payments', body, idempotencyKey: _key.forBody(body)) as Map;
         paymentId = created['id']?.toString();
+      } catch (error) {
+        if (!canKeep || !keepOnPhone(error)) rethrow;
+        keep = true;
       }
-    }, success: _type == 'IN' ? context.l10n.paymentReceived : context.l10n.paymentRecorded);
+    });
     if (!ok || !mounted) return;
     markSaved();
+    if (keep) {
+      final storeId = ref.read(activeStoreIdProvider);
+      if (storeId != null) {
+        await ref.read(outboxProvider.notifier).add(
+              OutboxEntry.payment(storeId: storeId, body: body, partyName: _party!.name, sendSms: _sendSms),
+            );
+      }
+      if (!mounted) return;
+      showSuccess(context, context.l10n.paymentKeptOnPhone);
+      context.pop();
+      return;
+    }
+    showSuccess(context, _type == 'IN' ? context.l10n.paymentReceived : context.l10n.paymentRecorded);
     ref.notifyChanged(['payments', 'parties', 'sales', 'purchases']);
 
     // Money is in the ledger; telling the customer is a separate step on top

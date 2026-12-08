@@ -347,6 +347,21 @@ class CatalogController extends Notifier<CatalogState> {
   }
 
   /// Delta sync; safe to call often (concurrent calls share one request).
+  /// A memo kept on the phone (plan step 4খ) took these off the shelf, in
+  /// each item's stock unit. The counts on this phone follow at once, until
+  /// the memo reaches the server and the next sync brings the shop's own
+  /// numbers. Not saved: the server's count is the one that lasts.
+  void takeOffline(Map<String, double> taken) {
+    if (taken.isEmpty) return;
+    state = state.copyWith(items: [
+      for (final item in state.items)
+        if (taken[item.id] case final quantity? when item.tracksStock && !item.countsByOption)
+          Item.fromJson({...item.toCacheJson(), 'currentStock': item.currentStock - quantity})
+        else
+          item,
+    ]);
+  }
+
   Future<void> sync({bool full = false}) {
     if (full) _serverTime = null;
     return _syncing ??= _doSync().whenComplete(() => _syncing = null);

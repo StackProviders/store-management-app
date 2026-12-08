@@ -107,6 +107,8 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'CREDIT_NEEDS_CUSTOMER' => currentL10n.creditCustomerHelp,
       'BELOW_COST' => currentL10n.errBelowCost(details is Map ? (details['items'] ?? '').toString() : ''),
       'SALE_CANCELLED' => currentL10n.errSaleCancelled,
+      // A memo made offline sold a unit another memo has sold since (4খ).
+      'SERIAL_SOLD' => currentL10n.errSerialSold(details is Map ? (details['serials'] ?? '').toString() : ''),
       _ => null,
     };
 

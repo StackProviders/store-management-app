@@ -54,6 +54,9 @@ String? _renderPlural(AppLocalizations l10n, String key, int count) {
       'stockOutCount': () => l10n.stockOutCount(count),
       'unitsAdded': () => l10n.unitsAdded(count),
       'useSerials': () => l10n.useSerials(count),
+      'unsentBar': () => l10n.unsentBar(count),
+      'unsentStuckBar': () => l10n.unsentStuckBar(count),
+      'signOutUnsentBody': () => l10n.signOutUnsentBody(count),
     };
   return cases[key]?.call();
 }

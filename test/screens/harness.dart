@@ -187,6 +187,9 @@ Future<List<Object>> baseOverrides(
   SessionController Function()? session,
   /// A store context other than [store]'s, such as one still loading.
   StoreContextController Function()? storeContext,
+  /// Whether the phone has a network. Fixed here: tests have no
+  /// connectivity plugin to ask.
+  bool online = true,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
@@ -205,6 +208,7 @@ Future<List<Object>> baseOverrides(
     storeContextProvider.overrideWith(storeContext ?? () => FakeStoreContext(store ?? demoStore())),
     liveSyncProvider.overrideWith(FakeLiveSync.new),
     appGateProvider.overrideWith(gate ?? FakeGate.new),
+    onlineProvider.overrideWith((ref) => Stream.value(online)),
   ];
 }
 
@@ -373,11 +377,13 @@ Future<GoRouter> pumpRoutedApp(
   Size size = const Size(412, 1600),
   /// A session other than the signed-in [FakeSession] (signed out, …).
   SessionController Function()? session,
+  /// What the phone already holds (a cart, memos not yet sent, …).
+  Map<String, Object> prefs = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await baseOverrides(routes, store: store, session: session);
+  final overrides = await baseOverrides(routes, store: store, session: session, prefs: prefs);
   late GoRouter router;
   await tester.pumpWidget(
     ProviderScope(

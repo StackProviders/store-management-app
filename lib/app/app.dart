@@ -11,6 +11,8 @@ import '../core/device_caps.dart';
 import '../core/notifications/push_controller.dart';
 import '../core/providers.dart';
 import '../core/sync/live_sync.dart';
+import '../core/sync/memo_numbers.dart';
+import '../core/sync/outbox.dart';
 import '../core/update/app_updater.dart';
 import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
@@ -112,6 +114,12 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
     ref.listen(catalogProvider, (_, _) {});
     // Live updates from other devices and the web (long-poll on /sync).
     ref.listen(liveSyncProvider, (_, _) {});
+    // Memos and payments made without the internet go when it is back; a
+    // shop just opened gets its run of memo numbers (plan step 4খ).
+    ref.listen(outboxProvider, (_, _) {});
+    ref.listen(storeProvider.select((store) => (store?.id, store?.can('sales', 'create'))), (_, next) {
+      if (next.$2 ?? false) unawaited(ref.read(memoNumbersProvider).topUp());
+    });
     // Push: starts with the session, routes a tapped notification, and keeps
     // the FCM token registered (docs/NOTIFICATIONS.md).
     ref.listen(pushProvider, (_, _) {});

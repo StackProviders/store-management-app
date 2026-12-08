@@ -7,9 +7,11 @@ import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/documents_pdf.dart';
 import 'package:store_management_app/core/pdf/invoice_pdf.dart';
 import 'package:store_management_app/core/pdf/pdf_kit.dart';
+import 'package:store_management_app/core/sync/outbox.dart';
 import 'package:store_management_app/core/utils/amount_words.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/features/sales/unsent_screens.dart' show localInvoice;
 import 'package:store_management_app/l10n/l10n.dart';
 
 
@@ -112,6 +114,27 @@ void main() {
   });
 
   group('documents', () {
+    testWidgets('a memo still on the phone renders from its own copy, with no server (plan step 4খ)', (tester) async {
+      for (final language in ['en', 'bn']) {
+        _useLanguage(language);
+        final entry = OutboxEntry.sale(storeId: 's1', body: {
+          'invoiceNumber': 'খ-৩',
+          'billingName': 'করিম মিয়া',
+          'customerPhone': '01799000444',
+          'items': [
+            {'itemId': 'i1', 'itemName': 'Walton Fan 16', 'quantity': 1, 'unitPrice': 2500, 'warrantyLabel': '1 year'},
+          ],
+          'discount': 100,
+          'paymentMethod': 'cash',
+          'receivedAmount': 2000,
+          'status': 'completed',
+        });
+        final invoice = localInvoice(entry);
+        await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.a4), 'invoice_offline_$language');
+        await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.roll80), 'invoice_offline_roll_$language');
+      }
+    });
+
     testWidgets('an English invoice with Latin names is all vector text', (tester) async {
       _useLanguage('en');
       final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a4), 'invoice_a4_en');

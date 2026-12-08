@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/item_variants.dart';
@@ -19,6 +20,8 @@ import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/shop_types.dart' show normalizeBdMobile;
+import '../../core/sync/memo_numbers.dart';
+import '../../core/sync/outbox.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
@@ -38,6 +41,7 @@ import '../items/serial_picker.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 import 'sale_detail_screen.dart';
+import 'unsent_screens.dart' show shareOrPrintUnsent;
 
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
 /// one serial per unit.
@@ -151,6 +155,17 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   bool _loadingEdit = false;
   Object? _loadError;
   final _saveKey = IdempotencyKey();
+
+  /// This memo's number from the phone's own run (plan step 4খ), taken at
+  /// checkout and kept through a refusal; given back if the sale is dropped.
+  String? _memoNumber;
+
+  /// The phone's id for this sale: booked once however often it is sent,
+  /// online now or from the phone later (API_CONTRACT §7.4).
+  String _clientRef = ApiClient.newIdempotencyKey();
+
+  /// Captured up front: `ref` is unusable in dispose.
+  late final MemoNumbers _numbers;
   Timer? _draftTimer;
   String? _lastDraft;
 
@@ -169,6 +184,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void initState() {
     super.initState();
     _prefs = ref.read(preferencesProvider);
+    _numbers = ref.read(memoNumbersProvider);
     final storeId = ref.read(activeStoreIdProvider);
     _draftKey = storeId == null || _isEdit ? null : 'draft.pos.$storeId';
     for (final controller in [_walkInName, _walkInPhone, _walkInAddress]) {
@@ -178,6 +194,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _loadSale();
       return;
     }
+    // Numbers in hand for a sale made without the internet.
+    unawaited(_numbers.topUp());
     final restored = _restoreDraft();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -195,6 +213,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   void dispose() {
     _draftTimer?.cancel();
     _writeDraft();
+    // The cart may be kept for later, but its number goes back to the run.
+    if (_memoNumber != null) _numbers.giveBack(_memoNumber!);
     _walkInName.dispose();
     _walkInPhone.dispose();
     _walkInAddress.dispose();
@@ -853,7 +873,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? creditPhone,
   }) =>
       {
-        if (_invoiceNumber.isNotEmpty) 'invoiceNumber': _invoiceNumber,
+        if (_invoiceNumber.isNotEmpty)
+          'invoiceNumber': _invoiceNumber
+        else if (!_isEdit && status == 'completed' && _memoNumber != null)
+          'invoiceNumber': _memoNumber,
+        if (!_isEdit && status == 'completed') 'clientRef': _clientRef,
         if (_invoiceDate != null) 'invoiceDate': _invoiceDate!.toUtc().toIso8601String(),
         if (_party != null) ...{
           'partyId': _party!.id,
@@ -940,6 +964,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       if (result.creditName != null) _walkInName.text = result.creditName!;
       if (result.creditPhone != null) _walkInPhone.text = result.creditPhone!;
     }
+    if (!_isEdit) _memoNumber ??= _numbers.take();
     await _submit(
       _payload(
         status: 'completed',
@@ -957,15 +982,29 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   Future<void> _submit(Map<String, dynamic> body, {bool sendSms = false}) async {
     final api = ref.read(apiClientProvider);
     ApiException? infoNeeded;
+    // A completed new sale has happened at the counter whether or not the
+    // shop's server hears of it now: without it, it is kept on the phone
+    // (plan step 4খ). A draft or an edit needs the server.
+    final canKeep = !_isEdit && body['status'] == 'completed';
+    var keep = false;
     final id = await runWithProgress<String?>(context, () async {
       if (_isEdit) {
         await api.patch('/sales/${widget.editId}', body: body);
         return widget.editId;
       }
+      // Known to be offline: no waiting for a request to time out.
+      if (canKeep && ref.read(onlineProvider).value == false) {
+        keep = true;
+        return null;
+      }
       try {
         final created = await api.create('/sales', body, idempotencyKey: _saveKey.forBody(body)) as Map;
         return created['id']?.toString();
       } on ApiException catch (error) {
+        if (canKeep && keepOnPhone(error)) {
+          keep = true;
+          return null;
+        }
         // A sale on credit to a customer missing what the owner marked
         // "needed before credit" (API_CONTRACT 3.4): said below, the cart kept.
         if (error.code != 'PARTY_INFO_NEEDED') rethrow;
@@ -974,6 +1013,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
     });
     if (!mounted) return;
+    if (keep) {
+      await _keepOnPhone(body, sendSms: sendSms);
+      return;
+    }
     if (infoNeeded != null) {
       await _askPartyInfo(infoNeeded!);
       return;
@@ -991,7 +1034,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // no saved customer has nobody to text.
     final customer = _party;
     final received = (body['receivedAmount'] as num?)?.toDouble() ?? 0;
-    // The sale is on the server: the cart and its draft are done.
+    // The sale is on the server: the cart, its draft and its number are done.
+    _memoNumber = null;
     _reset();
 
     // Told to text the customer at the counter: do it now, before the
@@ -1129,7 +1173,100 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     }
   }
 
+  /// Keeps the sale on this phone until the shop's server can be reached,
+  /// then clears the counter for the next customer.
+  Future<void> _keepOnPhone(Json body, {required bool sendSms}) async {
+    final storeId = ref.read(activeStoreIdProvider);
+    if (storeId == null) return;
+    final entry = OutboxEntry.sale(
+      storeId: storeId,
+      body: body,
+      // The cart as it was, to make it again if the server refuses it.
+      cart: PosDraft(
+        lines: _lines,
+        party: _party,
+        walkInName: _walkInName.text,
+        walkInPhone: _walkInPhone.text,
+        walkInAddress: _walkInAddress.text,
+        discount: _discount,
+        discountPercent: _discountPercent,
+      ).toJson(),
+      sendSms: sendSms,
+    );
+    await ref.read(outboxProvider.notifier).add(entry);
+    // The shelf on this phone follows until the next sync brings the shop's count.
+    ref.read(catalogProvider.notifier).takeOffline(stockTaken(body));
+    _memoNumber = null;
+    _reset();
+    if (!mounted) return;
+    await _showKept(entry);
+  }
+
+  Future<void> _showKept(OutboxEntry entry) async {
+    unawaited(HapticFeedback.heavyImpact());
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      isDismissible: false,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final l10n = sheetContext.l10n;
+        final warning = toneColor(sheetContext, Tone.warning);
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: Insets.lg),
+                Center(child: IconTile(AppIcons.cloudOff, color: warning, size: 64, iconSize: 30)),
+                const SizedBox(height: Insets.lg),
+                Text(l10n.keptOnPhone, textAlign: TextAlign.center, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: Insets.xs),
+                Text(
+                  entry.invoiceNumber.isEmpty ? l10n.numberComesLater : entry.invoiceNumber,
+                  textAlign: TextAlign.center,
+                  style: sheetContext.text.titleSmall?.copyWith(color: sheetContext.palette.muted),
+                ),
+                const SizedBox(height: Insets.xs),
+                Center(child: CountUpMoney(entry.total, style: sheetContext.text.headlineMedium)),
+                const SizedBox(height: Insets.sm),
+                Text(l10n.keptOnPhoneBody, textAlign: TextAlign.center, style: sheetContext.text.bodyMedium?.copyWith(color: sheetContext.palette.muted)),
+                if (entry.sendSms) ...[
+                  const SizedBox(height: Insets.xs),
+                  Text(l10n.smsAfterSending, textAlign: TextAlign.center, style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.muted)),
+                ],
+                const SizedBox(height: Insets.xl),
+                GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: l10n.shareInvoice),
+                const SizedBox(height: Insets.sm),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(l10n.print))),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add, size: 18), label: Text(l10n.newSale))),
+                ]),
+                const SizedBox(height: Insets.xs),
+                TextButton(onPressed: () => Navigator.pop(sheetContext, 'view'), child: Text(l10n.viewSale)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'share':
+      case 'print':
+        await shareOrPrintUnsent(context, ref, entry, print: action == 'print');
+      case 'view':
+        context.pushReplacement('/sales/unsent/${entry.id}');
+    }
+  }
+
   void _reset() {
+    // A number taken for a sale that was not made is the next one again.
+    if (_memoNumber != null) _numbers.giveBack(_memoNumber!);
+    _memoNumber = null;
+    _clientRef = ApiClient.newIdempotencyKey();
     setState(() {
       _lines.clear();
       _party = null;

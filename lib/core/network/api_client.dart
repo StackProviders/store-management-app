@@ -103,7 +103,9 @@ class ApiClient {
       }
       final token = tokens.accessToken;
       if (token != null) options.headers['Authorization'] = 'Bearer $token';
-      final storeId = options.extra['noStore'] == true ? null : tokens.activeStoreId;
+      // A memo made offline goes to the shop it was made in, even after the
+      // phone has switched shops (plan step 4খ).
+      final storeId = options.extra['noStore'] == true ? null : (options.extra['storeId'] as String? ?? tokens.activeStoreId);
       if (storeId != null) options.headers['X-Store-Id'] = storeId;
       if (options.method == 'GET' && options.extra['cache'] != false) {
         final key = '${storeId ?? '-'}|${options.uri}';
@@ -263,6 +265,7 @@ class ApiClient {
     bool cache = true,
     String? idempotencyKey,
     Duration? receiveTimeout,
+    String? storeId,
   }) async {
     try {
       final response = await _dio.request<dynamic>(
@@ -271,7 +274,7 @@ class ApiClient {
         queryParameters: query == null ? null : _cleanQuery(query),
         options: Options(
           method: method,
-          extra: {'public': public, 'noStore': noStore, 'cache': cache},
+          extra: {'public': public, 'noStore': noStore, 'cache': cache, 'storeId': ?storeId},
           headers: {'Idempotency-Key': ?idempotencyKey},
           receiveTimeout: receiveTimeout,
         ),
@@ -329,6 +332,7 @@ class ApiClient {
     }
   }
 
+  /// [storeId] sends the request to that shop instead of the open one.
   Future<dynamic> post(
     String path, {
     Object? body,
@@ -336,17 +340,19 @@ class ApiClient {
     bool noStore = false,
     String? idempotencyKey,
     Duration? receiveTimeout,
+    String? storeId,
   }) =>
       _send('POST', path,
           body: body ?? const <String, dynamic>{},
           public: public,
           noStore: noStore,
           idempotencyKey: idempotencyKey,
-          receiveTimeout: receiveTimeout);
+          receiveTimeout: receiveTimeout,
+          storeId: storeId);
 
   /// POST create with an idempotency key (generated if not provided).
-  Future<dynamic> create(String path, Object body, {String? idempotencyKey, bool noStore = false}) =>
-      post(path, body: body, idempotencyKey: idempotencyKey ?? newIdempotencyKey(), noStore: noStore);
+  Future<dynamic> create(String path, Object body, {String? idempotencyKey, bool noStore = false, String? storeId}) =>
+      post(path, body: body, idempotencyKey: idempotencyKey ?? newIdempotencyKey(), noStore: noStore, storeId: storeId);
 
   Future<dynamic> patch(String path, {Object? body, bool noStore = false}) =>
       _send('PATCH', path, body: body ?? const <String, dynamic>{}, noStore: noStore);

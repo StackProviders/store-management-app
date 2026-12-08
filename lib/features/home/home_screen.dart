@@ -21,6 +21,7 @@ import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
 import '../items/stock_filter.dart';
+import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import 'home_tiles.dart';
 
@@ -119,6 +120,8 @@ class _SimpleHome extends ConsumerWidget {
           children: [
             // A trial running out, a plan in its grace days: for the owner.
             const PlanBanner(),
+            // Memos and payments made without the internet (plan step 4খ).
+            const UnsentBar(),
             const SizedBox(height: Insets.lg),
             _ShopTiles(store: store),
             const _WarrantyServiceCard(),

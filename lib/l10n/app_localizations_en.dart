@@ -7955,4 +7955,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyItemRemoved(String item) {
     return 'Removed $item';
   }
+
+  @override
+  String get keptOnPhone => 'Saved on this phone';
+
+  @override
+  String get keptOnPhoneBody =>
+      'No internet now. It goes to the shop\'s account by itself when the internet is back.';
+
+  @override
+  String unsentBar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memos or payments are on this phone',
+      one: '1 memo or payment is on this phone',
+    );
+    return '$_temp0 — they go when the internet is back';
+  }
+
+  @override
+  String unsentStuckBar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count could not go to the shop\'s account',
+      one: '1 could not go to the shop\'s account',
+    );
+    return '$_temp0 — tap to see';
+  }
+
+  @override
+  String get unsentTitle => 'Not sent yet';
+
+  @override
+  String get notSent => 'Not sent';
+
+  @override
+  String get couldNotGo => 'Could not go';
+
+  @override
+  String get waitingForInternet => 'Waiting for the internet';
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get sentAll => 'Everything has gone to the shop\'s account';
+
+  @override
+  String get stillNoInternet => 'No internet yet — it goes by itself later';
+
+  @override
+  String get numberComesLater => 'Number comes later';
+
+  @override
+  String get makeAgain => 'Fix it in a new sale';
+
+  @override
+  String get makeAgainHelp =>
+      'Opens the sale again with the same items and number. Change what was wrong and complete it.';
+
+  @override
+  String get removeFromPhone => 'Remove from this phone';
+
+  @override
+  String removeUnsentTitle(String invoice) {
+    return 'Remove $invoice from this phone?';
+  }
+
+  @override
+  String get removeUnsentBody =>
+      'It never reached the shop\'s account. Remove it only if this sale did not really happen.';
+
+  @override
+  String get unsentRemoved => 'Removed from this phone';
+
+  @override
+  String unsentPayment(String name) {
+    return 'Payment from $name';
+  }
+
+  @override
+  String get paymentKeptOnPhone =>
+      'Payment saved on this phone — it goes when the internet is back';
+
+  @override
+  String madeAt(String time) {
+    return 'Made $time';
+  }
+
+  @override
+  String get signOutUnsentTitle => 'Send these first';
+
+  @override
+  String signOutUnsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memos or payments on this phone have',
+      one: '1 memo or payment on this phone has',
+    );
+    return '$_temp0 not reached the shop\'s account yet. Turn the internet on and send them before signing out.';
+  }
+
+  @override
+  String errSerialSold(String serials) {
+    return '$serials: this unit was sold on another memo. Pick another unit.';
+  }
+
+  @override
+  String get smsAfterSending => 'The customer gets the SMS once it is sent';
+
+  @override
+  String get finishOpenSaleFirst =>
+      'Finish or clear the sale that is open now first';
+
+  @override
+  String get unsentSending => 'Sending…';
 }

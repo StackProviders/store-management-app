@@ -42,6 +42,7 @@ import '../features/returns/returns_screens.dart';
 import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
 import '../features/sales/sales_list_screen.dart';
+import '../features/sales/unsent_screens.dart';
 import '../features/search/search_screen.dart';
 import '../features/shop/create_store_screen.dart';
 import '../features/shop/more_features_screen.dart';
@@ -228,6 +229,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/sales',
               builder: (_, _) => const SalesListScreen(),
               routes: [
+                // Memos on this phone not yet in the shop's account (plan
+                // step 4খ); before ':id', which would take "unsent" for one.
+                _page('unsent', (_) => const UnsentListScreen()),
+                _page('unsent/:id', (s) => UnsentMemoScreen(id: s.pathParameters['id']!)),
                 _page(':id', (s) => SaleDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => PosScreen(editId: s.pathParameters['id']), wide: true),
               ],

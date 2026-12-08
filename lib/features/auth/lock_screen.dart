@@ -11,6 +11,7 @@ import '../../core/utils/digit_input.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import '../sales/unsent_screens.dart' show guardSignOut;
 import 'app_lock.dart';
 
 /// Shown when the app lock is on and the app was away longer than the timeout.
@@ -145,7 +146,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               confirmLabel: l10n.signOut,
               destructive: true,
             );
-            if (!ok) return;
+            if (!ok || !context.mounted) return;
+            // Memos still on the phone go first (plan step 4খ).
+            if (!await guardSignOut(context, ref, offerList: false)) return;
             await ref.read(appLockProvider.notifier).reset();
             await ref.read(sessionProvider.notifier).signOut();
           },

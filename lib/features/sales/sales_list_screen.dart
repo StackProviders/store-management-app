@@ -20,6 +20,7 @@ import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import 'cancel_sale.dart';
 import 'sale_detail_screen.dart' show SaleDetailScreen, shareOrPrintInvoice;
+import 'unsent_screens.dart' show UnsentSalesSection;
 
 class SalesListScreen extends ConsumerStatefulWidget {
   const SalesListScreen({super.key});
@@ -162,6 +163,8 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Memos made without the internet, on top (plan step 4খ).
+                        if (!_searching) const UnsentSalesSection(),
                         if (!_searching)
                           _SalesSummary(
                             query: _range.toQuery(),

@@ -9,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/pdf/invoice_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -34,8 +35,18 @@ String invoiceFormatLabel(AppLocalizations l10n, InvoiceFormat format) => switch
 
 IconData _formatIcon(InvoiceFormat format) => format.isRoll ? AppIcons.receipt : AppIcons.document;
 
-Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print}) async {
-  final invoice = await runWithProgress(context, () => ref.read(apiClientProvider).getJson(path));
+Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print}) =>
+    shareOrPrintInvoiceData(context, ref, () => ref.read(apiClientProvider).getJson(path), print: print);
+
+/// [shareOrPrintInvoice] for invoice data from anywhere: the server's, or a
+/// memo still on the phone (plan step 4খ), which needs no internet.
+Future<void> shareOrPrintInvoiceData(
+  BuildContext context,
+  WidgetRef ref,
+  Future<Json> Function() load, {
+  required bool print,
+}) async {
+  final invoice = await runWithProgress(context, load);
   if (invoice == null || !context.mounted) return;
   final store = ref.read(storeProvider);
   // How this store lays its invoices out; shared with the web

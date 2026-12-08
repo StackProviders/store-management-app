@@ -10,6 +10,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branches_screen.dart' show BranchCodeChip;
+import '../sales/unsent_screens.dart' show guardSignOut;
 import '../store/store_screens.dart' show roleLabel;
 
 final myInvitationsProvider = FutureProvider.autoDispose<List<Json>>((ref) {
@@ -35,7 +36,12 @@ class StorePickerScreen extends ConsumerWidget {
         automaticallyImplyLeading: switching,
         actions: [
           if (!switching)
-            TextButton(onPressed: () => ref.read(sessionProvider.notifier).signOut(), child: Text(l10n.signOut)),
+            TextButton(
+              onPressed: () async {
+                if (await guardSignOut(context, ref, offerList: false)) await ref.read(sessionProvider.notifier).signOut();
+              },
+              child: Text(l10n.signOut),
+            ),
         ],
       ),
       body: RefreshIndicator(

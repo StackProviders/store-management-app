@@ -12,6 +12,7 @@ import '../../core/widgets/readable_width.dart';
 import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_screens.dart';
+import '../sales/unsent_screens.dart' show guardSignOut;
 import '../store/store_screens.dart';
 
 /// Everything not on the bottom bar, on about one screen (docs/UI_UX.md §3):
@@ -88,6 +89,8 @@ class MoreScreen extends ConsumerWidget {
                 title: l10n.signOut,
                 trailing: const SizedBox.shrink(),
                 onTap: () async {
+                  // Memos still on the phone go first (plan step 4খ).
+                  if (!await guardSignOut(context, ref) || !context.mounted) return;
                   final ok = await confirmAction(context, title: l10n.signOutThisDevice, confirmLabel: l10n.signOut, destructive: true);
                   if (ok) await signOutEverywhere(ref);
                 },

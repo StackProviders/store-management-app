@@ -13105,6 +13105,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed {item}'**
   String historyItemRemoved(String item);
+
+  /// No description provided for @keptOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone'**
+  String get keptOnPhone;
+
+  /// No description provided for @keptOnPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet now. It goes to the shop\'s account by itself when the internet is back.'**
+  String get keptOnPhoneBody;
+
+  /// No description provided for @unsentBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 memo or payment is on this phone} other{{count} memos or payments are on this phone}} — they go when the internet is back'**
+  String unsentBar(int count);
+
+  /// No description provided for @unsentStuckBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 could not go to the shop\'s account} other{{count} could not go to the shop\'s account}} — tap to see'**
+  String unsentStuckBar(int count);
+
+  /// No description provided for @unsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get unsentTitle;
+
+  /// No description provided for @notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get notSent;
+
+  /// No description provided for @couldNotGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not go'**
+  String get couldNotGo;
+
+  /// No description provided for @waitingForInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the internet'**
+  String get waitingForInternet;
+
+  /// No description provided for @sendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get sendNow;
+
+  /// No description provided for @sentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything has gone to the shop\'s account'**
+  String get sentAll;
+
+  /// No description provided for @stillNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet yet — it goes by itself later'**
+  String get stillNoInternet;
+
+  /// No description provided for @numberComesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Number comes later'**
+  String get numberComesLater;
+
+  /// No description provided for @makeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it in a new sale'**
+  String get makeAgain;
+
+  /// No description provided for @makeAgainHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the sale again with the same items and number. Change what was wrong and complete it.'**
+  String get makeAgainHelp;
+
+  /// No description provided for @removeFromPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this phone'**
+  String get removeFromPhone;
+
+  /// No description provided for @removeUnsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {invoice} from this phone?'**
+  String removeUnsentTitle(String invoice);
+
+  /// No description provided for @removeUnsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It never reached the shop\'s account. Remove it only if this sale did not really happen.'**
+  String get removeUnsentBody;
+
+  /// No description provided for @unsentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from this phone'**
+  String get unsentRemoved;
+
+  /// No description provided for @unsentPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment from {name}'**
+  String unsentPayment(String name);
+
+  /// No description provided for @paymentKeptOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved on this phone — it goes when the internet is back'**
+  String get paymentKeptOnPhone;
+
+  /// No description provided for @madeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Made {time}'**
+  String madeAt(String time);
+
+  /// No description provided for @signOutUnsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send these first'**
+  String get signOutUnsentTitle;
+
+  /// No description provided for @signOutUnsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 memo or payment on this phone has} other{{count} memos or payments on this phone have}} not reached the shop\'s account yet. Turn the internet on and send them before signing out.'**
+  String signOutUnsentBody(int count);
+
+  /// No description provided for @errSerialSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{serials}: this unit was sold on another memo. Pick another unit.'**
+  String errSerialSold(String serials);
+
+  /// No description provided for @smsAfterSending.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer gets the SMS once it is sent'**
+  String get smsAfterSending;
+
+  /// No description provided for @finishOpenSaleFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or clear the sale that is open now first'**
+  String get finishOpenSaleFirst;
+
+  /// No description provided for @unsentSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get unsentSending;
 }
 
 class _AppLocalizationsDelegate

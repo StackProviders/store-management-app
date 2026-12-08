@@ -7755,4 +7755,102 @@ class AppLocalizationsBn extends AppLocalizations {
   String historyItemRemoved(String item) {
     return '$item বাদ গেছে';
   }
+
+  @override
+  String get keptOnPhone => 'ফোনে রাখা হলো';
+
+  @override
+  String get keptOnPhoneBody =>
+      'এখন নেট নেই। নেট এলে নিজে থেকে দোকানের হিসাবে চলে যাবে।';
+
+  @override
+  String unsentBar(int count) {
+    return '$countটা মেমো বা জমা ফোনে আছে — নেট এলে যাবে';
+  }
+
+  @override
+  String unsentStuckBar(int count) {
+    return '$countটা দোকানের হিসাবে যায়নি — দেখুন';
+  }
+
+  @override
+  String get unsentTitle => 'এখনো পাঠানো হয়নি';
+
+  @override
+  String get notSent => 'পাঠানো হয়নি';
+
+  @override
+  String get couldNotGo => 'যায়নি';
+
+  @override
+  String get waitingForInternet => 'নেটের অপেক্ষায়';
+
+  @override
+  String get sendNow => 'এখনই পাঠান';
+
+  @override
+  String get sentAll => 'সব দোকানের হিসাবে চলে গেছে';
+
+  @override
+  String get stillNoInternet => 'এখনো নেট নেই — পরে নিজে থেকে যাবে';
+
+  @override
+  String get numberComesLater => 'নম্বর পরে আসবে';
+
+  @override
+  String get makeAgain => 'ঠিক করে আবার বানান';
+
+  @override
+  String get makeAgainHelp =>
+      'একই জিনিস আর একই নম্বর দিয়ে বিক্রিটা আবার খুলবে। যেটা ভুল সেটা বদলে বিক্রি শেষ করুন।';
+
+  @override
+  String get removeFromPhone => 'ফোন থেকে মুছুন';
+
+  @override
+  String removeUnsentTitle(String invoice) {
+    return '$invoice ফোন থেকে মুছবেন?';
+  }
+
+  @override
+  String get removeUnsentBody =>
+      'এটা দোকানের হিসাবে কখনো যায়নি। বিক্রিটা আসলে না হয়ে থাকলেই শুধু মুছুন।';
+
+  @override
+  String get unsentRemoved => 'ফোন থেকে মুছে ফেলা হয়েছে';
+
+  @override
+  String unsentPayment(String name) {
+    return '$name-এর জমা';
+  }
+
+  @override
+  String get paymentKeptOnPhone => 'জমা ফোনে রাখা হলো — নেট এলে যাবে';
+
+  @override
+  String madeAt(String time) {
+    return 'বানানো $time';
+  }
+
+  @override
+  String get signOutUnsentTitle => 'আগে এগুলো পাঠান';
+
+  @override
+  String signOutUnsentBody(int count) {
+    return 'এই ফোনের $countটা মেমো বা জমা এখনো দোকানের হিসাবে যায়নি। সাইন আউটের আগে নেট চালু করে পাঠিয়ে দিন।';
+  }
+
+  @override
+  String errSerialSold(String serials) {
+    return '$serials: এই সেটটা অন্য মেমোতে বিক্রি হয়ে গেছে। অন্য সেট বেছে নিন।';
+  }
+
+  @override
+  String get smsAfterSending => 'পাঠানো হলে কাস্টমার এসএমএস পাবেন';
+
+  @override
+  String get finishOpenSaleFirst => 'আগে এখন খোলা বিক্রিটা শেষ করুন বা মুছুন';
+
+  @override
+  String get unsentSending => 'পাঠানো হচ্ছে…';
 }
