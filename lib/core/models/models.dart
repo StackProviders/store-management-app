@@ -1404,6 +1404,9 @@ class Sale {
     this.returnedAmount = 0,
     this.profit,
     this.history = const [],
+    this.cancelRefund,
+    this.cancelRefundMethod,
+    this.cancelAdvance,
   });
 
   final String id;
@@ -1464,7 +1467,21 @@ class Sale {
   /// plan step 4 ঘ৮).
   final List<SaleHistoryEntry> history;
 
+  /// A cancelled memo's money (plan step 4গ): what was paid back and how, or
+  /// what the customer left with the shop as an advance. Null otherwise.
+  final Money? cancelRefund;
+  final String? cancelRefundMethod;
+  final Money? cancelAdvance;
+
   DateTime? get date => invoiceDate ?? createdAt;
+
+  /// Sold to a walk-in customer: booked to the store's shared "Cash Sale"
+  /// customer (or, on old memos, to none), so there is no account of theirs
+  /// to keep money on.
+  bool get isWalkIn => partyId == null || partyName.trim().toLowerCase() == 'cash sale';
+
+  /// Money taken on it that cancelling must account for (plan step 4গ).
+  Money get takenOnCancel => status == 'completed' ? receivedAmount : 0;
   bool get isDraft => status == 'draft';
 
   /// Cancelled memos stay listed with a red mark and are never changed again
@@ -1513,6 +1530,9 @@ class Sale {
         returnedAmount: json.money('returnedAmount'),
         profit: json.moneyOrNull('profit'),
         history: json.objList('history').map(SaleHistoryEntry.fromJson).toList(),
+        cancelRefund: json.moneyOrNull('cancelRefund'),
+        cancelRefundMethod: json.strOrNull('cancelRefundMethod'),
+        cancelAdvance: json.moneyOrNull('cancelAdvance'),
       );
 }
 

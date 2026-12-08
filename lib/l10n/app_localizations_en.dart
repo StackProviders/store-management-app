@@ -8073,4 +8073,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unsentSending => 'Sending…';
+
+  @override
+  String get cashClose => 'Cash close';
+
+  @override
+  String get cashCloseHome => 'Close your cash';
+
+  @override
+  String get cashCountAction => 'Count cash';
+
+  @override
+  String get cashYourDrawer => 'Your drawer';
+
+  @override
+  String get cashSinceStartOfDay => 'Since the start of today';
+
+  @override
+  String cashSince(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get cashBlindHint =>
+      'Count your drawer first. Whether it matches shows once you save the count.';
+
+  @override
+  String get cashFirstOpeningQuestion =>
+      'How much was in the drawer when the day started?';
+
+  @override
+  String get cashFirstOpeningHint =>
+      'Asked once, on your first count. After that, what you leave in the drawer is the start.';
+
+  @override
+  String cashLastClosed(String time) {
+    return 'Last counted $time';
+  }
+
+  @override
+  String get cashNotClosedYet => 'Not counted yet';
+
+  @override
+  String cashShouldHave(String amount) {
+    return 'Should be in the drawer: $amount';
+  }
+
+  @override
+  String get cashEveryone => 'Everyone\'s cash';
+
+  @override
+  String get cashEveryoneTotal => 'Should be with everyone now';
+
+  @override
+  String get cashSomeone => 'A member';
+
+  @override
+  String get cashPastCloses => 'Past counts';
+
+  @override
+  String cashClosesOf(String name) {
+    return '$name\'s counts';
+  }
+
+  @override
+  String get cashNoCloses => 'No cash counted yet';
+
+  @override
+  String get cashOpening => 'At the start';
+
+  @override
+  String get cashSales => 'Cash sales';
+
+  @override
+  String get cashReceived => 'Due collected';
+
+  @override
+  String get cashExpenses => 'Expenses';
+
+  @override
+  String get cashRefunds => 'Paid back';
+
+  @override
+  String get cashSuppliers => 'Paid to suppliers';
+
+  @override
+  String get cashExpected => 'Should be there';
+
+  @override
+  String get cashCounted => 'Counted';
+
+  @override
+  String get cashKept => 'Left in the drawer';
+
+  @override
+  String get cashHandedOver => 'Given to the owner';
+
+  @override
+  String get cashOtherMethods => 'Not in the drawer (other ways of paying)';
+
+  @override
+  String cashMethodIn(String amount) {
+    return 'In $amount';
+  }
+
+  @override
+  String cashMethodOut(String amount) {
+    return 'Out $amount';
+  }
+
+  @override
+  String get cashMatched => 'Matched';
+
+  @override
+  String cashShort(String amount) {
+    return '$amount short';
+  }
+
+  @override
+  String cashOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String cashExpectedCounted(String expected, String counted) {
+    return 'Should be $expected, counted $counted';
+  }
+
+  @override
+  String get cashOwnerTold => 'The owner has been told.';
+
+  @override
+  String get cashHowItAddsUp => 'How it adds up';
+
+  @override
+  String get cashNotesCounted => 'Notes counted';
+
+  @override
+  String get cashCountTitle => 'Count the drawer';
+
+  @override
+  String get cashByNotes => 'Note by note';
+
+  @override
+  String get cashByTotal => 'Type the total';
+
+  @override
+  String get cashTotalCounted => 'Total counted';
+
+  @override
+  String get cashKeptQuestion => 'How much are you leaving in the drawer?';
+
+  @override
+  String cashGivingOwner(String amount) {
+    return 'Giving the owner $amount';
+  }
+
+  @override
+  String cashTakingOut(String amount) {
+    return 'Taking out $amount';
+  }
+
+  @override
+  String get cashKeptTooMuch => 'You can\'t leave more than you counted';
+
+  @override
+  String get cashSave => 'Save the count';
+
+  @override
+  String get cashSaveFinal => 'A saved count can\'t be changed.';
+
+  @override
+  String get cashNeedsInternet => 'Counting the cash needs the internet';
+
+  @override
+  String get cashSendUnsentFirst =>
+      'Memos or payments are still on this phone. Send them first, so they are in this count.';
+
+  @override
+  String cancelMoneyQuestion(String amount) {
+    return '$amount was taken on this memo. Did you pay it back?';
+  }
+
+  @override
+  String get cancelRefundedYes => 'Yes, paid back';
+
+  @override
+  String get cancelRefundedYesHint =>
+      'It comes out of your cash at the cash count';
+
+  @override
+  String get cancelRefundedNo => 'No, the customer leaves it with the shop';
+
+  @override
+  String get cancelRefundedNoHint => 'It stays on their account as an advance';
+
+  @override
+  String cancelWalkInRefund(String amount) {
+    return '$amount was taken on this memo. A walk-in customer has no account to keep it on, so pay it back: it comes out of your cash at the cash count.';
+  }
+
+  @override
+  String get cancelPaidBack => 'Paid back on cancel';
+
+  @override
+  String get cancelKeptAsAdvance => 'Kept as the customer\'s advance';
+
+  @override
+  String get errNoAccountForAdvance =>
+      'A walk-in customer has no account, so the money has to be paid back.';
+
+  @override
+  String get errNotesDoNotAddUp =>
+      'The notes don\'t add up to the amount. Count again.';
+
+  @override
+  String get errOpeningNeeded =>
+      'Say how much was in the drawer when the day started.';
 }

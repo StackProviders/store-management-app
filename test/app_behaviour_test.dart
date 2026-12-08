@@ -388,6 +388,10 @@ void main() {
       expect(find.textContaining('The memo stays in the list'), findsOneWidget);
       expect(seen, isEmpty, reason: 'nothing leaves until it is confirmed');
 
+      // Money was taken on it, so what became of it is asked first (plan
+      // step 4গ).
+      await tester.tap(find.text('Yes, paid back'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Cancel memo').last);
       await tester.pumpAndSettle();
       expect(seen, ['POST /sales/sa1/cancel']);

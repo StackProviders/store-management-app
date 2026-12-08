@@ -13267,6 +13267,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending…'**
   String get unsentSending;
+
+  /// No description provided for @cashClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash close'**
+  String get cashClose;
+
+  /// No description provided for @cashCloseHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Close your cash'**
+  String get cashCloseHome;
+
+  /// No description provided for @cashCountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Count cash'**
+  String get cashCountAction;
+
+  /// No description provided for @cashYourDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your drawer'**
+  String get cashYourDrawer;
+
+  /// No description provided for @cashSinceStartOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Since the start of today'**
+  String get cashSinceStartOfDay;
+
+  /// No description provided for @cashSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String cashSince(String time);
+
+  /// No description provided for @cashBlindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Count your drawer first. Whether it matches shows once you save the count.'**
+  String get cashBlindHint;
+
+  /// No description provided for @cashFirstOpeningQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How much was in the drawer when the day started?'**
+  String get cashFirstOpeningQuestion;
+
+  /// No description provided for @cashFirstOpeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked once, on your first count. After that, what you leave in the drawer is the start.'**
+  String get cashFirstOpeningHint;
+
+  /// No description provided for @cashLastClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last counted {time}'**
+  String cashLastClosed(String time);
+
+  /// No description provided for @cashNotClosedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted yet'**
+  String get cashNotClosedYet;
+
+  /// No description provided for @cashShouldHave.
+  ///
+  /// In en, this message translates to:
+  /// **'Should be in the drawer: {amount}'**
+  String cashShouldHave(String amount);
+
+  /// No description provided for @cashEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone\'s cash'**
+  String get cashEveryone;
+
+  /// No description provided for @cashEveryoneTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Should be with everyone now'**
+  String get cashEveryoneTotal;
+
+  /// No description provided for @cashSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'A member'**
+  String get cashSomeone;
+
+  /// No description provided for @cashPastCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'Past counts'**
+  String get cashPastCloses;
+
+  /// No description provided for @cashClosesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s counts'**
+  String cashClosesOf(String name);
+
+  /// No description provided for @cashNoCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'No cash counted yet'**
+  String get cashNoCloses;
+
+  /// No description provided for @cashOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'At the start'**
+  String get cashOpening;
+
+  /// No description provided for @cashSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash sales'**
+  String get cashSales;
+
+  /// No description provided for @cashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Due collected'**
+  String get cashReceived;
+
+  /// No description provided for @cashExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get cashExpenses;
+
+  /// No description provided for @cashRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get cashRefunds;
+
+  /// No description provided for @cashSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to suppliers'**
+  String get cashSuppliers;
+
+  /// No description provided for @cashExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Should be there'**
+  String get cashExpected;
+
+  /// No description provided for @cashCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get cashCounted;
+
+  /// No description provided for @cashKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Left in the drawer'**
+  String get cashKept;
+
+  /// No description provided for @cashHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to the owner'**
+  String get cashHandedOver;
+
+  /// No description provided for @cashOtherMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the drawer (other ways of paying)'**
+  String get cashOtherMethods;
+
+  /// No description provided for @cashMethodIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {amount}'**
+  String cashMethodIn(String amount);
+
+  /// No description provided for @cashMethodOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {amount}'**
+  String cashMethodOut(String amount);
+
+  /// No description provided for @cashMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get cashMatched;
+
+  /// No description provided for @cashShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} short'**
+  String cashShort(String amount);
+
+  /// No description provided for @cashOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String cashOver(String amount);
+
+  /// No description provided for @cashExpectedCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Should be {expected}, counted {counted}'**
+  String cashExpectedCounted(String expected, String counted);
+
+  /// No description provided for @cashOwnerTold.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has been told.'**
+  String get cashOwnerTold;
+
+  /// No description provided for @cashHowItAddsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'How it adds up'**
+  String get cashHowItAddsUp;
+
+  /// No description provided for @cashNotesCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes counted'**
+  String get cashNotesCounted;
+
+  /// No description provided for @cashCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the drawer'**
+  String get cashCountTitle;
+
+  /// No description provided for @cashByNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Note by note'**
+  String get cashByNotes;
+
+  /// No description provided for @cashByTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the total'**
+  String get cashByTotal;
+
+  /// No description provided for @cashTotalCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Total counted'**
+  String get cashTotalCounted;
+
+  /// No description provided for @cashKeptQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How much are you leaving in the drawer?'**
+  String get cashKeptQuestion;
+
+  /// No description provided for @cashGivingOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Giving the owner {amount}'**
+  String cashGivingOwner(String amount);
+
+  /// No description provided for @cashTakingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking out {amount}'**
+  String cashTakingOut(String amount);
+
+  /// No description provided for @cashKeptTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t leave more than you counted'**
+  String get cashKeptTooMuch;
+
+  /// No description provided for @cashSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the count'**
+  String get cashSave;
+
+  /// No description provided for @cashSaveFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'A saved count can\'t be changed.'**
+  String get cashSaveFinal;
+
+  /// No description provided for @cashNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting the cash needs the internet'**
+  String get cashNeedsInternet;
+
+  /// No description provided for @cashSendUnsentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos or payments are still on this phone. Send them first, so they are in this count.'**
+  String get cashSendUnsentFirst;
+
+  /// No description provided for @cancelMoneyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was taken on this memo. Did you pay it back?'**
+  String cancelMoneyQuestion(String amount);
+
+  /// No description provided for @cancelRefundedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, paid back'**
+  String get cancelRefundedYes;
+
+  /// No description provided for @cancelRefundedYesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes out of your cash at the cash count'**
+  String get cancelRefundedYesHint;
+
+  /// No description provided for @cancelRefundedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, the customer leaves it with the shop'**
+  String get cancelRefundedNo;
+
+  /// No description provided for @cancelRefundedNoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays on their account as an advance'**
+  String get cancelRefundedNoHint;
+
+  /// No description provided for @cancelWalkInRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was taken on this memo. A walk-in customer has no account to keep it on, so pay it back: it comes out of your cash at the cash count.'**
+  String cancelWalkInRefund(String amount);
+
+  /// No description provided for @cancelPaidBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back on cancel'**
+  String get cancelPaidBack;
+
+  /// No description provided for @cancelKeptAsAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as the customer\'s advance'**
+  String get cancelKeptAsAdvance;
+
+  /// No description provided for @errNoAccountForAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'A walk-in customer has no account, so the money has to be paid back.'**
+  String get errNoAccountForAdvance;
+
+  /// No description provided for @errNotesDoNotAddUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes don\'t add up to the amount. Count again.'**
+  String get errNotesDoNotAddUp;
+
+  /// No description provided for @errOpeningNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how much was in the drawer when the day started.'**
+  String get errOpeningNeeded;
 }
 
 class _AppLocalizationsDelegate

@@ -84,6 +84,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       // Money in and out are the two tabs of one page.
       MenuEntry(l10n.payments, AppIcons.payments, s.success, '/payments', resource: 'payment'),
       MenuEntry(l10n.expenses, AppIcons.expense, s.warning, '/expenses', resource: 'expenses'),
+      // Everyone who sells counts their own drawer (plan step 4গ).
+      MenuEntry(l10n.cashClose, AppIcons.coins, s.success, '/cash-close', resource: 'sales', action: 'create'),
       // Loans are the owner's and manager's: writing expenses alone does not
       // open them (plan answer ঘ৫).
       MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses', action: 'update', module: 'shopLoan'),

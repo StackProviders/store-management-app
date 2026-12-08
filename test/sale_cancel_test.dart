@@ -182,10 +182,13 @@ void main() {
     await tester.tap(find.text('Cancel memo').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Customer changed their mind');
+    // Money was taken on it: whether it was paid back is asked (plan step 4গ).
+    await tester.tap(find.text('Yes, paid back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Cancel memo'));
     await tester.pumpAndSettle();
 
-    expect(sent, {'reason': 'Customer changed their mind'});
+    expect(sent, {'reason': 'Customer changed their mind', 'refunded': true});
     // Still on the memo, now cancelled.
     expect(find.byType(SaleDetailScreen), findsOneWidget);
     expect(find.text('Cancelled'), findsWidgets);

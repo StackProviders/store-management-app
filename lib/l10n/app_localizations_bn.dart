@@ -7853,4 +7853,220 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get unsentSending => 'পাঠানো হচ্ছে…';
+
+  @override
+  String get cashClose => 'ক্যাশ মেলানো';
+
+  @override
+  String get cashCloseHome => 'ক্যাশ মেলান';
+
+  @override
+  String get cashCountAction => 'ক্যাশ গুনুন';
+
+  @override
+  String get cashYourDrawer => 'আপনার ক্যাশ';
+
+  @override
+  String get cashSinceStartOfDay => 'আজ দিনের শুরু থেকে';
+
+  @override
+  String cashSince(String time) {
+    return '$time থেকে';
+  }
+
+  @override
+  String get cashBlindHint =>
+      'আগে ড্রয়ারের টাকা গুনুন। গোনা জমা দেওয়ার পর দেখাবে মিলেছে কি না।';
+
+  @override
+  String get cashFirstOpeningQuestion =>
+      'আজ দিনের শুরুতে ড্রয়ারে কত টাকা ছিল?';
+
+  @override
+  String get cashFirstOpeningHint =>
+      'প্রথমবার একবারই জিজ্ঞেস করা হবে। এরপর থেকে যত টাকা রেখে যাবেন, সেটাই শুরুর টাকা।';
+
+  @override
+  String cashLastClosed(String time) {
+    return 'শেষ মেলানো $time';
+  }
+
+  @override
+  String get cashNotClosedYet => 'এখনো মেলানো হয়নি';
+
+  @override
+  String cashShouldHave(String amount) {
+    return 'থাকার কথা $amount';
+  }
+
+  @override
+  String get cashEveryone => 'সবার ক্যাশ';
+
+  @override
+  String get cashEveryoneTotal => 'এখন সবার কাছে মোট থাকার কথা';
+
+  @override
+  String get cashSomeone => 'একজন সদস্য';
+
+  @override
+  String get cashPastCloses => 'আগের মেলানো';
+
+  @override
+  String cashClosesOf(String name) {
+    return '$name-এর মেলানো';
+  }
+
+  @override
+  String get cashNoCloses => 'এখনো কোনো ক্যাশ মেলানো হয়নি';
+
+  @override
+  String get cashOpening => 'শুরুতে ছিল';
+
+  @override
+  String get cashSales => 'নগদ বিক্রি';
+
+  @override
+  String get cashReceived => 'বাকি আদায়';
+
+  @override
+  String get cashExpenses => 'খরচ';
+
+  @override
+  String get cashRefunds => 'ফেরত দেওয়া';
+
+  @override
+  String get cashSuppliers => 'সাপ্লায়ারকে দেওয়া';
+
+  @override
+  String get cashExpected => 'থাকার কথা';
+
+  @override
+  String get cashCounted => 'গোনা';
+
+  @override
+  String get cashKept => 'ড্রয়ারে রাখা';
+
+  @override
+  String get cashHandedOver => 'মালিককে দেওয়া';
+
+  @override
+  String get cashOtherMethods => 'ড্রয়ারে নেই (অন্য মাধ্যমে)';
+
+  @override
+  String cashMethodIn(String amount) {
+    return 'এসেছে $amount';
+  }
+
+  @override
+  String cashMethodOut(String amount) {
+    return 'গেছে $amount';
+  }
+
+  @override
+  String get cashMatched => 'মিলেছে';
+
+  @override
+  String cashShort(String amount) {
+    return '$amount কম';
+  }
+
+  @override
+  String cashOver(String amount) {
+    return '$amount বেশি';
+  }
+
+  @override
+  String cashExpectedCounted(String expected, String counted) {
+    return 'থাকার কথা $expected, গোনা হয়েছে $counted';
+  }
+
+  @override
+  String get cashOwnerTold => 'মালিককে জানানো হয়েছে।';
+
+  @override
+  String get cashHowItAddsUp => 'হিসাব';
+
+  @override
+  String get cashNotesCounted => 'গোনা নোট';
+
+  @override
+  String get cashCountTitle => 'ড্রয়ারের টাকা গুনুন';
+
+  @override
+  String get cashByNotes => 'নোট গুনে';
+
+  @override
+  String get cashByTotal => 'মোট লিখে';
+
+  @override
+  String get cashTotalCounted => 'মোট গোনা';
+
+  @override
+  String get cashKeptQuestion => 'ড্রয়ারে কত টাকা রেখে যাচ্ছেন?';
+
+  @override
+  String cashGivingOwner(String amount) {
+    return 'মালিককে দিচ্ছেন $amount';
+  }
+
+  @override
+  String cashTakingOut(String amount) {
+    return 'তুলে নিচ্ছেন $amount';
+  }
+
+  @override
+  String get cashKeptTooMuch => 'গোনা টাকার চেয়ে বেশি রাখা যায় না';
+
+  @override
+  String get cashSave => 'গোনা জমা দিন';
+
+  @override
+  String get cashSaveFinal => 'জমা দেওয়ার পর আর বদলানো যাবে না।';
+
+  @override
+  String get cashNeedsInternet => 'ক্যাশ মেলাতে ইন্টারনেট লাগবে';
+
+  @override
+  String get cashSendUnsentFirst =>
+      'ফোনে এখনো মেমো বা জমা রয়ে গেছে। আগে সেগুলো পাঠান, যাতে এই হিসাবে আসে।';
+
+  @override
+  String cancelMoneyQuestion(String amount) {
+    return 'এই মেমোতে $amount নেওয়া হয়েছিল। টাকা ফেরত দিয়েছেন?';
+  }
+
+  @override
+  String get cancelRefundedYes => 'হ্যাঁ, ফেরত দিয়েছি';
+
+  @override
+  String get cancelRefundedYesHint =>
+      'ক্যাশ মেলানোর সময় আপনার ক্যাশ থেকে বাদ যাবে';
+
+  @override
+  String get cancelRefundedNo => 'না, কাস্টমারের অগ্রিম জমা থাকবে';
+
+  @override
+  String get cancelRefundedNoHint => 'তাঁর হিসাবে অগ্রিম হিসেবে থাকবে';
+
+  @override
+  String cancelWalkInRefund(String amount) {
+    return 'এই মেমোতে $amount নেওয়া হয়েছিল। সাধারণ কাস্টমারের কোনো হিসাব নেই, তাই টাকাটা ফেরত দিন। ক্যাশ মেলানোর সময় আপনার ক্যাশ থেকে বাদ যাবে।';
+  }
+
+  @override
+  String get cancelPaidBack => 'বাতিলের সময় ফেরত';
+
+  @override
+  String get cancelKeptAsAdvance => 'কাস্টমারের অগ্রিম জমা';
+
+  @override
+  String get errNoAccountForAdvance =>
+      'সাধারণ কাস্টমারের কোনো হিসাব নেই, তাই টাকা ফেরত দিতে হবে।';
+
+  @override
+  String get errNotesDoNotAddUp =>
+      'নোটগুলোর যোগফল টাকার সঙ্গে মিলছে না। আবার গুনুন।';
+
+  @override
+  String get errOpeningNeeded => 'দিনের শুরুতে ড্রয়ারে কত টাকা ছিল, লিখুন।';
 }

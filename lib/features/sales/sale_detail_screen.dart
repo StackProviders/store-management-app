@@ -424,6 +424,11 @@ class _SaleBody extends ConsumerWidget {
                   ),
                 ),
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
+            // What became of the money taken when it was cancelled (4গ).
+            if (sale.isCancelled && (sale.cancelRefund ?? 0) > 0)
+              KeyValueRow(l10n.cancelPaidBack, '${formatMoney(sale.cancelRefund!)} · ${paymentMethodLabel(sale.cancelRefundMethod)}'),
+            if (sale.isCancelled && (sale.cancelAdvance ?? 0) > 0)
+              KeyValueRow(l10n.cancelKeptAsAdvance, formatMoney(sale.cancelAdvance!)),
             // The server sends `profit` only to owner and manager
             // (viewPurchasePrice), so the row is simply absent for everyone else.
             // A cancelled memo earned nothing.

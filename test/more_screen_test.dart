@@ -27,7 +27,7 @@ import 'package:store_management_app/l10n/l10n.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
 
-const _business = ['Purchases', 'Payments', 'Expenses', 'Loans', 'Sales returns', 'Purchase returns', 'Online orders', 'Reports'];
+const _business = ['Purchases', 'Payments', 'Expenses', 'Cash close', 'Loans', 'Sales returns', 'Purchase returns', 'Online orders', 'Reports'];
 const _tools = ['Price checker', 'Warranty checker', 'Warranty service', 'Warranty stock', 'Staff', 'Leaves'];
 
 /// [screen] at [size] and [scale], on a router that says where a tap went.
@@ -141,7 +141,7 @@ void main() {
     testWidgets('a seller gets only the pages a seller may open', (tester) async {
       await _pump(tester, const MoreScreen(), store: _seller());
       // Writes expenses, but loans are the owner's (plan answer ঘ৫).
-      expect(_tileLabels(tester), ['Payments', 'Expenses', 'Sales returns', 'Price checker', 'Warranty checker', 'Warranty service']);
+      expect(_tileLabels(tester), ['Payments', 'Expenses', 'Cash close', 'Sales returns', 'Price checker', 'Warranty checker', 'Warranty service']);
       expect(find.text('Store settings'), findsOneWidget);
     });
 

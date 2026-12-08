@@ -19,6 +19,7 @@ import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/billing/billing_screen.dart';
 import '../features/branches/branches_screen.dart';
+import '../features/cash_close/cash_close_screens.dart';
 import '../features/catalog/catalog_screens.dart';
 import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
@@ -293,6 +294,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('new', (_) => const ExpenseFormScreen()),
         _page(':id', (s) => ExpenseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => ExpenseFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      // Cash close (plan step 4গ): history and count before `:id`.
+      _page('/cash-close', (_) => const CashCloseScreen(), routes: [
+        _page('count', (_) => const CashCountScreen()),
+        _page('history', (s) => CashHistoryScreen(userId: s.uri.queryParameters['userId'], name: s.uri.queryParameters['name'])),
+        _page(':id', (s) => CashCloseDetailScreen(id: s.pathParameters['id']!, fresh: s.uri.queryParameters['fresh'] == '1')),
       ]),
       _page('/loans', (_) => const LoansScreen(), routes: [
         _page('new', (_) => const PlanGate(feature: PlanFeature.loans, child: LoanFormScreen())),

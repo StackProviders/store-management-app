@@ -45,6 +45,8 @@ String? appRouteForWebLink(String? link) {
     RegExp(r'^/payment/(?:in|out)/([a-f\d]{24})'): (m) => '/payments/${m[1]}',
     RegExp(r'^/expenses/([a-f\d]{24})'): (m) => '/expenses/${m[1]}',
     RegExp(r'^/warranty/claims/([a-f\d]{24})'): (m) => '/warranty/claims/${m[1]}',
+    // A count that was short or over (plan step 4গ); the app's own page.
+    RegExp(r'^/cash-close/([a-f\d]{24})'): (m) => '/cash-close/${m[1]}',
   };
   for (final entry in patterns.entries) {
     final match = entry.key.firstMatch(path);

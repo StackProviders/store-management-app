@@ -109,6 +109,11 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'SALE_CANCELLED' => currentL10n.errSaleCancelled,
       // A memo made offline sold a unit another memo has sold since (4খ).
       'SERIAL_SOLD' => currentL10n.errSerialSold(details is Map ? (details['serials'] ?? '').toString() : ''),
+      // Cancelling and cash close (4গ).
+      'NO_ACCOUNT_FOR_ADVANCE' => currentL10n.errNoAccountForAdvance,
+      'KEPT_MORE_THAN_COUNTED' => currentL10n.cashKeptTooMuch,
+      'NOTES_DO_NOT_ADD_UP' => currentL10n.errNotesDoNotAddUp,
+      'OPENING_NEEDED' => currentL10n.errOpeningNeeded,
       _ => null,
     };
 
