@@ -379,6 +379,8 @@ Future<GoRouter> pumpRoutedApp(
   SessionController Function()? session,
   /// What the phone already holds (a cart, memos not yet sent, …).
   Map<String, Object> prefs = const {},
+  /// Stand-ins for the phone's own parts (a printer, WhatsApp, …).
+  List<Object> extra = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -391,6 +393,7 @@ Future<GoRouter> pumpRoutedApp(
         ...overrides,
         catalogProvider.overrideWith(FakeCatalog.new),
         appLockProvider.overrideWith(FakeUnlocked.new),
+        ...extra,
       ].cast(),
       child: Consumer(builder: (context, ref, _) {
         router = ref.watch(routerProvider);

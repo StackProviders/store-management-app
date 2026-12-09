@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Downloaded update APKs (lib/core/update/app_updater.dart), shared with the
-     system installer through UpdateFileProvider. -->
+<!-- Files shared with other apps through UpdateFileProvider: downloaded
+     update APKs for the system installer (lib/core/update/app_updater.dart),
+     and memo PDFs for WhatsApp (lib/core/share/whatsapp.dart). -->
 <paths>
     <cache-path name="updates" path="updates/" />
+    <cache-path name="memos" path="memos/" />
 </paths>

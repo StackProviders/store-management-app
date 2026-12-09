@@ -19,6 +19,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
+import '../../core/share/whatsapp.dart' show whatsAppDirectSupportedProvider;
 import '../../core/shop_types.dart' show normalizeBdMobile;
 import '../../core/sync/memo_numbers.dart';
 import '../../core/sync/outbox.dart';
@@ -38,10 +39,11 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
+import '../printer/printer_screens.dart' show AutoPrintStatus;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 import 'sale_detail_screen.dart';
-import 'unsent_screens.dart' show shareOrPrintUnsent;
+import 'unsent_screens.dart' show localInvoice, shareOrPrintUnsent;
 
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
 /// one serial per unit.
@@ -1117,6 +1119,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final offerSms =
         !smsSent && smsTarget != null && await smsAvailable(ref, kind: smsTarget.kind, phone: customer?.phone);
     if (!mounted) return;
+    final api = ref.read(apiClientProvider);
+    Future<Json> invoice() => api.getJson('/sales/$saleId/invoice');
+    // One copy on the Bluetooth printer when the phone is set to (plan answer 4ঘ).
+    final printJob = draft ? null : autoPrintCopy(ref, invoice);
+    final whatsApp = ref.read(whatsAppDirectSupportedProvider);
     final action = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
@@ -1135,6 +1142,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               Text(draft ? sheetContext.l10n.draftSaved : sheetContext.l10n.saleCompleted, textAlign: TextAlign.center, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: Insets.xs),
               Center(child: CountUpMoney(total, style: sheetContext.text.headlineMedium)),
+              if (printJob != null) ...[
+                const SizedBox(height: Insets.md),
+                AutoPrintStatus(job: printJob),
+              ],
               const SizedBox(height: Insets.xl),
               if (offerSms) ...[
                 OutlinedButton.icon(
@@ -1145,7 +1156,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 const SizedBox(height: Insets.sm),
               ],
               if (!draft) ...[
-                GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: sheetContext.l10n.shareInvoice),
+                // The memo goes to the customer on WhatsApp (plan answer 4ঘ).
+                if (whatsApp)
+                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'whatsapp'), icon: AppIcons.whatsapp, label: sheetContext.l10n.sendOnWhatsApp)
+                else
+                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: sheetContext.l10n.shareInvoice),
                 const SizedBox(height: Insets.sm),
                 Row(children: [
                   Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(sheetContext.l10n.print))),
@@ -1165,6 +1180,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     switch (action) {
       case 'sms':
         await offerTransactionSms(context, ref, target: smsTarget!, phone: customer?.phone);
+      case 'whatsapp':
+        await sendInvoiceOnWhatsApp(context, ref, invoice);
       case 'share':
       case 'print':
         await shareOrPrintInvoice(context, ref, '/sales/$saleId/invoice', print: action == 'print');
@@ -1204,6 +1221,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   Future<void> _showKept(OutboxEntry entry) async {
     unawaited(HapticFeedback.heavyImpact());
+    final store = ref.read(storeProvider);
+    Future<Json> invoice() async => localInvoice(entry, store: store);
+    // The memo on the phone prints like any other (plan answer 4ঘ).
+    final printJob = autoPrintCopy(ref, invoice);
+    final whatsApp = ref.read(whatsAppDirectSupportedProvider);
     final action = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
@@ -1230,6 +1252,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ),
                 const SizedBox(height: Insets.xs),
                 Center(child: CountUpMoney(entry.total, style: sheetContext.text.headlineMedium)),
+                if (printJob != null) ...[
+                  const SizedBox(height: Insets.md),
+                  AutoPrintStatus(job: printJob),
+                ],
                 const SizedBox(height: Insets.sm),
                 Text(l10n.keptOnPhoneBody, textAlign: TextAlign.center, style: sheetContext.text.bodyMedium?.copyWith(color: sheetContext.palette.muted)),
                 if (entry.sendSms) ...[
@@ -1237,7 +1263,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   Text(l10n.smsAfterSending, textAlign: TextAlign.center, style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.muted)),
                 ],
                 const SizedBox(height: Insets.xl),
-                GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: l10n.shareInvoice),
+                if (whatsApp)
+                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'whatsapp'), icon: AppIcons.whatsapp, label: l10n.sendOnWhatsApp)
+                else
+                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: l10n.shareInvoice),
                 const SizedBox(height: Insets.sm),
                 Row(children: [
                   Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(l10n.print))),
@@ -1254,6 +1283,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
     if (!mounted) return;
     switch (action) {
+      case 'whatsapp':
+        await sendInvoiceOnWhatsApp(context, ref, invoice);
       case 'share':
       case 'print':
         await shareOrPrintUnsent(context, ref, entry, print: action == 'print');

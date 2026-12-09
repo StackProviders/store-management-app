@@ -36,6 +36,7 @@ import '../features/online_orders/online_order_screens.dart';
 import '../features/parties/party_screens.dart';
 import '../features/parties/party_settings_screen.dart';
 import '../features/payments/payment_screens.dart';
+import '../features/printer/printer_screens.dart' show PrinterSettingsScreen;
 import '../features/purchases/purchase_screens.dart';
 import '../features/reports/report_breakdown_screen.dart';
 import '../features/reports/reports_screen.dart';
@@ -356,6 +357,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/account', (_) => const AccountScreen()),
       _page('/devices', (_) => const DevicesScreen()),
       _page('/settings', (_) => const AppSettingsScreen()),
+      _page('/settings/printer', (_) => const PrinterSettingsScreen()),
       // Platform console. Reachable only from App settings, and only for a
       // platform admin; the server answers everyone else with a 404.
       _page('/admin', (_) => const AdminHomeScreen(), routes: [

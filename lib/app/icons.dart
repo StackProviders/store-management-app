@@ -24,6 +24,7 @@ abstract final class AppIcons {
   static const IconData bell = IconData(0xe0ce, fontFamily: _regular); // bell regular
   static const IconData bellOff = IconData(0xe0d4, fontFamily: _regular); // bellSlash regular
   static const IconData block = IconData(0xe3de, fontFamily: _regular); // prohibit regular
+  static const IconData bluetooth = IconData(0xe0da, fontFamily: _regular); // bluetooth regular
   static const IconData bolt = IconData(0xe2de, fontFamily: _regular); // lightning regular
   static const IconData branches = IconData(0xe67c, fontFamily: _regular); // treeStructure regular
   static const IconData build = IconData(0xe5d4, fontFamily: _regular); // wrench regular

@@ -8290,4 +8290,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errOpeningNeeded =>
       'Say how much was in the drawer when the day started.';
+
+  @override
+  String get printer => 'Printer';
+
+  @override
+  String get bluetoothPrinter => 'Bluetooth printer';
+
+  @override
+  String get printerNotChosen =>
+      'Not chosen · Print uses the phone\'s print menu';
+
+  @override
+  String get printerPaper => 'Paper';
+
+  @override
+  String get paper58 => '58 mm';
+
+  @override
+  String get paper80 => '80 mm';
+
+  @override
+  String get printerPaired => 'Paired with this phone';
+
+  @override
+  String get printerNonePaired => 'No device is paired with this phone yet.';
+
+  @override
+  String get printerPairNew => 'Pair a new printer';
+
+  @override
+  String get printerPairHint =>
+      'Turn the printer on and pair it in the phone\'s Bluetooth settings (the PIN is usually 0000 or 1234). Then come back here and choose it.';
+
+  @override
+  String get printerAutoPrint => 'Print each memo after the sale';
+
+  @override
+  String get printerAutoPrintHint => 'One copy, as soon as the memo is saved';
+
+  @override
+  String get printerTest => 'Test print';
+
+  @override
+  String get printerTestTitle => 'Test print';
+
+  @override
+  String get printerTestBangla => 'Bangla check: আমার দোকান, ধন্যবাদ';
+
+  @override
+  String get printerForget => 'Stop using this printer';
+
+  @override
+  String get printerPermissionNeeded =>
+      'Allow \"Nearby devices\" so the app can reach the printer.';
+
+  @override
+  String get printerAllow => 'Allow';
+
+  @override
+  String get printerBluetoothOff => 'Bluetooth is off on this phone.';
+
+  @override
+  String get printerOpenBluetooth => 'Bluetooth settings';
+
+  @override
+  String get printerNoBluetooth => 'This phone has no Bluetooth.';
+
+  @override
+  String get printSent => 'Sent to the printer';
+
+  @override
+  String get printFailedTitle => 'Didn\'t print';
+
+  @override
+  String get printOtherWay => 'Print another way';
+
+  @override
+  String get printErrBtOff => 'Bluetooth is off. Turn it on and try again.';
+
+  @override
+  String get printErrPermission =>
+      'The app may not use Bluetooth. In the phone\'s settings, allow \"Nearby devices\" for My Store.';
+
+  @override
+  String get printErrConnect =>
+      'Couldn\'t reach the printer. Check that it is on, has paper and is near the phone.';
+
+  @override
+  String get printErrWrite => 'The printer was lost while printing. Try again.';
+
+  @override
+  String get printErrRender => 'Couldn\'t make the receipt for the printer.';
+
+  @override
+  String get printErrNoPrinter =>
+      'No printer is chosen. Choose one in App settings → Printer.';
+
+  @override
+  String get printing => 'Printing…';
+
+  @override
+  String get printDone => 'Printed';
+
+  @override
+  String get printNotDone => 'Didn\'t print. Tap Print to try again.';
+
+  @override
+  String get printReceipt => 'Print receipt';
+
+  @override
+  String get sendOnWhatsApp => 'Send on WhatsApp';
+
+  @override
+  String get whatsApp => 'WhatsApp';
+
+  @override
+  String get whatsAppBusiness => 'WhatsApp Business';
+
+  @override
+  String get whatsAppPick => 'Send with';
+
+  @override
+  String get whatsAppNotOpened => 'Couldn\'t open WhatsApp.';
 }

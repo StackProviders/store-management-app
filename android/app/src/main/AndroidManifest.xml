@@ -13,6 +13,14 @@
          the app handles a refusal by simply not pushing, so a shop that says no
          keeps the in-app bell and everything else. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Bluetooth receipt printers (lib/core/print, ReceiptPrinter.kt). The
+         printer is picked from the phone's paired devices, so the app never
+         scans: Android 12+ asks only for "Nearby devices" (CONNECT), and
+         older versions grant the two legacy permissions with the install. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
 
     <!-- Tokens live in the Android Keystore and must never be restored onto
          another phone, so backups and device-to-device transfer are off
@@ -110,5 +118,8 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- WhatsAppShare.kt: send the memo PDF to the customer's chat. -->
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.whatsapp.w4b"/>
     </queries>
 </manifest>

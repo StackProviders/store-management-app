@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/app_prefs.dart';
 import '../../core/models/models.dart';
 import '../../core/pdf/invoice_pdf.dart';
+import '../../core/print/bluetooth_printer.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
@@ -17,6 +18,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
+import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
@@ -35,16 +37,21 @@ String invoiceFormatLabel(AppLocalizations l10n, InvoiceFormat format) => switch
 
 IconData _formatIcon(InvoiceFormat format) => format.isRoll ? AppIcons.receipt : AppIcons.document;
 
-Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print}) =>
-    shareOrPrintInvoiceData(context, ref, () => ref.read(apiClientProvider).getJson(path), print: print);
+Future<void> shareOrPrintInvoice(BuildContext context, WidgetRef ref, String path, {required bool print, bool anyPaper = false}) =>
+    shareOrPrintInvoiceData(context, ref, () => ref.read(apiClientProvider).getJson(path), print: print, anyPaper: anyPaper);
 
 /// [shareOrPrintInvoice] for invoice data from anywhere: the server's, or a
 /// memo still on the phone (plan step 4খ), which needs no internet.
+///
+/// With a Bluetooth printer chosen on this phone, Print goes straight to it
+/// (plan answer 4ঘ); [anyPaper] ("Print another way") skips it for the
+/// phone's print menu and any paper.
 Future<void> shareOrPrintInvoiceData(
   BuildContext context,
   WidgetRef ref,
   Future<Json> Function() load, {
   required bool print,
+  bool anyPaper = false,
 }) async {
   final invoice = await runWithProgress(context, load);
   if (invoice == null || !context.mounted) return;
@@ -52,17 +59,16 @@ Future<void> shareOrPrintInvoiceData(
   // How this store lays its invoices out; shared with the web
   // (docs/INVOICE_PLAN.md). Absent until the server sends it, so defaults.
   final settings = store?.invoiceSettings ?? InvoiceSettings.defaults;
-  // App settings → Invoice format picks the paper on this device;
-  // "store" follows the store's own setting and "ask" chooses every time.
-  final preferred = switch (ref.read(appPrefsProvider).invoiceFormat) {
-    'a4' => InvoiceFormat.a4,
-    'a5' => InvoiceFormat.a5,
-    'roll80' => InvoiceFormat.roll80,
-    'roll58' => InvoiceFormat.roll58,
-    'store' => InvoiceFormatX.of(settings.paper),
-    _ => null,
-  };
-  final format = preferred ??
+  if (print && !anyPaper && ref.read(bluetoothPrintReadyProvider)) {
+    await printOnBluetooth(
+      context,
+      ref,
+      (format) => buildInvoicePdf(invoice, format: format, settings: settings),
+      otherWay: () => shareOrPrintInvoiceData(context, ref, () async => invoice, print: true, anyPaper: true),
+    );
+    return;
+  }
+  final format = _preferredFormat(ref, settings) ??
       await pickOption<InvoiceFormat>(
         context,
         title: print ? context.l10n.printAs : context.l10n.shareAs,
@@ -80,6 +86,53 @@ Future<void> shareOrPrintInvoiceData(
   } catch (error) {
     if (context.mounted) showError(context, error);
   }
+}
+
+/// App settings → Invoice format picks the paper on this device; "store"
+/// follows the store's own setting, and "ask" (null here) chooses every time.
+InvoiceFormat? _preferredFormat(WidgetRef ref, InvoiceSettings settings) => switch (ref.read(appPrefsProvider).invoiceFormat) {
+      'a4' => InvoiceFormat.a4,
+      'a5' => InvoiceFormat.a5,
+      'roll80' => InvoiceFormat.roll80,
+      'roll58' => InvoiceFormat.roll58,
+      'store' => InvoiceFormatX.of(settings.paper),
+      _ => null,
+    };
+
+/// The memo's PDF into the customer's WhatsApp chat (plan answer 4ঘ), on
+/// this phone's paper, or the store's when the phone asks each time: the
+/// seller only taps Send, so nothing is asked here.
+Future<void> sendInvoiceOnWhatsApp(BuildContext context, WidgetRef ref, Future<Json> Function() load) async {
+  final invoice = await runWithProgress(context, load);
+  if (invoice == null || !context.mounted) return;
+  final settings = ref.read(storeProvider)?.invoiceSettings ?? InvoiceSettings.defaults;
+  final format = _preferredFormat(ref, settings) ?? InvoiceFormatX.of(settings.paper);
+  final reference = invoice.str('referenceNumber', 'invoice').replaceAll(RegExp(r'[\\/:*?"<>|\s]'), '-');
+  await sendPdfOnWhatsApp(
+    context,
+    ref,
+    build: () => buildInvoicePdf(invoice, format: format, settings: settings),
+    filename: '$reference.pdf',
+    phone: invoice.strOrNull('customerPhone'),
+  );
+}
+
+/// The copy printed on its own after a sale, when this phone's Bluetooth
+/// printer is set to (plan answer 4ঘ: off at first, one copy). Null when
+/// nothing is to be printed; else the job, null on success or the reason's code.
+Future<String?>? autoPrintCopy(WidgetRef ref, Future<Json> Function() load) {
+  if (!ref.read(bluetoothPrintReadyProvider) || !ref.read(printerSettingsProvider).autoPrint) return null;
+  final printer = ref.read(receiptPrinterProvider);
+  final settings = ref.read(storeProvider)?.invoiceSettings ?? InvoiceSettings.defaults;
+  return () async {
+    final Json invoice;
+    try {
+      invoice = await load();
+    } catch (_) {
+      return 'RENDER_FAILED';
+    }
+    return printQuietly(printer, (format) => buildInvoicePdf(invoice, format: format, settings: settings));
+  }();
 }
 
 class SaleDetailScreen extends ConsumerWidget {
@@ -117,6 +170,9 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'return', child: MenuRow(icon: AppIcons.returns, label: l10n.returnItems)),
                 if (warranty && (store?.can('warranty', 'create') ?? false) && !sale.value!.isDraft && !sale.value!.isCancelled)
                   PopupMenuItem(value: 'claim', child: MenuRow(icon: AppIcons.shieldStar, label: l10n.startClaimForLine)),
+                // Print goes to the Bluetooth printer; any other paper is here.
+                if (ref.read(bluetoothPrintReadyProvider))
+                  PopupMenuItem(value: 'printOther', child: MenuRow(icon: AppIcons.document, label: l10n.printOtherWay)),
                 if (sale.value!.customerPhone != null)
                   PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
                 // Cancelling an invoice undoes its returns and warranty claims
@@ -172,6 +228,8 @@ class SaleDetailScreen extends ConsumerWidget {
     switch (action) {
       case 'print':
         await shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true);
+      case 'printOther':
+        await shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true, anyPaper: true);
       case 'edit':
         await context.push('/sales/$id/edit');
       case 'return':

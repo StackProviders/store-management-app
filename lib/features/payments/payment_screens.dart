@@ -1,12 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:printing/printing.dart';
 
 import '../../app/theme.dart';
 import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/pdf/documents_pdf.dart';
+import '../../core/pdf/invoice_pdf.dart' show InvoiceFormat;
+import '../../core/print/bluetooth_printer.dart';
 import '../../core/providers.dart';
 import '../../core/sync/outbox.dart';
 import '../../core/utils/dates.dart';
@@ -21,6 +26,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
+import '../printer/printer_screens.dart' show printOnBluetooth;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 
@@ -213,6 +219,22 @@ class PaymentDetailScreen extends ConsumerWidget {
                   () => buildPaymentReceiptPdf(p, storeName: store?.name ?? 'Store', storeLogo: store?.logo),
                 );
                 if (bytes != null) await sharePdfBytes(bytes, 'receipt-${pdfFileSlug(p.receiptNo ?? p.partyName ?? p.id)}.pdf');
+              },
+            ),
+          // The money receipt on this phone's Bluetooth printer (plan answer 4ঘ).
+          if (payment.hasValue && ref.watch(bluetoothPrintReadyProvider))
+            IconButton(
+              tooltip: l10n.printReceipt,
+              icon: const Icon(AppIcons.print),
+              onPressed: () {
+                final p = payment.value!;
+                Future<Uint8List> receipt(InvoiceFormat format) => buildPaymentReceiptPdf(p, storeName: store?.name ?? 'Store', storeLogo: store?.logo, format: format);
+                printOnBluetooth(
+                  context,
+                  ref,
+                  receipt,
+                  otherWay: () => Printing.layoutPdf(name: 'receipt-${pdfFileSlug(p.receiptNo ?? p.partyName ?? p.id)}', onLayout: (_) => receipt(InvoiceFormat.a5)),
+                );
               },
             ),
           if (payment.hasValue && (store?.can('payment', 'update') ?? false))

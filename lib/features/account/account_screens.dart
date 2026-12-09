@@ -9,6 +9,7 @@ import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/config/env.dart';
 import '../../core/models/models.dart';
+import '../../core/print/bluetooth_printer.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
@@ -503,6 +504,20 @@ class AppSettingsScreen extends ConsumerWidget {
           SettingsSection(
             title: l10n.invoicesAndScanning,
             children: [
+              // Straight to a Bluetooth receipt printer: Android only (plan answer 4ঘ).
+              if (ref.watch(bluetoothPrintingSupportedProvider))
+                Builder(builder: (context) {
+                  final printer = ref.watch(printerSettingsProvider);
+                  return SettingsRow(
+                    icon: AppIcons.bluetooth,
+                    iconColor: context.status.info,
+                    title: l10n.bluetoothPrinter,
+                    subtitle: printer.isSet
+                        ? '${printer.name ?? printer.address} · ${printer.paper == PrinterPaper.mm58 ? l10n.paper58 : l10n.paper80}'
+                        : l10n.printerNotChosen,
+                    onTap: () => context.push('/settings/printer'),
+                  );
+                }),
               SettingsRow(
                 icon: AppIcons.print,
                 title: l10n.invoiceFormat,

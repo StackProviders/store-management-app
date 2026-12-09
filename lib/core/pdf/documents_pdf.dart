@@ -13,7 +13,7 @@ import '../utils/json.dart';
 import '../utils/money.dart';
 import '../widgets/common.dart' show statusLabel;
 import '../widgets/form_fields.dart' show paymentMethodLabel;
-import 'invoice_pdf.dart' show loadPdfLogo;
+import 'invoice_pdf.dart' show InvoiceFormat, InvoiceFormatX, loadPdfLogo;
 import 'pdf_kit.dart';
 
 bool get _bangla => currentL10n.localeName.startsWith('bn');
@@ -50,13 +50,27 @@ pw.Widget _kv(PdfKit kit, String label, String value, {bool bold = false, double
       ]),
     );
 
-/// Money receipt for one payment in or out (FEATURES.md §8 "share receipt PDF").
-Future<Uint8List> buildPaymentReceiptPdf(Payment payment, {required String storeName, String? storeLogo}) async {
+/// Money receipt for one payment in or out (FEATURES.md §8 "share receipt PDF"):
+/// half a sheet (A5), or a 58/80 mm roll for a receipt printer (plan step 4ঘ).
+Future<Uint8List> buildPaymentReceiptPdf(
+  Payment payment, {
+  required String storeName,
+  String? storeLogo,
+  String? storeContact,
+  InvoiceFormat format = InvoiceFormat.a5,
+}) async {
   final kit = await PdfKit.load();
   final logo = await loadPdfLogo(storeLogo);
   final l10n = currentL10n;
   final received = payment.isIn;
   final title = received ? l10n.pdfMoneyReceipt : l10n.pdfPaymentVoucher;
+  if (format.isRoll) {
+    return kit.render(
+      title: '$title ${payment.receiptNo ?? payment.id}',
+      author: storeName,
+      compose: (doc) => doc.addPage(_receiptRoll(kit, payment, storeName: storeName, storeContact: storeContact, logo: logo, title: title, format: format)),
+    );
+  }
   return kit.render(
     title: '$title ${payment.receiptNo ?? payment.id}',
     author: storeName,
@@ -102,6 +116,107 @@ Future<Uint8List> buildPaymentReceiptPdf(Payment payment, {required String store
           ]),
         ],
       ),
+    )),
+  );
+}
+
+/// The money receipt on a thermal roll: black only, one column, the amount
+/// large, as the memo's roll is laid out (invoice_pdf.dart `_roll`).
+pw.Page _receiptRoll(
+  PdfKit kit,
+  Payment payment, {
+  required String storeName,
+  String? storeContact,
+  pw.ImageProvider? logo,
+  required String title,
+  required InvoiceFormat format,
+}) {
+  final l10n = currentL10n;
+  final narrow = format == InvoiceFormat.roll58;
+  final base = narrow ? 8.0 : 9.0;
+  final tiny = narrow ? 7.0 : 8.0;
+  pw.Widget dashed() => pw.Container(
+        margin: const pw.EdgeInsets.symmetric(vertical: 6),
+        decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(width: 0.7, style: pw.BorderStyle.dashed))),
+      );
+  pw.Widget row(String label, String value) => pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(child: kit.text(label, size: base)),
+          pw.SizedBox(width: 6),
+          kit.text(value, size: base, bold: true),
+        ]),
+      );
+  return pw.Page(
+    pageFormat: format.page,
+    margin: narrow ? const pw.EdgeInsets.fromLTRB(6, 10, 6, 12) : const pw.EdgeInsets.fromLTRB(10, 12, 10, 14),
+    build: (context) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+      if (logo != null)
+        pw.Center(
+          child: pw.Container(
+            width: narrow ? 32 : 40,
+            height: narrow ? 32 : 40,
+            margin: const pw.EdgeInsets.only(bottom: 4),
+            child: pw.Image(logo, fit: pw.BoxFit.contain),
+          ),
+        ),
+      kit.text(storeName, size: narrow ? 11.5 : 14, bold: true, align: pw.TextAlign.center),
+      if (storeContact != null) kit.text(storeContact, size: tiny, align: pw.TextAlign.center),
+      pw.SizedBox(height: 2),
+      kit.text(_caps(title), size: base, bold: true, letterSpacing: _tracking, align: pw.TextAlign.center),
+      kit.text(formatDate(payment.paymentDate), size: base, align: pw.TextAlign.center),
+      if (payment.receiptNo != null) kit.text('${l10n.receiptNo}: ${payment.receiptNo}', size: base, align: pw.TextAlign.center),
+      dashed(),
+      kit.text(_caps(payment.isIn ? l10n.pdfReceivedFrom : l10n.pdfPaidTo), size: tiny - 0.5, bold: true, letterSpacing: _tracking / 2),
+      kit.text(payment.partyName ?? '—', size: base + 0.5, bold: true),
+      if (payment.partyPhone != null) kit.text(payment.partyPhone!, size: base),
+      dashed(),
+      pw.Row(children: [
+        pw.Expanded(child: kit.text(l10n.amount, size: base + 1, bold: true)),
+        kit.text(formatMoney(payment.amount), size: narrow ? 13 : 15, bold: true),
+      ]),
+      pw.SizedBox(height: 3),
+      kit.text('${l10n.pdfInWords}: ${moneyInWords(payment.amount, bangla: _bangla, l10n: l10n)}', size: tiny + 0.5),
+      pw.SizedBox(height: 4),
+      row(l10n.method, paymentMethodLabel(payment.paymentMethod)),
+      if (payment.referenceNumber != null) row(l10n.reference, payment.referenceNumber!),
+      if (payment.description != null) ...[pw.SizedBox(height: 3), kit.text(payment.description!, size: tiny + 0.5)],
+      dashed(),
+      kit.text(l10n.pdfThanks, size: base, align: pw.TextAlign.center),
+    ]),
+  );
+}
+
+/// A short page to see that the printer prints, and prints Bangla, at the
+/// width it was set to (App settings → Printer → Test print).
+Future<Uint8List> buildTestPrintPdf({required String storeName, required String printerName, required InvoiceFormat format}) async {
+  final kit = await PdfKit.load();
+  final l10n = currentL10n;
+  final narrow = format == InvoiceFormat.roll58;
+  final base = narrow ? 8.0 : 9.0;
+  return kit.render(
+    title: l10n.printerTestTitle,
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.Page(
+      pageFormat: format.page,
+      margin: narrow ? const pw.EdgeInsets.fromLTRB(6, 10, 6, 12) : const pw.EdgeInsets.fromLTRB(10, 12, 10, 14),
+      build: (context) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+        kit.text(storeName, size: narrow ? 11.5 : 14, bold: true, align: pw.TextAlign.center),
+        pw.SizedBox(height: 2),
+        kit.text(l10n.printerTestTitle, size: base + 1, bold: true, align: pw.TextAlign.center),
+        pw.SizedBox(height: 6),
+        // Edge to edge, to see that nothing is cut off at the sides.
+        pw.Container(height: 3, color: PdfColors.black),
+        pw.SizedBox(height: 6),
+        kit.text(l10n.printerTestBangla, size: base + 1),
+        kit.text('0123456789 · ০১২৩৪৫৬৭৮৯ · ${formatMoney(1250)}', size: base),
+        pw.SizedBox(height: 4),
+        kit.text('${l10n.printer}: $printerName', size: base),
+        kit.text('${l10n.printerPaper}: ${narrow ? l10n.paper58 : l10n.paper80}', size: base),
+        kit.text(formatDateTime(DateTime.now()), size: base),
+        pw.SizedBox(height: 6),
+        pw.Container(height: 3, color: PdfColors.black),
+      ]),
     )),
   );
 }

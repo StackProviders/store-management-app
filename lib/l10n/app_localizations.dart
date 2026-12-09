@@ -13633,6 +13633,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say how much was in the drawer when the day started.'**
   String get errOpeningNeeded;
+
+  /// No description provided for @printer.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer'**
+  String get printer;
+
+  /// No description provided for @bluetoothPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth printer'**
+  String get bluetoothPrinter;
+
+  /// No description provided for @printerNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen · Print uses the phone\'s print menu'**
+  String get printerNotChosen;
+
+  /// No description provided for @printerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get printerPaper;
+
+  /// No description provided for @paper58.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm'**
+  String get paper58;
+
+  /// No description provided for @paper80.
+  ///
+  /// In en, this message translates to:
+  /// **'80 mm'**
+  String get paper80;
+
+  /// No description provided for @printerPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with this phone'**
+  String get printerPaired;
+
+  /// No description provided for @printerNonePaired.
+  ///
+  /// In en, this message translates to:
+  /// **'No device is paired with this phone yet.'**
+  String get printerNonePaired;
+
+  /// No description provided for @printerPairNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a new printer'**
+  String get printerPairNew;
+
+  /// No description provided for @printerPairHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the printer on and pair it in the phone\'s Bluetooth settings (the PIN is usually 0000 or 1234). Then come back here and choose it.'**
+  String get printerPairHint;
+
+  /// No description provided for @printerAutoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print each memo after the sale'**
+  String get printerAutoPrint;
+
+  /// No description provided for @printerAutoPrintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One copy, as soon as the memo is saved'**
+  String get printerAutoPrintHint;
+
+  /// No description provided for @printerTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test print'**
+  String get printerTest;
+
+  /// No description provided for @printerTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test print'**
+  String get printerTestTitle;
+
+  /// No description provided for @printerTestBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla check: আমার দোকান, ধন্যবাদ'**
+  String get printerTestBangla;
+
+  /// No description provided for @printerForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using this printer'**
+  String get printerForget;
+
+  /// No description provided for @printerPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow \"Nearby devices\" so the app can reach the printer.'**
+  String get printerPermissionNeeded;
+
+  /// No description provided for @printerAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get printerAllow;
+
+  /// No description provided for @printerBluetoothOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off on this phone.'**
+  String get printerBluetoothOff;
+
+  /// No description provided for @printerOpenBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth settings'**
+  String get printerOpenBluetooth;
+
+  /// No description provided for @printerNoBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no Bluetooth.'**
+  String get printerNoBluetooth;
+
+  /// No description provided for @printSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the printer'**
+  String get printSent;
+
+  /// No description provided for @printFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t print'**
+  String get printFailedTitle;
+
+  /// No description provided for @printOtherWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Print another way'**
+  String get printOtherWay;
+
+  /// No description provided for @printErrBtOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off. Turn it on and try again.'**
+  String get printErrBtOff;
+
+  /// No description provided for @printErrPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not use Bluetooth. In the phone\'s settings, allow \"Nearby devices\" for My Store.'**
+  String get printErrPermission;
+
+  /// No description provided for @printErrConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the printer. Check that it is on, has paper and is near the phone.'**
+  String get printErrConnect;
+
+  /// No description provided for @printErrWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'The printer was lost while printing. Try again.'**
+  String get printErrWrite;
+
+  /// No description provided for @printErrRender.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the receipt for the printer.'**
+  String get printErrRender;
+
+  /// No description provided for @printErrNoPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'No printer is chosen. Choose one in App settings → Printer.'**
+  String get printErrNoPrinter;
+
+  /// No description provided for @printing.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing…'**
+  String get printing;
+
+  /// No description provided for @printDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed'**
+  String get printDone;
+
+  /// No description provided for @printNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t print. Tap Print to try again.'**
+  String get printNotDone;
+
+  /// No description provided for @printReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Print receipt'**
+  String get printReceipt;
+
+  /// No description provided for @sendOnWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on WhatsApp'**
+  String get sendOnWhatsApp;
+
+  /// No description provided for @whatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsApp;
+
+  /// No description provided for @whatsAppBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Business'**
+  String get whatsAppBusiness;
+
+  /// No description provided for @whatsAppPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with'**
+  String get whatsAppPick;
+
+  /// No description provided for @whatsAppNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open WhatsApp.'**
+  String get whatsAppNotOpened;
 }
 
 class _AppLocalizationsDelegate

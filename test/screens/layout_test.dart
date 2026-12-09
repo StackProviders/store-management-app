@@ -11,6 +11,8 @@
 // add one to the app.
 library;
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,7 @@ import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/print/bluetooth_printer.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/admin/admin_billing_screens.dart';
@@ -34,6 +37,7 @@ import 'package:store_management_app/features/more/more_screen.dart';
 import 'package:store_management_app/features/notifications/notification_detail_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
 import 'package:store_management_app/features/payments/payment_screens.dart';
+import 'package:store_management_app/features/printer/printer_screens.dart';
 import 'package:store_management_app/features/purchases/purchase_screens.dart';
 import 'package:store_management_app/features/reports/report_breakdown_screen.dart';
 import 'package:store_management_app/features/reports/reports_screen.dart';
@@ -51,6 +55,29 @@ import 'fixtures.dart';
 import 'harness.dart';
 
 /// The updater held at one step, for the update sheet's layout.
+/// A phone with Bluetooth on and two devices paired, or still to allow
+/// "Nearby devices".
+class _LayoutPrinterChannel implements PrinterChannel {
+  const _LayoutPrinterChannel({this.permitted = true});
+  final bool permitted;
+
+  @override
+  Future<BluetoothStatus> status() async => BluetoothStatus(available: true, enabled: true, permitted: permitted);
+  @override
+  Future<bool> requestPermission() async => false;
+  @override
+  Future<List<PairedPrinter>> paired() async => const [
+        PairedPrinter(name: 'MTP-II Thermal Printer 58mm', address: '66:22:01:AA:BB:CC', isPrinter: true),
+        PairedPrinter(name: 'Rahim Buds Pro', address: '11:22:33:44:55:66'),
+      ];
+  @override
+  Future<void> send(String address, Uint8List bytes) async {}
+  @override
+  Future<void> openBluetoothSettings() async {}
+}
+
+const _printerPrefs = <String, Object>{'printer.address': '66:22:01:AA:BB:CC', 'printer.name': 'MTP-II Thermal Printer 58mm', 'printer.autoPrint': true};
+
 class _HeldUpdate extends AppUpdateController {
   _HeldUpdate(this.held);
   final UpdateState held;
@@ -236,6 +263,18 @@ void main() {
         'payments': (const PaymentsScreen(initialType: 'IN'), await baseOverrides(routes())),
         'more': (const MoreScreen(), await baseOverrides(routes())),
         'settings': (const AppSettingsScreen(), await baseOverrides(routes())),
+        'settings with a printer': (
+          const AppSettingsScreen(),
+          [...await baseOverrides(routes(), prefs: _printerPrefs), bluetoothPrintingSupportedProvider.overrideWithValue(true)],
+        ),
+        'printer': (
+          const PrinterSettingsScreen(),
+          [...await baseOverrides(routes(), prefs: _printerPrefs), printerChannelProvider.overrideWithValue(const _LayoutPrinterChannel())],
+        ),
+        'printer asking': (
+          const PrinterSettingsScreen(),
+          [...await baseOverrides(routes()), printerChannelProvider.overrideWithValue(const _LayoutPrinterChannel(permitted: false))],
+        ),
         'admin console': (const AdminHomeScreen(), await baseOverrides(adminRoutes())),
         'admin stores': (const AdminStoresScreen(), await baseOverrides(adminRoutes())),
         'admin store': (const AdminStoreDetailScreen(id: 's9'), await baseOverrides(adminRoutes())),
@@ -417,6 +456,9 @@ void main() {
         'billing',
         'home trial',
         'plan gate',
+        'settings with a printer',
+        'printer',
+        'printer asking',
       ]) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
@@ -429,7 +471,7 @@ void main() {
   // Small phones: a 360x640 Android is still common, and 320 wide is the floor.
   for (final size in [const Size(360, 640), const Size(320, 568)]) {
     group('${size.width.toInt()} wide', () {
-      for (final name in ['home', 'update sheet', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate']) {
+      for (final name in ['home', 'update sheet', 'sales', 'items', 'stock list', 'parties', 'payments', 'stock notification', 'sale detail', 'party detail', 'more', 'pos', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate', 'settings with a printer', 'printer', 'printer asking']) {
         testWidgets(name, (tester) async {
           final (screen, overrides) = (await screens())[name]!;
           await expectNoOverflow(tester, name, screen, overrides: overrides, size: size);
@@ -440,7 +482,7 @@ void main() {
 
   // Bangla is the longer language; check it at the size that hurts most.
   group('bangla, text 1.6x', () {
-    for (final name in ['home', 'update sheet', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate']) {
+    for (final name in ['home', 'update sheet', 'more', 'pos', 'sales', 'stock list', 'parties', 'payments', 'stock notification', 'settings', 'sms settings', 'sms sheet', 'sms template', 'checkout', 'notification detail', 'reports', 'report breakdown', 'admin console', 'admin store', 'admin billing', 'admin billing payments', 'admin store billing', 'billing', 'home trial', 'plan gate', 'settings with a printer', 'printer', 'printer asking']) {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));

@@ -8069,4 +8069,128 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get errOpeningNeeded => 'দিনের শুরুতে ড্রয়ারে কত টাকা ছিল, লিখুন।';
+
+  @override
+  String get printer => 'প্রিন্টার';
+
+  @override
+  String get bluetoothPrinter => 'ব্লুটুথ প্রিন্টার';
+
+  @override
+  String get printerNotChosen =>
+      'বাছা হয়নি · প্রিন্ট হয় ফোনের প্রিন্ট মেনু দিয়ে';
+
+  @override
+  String get printerPaper => 'কাগজ';
+
+  @override
+  String get paper58 => '৫৮ মিমি';
+
+  @override
+  String get paper80 => '৮০ মিমি';
+
+  @override
+  String get printerPaired => 'এই ফোনে জোড়া করা';
+
+  @override
+  String get printerNonePaired => 'এই ফোনে এখনো কোনো ডিভাইস জোড়া করা নেই।';
+
+  @override
+  String get printerPairNew => 'নতুন প্রিন্টার জোড়া করুন';
+
+  @override
+  String get printerPairHint =>
+      'প্রিন্টার চালু করে ফোনের ব্লুটুথ সেটিংসে জোড়া করুন (PIN সাধারণত 0000 বা 1234)। তারপর এখানে ফিরে এসে বেছে নিন।';
+
+  @override
+  String get printerAutoPrint => 'বিক্রির পর নিজে থেকে প্রিন্ট';
+
+  @override
+  String get printerAutoPrintHint => 'মেমো সেভ হলেই এক কপি';
+
+  @override
+  String get printerTest => 'টেস্ট প্রিন্ট';
+
+  @override
+  String get printerTestTitle => 'টেস্ট প্রিন্ট';
+
+  @override
+  String get printerTestBangla => 'বাংলা ঠিক আছে তো? আমার দোকান, ধন্যবাদ।';
+
+  @override
+  String get printerForget => 'এই প্রিন্টার আর ব্যবহার করব না';
+
+  @override
+  String get printerPermissionNeeded =>
+      'প্রিন্টারে পৌঁছাতে অ্যাপকে \"কাছের ডিভাইস\" অনুমতি দিন।';
+
+  @override
+  String get printerAllow => 'অনুমতি দিন';
+
+  @override
+  String get printerBluetoothOff => 'ফোনের ব্লুটুথ বন্ধ।';
+
+  @override
+  String get printerOpenBluetooth => 'ব্লুটুথ সেটিংস';
+
+  @override
+  String get printerNoBluetooth => 'এই ফোনে ব্লুটুথ নেই।';
+
+  @override
+  String get printSent => 'প্রিন্টারে পাঠানো হয়েছে';
+
+  @override
+  String get printFailedTitle => 'প্রিন্ট হয়নি';
+
+  @override
+  String get printOtherWay => 'অন্যভাবে প্রিন্ট';
+
+  @override
+  String get printErrBtOff => 'ফোনের ব্লুটুথ বন্ধ। চালু করে আবার চেষ্টা করুন।';
+
+  @override
+  String get printErrPermission =>
+      'অ্যাপের ব্লুটুথ অনুমতি নেই। ফোনের সেটিংসে My Store-এর \"কাছের ডিভাইস\" অনুমতি চালু করুন।';
+
+  @override
+  String get printErrConnect =>
+      'প্রিন্টারে যুক্ত হওয়া যায়নি। প্রিন্টার চালু আছে, কাগজ আছে আর ফোনের কাছে আছে কিনা দেখুন।';
+
+  @override
+  String get printErrWrite =>
+      'প্রিন্টের মাঝে প্রিন্টারের সংযোগ কেটে গেছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get printErrRender => 'প্রিন্টারের জন্য রিসিট বানানো যায়নি।';
+
+  @override
+  String get printErrNoPrinter =>
+      'কোনো প্রিন্টার বাছা হয়নি। অ্যাপ সেটিংস → প্রিন্টার থেকে বাছুন।';
+
+  @override
+  String get printing => 'প্রিন্ট হচ্ছে…';
+
+  @override
+  String get printDone => 'প্রিন্ট হয়েছে';
+
+  @override
+  String get printNotDone => 'প্রিন্ট হয়নি। আবার চেষ্টা করতে প্রিন্ট চাপুন।';
+
+  @override
+  String get printReceipt => 'রসিদ প্রিন্ট';
+
+  @override
+  String get sendOnWhatsApp => 'হোয়াটসঅ্যাপে পাঠান';
+
+  @override
+  String get whatsApp => 'হোয়াটসঅ্যাপ';
+
+  @override
+  String get whatsAppBusiness => 'হোয়াটসঅ্যাপ বিজনেস';
+
+  @override
+  String get whatsAppPick => 'কোনটা দিয়ে পাঠাবেন';
+
+  @override
+  String get whatsAppNotOpened => 'হোয়াটসঅ্যাপ খোলা যায়নি।';
 }
