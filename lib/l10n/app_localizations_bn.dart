@@ -8193,4 +8193,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get whatsAppNotOpened => 'হোয়াটসঅ্যাপ খোলা যায়নি।';
+
+  @override
+  String get hideCost => 'কেনা দাম লুকান';
+
+  @override
+  String get hideCostHelp =>
+      'এই যন্ত্রে কেনা দাম, লাভ আর স্টকের মূল্য দেখাবে না; শুধু মাল কেনার পাতায় থাকবে';
+
+  @override
+  String get costHiddenNote => 'কেনা দাম লুকানো আছে';
+
+  @override
+  String get showCostTitle => 'কেনা দাম আবার দেখান';
+
+  @override
+  String get showCostHelp => 'এই যন্ত্রে কেনা দাম দেখাতে অ্যাপ লকের পিন দিন।';
+
+  @override
+  String get useFingerprint => 'আঙুলের ছাপ বা ফেস দিয়ে';
+
+  @override
+  String get showCostAction => 'দেখান';
 }

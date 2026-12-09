@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
@@ -170,7 +171,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
                             query: _range.toQuery(),
                             // Only the range changes the figures: a filter tap keeps the card on screen.
                             reloadKey: Object.hash(_range.key, live),
-                            showProfit: store?.viewPurchasePrice ?? false,
+                            showProfit: ref.watch(showCostProvider),
                             rangeLabel: _range.label,
                             payment: _paymentStatus,
                             onPayment: _togglePayment,
@@ -284,7 +285,7 @@ class SaleTile extends ConsumerWidget {
     // The server sends `profit` only to the roles it grants viewPurchasePrice
     // to — owner and manager. Checking here as well keeps the margin off the
     // row if a cached invoice from a privileged session is still around.
-    final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final showProfit = ref.watch(showCostProvider);
     // A cancelled memo earned nothing.
     final profit = showProfit && !sale.isCancelled ? sale.profit : null;
 

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -352,7 +353,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   /// Results sit on the same rounded cards as every other list in the app;
   /// they used to be bare rows on the canvas (docs/UI_REDESIGN.md C2).
   Widget _itemRow(Item item) => ListRowCard(
-        child: ItemTile(item: item, showCost: ref.read(storeProvider)?.viewPurchasePrice ?? false, highlight: _query),
+        child: ItemTile(item: item, showCost: ref.read(showCostProvider), highlight: _query),
       );
 
   Widget _row(BuildContext context, Object row) {

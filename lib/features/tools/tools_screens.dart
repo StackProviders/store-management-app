@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -108,7 +109,7 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
           ),
           const SizedBox(height: Insets.lg),
           if (item != null)
-            _PriceCard(item: item, showCost: store?.viewPurchasePrice ?? false, canSell: store?.can('sales', 'create') ?? false)
+            _PriceCard(item: item, showCost: ref.watch(showCostProvider), canSell: store?.can('sales', 'create') ?? false)
           else if (_query.isEmpty)
             EmptyState(
               icon: AppIcons.scan,

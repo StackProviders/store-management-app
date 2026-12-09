@@ -13867,6 +13867,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open WhatsApp.'**
   String get whatsAppNotOpened;
+
+  /// No description provided for @hideCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide cost prices'**
+  String get hideCost;
+
+  /// No description provided for @hideCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device, no cost price, profit or stock value shows, except on purchase screens'**
+  String get hideCostHelp;
+
+  /// No description provided for @costHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost prices are hidden on this device'**
+  String get costHiddenNote;
+
+  /// No description provided for @showCostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show cost prices again'**
+  String get showCostTitle;
+
+  /// No description provided for @showCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the app lock PIN to show cost prices on this device.'**
+  String get showCostHelp;
+
+  /// No description provided for @useFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint or face'**
+  String get useFingerprint;
+
+  /// No description provided for @showCostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showCostAction;
 }
 
 class _AppLocalizationsDelegate

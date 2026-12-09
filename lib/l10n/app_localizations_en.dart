@@ -8413,4 +8413,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsAppNotOpened => 'Couldn\'t open WhatsApp.';
+
+  @override
+  String get hideCost => 'Hide cost prices';
+
+  @override
+  String get hideCostHelp =>
+      'On this device, no cost price, profit or stock value shows, except on purchase screens';
+
+  @override
+  String get costHiddenNote => 'Cost prices are hidden on this device';
+
+  @override
+  String get showCostTitle => 'Show cost prices again';
+
+  @override
+  String get showCostHelp =>
+      'Enter the app lock PIN to show cost prices on this device.';
+
+  @override
+  String get useFingerprint => 'Use fingerprint or face';
+
+  @override
+  String get showCostAction => 'Show';
 }

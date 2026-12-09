@@ -12,6 +12,7 @@ class AppPrefs {
     this.scanVibrate = true,
     this.scanAutoZoom = false,
     this.language,
+    this.hideCost = false,
   });
 
   /// `ask` (choose each time), `a4` or `roll80` (80 mm receipt printer).
@@ -28,6 +29,12 @@ class AppPrefs {
   /// `en`, `bn`, or null to follow the phone's language.
   final String? language;
 
+  /// "কেনা দাম লুকান" (plan step 4ঙ): on this device no cost price, profit
+  /// or stock value shows anywhere except the purchase screens, for whoever
+  /// is signed in. Per device so the counter phone can keep it hidden while
+  /// the owner's own phone shows it; turning it off asks for the app lock.
+  final bool hideCost;
+
   AppPrefs copyWith({
     String? invoiceFormat,
     bool? scanSound,
@@ -35,6 +42,7 @@ class AppPrefs {
     bool? scanAutoZoom,
     String? language,
     bool systemLanguage = false,
+    bool? hideCost,
   }) =>
       AppPrefs(
         invoiceFormat: invoiceFormat ?? this.invoiceFormat,
@@ -42,6 +50,7 @@ class AppPrefs {
         scanVibrate: scanVibrate ?? this.scanVibrate,
         scanAutoZoom: scanAutoZoom ?? this.scanAutoZoom,
         language: systemLanguage ? null : (language ?? this.language),
+        hideCost: hideCost ?? this.hideCost,
       );
 }
 
@@ -51,6 +60,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
   static const _kScanVibrate = 'pref.scanVibrate';
   static const _kScanAutoZoom = 'pref.scanAutoZoom';
   static const _kLanguage = 'pref.language';
+  static const _kHideCost = 'pref.hideCost';
 
   @override
   AppPrefs build() {
@@ -61,6 +71,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
       scanVibrate: prefs.getBool(_kScanVibrate) ?? true,
       scanAutoZoom: prefs.getBool(_kScanAutoZoom) ?? false,
       language: prefs.getString(_kLanguage),
+      hideCost: prefs.getBool(_kHideCost) ?? false,
     );
   }
 
@@ -93,9 +104,31 @@ class AppPrefsController extends Notifier<AppPrefs> {
       await prefs.setString(_kLanguage, code);
     }
   }
+
+  /// Callers ask for the app lock before turning it off ([confirmShowCost]).
+  Future<void> setHideCost(bool on) async {
+    state = state.copyWith(hideCost: on);
+    await ref.read(preferencesProvider).setBool(_kHideCost, on);
+  }
 }
 
 final appPrefsProvider = NotifierProvider<AppPrefsController, AppPrefs>(AppPrefsController.new);
+
+/// Whether cost prices, profit and stock value show on this screen: the
+/// role must be allowed them (`viewPurchasePrice`, which the server enforces
+/// too) and this device must not hide them (plan step 4ঙ). Every screen
+/// except the purchase ones asks this instead of reading the role alone.
+final showCostProvider = Provider<bool>((ref) {
+  final allowed = ref.watch(storeProvider.select((store) => store?.viewPurchasePrice ?? false));
+  return allowed && !ref.watch(appPrefsProvider.select((p) => p.hideCost));
+});
+
+/// The role may see cost, but this device hides it: the reports say so, and
+/// the till warns about a price below cost without showing the number.
+final costHiddenProvider = Provider<bool>((ref) {
+  final allowed = ref.watch(storeProvider.select((store) => store?.viewPurchasePrice ?? false));
+  return allowed && ref.watch(appPrefsProvider.select((p) => p.hideCost));
+});
 
 /// The app locale: the chosen language, else the phone's when it is Bangla.
 final localeProvider = Provider<Locale?>((ref) {

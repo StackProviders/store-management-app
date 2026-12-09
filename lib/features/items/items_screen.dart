@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/shell.dart';
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -362,7 +363,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                           final row = ListRowCard(
                             child: ItemTile(
                               item: items[index],
-                              showCost: store?.viewPurchasePrice ?? false,
+                              showCost: ref.watch(showCostProvider),
                               showAlertLevel: isProduct && (f.stock?.isShortage ?? false),
                             ),
                           );

@@ -789,7 +789,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? warranty = line.warrantyLabel;
     final customControllers = {for (final f in _settings.customFields) f: TextEditingController(text: line.customFields[f.name] ?? '')};
     final maxPrice = line.item.maxSalePrice;
-    final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
+    final showCost = ref.read(showCostProvider);
+    final costHidden = ref.read(costHiddenProvider);
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -804,7 +805,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _LineItemInfo(line: line, price: price, showCost: showCost),
+                  _LineItemInfo(line: line, price: price, showCost: showCost, costHidden: costHidden),
                   const SizedBox(height: Insets.lg),
                   MoneyField(
                     controller: price,
@@ -1850,12 +1851,16 @@ class _LineCard extends ConsumerWidget {
 /// to — owner and manager. A seller's catalog does not carry a purchase price
 /// at all (the API omits the field), so [showCost] is a second lock on a door
 /// the server already holds shut.
+///
+/// [costHidden]: the role may see cost but this device hides it (plan step
+/// 4ঙ). A price below cost still gets the warning, without the figures.
 class _LineItemInfo extends StatelessWidget {
-  const _LineItemInfo({required this.line, required this.price, required this.showCost});
+  const _LineItemInfo({required this.line, required this.price, required this.showCost, this.costHidden = false});
 
   final CartLine line;
   final TextEditingController price;
   final bool showCost;
+  final bool costHidden;
 
   @override
   Widget build(BuildContext context) {
@@ -1902,7 +1907,22 @@ class _LineItemInfo extends StatelessWidget {
             valueListenable: price,
             builder: (context, value, _) => _CostCard(cost: cost, unitPrice: parseMoney(value.text)),
           ),
-        ],
+        ] else if (costHidden && cost > 0)
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: price,
+            builder: (context, value, _) => roundMoney(parseMoney(value.text) - cost) < 0
+                ? Padding(
+                    padding: const EdgeInsets.only(top: Insets.md),
+                    child: Row(
+                      children: [
+                        Icon(AppIcons.warning, size: 16, color: context.status.danger),
+                        const SizedBox(width: Insets.xs),
+                        Expanded(child: Text(context.l10n.belowCost, style: context.text.bodySmall?.copyWith(color: context.status.danger))),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
       ],
     );
   }

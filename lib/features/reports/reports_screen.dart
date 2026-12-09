@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
@@ -68,7 +69,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Future<void> _export(Json report) async {
     final summary = report.obj('summary');
     final range = report.obj('range');
-    final canProfit = report.boolean('canViewProfit');
+    // Hidden on this device (plan step 4ঙ): the file leaves profit out too.
+    final canProfit = report.boolean('canViewProfit') && !ref.read(costHiddenProvider);
     String esc(Object value) {
       // Numbers as a spreadsheet reads them: 1250, 42.5, 1.125 (never 1250.0).
       final text = value is num ? jsonNumber(value, places: 3).toString() : value.toString();
@@ -235,22 +237,36 @@ class _SeeAll extends StatelessWidget {
       );
 }
 
-class _ReportBody extends StatelessWidget {
+class _ReportBody extends ConsumerWidget {
   const _ReportBody({required this.report, required this.query});
   final Json report;
   final String query;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final summary = report.obj('summary');
     final deltas = report.obj('deltas');
-    final canProfit = report.boolean('canViewProfit');
+    // The owner hid cost on this device (plan step 4ঙ): no profit anywhere,
+    // and a line saying why, so its absence doesn't read as a lost figure.
+    final costHidden = report.boolean('canViewProfit') && ref.watch(costHiddenProvider);
+    final canProfit = report.boolean('canViewProfit') && !costHidden;
     final trend = report.objList('trend');
     final l10n = context.l10n;
     String delta(String key) => deltas.containsKey(key) ? l10n.vsPrevious(formatPercent(deltas.dbl(key))) : '';
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
       children: [
+        if (costHidden)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.sm),
+            child: Row(
+              children: [
+                Icon(AppIcons.hidden, size: 16, color: context.palette.muted),
+                const SizedBox(width: Insets.xs),
+                Expanded(child: Text(l10n.costHiddenNote, style: context.text.bodySmall?.copyWith(color: context.palette.muted))),
+              ],
+            ),
+          ),
         LayoutBuilder(builder: (context, c) {
           final w = (c.maxWidth - Insets.sm) / 2;
           return Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [

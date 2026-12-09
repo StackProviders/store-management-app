@@ -2425,5 +2425,12 @@
   "whatsApp": "হোয়াটসঅ্যাপ",
   "whatsAppBusiness": "হোয়াটসঅ্যাপ বিজনেস",
   "whatsAppPick": "কোনটা দিয়ে পাঠাবেন",
-  "whatsAppNotOpened": "হোয়াটসঅ্যাপ খোলা যায়নি।"
+  "whatsAppNotOpened": "হোয়াটসঅ্যাপ খোলা যায়নি।",
+  "hideCost": "কেনা দাম লুকান",
+  "hideCostHelp": "এই যন্ত্রে কেনা দাম, লাভ আর স্টকের মূল্য দেখাবে না; শুধু মাল কেনার পাতায় থাকবে",
+  "costHiddenNote": "কেনা দাম লুকানো আছে",
+  "showCostTitle": "কেনা দাম আবার দেখান",
+  "showCostHelp": "এই যন্ত্রে কেনা দাম দেখাতে অ্যাপ লকের পিন দিন।",
+  "useFingerprint": "আঙুলের ছাপ বা ফেস দিয়ে",
+  "showCostAction": "দেখান"
 }

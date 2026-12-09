@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -104,7 +105,7 @@ class _ItemBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final showCost = store?.viewPurchasePrice ?? false;
+    final showCost = ref.watch(showCostProvider);
     // Claims, units kept for them and the item's warranty: warranty's, shown
     // only while the store gives warranties.
     final warranty = ref.watch(warrantyProvider);

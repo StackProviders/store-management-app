@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/models/models.dart';
-import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -160,7 +160,7 @@ class _SerialTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = serial.state;
     final tone = serialStateTone(state);
-    final showCost = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final showCost = ref.watch(showCostProvider);
     final price = state == 'sold' ? serial.salePrice : (showCost ? serial.purchasePrice : null);
 
     return ListTile(

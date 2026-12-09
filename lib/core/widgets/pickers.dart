@@ -7,6 +7,7 @@ import '../../features/billing/billing_screen.dart';
 import '../../features/visual_search/server_visual_search.dart';
 import '../../features/visual_search/visual_search_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../app_prefs.dart';
 import '../catalog.dart';
 import '../models/models.dart';
 import '../providers.dart';
@@ -253,7 +254,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
     final catalog = ref.watch(catalogProvider);
     final results = catalog.search(_query, type: widget.type, activeOnly: widget.activeOnly);
     final store = ref.watch(storeProvider);
-    final showCost = store?.viewPurchasePrice ?? false;
+    final showCost = ref.watch(showCostProvider);
     final canCreate = widget.allowCreate && (store?.can('items', 'create') ?? false);
     // A name the catalog does not have yet. A scanned code that matched
     // nothing is not a name, so it gets "Create item" only.

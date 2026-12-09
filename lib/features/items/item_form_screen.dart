@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
@@ -118,7 +119,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   @override
   Object? formFingerprint() {
     final store = ref.read(storeProvider);
-    return _payload(store?.itemSettings ?? const ItemSettings(), store?.viewPurchasePrice ?? false);
+    return _payload(store?.itemSettings ?? const ItemSettings(), ref.read(showCostProvider));
   }
 
   Future<void> _load() async {
@@ -354,7 +355,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       return;
     }
     final store = ref.read(storeProvider);
-    final body = _payload(store?.itemSettings ?? const ItemSettings(), store?.viewPurchasePrice ?? false);
+    // With cost hidden on this device the field is not on the form, so the
+    // item keeps the cost it had (a PATCH without `purchasePrice`).
+    final body = _payload(store?.itemSettings ?? const ItemSettings(), ref.read(showCostProvider));
     final api = ref.read(apiClientProvider);
     Json? created;
     final id = await runWithProgress<String?>(
@@ -428,7 +431,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Widget _buildForm(BuildContext context) {
     final store = ref.watch(storeProvider);
     final settings = store?.itemSettings ?? const ItemSettings();
-    final showCost = store?.viewPurchasePrice ?? false;
+    final showCost = ref.watch(showCostProvider);
     // Modules the shop has on (More features); an item that already uses one
     // keeps showing it.
     final variants = store?.isOn('variants') ?? true;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
@@ -96,7 +97,7 @@ class _ReportBreakdownScreenState extends ConsumerState<ReportBreakdownScreen> w
         value: report,
         onRetry: () => ref.invalidate(reportProvider(widget.query)),
         data: (r) {
-          final canProfit = r.boolean('canViewProfit');
+          final canProfit = r.boolean('canViewProfit') && !ref.watch(costHiddenProvider);
           return Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.sm),

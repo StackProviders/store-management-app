@@ -4772,5 +4772,12 @@
   "whatsApp": "WhatsApp",
   "whatsAppBusiness": "WhatsApp Business",
   "whatsAppPick": "Send with",
-  "whatsAppNotOpened": "Couldn't open WhatsApp."
+  "whatsAppNotOpened": "Couldn't open WhatsApp.",
+  "hideCost": "Hide cost prices",
+  "hideCostHelp": "On this device, no cost price, profit or stock value shows, except on purchase screens",
+  "costHiddenNote": "Cost prices are hidden on this device",
+  "showCostTitle": "Show cost prices again",
+  "showCostHelp": "Enter the app lock PIN to show cost prices on this device.",
+  "useFingerprint": "Use fingerprint or face",
+  "showCostAction": "Show"
 }

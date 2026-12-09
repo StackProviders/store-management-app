@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
 import '../../core/device_caps.dart';
 import '../../core/models/models.dart';
@@ -49,7 +50,7 @@ Future<Item?> findItemByPhotoOnServer(BuildContext context, WidgetRef ref) async
     showInfo(context, context.l10n.noSimilarItems);
     return null;
   }
-  final showCost = ref.read(storeProvider)?.viewPurchasePrice ?? false;
+  final showCost = ref.read(showCostProvider);
   return showModalBottomSheet<Item>(
     context: context,
     isScrollControlled: true,

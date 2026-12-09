@@ -449,6 +449,20 @@ class AppSettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
+              // Plan step 4ঙ: per device, for a role that sees cost at all.
+              // Hiding is one tap; showing again asks for the app lock.
+              if (ref.watch(storeProvider.select((store) => store?.viewPurchasePrice ?? false)))
+                SettingsSwitchRow(
+                  icon: AppIcons.hidden,
+                  iconColor: context.status.warning,
+                  title: l10n.hideCost,
+                  subtitle: l10n.hideCostHelp,
+                  value: prefs.hideCost,
+                  onChanged: (hide) async {
+                    if (!hide && !await confirmShowCost(context, ref)) return;
+                    await ref.read(appPrefsProvider.notifier).setHideCost(hide);
+                  },
+                ),
             ],
           ),
           // Moved here from More, where it sat beside the notification list

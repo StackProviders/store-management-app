@@ -310,7 +310,7 @@ class _SaleBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final white70 = Colors.white.withValues(alpha: 0.75);
-    final showProfit = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final showProfit = ref.watch(showCostProvider);
     final canAddItems = ref.watch(storeProvider)?.can('items', 'create') ?? false;
     final warranty = ref.watch(warrantyProvider);
     return ListView(

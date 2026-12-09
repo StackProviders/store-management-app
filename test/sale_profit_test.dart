@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/providers.dart';
@@ -28,8 +29,12 @@ Map<String, Object?> _row({Object? profit = 4000}) => {
     };
 
 Future<void> _pumpTile(WidgetTester tester, Sale sale, {required String role}) async {
+  // Whether this phone hides cost (plan step 4ঙ) lives in its preferences.
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(ProviderScope(
     overrides: [
+      preferencesProvider.overrideWithValue(preferences),
       storeContextProvider.overrideWith(() => FakeStoreContext(demoStore(role: role))),
     ],
     child: MaterialApp(

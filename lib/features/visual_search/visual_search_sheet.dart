@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app/theme.dart';
+import '../../core/app_prefs.dart';
 import '../../core/device_caps.dart';
 import '../../core/models/models.dart';
-import '../../core/providers.dart';
 import '../../core/utils/bytes.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
@@ -555,7 +555,7 @@ class VisualMatchList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final showCost = ref.watch(storeProvider)?.viewPurchasePrice ?? false;
+    final showCost = ref.watch(showCostProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

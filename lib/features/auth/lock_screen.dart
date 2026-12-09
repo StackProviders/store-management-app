@@ -254,3 +254,84 @@ Future<String?> askNewPin(BuildContext context) async {
     ),
   );
 }
+
+/// Asks for the app lock before cost prices show again on this device (plan
+/// step 4ঙ): the counter phone hides them so nobody behind the counter can
+/// switch them back on. With no app lock there is nothing to ask. True when
+/// the lock was opened — fingerprint or face where the phone has it, else
+/// the app's own PIN.
+Future<bool> confirmShowCost(BuildContext context, WidgetRef ref) async {
+  final lock = ref.read(appLockProvider);
+  if (!lock.enabled) return true;
+  final pin = TextEditingController();
+  // Back in the box after a wrong PIN: tapping Show took the focus away.
+  final focus = FocusNode();
+  String? error;
+  var busy = false;
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheet) {
+        final l10n = sheetContext.l10n;
+        Future<void> check() async {
+          if (busy) return;
+          setSheet(() => busy = true);
+          final opened = await ref.read(appLockProvider.notifier).unlockWithPin(pin.text);
+          if (!sheetContext.mounted) return;
+          if (opened) {
+            Navigator.pop(sheetContext, true);
+            return;
+          }
+          pin.clear();
+          setSheet(() {
+            busy = false;
+            error = l10n.wrongPin;
+          });
+          focus.requestFocus();
+        }
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(sheetContext).bottom + Insets.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.showCostTitle, style: sheetContext.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: Insets.sm),
+              Text(l10n.showCostHelp),
+              const SizedBox(height: Insets.lg),
+              TextField(
+                controller: pin,
+                focusNode: focus,
+                autofocus: true,
+                obscureText: true,
+                maxLength: 6,
+                keyboardType: TextInputType.number,
+                inputFormatters: [DigitsInputFormatter.whole],
+                decoration: InputDecoration(labelText: l10n.fourDigitPin, counterText: '', errorText: error),
+                onSubmitted: (_) => check(),
+              ),
+              const SizedBox(height: Insets.xl),
+              FilledButton(onPressed: busy ? null : check, child: Text(l10n.showCostAction)),
+              if (lock.biometricAvailable) ...[
+                const SizedBox(height: Insets.sm),
+                TextButton.icon(
+                  icon: const Icon(AppIcons.fingerprint),
+                  label: Text(l10n.useFingerprint),
+                  onPressed: () async {
+                    final opened = await ref.read(appLockProvider.notifier).unlockWithDevice();
+                    if (opened && sheetContext.mounted) Navigator.pop(sheetContext, true);
+                  },
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    ),
+  );
+  // Not disposed here: the sheet's field may still be animating away. The
+  // PIN sheet above leaves its controllers to the garbage collector too.
+  return ok ?? false;
+}
