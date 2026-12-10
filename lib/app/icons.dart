@@ -157,6 +157,7 @@ abstract final class AppIcons {
   static const IconData savings = IconData(0xea04, fontFamily: _regular); // piggyBank regular
   static const IconData scan = IconData(0xebb6, fontFamily: _regular); // scan regular
   static const IconData search = IconData(0xe30c, fontFamily: _regular); // magnifyingGlass regular
+  static const IconData mic = IconData(0xe326, fontFamily: _regular); // microphone regular
   static const IconData searchOff = IconData(0xe30e, fontFamily: _regular); // magnifyingGlassMinus regular
   static const IconData settings = IconData(0xe272, fontFamily: _regular); // gearSix regular
   static const IconData share = IconData(0xe408, fontFamily: _regular); // shareNetwork regular

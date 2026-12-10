@@ -18,6 +18,7 @@ import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/offline_banner.dart';
 import '../features/auth/app_lock.dart';
+import '../features/home/getting_started.dart' show FirstTimeTips;
 import '../l10n/l10n.dart';
 import 'app_frame.dart';
 import 'router.dart';
@@ -138,7 +139,8 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
         _applyLanguage(context);
         // The desktop sidebar frames every page, so it lives here, above
         // the router, rather than in the tab shell.
-        return AppSystemUi(child: OfflineBanner(child: AppFrame(child: child ?? const SizedBox.shrink())));
+        // A page's one-line tip, the first time it opens (plan step 6, ড২).
+        return AppSystemUi(child: OfflineBanner(child: FirstTimeTips(router: router, child: AppFrame(child: child ?? const SizedBox.shrink()))));
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

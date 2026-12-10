@@ -25,6 +25,7 @@ import '../features/cash_close/cash_close_screens.dart';
 import '../features/catalog/catalog_screens.dart';
 import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
+import '../features/home/getting_started.dart' show PresetItemsScreen;
 import '../features/home/home_screen.dart';
 import '../features/items/item_detail_screen.dart';
 import '../features/items/item_form_screen.dart';
@@ -228,6 +229,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
                 // Plan step 5 modules, before `:id`: expiry (ঠ২), today's price (ঠ৭).
                 _page('expiring', (_) => const ExpiringScreen()),
+                // The shop type's ready-made list (plan step 6, ড১).
+                _page('presets', (_) => const PresetItemsScreen()),
                 _page('daily-price', (_) => const DailyPriceScreen()),
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/serials', (s) => SerialNumbersScreen(itemId: s.pathParameters['id']!)),

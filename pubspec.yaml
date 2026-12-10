@@ -46,6 +46,8 @@ dependencies:
   quick_actions: ^1.1.1
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  # Voice search with the phone's own recognizer (plan step 6, ড৩).
+  speech_to_text: ^7.3.0
   url_launcher: ^6.3.3
   uuid: ^4.6.0
 

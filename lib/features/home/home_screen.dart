@@ -28,6 +28,7 @@ import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import '../transfers/transfer_cards.dart';
 import '../transfers/transfer_models.dart' show transferSummaryProvider;
+import 'getting_started.dart' show SetupChecklistCard, simpleModeProvider;
 import 'home_tiles.dart';
 
 /// Today on one page, for the person looking: the whole shop for the owner,
@@ -99,6 +100,7 @@ class _SimpleHome extends ConsumerWidget {
     final l10n = context.l10n;
     // Staff see their own day (decision of round 3): "You took", not "Cash in".
     final mine = !store.can('report', 'read');
+    final simple = ref.watch(simpleModeProvider);
     final sold = summary?.money('netSalesAmount', summary.money('totalSalesAmount'));
     final chips = summary == null
         ? _pendingChips(l10n)
@@ -130,18 +132,25 @@ class _SimpleHome extends ConsumerWidget {
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
-            // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
-            const IncomingGoodsBar(),
-            // Every shop of the group, today: the main store's owner (plan step 5ক).
-            const AllShopsHomeCard(),
+            // A new shop's five first steps (plan step 6, ড২).
+            SetupChecklistCard(store: store),
+            // Simple mode keeps selling, dues, buying, expenses and today (plan step 6, ড৪).
+            if (!simple) ...[
+              // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
+              const IncomingGoodsBar(),
+              // Every shop of the group, today: the main store's owner (plan step 5ক).
+              const AllShopsHomeCard(),
+            ],
             const SizedBox(height: Insets.lg),
             _ShopTiles(store: store),
-            // Count the drawer (plan step 4গ).
-            const CashCloseHomeCard(),
-            // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
-            const ExpiringCard(),
-            const _WarrantyServiceCard(),
-            if (store.can('items', 'read')) const _StockShortcuts(),
+            if (!simple) ...[
+              // Count the drawer (plan step 4গ).
+              const CashCloseHomeCard(),
+              // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
+              const ExpiringCard(),
+              const _WarrantyServiceCard(),
+              if (store.can('items', 'read')) const _StockShortcuts(),
+            ],
             if (today.hasError && today.value == null)
               Padding(
                 padding: const EdgeInsets.only(top: Insets.lg),
@@ -263,7 +272,7 @@ class _ShopTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final tiles = HomeTile.forStore(store);
+    final tiles = HomeTile.forStore(store, simple: ref.watch(simpleModeProvider));
     void open(HomeTile tile) {
       // The dues book is the Parties tab on its Customers list: who owes.
       if (tile.id == 'khata') ref.read(partiesTabTypeProvider.notifier).set('customer');

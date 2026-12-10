@@ -220,6 +220,9 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
               position: PopupMenuPosition.under,
               onSelected: (route) => context.push(route),
               itemBuilder: (context) => [
+                // The shop type's ready-made list (plan step 6, ড১).
+                if (store?.can('items', 'create') ?? false)
+                  PopupMenuItem(value: '/items/presets', child: MenuRow(icon: AppIcons.addItem, label: l10n.presetFromList)),
                 PopupMenuItem(value: '/categories', child: MenuRow(icon: AppIcons.category, label: l10n.categories)),
                 PopupMenuItem(value: '/units', child: MenuRow(icon: AppIcons.units, label: l10n.units)),
                 if (store?.can('items', 'update') ?? false)
@@ -270,6 +273,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
         Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
           child: SearchField(
+            voice: true,
             controller: f.search,
             hint: l10n.searchNameOrCode,
             onChanged: (v) => setState(() => f.query = v),
@@ -390,6 +394,10 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
       icon: AppIcons.items,
       title: filtered ? l10n.noMatch : (isProduct ? l10n.noProductsYet : l10n.noServicesYet),
       message: filtered ? null : (isProduct ? l10n.addFirstProduct : l10n.addFirstService),
+      // No products yet: the shop type's ready-made list (plan step 6, ড১).
+      action: !filtered && isProduct && (ref.watch(storeProvider)?.can('items', 'create') ?? false)
+          ? FilledButton.icon(onPressed: () => context.push('/items/presets'), icon: const Icon(AppIcons.addItem), label: Text(l10n.presetFromList))
+          : null,
     );
   }
 }

@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
+import 'feedback.dart';
+
+/// Plan step 6 (answer ড৩): search by voice with the phone's own recognizer
+/// (it needs the internet on most phones). Bangla or English; the sheet
+/// starts in the app's language and switches with one tap.
+final SpeechToText _speech = SpeechToText();
+bool? _ready;
+
+Future<bool> _init() async => _ready ??= await _speech.initialize(onError: (_) {}).catchError((Object _) => false);
+
+class VoiceSearchButton extends StatelessWidget {
+  const VoiceSearchButton({super.key, required this.onText});
+  final ValueChanged<String> onText;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.voiceSearch,
+      icon: const Icon(AppIcons.mic),
+      onPressed: () async {
+        if (!await _init()) {
+          if (context.mounted) showInfo(context, context.l10n.voiceUnavailable);
+          return;
+        }
+        if (!context.mounted) return;
+        final text = await showModalBottomSheet<String>(context: context, builder: (_) => const _ListenSheet());
+        if (text != null && text.trim().isNotEmpty) onText(text.trim());
+      },
+    );
+  }
+}
+
+class _ListenSheet extends StatefulWidget {
+  const _ListenSheet();
+
+  @override
+  State<_ListenSheet> createState() => _ListenSheetState();
+}
+
+class _ListenSheetState extends State<_ListenSheet> {
+  String _words = '';
+  late bool _bangla = Localizations.localeOf(context).languageCode == 'bn';
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      unawaited(_listen());
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_speech.cancel());
+    super.dispose();
+  }
+
+  Future<String?> _locale() async {
+    final locales = await _speech.locales();
+    final want = _bangla ? 'bn' : 'en';
+    return locales.where((l) => l.localeId.toLowerCase().startsWith(want)).firstOrNull?.localeId ?? (_bangla ? 'bn_BD' : 'en_US');
+  }
+
+  Future<void> _listen() async {
+    await _speech.cancel();
+    final locale = await _locale();
+    if (!mounted) return;
+    setState(() => _words = '');
+    await _speech.listen(
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() => _words = result.recognizedWords);
+        if (result.finalResult) Navigator.pop(context, result.recognizedWords);
+      },
+      listenOptions: SpeechListenOptions(localeId: locale, listenMode: ListenMode.search, partialResults: true, cancelOnError: true, listenFor: const Duration(seconds: 15)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(Insets.xl),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(AppIcons.mic, size: 48, color: context.colors.primary),
+          const SizedBox(height: Insets.md),
+          Text(_words.isEmpty ? l10n.voiceSpeakNow : _words, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: Insets.lg),
+          SegmentedButton<bool>(
+            segments: const [ButtonSegment(value: true, label: Text('বাংলা')), ButtonSegment(value: false, label: Text('English'))],
+            selected: {_bangla},
+            onSelectionChanged: (s) {
+              setState(() => _bangla = s.first);
+              unawaited(_listen());
+            },
+          ),
+          const SizedBox(height: Insets.md),
+          TextButton(onPressed: () => Navigator.pop(context, _words), child: Text(l10n.done)),
+        ]),
+      ),
+    );
+  }
+}

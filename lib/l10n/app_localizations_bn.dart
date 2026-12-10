@@ -9150,4 +9150,123 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsReminder => 'SMS';
+
+  @override
+  String get simpleMode => 'সহজ মোড';
+
+  @override
+  String get simpleModeOnHint =>
+      'এই ফোনে শুধু বিক্রি, বাকি, মাল কেনা, খরচ আর আজকের হিসাব দেখাচ্ছে।';
+
+  @override
+  String get simpleModeOffHint =>
+      'সব দেখাচ্ছে। চালু করলে শুধু রোজকার কাজ থাকবে।';
+
+  @override
+  String setupChecklistTitle(String done, String total) {
+    return 'শুরু করুন: $totalটির $doneটি হয়েছে';
+  }
+
+  @override
+  String get setupStepItems => 'পণ্য যোগ করুন';
+
+  @override
+  String get setupStepSale => 'প্রথম বিক্রি করুন';
+
+  @override
+  String get setupStepStaff => 'কর্মচারী যোগ করুন';
+
+  @override
+  String get setupStepPrinter => 'প্রিন্টার যুক্ত করুন';
+
+  @override
+  String get setupStepCredit => 'একবার বাকিতে বিক্রি করুন';
+
+  @override
+  String get gotIt => 'ঠিক আছে';
+
+  @override
+  String get tipPresets =>
+      'আপনার দোকানে যা আছে টিক দিন; দাম আর স্টক পরে প্রতিটি পণ্যে বসাবেন।';
+
+  @override
+  String get tipItemForm =>
+      'শুধু নাম লাগবেই; দাম, স্টক আর বাকি সব পরে দিলেও চলবে।';
+
+  @override
+  String get tipPurchaseForm =>
+      'সাপ্লায়ার বেছে যা এসেছে যোগ করুন; সংরক্ষণ করলে স্টক বাড়বে।';
+
+  @override
+  String get tipPaymentForm => 'কাস্টমার আর টাকা দিন; তাঁর বাকি থেকে কমে যাবে।';
+
+  @override
+  String get tipExpenseForm =>
+      'ভাড়া, বিল, চা: এখানে প্রতিটি খরচ লিখলে লাভের হিসাব ঠিক থাকে।';
+
+  @override
+  String get tipPos =>
+      'নাম লিখুন বা বারকোড স্ক্যান করুন, তারপর টাকা নিয়ে সংরক্ষণ করুন।';
+
+  @override
+  String get tipItems => 'পণ্যে চাপ দিলে স্টক আর ইতিহাস; + দিয়ে নতুন পণ্য।';
+
+  @override
+  String get tipSales => 'সব মেমো এখানে; চাপ দিয়ে ছাপুন, পাঠান বা ফেরত নিন।';
+
+  @override
+  String get tipParties =>
+      'কাস্টমার আর সাপ্লায়ার, কার কত বাকি; চাপ দিয়ে টাকা নিন।';
+
+  @override
+  String get tipPurchases =>
+      'যে মাল কিনেছেন; প্রতিটি চালান লিখলে স্টক ঠিক থাকে।';
+
+  @override
+  String get tipExpenses => 'দোকানের খরচ, দিন আর ধরন অনুযায়ী।';
+
+  @override
+  String get tipReports => 'যে কোনো দিন বা মাসের বিক্রি, লাভ আর বাকি।';
+
+  @override
+  String get tipPayments =>
+      'কাস্টমারের কাছ থেকে নেওয়া আর সাপ্লায়ারকে দেওয়া টাকা।';
+
+  @override
+  String get tipCashClose => 'দিন শেষে ক্যাশ গুনুন; কত থাকার কথা অ্যাপ দেখাবে।';
+
+  @override
+  String get presetTitle => 'তৈরি তালিকা';
+
+  @override
+  String get presetHint =>
+      'আপনার ধরনের দোকানের জনপ্রিয় পণ্য। টিক দিয়ে যোগ করুন; দাম আর স্টক পরে বসাবেন।';
+
+  @override
+  String get presetFromList => 'তৈরি তালিকা থেকে যোগ';
+
+  @override
+  String get presetAlreadyAdded => 'আগেই যোগ করা আছে';
+
+  @override
+  String presetAddCount(String count) {
+    return '$countটি পণ্য যোগ করুন';
+  }
+
+  @override
+  String presetAdded(String count) {
+    return '$countটি পণ্য যোগ হলো; এবার দাম বসান';
+  }
+
+  @override
+  String get tickAll => 'সব টিক';
+
+  @override
+  String get voiceSearch => 'বলে খুঁজুন';
+
+  @override
+  String get voiceSpeakNow => 'এবার বলুন…';
+
+  @override
+  String get voiceUnavailable => 'এই ফোনে বলে খোঁজা যাচ্ছে না';
 }

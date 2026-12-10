@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../models/models.dart';
 import 'common.dart';
+import 'voice_search.dart';
 
 typedef PageFetcher<T> = Future<PageResult<T>> Function(int offset, int limit);
 
@@ -293,9 +294,13 @@ class SearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.onSubmitted,
+    this.voice = false,
   });
 
   final ValueChanged<String> onChanged;
+
+  /// A mic for searching by voice (plan step 6, ড৩).
+  final bool voice;
   final String? hint;
   final String initial;
   final bool autofocus;
@@ -373,6 +378,14 @@ class _SearchFieldState extends State<SearchField> {
                 onPressed: () {
                   _controller.clear();
                   _changed('');
+                },
+              ),
+            if (widget.voice && _controller.text.isEmpty)
+              VoiceSearchButton(
+                onText: (text) {
+                  _controller.text = text;
+                  _debounce?.cancel();
+                  widget.onChanged(text);
                 },
               ),
             ?widget.trailing,

@@ -15469,6 +15469,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SMS'**
   String get smsReminder;
+
+  /// No description provided for @simpleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple mode'**
+  String get simpleMode;
+
+  /// No description provided for @simpleModeOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.'**
+  String get simpleModeOnHint;
+
+  /// No description provided for @simpleModeOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything shows. Turn on to keep only the daily work.'**
+  String get simpleModeOffHint;
+
+  /// No description provided for @setupChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started: {done} of {total} done'**
+  String setupChecklistTitle(String done, String total);
+
+  /// No description provided for @setupStepItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your products'**
+  String get setupStepItems;
+
+  /// No description provided for @setupStepSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the first sale'**
+  String get setupStepSale;
+
+  /// No description provided for @setupStepStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a staff member'**
+  String get setupStepStaff;
+
+  /// No description provided for @setupStepPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a printer'**
+  String get setupStepPrinter;
+
+  /// No description provided for @setupStepCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell on credit once'**
+  String get setupStepCredit;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @tipPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what your shop sells; set prices and stock later on each product.'**
+  String get tipPresets;
+
+  /// No description provided for @tipItemForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the name is a must; price, stock and the rest can come later.'**
+  String get tipItemForm;
+
+  /// No description provided for @tipPurchaseForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the supplier, add what came in; stock goes up when you save.'**
+  String get tipPurchaseForm;
+
+  /// No description provided for @tipPaymentForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the customer and the amount; it comes off their due.'**
+  String get tipPaymentForm;
+
+  /// No description provided for @tipExpenseForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, bills, tea: every taka spent here keeps the profit true.'**
+  String get tipExpenseForm;
+
+  /// No description provided for @tipPos.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name or scan a barcode, then take the money and save.'**
+  String get tipPos;
+
+  /// No description provided for @tipItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a product for its stock and history; + adds a new one.'**
+  String get tipItems;
+
+  /// No description provided for @tipSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Every memo is here; tap one to print, share or take a return.'**
+  String get tipSales;
+
+  /// No description provided for @tipParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers and suppliers with what each owes; tap to take money.'**
+  String get tipParties;
+
+  /// No description provided for @tipPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock you bought; record each delivery so stock stays right.'**
+  String get tipPurchases;
+
+  /// No description provided for @tipExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent on the shop, by day and kind.'**
+  String get tipExpenses;
+
+  /// No description provided for @tipReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, profit and dues for any day or month.'**
+  String get tipReports;
+
+  /// No description provided for @tipPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Money taken from customers and paid to suppliers.'**
+  String get tipPayments;
+
+  /// No description provided for @tipCashClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the drawer at day\'s end; the app shows what should be there.'**
+  String get tipCashClose;
+
+  /// No description provided for @presetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made list'**
+  String get presetTitle;
+
+  /// No description provided for @presetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular products for your kind of shop. Tick to add; prices and stock you set later.'**
+  String get presetHint;
+
+  /// No description provided for @presetFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from ready-made list'**
+  String get presetFromList;
+
+  /// No description provided for @presetAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your products'**
+  String get presetAlreadyAdded;
+
+  /// No description provided for @presetAddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} products'**
+  String presetAddCount(String count);
+
+  /// No description provided for @presetAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products added; set their prices'**
+  String presetAdded(String count);
+
+  /// No description provided for @tickAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick all'**
+  String get tickAll;
+
+  /// No description provided for @voiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by voice'**
+  String get voiceSearch;
+
+  /// No description provided for @voiceSpeakNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak now…'**
+  String get voiceSpeakNow;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search isn\'t available on this phone'**
+  String get voiceUnavailable;
 }
 
 class _AppLocalizationsDelegate

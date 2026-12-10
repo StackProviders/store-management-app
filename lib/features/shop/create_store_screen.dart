@@ -14,6 +14,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/premium.dart';
 import '../../core/widgets/readable_width.dart';
 import '../../l10n/l10n.dart';
+import '../home/getting_started.dart' show simpleModeProvider;
 import 'shop_type_widgets.dart';
 
 /// Opening a shop in three steps (plan step 1): its name and phone, what kind
@@ -80,6 +81,8 @@ class _CreateStoreScreenState extends ConsumerState<CreateStoreScreen> {
         _storeId = created.id;
         final stores = [...ref.read(sessionProvider).stores, created];
         await ref.read(sessionProvider.notifier).setStores(stores, select: created.id);
+        // A shop opened on this phone starts in simple mode (plan step 6, ড৪).
+        await ref.read(simpleModeProvider.notifier).set(true);
       } else {
         // Back from the last step with another type: the store is there.
         await saveShopType(ref, type);
@@ -113,7 +116,7 @@ class _CreateStoreScreenState extends ConsumerState<CreateStoreScreen> {
                     children: [
                       _DetailsStep(form: _form, name: _name, phone: _phone, onNext: _nextFromDetails),
                       _TypeStep(selected: _type, onPick: _pickType),
-                      _ReadyStep(onChangeType: () => _goTo(1), onStart: () => context.go('/home')),
+                      _ReadyStep(onChangeType: () => _goTo(1), onStart: () => context.go('/home'), onPresets: () => context.go('/items/presets')),
                     ],
                   ),
                 ),
@@ -244,10 +247,11 @@ class _TypeStep extends StatelessWidget {
 
 /// What the new shop has on, as the server set it up.
 class _ReadyStep extends ConsumerWidget {
-  const _ReadyStep({required this.onChangeType, required this.onStart});
+  const _ReadyStep({required this.onChangeType, required this.onStart, required this.onPresets});
 
   final VoidCallback onChangeType;
   final VoidCallback onStart;
+  final VoidCallback onPresets;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -287,9 +291,17 @@ class _ReadyStep extends ConsumerWidget {
         const SizedBox(height: Insets.md),
         Text(l10n.setupLaterHint, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
         const SizedBox(height: Insets.xxl),
+        // The type's ready-made product list (plan step 6, ড১).
         FilledButton.icon(
-          onPressed: onStart,
+          onPressed: onPresets,
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          icon: const Icon(AppIcons.addItem),
+          label: Text(l10n.presetFromList),
+        ),
+        const SizedBox(height: Insets.sm),
+        OutlinedButton.icon(
+          onPressed: onStart,
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           icon: const Icon(AppIcons.check),
           label: Text(l10n.openShop),
         ),

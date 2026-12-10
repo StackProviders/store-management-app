@@ -192,6 +192,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
         Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
           child: SearchField(
+            voice: true,
             hint: ref.watch(storeProvider)?.partySettings == null ? l10n.searchNameOrPhone : l10n.searchPartyHint,
             onChanged: (v) => setState(() => _search[index] = v),
             // In the box rather than at the end of the chips, where a phone

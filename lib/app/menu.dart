@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../features/billing/billing_screen.dart';
+import '../features/home/getting_started.dart' show simpleMenuRoutes, simpleModeProvider;
 import '../features/online_orders/online_order_screens.dart';
 import '../l10n/l10n.dart';
 import 'theme.dart';
@@ -71,6 +72,8 @@ const _orange = Color(0xFFEA580C);
 /// phones and tablets, and the desktop sidebar lists it up top.
 List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
   final store = ref.watch(storeProvider);
+  // Simple mode keeps buying, money, expenses and reports (plan step 6, ড৪).
+  final simple = ref.watch(simpleModeProvider);
   // Warranty's three pages exist only while the store gives warranties.
   final warranty = ref.watch(warrantyProvider);
   final pendingOrders = ref.watch(pendingOrdersProvider).value ?? 0;
@@ -143,7 +146,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
 
   return [
     for (final group in groups)
-      if (group.entries.where((e) => e.allowedFor(store)).toList() case final visible when visible.isNotEmpty)
+      if (group.entries.where((e) => e.allowedFor(store) && (!simple || group.settings || simpleMenuRoutes.contains(e.route))).toList() case final visible when visible.isNotEmpty)
         MenuGroup(group.label, visible, settings: group.settings),
   ];
 }

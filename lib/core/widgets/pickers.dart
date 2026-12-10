@@ -67,7 +67,7 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-          child: SearchField(hint: context.l10n.searchByName, autofocus: true, onChanged: (v) => setState(() => _search = v)),
+          child: SearchField(voice: true, hint: context.l10n.searchByName, autofocus: true, onChanged: (v) => setState(() => _search = v)),
         ),
         const SizedBox(height: Insets.sm),
         Expanded(
@@ -279,6 +279,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
           child: SearchField(
+            voice: true,
             controller: _controller,
             focusNode: _focus,
             hint: context.l10n.nameOrCode,

@@ -126,6 +126,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SearchField(
+              voice: true,
               controller: _searchController,
               hint: l10n.searchSalesHint,
               onChanged: _searchChanged,

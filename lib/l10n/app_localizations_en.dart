@@ -9376,4 +9376,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsReminder => 'SMS';
+
+  @override
+  String get simpleMode => 'Simple mode';
+
+  @override
+  String get simpleModeOnHint =>
+      'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.';
+
+  @override
+  String get simpleModeOffHint =>
+      'Everything shows. Turn on to keep only the daily work.';
+
+  @override
+  String setupChecklistTitle(String done, String total) {
+    return 'Get started: $done of $total done';
+  }
+
+  @override
+  String get setupStepItems => 'Add your products';
+
+  @override
+  String get setupStepSale => 'Make the first sale';
+
+  @override
+  String get setupStepStaff => 'Add a staff member';
+
+  @override
+  String get setupStepPrinter => 'Connect a printer';
+
+  @override
+  String get setupStepCredit => 'Sell on credit once';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get tipPresets =>
+      'Tick what your shop sells; set prices and stock later on each product.';
+
+  @override
+  String get tipItemForm =>
+      'Only the name is a must; price, stock and the rest can come later.';
+
+  @override
+  String get tipPurchaseForm =>
+      'Pick the supplier, add what came in; stock goes up when you save.';
+
+  @override
+  String get tipPaymentForm =>
+      'Pick the customer and the amount; it comes off their due.';
+
+  @override
+  String get tipExpenseForm =>
+      'Rent, bills, tea: every taka spent here keeps the profit true.';
+
+  @override
+  String get tipPos =>
+      'Type a name or scan a barcode, then take the money and save.';
+
+  @override
+  String get tipItems =>
+      'Tap a product for its stock and history; + adds a new one.';
+
+  @override
+  String get tipSales =>
+      'Every memo is here; tap one to print, share or take a return.';
+
+  @override
+  String get tipParties =>
+      'Customers and suppliers with what each owes; tap to take money.';
+
+  @override
+  String get tipPurchases =>
+      'Stock you bought; record each delivery so stock stays right.';
+
+  @override
+  String get tipExpenses => 'Money spent on the shop, by day and kind.';
+
+  @override
+  String get tipReports => 'Sales, profit and dues for any day or month.';
+
+  @override
+  String get tipPayments => 'Money taken from customers and paid to suppliers.';
+
+  @override
+  String get tipCashClose =>
+      'Count the drawer at day\'s end; the app shows what should be there.';
+
+  @override
+  String get presetTitle => 'Ready-made list';
+
+  @override
+  String get presetHint =>
+      'Popular products for your kind of shop. Tick to add; prices and stock you set later.';
+
+  @override
+  String get presetFromList => 'Add from ready-made list';
+
+  @override
+  String get presetAlreadyAdded => 'Already in your products';
+
+  @override
+  String presetAddCount(String count) {
+    return 'Add $count products';
+  }
+
+  @override
+  String presetAdded(String count) {
+    return '$count products added; set their prices';
+  }
+
+  @override
+  String get tickAll => 'Tick all';
+
+  @override
+  String get voiceSearch => 'Search by voice';
+
+  @override
+  String get voiceSpeakNow => 'Speak now…';
+
+  @override
+  String get voiceUnavailable => 'Voice search isn\'t available on this phone';
 }

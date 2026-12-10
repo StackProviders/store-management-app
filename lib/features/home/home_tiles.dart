@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../l10n/app_localizations.dart';
+import 'getting_started.dart' show simpleHomeTiles;
 
 /// One button on Home's grid (plan step 1, StockDesk's approved home): three
 /// every shop has, the shop type's own two, then "আরও". Everything else is
@@ -102,7 +103,9 @@ class HomeTile {
   }
 
   /// Home's tiles for this store and role, at most five ("আরও" comes after).
-  static List<HomeTile> forStore(StoreContext store) {
+  /// [simple]: only dues, buying stock, expenses and today's report (plan step 6, ড৪).
+  static List<HomeTile> forStore(StoreContext store, {bool simple = false}) {
+    if (simple) return [for (final id in simpleHomeTiles) if (byId(id) case final tile? when tile.allowedFor(store)) tile];
     final ids = <String>[..._fixed, ...?store.shopProfile?.def.homeTiles];
     final tiles = <HomeTile>[];
     for (final id in [...ids, ..._fill]) {

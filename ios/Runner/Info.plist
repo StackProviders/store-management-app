@@ -13,6 +13,10 @@
 		<string>en</string>
 		<string>bn</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used to search by voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Speech recognition turns what you say into a search.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera scans barcodes, serial numbers and IMEIs, and takes photos of items, receipts and documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

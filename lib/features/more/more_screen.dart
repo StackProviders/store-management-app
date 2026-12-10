@@ -12,6 +12,7 @@ import '../../core/widgets/readable_width.dart';
 import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
 import '../account/account_screens.dart';
+import '../home/getting_started.dart' show SimpleModeCard;
 import '../sales/unsent_screens.dart' show guardSignOut;
 import '../store/store_screens.dart';
 
@@ -80,6 +81,8 @@ class MoreScreen extends ConsumerWidget {
                   ],
                 ),
               ],
+            // Simple or full, on this phone (plan step 6, ড৪).
+            const SimpleModeCard(),
             const SizedBox(height: Insets.lg),
             AppCard(
               padding: const EdgeInsets.symmetric(vertical: Insets.xs),
