@@ -46,6 +46,7 @@ import '../features/reports/reports_screen.dart';
 import '../features/returns/returns_screens.dart';
 import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
+import '../features/sales/sale_modules.dart' show InstallmentsScreen, SiteStatementScreen;
 import '../features/sales/sales_list_screen.dart';
 import '../features/sales/unsent_screens.dart';
 import '../features/search/search_screen.dart';
@@ -363,6 +364,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // The main store's products and people in its branches (plan step 5গ).
       _page('/branches/prices', (_) => const PriceSyncScreen()),
       _page('/branches/own-items', (_) => const OwnItemsScreen()),
+      // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
+      _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
+      _page('/installments', (_) => const InstallmentsScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.
       _page('/transfers', (_) => const TransfersScreen(), routes: [

@@ -44,6 +44,7 @@ import '../printer/printer_screens.dart' show AutoPrintStatus;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 import 'sale_detail_screen.dart';
+import 'sale_modules.dart' show SitePicker, sitesOn;
 import 'unsent_screens.dart' show localInvoice, shareOrPrintUnsent;
 
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
@@ -143,6 +144,9 @@ class PosScreen extends ConsumerStatefulWidget {
 class _PosScreenState extends ConsumerState<PosScreen> {
   final _lines = <CartLine>[];
   Party? _party;
+
+  /// The customer's site this memo is for (plan step 5, ঠ৯).
+  String? _siteId;
   final _walkInName = TextEditingController();
   final _walkInPhone = TextEditingController();
   final _walkInAddress = TextEditingController();
@@ -862,7 +866,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   Future<void> _pickCustomer() async {
     final party = await pickParty(context, type: 'customer', title: context.l10n.customer);
-    if (party != null) setState(() => _party = party);
+    if (party != null) {
+      setState(() {
+        _party = party;
+        _siteId = null;
+      });
+    }
   }
 
   // ── Save ─────────────────────────────────────────────────────────────
@@ -886,6 +895,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         if (_party != null) ...{
           'partyId': _party!.id,
           'partyName': _party!.name,
+          if (!_isEdit && _siteId != null) 'siteId': _siteId,
           // A saved customer with no number gets the one typed at checkout
           // (a sale on credit needs one, plan answer ঘ৬).
           if ((creditPhone ?? _party!.phone) != null) 'customerPhone': creditPhone ?? _party!.phone,
@@ -1398,8 +1408,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       phone: _walkInPhone,
       address: _walkInAddress,
       onPick: _pickCustomer,
-      onClear: () => setState(() => _party = null),
+      onClear: () => setState(() {
+        _party = null;
+        _siteId = null;
+      }),
     );
+    final site = _party != null && !_isEdit && sitesOn(ref.watch(storeProvider))
+        ? SitePicker(partyId: _party!.id, selected: _siteId, onChanged: (v) => setState(() => _siteId = v))
+        : const SizedBox.shrink();
     final additional = Align(
       alignment: AlignmentDirectional.centerStart,
       child: TextButton.icon(
@@ -1467,7 +1483,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.lg, Insets.lg),
-                        children: [customer, const SizedBox(height: Insets.xs), additional, ..._cart(context)],
+                        children: [customer, site, const SizedBox(height: Insets.xs), additional, ..._cart(context)],
                       ),
                     ),
                     bill,
@@ -1484,6 +1500,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
           children: [
             customer,
+            site,
             const SizedBox(height: Insets.md),
             _searchRow(context),
             // The best sellers and the owner's pins, one tap each (plan step 5, ঠ৬).

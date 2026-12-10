@@ -9209,4 +9209,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPriceChanges => 'No changes yet';
+
+  @override
+  String get moduleChallan => 'Delivery challan';
+
+  @override
+  String get moduleChallanDesc =>
+      'A challan for a memo\'s goods (vehicle, driver, address, no prices), and the lorry fare.';
+
+  @override
+  String get moduleSiteDue => 'Customer sites';
+
+  @override
+  String get moduleSiteDueDesc =>
+      'A customer\'s building sites on memos and payments; dues and statements by site.';
+
+  @override
+  String get moduleEmi => 'Installments';
+
+  @override
+  String get moduleEmiDesc =>
+      'Sell on monthly installments: down payment, months, service charge, late ones first.';
+
+  @override
+  String get moduleBarcodeLabel => 'Barcode labels';
+
+  @override
+  String get moduleBarcodeLabelDesc =>
+      'Print price labels with a barcode on an A4 sheet or a Bluetooth printer.';
+
+  @override
+  String get tileChallan => 'Challan';
+
+  @override
+  String get deliveryChallan => 'Delivery challan';
+
+  @override
+  String get vehicleNumber => 'Vehicle';
+
+  @override
+  String get driverName => 'Driver';
+
+  @override
+  String get driverPhone => 'Driver\'s phone';
+
+  @override
+  String get deliveryAddress => 'Delivery address';
+
+  @override
+  String get lorryFare => 'Lorry fare';
+
+  @override
+  String get farePaidByCustomer => 'Customer pays (on the memo)';
+
+  @override
+  String get farePaidByShop => 'Shop\'s expense';
+
+  @override
+  String fareRecorded(String amount, String who) {
+    return 'Fare $amount: $who';
+  }
+
+  @override
+  String get challanSaved => 'Challan saved';
+
+  @override
+  String get serviceChargeLine => 'Installment service charge';
+
+  @override
+  String get site => 'Site';
+
+  @override
+  String get sites => 'Sites';
+
+  @override
+  String get newSite => 'New site';
+
+  @override
+  String get siteName => 'Site name';
+
+  @override
+  String get noSites => 'No sites yet';
+
+  @override
+  String siteMemos(String count, String amount) {
+    return '$count memos · $amount';
+  }
+
+  @override
+  String get noSiteMemos => 'No memos for this site yet';
+
+  @override
+  String get onInstallments => 'On installments';
+
+  @override
+  String get downPayment => 'Down payment';
+
+  @override
+  String get installmentMonths => 'Months';
+
+  @override
+  String firstInstallment(String date) {
+    return 'First: $date';
+  }
+
+  @override
+  String get serviceChargeOptional => 'Service charge (optional)';
+
+  @override
+  String installmentPreview(String months, String monthly, String total) {
+    return '$months × $monthly (total $total)';
+  }
+
+  @override
+  String get startInstallments => 'Start installments';
+
+  @override
+  String get installmentsStarted => 'Installments started';
+
+  @override
+  String get warnNoNid => 'The customer has no NID number';
+
+  @override
+  String get warnNoGuarantor => 'No guarantor';
+
+  @override
+  String get installments => 'Installments';
+
+  @override
+  String get noInstallments => 'No sales on installments';
+
+  @override
+  String installmentProgress(String paid, String months, String monthly) {
+    return '$paid/$months paid · $monthly a month';
+  }
+
+  @override
+  String lateAmount(String amount) {
+    return '$amount late';
+  }
+
+  @override
+  String nextOn(String date) {
+    return 'Next $date';
+  }
+
+  @override
+  String installmentLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get takeInstallment => 'Take installment';
+
+  @override
+  String get installmentTaken => 'Installment received';
+
+  @override
+  String get printLabels => 'Print labels';
+
+  @override
+  String get labelsA4 => 'A4 sheet';
+
+  @override
+  String get labelsBluetooth => 'Label printer';
+
+  @override
+  String get smsReminder => 'SMS';
 }

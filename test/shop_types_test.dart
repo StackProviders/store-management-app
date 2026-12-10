@@ -185,6 +185,8 @@ void main() {
       expect(find.text('Change'), findsOneWidget);
       expect(find.text('SWITCHED ON'), findsOneWidget);
       expect(find.text('CAN BE SWITCHED ON'), findsOneWidget);
+      // The plan step 5 modules make the list longer than the screen.
+      await tester.scrollUntilVisible(find.text('FOR BIGGER SHOPS'), 400, scrollable: find.byType(Scrollable).first);
       expect(find.text('FOR BIGGER SHOPS'), findsOneWidget);
     });
 

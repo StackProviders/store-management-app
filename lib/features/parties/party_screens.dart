@@ -25,6 +25,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../branches/all_shops.dart' show CustomerDueAcrossCard;
+import '../sales/sale_modules.dart' show PartySitesCard;
 import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
@@ -596,6 +597,8 @@ class PartyDetailScreen extends ConsumerWidget {
               PartyPapersSection(party: p, onChanged: () => ref.invalidate(partyDetailProvider(id))),
               PartyDueSmsCard(party: p),
               if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),
+              // A customer's building sites and their dues (plan step 5, ঠ৯).
+              if (p.isCustomer) PartySitesCard(partyId: p.id),
               if (!p.isCustomer && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               activity.when(

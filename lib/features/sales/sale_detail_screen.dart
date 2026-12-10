@@ -20,6 +20,7 @@ import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
+import 'sale_modules.dart' show deliveryChallan, startInstallments;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
@@ -175,6 +176,16 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'printOther', child: MenuRow(icon: AppIcons.document, label: l10n.printOtherWay)),
                 if (sale.value!.customerPhone != null)
                   PopupMenuItem(value: 'call', child: MenuRow(icon: AppIcons.call, label: l10n.callCustomer)),
+                // Plan step 5: the delivery challan (ঠ৮) and installments (ঠ১০).
+                if ((store?.isOn('challan') ?? false) && (store?.can('sales', 'update') ?? false) && !sale.value!.isDraft && !sale.value!.isCancelled)
+                  PopupMenuItem(value: 'delivery', child: MenuRow(icon: AppIcons.transport, label: l10n.deliveryChallan)),
+                if ((store?.isOn('emi') ?? false) &&
+                    (store?.can('sales', 'update') ?? false) &&
+                    sale.value!.partyId != null &&
+                    sale.value!.due > 0 &&
+                    !sale.value!.isDraft &&
+                    !sale.value!.isCancelled)
+                  PopupMenuItem(value: 'installments', child: MenuRow(icon: AppIcons.calendar, label: l10n.onInstallments)),
                 // Cancelling an invoice undoes its returns and warranty claims
                 // too, which is for owners and managers (the server agrees).
                 // Memos are cancelled, never deleted (plan answer ঘ৮).
@@ -230,6 +241,10 @@ class SaleDetailScreen extends ConsumerWidget {
         await shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true);
       case 'printOther':
         await shareOrPrintInvoice(context, ref, '/sales/$id/invoice', print: true, anyPaper: true);
+      case 'delivery':
+        await deliveryChallan(context, ref, sale);
+      case 'installments':
+        await startInstallments(context, ref, sale);
       case 'edit':
         await context.push('/sales/$id/edit');
       case 'return':

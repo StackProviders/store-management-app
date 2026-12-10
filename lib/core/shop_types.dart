@@ -82,6 +82,10 @@ class ModuleDef {
         'loose' => l10n.moduleLoose,
         'quickSale' => l10n.moduleQuickSale,
         'dailyPrice' => l10n.moduleDailyPrice,
+        'challan' => l10n.moduleChallan,
+        'siteDue' => l10n.moduleSiteDue,
+        'emi' => l10n.moduleEmi,
+        'barcodeLabel' => l10n.moduleBarcodeLabel,
         _ => id,
       };
 
@@ -105,6 +109,10 @@ class ModuleDef {
         'loose' => l10n.moduleLooseDesc,
         'quickSale' => l10n.moduleQuickSaleDesc,
         'dailyPrice' => l10n.moduleDailyPriceDesc,
+        'challan' => l10n.moduleChallanDesc,
+        'siteDue' => l10n.moduleSiteDueDesc,
+        'emi' => l10n.moduleEmiDesc,
+        'barcodeLabel' => l10n.moduleBarcodeLabelDesc,
         _ => '',
       };
 }
@@ -145,6 +153,11 @@ abstract final class ShopCatalog {
     ModuleDef('loose', AppIcons.scales),
     ModuleDef('quickSale', AppIcons.bolt),
     ModuleDef('dailyPrice', AppIcons.priceTag),
+    // Plan step 5 (ঠ৮–ঠ১৩).
+    ModuleDef('challan', AppIcons.transport),
+    ModuleDef('siteDue', AppIcons.place),
+    ModuleDef('emi', AppIcons.calendar),
+    ModuleDef('barcodeLabel', AppIcons.barcode),
   ];
 
   static ShopTypeDef type(ShopTypeId id) => types.firstWhere((t) => t.id == id);

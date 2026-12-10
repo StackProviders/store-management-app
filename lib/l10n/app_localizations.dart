@@ -15175,6 +15175,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No changes yet'**
   String get noPriceChanges;
+
+  /// No description provided for @moduleChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery challan'**
+  String get moduleChallan;
+
+  /// No description provided for @moduleChallanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A challan for a memo\'s goods (vehicle, driver, address, no prices), and the lorry fare.'**
+  String get moduleChallanDesc;
+
+  /// No description provided for @moduleSiteDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer sites'**
+  String get moduleSiteDue;
+
+  /// No description provided for @moduleSiteDueDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A customer\'s building sites on memos and payments; dues and statements by site.'**
+  String get moduleSiteDueDesc;
+
+  /// No description provided for @moduleEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get moduleEmi;
+
+  /// No description provided for @moduleEmiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell on monthly installments: down payment, months, service charge, late ones first.'**
+  String get moduleEmiDesc;
+
+  /// No description provided for @moduleBarcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode labels'**
+  String get moduleBarcodeLabel;
+
+  /// No description provided for @moduleBarcodeLabelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Print price labels with a barcode on an A4 sheet or a Bluetooth printer.'**
+  String get moduleBarcodeLabelDesc;
+
+  /// No description provided for @tileChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan'**
+  String get tileChallan;
+
+  /// No description provided for @deliveryChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery challan'**
+  String get deliveryChallan;
+
+  /// No description provided for @vehicleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get vehicleNumber;
+
+  /// No description provided for @driverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get driverName;
+
+  /// No description provided for @driverPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver\'s phone'**
+  String get driverPhone;
+
+  /// No description provided for @deliveryAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get deliveryAddress;
+
+  /// No description provided for @lorryFare.
+  ///
+  /// In en, this message translates to:
+  /// **'Lorry fare'**
+  String get lorryFare;
+
+  /// No description provided for @farePaidByCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer pays (on the memo)'**
+  String get farePaidByCustomer;
+
+  /// No description provided for @farePaidByShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop\'s expense'**
+  String get farePaidByShop;
+
+  /// No description provided for @fareRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Fare {amount}: {who}'**
+  String fareRecorded(String amount, String who);
+
+  /// No description provided for @challanSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan saved'**
+  String get challanSaved;
+
+  /// No description provided for @serviceChargeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment service charge'**
+  String get serviceChargeLine;
+
+  /// No description provided for @site.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get site;
+
+  /// No description provided for @sites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get sites;
+
+  /// No description provided for @newSite.
+  ///
+  /// In en, this message translates to:
+  /// **'New site'**
+  String get newSite;
+
+  /// No description provided for @siteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Site name'**
+  String get siteName;
+
+  /// No description provided for @noSites.
+  ///
+  /// In en, this message translates to:
+  /// **'No sites yet'**
+  String get noSites;
+
+  /// No description provided for @siteMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} memos · {amount}'**
+  String siteMemos(String count, String amount);
+
+  /// No description provided for @noSiteMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'No memos for this site yet'**
+  String get noSiteMemos;
+
+  /// No description provided for @onInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'On installments'**
+  String get onInstallments;
+
+  /// No description provided for @downPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment'**
+  String get downPayment;
+
+  /// No description provided for @installmentMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get installmentMonths;
+
+  /// No description provided for @firstInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'First: {date}'**
+  String firstInstallment(String date);
+
+  /// No description provided for @serviceChargeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Service charge (optional)'**
+  String get serviceChargeOptional;
+
+  /// No description provided for @installmentPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} × {monthly} (total {total})'**
+  String installmentPreview(String months, String monthly, String total);
+
+  /// No description provided for @startInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Start installments'**
+  String get startInstallments;
+
+  /// No description provided for @installmentsStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments started'**
+  String get installmentsStarted;
+
+  /// No description provided for @warnNoNid.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has no NID number'**
+  String get warnNoNid;
+
+  /// No description provided for @warnNoGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'No guarantor'**
+  String get warnNoGuarantor;
+
+  /// No description provided for @installments.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get installments;
+
+  /// No description provided for @noInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales on installments'**
+  String get noInstallments;
+
+  /// No description provided for @installmentProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid}/{months} paid · {monthly} a month'**
+  String installmentProgress(String paid, String months, String monthly);
+
+  /// No description provided for @lateAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} late'**
+  String lateAmount(String amount);
+
+  /// No description provided for @nextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {date}'**
+  String nextOn(String date);
+
+  /// No description provided for @installmentLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String installmentLeft(String amount);
+
+  /// No description provided for @takeInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Take installment'**
+  String get takeInstallment;
+
+  /// No description provided for @installmentTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment received'**
+  String get installmentTaken;
+
+  /// No description provided for @printLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Print labels'**
+  String get printLabels;
+
+  /// No description provided for @labelsA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4 sheet'**
+  String get labelsA4;
+
+  /// No description provided for @labelsBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Label printer'**
+  String get labelsBluetooth;
+
+  /// No description provided for @smsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get smsReminder;
 }
 
 class _AppLocalizationsDelegate

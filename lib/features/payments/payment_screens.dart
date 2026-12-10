@@ -28,6 +28,7 @@ import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
 import '../branches/all_shops.dart' show CustomerDueAcrossCard;
 import '../printer/printer_screens.dart' show printOnBluetooth;
+import '../sales/sale_modules.dart' show SitePicker, sitesOn;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
 
@@ -415,6 +416,9 @@ class PaymentFormScreen extends ConsumerStatefulWidget {
 class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with UnsavedChangesGuard {
   late String _type = widget.type;
   Party? _party;
+
+  /// The customer's site this pays for (plan step 5, ঠ৯).
+  String? _siteId;
   final _amount = TextEditingController();
   final _receipt = TextEditingController();
   final _reference = TextEditingController();
@@ -640,8 +644,10 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
       'imageUrl': _photo.isEmpty ? null : _photo.first,
       // On edit the list replaces the payment's split; it's only sent when it
       // loaded, so a failed load never clears the split by accident.
-      if (_dueLoaded && (_isEdit || allocations.isNotEmpty)) 'allocations': allocations,
+      // A site's payment pays that site's memos, oldest first (the server splits it).
+      if (_dueLoaded && (_isEdit || allocations.isNotEmpty) && _siteId == null) 'allocations': allocations,
       if (!_isEdit) 'clientRef': _clientRef,
+      if (!_isEdit && _siteId != null) 'siteId': _siteId,
     };
     final api = ref.read(apiClientProvider);
     String? paymentId;
@@ -745,6 +751,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
                       if (party != null) {
                         setState(() {
                           _party = party;
+                          _siteId = null;
                           _allocations.clear();
                           if (_amountFollowsInvoices) _amount.clear();
                         });
@@ -773,6 +780,8 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
             ),
           // The same customer's dues in the other shops, and "সব শাখার বাকি নিন" (plan step 5ঘ, ট৫).
           if (_type == 'IN' && _party != null && !_isEdit) CustomerDueAcrossCard(partyId: _party!.id),
+          if (_type == 'IN' && _party != null && !_isEdit && sitesOn(ref.watch(storeProvider)))
+            SitePicker(partyId: _party!.id, selected: _siteId, onChanged: (v) => setState(() => _siteId = v)),
           const SizedBox(height: Insets.md),
           ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, onSelected: (v) => setState(() => _method = v)),
           AnimatedSize(

@@ -29,6 +29,7 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
+import '../items/barcode_labels.dart' show labelJobsFor, labelsOn, printLabels;
 import '../items/shop_modules.dart' show LotFields;
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
@@ -227,6 +228,8 @@ class PurchaseDetailScreen extends ConsumerWidget {
                     await context.push('/purchase-returns/new?q=${Uri.encodeComponent(purchase.value!.referenceNumber ?? id)}');
                   case 'print':
                     await shareOrPrintInvoice(context, ref, '/purchases/$id/invoice', print: true);
+                  case 'labels':
+                    await printLabels(context, ref, labelJobsFor(ref, purchase.value!));
                   case 'delete':
                     final ok = await confirmAction(
                       context,
@@ -245,6 +248,8 @@ class PurchaseDetailScreen extends ConsumerWidget {
               },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(AppIcons.print), title: Text(context.l10n.print))),
+                // Barcode labels, copies as many as were bought (plan step 5, ঠ১৩).
+                if (labelsOn(store)) PopupMenuItem(value: 'labels', child: ListTile(leading: const Icon(AppIcons.barcode), title: Text(context.l10n.printLabels))),
                 if (store?.can('purchase', 'update') ?? false) PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(AppIcons.edit), title: Text(context.l10n.edit))),
                 if ((store?.can('purchase', 'create') ?? false) && !purchase.value!.isDraft)
                   PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(AppIcons.returns), title: Text(context.l10n.returnItems))),

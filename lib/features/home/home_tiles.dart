@@ -41,6 +41,8 @@ class HomeTile {
         'expiry' => l10n.tileExpiry,
         'generic' => l10n.tileGeneric,
         'dailyPrice' => l10n.moduleDailyPrice,
+        'challan' => l10n.tileChallan,
+        'emi' => l10n.installments,
         _ => id,
       };
 
@@ -82,6 +84,9 @@ class HomeTile {
     HomeTile('expiry', AppIcons.timer, '/items/expiring', resource: 'items', module: 'expiry'),
     HomeTile('generic', AppIcons.pill, '/items', resource: 'items', module: 'generic', tab: true),
     HomeTile('dailyPrice', AppIcons.priceTag, '/items/daily-price', resource: 'items', action: 'update', module: 'dailyPrice'),
+    // A challan goes from a memo: the tile opens the memos (ঠ৮).
+    HomeTile('challan', AppIcons.transport, '/sales', resource: 'sales', module: 'challan', tab: true),
+    HomeTile('emi', AppIcons.calendar, '/installments', resource: 'sales', module: 'emi'),
   ];
 
   static const _fixed = ['purchase', 'khata', 'stock'];

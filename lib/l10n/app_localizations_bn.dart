@@ -8983,4 +8983,171 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noPriceChanges => 'এখনো বদলানো হয়নি';
+
+  @override
+  String get moduleChallan => 'ডেলিভারি চালান';
+
+  @override
+  String get moduleChallanDesc =>
+      'মেমোর মালের চালান (গাড়ি, চালক, ঠিকানা, দাম ছাড়া), আর লরি ভাড়া।';
+
+  @override
+  String get moduleSiteDue => 'কাস্টমারের সাইট';
+
+  @override
+  String get moduleSiteDueDesc =>
+      'মেমো আর টাকায় কাস্টমারের সাইট; সাইট ধরে বাকি আর হিসাব।';
+
+  @override
+  String get moduleEmi => 'কিস্তি';
+
+  @override
+  String get moduleEmiDesc =>
+      'মাসিক কিস্তিতে বিক্রি: ডাউন পেমেন্ট, মাস, সার্ভিস চার্জ, বাকি পড়াগুলো আগে।';
+
+  @override
+  String get moduleBarcodeLabel => 'বারকোড লেবেল';
+
+  @override
+  String get moduleBarcodeLabelDesc =>
+      'A4 কাগজে বা ব্লুটুথ প্রিন্টারে বারকোডসহ দামের লেবেল ছাপুন।';
+
+  @override
+  String get tileChallan => 'চালান';
+
+  @override
+  String get deliveryChallan => 'ডেলিভারি চালান';
+
+  @override
+  String get vehicleNumber => 'গাড়ি নম্বর';
+
+  @override
+  String get driverName => 'চালকের নাম';
+
+  @override
+  String get driverPhone => 'চালকের ফোন';
+
+  @override
+  String get deliveryAddress => 'ডেলিভারির ঠিকানা';
+
+  @override
+  String get lorryFare => 'লরি ভাড়া';
+
+  @override
+  String get farePaidByCustomer => 'কাস্টমার দেবেন (মেমোতে)';
+
+  @override
+  String get farePaidByShop => 'দোকানের খরচ';
+
+  @override
+  String fareRecorded(String amount, String who) {
+    return 'ভাড়া $amount: $who';
+  }
+
+  @override
+  String get challanSaved => 'চালান রাখা হয়েছে';
+
+  @override
+  String get serviceChargeLine => 'কিস্তির সার্ভিস চার্জ';
+
+  @override
+  String get site => 'সাইট';
+
+  @override
+  String get sites => 'সাইট';
+
+  @override
+  String get newSite => 'নতুন সাইট';
+
+  @override
+  String get siteName => 'সাইটের নাম';
+
+  @override
+  String get noSites => 'এখনো কোনো সাইট নেই';
+
+  @override
+  String siteMemos(String count, String amount) {
+    return '$countটি মেমো · $amount';
+  }
+
+  @override
+  String get noSiteMemos => 'এই সাইটের কোনো মেমো নেই';
+
+  @override
+  String get onInstallments => 'কিস্তিতে দিন';
+
+  @override
+  String get downPayment => 'ডাউন পেমেন্ট';
+
+  @override
+  String get installmentMonths => 'কত মাস';
+
+  @override
+  String firstInstallment(String date) {
+    return 'প্রথম কিস্তি: $date';
+  }
+
+  @override
+  String get serviceChargeOptional => 'সার্ভিস চার্জ (ইচ্ছামতো)';
+
+  @override
+  String installmentPreview(String months, String monthly, String total) {
+    return '$months মাস × $monthly (মোট $total)';
+  }
+
+  @override
+  String get startInstallments => 'কিস্তি শুরু করুন';
+
+  @override
+  String get installmentsStarted => 'কিস্তি শুরু হলো';
+
+  @override
+  String get warnNoNid => 'কাস্টমারের NID নম্বর নেই';
+
+  @override
+  String get warnNoGuarantor => 'জামিনদার নেই';
+
+  @override
+  String get installments => 'কিস্তি';
+
+  @override
+  String get noInstallments => 'কিস্তির কোনো বিক্রি নেই';
+
+  @override
+  String installmentProgress(String paid, String months, String monthly) {
+    return '$monthsটির $paidটি দেওয়া · মাসে $monthly';
+  }
+
+  @override
+  String lateAmount(String amount) {
+    return '$amount বাকি পড়েছে';
+  }
+
+  @override
+  String nextOn(String date) {
+    return 'পরের কিস্তি $date';
+  }
+
+  @override
+  String installmentLeft(String amount) {
+    return 'আরও $amount';
+  }
+
+  @override
+  String get takeInstallment => 'কিস্তি নিন';
+
+  @override
+  String get installmentTaken => 'কিস্তি নেওয়া হলো';
+
+  @override
+  String get printLabels => 'লেবেল ছাপুন';
+
+  @override
+  String get labelsA4 => 'A4 কাগজে';
+
+  @override
+  String get labelsBluetooth => 'লেবেল প্রিন্টারে';
+
+  @override
+  String get smsReminder => 'SMS';
 }
