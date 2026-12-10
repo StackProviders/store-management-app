@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
@@ -13,32 +14,13 @@ import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 import '../auth/phone_prompts.dart';
 import '../store/store_screens.dart' show roleLabel;
+import 'all_shops.dart' show GroupShop;
 
 /// Plan step 5গ: the main store's products and people across its branches
 /// (answers ঞ১–ঞ১৪). Every page here is the main store owner's, in the main
 /// store; the server refuses anyone else.
 
 // ── Models ────────────────────────────────────────────────────────────────
-
-/// A shop of the group, as `shopRef` sends it.
-class GroupShop {
-  const GroupShop({required this.id, required this.name, this.code, this.isMain = false, this.isGodown = false});
-  final String id;
-  final String name;
-  final String? code;
-  final bool isMain;
-  final bool isGodown;
-
-  String get label => code == null ? name : '$name ($code)';
-
-  factory GroupShop.fromJson(Json json) => GroupShop(
-        id: json.str('id'),
-        name: json.str('name'),
-        code: json.strOrNull('code'),
-        isMain: json.boolean('isMain'),
-        isGodown: json.boolean('isGodown'),
-      );
-}
 
 typedef ShopPrices = ({String storeId, String? itemId, Money? sale, Money? wholesale, Money? mrp});
 

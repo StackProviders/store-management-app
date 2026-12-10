@@ -207,9 +207,14 @@ class StoreBranchInfo {
     this.isMain = false,
     this.isBranch = false,
     this.isGodown = false,
+    this.isClosed = false,
     this.branchCount = 0,
     this.seesAllShops = false,
   });
+
+  /// A closed branch (plan step 5ঘ, ট৭): only the main store's owner gets
+  /// in, to look.
+  final bool isClosed;
 
   final String mainStoreId;
   final String mainStoreName;
@@ -237,6 +242,7 @@ class StoreBranchInfo {
         isMain: json.boolean('isMain'),
         isBranch: json.boolean('isBranch'),
         isGodown: json.boolean('isGodown'),
+        isClosed: json.boolean('isClosed'),
         branchCount: json.integer('branchCount'),
         seesAllShops: json.boolean('seesAllShops'),
       );
@@ -252,10 +258,14 @@ class BranchStore {
     this.code,
     this.isMain = false,
     this.isGodown = false,
+    this.isClosed = false,
     this.phone,
     this.address,
     this.role,
   });
+
+  /// Closed for good (plan step 5ঘ, ট৬): kept, and can be opened again.
+  final bool isClosed;
 
   final String id;
   final String name;
@@ -284,6 +294,7 @@ class BranchStore {
         code: json.strOrNull('code'),
         isMain: json.boolean('isMain'),
         isGodown: json.boolean('isGodown'),
+        isClosed: json.boolean('isClosed'),
         phone: json.strOrNull('phone'),
         address: json.strOrNull('address'),
         role: json.strOrNull('role'),

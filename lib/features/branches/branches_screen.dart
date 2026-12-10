@@ -15,6 +15,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../store/store_screens.dart' show roleLabel;
+import 'across_shops.dart' show closeOrOpenBranch;
 
 /// The current store's group: its main store and its branches
 /// (API_CONTRACT 3.2). A shop of the group adding, renaming or unlinking a
@@ -250,6 +251,10 @@ class _StoreCard extends ConsumerWidget {
                       if (store.isGodown) ...[
                         const SizedBox(width: 6),
                         StatusChip('godown', label: l10n.godown, tone: Tone.info, dense: true),
+                      ],
+                      if (store.isClosed) ...[
+                        const SizedBox(width: 6),
+                        StatusChip('closed', label: l10n.branchClosed, tone: Tone.danger, dense: true),
                       ],
                     ],
                   ),
@@ -710,6 +715,18 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
             ],
             const SizedBox(height: Insets.lg),
             FilledButton(onPressed: _submit, child: Text(l10n.save)),
+            // Close for good, or open again (plan step 5ঘ, ট৬).
+            if (!widget.store.isMain) ...[
+              const SizedBox(height: Insets.sm),
+              TextButton.icon(
+                onPressed: () async {
+                  if (await closeOrOpenBranch(context, ref, widget.store) && context.mounted) Navigator.of(context).pop(true);
+                },
+                icon: Icon(widget.store.isClosed ? AppIcons.refresh : AppIcons.block),
+                label: Text(widget.store.isClosed ? l10n.reopenBranch : l10n.closeBranch),
+                style: TextButton.styleFrom(foregroundColor: widget.store.isClosed ? null : context.status.danger),
+              ),
+            ],
           ],
         ),
       ),

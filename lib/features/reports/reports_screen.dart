@@ -20,6 +20,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import '../branches/across_shops.dart' show ReportShopChip;
 import 'report_breakdown_screen.dart';
 import 'report_data.dart';
 
@@ -64,7 +65,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         'categoryId': ?_categoryId,
         'paymentMethod': ?_paymentMethod,
         'paymentStatus': ?_paymentStatus,
+        // Another branch, or every shop (plan step 5ঘ, ট৩).
+        'shop': ?_shop,
       }).query;
+
+  String? _shop;
 
   Future<void> _export(Json report) async {
     final summary = report.obj('summary');
@@ -159,6 +164,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ),
       body: Column(children: [
         FilterBar(children: [
+          ReportShopChip(value: _shop, onChanged: (v) => setState(() => _shop = v)),
           DateRangeChip(
             value: _range,
             onChanged: (v) => setState(() {

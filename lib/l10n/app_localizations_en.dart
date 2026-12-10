@@ -8988,4 +8988,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get managerSeesCostHelp =>
       'Off: this shop\'s manager sees no cost or profit, except on purchase screens.';
+
+  @override
+  String get inOtherShops => 'In other branches';
+
+  @override
+  String get inStockHere => 'In stock there';
+
+  @override
+  String get collectAllDues => 'Take dues from all branches';
+
+  @override
+  String get collectAllDuesHelp =>
+      'One payment pays this shop\'s due first, then each branch\'s.';
+
+  @override
+  String get collectAllDuesDrawer =>
+      'Each shop records its own payment, in its own cash.';
+
+  @override
+  String moreThanAllDues(String amount) {
+    return '$amount is more than all the dues and won\'t be taken';
+  }
+
+  @override
+  String collectedAcross(String count) {
+    return 'Payment recorded in $count shops';
+  }
+
+  @override
+  String get branchClosed => 'Closed';
+
+  @override
+  String get closeBranch => 'Close branch';
+
+  @override
+  String get reopenBranch => 'Open again';
+
+  @override
+  String closeBranchTitle(String name) {
+    return 'Close $name?';
+  }
+
+  @override
+  String reopenBranchTitle(String name) {
+    return 'Open $name again?';
+  }
+
+  @override
+  String closeStockLine(String products, String quantity) {
+    return 'Stock: $products products, $quantity in all';
+  }
+
+  @override
+  String closeDuesLine(String count, String amount) {
+    return 'Customers owe: $count, $amount';
+  }
+
+  @override
+  String closePayablesLine(String count, String amount) {
+    return 'Owed to suppliers: $count, $amount';
+  }
+
+  @override
+  String get closeSendGoodsFirst =>
+      'Better send its goods to another branch first.';
+
+  @override
+  String get closeBranchEffect =>
+      'Its staff can\'t enter once it\'s closed; you can still look. Nothing is deleted.';
+
+  @override
+  String get errStoreClosed => 'This branch is closed.';
 }

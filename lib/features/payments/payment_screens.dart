@@ -26,6 +26,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
+import '../branches/all_shops.dart' show CustomerDueAcrossCard;
 import '../printer/printer_screens.dart' show printOnBluetooth;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
@@ -770,6 +771,8 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
                 },
               ),
             ),
+          // The same customer's dues in the other shops, and "সব শাখার বাকি নিন" (plan step 5ঘ, ট৫).
+          if (_type == 'IN' && _party != null && !_isEdit) CustomerDueAcrossCard(partyId: _party!.id),
           const SizedBox(height: Insets.md),
           ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, onSelected: (v) => setState(() => _method = v)),
           AnimatedSize(

@@ -8763,4 +8763,75 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get managerSeesCostHelp =>
       'বন্ধ থাকলে এই দোকানের ম্যানেজার কেনা দাম ও লাভ দেখবেন না, শুধু কেনার পাতায় ছাড়া।';
+
+  @override
+  String get inOtherShops => 'অন্য শাখায়';
+
+  @override
+  String get inStockHere => 'সেখানে স্টকে আছে';
+
+  @override
+  String get collectAllDues => 'সব শাখার বাকি নিন';
+
+  @override
+  String get collectAllDuesHelp =>
+      'এক টাকায় আগে এই দোকানের বাকি, তারপর প্রতিটি শাখার বাকি শোধ হবে।';
+
+  @override
+  String get collectAllDuesDrawer =>
+      'প্রতিটি দোকান নিজের জমা নিজের ক্যাশে লিখবে।';
+
+  @override
+  String moreThanAllDues(String amount) {
+    return '$amount সব বাকির চেয়ে বেশি, নেওয়া হবে না';
+  }
+
+  @override
+  String collectedAcross(String count) {
+    return '$countটি দোকানে জমা লেখা হয়েছে';
+  }
+
+  @override
+  String get branchClosed => 'বন্ধ';
+
+  @override
+  String get closeBranch => 'শাখা বন্ধ করুন';
+
+  @override
+  String get reopenBranch => 'আবার চালু করুন';
+
+  @override
+  String closeBranchTitle(String name) {
+    return '$name বন্ধ করবেন?';
+  }
+
+  @override
+  String reopenBranchTitle(String name) {
+    return '$name আবার চালু করবেন?';
+  }
+
+  @override
+  String closeStockLine(String products, String quantity) {
+    return 'স্টক: $productsটি পণ্য, মোট $quantity';
+  }
+
+  @override
+  String closeDuesLine(String count, String amount) {
+    return 'কাস্টমারের বাকি: $count জন, $amount';
+  }
+
+  @override
+  String closePayablesLine(String count, String amount) {
+    return 'সাপ্লায়ারকে দেনা: $count জন, $amount';
+  }
+
+  @override
+  String get closeSendGoodsFirst => 'আগে মাল অন্য শাখায় পাঠিয়ে দেওয়া ভালো।';
+
+  @override
+  String get closeBranchEffect =>
+      'বন্ধ হলে এর কর্মীরা ঢুকতে পারবেন না; আপনি শুধু দেখতে পারবেন। কিছুই মুছবে না।';
+
+  @override
+  String get errStoreClosed => 'এই শাখা বন্ধ।';
 }

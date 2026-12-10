@@ -17,6 +17,7 @@ import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart' show ListRowCard;
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../branches/across_shops.dart' show OtherShopsResults;
 import '../items/items_screen.dart' show ItemTile;
 import '../sales/sales_list_screen.dart' show SaleTile;
 
@@ -287,7 +288,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
 
     if (sections.isEmpty) {
       if (_error != null) return ErrorView(error: _error!, onRetry: () => _searchServer(_query));
-      if (settled && !loading) return EmptyState(icon: AppIcons.searchOff, title: l10n.nothingMatches(_query));
+      if (settled && !loading) {
+        // Nothing here: what the other shops of the group have (plan step 5ঘ, ট১).
+        return ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: [
+          EmptyState(icon: AppIcons.searchOff, title: l10n.nothingMatches(_query)),
+          OtherShopsResults(query: _query),
+        ]);
+      }
       return const SizedBox.shrink();
     }
     return ListView(

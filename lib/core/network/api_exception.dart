@@ -111,6 +111,8 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'SERIAL_SOLD' => currentL10n.errSerialSold(details is Map ? (details['serials'] ?? '').toString() : ''),
       // A unit sent to another shop on a challan, still on the way (5খ).
       'SERIAL_ON_THE_WAY' => currentL10n.errSerialOnTheWay(details is Map ? (details['serials'] ?? '').toString() : ''),
+      // A closed branch (5ঘ, ট৭).
+      'STORE_CLOSED' => currentL10n.errStoreClosed,
       // Cancelling and cash close (4গ).
       'NO_ACCOUNT_FOR_ADVANCE' => currentL10n.errNoAccountForAdvance,
       'KEPT_MORE_THAN_COUNTED' => currentL10n.cashKeptTooMuch,

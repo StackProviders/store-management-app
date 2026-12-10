@@ -14815,6 +14815,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off: this shop\'s manager sees no cost or profit, except on purchase screens.'**
   String get managerSeesCostHelp;
+
+  /// No description provided for @inOtherShops.
+  ///
+  /// In en, this message translates to:
+  /// **'In other branches'**
+  String get inOtherShops;
+
+  /// No description provided for @inStockHere.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock there'**
+  String get inStockHere;
+
+  /// No description provided for @collectAllDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Take dues from all branches'**
+  String get collectAllDues;
+
+  /// No description provided for @collectAllDuesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment pays this shop\'s due first, then each branch\'s.'**
+  String get collectAllDuesHelp;
+
+  /// No description provided for @collectAllDuesDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Each shop records its own payment, in its own cash.'**
+  String get collectAllDuesDrawer;
+
+  /// No description provided for @moreThanAllDues.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is more than all the dues and won\'t be taken'**
+  String moreThanAllDues(String amount);
+
+  /// No description provided for @collectedAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded in {count} shops'**
+  String collectedAcross(String count);
+
+  /// No description provided for @branchClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get branchClosed;
+
+  /// No description provided for @closeBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close branch'**
+  String get closeBranch;
+
+  /// No description provided for @reopenBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get reopenBranch;
+
+  /// No description provided for @closeBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {name}?'**
+  String closeBranchTitle(String name);
+
+  /// No description provided for @reopenBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name} again?'**
+  String reopenBranchTitle(String name);
+
+  /// No description provided for @closeStockLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {products} products, {quantity} in all'**
+  String closeStockLine(String products, String quantity);
+
+  /// No description provided for @closeDuesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers owe: {count}, {amount}'**
+  String closeDuesLine(String count, String amount);
+
+  /// No description provided for @closePayablesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to suppliers: {count}, {amount}'**
+  String closePayablesLine(String count, String amount);
+
+  /// No description provided for @closeSendGoodsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Better send its goods to another branch first.'**
+  String get closeSendGoodsFirst;
+
+  /// No description provided for @closeBranchEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Its staff can\'t enter once it\'s closed; you can still look. Nothing is deleted.'**
+  String get closeBranchEffect;
+
+  /// No description provided for @errStoreClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch is closed.'**
+  String get errStoreClosed;
 }
 
 class _AppLocalizationsDelegate

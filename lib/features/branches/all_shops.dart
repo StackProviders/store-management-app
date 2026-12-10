@@ -14,6 +14,7 @@ import '../../l10n/l10n.dart';
 import '../cash_close/cash_close_screens.dart' show CashResultChip;
 import '../store/store_screens.dart' show roleLabel;
 import '../transfers/transfer_cards.dart' show OnTheWayLine;
+import 'across_shops.dart' show collectAllDues;
 
 // All-branch totals (plan step 5ক, answers জ১–জ৯): the main store owner's
 // view of every shop of the group, from whichever shop they are in. Online
@@ -21,18 +22,20 @@ import '../transfers/transfer_cards.dart' show OnTheWayLine;
 
 /// One shop of the group: `ShopRef` in API_CONTRACT 3.2.
 class GroupShop {
-  const GroupShop({required this.id, required this.name, this.code, this.isMain = false});
+  const GroupShop({required this.id, required this.name, this.code, this.isMain = false, this.isGodown = false});
 
   final String id;
   final String name;
   final String? code;
   final bool isMain;
+  final bool isGodown;
 
   factory GroupShop.fromJson(Json json) => GroupShop(
         id: json.str('id'),
         name: json.str('name'),
         code: json.strOrNull('code'),
         isMain: json.boolean('isMain'),
+        isGodown: json.boolean('isGodown'),
       );
 
   /// "Mirpur (MIR)", or the name alone.
@@ -503,6 +506,15 @@ class CustomerDueAcrossCard extends ConsumerWidget {
         trailing: MoneyText(result!.money('total'), style: context.text.titleSmall?.copyWith(color: context.status.warning), weight: FontWeight.w800),
         child: Column(children: [
           for (final share in shops) KeyValueRow(GroupShop.fromJson(share).label, formatMoney(share.money('due'))),
+          // "সব শাখার বাকি নিন" (plan step 5ঘ, ট৫).
+          if (result.money('total') > 0) ...[
+            const SizedBox(height: Insets.sm),
+            OutlinedButton.icon(
+              onPressed: () => collectAllDues(context, ref, partyId: partyId, across: result),
+              icon: const Icon(AppIcons.moneyIn),
+              label: Text(l10n.collectAllDues),
+            ),
+          ],
         ]),
       ),
     );
