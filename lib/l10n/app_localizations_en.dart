@@ -8436,4 +8436,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showCostAction => 'Show';
+
+  @override
+  String get allShops => 'All branches';
+
+  @override
+  String get allShopsToday => 'All branches · today';
+
+  @override
+  String get shopMoneyIn => 'Money in';
+
+  @override
+  String get withDueCollected => 'with due collected';
+
+  @override
+  String get shopNewDue => 'New due';
+
+  @override
+  String get allShopsTotal => 'All branches together';
+
+  @override
+  String get mainShopTag => 'Main';
+
+  @override
+  String get allShopsAccounts => 'Accounts';
+
+  @override
+  String get allShopsCash => 'Cash count';
+
+  @override
+  String drawersShouldHave(String amount) {
+    return 'In the drawers now: $amount';
+  }
+
+  @override
+  String get notCountedToday => 'Not counted today';
+
+  @override
+  String lowStockLine(String stock, String min) {
+    return '$stock left · alert at $min';
+  }
+
+  @override
+  String get nothingLow => 'Nothing is low';
+
+  @override
+  String moreItems(String count) {
+    return '$count more';
+  }
+
+  @override
+  String get allShopsStockValue => 'Stock value at cost';
+
+  @override
+  String get allShopsDues => 'Customers\' dues';
+
+  @override
+  String get noOneOwes => 'No one owes anything';
+
+  @override
+  String morePeople(String count) {
+    return '$count more people';
+  }
+
+  @override
+  String get noNumber => 'No number';
+
+  @override
+  String get dueInAllShops => 'Due in all branches';
 }

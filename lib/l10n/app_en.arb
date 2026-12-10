@@ -4779,5 +4779,56 @@
   "showCostTitle": "Show cost prices again",
   "showCostHelp": "Enter the app lock PIN to show cost prices on this device.",
   "useFingerprint": "Use fingerprint or face",
-  "showCostAction": "Show"
+  "showCostAction": "Show",
+  "allShops": "All branches",
+  "allShopsToday": "All branches · today",
+  "shopMoneyIn": "Money in",
+  "withDueCollected": "with due collected",
+  "shopNewDue": "New due",
+  "allShopsTotal": "All branches together",
+  "mainShopTag": "Main",
+  "allShopsAccounts": "Accounts",
+  "allShopsCash": "Cash count",
+  "drawersShouldHave": "In the drawers now: {amount}",
+  "@drawersShouldHave": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notCountedToday": "Not counted today",
+  "lowStockLine": "{stock} left · alert at {min}",
+  "@lowStockLine": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingLow": "Nothing is low",
+  "moreItems": "{count} more",
+  "@moreItems": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "allShopsStockValue": "Stock value at cost",
+  "allShopsDues": "Customers' dues",
+  "noOneOwes": "No one owes anything",
+  "morePeople": "{count} more people",
+  "@morePeople": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noNumber": "No number",
+  "dueInAllShops": "Due in all branches"
 }

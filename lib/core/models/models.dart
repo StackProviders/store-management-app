@@ -207,6 +207,7 @@ class StoreBranchInfo {
     this.isMain = false,
     this.isBranch = false,
     this.branchCount = 0,
+    this.seesAllShops = false,
   });
 
   final String mainStoreId;
@@ -220,6 +221,10 @@ class StoreBranchInfo {
   final bool isBranch;
   final int branchCount;
 
+  /// The signed-in person owns the main store, so Home shows the all-branch
+  /// card in every shop of the group (plan step 5ক, answer জ৯).
+  final bool seesAllShops;
+
   factory StoreBranchInfo.fromJson(Json json) => StoreBranchInfo(
         mainStoreId: json.str('mainStoreId'),
         mainStoreName: json.str('mainStoreName'),
@@ -227,6 +232,7 @@ class StoreBranchInfo {
         isMain: json.boolean('isMain'),
         isBranch: json.boolean('isBranch'),
         branchCount: json.integer('branchCount'),
+        seesAllShops: json.boolean('seesAllShops'),
       );
 }
 
@@ -691,6 +697,10 @@ class StoreContext {
 
   /// A branch: its plan comes from its main store, so it buys none itself.
   bool get isBranch => branch?.isBranch ?? false;
+
+  /// The owner of the group's main store: Home shows the all-branch card
+  /// (plan step 5ক).
+  bool get seesAllShops => branch?.seesAllShops ?? false;
 
   /// How far each action reaches in this store: `all` records, only the
   /// member's `own`, or `none` (API_CONTRACT 3.1). Only the features a store

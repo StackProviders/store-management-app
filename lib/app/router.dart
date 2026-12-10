@@ -18,6 +18,7 @@ import '../features/auth/phone_prompts.dart';
 import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/billing/billing_screen.dart';
+import '../features/branches/all_shops.dart';
 import '../features/branches/branches_screen.dart';
 import '../features/cash_close/cash_close_screens.dart';
 import '../features/catalog/catalog_screens.dart';
@@ -350,6 +351,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/members', (_) => const MembersScreen()),
       _page('/roles', (_) => const RolesScreen()),
       _page('/branches', (_) => const BranchesScreen()),
+      // Every shop of the group on one page, for the main store's owner (plan step 5ক).
+      _page('/branches/all', (_) => const AllShopsScreen()),
       _page('/more-features', (_) => const MoreFeaturesScreen()),
       _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),

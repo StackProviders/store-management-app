@@ -24,6 +24,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
+import '../branches/all_shops.dart' show CustomerDueAcrossCard;
 import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
@@ -575,6 +576,8 @@ class PartyDetailScreen extends ConsumerWidget {
                   ]),
                 ),
               ],
+              // The same customer's due in the group's other shops (plan step 5ক).
+              if (p.isCustomer) CustomerDueAcrossCard(partyId: p.id),
               PartyPapersSection(party: p, onChanged: () => ref.invalidate(partyDetailProvider(id))),
               PartyDueSmsCard(party: p),
               if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),

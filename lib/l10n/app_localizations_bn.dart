@@ -8215,4 +8215,72 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get showCostAction => 'দেখান';
+
+  @override
+  String get allShops => 'সব শাখা';
+
+  @override
+  String get allShopsToday => 'সব শাখা · আজ';
+
+  @override
+  String get shopMoneyIn => 'টাকা পাওয়া';
+
+  @override
+  String get withDueCollected => 'বাকি আদায়সহ';
+
+  @override
+  String get shopNewDue => 'নতুন বাকি';
+
+  @override
+  String get allShopsTotal => 'সব শাখা মিলিয়ে';
+
+  @override
+  String get mainShopTag => 'মূল';
+
+  @override
+  String get allShopsAccounts => 'হিসাব';
+
+  @override
+  String get allShopsCash => 'ক্যাশ মেলানো';
+
+  @override
+  String drawersShouldHave(String amount) {
+    return 'এখন ড্রয়ারে থাকার কথা: $amount';
+  }
+
+  @override
+  String get notCountedToday => 'আজ গোনা হয়নি';
+
+  @override
+  String lowStockLine(String stock, String min) {
+    return 'আছে $stock · সীমা $min';
+  }
+
+  @override
+  String get nothingLow => 'কম কিছু নেই';
+
+  @override
+  String moreItems(String count) {
+    return 'আরও $countটি';
+  }
+
+  @override
+  String get allShopsStockValue => 'স্টকের মূল্য (কেনা দামে)';
+
+  @override
+  String get allShopsDues => 'কাস্টমারের বাকি';
+
+  @override
+  String get noOneOwes => 'কারও বাকি নেই';
+
+  @override
+  String morePeople(String count) {
+    return 'আরও $count জন';
+  }
+
+  @override
+  String get noNumber => 'নম্বর নেই';
+
+  @override
+  String get dueInAllShops => 'সব শাখায় মোট বাকি';
 }

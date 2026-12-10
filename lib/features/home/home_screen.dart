@@ -20,6 +20,7 @@ import '../../core/widgets/readable_width.dart';
 import '../../core/widgets/tile_grid.dart';
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
+import '../branches/all_shops.dart' show AllShopsHomeCard;
 import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
 import '../items/stock_filter.dart';
 import '../sales/unsent_screens.dart' show UnsentBar;
@@ -123,6 +124,8 @@ class _SimpleHome extends ConsumerWidget {
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
+            // Every shop of the group, today: the main store's owner (plan step 5ক).
+            const AllShopsHomeCard(),
             const SizedBox(height: Insets.lg),
             _ShopTiles(store: store),
             // Count the drawer (plan step 4গ).

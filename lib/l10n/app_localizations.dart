@@ -13909,6 +13909,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show'**
   String get showCostAction;
+
+  /// No description provided for @allShops.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get allShops;
+
+  /// No description provided for @allShopsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches · today'**
+  String get allShopsToday;
+
+  /// No description provided for @shopMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get shopMoneyIn;
+
+  /// No description provided for @withDueCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'with due collected'**
+  String get withDueCollected;
+
+  /// No description provided for @shopNewDue.
+  ///
+  /// In en, this message translates to:
+  /// **'New due'**
+  String get shopNewDue;
+
+  /// No description provided for @allShopsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches together'**
+  String get allShopsTotal;
+
+  /// No description provided for @mainShopTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get mainShopTag;
+
+  /// No description provided for @allShopsAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get allShopsAccounts;
+
+  /// No description provided for @allShopsCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash count'**
+  String get allShopsCash;
+
+  /// No description provided for @drawersShouldHave.
+  ///
+  /// In en, this message translates to:
+  /// **'In the drawers now: {amount}'**
+  String drawersShouldHave(String amount);
+
+  /// No description provided for @notCountedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted today'**
+  String get notCountedToday;
+
+  /// No description provided for @lowStockLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{stock} left · alert at {min}'**
+  String lowStockLine(String stock, String min);
+
+  /// No description provided for @nothingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is low'**
+  String get nothingLow;
+
+  /// No description provided for @moreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String moreItems(String count);
+
+  /// No description provided for @allShopsStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value at cost'**
+  String get allShopsStockValue;
+
+  /// No description provided for @allShopsDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers\' dues'**
+  String get allShopsDues;
+
+  /// No description provided for @noOneOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'No one owes anything'**
+  String get noOneOwes;
+
+  /// No description provided for @morePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more people'**
+  String morePeople(String count);
+
+  /// No description provided for @noNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No number'**
+  String get noNumber;
+
+  /// No description provided for @dueInAllShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in all branches'**
+  String get dueInAllShops;
 }
 
 class _AppLocalizationsDelegate
