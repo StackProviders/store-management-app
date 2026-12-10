@@ -89,6 +89,9 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       // Loans are the owner's and manager's: writing expenses alone does not
       // open them (plan answer ঘ৫).
       MenuEntry(l10n.loans, AppIcons.bank, AppColors.teal, '/loans', resource: 'expenses', action: 'update', module: 'shopLoan'),
+      // Goods between the shops of a group (plan step 5খ, ঝ২): anyone who
+      // handles stock, to count in what arrives.
+      if (store?.inGroup ?? false) MenuEntry(l10n.transfers, AppIcons.transport, s.info, '/transfers', resource: 'items'),
       MenuEntry(l10n.salesReturns, AppIcons.returns, _orange, '/sales-returns', resource: 'sales'),
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
       MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),

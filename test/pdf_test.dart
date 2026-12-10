@@ -12,6 +12,8 @@ import 'package:store_management_app/core/utils/amount_words.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/features/sales/unsent_screens.dart' show localInvoice;
+import 'package:store_management_app/features/transfers/challan_pdf.dart';
+import 'package:store_management_app/features/transfers/transfer_models.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
 
@@ -310,6 +312,54 @@ void main() {
         'exchange_slip_bn',
       );
       expect(_images(bangla), greaterThan(8));
+    });
+  });
+
+  // Plan step 5খ (ঝ১০): both shops, date, number, products and quantities,
+  // the units' serial numbers, the total count and two signatures. No price.
+  group('a transfer challan', () {
+    Transfer challan({required String from, required String product}) => Transfer.fromJson({
+          'id': 't1',
+          'number': 'চালান-১২',
+          'status': 'on_the_way',
+          'from': {'id': 's1', 'name': from},
+          'to': {'id': 's2', 'name': 'Mirpur'},
+          'direction': 'out',
+          'lines': [
+            for (final (index, name, quantity, serials) in [
+              (0, product, 4, <String>[]),
+              (1, 'Symphony Z10', 2, ['356789012345678', '356789012345679']),
+            ])
+              {
+                'index': index,
+                'fromItemId': 'i$index',
+                'toItemId': null,
+                'name': name,
+                'unit': serials.isEmpty ? 'pcs' : null,
+                'serialTracked': serials.isNotEmpty,
+                'quantity': quantity,
+                'received': 0,
+                'returned': 0,
+                'lost': 0,
+                'pending': quantity,
+                'serials': serials,
+                'pendingSerials': serials,
+                'unitCost': 2000,
+                'value': quantity * 2000,
+              },
+          ],
+          'totals': {'quantity': 6, 'received': 0, 'pending': 6, 'returned': 0, 'lost': 0, 'value': 12000},
+          'createdBy': {'id': 'u1', 'name': 'Rahim Uddin'},
+          'createdAt': '2026-12-10T05:00:00Z',
+          'can': {'receive': false, 'cancel': true, 'settle': false},
+        });
+
+    testWidgets('renders in both languages, Bangla names shaped', (tester) async {
+      _useLanguage('en');
+      final english = await _build(tester, () => buildTransferChallanPdf(challan(from: 'Shakib Electronics', product: 'Walton Fan 16')), 'challan_en');
+      _useLanguage('bn');
+      final bangla = await _build(tester, () => buildTransferChallanPdf(challan(from: 'শাকিব ইলেকট্রনিক্স', product: 'ওয়ালটন ফ্যান ১৬')), 'challan_bn');
+      expect(_images(bangla), greaterThan(_images(english)));
     });
   });
 }

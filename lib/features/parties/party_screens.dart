@@ -49,18 +49,31 @@ Future<void> openWhatsApp(String phone, {String? text}) {
 
 // ── List (tab) ─────────────────────────────────────────────────────────────
 
-class PartiesScreen extends ConsumerStatefulWidget {
+class PartiesScreen extends ConsumerWidget {
   const PartiesScreen({super.key});
 
   @override
-  ConsumerState<PartiesScreen> createState() => _PartiesScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A godown has suppliers and no customers (plan step 5খ, ঝ১৩). Built
+    // afresh when a branch becomes a godown or a shop again.
+    final godown = ref.watch(storeProvider.select((store) => store?.isGodown ?? false));
+    return _PartiesTabs(key: ValueKey(godown), types: godown ? const ['supplier'] : const ['customer', 'supplier']);
+  }
+}
+
+class _PartiesTabs extends ConsumerStatefulWidget {
+  const _PartiesTabs({super.key, required this.types});
+  final List<String> types;
+
+  @override
+  ConsumerState<_PartiesTabs> createState() => _PartiesScreenState();
 }
 
 /// Customers and Suppliers, each a list the shop can narrow to who owes
 /// what, sort by the money, and search by name, phone or address
 /// ([partyDirectoryProvider]).
-class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTickerProviderStateMixin {
-  static const _types = ['customer', 'supplier'];
+class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerProviderStateMixin {
+  List<String> get _types => widget.types;
 
   /// Opens on the list the shell's "+" was last told about, so the two
   /// agree even when this screen is built afresh (a store switch).
@@ -136,15 +149,17 @@ class _PartiesScreenState extends ConsumerState<PartiesScreen> with SingleTicker
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-            child: PillTabBar(
-              controller: _tabs,
-              labels: [l10n.customers, l10n.suppliers],
-              icons: const [AppIcons.people, AppIcons.store],
-              badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
+          // One list (a godown's suppliers) needs no tabs to switch between.
+          if (_types.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+              child: PillTabBar(
+                controller: _tabs,
+                labels: [for (final type in _types) type == 'customer' ? l10n.customers : l10n.suppliers],
+                icons: [for (final type in _types) type == 'customer' ? AppIcons.people : AppIcons.store],
+                badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
+              ),
             ),
-          ),
           Expanded(
             child: TabBarView(
               controller: _tabs,
@@ -688,7 +703,8 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   final _email = TextEditingController();
   final _address = TextEditingController();
   final _balance = TextEditingController(text: '0');
-  late String _type = widget.initialType;
+  // A godown has suppliers and no customers (plan step 5খ, ঝ১৩).
+  late String _type = widget.editId == null && (ref.read(storeProvider)?.isGodown ?? false) ? 'supplier' : widget.initialType;
   String _status = 'active';
   List<String> _image = [];
   bool _loading = false;
@@ -830,15 +846,17 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
           children: [
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'customer', label: Text(l10n.customer)),
-                ButtonSegment(value: 'supplier', label: Text(l10n.supplier)),
-              ],
-              selected: {_type},
-              onSelectionChanged: (s) => setState(() => _type = s.first),
-            ),
-            const SizedBox(height: Insets.lg),
+            if (!(store?.isGodown ?? false)) ...[
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'customer', label: Text(l10n.customer)),
+                  ButtonSegment(value: 'supplier', label: Text(l10n.supplier)),
+                ],
+                selected: {_type},
+                onSelectionChanged: (s) => setState(() => _type = s.first),
+              ),
+              const SizedBox(height: Insets.lg),
+            ],
             AppTextField(
               controller: _name,
               label: l10n.name,

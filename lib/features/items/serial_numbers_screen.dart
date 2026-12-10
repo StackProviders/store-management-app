@@ -24,10 +24,12 @@ import 'item_detail_screen.dart' show itemDetailProvider;
 /// serial), so there is no second endpoint and no extra round trip.
 
 /// The states a unit can be in, in the order the list groups them.
-const _states = ['in_stock', 'sold', 'defective', 'with_supplier', 'replaced', 'scrapped'];
+const _states = ['in_stock', 'in_transit', 'sold', 'defective', 'with_supplier', 'replaced', 'scrapped'];
 
 String serialStateLabel(BuildContext context, String state) => switch (state) {
       'in_stock' => context.l10n.serialInStock,
+      // On a challan to another shop (plan step 5খ).
+      'in_transit' => context.l10n.transferOnTheWay,
       'sold' => context.l10n.serialSold,
       'defective' => context.l10n.serialDefective,
       'with_supplier' => context.l10n.filterAtSupplier,
@@ -41,6 +43,7 @@ Tone serialStateTone(String state) => switch (state) {
       'sold' => Tone.info,
       'defective' => Tone.danger,
       'with_supplier' => Tone.warning,
+      'in_transit' => Tone.info,
       _ => Tone.neutral,
     };
 
@@ -49,6 +52,7 @@ IconData serialStateIcon(String state) => switch (state) {
       'sold' => AppIcons.priceTag,
       'defective' => AppIcons.warning,
       'with_supplier' => AppIcons.purchase,
+      'in_transit' => AppIcons.transport,
       _ => AppIcons.close,
     };
 

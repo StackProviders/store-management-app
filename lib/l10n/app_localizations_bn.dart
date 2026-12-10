@@ -8283,4 +8283,366 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get dueInAllShops => 'সব শাখায় মোট বাকি';
+
+  @override
+  String get transfers => 'মাল পাঠানো';
+
+  @override
+  String get newTransfer => 'নতুন চালান';
+
+  @override
+  String get challan => 'চালান';
+
+  @override
+  String get transferOnTheWay => 'পথে আছে';
+
+  @override
+  String get transferShort => 'কম পৌঁছেছে';
+
+  @override
+  String get transferReceived => 'পৌঁছেছে';
+
+  @override
+  String get transferCanceled => 'বাতিল';
+
+  @override
+  String get transfersBoxAll => 'সব';
+
+  @override
+  String get transfersBoxIn => 'আসা মাল';
+
+  @override
+  String get transfersBoxOut => 'পাঠানো মাল';
+
+  @override
+  String get noTransfers => 'এখনো কোনো চালান নেই';
+
+  @override
+  String get noTransfersHint =>
+      'আপনার দোকানগুলোর মধ্যে পাঠানো মাল এখানে দেখাবে।';
+
+  @override
+  String onTheWaySummary(String count, String value) {
+    return 'পথে আছে: $countটি চালান, $value';
+  }
+
+  @override
+  String onTheWayCount(String count) {
+    return 'পথে আছে: $countটি চালান';
+  }
+
+  @override
+  String get nothingOnTheWay => 'পথে কোনো মাল নেই';
+
+  @override
+  String get earlierTransfers => 'আগের চালান';
+
+  @override
+  String transferProductsQty(String products, String quantity) {
+    return '$productsটি পণ্য · মোট $quantity';
+  }
+
+  @override
+  String transferPendingQty(String quantity) {
+    return '$quantity এখনো পথে';
+  }
+
+  @override
+  String get printChallan => 'চালান প্রিন্ট';
+
+  @override
+  String get shareChallan => 'চালান শেয়ার';
+
+  @override
+  String get transferFrom => 'যেখান থেকে';
+
+  @override
+  String get transferTo => 'যেখানে';
+
+  @override
+  String get transferSentOn => 'পাঠানো হয়েছে';
+
+  @override
+  String get transferReceivedOn => 'বুঝে নেওয়া হয়েছে';
+
+  @override
+  String get transferCanceledOn => 'বাতিল হয়েছে';
+
+  @override
+  String get transferSentQty => 'পাঠানো';
+
+  @override
+  String get transferArrivedQty => 'পৌঁছেছে';
+
+  @override
+  String get transferReturnedQty => 'ফেরত';
+
+  @override
+  String get transferLostQty => 'হারিয়েছে';
+
+  @override
+  String transferNewProduct(String shop) {
+    return '$shop-এ নতুন পণ্য হিসেবে যোগ হয়েছে';
+  }
+
+  @override
+  String get transferValue => 'কেনা দামে মূল্য';
+
+  @override
+  String get transferLossValue => 'ক্ষতি (কেনা দামে)';
+
+  @override
+  String get cancelTransfer => 'চালান বাতিল';
+
+  @override
+  String cancelTransferTitle(String number) {
+    return '$number বাতিল করবেন?';
+  }
+
+  @override
+  String cancelTransferBody(String shop) {
+    return 'সব মাল আবার $shop-এর স্টকে ফিরবে। চালানটি মুছবে না, বাতিল হিসেবে থাকবে।';
+  }
+
+  @override
+  String get transferCanceledMsg => 'চালান বাতিল হয়েছে';
+
+  @override
+  String get settleRest => 'যা পৌঁছায়নি';
+
+  @override
+  String settleRestTitle(String count) {
+    return '$countটি পৌঁছায়নি';
+  }
+
+  @override
+  String get settleLater => 'পরে পৌঁছেছে';
+
+  @override
+  String settleLaterHint(String shop) {
+    return '$shop থেকে “পেয়েছি” চাপলে স্টকে উঠবে।';
+  }
+
+  @override
+  String settleReturn(String shop) {
+    return '$shop-এ ফেরত';
+  }
+
+  @override
+  String settleReturnTitle(String count, String shop) {
+    return 'বাকি $countটি $shop-এ ফেরত নেবেন?';
+  }
+
+  @override
+  String get settleReturnHint => 'পাঠানো দোকানের স্টকে আবার ফিরবে।';
+
+  @override
+  String get settleLost => 'হারিয়েছে';
+
+  @override
+  String settleLostTitle(String count) {
+    return 'বাকি $countটি হারানো হিসেবে লিখবেন?';
+  }
+
+  @override
+  String settleLostHint(String shop) {
+    return '$shop-এর ক্ষতি হিসেবে কেনা দামে লেখা হবে। এটি ফেরানো যাবে না।';
+  }
+
+  @override
+  String get settledReturn => 'ফেরত নেওয়া হয়েছে';
+
+  @override
+  String get settledLost => 'হারানো হিসেবে লেখা হয়েছে';
+
+  @override
+  String get receiveGoods => 'গুনে নিন';
+
+  @override
+  String get receiveHint => 'চালানের সংখ্যা বসানো আছে। কম এলে সংখ্যা বদলান।';
+
+  @override
+  String get receiveAll => 'সব পেয়েছি';
+
+  @override
+  String receiveSome(String count) {
+    return 'পেয়েছি $countটি';
+  }
+
+  @override
+  String receiveOfSent(String arrived, String sent) {
+    return '$sent-এর মধ্যে $arrived';
+  }
+
+  @override
+  String get receiveNothing => 'অন্তত একটি গুনে নিন';
+
+  @override
+  String get receiveShortTitle => 'কম এসেছে?';
+
+  @override
+  String receiveShortBody(String count) {
+    return '$countটি আসেনি। মালিক ঠিক না করা পর্যন্ত এগুলো পথে থাকবে।';
+  }
+
+  @override
+  String get receivedMsg => 'মাল বুঝে নেওয়া হয়েছে';
+
+  @override
+  String get tickSerials => 'যেগুলো এসেছে স্ক্যান করুন';
+
+  @override
+  String serialNotOnTransfer(String serial) {
+    return '$serial এই চালানে নেই';
+  }
+
+  @override
+  String cantSendNoStock(String name) {
+    return '$name-এর স্টক রাখা হয় না, তাই পাঠানো যাবে না';
+  }
+
+  @override
+  String outOfStockCantSend(String name) {
+    return '$name স্টকে নেই';
+  }
+
+  @override
+  String inStockNow(String count) {
+    return 'স্টকে আছে: $count';
+  }
+
+  @override
+  String get pickShopToSend => 'কোন দোকানে পাঠাবেন বাছুন';
+
+  @override
+  String get nothingToSend => 'পাঠানোর পণ্য যোগ করুন';
+
+  @override
+  String sendingFrom(String shop) {
+    return '$shop থেকে পাঠানো হচ্ছে';
+  }
+
+  @override
+  String get sendTo => 'কোথায় পাঠাবেন';
+
+  @override
+  String sendProducts(String count) {
+    return 'পাঠান ($countটি পণ্য)';
+  }
+
+  @override
+  String transferSentMsg(String number) {
+    return '$number পাঠানো হয়েছে';
+  }
+
+  @override
+  String get challanTotalCount => 'মোট সংখ্যা';
+
+  @override
+  String get challanSentBy => 'পাঠিয়েছেন';
+
+  @override
+  String get challanReceivedBy => 'বুঝে নিয়েছেন';
+
+  @override
+  String goodsComing(String count) {
+    return 'মাল আসছে ($count)';
+  }
+
+  @override
+  String goodsComingFrom(String shop, String number) {
+    return '$shop থেকে $number';
+  }
+
+  @override
+  String get receivedToday => 'আজ এসেছে';
+
+  @override
+  String get sentToday => 'আজ পাঠানো';
+
+  @override
+  String receivedTodayCount(String count) {
+    return 'আজ এসেছে: $countটি চালান';
+  }
+
+  @override
+  String sentTodayCount(String count) {
+    return 'আজ পাঠানো: $countটি চালান';
+  }
+
+  @override
+  String get nothingToday => 'আজ এখনো কিছু নেই';
+
+  @override
+  String get stockInShops => 'অন্য শাখায় কত আছে';
+
+  @override
+  String get sendGoods => 'মাল পাঠান';
+
+  @override
+  String get buyGoods => 'মাল কেনা';
+
+  @override
+  String get thisShop => 'এই দোকান';
+
+  @override
+  String get notInShop => 'এই দোকানে নেই';
+
+  @override
+  String get godown => 'গুদাম';
+
+  @override
+  String get godownToday => 'গুদাম · আজ';
+
+  @override
+  String get keepAsGodown => 'গুদাম হিসেবে চালান';
+
+  @override
+  String get keepAsGodownHint =>
+      'মাল কেনা, রাখা আর পাঠানো হয়। বিক্রি আর কাস্টমার থাকে না। আগের বিক্রি যেমন আছে থাকবে।';
+
+  @override
+  String get movementTransferOut => 'অন্য দোকানে পাঠানো';
+
+  @override
+  String get movementTransferIn => 'অন্য দোকান থেকে এসেছে';
+
+  @override
+  String get movementTransferBack => 'চালান থেকে ফেরত';
+
+  @override
+  String get errTransferStock =>
+      'কিছু পণ্য স্টকে এর চেয়ে কম আছে। দাগ দেওয়া লাইন দেখুন।';
+
+  @override
+  String get errGodownNoSales =>
+      'গুদাম থেকে বিক্রি হয় না। দোকান থেকে বিক্রি করুন।';
+
+  @override
+  String get errTransferNotCancellable => 'এই চালান আর বাতিল করা যাবে না।';
+
+  @override
+  String get errTransferNotOnTheWay => 'এই চালানের কোনো মাল আর পথে নেই।';
+
+  @override
+  String get errTransferItemGone =>
+      'এই চালানের একটি পণ্য এই দোকানে মুছে ফেলা হয়েছে। আবার যোগ করে তারপর গুনে নিন।';
+
+  @override
+  String get errMoreThanSent => 'যত মাল পথে আছে তার চেয়ে বেশি।';
+
+  @override
+  String errSerialsNotOnTheWay(String serials) {
+    return 'এগুলো আর পথে নেই: $serials';
+  }
+
+  @override
+  String errSerialsNotInStock(String serials) {
+    return 'এই দোকানে স্টকে নেই: $serials';
+  }
+
+  @override
+  String errSerialOnTheWay(String serials) {
+    return 'অন্য দোকানে পাঠানো, পথে আছে: $serials';
+  }
 }

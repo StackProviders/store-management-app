@@ -14029,6 +14029,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due in all branches'**
   String get dueInAllShops;
+
+  /// No description provided for @transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock transfers'**
+  String get transfers;
+
+  /// No description provided for @newTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'New challan'**
+  String get newTransfer;
+
+  /// No description provided for @challan.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan'**
+  String get challan;
+
+  /// No description provided for @transferOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get transferOnTheWay;
+
+  /// No description provided for @transferShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived short'**
+  String get transferShort;
+
+  /// No description provided for @transferReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get transferReceived;
+
+  /// No description provided for @transferCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get transferCanceled;
+
+  /// No description provided for @transfersBoxAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get transfersBoxAll;
+
+  /// No description provided for @transfersBoxIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in'**
+  String get transfersBoxIn;
+
+  /// No description provided for @transfersBoxOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get transfersBoxOut;
+
+  /// No description provided for @noTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'No challans yet'**
+  String get noTransfers;
+
+  /// No description provided for @noTransfersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sent between your shops show here.'**
+  String get noTransfersHint;
+
+  /// No description provided for @onTheWaySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Challans on the way: {count} · {value}'**
+  String onTheWaySummary(String count, String value);
+
+  /// No description provided for @onTheWayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Challans on the way: {count}'**
+  String onTheWayCount(String count);
+
+  /// No description provided for @nothingOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the way'**
+  String get nothingOnTheWay;
+
+  /// No description provided for @earlierTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier challans'**
+  String get earlierTransfers;
+
+  /// No description provided for @transferProductsQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Products: {products} · in all: {quantity}'**
+  String transferProductsQty(String products, String quantity);
+
+  /// No description provided for @transferPendingQty.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} still on the way'**
+  String transferPendingQty(String quantity);
+
+  /// No description provided for @printChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Print challan'**
+  String get printChallan;
+
+  /// No description provided for @shareChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Share challan'**
+  String get shareChallan;
+
+  /// No description provided for @transferFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get transferFrom;
+
+  /// No description provided for @transferTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get transferTo;
+
+  /// No description provided for @transferSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get transferSentOn;
+
+  /// No description provided for @transferReceivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get transferReceivedOn;
+
+  /// No description provided for @transferCanceledOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get transferCanceledOn;
+
+  /// No description provided for @transferSentQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get transferSentQty;
+
+  /// No description provided for @transferArrivedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get transferArrivedQty;
+
+  /// No description provided for @transferReturnedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back'**
+  String get transferReturnedQty;
+
+  /// No description provided for @transferLostQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get transferLostQty;
+
+  /// No description provided for @transferNewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {shop} as a new product'**
+  String transferNewProduct(String shop);
+
+  /// No description provided for @transferValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value at cost'**
+  String get transferValue;
+
+  /// No description provided for @transferLossValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss at cost'**
+  String get transferLossValue;
+
+  /// No description provided for @cancelTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel challan'**
+  String get cancelTransfer;
+
+  /// No description provided for @cancelTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {number}?'**
+  String cancelTransferTitle(String number);
+
+  /// No description provided for @cancelTransferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything goes back into {shop}\'s stock. The challan stays, marked cancelled.'**
+  String cancelTransferBody(String shop);
+
+  /// No description provided for @transferCanceledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan cancelled'**
+  String get transferCanceledMsg;
+
+  /// No description provided for @settleRest.
+  ///
+  /// In en, this message translates to:
+  /// **'What didn\'t arrive'**
+  String get settleRest;
+
+  /// No description provided for @settleRestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} didn\'t arrive'**
+  String settleRestTitle(String count);
+
+  /// No description provided for @settleLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived later'**
+  String get settleLater;
+
+  /// No description provided for @settleLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} counts them in with “Got them”.'**
+  String settleLaterHint(String shop);
+
+  /// No description provided for @settleReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {shop}'**
+  String settleReturn(String shop);
+
+  /// No description provided for @settleReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the {count} back into {shop}?'**
+  String settleReturnTitle(String count, String shop);
+
+  /// No description provided for @settleReturnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They go back into the sending shop\'s stock.'**
+  String get settleReturnHint;
+
+  /// No description provided for @settleLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get settleLost;
+
+  /// No description provided for @settleLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write off the {count} as lost?'**
+  String settleLostTitle(String count);
+
+  /// No description provided for @settleLostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off in {shop} at cost. This can’t be undone.'**
+  String settleLostHint(String shop);
+
+  /// No description provided for @settledReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back'**
+  String get settledReturn;
+
+  /// No description provided for @settledLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off as lost'**
+  String get settledLost;
+
+  /// No description provided for @receiveGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Count them in'**
+  String get receiveGoods;
+
+  /// No description provided for @receiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The challan’s counts are filled in. Change one if fewer arrived.'**
+  String get receiveHint;
+
+  /// No description provided for @receiveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Got them all'**
+  String get receiveAll;
+
+  /// No description provided for @receiveSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Got {count}'**
+  String receiveSome(String count);
+
+  /// No description provided for @receiveOfSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{arrived} of {sent}'**
+  String receiveOfSent(String arrived, String sent);
+
+  /// No description provided for @receiveNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Count at least one in'**
+  String get receiveNothing;
+
+  /// No description provided for @receiveShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer than sent?'**
+  String get receiveShortTitle;
+
+  /// No description provided for @receiveShortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} didn\'t arrive. They stay on the way until the owner decides.'**
+  String receiveShortBody(String count);
+
+  /// No description provided for @receivedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods received'**
+  String get receivedMsg;
+
+  /// No description provided for @tickSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the units that arrived'**
+  String get tickSerials;
+
+  /// No description provided for @serialNotOnTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'{serial} isn\'t on this challan'**
+  String serialNotOnTransfer(String serial);
+
+  /// No description provided for @cantSendNoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} doesn\'t keep stock, so it can\'t be sent'**
+  String cantSendNoStock(String name);
+
+  /// No description provided for @outOfStockCantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is out of stock'**
+  String outOfStockCantSend(String name);
+
+  /// No description provided for @inStockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock: {count}'**
+  String inStockNow(String count);
+
+  /// No description provided for @pickShopToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the shop to send to'**
+  String get pickShopToSend;
+
+  /// No description provided for @nothingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the products to send'**
+  String get nothingToSend;
+
+  /// No description provided for @sendingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending from {shop}'**
+  String sendingFrom(String shop);
+
+  /// No description provided for @sendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get sendTo;
+
+  /// No description provided for @sendProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Send (products: {count})'**
+  String sendProducts(String count);
+
+  /// No description provided for @transferSentMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} sent'**
+  String transferSentMsg(String number);
+
+  /// No description provided for @challanTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total count'**
+  String get challanTotalCount;
+
+  /// No description provided for @challanSentBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by'**
+  String get challanSentBy;
+
+  /// No description provided for @challanReceivedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by'**
+  String get challanReceivedBy;
+
+  /// No description provided for @goodsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods coming ({count})'**
+  String goodsComing(String count);
+
+  /// No description provided for @goodsComingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} from {shop}'**
+  String goodsComingFrom(String shop, String number);
+
+  /// No description provided for @receivedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Received today'**
+  String get receivedToday;
+
+  /// No description provided for @sentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent today'**
+  String get sentToday;
+
+  /// No description provided for @receivedTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Received today: {count}'**
+  String receivedTodayCount(String count);
+
+  /// No description provided for @sentTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent today: {count}'**
+  String sentTodayCount(String count);
+
+  /// No description provided for @nothingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet today'**
+  String get nothingToday;
+
+  /// No description provided for @stockInShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in every shop'**
+  String get stockInShops;
+
+  /// No description provided for @sendGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Send goods'**
+  String get sendGoods;
+
+  /// No description provided for @buyGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy goods'**
+  String get buyGoods;
+
+  /// No description provided for @thisShop.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop'**
+  String get thisShop;
+
+  /// No description provided for @notInShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this shop'**
+  String get notInShop;
+
+  /// No description provided for @godown.
+  ///
+  /// In en, this message translates to:
+  /// **'Godown'**
+  String get godown;
+
+  /// No description provided for @godownToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Godown · today'**
+  String get godownToday;
+
+  /// No description provided for @keepAsGodown.
+  ///
+  /// In en, this message translates to:
+  /// **'Run as a godown'**
+  String get keepAsGodown;
+
+  /// No description provided for @keepAsGodownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buys, keeps and sends goods. No sales or customers. Old sales stay.'**
+  String get keepAsGodownHint;
+
+  /// No description provided for @movementTransferOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to a shop'**
+  String get movementTransferOut;
+
+  /// No description provided for @movementTransferIn.
+  ///
+  /// In en, this message translates to:
+  /// **'From a shop'**
+  String get movementTransferIn;
+
+  /// No description provided for @movementTransferBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from a challan'**
+  String get movementTransferBack;
+
+  /// No description provided for @errTransferStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Some products have less in stock than that. See the marked lines.'**
+  String get errTransferStock;
+
+  /// No description provided for @errGodownNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'A godown doesn\'t sell. Sell from a shop.'**
+  String get errGodownNoSales;
+
+  /// No description provided for @errTransferNotCancellable.
+  ///
+  /// In en, this message translates to:
+  /// **'This challan can\'t be cancelled any more.'**
+  String get errTransferNotCancellable;
+
+  /// No description provided for @errTransferNotOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this challan is on the way any more.'**
+  String get errTransferNotOnTheWay;
+
+  /// No description provided for @errTransferItemGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A product on this challan was deleted in this shop. Add it again, then count it in.'**
+  String get errTransferItemGone;
+
+  /// No description provided for @errMoreThanSent.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than is on the way.'**
+  String get errMoreThanSent;
+
+  /// No description provided for @errSerialsNotOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the way any more: {serials}'**
+  String errSerialsNotOnTheWay(String serials);
+
+  /// No description provided for @errSerialsNotInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in stock here: {serials}'**
+  String errSerialsNotInStock(String serials);
+
+  /// No description provided for @errSerialOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way to another shop: {serials}'**
+  String errSerialOnTheWay(String serials);
 }
 
 class _AppLocalizationsDelegate

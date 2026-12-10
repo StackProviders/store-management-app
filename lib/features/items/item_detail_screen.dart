@@ -16,6 +16,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/master_detail.dart';
 import '../../l10n/l10n.dart';
+import '../transfers/transfer_cards.dart' show ItemShopStockCard;
 import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
 import 'stock_adjust_sheet.dart';
 
@@ -181,6 +182,8 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 _VariantStockCard(item: item),
               ],
+              // Its count in the other shops of the group (plan step 5খ, ঝ২).
+              if (item.tracksStock) ItemShopStockCard(itemId: item.id, unit: item.stockUnit?.shortName),
               const SizedBox(height: Insets.md),
               SectionCard(
                 title: l10n.pricing,
@@ -279,7 +282,7 @@ class _ItemBody extends ConsumerWidget {
                                   row.qty('change') >= 0 ? AppIcons.moneyIn : AppIcons.moneyOut,
                                   color: row.qty('change') >= 0 ? context.status.success : context.status.danger,
                                 ),
-                                title: Text('${humanize(row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
+                                title: Text('${movementLabel(l10n, row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
                                 subtitle: Text([formatDateTime(row.date('createdAt')), if (row.strOrNull('partyName') != null) row.str('partyName')].join(' · ')),
                                 trailing: Text(
                                   '${row.qty('change') > 0 ? '+' : ''}${stockAmount(item, row.qty('change'))}',
@@ -537,3 +540,12 @@ class _ImageCarouselState extends State<_ImageCarousel> {
     );
   }
 }
+
+/// A stock movement's kind, as the history lists it. Goods moved between
+/// shops (plan step 5খ) say so; the rest read as the server names them.
+String movementLabel(AppLocalizations l10n, String type) => switch (type) {
+      'transfer-out' => l10n.movementTransferOut,
+      'transfer-in' => l10n.movementTransferIn,
+      'transfer-back' => l10n.movementTransferBack,
+      _ => humanize(type),
+    };

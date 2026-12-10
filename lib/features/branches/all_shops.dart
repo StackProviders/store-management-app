@@ -13,6 +13,7 @@ import '../../core/widgets/filters.dart';
 import '../../l10n/l10n.dart';
 import '../cash_close/cash_close_screens.dart' show CashResultChip;
 import '../store/store_screens.dart' show roleLabel;
+import '../transfers/transfer_cards.dart' show OnTheWayLine;
 
 // All-branch totals (plan step 5ক, answers জ১–জ৯): the main store owner's
 // view of every shop of the group, from whichever shop they are in. Online
@@ -426,6 +427,9 @@ class _StockSection extends ConsumerWidget {
           ]),
         ),
       ],
+      // Goods between shops that haven't all arrived (plan step 5খ, ঝ১৫).
+      if (stock.value?.objOrNull('onTheWay') case final onTheWay? when onTheWay.integer('count') > 0)
+        OnTheWayLine(count: onTheWay.integer('count'), value: showValue ? onTheWay.moneyOrNull('value') : null),
     ]);
   }
 }

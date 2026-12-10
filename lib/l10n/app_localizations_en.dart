@@ -8504,4 +8504,367 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dueInAllShops => 'Due in all branches';
+
+  @override
+  String get transfers => 'Stock transfers';
+
+  @override
+  String get newTransfer => 'New challan';
+
+  @override
+  String get challan => 'Challan';
+
+  @override
+  String get transferOnTheWay => 'On the way';
+
+  @override
+  String get transferShort => 'Arrived short';
+
+  @override
+  String get transferReceived => 'Received';
+
+  @override
+  String get transferCanceled => 'Cancelled';
+
+  @override
+  String get transfersBoxAll => 'All';
+
+  @override
+  String get transfersBoxIn => 'Coming in';
+
+  @override
+  String get transfersBoxOut => 'Sent';
+
+  @override
+  String get noTransfers => 'No challans yet';
+
+  @override
+  String get noTransfersHint => 'Goods sent between your shops show here.';
+
+  @override
+  String onTheWaySummary(String count, String value) {
+    return 'Challans on the way: $count · $value';
+  }
+
+  @override
+  String onTheWayCount(String count) {
+    return 'Challans on the way: $count';
+  }
+
+  @override
+  String get nothingOnTheWay => 'Nothing on the way';
+
+  @override
+  String get earlierTransfers => 'Earlier challans';
+
+  @override
+  String transferProductsQty(String products, String quantity) {
+    return 'Products: $products · in all: $quantity';
+  }
+
+  @override
+  String transferPendingQty(String quantity) {
+    return '$quantity still on the way';
+  }
+
+  @override
+  String get printChallan => 'Print challan';
+
+  @override
+  String get shareChallan => 'Share challan';
+
+  @override
+  String get transferFrom => 'From';
+
+  @override
+  String get transferTo => 'To';
+
+  @override
+  String get transferSentOn => 'Sent';
+
+  @override
+  String get transferReceivedOn => 'Received';
+
+  @override
+  String get transferCanceledOn => 'Cancelled';
+
+  @override
+  String get transferSentQty => 'Sent';
+
+  @override
+  String get transferArrivedQty => 'Arrived';
+
+  @override
+  String get transferReturnedQty => 'Sent back';
+
+  @override
+  String get transferLostQty => 'Lost';
+
+  @override
+  String transferNewProduct(String shop) {
+    return 'Added to $shop as a new product';
+  }
+
+  @override
+  String get transferValue => 'Value at cost';
+
+  @override
+  String get transferLossValue => 'Loss at cost';
+
+  @override
+  String get cancelTransfer => 'Cancel challan';
+
+  @override
+  String cancelTransferTitle(String number) {
+    return 'Cancel $number?';
+  }
+
+  @override
+  String cancelTransferBody(String shop) {
+    return 'Everything goes back into $shop\'s stock. The challan stays, marked cancelled.';
+  }
+
+  @override
+  String get transferCanceledMsg => 'Challan cancelled';
+
+  @override
+  String get settleRest => 'What didn\'t arrive';
+
+  @override
+  String settleRestTitle(String count) {
+    return '$count didn\'t arrive';
+  }
+
+  @override
+  String get settleLater => 'Arrived later';
+
+  @override
+  String settleLaterHint(String shop) {
+    return '$shop counts them in with “Got them”.';
+  }
+
+  @override
+  String settleReturn(String shop) {
+    return 'Back to $shop';
+  }
+
+  @override
+  String settleReturnTitle(String count, String shop) {
+    return 'Take the $count back into $shop?';
+  }
+
+  @override
+  String get settleReturnHint => 'They go back into the sending shop\'s stock.';
+
+  @override
+  String get settleLost => 'Lost';
+
+  @override
+  String settleLostTitle(String count) {
+    return 'Write off the $count as lost?';
+  }
+
+  @override
+  String settleLostHint(String shop) {
+    return 'Written off in $shop at cost. This can’t be undone.';
+  }
+
+  @override
+  String get settledReturn => 'Sent back';
+
+  @override
+  String get settledLost => 'Written off as lost';
+
+  @override
+  String get receiveGoods => 'Count them in';
+
+  @override
+  String get receiveHint =>
+      'The challan’s counts are filled in. Change one if fewer arrived.';
+
+  @override
+  String get receiveAll => 'Got them all';
+
+  @override
+  String receiveSome(String count) {
+    return 'Got $count';
+  }
+
+  @override
+  String receiveOfSent(String arrived, String sent) {
+    return '$arrived of $sent';
+  }
+
+  @override
+  String get receiveNothing => 'Count at least one in';
+
+  @override
+  String get receiveShortTitle => 'Fewer than sent?';
+
+  @override
+  String receiveShortBody(String count) {
+    return '$count didn\'t arrive. They stay on the way until the owner decides.';
+  }
+
+  @override
+  String get receivedMsg => 'Goods received';
+
+  @override
+  String get tickSerials => 'Scan the units that arrived';
+
+  @override
+  String serialNotOnTransfer(String serial) {
+    return '$serial isn\'t on this challan';
+  }
+
+  @override
+  String cantSendNoStock(String name) {
+    return '$name doesn\'t keep stock, so it can\'t be sent';
+  }
+
+  @override
+  String outOfStockCantSend(String name) {
+    return '$name is out of stock';
+  }
+
+  @override
+  String inStockNow(String count) {
+    return 'In stock: $count';
+  }
+
+  @override
+  String get pickShopToSend => 'Pick the shop to send to';
+
+  @override
+  String get nothingToSend => 'Add the products to send';
+
+  @override
+  String sendingFrom(String shop) {
+    return 'Sending from $shop';
+  }
+
+  @override
+  String get sendTo => 'Send to';
+
+  @override
+  String sendProducts(String count) {
+    return 'Send (products: $count)';
+  }
+
+  @override
+  String transferSentMsg(String number) {
+    return '$number sent';
+  }
+
+  @override
+  String get challanTotalCount => 'Total count';
+
+  @override
+  String get challanSentBy => 'Sent by';
+
+  @override
+  String get challanReceivedBy => 'Received by';
+
+  @override
+  String goodsComing(String count) {
+    return 'Goods coming ($count)';
+  }
+
+  @override
+  String goodsComingFrom(String shop, String number) {
+    return '$number from $shop';
+  }
+
+  @override
+  String get receivedToday => 'Received today';
+
+  @override
+  String get sentToday => 'Sent today';
+
+  @override
+  String receivedTodayCount(String count) {
+    return 'Received today: $count';
+  }
+
+  @override
+  String sentTodayCount(String count) {
+    return 'Sent today: $count';
+  }
+
+  @override
+  String get nothingToday => 'Nothing yet today';
+
+  @override
+  String get stockInShops => 'Stock in every shop';
+
+  @override
+  String get sendGoods => 'Send goods';
+
+  @override
+  String get buyGoods => 'Buy goods';
+
+  @override
+  String get thisShop => 'This shop';
+
+  @override
+  String get notInShop => 'Not in this shop';
+
+  @override
+  String get godown => 'Godown';
+
+  @override
+  String get godownToday => 'Godown · today';
+
+  @override
+  String get keepAsGodown => 'Run as a godown';
+
+  @override
+  String get keepAsGodownHint =>
+      'Buys, keeps and sends goods. No sales or customers. Old sales stay.';
+
+  @override
+  String get movementTransferOut => 'Sent to a shop';
+
+  @override
+  String get movementTransferIn => 'From a shop';
+
+  @override
+  String get movementTransferBack => 'Back from a challan';
+
+  @override
+  String get errTransferStock =>
+      'Some products have less in stock than that. See the marked lines.';
+
+  @override
+  String get errGodownNoSales => 'A godown doesn\'t sell. Sell from a shop.';
+
+  @override
+  String get errTransferNotCancellable =>
+      'This challan can\'t be cancelled any more.';
+
+  @override
+  String get errTransferNotOnTheWay =>
+      'Nothing on this challan is on the way any more.';
+
+  @override
+  String get errTransferItemGone =>
+      'A product on this challan was deleted in this shop. Add it again, then count it in.';
+
+  @override
+  String get errMoreThanSent => 'That\'s more than is on the way.';
+
+  @override
+  String errSerialsNotOnTheWay(String serials) {
+    return 'Not on the way any more: $serials';
+  }
+
+  @override
+  String errSerialsNotInStock(String serials) {
+    return 'Not in stock here: $serials';
+  }
+
+  @override
+  String errSerialOnTheWay(String serials) {
+    return 'On the way to another shop: $serials';
+  }
 }

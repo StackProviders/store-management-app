@@ -206,6 +206,7 @@ class StoreBranchInfo {
     this.code,
     this.isMain = false,
     this.isBranch = false,
+    this.isGodown = false,
     this.branchCount = 0,
     this.seesAllShops = false,
   });
@@ -219,6 +220,10 @@ class StoreBranchInfo {
 
   /// A branch: its plan and SMS come from its main store.
   final bool isBranch;
+
+  /// A branch kept as a godown: it buys, stores and sends goods, and sells
+  /// nothing (plan step 5খ, answers ঝ১২–ঝ১৩).
+  final bool isGodown;
   final int branchCount;
 
   /// The signed-in person owns the main store, so Home shows the all-branch
@@ -231,6 +236,7 @@ class StoreBranchInfo {
         code: json.strOrNull('code'),
         isMain: json.boolean('isMain'),
         isBranch: json.boolean('isBranch'),
+        isGodown: json.boolean('isGodown'),
         branchCount: json.integer('branchCount'),
         seesAllShops: json.boolean('seesAllShops'),
       );
@@ -245,6 +251,7 @@ class BranchStore {
     this.logo,
     this.code,
     this.isMain = false,
+    this.isGodown = false,
     this.phone,
     this.address,
     this.role,
@@ -256,6 +263,9 @@ class BranchStore {
   final String? logo;
   final String? code;
   final bool isMain;
+
+  /// A branch kept as a godown (plan step 5খ, ঝ১২).
+  final bool isGodown;
 
   /// From the shop's invoice settings: what its own invoices print.
   final String? phone;
@@ -273,6 +283,7 @@ class BranchStore {
         logo: json.strOrNull('logo'),
         code: json.strOrNull('code'),
         isMain: json.boolean('isMain'),
+        isGodown: json.boolean('isGodown'),
         phone: json.strOrNull('phone'),
         address: json.strOrNull('address'),
         role: json.strOrNull('role'),
@@ -702,6 +713,17 @@ class StoreContext {
   /// (plan step 5ক).
   bool get seesAllShops => branch?.seesAllShops ?? false;
 
+  /// One of a group of shops, so goods can move between them (plan step 5খ).
+  bool get inGroup => (branch?.isMain ?? false) || (branch?.isBranch ?? false);
+
+  /// A godown (plan step 5খ, ঝ১৩): no selling, so no memos, counter, cash
+  /// close, sales returns or online orders, and no customers ([can]).
+  bool get isGodown => branch?.isGodown ?? false;
+
+  /// What a godown never does, whatever the role may (ঝ১৩). The server
+  /// refuses a sale there too (`409 GODOWN_NO_SALES`).
+  static const _godownOff = {'sales', 'onlineOrders'};
+
   /// How far each action reaches in this store: `all` records, only the
   /// member's `own`, or `none` (API_CONTRACT 3.1). Only the features a store
   /// may change per role; empty from a server that predates them.
@@ -772,7 +794,8 @@ class StoreContext {
   bool get ownsPartyPapers => isOwner && !adminAccess;
 
   /// The only way UI decides what to show. Never compare role names in widgets.
-  bool can(String resource, String action) => permissions[resource]?.contains(action) ?? false;
+  bool can(String resource, String action) =>
+      !(isGodown && _godownOff.contains(resource)) && (permissions[resource]?.contains(action) ?? false);
 
   /// The store's plan includes [feature] (`PlanFeature`). The server refuses
   /// the write anyway; this lets the app offer the upgrade first.

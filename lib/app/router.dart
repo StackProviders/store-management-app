@@ -55,6 +55,8 @@ import '../features/store/invoice_settings_screen.dart';
 import '../features/store/roles_screen.dart';
 import '../features/store/store_screens.dart';
 import '../features/tools/tools_screens.dart';
+import '../features/transfers/new_transfer_screen.dart';
+import '../features/transfers/transfer_screens.dart';
 import '../features/warranty/claim_screens.dart';
 import '../features/warranty/warranty_gate.dart';
 import '../features/warranty/warranty_stock_screens.dart';
@@ -353,6 +355,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/branches', (_) => const BranchesScreen()),
       // Every shop of the group on one page, for the main store's owner (plan step 5ক).
       _page('/branches/all', (_) => const AllShopsScreen()),
+      // Goods between the shops (plan step 5খ): `new` before `:id`.
+      _page('/transfers', (_) => const TransfersScreen(), routes: [
+        _page('new', (s) => NewTransferScreen(itemId: s.uri.queryParameters['itemId'])),
+        _page(':id', (s) => TransferDetailScreen(id: s.pathParameters['id']!)),
+        _page(':id/receive', (s) => ReceiveTransferScreen(id: s.pathParameters['id']!)),
+      ]),
       _page('/more-features', (_) => const MoreFeaturesScreen()),
       _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),

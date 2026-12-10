@@ -56,9 +56,14 @@ Future<void> openStore(BuildContext context, WidgetRef ref, String storeId, {Str
 /// After a branch was added, edited or unlinked: the list, the switcher's
 /// grouping (`/me`) and this store's own `branch` block all change.
 Future<void> _refreshAfterChange(WidgetRef ref) async {
+  // Both read before the first await: the card that asked is gone once the
+  // list reloads, and its ref with it. Without this the store's own reload
+  // never ran (a branch made a godown kept its shop Home).
+  final session = ref.read(sessionProvider.notifier);
+  final storeContext = ref.read(storeContextProvider.notifier);
   ref.invalidate(branchGroupProvider);
-  await ref.read(sessionProvider.notifier).reloadMe();
-  await ref.read(storeContextProvider.notifier).reload();
+  await session.reloadMe();
+  await storeContext.reload();
 }
 
 // ── The list ───────────────────────────────────────────────────────────────
@@ -215,6 +220,10 @@ class _StoreCard extends ConsumerWidget {
                         child: Text(store.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                       ),
                       if (store.code != null) ...[const SizedBox(width: 6), BranchCodeChip(store.code!)],
+                      if (store.isGodown) ...[
+                        const SizedBox(width: 6),
+                        StatusChip('godown', label: l10n.godown, tone: Tone.info, dense: true),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -334,6 +343,9 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
   var _customers = false;
   var _suppliers = false;
 
+  /// Opened as a godown rather than a shop (plan step 5খ, ঝ১২).
+  var _godown = false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -351,6 +363,7 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
       if (_orNull(_code.text) != null) 'code': _code.text.trim().toUpperCase(),
       if (_orNull(_phone.text) != null) 'phone': _phone.text.trim(),
       if (_orNull(_address.text) != null) 'address': _address.text.trim(),
+      if (_godown) 'godown': true,
       'copy': {
         'items': _items,
         'categories': _categories,
@@ -399,6 +412,8 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
             AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
             const SizedBox(height: Insets.md),
             AppTextField(controller: _address, label: l10n.address, prefixIcon: AppIcons.place, maxLines: 2),
+            const SizedBox(height: Insets.md),
+            _GodownSwitch(value: _godown, onChanged: (value) => setState(() => _godown = value)),
             SettingsSection(
               title: l10n.copyFromMain,
               padding: const EdgeInsets.only(top: Insets.lg),
@@ -607,6 +622,7 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
   late final _code = TextEditingController(text: widget.store.code ?? '');
   late final _phone = TextEditingController(text: widget.store.phone ?? '');
   late final _address = TextEditingController(text: widget.store.address ?? '');
+  late var _godown = widget.store.isGodown;
   String? _codeServerError;
 
   @override
@@ -629,6 +645,8 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
         'code': _orNull(_code.text)?.toUpperCase(),
         'phone': _phone.text.trim(),
         'address': _address.text.trim(),
+        // Only a branch is ever a godown (ঝ১২); sent only when it changed.
+        if (!widget.store.isMain && _godown != widget.store.isGodown) 'godown': _godown,
       }),
       success: l10n.branchUpdated,
       onFieldErrors: (errors) => setState(() => _codeServerError = errors['code']),
@@ -659,10 +677,38 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
             AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
             const SizedBox(height: Insets.md),
             AppTextField(controller: _address, label: l10n.address, prefixIcon: AppIcons.place, maxLines: 2),
+            if (!widget.store.isMain) ...[
+              const SizedBox(height: Insets.md),
+              _GodownSwitch(value: _godown, onChanged: (value) => setState(() => _godown = value)),
+            ],
             const SizedBox(height: Insets.lg),
             FilledButton(onPressed: _submit, child: Text(l10n.save)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "গুদাম হিসেবে চালান" (ঝ১২): a godown buys, keeps and sends goods and sells
+/// nothing. Old sales stay as they were.
+class _GodownSwitch extends StatelessWidget {
+  const _GodownSwitch({required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+      child: SettingsSwitchRow(
+        icon: AppIcons.warehouse,
+        iconColor: context.status.info,
+        title: l10n.keepAsGodown,
+        subtitle: l10n.keepAsGodownHint,
+        value: value,
+        onChanged: onChanged,
       ),
     );
   }

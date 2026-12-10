@@ -109,13 +109,32 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'SALE_CANCELLED' => currentL10n.errSaleCancelled,
       // A memo made offline sold a unit another memo has sold since (4খ).
       'SERIAL_SOLD' => currentL10n.errSerialSold(details is Map ? (details['serials'] ?? '').toString() : ''),
+      // A unit sent to another shop on a challan, still on the way (5খ).
+      'SERIAL_ON_THE_WAY' => currentL10n.errSerialOnTheWay(details is Map ? (details['serials'] ?? '').toString() : ''),
       // Cancelling and cash close (4গ).
       'NO_ACCOUNT_FOR_ADVANCE' => currentL10n.errNoAccountForAdvance,
       'KEPT_MORE_THAN_COUNTED' => currentL10n.cashKeptTooMuch,
       'NOTES_DO_NOT_ADD_UP' => currentL10n.errNotesDoNotAddUp,
       'OPENING_NEEDED' => currentL10n.errOpeningNeeded,
+      // Goods between shops, and godowns (5খ). The send form marks each
+      // short line with what is in stock.
+      'NOT_ENOUGH_STOCK' => currentL10n.errTransferStock,
+      'GODOWN_NO_SALES' => currentL10n.errGodownNoSales,
+      'NOT_CANCELLABLE' => currentL10n.errTransferNotCancellable,
+      'NOT_ON_THE_WAY' || 'NOT_SHORT' => currentL10n.errTransferNotOnTheWay,
+      'ITEM_GONE' => currentL10n.errTransferItemGone,
+      'MORE_THAN_SENT' => currentL10n.errMoreThanSent,
+      'SERIAL_NOT_ON_TRANSFER' => currentL10n.errSerialsNotOnTheWay(_serials(details)),
+      'SERIAL_NOT_IN_STOCK' => currentL10n.errSerialsNotInStock(_serials(details)),
       _ => null,
     };
+
+/// The serial numbers a refusal names (`details.fieldErrors.serials`).
+String _serials(Object? details) {
+  final fields = details is Map ? details['fieldErrors'] : null;
+  final serials = fields is Map ? fields['serials'] : null;
+  return serials is List ? serials.join(', ') : '';
+}
 
 /// Short, friendly text for any thrown error.
 String errorMessage(Object error) => ApiException.from(error).message;

@@ -47,6 +47,8 @@ String? appRouteForWebLink(String? link) {
     RegExp(r'^/warranty/claims/([a-f\d]{24})'): (m) => '/warranty/claims/${m[1]}',
     // A count that was short or over (plan step 4গ); the app's own page.
     RegExp(r'^/cash-close/([a-f\d]{24})'): (m) => '/cash-close/${m[1]}',
+    // Goods on the way, or arrived short (plan step 5খ); the app's own page.
+    RegExp(r'^/transfers/([a-f\d]{24})'): (m) => '/transfers/${m[1]}',
   };
   for (final entry in patterns.entries) {
     final match = entry.key.firstMatch(path);
@@ -65,6 +67,7 @@ String? appRouteForWebLink(String? link) {
   if (path.startsWith('/expenses/loans')) return '/loans';
   if (path.startsWith('/warranty/claims')) return '/warranty/claims';
   if (path.startsWith('/notifications')) return '/notifications';
+  if (path.startsWith('/transfers')) return '/transfers';
   if (path.startsWith('/reports')) {
     // The only route that keeps its query: a report notification names the
     // days it counted, and the screen must open on those days or it shows a

@@ -169,7 +169,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     void open(String route) => context.push(route);
     final own = switch (shell.currentIndex) {
       _homeBranch || _salesBranch when can('sales') => (label: l10n.qaNewSale, onPressed: () => open('/pos')),
-      _partiesBranch when can('parties') => switch (ref.watch(partiesTabTypeProvider)) {
+      // A godown keeps suppliers only (plan step 5খ, ঝ১৩).
+      _partiesBranch when can('parties') => switch ((store?.isGodown ?? false) ? 'supplier' : ref.watch(partiesTabTypeProvider)) {
           'supplier' => (label: l10n.addSupplier, onPressed: () => open('/parties/new?type=supplier')),
           _ => (label: l10n.addCustomer, onPressed: () => open('/parties/new?type=customer')),
         },
@@ -623,7 +624,11 @@ class QuickAction {
           serials ? action : priceCheck
         else if (action.id != 'price_check')
           action,
-    ].where((a) => store.can(a.resource, a.action)).toList();
+    ]
+        .where((a) => store.can(a.resource, a.action))
+        // Payment in is a customer paying; a godown has none (5খ, ঝ১৩).
+        .where((a) => !(store.isGodown && a.id == 'payment_in'))
+        .toList();
   }
 }
 

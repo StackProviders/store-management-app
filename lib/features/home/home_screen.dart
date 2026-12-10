@@ -25,6 +25,8 @@ import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
 import '../items/stock_filter.dart';
 import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
+import '../transfers/transfer_cards.dart';
+import '../transfers/transfer_models.dart' show transferSummaryProvider;
 import 'home_tiles.dart';
 
 /// Today on one page, for the person looking: the whole shop for the owner,
@@ -74,7 +76,10 @@ class HomeScreen extends ConsumerWidget {
             // (plan answer খ৯).
             data: (store) => store.needsShopType
                 ? const SafeArea(bottom: false, child: ShopTypePrompt())
-                : _SimpleHome(store: store),
+                // A godown sells nothing: its own Home (plan step 5খ, ঝ১৪).
+                : store.isGodown
+                    ? _GodownHome(store: store)
+                    : _SimpleHome(store: store),
           ),
         ),
       ),
@@ -124,6 +129,8 @@ class _SimpleHome extends ConsumerWidget {
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
+            // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
+            const IncomingGoodsBar(),
             // Every shop of the group, today: the main store's owner (plan step 5ক).
             const AllShopsHomeCard(),
             const SizedBox(height: Insets.lg),
@@ -172,6 +179,70 @@ class _SimpleHome extends ConsumerWidget {
                       ),
                     ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A godown's Home (plan step 5খ, ঝ১৪): goods coming, buying and sending,
+/// what is running low, and today's challans in and out. No sales.
+class _GodownHome extends ConsumerWidget {
+  const _GodownHome({required this.store});
+  final StoreContext store;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final summary = ref.watch(transferSummaryProvider).value;
+    final chips = [
+      if (summary != null) ...[
+        _HeroPill(icon: AppIcons.inbox, label: l10n.receivedTodayCount(formatNumber(summary.receivedToday.length))),
+        _HeroPill(icon: AppIcons.transport, label: l10n.sentTodayCount(formatNumber(summary.sentToday.length))),
+      ],
+    ];
+    final canBuy = store.can('purchase', 'create');
+    // Sending is the main store owner's (ঝ১৪, চ১০); the server says so too.
+    final canSend = store.seesAllShops;
+    return _HomeScroll(
+      onRefresh: () async {
+        await ref.read(catalogProvider.notifier).sync();
+        return ref.refresh(transferSummaryProvider.future);
+      },
+      header: _HomeHeader(label: l10n.godownToday, amount: null, showAmount: false, chips: chips),
+      body: SliverPadding(
+        padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
+        sliver: SliverList.list(
+          children: [
+            const PlanBanner(),
+            const UnsentBar(),
+            const IncomingGoodsBar(),
+            if (canBuy || canSend) ...[
+              const SizedBox(height: Insets.lg),
+              Row(children: [
+                if (canBuy)
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => context.push('/purchases/new'),
+                      icon: const Icon(AppIcons.purchase),
+                      label: Text(l10n.buyGoods),
+                    ),
+                  ),
+                if (canBuy && canSend) const SizedBox(width: Insets.sm),
+                if (canSend)
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => context.push('/transfers/new'),
+                      icon: const Icon(AppIcons.transport),
+                      label: Text(l10n.sendGoods),
+                    ),
+                  ),
+              ]),
+            ],
+            const SizedBox(height: Insets.md),
+            if (store.can('items', 'read')) const _StockShortcuts(),
+            const GodownTodayCard(),
           ],
         ),
       ),
@@ -291,10 +362,13 @@ String _greeting(AppLocalizations l10n, String? name) {
 /// number. Extends under the status bar. The shop's tiles are below it
 /// ([_ShopTiles]).
 class _HomeHeader extends ConsumerWidget {
-  const _HomeHeader({required this.label, required this.amount, this.chips = const []});
+  const _HomeHeader({required this.label, required this.amount, this.chips = const [], this.showAmount = true});
 
   final String label;
   final num? amount;
+
+  /// A godown has no takings to show: the label and chips stand alone.
+  final bool showAmount;
 
   /// Small figures under the total ([_HeroPill]s), wrapping on a narrow phone.
   final List<Widget> chips;
@@ -360,7 +434,9 @@ class _HomeHeader extends ConsumerWidget {
             const SizedBox(height: Insets.xs),
             Text(label, style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
-            if (amount == null)
+            if (!showAmount)
+              const SizedBox.shrink()
+            else if (amount == null)
               // The total's own line, so the chips under it don't move.
               _Pending(
                 Text(formatMoney(10000), maxLines: 1, style: moneyStyle(context.text.displaySmall?.copyWith(color: Colors.white), weight: FontWeight.w800)),
