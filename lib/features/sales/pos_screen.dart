@@ -39,6 +39,7 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
+import '../items/shop_modules.dart' show QuickSaleGrid, askLooseQuantity, expiredItemIdsProvider;
 import '../printer/printer_screens.dart' show AutoPrintStatus;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
@@ -1485,6 +1486,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             customer,
             const SizedBox(height: Insets.md),
             _searchRow(context),
+            // The best sellers and the owner's pins, one tap each (plan step 5, ঠ৬).
+            QuickSaleGrid(onPick: (item) => _addItemAsked(item)),
             additional,
             const SizedBox(height: Insets.xs),
             ..._cart(context),
@@ -1765,7 +1768,10 @@ class _LineCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(item.nameWithShelf, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                // Sold anyway, but in red (plan step 5, ঠ২).
+                if (ref.watch(expiredItemIdsProvider).contains(item.id))
+                  Text(context.l10n.expiredWarning, style: context.text.bodySmall?.copyWith(color: context.status.danger, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
                   '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
@@ -1836,6 +1842,18 @@ class _LineCard extends ConsumerWidget {
                     line.quantity = v;
                     onChanged();
                   },
+                ),
+              // Loose goods: by taka, or 250 g / 500 g / 1 kg (plan step 5, ঠ৫).
+              if (!item.serialNoTracking && (ref.watch(storeProvider)?.isOn('loose') ?? false))
+                TextButton(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  onPressed: () async {
+                    final qty = await askLooseQuantity(context, price: line.unitPrice, unit: line.unitName);
+                    if (qty == null) return;
+                    line.quantity = qty;
+                    onChanged();
+                  },
+                  child: Text(context.l10n.byTakaShort),
                 ),
             ],
           ),

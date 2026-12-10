@@ -8834,4 +8834,153 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get errStoreClosed => 'এই শাখা বন্ধ।';
+
+  @override
+  String get moduleBatch => 'ব্যাচ নম্বর';
+
+  @override
+  String get moduleBatchDesc =>
+      'কেনার সময় প্রতি লটের ব্যাচ নম্বর; আগের মাল আগে যায়।';
+
+  @override
+  String get moduleExpiry => 'মেয়াদ';
+
+  @override
+  String get moduleExpiryDesc =>
+      'প্রতি লটের মেয়াদ, ৯০ দিন আগে হোমে সতর্কতা, মেয়াদ শেষ মাল বিক্রিতে লাল।';
+
+  @override
+  String get moduleGeneric => 'জেনেরিক নাম';
+
+  @override
+  String get moduleGenericDesc =>
+      'ওষুধের জেনেরিক নাম, খোঁজা যায়, একই জেনেরিকের অন্য ব্র্যান্ড দেখায়।';
+
+  @override
+  String get moduleShelf => 'তাক';
+
+  @override
+  String get moduleShelfDesc =>
+      'কোন তাকে আছে (A-3), বিক্রি ও খোঁজার সময় নামের পাশে।';
+
+  @override
+  String get moduleLoose => 'খোলা মাল';
+
+  @override
+  String get moduleLooseDesc =>
+      'টাকায় বিক্রি, বা এক চাপে ২৫০ গ্রাম / ৫০০ গ্রাম / ১ কেজি।';
+
+  @override
+  String get moduleQuickSale => 'দ্রুত বিক্রি';
+
+  @override
+  String get moduleQuickSaleDesc =>
+      'বিক্রির পাতায় সবচেয়ে বেশি বিক্রি হওয়া ১২টি পণ্যের বোতাম; চেপে ধরে পিন করুন।';
+
+  @override
+  String get moduleDailyPrice => 'আজকের দাম';
+
+  @override
+  String get moduleDailyPriceDesc =>
+      'এক পাতায় আজকের দাম, পাশে গতকালের দাম আর আগের ইতিহাস।';
+
+  @override
+  String get tileExpiry => 'মেয়াদ';
+
+  @override
+  String get tileGeneric => 'জেনেরিক';
+
+  @override
+  String expiringSoon(String count) {
+    return 'মেয়াদ শেষ হচ্ছে ($count)';
+  }
+
+  @override
+  String expiringWithExpired(String count, String expired) {
+    return 'মেয়াদ শেষ হচ্ছে ($count) · $expiredটির মেয়াদ শেষ';
+  }
+
+  @override
+  String get expiryTitle => 'মেয়াদ';
+
+  @override
+  String get nothingExpiring => 'আগামী ৯০ দিনে কিছুর মেয়াদ শেষ হচ্ছে না';
+
+  @override
+  String get batch => 'ব্যাচ';
+
+  @override
+  String get noBatch => 'ব্যাচ নেই';
+
+  @override
+  String expiredOn(String date) {
+    return 'মেয়াদ শেষ $date';
+  }
+
+  @override
+  String get batchesAndExpiry => 'ব্যাচ ও মেয়াদ';
+
+  @override
+  String get expiryDate => 'মেয়াদ শেষের তারিখ';
+
+  @override
+  String get expiredWarning => 'মেয়াদ শেষ: বিক্রির আগে দেখে নিন';
+
+  @override
+  String get genericName => 'জেনেরিক নাম';
+
+  @override
+  String get shelf => 'তাক';
+
+  @override
+  String sameGeneric(String name) {
+    return 'একই জেনেরিক: $name';
+  }
+
+  @override
+  String get noSameGeneric => 'এই জেনেরিকের আর কোনো ওষুধ নেই';
+
+  @override
+  String get looseSale => 'খোলা';
+
+  @override
+  String get byTaka => 'টাকায়';
+
+  @override
+  String get byTakaShort => 'টাকায়';
+
+  @override
+  String looseQtyFor(String qty, String unit, String price) {
+    return '$price দরে $qty $unit';
+  }
+
+  @override
+  String get looseNeedsPrice => 'আগে দাম দিন';
+
+  @override
+  String get dailyPriceTitle => 'আজকের দাম';
+
+  @override
+  String yesterdayPrice(String price) {
+    return 'গতকাল $price';
+  }
+
+  @override
+  String get today => 'আজ';
+
+  @override
+  String savePricesCount(String count) {
+    return '$countটি দাম সংরক্ষণ';
+  }
+
+  @override
+  String pricesSaved(String count) {
+    return '$countটি দাম বদলানো হয়েছে';
+  }
+
+  @override
+  String get priceHistory => 'দামের ইতিহাস';
+
+  @override
+  String get noPriceChanges => 'এখনো বদলানো হয়নি';
 }

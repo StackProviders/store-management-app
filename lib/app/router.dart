@@ -30,6 +30,7 @@ import '../features/items/item_detail_screen.dart';
 import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
 import '../features/items/serial_numbers_screen.dart';
+import '../features/items/shop_modules.dart' show DailyPriceScreen, ExpiringScreen;
 import '../features/more/more_screen.dart';
 import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
@@ -224,6 +225,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     initialStatus: 'active',
                   ),
                 ),
+                // Plan step 5 modules, before `:id`: expiry (ঠ২), today's price (ঠ৭).
+                _page('expiring', (_) => const ExpiringScreen()),
+                _page('daily-price', (_) => const DailyPriceScreen()),
                 _page(':id', (s) => ItemDetailScreen(id: s.pathParameters['id']!)),
                 _page(':id/serials', (s) => SerialNumbersScreen(itemId: s.pathParameters['id']!)),
                 _page(':id/edit', (s) => ItemFormScreen(editId: s.pathParameters['id'])),

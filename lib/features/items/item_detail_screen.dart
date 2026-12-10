@@ -18,6 +18,7 @@ import '../../core/widgets/master_detail.dart';
 import '../../l10n/l10n.dart';
 import '../transfers/transfer_cards.dart' show ItemShopStockCard;
 import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
+import 'shop_modules.dart' show ItemLotsCard, SameGenericCard;
 import 'stock_adjust_sheet.dart';
 
 final itemDetailProvider = FutureProvider.autoDispose.family<Item, String>((ref, id) async {
@@ -184,6 +185,9 @@ class _ItemBody extends ConsumerWidget {
               ],
               // Its count in the other shops of the group (plan step 5খ, ঝ২).
               if (item.tracksStock) ItemShopStockCard(itemId: item.id, unit: item.stockUnit?.shortName),
+              // Plan step 5: lots and expiry (ঠ১), the same generic (ঠ৩).
+              if (item.tracksStock) ItemLotsCard(itemId: item.id),
+              SameGenericCard(item: item),
               const SizedBox(height: Insets.md),
               SectionCard(
                 title: l10n.pricing,

@@ -29,6 +29,7 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
+import '../items/shop_modules.dart' show LotFields;
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
 import 'purchase_payment_sheet.dart';
@@ -400,6 +401,10 @@ class _PurchaseLine {
   String? variantId;
   late final costController = TextEditingController(text: moneyInputText(costPrice));
 
+  /// A lot's batch and expiry (plan step 5, ঠ১).
+  final batchController = TextEditingController();
+  DateTime? expiry;
+
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
   /// Rounded per line, the way the server works the bill out.
@@ -673,6 +678,16 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
               textInputAction: TextInputAction.done,
               onChanged: (v) => setState(() => line.costPrice = v),
             ),
+            if ((ref.read(storeProvider)?.isOn('batch') ?? false) || (ref.read(storeProvider)?.isOn('expiry') ?? false)) ...[
+              const SizedBox(height: Insets.md),
+              StatefulBuilder(
+                builder: (_, setLine) => LotFields(
+                  batch: line.batchController,
+                  expiry: line.expiry,
+                  onExpiry: (value) => setLine(() => line.expiry = value ?? line.expiry),
+                ),
+              ),
+            ],
             const SizedBox(height: Insets.lg),
             Row(children: [
               TextButton.icon(
@@ -807,6 +822,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             if (l.serials.isNotEmpty) 'serialNo': l.serials.join(','),
             if (l.hasSecondary) 'conversionRate': l.item.conversionRate,
             'useSecondaryUnit': l.useSecondaryUnit,
+            if (l.batchController.text.trim().isNotEmpty) 'batchNo': l.batchController.text.trim(),
+            if (l.expiry != null) 'expiryDate': l.expiry!.toIso8601String().substring(0, 10),
           },
       ],
       'discount': jsonNumber(_discount),

@@ -59,6 +59,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   final _opening = TextEditingController(text: '0');
   final _minAlert = TextEditingController(text: '0');
   final _description = TextEditingController();
+  // Plan step 5 (ঠ৩, ঠ৪).
+  final _generic = TextEditingController();
+  final _shelf = TextEditingController();
   final _conversion = TextEditingController();
   final _customControllers = <String, TextEditingController>{};
 
@@ -153,6 +156,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         _minAlert.text = quantityInputText(toPrimaryUnit(item.minStockAlert, rate));
       }
       _description.text = item.description ?? '';
+      _generic.text = item.genericName ?? '';
+      _shelf.text = item.shelf ?? '';
       _conversion.text = item.conversionRate == null ? '' : quantityInputText(item.conversionRate!);
       _stockManagement = item.stockManagement;
       _serialTracking = item.serialNoTracking;
@@ -325,6 +330,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       if (isProduct && !_serialTracking && !byOption) 'openingStock': jsonQty(_counted(_opening)),
       'minStockAlert': jsonQty(_counted(_minAlert)),
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
+      if (ref.read(storeProvider)?.isOn('generic') ?? false) 'genericName': _generic.text.trim().isEmpty ? null : _generic.text.trim(),
+      if (ref.read(storeProvider)?.isOn('shelf') ?? false) 'shelf': _shelf.text.trim().isEmpty ? null : _shelf.text.trim(),
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
       'publishOnline': _publishOnline,
@@ -493,6 +500,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               textCapitalization: TextCapitalization.words,
               validator: (v) => requiredText(v, l10n.itemNameRequired),
             ),
+            // A medicine's generic name and shelf (plan step 5, ঠ৩, ঠ৪).
+            if ((ref.watch(storeProvider)?.isOn('generic') ?? false) || (ref.watch(storeProvider)?.isOn('shelf') ?? false)) ...[
+              const SizedBox(height: Insets.md),
+              Row(children: [
+                if (ref.watch(storeProvider)?.isOn('generic') ?? false) Expanded(flex: 2, child: AppTextField(controller: _generic, label: l10n.genericName)),
+                if ((ref.watch(storeProvider)?.isOn('generic') ?? false) && (ref.watch(storeProvider)?.isOn('shelf') ?? false)) const SizedBox(width: Insets.sm),
+                if (ref.watch(storeProvider)?.isOn('shelf') ?? false) Expanded(child: AppTextField(controller: _shelf, label: l10n.shelf)),
+              ]),
+            ],
             const SizedBox(height: Insets.md),
             MoneyField(controller: _sale, label: l10n.salePrice, isRequired: true, validator: (v) => requiredText(v)),
             // A new product's opening stock and its unit; serials and

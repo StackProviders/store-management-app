@@ -9060,4 +9060,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errStoreClosed => 'This branch is closed.';
+
+  @override
+  String get moduleBatch => 'Batch numbers';
+
+  @override
+  String get moduleBatchDesc =>
+      'Batch number per lot at purchase; the oldest goes first.';
+
+  @override
+  String get moduleExpiry => 'Expiry dates';
+
+  @override
+  String get moduleExpiryDesc =>
+      'Expiry per lot, a Home warning 90 days ahead, and red on expired goods at the till.';
+
+  @override
+  String get moduleGeneric => 'Generic names';
+
+  @override
+  String get moduleGenericDesc =>
+      'A medicine\'s generic name, searchable, with other brands of the same generic.';
+
+  @override
+  String get moduleShelf => 'Shelf';
+
+  @override
+  String get moduleShelfDesc =>
+      'Where it sits (A-3), shown beside the name when selling and searching.';
+
+  @override
+  String get moduleLoose => 'Loose goods';
+
+  @override
+  String get moduleLooseDesc =>
+      'Sell by taka, or 250 g / 500 g / 1 kg in one tap.';
+
+  @override
+  String get moduleQuickSale => 'Quick sale';
+
+  @override
+  String get moduleQuickSaleDesc =>
+      'Buttons for the 12 best sellers on the sale page; long-press to pin.';
+
+  @override
+  String get moduleDailyPrice => 'Today\'s price';
+
+  @override
+  String get moduleDailyPriceDesc =>
+      'Set today\'s prices on one page, with yesterday\'s beside each and the history.';
+
+  @override
+  String get tileExpiry => 'Expiry';
+
+  @override
+  String get tileGeneric => 'Generic';
+
+  @override
+  String expiringSoon(String count) {
+    return 'Expiring soon ($count)';
+  }
+
+  @override
+  String expiringWithExpired(String count, String expired) {
+    return 'Expiring soon ($count) · $expired expired';
+  }
+
+  @override
+  String get expiryTitle => 'Expiry';
+
+  @override
+  String get nothingExpiring => 'Nothing expires in the next 90 days';
+
+  @override
+  String get batch => 'Batch';
+
+  @override
+  String get noBatch => 'No batch';
+
+  @override
+  String expiredOn(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get batchesAndExpiry => 'Batches and expiry';
+
+  @override
+  String get expiryDate => 'Expiry date';
+
+  @override
+  String get expiredWarning => 'Expired: check before selling';
+
+  @override
+  String get genericName => 'Generic name';
+
+  @override
+  String get shelf => 'Shelf';
+
+  @override
+  String sameGeneric(String name) {
+    return 'Same generic: $name';
+  }
+
+  @override
+  String get noSameGeneric => 'No other medicine with this generic';
+
+  @override
+  String get looseSale => 'Loose';
+
+  @override
+  String get byTaka => 'By taka';
+
+  @override
+  String get byTakaShort => 'By taka';
+
+  @override
+  String looseQtyFor(String qty, String unit, String price) {
+    return '$qty $unit at $price';
+  }
+
+  @override
+  String get looseNeedsPrice => 'Set a price first';
+
+  @override
+  String get dailyPriceTitle => 'Today\'s price';
+
+  @override
+  String yesterdayPrice(String price) {
+    return 'Yesterday $price';
+  }
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String savePricesCount(String count) {
+    return 'Save $count prices';
+  }
+
+  @override
+  String pricesSaved(String count) {
+    return '$count prices changed';
+  }
+
+  @override
+  String get priceHistory => 'Price history';
+
+  @override
+  String get noPriceChanges => 'No changes yet';
 }

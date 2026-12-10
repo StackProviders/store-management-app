@@ -147,7 +147,7 @@ class _ItemKeys {
         code = normalizeSearch(item.itemCode ?? '') {
     final nameWords = searchWords(name);
     nameWordCount = nameWords.length;
-    words = [...nameWords, ...searchWords(code)];
+    words = [...nameWords, ...searchWords(code), ...searchWords(normalizeSearch(item.genericName ?? ''))];
     spellings = words.map(romanize).toList();
     skeletons = spellings.map(skeletonOf).toList();
     banglaSpellings = [

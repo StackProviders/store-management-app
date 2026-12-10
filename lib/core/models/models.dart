@@ -1012,6 +1012,8 @@ class Item {
     this.createdAt,
     this.images = const [],
     this.description,
+    this.genericName,
+    this.shelf,
     this.customFields,
     this.openingStock = 0,
     this.categories = const [],
@@ -1057,6 +1059,12 @@ class Item {
   // Detail
   final List<String> images;
   final String? description;
+
+  /// A medicine's generic name (plan step 5, ঠ৩): searched with the name.
+  final String? genericName;
+
+  /// Where it sits, "A-3" (ঠ৪): shown beside the name.
+  final String? shelf;
   final Json? customFields;
   final Qty openingStock;
   final List<Category> categories;
@@ -1170,7 +1178,10 @@ class Item {
       serialNumbers.where((s) => s.isAvailable).map((s) => s.serialNo).toList();
 
   /// Lowercased text used by on-device search (name, code, unit).
-  String get searchText => '${name.toLowerCase()} ${(itemCode ?? '').toLowerCase()}';
+  String get searchText => '${name.toLowerCase()} ${(itemCode ?? '').toLowerCase()} ${(genericName ?? '').toLowerCase()}';
+
+  /// "Napa 500 · A-3": the name with its shelf (ঠ৪).
+  String get nameWithShelf => shelf == null || shelf!.isEmpty ? name : '$name · $shelf';
 
   factory Item.fromJson(Json json) {
     final unitJson = json.objOrNull('unit');
@@ -1206,6 +1217,8 @@ class Item {
       createdAt: json.date('createdAt') ?? objectIdTime(json.str('id')),
       images: json.strList('images'),
       description: json.strOrNull('description'),
+      genericName: json.strOrNull('genericName'),
+      shelf: json.strOrNull('shelf'),
       customFields: json.objOrNull('customFields'),
       openingStock: json.qty('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
@@ -1245,6 +1258,8 @@ class Item {
         'publishOnline': publishOnline,
         'updatedAt': updatedAt?.toUtc().toIso8601String(),
         'description': description,
+        'genericName': genericName,
+        'shelf': shelf,
         'customFields': customFields,
         'variantFields': variantFields,
         'variants': variants.map((v) => v.toJson()).toList(),

@@ -75,6 +75,13 @@ class ModuleDef {
         'onlineStore' => l10n.moduleOnlineStore,
         'apiKeys' => l10n.moduleApiKeys,
         'customRoles' => l10n.moduleCustomRoles,
+        'batch' => l10n.moduleBatch,
+        'expiry' => l10n.moduleExpiry,
+        'generic' => l10n.moduleGeneric,
+        'shelf' => l10n.moduleShelf,
+        'loose' => l10n.moduleLoose,
+        'quickSale' => l10n.moduleQuickSale,
+        'dailyPrice' => l10n.moduleDailyPrice,
         _ => id,
       };
 
@@ -91,6 +98,13 @@ class ModuleDef {
         'onlineStore' => l10n.moduleOnlineStoreDesc,
         'apiKeys' => l10n.moduleApiKeysDesc,
         'customRoles' => l10n.moduleCustomRolesDesc,
+        'batch' => l10n.moduleBatchDesc,
+        'expiry' => l10n.moduleExpiryDesc,
+        'generic' => l10n.moduleGenericDesc,
+        'shelf' => l10n.moduleShelfDesc,
+        'loose' => l10n.moduleLooseDesc,
+        'quickSale' => l10n.moduleQuickSaleDesc,
+        'dailyPrice' => l10n.moduleDailyPriceDesc,
         _ => '',
       };
 }
@@ -123,6 +137,14 @@ abstract final class ShopCatalog {
     ModuleDef('onlineStore', AppIcons.orders, planFeature: PlanFeature.onlineStore, group: ModuleGroup.advanced),
     ModuleDef('apiKeys', AppIcons.key, planFeature: PlanFeature.apiKeys, group: ModuleGroup.advanced),
     ModuleDef('customRoles', AppIcons.shield, planFeature: PlanFeature.customRoles, group: ModuleGroup.advanced),
+    // Plan step 5 (ঠ১–ঠ৭).
+    ModuleDef('batch', AppIcons.layers),
+    ModuleDef('expiry', AppIcons.timer),
+    ModuleDef('generic', AppIcons.pill),
+    ModuleDef('shelf', AppIcons.place),
+    ModuleDef('loose', AppIcons.scales),
+    ModuleDef('quickSale', AppIcons.bolt),
+    ModuleDef('dailyPrice', AppIcons.priceTag),
   ];
 
   static ShopTypeDef type(ShopTypeId id) => types.firstWhere((t) => t.id == id);

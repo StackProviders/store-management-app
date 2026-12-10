@@ -36,6 +36,11 @@ class HomeTile {
         'returns' => l10n.tileReturns,
         'serial' => l10n.tileSerial,
         'warranty' => l10n.tileWarranty,
+        'quickSale' => l10n.moduleQuickSale,
+        'loose' => l10n.moduleLoose,
+        'expiry' => l10n.tileExpiry,
+        'generic' => l10n.tileGeneric,
+        'dailyPrice' => l10n.moduleDailyPrice,
         _ => id,
       };
 
@@ -71,6 +76,12 @@ class HomeTile {
     HomeTile('returns', AppIcons.returns, '/sales-returns', resource: 'sales', action: 'update'),
     HomeTile('serial', AppIcons.barcode, '/warranty', resource: 'sales', module: 'warranty'),
     HomeTile('warranty', AppIcons.warranty, '/warranty/claims', resource: 'warranty', module: 'warranty'),
+    // Plan step 5: the shop types' own tiles.
+    HomeTile('quickSale', AppIcons.bolt, '/pos', resource: 'sales', action: 'create', module: 'quickSale'),
+    HomeTile('loose', AppIcons.scales, '/pos', resource: 'sales', action: 'create', module: 'loose'),
+    HomeTile('expiry', AppIcons.timer, '/items/expiring', resource: 'items', module: 'expiry'),
+    HomeTile('generic', AppIcons.pill, '/items', resource: 'items', module: 'generic', tab: true),
+    HomeTile('dailyPrice', AppIcons.priceTag, '/items/daily-price', resource: 'items', action: 'update', module: 'dailyPrice'),
   ];
 
   static const _fixed = ['purchase', 'khata', 'stock'];

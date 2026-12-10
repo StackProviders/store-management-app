@@ -22,6 +22,7 @@ import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
 import '../branches/all_shops.dart' show AllShopsHomeCard;
 import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
+import '../items/shop_modules.dart' show ExpiringCard;
 import '../items/stock_filter.dart';
 import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
@@ -137,6 +138,8 @@ class _SimpleHome extends ConsumerWidget {
             _ShopTiles(store: store),
             // Count the drawer (plan step 4গ).
             const CashCloseHomeCard(),
+            // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
+            const ExpiringCard(),
             const _WarrantyServiceCard(),
             if (store.can('items', 'read')) const _StockShortcuts(),
             if (today.hasError && today.value == null)

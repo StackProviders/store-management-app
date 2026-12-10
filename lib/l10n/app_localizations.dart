@@ -14923,6 +14923,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This branch is closed.'**
   String get errStoreClosed;
+
+  /// No description provided for @moduleBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch numbers'**
+  String get moduleBatch;
+
+  /// No description provided for @moduleBatchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number per lot at purchase; the oldest goes first.'**
+  String get moduleBatchDesc;
+
+  /// No description provided for @moduleExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry dates'**
+  String get moduleExpiry;
+
+  /// No description provided for @moduleExpiryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry per lot, a Home warning 90 days ahead, and red on expired goods at the till.'**
+  String get moduleExpiryDesc;
+
+  /// No description provided for @moduleGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic names'**
+  String get moduleGeneric;
+
+  /// No description provided for @moduleGenericDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A medicine\'s generic name, searchable, with other brands of the same generic.'**
+  String get moduleGenericDesc;
+
+  /// No description provided for @moduleShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf'**
+  String get moduleShelf;
+
+  /// No description provided for @moduleShelfDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it sits (A-3), shown beside the name when selling and searching.'**
+  String get moduleShelfDesc;
+
+  /// No description provided for @moduleLoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose goods'**
+  String get moduleLoose;
+
+  /// No description provided for @moduleLooseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell by taka, or 250 g / 500 g / 1 kg in one tap.'**
+  String get moduleLooseDesc;
+
+  /// No description provided for @moduleQuickSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sale'**
+  String get moduleQuickSale;
+
+  /// No description provided for @moduleQuickSaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons for the 12 best sellers on the sale page; long-press to pin.'**
+  String get moduleQuickSaleDesc;
+
+  /// No description provided for @moduleDailyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s price'**
+  String get moduleDailyPrice;
+
+  /// No description provided for @moduleDailyPriceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set today\'s prices on one page, with yesterday\'s beside each and the history.'**
+  String get moduleDailyPriceDesc;
+
+  /// No description provided for @tileExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get tileExpiry;
+
+  /// No description provided for @tileGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic'**
+  String get tileGeneric;
+
+  /// No description provided for @expiringSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon ({count})'**
+  String expiringSoon(String count);
+
+  /// No description provided for @expiringWithExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon ({count}) · {expired} expired'**
+  String expiringWithExpired(String count, String expired);
+
+  /// No description provided for @expiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get expiryTitle;
+
+  /// No description provided for @nothingExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing expires in the next 90 days'**
+  String get nothingExpiring;
+
+  /// No description provided for @batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get batch;
+
+  /// No description provided for @noBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch'**
+  String get noBatch;
+
+  /// No description provided for @expiredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String expiredOn(String date);
+
+  /// No description provided for @batchesAndExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches and expiry'**
+  String get batchesAndExpiry;
+
+  /// No description provided for @expiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get expiryDate;
+
+  /// No description provided for @expiredWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired: check before selling'**
+  String get expiredWarning;
+
+  /// No description provided for @genericName.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic name'**
+  String get genericName;
+
+  /// No description provided for @shelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf'**
+  String get shelf;
+
+  /// No description provided for @sameGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Same generic: {name}'**
+  String sameGeneric(String name);
+
+  /// No description provided for @noSameGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'No other medicine with this generic'**
+  String get noSameGeneric;
+
+  /// No description provided for @looseSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose'**
+  String get looseSale;
+
+  /// No description provided for @byTaka.
+  ///
+  /// In en, this message translates to:
+  /// **'By taka'**
+  String get byTaka;
+
+  /// No description provided for @byTakaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'By taka'**
+  String get byTakaShort;
+
+  /// No description provided for @looseQtyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} {unit} at {price}'**
+  String looseQtyFor(String qty, String unit, String price);
+
+  /// No description provided for @looseNeedsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a price first'**
+  String get looseNeedsPrice;
+
+  /// No description provided for @dailyPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s price'**
+  String get dailyPriceTitle;
+
+  /// No description provided for @yesterdayPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday {price}'**
+  String yesterdayPrice(String price);
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @savePricesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count} prices'**
+  String savePricesCount(String count);
+
+  /// No description provided for @pricesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} prices changed'**
+  String pricesSaved(String count);
+
+  /// No description provided for @priceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get priceHistory;
+
+  /// No description provided for @noPriceChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet'**
+  String get noPriceChanges;
 }
 
 class _AppLocalizationsDelegate
