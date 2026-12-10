@@ -204,7 +204,8 @@ class _GodownHome extends ConsumerWidget {
     ];
     final canBuy = store.can('purchase', 'create');
     // Sending is the main store owner's (ঝ১৪, চ১০); the server says so too.
-    final canSend = store.seesAllShops;
+    // The main store's owner, or whoever runs this shop (plan step 5গ, ঞ১৩).
+    final canSend = store.seesAllShops || (store.inGroup && store.isManagerOrOwner);
     return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();

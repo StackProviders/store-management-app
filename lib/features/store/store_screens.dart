@@ -15,6 +15,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../auth/phone_prompts.dart';
+import '../branches/branch_catalog.dart' show ManagerCostSwitch, shopRoleLabel;
 
 const memberRoles = ['owner', 'manager', 'seller', 'viewer'];
 
@@ -25,7 +26,12 @@ const memberRoles = ['owner', 'manager', 'seller', 'viewer'];
 List<String> rolesFor(StoreContext store, {String? current}) => [
       for (final role in memberRoles)
         if ((role != 'owner' || store.isOwner) &&
-            (role == 'owner' || role == 'seller' || role == current || store.isOn('customRoles')))
+            (role == 'owner' ||
+                role == 'seller' ||
+                role == current ||
+                store.isOn('customRoles') ||
+                // Every shop of a group has a manager to run it (plan step 5গ, ঞ১০).
+                (role == 'manager' && store.inGroup)))
           role,
     ];
 
@@ -324,6 +330,10 @@ class MembersScreen extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
               children: [
+                if ((store?.inGroup ?? false) && (store?.isOwner ?? false)) ...[
+                  const ManagerCostSwitch(),
+                  const SizedBox(height: Insets.sm),
+                ],
                 Card(
                   child: Column(children: [
                     for (final m in members)
@@ -331,7 +341,7 @@ class MembersScreen extends ConsumerWidget {
                         leading: AppAvatar(imageUrl: m.image, label: m.name, size: 40),
                         title: Text(m.userId == me?.id ? context.l10n.you(m.name) : m.name),
                         subtitle: Text(m.contact),
-                        trailing: StatusChip(m.role, label: roleLabel(m.role), tone: Tone.primary, dense: true),
+                        trailing: StatusChip(m.role, label: shopRoleLabel(m.role, inBranch: store?.isBranch ?? false), tone: Tone.primary, dense: true),
                         onTap: m.userId == me?.id || !(store?.can('member', 'update') ?? false) ? null : () => _memberActions(context, ref, m, store!),
                       ),
                   ]),

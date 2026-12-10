@@ -14623,6 +14623,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the way to another shop: {serials}'**
   String errSerialOnTheWay(String serials);
+
+  /// No description provided for @roleBranchManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch manager'**
+  String get roleBranchManager;
+
+  /// No description provided for @pushToBranchesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the branches too'**
+  String get pushToBranchesNew;
+
+  /// No description provided for @pushToBranchesNewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every branch and godown gets it, with stock 0.'**
+  String get pushToBranchesNewHelp;
+
+  /// No description provided for @pushToBranchesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in the branches too'**
+  String get pushToBranchesEdit;
+
+  /// No description provided for @pushToBranchesEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, code, prices, category, unit, VAT, photos and more go to every branch. Stock, cost and the low-stock alert stay each shop\'s own.'**
+  String get pushToBranchesEditHelp;
+
+  /// No description provided for @branchPricesDiffered.
+  ///
+  /// In en, this message translates to:
+  /// **'The price was different in {count} branches'**
+  String branchPricesDiffered(String count);
+
+  /// No description provided for @mainPriceWins.
+  ///
+  /// In en, this message translates to:
+  /// **'The main store\'s price will be set in every branch.'**
+  String get mainPriceWins;
+
+  /// No description provided for @matchBranchPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Match prices in branches'**
+  String get matchBranchPrices;
+
+  /// No description provided for @matchBranchPricesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Products whose price differs, or that a branch lacks'**
+  String get matchBranchPricesShort;
+
+  /// No description provided for @matchBranchPricesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only products whose price differs in a branch, or that a branch doesn\'t have yet. Tick and send: the main store\'s price goes to every branch.'**
+  String get matchBranchPricesHelp;
+
+  /// No description provided for @branchPricesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices match in every branch'**
+  String get branchPricesMatch;
+
+  /// No description provided for @branchPricesMatchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product has the main store\'s price in every branch.'**
+  String get branchPricesMatchHelp;
+
+  /// No description provided for @pushToBranchesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {count} to the branches'**
+  String pushToBranchesCount(String count);
+
+  /// No description provided for @pushedToBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'{updated} changed, {created} added in the branches'**
+  String pushedToBranches(String updated, String created);
+
+  /// No description provided for @wholesaleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get wholesaleShort;
+
+  /// No description provided for @inStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String inStockCount(String count);
+
+  /// No description provided for @branchOwnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches\' own products ({count})'**
+  String branchOwnItems(String count);
+
+  /// No description provided for @branchOwnItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches\' own products'**
+  String get branchOwnItemsTitle;
+
+  /// No description provided for @branchOwnItemsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Products a branch added itself. Bring them into the main store\'s list and every other shop.'**
+  String get branchOwnItemsHelp;
+
+  /// No description provided for @noBranchOwnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No branch has its own products'**
+  String get noBranchOwnItems;
+
+  /// No description provided for @promoteToAllShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring into the main store and all branches'**
+  String get promoteToAllShops;
+
+  /// No description provided for @promoteJoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins {name} in {shop}'**
+  String promoteJoins(String shop, String name);
+
+  /// No description provided for @promoteMakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Added new in: {shops}'**
+  String promoteMakes(String shops);
+
+  /// No description provided for @promoteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in'**
+  String get promoteConfirm;
+
+  /// No description provided for @promoted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products are in every shop now'**
+  String promoted(String count);
+
+  /// No description provided for @peopleInShops.
+  ///
+  /// In en, this message translates to:
+  /// **'People in the shops'**
+  String get peopleInShops;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a person'**
+  String get addPerson;
+
+  /// No description provided for @addPersonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Their mobile number, the shops they work in, and their role in each.'**
+  String get addPersonHelp;
+
+  /// No description provided for @invitedByMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by mobile'**
+  String get invitedByMobile;
+
+  /// No description provided for @pickAShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one shop'**
+  String get pickAShop;
+
+  /// No description provided for @managerSeesCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager sees cost prices'**
+  String get managerSeesCost;
+
+  /// No description provided for @managerSeesCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: this shop\'s manager sees no cost or profit, except on purchase screens.'**
+  String get managerSeesCostHelp;
 }
 
 class _AppLocalizationsDelegate

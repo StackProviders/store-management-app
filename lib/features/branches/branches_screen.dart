@@ -95,6 +95,33 @@ class BranchesScreen extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, MediaQuery.paddingOf(context).bottom + 96),
             children: [
               if (group.canManage) _PlanLine(group: group),
+              // Products, prices and people across the shops (plan step 5গ).
+              if (group.canManage && group.branches.isNotEmpty && group.currentStoreId == group.main.id) ...[
+                const SizedBox(height: Insets.sm),
+                Card(
+                  child: Column(children: [
+                    ListTile(
+                      leading: const Icon(AppIcons.priceTag),
+                      title: Text(l10n.matchBranchPrices),
+                      subtitle: Text(l10n.matchBranchPricesShort),
+                      trailing: const Icon(AppIcons.chevronRight, size: 18),
+                      onTap: () => context.push('/branches/prices'),
+                    ),
+                    ListTile(
+                      leading: const Icon(AppIcons.items),
+                      title: Text(l10n.branchOwnItemsTitle),
+                      trailing: const Icon(AppIcons.chevronRight, size: 18),
+                      onTap: () => context.push('/branches/own-items'),
+                    ),
+                    ListTile(
+                      leading: const Icon(AppIcons.people),
+                      title: Text(l10n.peopleInShops),
+                      trailing: const Icon(AppIcons.chevronRight, size: 18),
+                      onTap: () => context.push('/branches/people'),
+                    ),
+                  ]),
+                ),
+              ],
               SectionLabel(l10n.mainStore, padding: const EdgeInsets.fromLTRB(0, Insets.md, 0, Insets.sm)),
               _StoreCard(store: group.main, group: group),
               SectionLabel(l10n.branches, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),

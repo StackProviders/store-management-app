@@ -22,6 +22,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../branches/branch_catalog.dart' show BranchPushTick, confirmBranchPrices, mayPushToBranches;
 import 'category_picker.dart';
 import 'variant_stock_editor.dart';
 
@@ -100,6 +101,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Map<String, String> _fieldErrors = {};
   bool _loading = false;
   final _key = IdempotencyKey();
+
+  /// "শাখাতেও যোগ করুন / বদলান" (plan step 5গ, ঞ১–ঞ৪): ticked, since the
+  /// main store's product is the branches' product.
+  bool _toBranches = true;
 
   bool get _isEdit => widget.editId != null;
 
@@ -358,6 +363,21 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     // With cost hidden on this device the field is not on the form, so the
     // item keeps the cost it had (a PATCH without `purchasePrice`).
     final body = _payload(store?.itemSettings ?? const ItemSettings(), ref.read(showCostProvider));
+    if (mayPushToBranches(store) && _toBranches) {
+      if (_isEdit &&
+          !await confirmBranchPrices(
+            context,
+            ref,
+            itemId: widget.editId!,
+            sale: parseMoney(_sale.text),
+            wholesale: parseMoney(_wholesale.text),
+            mrp: parseMoney(_mrp.text),
+          )) {
+        return;
+      }
+      if (!mounted) return;
+      body['toBranches'] = true;
+    }
     final api = ref.read(apiClientProvider);
     Json? created;
     final id = await runWithProgress<String?>(
@@ -732,6 +752,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                 onChanged: (v) => setState(() => _publishOnline = v),
               ),
             ),
+            ],
+            if (mayPushToBranches(ref.watch(storeProvider))) ...[
+              const SizedBox(height: Insets.sm),
+              BranchPushTick(value: _toBranches, isEdit: _isEdit, onChanged: (v) => setState(() => _toBranches = v)),
             ],
             ],
           ],

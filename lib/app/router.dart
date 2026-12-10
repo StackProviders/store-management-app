@@ -19,6 +19,7 @@ import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/billing/billing_screen.dart';
 import '../features/branches/all_shops.dart';
+import '../features/branches/branch_catalog.dart';
 import '../features/branches/branches_screen.dart';
 import '../features/cash_close/cash_close_screens.dart';
 import '../features/catalog/catalog_screens.dart';
@@ -355,6 +356,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/branches', (_) => const BranchesScreen()),
       // Every shop of the group on one page, for the main store's owner (plan step 5ক).
       _page('/branches/all', (_) => const AllShopsScreen()),
+      // The main store's products and people in its branches (plan step 5গ).
+      _page('/branches/prices', (_) => const PriceSyncScreen()),
+      _page('/branches/own-items', (_) => const OwnItemsScreen()),
+      _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.
       _page('/transfers', (_) => const TransfersScreen(), routes: [
         _page('new', (s) => NewTransferScreen(itemId: s.uri.queryParameters['itemId'])),

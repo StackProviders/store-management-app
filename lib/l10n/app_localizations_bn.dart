@@ -8645,4 +8645,122 @@ class AppLocalizationsBn extends AppLocalizations {
   String errSerialOnTheWay(String serials) {
     return 'অন্য দোকানে পাঠানো, পথে আছে: $serials';
   }
+
+  @override
+  String get roleBranchManager => 'শাখার ম্যানেজার';
+
+  @override
+  String get pushToBranchesNew => 'শাখাতেও যোগ করুন';
+
+  @override
+  String get pushToBranchesNewHelp => 'সব শাখা ও গুদামে যোগ হবে, স্টক ০।';
+
+  @override
+  String get pushToBranchesEdit => 'শাখাতেও বদলান';
+
+  @override
+  String get pushToBranchesEditHelp =>
+      'নাম, কোড, দাম, ক্যাটাগরি, একক, ভ্যাট, ছবি সহ সব শাখায় যাবে। স্টক, কেনা দাম আর কম-স্টক সীমা প্রতিটি দোকানের নিজের থাকবে।';
+
+  @override
+  String branchPricesDiffered(String count) {
+    return '$countটি শাখায় দাম আলাদা ছিল';
+  }
+
+  @override
+  String get mainPriceWins => 'মূল দোকানের দাম সব শাখায় বসবে।';
+
+  @override
+  String get matchBranchPrices => 'শাখায় দাম মেলান';
+
+  @override
+  String get matchBranchPricesShort => 'যেসব পণ্যের দাম আলাদা বা শাখায় নেই';
+
+  @override
+  String get matchBranchPricesHelp =>
+      'শুধু যেসব পণ্যের দাম কোনো শাখায় আলাদা, বা শাখায় এখনো নেই। টিক দিয়ে পাঠান: মূল দোকানের দাম সব শাখায় যাবে।';
+
+  @override
+  String get branchPricesMatch => 'সব শাখায় দাম মিলে আছে';
+
+  @override
+  String get branchPricesMatchHelp =>
+      'প্রতিটি শাখায় প্রতিটি পণ্যের দাম মূল দোকানের মতো।';
+
+  @override
+  String pushToBranchesCount(String count) {
+    return '$countটি শাখায় পাঠান';
+  }
+
+  @override
+  String pushedToBranches(String updated, String created) {
+    return 'শাখায় $updatedটি বদলানো হয়েছে, $createdটি নতুন যোগ হয়েছে';
+  }
+
+  @override
+  String get wholesaleShort => 'পাইকারি';
+
+  @override
+  String inStockCount(String count) {
+    return 'স্টকে $count';
+  }
+
+  @override
+  String branchOwnItems(String count) {
+    return 'শাখার নিজের পণ্য ($count)';
+  }
+
+  @override
+  String get branchOwnItemsTitle => 'শাখার নিজের পণ্য';
+
+  @override
+  String get branchOwnItemsHelp =>
+      'যেসব পণ্য কোনো শাখা নিজে যোগ করেছে। মূল দোকানের তালিকায় আর সব শাখায় তুলুন।';
+
+  @override
+  String get noBranchOwnItems => 'কোনো শাখার নিজের পণ্য নেই';
+
+  @override
+  String get promoteToAllShops => 'মূলে আর সব শাখায় তুলুন';
+
+  @override
+  String promoteJoins(String shop, String name) {
+    return '$shop-এর \"$name\"-এর সাথে মিলবে';
+  }
+
+  @override
+  String promoteMakes(String shops) {
+    return 'নতুন যোগ হবে: $shops';
+  }
+
+  @override
+  String get promoteConfirm => 'তুলুন';
+
+  @override
+  String promoted(String count) {
+    return '$countটি পণ্য এখন সব দোকানে আছে';
+  }
+
+  @override
+  String get peopleInShops => 'দোকানগুলোর লোকজন';
+
+  @override
+  String get addPerson => 'লোক যোগ করুন';
+
+  @override
+  String get addPersonHelp =>
+      'মোবাইল নম্বর, কোন কোন দোকানে কাজ করবেন, আর প্রতিটিতে ভূমিকা।';
+
+  @override
+  String get invitedByMobile => 'মোবাইলে আমন্ত্রিত';
+
+  @override
+  String get pickAShop => 'অন্তত একটি দোকানে টিক দিন';
+
+  @override
+  String get managerSeesCost => 'ম্যানেজার কেনা দাম দেখবেন';
+
+  @override
+  String get managerSeesCostHelp =>
+      'বন্ধ থাকলে এই দোকানের ম্যানেজার কেনা দাম ও লাভ দেখবেন না, শুধু কেনার পাতায় ছাড়া।';
 }

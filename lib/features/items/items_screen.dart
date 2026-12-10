@@ -24,6 +24,7 @@ import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
+import '../branches/branch_catalog.dart' show OwnItemsBanner;
 import 'item_detail_screen.dart';
 import 'item_sort.dart';
 import 'stock_filter.dart';
@@ -241,6 +242,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                 badges: catalog.loaded ? [for (final list in lists) formatNumber(list.length)] : null,
               ),
             ),
+            // "শাখার নিজের পণ্য (n)" for the main store's owner (plan step 5গ, ঞ৮).
+            OwnItemsBanner(onOpen: () => context.push('/branches/own-items')),
             Expanded(
               child: TabBarView(
                 controller: _tabs,

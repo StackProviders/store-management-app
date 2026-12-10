@@ -8867,4 +8867,125 @@ class AppLocalizationsEn extends AppLocalizations {
   String errSerialOnTheWay(String serials) {
     return 'On the way to another shop: $serials';
   }
+
+  @override
+  String get roleBranchManager => 'Branch manager';
+
+  @override
+  String get pushToBranchesNew => 'Add to the branches too';
+
+  @override
+  String get pushToBranchesNewHelp =>
+      'Every branch and godown gets it, with stock 0.';
+
+  @override
+  String get pushToBranchesEdit => 'Change in the branches too';
+
+  @override
+  String get pushToBranchesEditHelp =>
+      'Name, code, prices, category, unit, VAT, photos and more go to every branch. Stock, cost and the low-stock alert stay each shop\'s own.';
+
+  @override
+  String branchPricesDiffered(String count) {
+    return 'The price was different in $count branches';
+  }
+
+  @override
+  String get mainPriceWins =>
+      'The main store\'s price will be set in every branch.';
+
+  @override
+  String get matchBranchPrices => 'Match prices in branches';
+
+  @override
+  String get matchBranchPricesShort =>
+      'Products whose price differs, or that a branch lacks';
+
+  @override
+  String get matchBranchPricesHelp =>
+      'Only products whose price differs in a branch, or that a branch doesn\'t have yet. Tick and send: the main store\'s price goes to every branch.';
+
+  @override
+  String get branchPricesMatch => 'Prices match in every branch';
+
+  @override
+  String get branchPricesMatchHelp =>
+      'Every product has the main store\'s price in every branch.';
+
+  @override
+  String pushToBranchesCount(String count) {
+    return 'Send $count to the branches';
+  }
+
+  @override
+  String pushedToBranches(String updated, String created) {
+    return '$updated changed, $created added in the branches';
+  }
+
+  @override
+  String get wholesaleShort => 'Wholesale';
+
+  @override
+  String inStockCount(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String branchOwnItems(String count) {
+    return 'Branches\' own products ($count)';
+  }
+
+  @override
+  String get branchOwnItemsTitle => 'Branches\' own products';
+
+  @override
+  String get branchOwnItemsHelp =>
+      'Products a branch added itself. Bring them into the main store\'s list and every other shop.';
+
+  @override
+  String get noBranchOwnItems => 'No branch has its own products';
+
+  @override
+  String get promoteToAllShops => 'Bring into the main store and all branches';
+
+  @override
+  String promoteJoins(String shop, String name) {
+    return 'Joins $name in $shop';
+  }
+
+  @override
+  String promoteMakes(String shops) {
+    return 'Added new in: $shops';
+  }
+
+  @override
+  String get promoteConfirm => 'Bring in';
+
+  @override
+  String promoted(String count) {
+    return '$count products are in every shop now';
+  }
+
+  @override
+  String get peopleInShops => 'People in the shops';
+
+  @override
+  String get addPerson => 'Add a person';
+
+  @override
+  String get addPersonHelp =>
+      'Their mobile number, the shops they work in, and their role in each.';
+
+  @override
+  String get invitedByMobile => 'Invited by mobile';
+
+  @override
+  String get pickAShop => 'Tick at least one shop';
+
+  @override
+  String get managerSeesCost => 'Manager sees cost prices';
+
+  @override
+  String get managerSeesCostHelp =>
+      'Off: this shop\'s manager sees no cost or profit, except on purchase screens.';
 }
