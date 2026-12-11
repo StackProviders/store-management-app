@@ -291,6 +291,35 @@ void main() {
       expect(find.text('RETURNS & CLAIMS'), findsNothing);
     });
 
+    for (final mayRename in [false, true]) {
+      testWidgets("another branch's customer: Edit ${mayRename ? 'shows' : 'hides'} with${mayRename ? '' : 'out'} the permission (round ত৩)", (tester) async {
+        final store = StoreContext(
+          id: 's1',
+          name: 'Shakib Electronics',
+          role: 'manager',
+          memberId: 'm1',
+          permissions: {
+            'parties': const ['read', 'update'],
+            'sharedParties': ['read', 'create', if (mayRename) 'update'],
+          },
+          viewPurchasePrice: false,
+          manageAllSales: false,
+          itemSettings: ItemSettings.fromJson(const {}),
+        );
+        final overrides = await baseOverrides({
+          ...routes(),
+          '/parties/p3': (_) => {
+                'data': {...parties()[2], 'originStoreId': 's2'},
+              },
+          '/sales-returns': (_) => page(const []),
+          '/warranty/claims': (_) => page(const []),
+        }, store: store);
+        await _pump(tester, const PartyDetailScreen(id: 'p3'), overrides);
+
+        expect(find.byTooltip('Edit'), mayRename ? findsOneWidget : findsNothing);
+      });
+    }
+
     testWidgets('a role that may read neither sees nothing of it', (tester) async {
       final overrides = await baseOverrides(
         {...routes(), '/sales-returns': (_) => returnsPage(), '/warranty/claims': (_) => page([_claimRow()])},

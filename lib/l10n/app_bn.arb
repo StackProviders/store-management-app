@@ -2075,7 +2075,6 @@
   "copyFromMain": "মূল দোকান থেকে নিন",
   "copyItems": "পণ্য ও দাম",
   "copySettings": "পণ্য, মেমো ও SMS সেটিংস",
-  "copyPartiesHelp": "বাকি ছাড়া: বাকি সেই দোকানের, যে বিক্রি করেছে",
   "branchStockStartsZero": "স্টক ০ থেকে শুরু হবে। কেনা বা শুরুর স্টক দিয়ে পূরণ করুন।",
   "createBranch": "শাখা তৈরি করুন",
   "branchCreated": "{store} তৈরি হয়েছে",
@@ -2753,5 +2752,14 @@
   "passwordNotSet": "সেট করা নেই",
   "passwordIsSet": "সেট করা আছে",
   "showPassword": "পাসওয়ার্ড দেখান",
-  "hidePassword": "পাসওয়ার্ড লুকান"
+  "hidePassword": "পাসওয়ার্ড লুকান",
+  "sharePartiesTitle": "কাস্টমার ও মহাজন",
+  "sharePartiesHelp": "সব দোকানে একই তালিকা। বাকি থাকে যে দোকান বিক্রি বা কেনা করেছে সেখানেই।",
+  "shareWithAll": "সব শাখার সাথে",
+  "shareWithMain": "শুধু মূল দোকানের সাথে",
+  "shareOff": "বন্ধ",
+  "featureSharedParties": "অন্য শাখার কাস্টমার ও মহাজন",
+  "featureSharedPartiesHint": "গ্রুপের অন্য দোকানে যোগ করা মানুষ",
+  "rolePermTradeOnCredit": "বাকিতে বিক্রি ও কেনা",
+  "rolePermEditNamePhone": "নাম-ফোন বদলানো"
 }

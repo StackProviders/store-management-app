@@ -11762,12 +11762,6 @@ abstract class AppLocalizations {
   /// **'Item, invoice and SMS settings'**
   String get copySettings;
 
-  /// No description provided for @copyPartiesHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Without their dues: a due belongs to the shop that sold'**
-  String get copyPartiesHelp;
-
   /// No description provided for @branchStockStartsZero.
   ///
   /// In en, this message translates to:
@@ -15835,6 +15829,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get hidePassword;
+
+  /// No description provided for @sharePartiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers and suppliers'**
+  String get sharePartiesTitle;
+
+  /// No description provided for @sharePartiesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One list across the shops. Dues stay with the shop that sold or bought.'**
+  String get sharePartiesHelp;
+
+  /// No description provided for @shareWithAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches'**
+  String get shareWithAll;
+
+  /// No description provided for @shareWithMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main store only'**
+  String get shareWithMain;
+
+  /// No description provided for @shareOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get shareOff;
+
+  /// No description provided for @featureSharedParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Other branches\' customers and suppliers'**
+  String get featureSharedParties;
+
+  /// No description provided for @featureSharedPartiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People added in another shop of the group'**
+  String get featureSharedPartiesHint;
+
+  /// No description provided for @rolePermTradeOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell and buy on credit'**
+  String get rolePermTradeOnCredit;
+
+  /// No description provided for @rolePermEditNamePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change name and phone'**
+  String get rolePermEditNamePhone;
 }
 
 class _AppLocalizationsDelegate

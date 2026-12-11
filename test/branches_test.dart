@@ -18,7 +18,9 @@ import 'package:store_management_app/l10n/l10n.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
 
-Map<String, Object?> _shop(String id, String name, {String? code, bool main = false, String? role = 'owner', String? phone, String? address}) => {
+Map<String, Object?> _shop(String id, String name,
+        {String? code, bool main = false, String? role = 'owner', String? phone, String? address, Map<String, String>? share}) =>
+    {
       'id': id,
       'name': name,
       'slug': name.toLowerCase().replaceAll(' ', '-'),
@@ -28,8 +30,26 @@ Map<String, Object?> _shop(String id, String name, {String? code, bool main = fa
       'phone': phone,
       'address': address,
       'role': role,
+      'partyShare': ?share,
       'createdAt': '2026-12-01T10:00:00.000Z',
     };
+
+/// What the screen reloads after a shop is added or changed.
+final _reloads = <String, Object Function(RequestOptions)>{
+  '/me': (_) => {
+        'data': {'user': demoUser.toJson(), 'stores': demoStores.map((store) => store.toJson()).toList(), 'activeStoreId': 's1'},
+      },
+  '/stores/current': (_) => {
+        'data': {
+          'store': {'id': 's1', 'name': 'Shakib Electronics'},
+          'role': 'owner',
+          'permissions': {
+            'branches': ['read', 'create', 'update', 'delete'],
+          },
+          'itemSettings': <String, Object>{},
+        },
+      },
+};
 
 Map<String, Object?> _group({bool canManage = true, int? max = 3, List<Map<String, Object?>>? branches}) {
   final list = branches ?? [_shop('s2', 'Mirpur', code: 'MIR', phone: '01711000000', address: 'Mirpur 10, Dhaka')];
@@ -275,18 +295,71 @@ void main() {
       // store from it, so the request carries the store (X-Store-Id).
       expect(withoutStore, isNot(true));
       // Items, categories, units, settings and roles start in the branch;
-      // customers and suppliers don't: a due belongs to the shop that sold.
+      // customers and suppliers are shared, not copied (round ত২).
       expect(sent?['copy'], {
         'items': true,
         'categories': true,
         'units': true,
         'settings': true,
         'roles': true,
-        'customers': false,
-        'suppliers': false,
       });
+      expect(sent?['share'], {'customer': 'all', 'supplier': 'all'});
       expect(find.text('Uttara is ready'), findsOneWidget);
       expect(find.textContaining('12 items copied'), findsOneWidget);
+    });
+
+    testWidgets("a branch's customers and suppliers can be shared with the main store only, or not at all", (tester) async {
+      Map<String, dynamic>? sent;
+      await _pump(tester, const BranchesScreen(), routes: {
+        '/branches': (options) {
+          if (options.method == 'POST') {
+            sent = _bodyOf(options);
+            return (201, {'data': {'branch': _shop('s3', 'Uttara'), 'copied': {'items': 0}}});
+          }
+          return {'data': _group()};
+        },
+        ..._reloads,
+      });
+      await tester.tap(find.text('Add branch'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), 'Uttara');
+      await tester.ensureVisible(find.byKey(const Key('share-suppliers')));
+      await tester.tap(find.descendant(of: find.byKey(const Key('share-customers')), matching: find.text('Main store only')));
+      await tester.tap(find.descendant(of: find.byKey(const Key('share-suppliers')), matching: find.text('Off')));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Create branch'));
+      await tester.tap(find.text('Create branch'));
+      await tester.pumpAndSettle();
+
+      expect(sent?['share'], {'customer': 'main', 'supplier': 'off'});
+    });
+
+    testWidgets('editing a branch changes who it shares with, and sends it only when changed', (tester) async {
+      final patches = <Map<String, dynamic>>[];
+      await _pump(tester, const BranchesScreen(), routes: {
+        '/branches': (_) => {
+              'data': _group(branches: [
+                _shop('s2', 'Mirpur', code: 'MIR', share: {'customer': 'all', 'supplier': 'all'}),
+              ]),
+            },
+        '/branches/s2': (options) {
+          patches.add(_bodyOf(options));
+          return {'data': _shop('s2', 'Mirpur', code: 'MIR', share: {'customer': 'all', 'supplier': 'off'})};
+        },
+        ..._reloads,
+      });
+      await tester.tap(find.byTooltip('Edit').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit branch'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('share-suppliers')));
+      await tester.tap(find.descendant(of: find.byKey(const Key('share-suppliers')), matching: find.text('Off')));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(patches.single['partyShare'], {'customer': 'all', 'supplier': 'off'});
     });
 
     testWidgets('a code that is not 2 to 6 letters or digits is caught before sending', (tester) async {

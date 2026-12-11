@@ -30,6 +30,7 @@ String featureLabel(AppLocalizations l10n, String resource) => switch (resource)
       'categories' => l10n.categories,
       'units' => l10n.units,
       'parties' => l10n.navParties,
+      'sharedParties' => l10n.featureSharedParties,
       'staff' => l10n.staff,
       'onlineOrders' => l10n.onlineOrders,
       'report' => l10n.reports,
@@ -40,6 +41,7 @@ String featureLabel(AppLocalizations l10n, String resource) => switch (resource)
 String? _featureHint(AppLocalizations l10n, String resource) => switch (resource) {
       'sales' => l10n.featureSalesHint,
       'purchase' => l10n.featurePurchaseHint,
+      'sharedParties' => l10n.featureSharedPartiesHint,
       _ => null,
     };
 
@@ -53,6 +55,7 @@ IconData _featureIcon(String resource) => switch (resource) {
       'categories' => AppIcons.category,
       'units' => AppIcons.units,
       'parties' => AppIcons.partiesTab,
+      'sharedParties' => AppIcons.people,
       'staff' => AppIcons.badge,
       'onlineOrders' => AppIcons.orders,
       'report' => AppIcons.chart,
@@ -60,11 +63,14 @@ IconData _featureIcon(String resource) => switch (resource) {
       _ => AppIcons.shield,
     };
 
-String _actionLabel(AppLocalizations l10n, String action) => switch (action) {
-      'read' => l10n.rolePermView,
-      'create' => l10n.rolePermAdd,
-      'update' => l10n.rolePermEdit,
-      'delete' => l10n.rolePermDelete,
+String _actionLabel(AppLocalizations l10n, String resource, String action) => switch ((resource, action)) {
+      // Another shop's people: `create` is trading with them on credit (round ত৩).
+      ('sharedParties', 'create') => l10n.rolePermTradeOnCredit,
+      ('sharedParties', 'update') => l10n.rolePermEditNamePhone,
+      (_, 'read') => l10n.rolePermView,
+      (_, 'create') => l10n.rolePermAdd,
+      (_, 'update') => l10n.rolePermEdit,
+      (_, 'delete') => l10n.rolePermDelete,
       _ => humanize(action),
     };
 
@@ -286,7 +292,8 @@ class _RoleEditorScreenState extends ConsumerState<RoleEditorScreen> with Unsave
                     ),
                   ]),
                   if (_errors['viewPurchasePrice'] != null) _FieldError(_errors['viewPurchasePrice']!),
-                  for (final resource in _resources)
+                  // Other shops' people only mean something in a group of branches.
+                  for (final resource in _resources.where((r) => r.resource != 'sharedParties' || ref.watch(storeProvider)?.branch != null))
                     _FeatureCard(
                       resource: resource,
                       role: draft,
@@ -336,7 +343,7 @@ class _FeatureCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Insets.xs),
               child: Row(children: [
-                Expanded(child: Text(_actionLabel(l10n, action.action), style: context.text.bodyMedium)),
+                Expanded(child: Text(_actionLabel(l10n, resource.resource, action.action), style: context.text.bodyMedium)),
                 SegmentedButton<String>(
                   key: ValueKey('scope-${resource.resource}-${action.action}'),
                   showSelectedIcon: false,

@@ -480,7 +480,10 @@ class PartyDetailScreen extends ConsumerWidget {
           ),
           const SizedBox(width: Insets.sm),
         ],
-        if (party.hasValue && (store?.can('parties', 'update') ?? false)) ...[
+        // Another shop's person is renamed only with that permission (round ত৩).
+        if (party.hasValue &&
+            (store?.can('parties', 'update') ?? false) &&
+            (!party.value!.isShared || (store?.can('sharedParties', 'update') ?? false))) ...[
           TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/parties/$id/edit')),
           const SizedBox(width: Insets.sm),
         ],

@@ -6974,9 +6974,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get copySettings => 'পণ্য, মেমো ও SMS সেটিংস';
 
   @override
-  String get copyPartiesHelp => 'বাকি ছাড়া: বাকি সেই দোকানের, যে বিক্রি করেছে';
-
-  @override
   String get branchStockStartsZero =>
       'স্টক ০ থেকে শুরু হবে। কেনা বা শুরুর স্টক দিয়ে পূরণ করুন।';
 
@@ -9354,4 +9351,32 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hidePassword => 'পাসওয়ার্ড লুকান';
+
+  @override
+  String get sharePartiesTitle => 'কাস্টমার ও মহাজন';
+
+  @override
+  String get sharePartiesHelp =>
+      'সব দোকানে একই তালিকা। বাকি থাকে যে দোকান বিক্রি বা কেনা করেছে সেখানেই।';
+
+  @override
+  String get shareWithAll => 'সব শাখার সাথে';
+
+  @override
+  String get shareWithMain => 'শুধু মূল দোকানের সাথে';
+
+  @override
+  String get shareOff => 'বন্ধ';
+
+  @override
+  String get featureSharedParties => 'অন্য শাখার কাস্টমার ও মহাজন';
+
+  @override
+  String get featureSharedPartiesHint => 'গ্রুপের অন্য দোকানে যোগ করা মানুষ';
+
+  @override
+  String get rolePermTradeOnCredit => 'বাকিতে বিক্রি ও কেনা';
+
+  @override
+  String get rolePermEditNamePhone => 'নাম-ফোন বদলানো';
 }

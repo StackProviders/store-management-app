@@ -4259,7 +4259,6 @@
   "copyFromMain": "Start with the main store's",
   "copyItems": "Items and prices",
   "copySettings": "Item, invoice and SMS settings",
-  "copyPartiesHelp": "Without their dues: a due belongs to the shop that sold",
   "branchStockStartsZero": "Stock starts at 0. Fill it with a purchase or opening stock.",
   "createBranch": "Create branch",
   "branchCreated": "{store} is ready",
@@ -5195,5 +5194,14 @@
   "passwordNotSet": "Not set",
   "passwordIsSet": "Set",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "sharePartiesTitle": "Customers and suppliers",
+  "sharePartiesHelp": "One list across the shops. Dues stay with the shop that sold or bought.",
+  "shareWithAll": "All branches",
+  "shareWithMain": "Main store only",
+  "shareOff": "Off",
+  "featureSharedParties": "Other branches' customers and suppliers",
+  "featureSharedPartiesHint": "People added in another shop of the group",
+  "rolePermTradeOnCredit": "Sell and buy on credit",
+  "rolePermEditNamePhone": "Change name and phone"
 }

@@ -269,7 +269,14 @@ class BranchStore {
     this.phone,
     this.address,
     this.role,
+    this.shareCustomers,
+    this.shareSuppliers,
   });
+
+  /// Who a branch shares its customers and suppliers with: `all`, `main` or
+  /// `off` (round ত২). Null for the main store, or from an older server.
+  final String? shareCustomers;
+  final String? shareSuppliers;
 
   /// Closed for good (plan step 5ঘ, ট৬): kept, and can be opened again.
   final bool isClosed;
@@ -305,6 +312,8 @@ class BranchStore {
         phone: json.strOrNull('phone'),
         address: json.strOrNull('address'),
         role: json.strOrNull('role'),
+        shareCustomers: json.objOrNull('partyShare')?.strOrNull('customer'),
+        shareSuppliers: json.objOrNull('partyShare')?.strOrNull('supplier'),
       );
 }
 
@@ -1286,6 +1295,7 @@ class Party {
     this.address,
     this.updatedAt,
     this.extra = PartyExtra.empty,
+    this.originStoreId,
   });
 
   final String id;
@@ -1302,6 +1312,12 @@ class Party {
   /// Father's name, NID, guarantor, the owner's own fields and papers
   /// (API_CONTRACT 3.4). Empty from a server that predates them.
   final PartyExtra extra;
+
+  /// The shop that first added them, for a copy shared from another shop of
+  /// the group (round ত); null for the shop's own.
+  final String? originStoreId;
+
+  bool get isShared => originStoreId != null;
 
   bool get isCustomer => type == 'customer';
 
@@ -1337,6 +1353,7 @@ class Party {
       address: contact.strOrNull('address'),
       updatedAt: json.date('updatedAt'),
       extra: json.objOrNull('extra') == null ? PartyExtra.empty : PartyExtra.fromJson(json.obj('extra')),
+      originStoreId: json.strOrNull('originStoreId'),
     );
   }
 
@@ -1349,6 +1366,7 @@ class Party {
         'status': status,
         'balance': balance,
         'contactInfo': {'phone': phone, 'email': email, 'address': address},
+        'originStoreId': ?originStoreId,
       };
 }
 

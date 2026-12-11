@@ -366,14 +366,15 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
   String? _codeServerError;
 
   // What starts in the branch, copied from the main store (API_CONTRACT 3.2).
-  // Customers and suppliers stay off: a due belongs to the shop that sold.
   var _items = true;
   var _categories = true;
   var _units = true;
   var _settings = true;
   var _roles = true;
-  var _customers = false;
-  var _suppliers = false;
+
+  // Customers and suppliers are shared, not copied (round ত২).
+  var _shareCustomers = 'all';
+  var _shareSuppliers = 'all';
 
   /// Opened as a godown rather than a shop (plan step 5খ, ঝ১২).
   var _godown = false;
@@ -402,9 +403,8 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
         'units': _units,
         'settings': _settings,
         'roles': _roles,
-        'customers': _customers,
-        'suppliers': _suppliers,
       },
+      'share': {'customer': _shareCustomers, 'supplier': _shareSuppliers},
     };
     final added = await runWithProgress(
       context,
@@ -485,23 +485,13 @@ class _AddBranchFormState extends ConsumerState<_AddBranchForm> {
                   value: _roles,
                   onChanged: (value) => setState(() => _roles = value),
                 ),
-                SettingsSwitchRow(
-                  icon: AppIcons.people,
-                  iconColor: s.success,
-                  title: l10n.customers,
-                  subtitle: l10n.copyPartiesHelp,
-                  value: _customers,
-                  onChanged: (value) => setState(() => _customers = value),
-                ),
-                SettingsSwitchRow(
-                  icon: AppIcons.purchase,
-                  iconColor: s.info,
-                  title: l10n.suppliers,
-                  subtitle: l10n.copyPartiesHelp,
-                  value: _suppliers,
-                  onChanged: (value) => setState(() => _suppliers = value),
-                ),
               ],
+            ),
+            _PartyShareChoice(
+              customers: _shareCustomers,
+              suppliers: _shareSuppliers,
+              onCustomers: (value) => setState(() => _shareCustomers = value),
+              onSuppliers: (value) => setState(() => _shareSuppliers = value),
             ),
             const SizedBox(height: Insets.lg),
             FilledButton(onPressed: _submit, child: Text(l10n.createBranch)),
@@ -655,6 +645,8 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
   late final _phone = TextEditingController(text: widget.store.phone ?? '');
   late final _address = TextEditingController(text: widget.store.address ?? '');
   late var _godown = widget.store.isGodown;
+  late var _shareCustomers = widget.store.shareCustomers;
+  late var _shareSuppliers = widget.store.shareSuppliers;
   String? _codeServerError;
 
   @override
@@ -679,6 +671,8 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
         'address': _address.text.trim(),
         // Only a branch is ever a godown (ঝ১২); sent only when it changed.
         if (!widget.store.isMain && _godown != widget.store.isGodown) 'godown': _godown,
+        if (_shareCustomers != widget.store.shareCustomers || _shareSuppliers != widget.store.shareSuppliers)
+          'partyShare': {'customer': ?_shareCustomers, 'supplier': ?_shareSuppliers},
       }),
       success: l10n.branchUpdated,
       onFieldErrors: (errors) => setState(() => _codeServerError = errors['code']),
@@ -713,6 +707,14 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
               const SizedBox(height: Insets.md),
               _GodownSwitch(value: _godown, onChanged: (value) => setState(() => _godown = value)),
             ],
+            // A branch's sharing (round ত২); an older server sends none.
+            if (_shareCustomers != null && _shareSuppliers != null)
+              _PartyShareChoice(
+                customers: _shareCustomers!,
+                suppliers: _shareSuppliers!,
+                onCustomers: (value) => setState(() => _shareCustomers = value),
+                onSuppliers: (value) => setState(() => _shareSuppliers = value),
+              ),
             const SizedBox(height: Insets.lg),
             FilledButton(onPressed: _submit, child: Text(l10n.save)),
             // Close for good, or open again (plan step 5ঘ, ট৬).
@@ -730,6 +732,48 @@ class _EditBranchFormState extends ConsumerState<_EditBranchForm> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Who a branch shares its customers and suppliers with (round ত২): all
+/// branches, the main store only, or nobody. Dues stay with each shop.
+class _PartyShareChoice extends StatelessWidget {
+  const _PartyShareChoice({required this.customers, required this.suppliers, required this.onCustomers, required this.onSuppliers});
+  final String customers;
+  final String suppliers;
+  final ValueChanged<String> onCustomers;
+  final ValueChanged<String> onSuppliers;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String label(String mode) => switch (mode) {
+          'all' => l10n.shareWithAll,
+          'main' => l10n.shareWithMain,
+          _ => l10n.shareOff,
+        };
+    Widget choice(String title, String value, ValueChanged<String> onSelected, Key key) => Padding(
+          padding: const EdgeInsets.only(top: Insets.md),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: context.text.labelLarge),
+            const SizedBox(height: Insets.xs),
+            ChoiceChips<String>(key: key, options: const ['all', 'main', 'off'], selected: value, label: label, onSelected: onSelected),
+          ]),
+        );
+    return SettingsSection(
+      title: l10n.sharePartiesTitle,
+      padding: const EdgeInsets.only(top: Insets.lg),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.md, Insets.sm, Insets.md, Insets.md),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l10n.sharePartiesHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+            choice(l10n.customers, customers, onCustomers, const Key('share-customers')),
+            choice(l10n.suppliers, suppliers, onSuppliers, const Key('share-suppliers')),
+          ]),
+        ),
+      ],
     );
   }
 }

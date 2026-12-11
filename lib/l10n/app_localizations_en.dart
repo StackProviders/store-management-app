@@ -7162,10 +7162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copySettings => 'Item, invoice and SMS settings';
 
   @override
-  String get copyPartiesHelp =>
-      'Without their dues: a due belongs to the shop that sold';
-
-  @override
   String get branchStockStartsZero =>
       'Stock starts at 0. Fill it with a purchase or opening stock.';
 
@@ -9583,4 +9579,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide password';
+
+  @override
+  String get sharePartiesTitle => 'Customers and suppliers';
+
+  @override
+  String get sharePartiesHelp =>
+      'One list across the shops. Dues stay with the shop that sold or bought.';
+
+  @override
+  String get shareWithAll => 'All branches';
+
+  @override
+  String get shareWithMain => 'Main store only';
+
+  @override
+  String get shareOff => 'Off';
+
+  @override
+  String get featureSharedParties => 'Other branches\' customers and suppliers';
+
+  @override
+  String get featureSharedPartiesHint =>
+      'People added in another shop of the group';
+
+  @override
+  String get rolePermTradeOnCredit => 'Sell and buy on credit';
+
+  @override
+  String get rolePermEditNamePhone => 'Change name and phone';
 }
