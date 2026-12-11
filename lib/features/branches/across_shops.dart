@@ -177,18 +177,22 @@ class _CollectDuesFormState extends ConsumerState<_CollectDuesForm> {
     final amount = parseMoney(_amount.text);
     final split = splitDue(widget.across.objList('shops'), amount);
     final over = roundMoney(amount - split.fold<Money>(0, (sum, row) => sum + row.$2));
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      MoneyField(controller: _amount, label: l10n.amount, autofocus: true, onChanged: (_) => setState(() {})),
-      const SizedBox(height: Insets.sm),
-      ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, onSelected: (v) => setState(() => _method = v)),
-      const SizedBox(height: Insets.md),
-      for (final (shop, take) in split) KeyValueRow(GroupShop.fromJson(shop).label, formatMoney(take)),
-      if (over > 0) Text(l10n.moreThanAllDues(formatMoney(over)), style: context.text.bodySmall?.copyWith(color: context.status.warning)),
-      const SizedBox(height: Insets.sm),
-      Text(l10n.collectAllDuesDrawer, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
-      const SizedBox(height: Insets.md),
-      FilledButton(onPressed: split.isEmpty ? null : _submit, child: Text(l10n.collectAmount(formatMoney(amount - over)))),
-    ]);
+    return Padding(
+      // Lined up with the sheet's title, as the other sheet forms are.
+      padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.sm, Insets.xl, Insets.xl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        MoneyField(controller: _amount, label: l10n.amount, autofocus: true, onChanged: (_) => setState(() {})),
+        const SizedBox(height: Insets.sm),
+        ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, onSelected: (v) => setState(() => _method = v)),
+        const SizedBox(height: Insets.md),
+        for (final (shop, take) in split) KeyValueRow(GroupShop.fromJson(shop).label, formatMoney(take)),
+        if (over > 0) Text(l10n.moreThanAllDues(formatMoney(over)), style: context.text.bodySmall?.copyWith(color: context.status.warning)),
+        const SizedBox(height: Insets.sm),
+        Text(l10n.collectAllDuesDrawer, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+        const SizedBox(height: Insets.md),
+        FilledButton(onPressed: split.isEmpty ? null : _submit, child: Text(l10n.collectAmount(formatMoney(amount - over)))),
+      ]),
+    );
   }
 
   Future<void> _submit() async {

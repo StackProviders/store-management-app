@@ -547,33 +547,37 @@ class _PersonFormState extends ConsumerState<_PersonForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final person = widget.person;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (person == null) PhoneNumberField(controller: _phone, autofocus: true),
-      const SizedBox(height: Insets.sm),
-      for (final shop in widget.data.shops)
-        Row(children: [
-          Expanded(
-            child: CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _roles.containsKey(shop.id),
-              // An owner is changed from that shop's own members page.
-              onChanged: _roles[shop.id] == 'owner' ? null : (v) => setState(() => v == true ? _roles[shop.id] = 'seller' : _roles.remove(shop.id)),
-              title: Text(shop.label),
+    return Padding(
+      // Lined up with the sheet's title, as the other sheet forms are.
+      padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.sm, Insets.xl, Insets.xl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (person == null) PhoneNumberField(controller: _phone, autofocus: true),
+        const SizedBox(height: Insets.sm),
+        for (final shop in widget.data.shops)
+          Row(children: [
+            Expanded(
+              child: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _roles.containsKey(shop.id),
+                // An owner is changed from that shop's own members page.
+                onChanged: _roles[shop.id] == 'owner' ? null : (v) => setState(() => v == true ? _roles[shop.id] = 'seller' : _roles.remove(shop.id)),
+                title: Text(shop.label),
+              ),
             ),
-          ),
-          if (_roles.containsKey(shop.id))
-            DropdownButton<String>(
-              value: _roles[shop.id],
-              items: [
-                for (final role in _roles[shop.id] == 'owner' ? const ['owner'] : _shopRoles)
-                  DropdownMenuItem(value: role, child: Text(shopRoleLabel(role, inBranch: !shop.isMain))),
-              ],
-              onChanged: _roles[shop.id] == 'owner' ? null : (v) => setState(() => _roles[shop.id] = v!),
-            ),
-        ]),
-      const SizedBox(height: Insets.md),
-      FilledButton(onPressed: _save, child: Text(person == null ? l10n.invite : l10n.saveChanges)),
-    ]);
+            if (_roles.containsKey(shop.id))
+              DropdownButton<String>(
+                value: _roles[shop.id],
+                items: [
+                  for (final role in _roles[shop.id] == 'owner' ? const ['owner'] : _shopRoles)
+                    DropdownMenuItem(value: role, child: Text(shopRoleLabel(role, inBranch: !shop.isMain))),
+                ],
+                onChanged: _roles[shop.id] == 'owner' ? null : (v) => setState(() => _roles[shop.id] = v!),
+              ),
+          ]),
+        const SizedBox(height: Insets.md),
+        FilledButton(onPressed: _save, child: Text(person == null ? l10n.invite : l10n.saveChanges)),
+      ]),
+    );
   }
 
   Future<void> _save() async {
