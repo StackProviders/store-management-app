@@ -14657,7 +14657,7 @@ abstract class AppLocalizations {
   /// No description provided for @branchPricesDiffered.
   ///
   /// In en, this message translates to:
-  /// **'The price was different in {count} branches'**
+  /// **'Branches with a different price: {count}'**
   String branchPricesDiffered(String count);
 
   /// No description provided for @mainPriceWins.
@@ -14771,7 +14771,7 @@ abstract class AppLocalizations {
   /// No description provided for @promoted.
   ///
   /// In en, this message translates to:
-  /// **'{count} products are in every shop now'**
+  /// **'Now in every shop: {count}'**
   String promoted(String count);
 
   /// No description provided for @peopleInShops.
@@ -14855,7 +14855,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectedAcross.
   ///
   /// In en, this message translates to:
-  /// **'Payment recorded in {count} shops'**
+  /// **'Shops with a payment recorded: {count}'**
   String collectedAcross(String count);
 
   /// No description provided for @branchClosed.
@@ -15155,13 +15155,13 @@ abstract class AppLocalizations {
   /// No description provided for @savePricesCount.
   ///
   /// In en, this message translates to:
-  /// **'Save {count} prices'**
+  /// **'Save prices ({count})'**
   String savePricesCount(String count);
 
   /// No description provided for @pricesSaved.
   ///
   /// In en, this message translates to:
-  /// **'{count} prices changed'**
+  /// **'Prices changed: {count}'**
   String pricesSaved(String count);
 
   /// No description provided for @priceHistory.
@@ -15329,7 +15329,7 @@ abstract class AppLocalizations {
   /// No description provided for @siteMemos.
   ///
   /// In en, this message translates to:
-  /// **'{count} memos · {amount}'**
+  /// **'Memos: {count} · {amount}'**
   String siteMemos(String count, String amount);
 
   /// No description provided for @noSiteMemos.
@@ -15641,13 +15641,13 @@ abstract class AppLocalizations {
   /// No description provided for @presetAddCount.
   ///
   /// In en, this message translates to:
-  /// **'Add {count} products'**
+  /// **'Add products ({count})'**
   String presetAddCount(String count);
 
   /// No description provided for @presetAdded.
   ///
   /// In en, this message translates to:
-  /// **'{count} products added; set their prices'**
+  /// **'Products added: {count}. Set their prices next.'**
   String presetAdded(String count);
 
   /// No description provided for @tickAll.
@@ -15673,6 +15673,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice search isn\'t available on this phone'**
   String get voiceUnavailable;
+
+  /// No description provided for @voiceNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t hear you. Check that the app may use the microphone, then try again.'**
+  String get voiceNotHeard;
+
+  /// No description provided for @voiceTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get voiceTryAgain;
 }
 
 class _AppLocalizationsDelegate

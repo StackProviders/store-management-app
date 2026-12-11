@@ -13,7 +13,19 @@ import 'feedback.dart';
 final SpeechToText _speech = SpeechToText();
 bool? _ready;
 
-Future<bool> _init() async => _ready ??= await _speech.initialize(onError: (_) {}).catchError((Object _) => false);
+/// Set when listening failed (microphone not allowed, no network, nothing
+/// heard), so the sheet says so instead of waiting for words forever.
+final ValueNotifier<bool> _failed = ValueNotifier(false);
+
+Future<bool> _init() async => _ready ??= await _speech
+    .initialize(
+      onError: (_) => _failed.value = true,
+      onStatus: (status) {
+        // Stopped without any words (timed out, or the recognizer gave up).
+        if (status == SpeechToText.doneStatus && _speech.lastRecognizedWords.isEmpty) _failed.value = true;
+      },
+    )
+    .catchError((Object _) => false);
 
 class VoiceSearchButton extends StatelessWidget {
   const VoiceSearchButton({super.key, required this.onText});
@@ -30,7 +42,7 @@ class VoiceSearchButton extends StatelessWidget {
           return;
         }
         if (!context.mounted) return;
-        final text = await showModalBottomSheet<String>(context: context, builder: (_) => const _ListenSheet());
+        final text = await showModalBottomSheet<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
         if (text != null && text.trim().isNotEmpty) onText(text.trim());
       },
     );
@@ -75,14 +87,25 @@ class _ListenSheetState extends State<_ListenSheet> {
     final locale = await _locale();
     if (!mounted) return;
     setState(() => _words = '');
-    await _speech.listen(
-      onResult: (result) {
-        if (!mounted) return;
-        setState(() => _words = result.recognizedWords);
-        if (result.finalResult) Navigator.pop(context, result.recognizedWords);
-      },
-      listenOptions: SpeechListenOptions(localeId: locale, listenMode: ListenMode.search, partialResults: true, cancelOnError: true, listenFor: const Duration(seconds: 15)),
-    );
+    _failed.value = false;
+    try {
+      await _speech.listen(
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() => _words = result.recognizedWords);
+          if (result.finalResult) Navigator.pop(context, result.recognizedWords);
+        },
+        listenOptions: SpeechListenOptions(
+          localeId: locale,
+          listenMode: ListenMode.search,
+          partialResults: true,
+          cancelOnError: true,
+          listenFor: const Duration(seconds: 15),
+        ),
+      );
+    } catch (_) {
+      _failed.value = true;
+    }
   }
 
   @override
@@ -90,23 +113,50 @@ class _ListenSheetState extends State<_ListenSheet> {
     final l10n = context.l10n;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(Insets.xl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(AppIcons.mic, size: 48, color: context.colors.primary),
-          const SizedBox(height: Insets.md),
-          Text(_words.isEmpty ? l10n.voiceSpeakNow : _words, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: Insets.lg),
-          SegmentedButton<bool>(
-            segments: const [ButtonSegment(value: true, label: Text('বাংলা')), ButtonSegment(value: false, label: Text('English'))],
-            selected: {_bangla},
-            onSelectionChanged: (s) {
-              setState(() => _bangla = s.first);
-              unawaited(_listen());
-            },
-          ),
-          const SizedBox(height: Insets.md),
-          TextButton(onPressed: () => Navigator.pop(context, _words), child: Text(l10n.done)),
-        ]),
+        padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
+        child: ValueListenableBuilder<bool>(
+          valueListenable: _failed,
+          builder: (context, failed, _) {
+            final stuck = failed && _words.isEmpty;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(AppIcons.mic, size: 48, color: stuck ? context.colors.error : context.colors.primary),
+                const SizedBox(height: Insets.md),
+                Text(
+                  stuck ? l10n.voiceNotHeard : (_words.isEmpty ? l10n.voiceSpeakNow : _words),
+                  textAlign: TextAlign.center,
+                  style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                if (stuck) ...[
+                  const SizedBox(height: Insets.sm),
+                  Center(
+                    child: OutlinedButton(onPressed: () => unawaited(_listen()), child: Text(l10n.voiceTryAgain)),
+                  ),
+                ],
+                const SizedBox(height: Insets.lg),
+                Center(
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('বাংলা')),
+                      ButtonSegment(value: false, label: Text('English')),
+                    ],
+                    selected: {_bangla},
+                    onSelectionChanged: (s) {
+                      setState(() => _bangla = s.first);
+                      unawaited(_listen());
+                    },
+                  ),
+                ),
+                const SizedBox(height: Insets.md),
+                Center(
+                  child: TextButton(onPressed: () => Navigator.pop(context, _words), child: Text(l10n.done)),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

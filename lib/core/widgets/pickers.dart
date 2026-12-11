@@ -339,7 +339,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                         final item = results[index];
                         return ListTile(
                           leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42),
-                          title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          title: Text(item.nameWithShelf, maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
                             if (item.itemCode != null) item.itemCode!,
                             if (item.tracksStock) context.l10n.stockQuantity(stockAmount(item, item.currentStock)),

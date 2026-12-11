@@ -36,7 +36,10 @@ final expiringProvider = FutureProvider.autoDispose<Json?>((ref) async {
 /// Products with an expired lot still on the shelf: the till warns (ঠ২).
 final expiredItemIdsProvider = Provider.autoDispose<Set<String>>((ref) {
   final data = ref.watch(expiringProvider).value;
-  return {for (final lot in data?.objList('lots') ?? const <Json>[]) if (lot.boolean('expired')) lot.str('itemId')};
+  return {
+    for (final lot in data?.objList('lots') ?? const <Json>[])
+      if (lot.boolean('expired')) lot.str('itemId'),
+  };
 });
 
 final itemLotsProvider = FutureProvider.autoDispose.family<List<Json>, String>((ref, itemId) async {
@@ -59,17 +62,19 @@ class ExpiringCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: Insets.md),
       child: AppCard(
         onTap: () => context.push('/items/expiring'),
-        child: Row(children: [
-          IconTile(AppIcons.timer, color: expired > 0 ? context.status.danger : context.status.warning, size: 36),
-          const SizedBox(width: Insets.md),
-          Expanded(
-            child: Text(
-              expired > 0 ? context.l10n.expiringWithExpired(formatNumber(count), formatNumber(expired)) : context.l10n.expiringSoon(formatNumber(count)),
-              style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        child: Row(
+          children: [
+            IconTile(AppIcons.timer, color: expired > 0 ? context.status.danger : context.status.warning, size: 36),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Text(
+                expired > 0 ? context.l10n.expiringWithExpired(formatNumber(count), formatNumber(expired)) : context.l10n.expiringSoon(formatNumber(count)),
+                style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
             ),
-          ),
-          const Icon(AppIcons.chevronRight, size: 18),
-        ]),
+            const Icon(AppIcons.chevronRight, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -94,18 +99,25 @@ class ExpiringScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
             children: [
               Card(
-                child: Column(children: [
-                  for (final lot in lots)
-                    ListTile(
-                      onTap: () => context.push('/items/${lot.str('itemId')}'),
-                      title: Text(lot.str('name')),
-                      subtitle: Text([if (lot.strOrNull('batchNo') case final batch?) '${l10n.batch} $batch', l10n.inStockCount(formatQuantity(lot.qty('left')))].join(' · ')),
-                      trailing: Text(
-                        lot.boolean('expired') ? l10n.expiredOn(formatDate(lot.date('expiryDate'))) : formatDate(lot.date('expiryDate')),
-                        style: TextStyle(fontWeight: FontWeight.w700, color: lot.boolean('expired') ? context.status.danger : context.status.warning),
+                child: Column(
+                  children: [
+                    for (final lot in lots)
+                      ListTile(
+                        onTap: () => context.push('/items/${lot.str('itemId')}'),
+                        title: Text(lot.str('name')),
+                        subtitle: Text(
+                          [
+                            if (lot.strOrNull('batchNo') case final batch?) '${l10n.batch} $batch',
+                            l10n.inStockCount(formatQuantity(lot.qty('left'))),
+                          ].join(' · '),
+                        ),
+                        trailing: Text(
+                          lot.boolean('expired') ? l10n.expiredOn(formatDate(lot.date('expiryDate'))) : formatDate(lot.date('expiryDate')),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: lot.boolean('expired') ? context.status.danger : context.status.warning),
+                        ),
                       ),
-                    ),
-                ]),
+                  ],
+                ),
               ),
             ],
           );
@@ -131,17 +143,19 @@ class ItemLotsCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: Insets.md),
       child: SectionCard(
         title: l10n.batchesAndExpiry,
-        child: Column(children: [
-          for (final lot in lots)
-            KeyValueRow(
-              [lot.strOrNull('batchNo') ?? l10n.noBatch, l10n.inStockCount(formatQuantity(lot.qty('left')))].join(' · '),
-              null,
-              valueWidget: Text(
-                lot.date('expiryDate') == null ? '—' : formatDate(lot.date('expiryDate')),
-                style: TextStyle(fontWeight: FontWeight.w600, color: (lot.date('expiryDate')?.isBefore(now) ?? false) ? context.status.danger : null),
+        child: Column(
+          children: [
+            for (final lot in lots)
+              KeyValueRow(
+                [lot.strOrNull('batchNo') ?? l10n.noBatch, l10n.inStockCount(formatQuantity(lot.qty('left')))].join(' · '),
+                null,
+                valueWidget: Text(
+                  lot.date('expiryDate') == null ? '—' : formatDate(lot.date('expiryDate')),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: (lot.date('expiryDate')?.isBefore(now) ?? false) ? context.status.danger : null),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -157,21 +171,30 @@ class LotFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Row(children: [
-      Expanded(child: AppTextField(controller: batch, label: l10n.batch)),
-      const SizedBox(width: Insets.sm),
-      Expanded(
-        child: OutlinedButton.icon(
-          onPressed: () async {
-            final now = DateTime.now();
-            final picked = await showDatePicker(context: context, initialDate: expiry ?? now.add(const Duration(days: 365)), firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 10));
-            onExpiry(picked);
-          },
-          icon: const Icon(AppIcons.calendar, size: 18),
-          label: Text(expiry == null ? l10n.expiryDate : formatDate(expiry)),
+    return Row(
+      children: [
+        Expanded(
+          child: AppTextField(controller: batch, label: l10n.batch),
         ),
-      ),
-    ]);
+        const SizedBox(width: Insets.sm),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              final now = DateTime.now();
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: expiry ?? now.add(const Duration(days: 365)),
+                firstDate: DateTime(now.year - 1),
+                lastDate: DateTime(now.year + 10),
+              );
+              onExpiry(picked);
+            },
+            icon: const Icon(AppIcons.calendar, size: 18),
+            label: Text(expiry == null ? l10n.expiryDate : formatDate(expiry)),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -194,16 +217,18 @@ class SameGenericCard extends ConsumerWidget {
         title: l10n.sameGeneric(item.genericName!),
         child: others.isEmpty
             ? Text(l10n.noSameGeneric, style: context.text.bodySmall?.copyWith(color: context.palette.muted))
-            : Column(children: [
-                for (final other in others)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    onTap: () => context.push('/items/${other.id}'),
-                    title: Text(other.nameWithShelf),
-                    trailing: Text('${formatMoney(other.salePrice)} · ${l10n.inStockCount(formatQuantity(other.currentStock))}'),
-                  ),
-              ]),
+            : Column(
+                children: [
+                  for (final other in others)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      onTap: () => context.push('/items/${other.id}'),
+                      title: Text(other.nameWithShelf),
+                      trailing: Text('${formatMoney(other.salePrice)} · ${l10n.inStockCount(formatQuantity(other.currentStock))}'),
+                    ),
+                ],
+              ),
       ),
     );
   }
@@ -225,22 +250,31 @@ Future<Qty?> askLooseQuantity(BuildContext context, {required Money price, Strin
         final l10n = sheetContext.l10n;
         final amount = parseMoney(taka.text);
         final qty = price > 0 ? roundQty(amount / price) : 0.0;
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (_byWeight(unit))
-            Wrap(spacing: Insets.sm, children: [
-              for (final (label, value) in const [('২৫০ গ্রাম', 0.25), ('৫০০ গ্রাম', 0.5), ('১ কেজি', 1.0)])
-                ActionChip(label: Text(label), onPressed: () => Navigator.pop(sheetContext, value)),
-            ]),
-          const SizedBox(height: Insets.md),
-          MoneyField(controller: taka, label: l10n.byTaka, autofocus: true, onChanged: (_) => setSheet(() {})),
-          const SizedBox(height: Insets.sm),
-          Text(
-            price > 0 ? l10n.looseQtyFor(formatQuantity(qty), unit ?? '', formatMoney(price)) : l10n.looseNeedsPrice,
-            style: sheetContext.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_byWeight(unit))
+                Wrap(
+                  spacing: Insets.sm,
+                  children: [
+                    for (final (label, value) in const [('২৫০ গ্রাম', 0.25), ('৫০০ গ্রাম', 0.5), ('১ কেজি', 1.0)])
+                      ActionChip(label: Text(label), onPressed: () => Navigator.pop(sheetContext, value)),
+                  ],
+                ),
+              const SizedBox(height: Insets.md),
+              MoneyField(controller: taka, label: l10n.byTaka, autofocus: true, onChanged: (_) => setSheet(() {})),
+              const SizedBox(height: Insets.sm),
+              Text(
+                price > 0 ? l10n.looseQtyFor(formatQuantity(qty), unit ?? '', formatMoney(price)) : l10n.looseNeedsPrice,
+                style: sheetContext.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: Insets.md),
+              FilledButton(onPressed: qty > 0 ? () => Navigator.pop(sheetContext, qty) : null, child: Text(l10n.done)),
+            ],
           ),
-          const SizedBox(height: Insets.md),
-          FilledButton(onPressed: qty > 0 ? () => Navigator.pop(sheetContext, qty) : null, child: Text(l10n.done)),
-        ]);
+        );
       },
     ),
   );
@@ -271,23 +305,30 @@ class QuickSaleGrid extends ConsumerWidget {
     final canPin = ref.watch(storeProvider)?.can('organization', 'update') ?? false;
     return Padding(
       padding: const EdgeInsets.only(top: Insets.sm),
-      child: Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
-        for (final row in rows)
-          if (catalog.byId(row.str('itemId')) case final item?)
-            GestureDetector(
-              onLongPress: canPin ? () => _togglePin(context, ref, rows, row) : null,
-              child: ActionChip(
-                avatar: row.boolean('pinned') ? const Icon(AppIcons.pin, size: 16) : null,
-                label: Text('${item.name} · ${formatMoney(item.salePrice)}'),
-                onPressed: () => onPick(item),
+      child: Wrap(
+        spacing: Insets.sm,
+        runSpacing: Insets.sm,
+        children: [
+          for (final row in rows)
+            if (catalog.byId(row.str('itemId')) case final item?)
+              GestureDetector(
+                onLongPress: canPin ? () => _togglePin(context, ref, rows, row) : null,
+                child: ActionChip(
+                  avatar: row.boolean('pinned') ? const Icon(AppIcons.pin, size: 16) : null,
+                  label: Text('${item.name} · ${formatMoney(item.salePrice)}'),
+                  onPressed: () => onPick(item),
+                ),
               ),
-            ),
-      ]),
+        ],
+      ),
     );
   }
 
   Future<void> _togglePin(BuildContext context, WidgetRef ref, List<Json> rows, Json row) async {
-    final pins = [for (final r in rows) if (r.boolean('pinned')) r.str('itemId')];
+    final pins = [
+      for (final r in rows)
+        if (r.boolean('pinned')) r.str('itemId'),
+    ];
     row.boolean('pinned') ? pins.remove(row.str('itemId')) : pins.add(row.str('itemId'));
     await runWithProgress(context, () => ref.read(apiClientProvider).put('/modules/quick-sale', body: {'pins': pins}));
     ref.invalidate(quickSaleProvider);
@@ -323,13 +364,15 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
     super.dispose();
   }
 
-  TextEditingController _controller(Json row) => _controllers.putIfAbsent(row.str('id'), () => TextEditingController(text: moneyInputText(row.money('salePrice'))));
+  TextEditingController _controller(Json row) =>
+      _controllers.putIfAbsent(row.str('id'), () => TextEditingController(text: moneyInputText(row.money('salePrice'))));
 
   List<Map<String, Object>> _changes(List<Json> rows) => [
-        for (final row in rows)
-          if (_controllers[row.str('id')] case final controller?)
-            if (roundMoney(parseMoney(controller.text)) != roundMoney(row.money('salePrice'))) {'itemId': row.str('id'), 'salePrice': jsonNumber(parseMoney(controller.text))},
-      ];
+    for (final row in rows)
+      if (_controllers[row.str('id')] case final controller?)
+        if (roundMoney(parseMoney(controller.text)) != roundMoney(row.money('salePrice')))
+          {'itemId': row.str('id'), 'salePrice': jsonNumber(parseMoney(controller.text))},
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -361,18 +404,29 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
-                    child: Row(children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => _history(row),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(row.str('name'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text(l10n.yesterdayPrice(formatMoney(row.money('yesterday'))), style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
-                          ]),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => _history(row),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(row.str('name'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                                Text(
+                                  l10n.yesterdayPrice(formatMoney(row.money('yesterday'))),
+                                  style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 120, child: MoneyField(controller: _controller(row), label: l10n.today, onChanged: (_) => setState(() {}))),
-                    ]),
+                        SizedBox(
+                          width: 120,
+                          child: MoneyField(controller: _controller(row), label: l10n.today, onChanged: (_) => setState(() {})),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -405,11 +459,16 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
       context,
       title: row.str('name'),
       subtitle: context.l10n.priceHistory,
-      builder: (sheetContext) => Column(children: [
-        if (changes.isEmpty) Text(sheetContext.l10n.noPriceChanges),
-        for (final change in changes)
-          KeyValueRow(formatDateTime(change.date('createdAt')), '${formatMoney(change.money('oldPrice'))} → ${formatMoney(change.money('newPrice'))}'),
-      ]),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+        child: Column(
+          children: [
+            if (changes.isEmpty) Text(sheetContext.l10n.noPriceChanges),
+            for (final change in changes)
+              KeyValueRow(formatDateTime(change.date('createdAt')), '${formatMoney(change.money('oldPrice'))} → ${formatMoney(change.money('newPrice'))}'),
+          ],
+        ),
+      ),
     );
   }
 }

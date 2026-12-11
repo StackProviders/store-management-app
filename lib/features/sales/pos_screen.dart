@@ -269,6 +269,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       walkInAddress: _walkInAddress.text,
       discount: _discount,
       discountPercent: _discountPercent,
+      siteId: _siteId,
     ).toJson());
     if (encoded == _lastDraft) return;
     _lastDraft = encoded;
@@ -304,6 +305,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _walkInName.text = draft.walkInName;
       _walkInPhone.text = draft.walkInPhone;
       _walkInAddress.text = draft.walkInAddress;
+      _siteId = draft.party == null ? null : draft.siteId;
       _discount = draft.discount;
       _discountPercent = draft.discountPercent;
       _discountController.text = _discountPercent != null
@@ -1637,6 +1639,7 @@ class PosDraft {
     this.walkInAddress = '',
     this.discount = 0,
     this.discountPercent,
+    this.siteId,
   });
 
   final List<CartLine> lines;
@@ -1649,12 +1652,16 @@ class PosDraft {
   /// Set when the discount was typed in %.
   final int? discountPercent;
 
+  /// The customer's site the memo is for (ঠ৯).
+  final String? siteId;
+
   Json toJson() => {
         'v': 1,
         'party': party?.toJson(),
         'walkIn': {'name': walkInName, 'phone': walkInPhone, 'address': walkInAddress},
         'discount': discount,
         'discountPercent': discountPercent,
+        'siteId': siteId,
         'lines': [
           for (final line in lines)
             {
@@ -1679,6 +1686,7 @@ class PosDraft {
       walkInName: walkIn.str('name'),
       walkInPhone: walkIn.str('phone'),
       walkInAddress: walkIn.str('address'),
+      siteId: json.strOrNull('siteId'),
       discount: json.money('discount'),
       discountPercent: json.intOrNull('discountPercent'),
       lines: [

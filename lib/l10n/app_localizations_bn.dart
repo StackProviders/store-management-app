@@ -9269,4 +9269,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get voiceUnavailable => 'এই ফোনে বলে খোঁজা যাচ্ছে না';
+
+  @override
+  String get voiceNotHeard =>
+      'শোনা গেল না। অ্যাপকে মাইক্রোফোন ব্যবহারের অনুমতি দেওয়া আছে কি না দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get voiceTryAgain => 'আবার বলুন';
 }

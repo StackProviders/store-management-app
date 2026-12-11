@@ -192,7 +192,13 @@ class _FirstTimeTipsState extends ConsumerState<FirstTimeTips> {
   }
 
   void _moved() {
-    final path = widget.router.routerDelegate.currentConfiguration.uri.path;
+    // The top page, pushed ones included (the URL shows only the tab).
+    final String path;
+    try {
+      path = widget.router.state.matchedLocation;
+    } catch (_) {
+      return;
+    }
     if (path == _last) return;
     _last = path;
     if (ref.read(sessionProvider).user == null) return;
@@ -206,19 +212,66 @@ class _FirstTimeTipsState extends ConsumerState<FirstTimeTips> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text(tip.$2(l10n)),
-          duration: const Duration(seconds: 8),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(label: l10n.gotIt, onPressed: () {}),
-        ));
+      // Queued behind any message already showing ("saved"), and gone as
+      // soon as the page it is about is left.
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: _TipText(
+          router: widget.router,
+          path: tip.$1,
+          text: tip.$2(l10n),
+        ),
+        duration: const Duration(seconds: 8),
+        // Goes by itself: a snack bar with an action would otherwise stay.
+        persist: false,
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(label: l10n.gotIt, onPressed: () {}),
+      ));
     });
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// A tip's text. Only the snack bar on screen is built, so when its page is
+/// no longer on top it can close itself without touching any other message.
+class _TipText extends StatefulWidget {
+  const _TipText({required this.router, required this.path, required this.text});
+  final GoRouter router;
+  final String path;
+  final String text;
+
+  @override
+  State<_TipText> createState() => _TipTextState();
+}
+
+class _TipTextState extends State<_TipText> {
+  @override
+  void initState() {
+    super.initState();
+    widget.router.routerDelegate.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  void dispose() {
+    widget.router.routerDelegate.removeListener(_check);
+    super.dispose();
+  }
+
+  void _check() {
+    String? path;
+    try {
+      path = widget.router.state.matchedLocation;
+    } catch (_) {}
+    if (path == widget.path) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(widget.text);
 }
 
 // ── Ready-made product lists (ড১) ─────────────────────────────────────────

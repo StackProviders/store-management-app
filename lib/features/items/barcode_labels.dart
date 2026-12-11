@@ -7,6 +7,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../app/theme.dart';
 import '../../core/catalog.dart';
 import '../../core/models/models.dart';
 import '../../core/pdf/invoice_pdf.dart' show InvoiceFormat, InvoiceFormatX;
@@ -37,9 +38,9 @@ class LabelJob {
 
 /// Labels for the lines of a purchase: copies as many as were bought.
 List<LabelJob> purchaseLabelJobs(Purchase purchase, CatalogState catalog) => [
-      for (final line in purchase.lines)
-        if (catalog.byId(line.itemId) case final item?) LabelJob(item: item, variantLabel: line.variantLabel, copies: math.max(1, line.quantity.ceil())),
-    ];
+  for (final line in purchase.lines)
+    if (catalog.byId(line.itemId) case final item?) LabelJob(item: item, variantLabel: line.variantLabel, copies: math.max(1, line.quantity.ceil())),
+];
 
 Future<void> printLabels(BuildContext context, WidgetRef ref, List<LabelJob> jobs) async {
   if (jobs.isEmpty) return;
@@ -49,32 +50,52 @@ Future<void> printLabels(BuildContext context, WidgetRef ref, List<LabelJob> job
     context,
     title: l10n.printLabels,
     builder: (sheetContext) => StatefulBuilder(
-      builder: (sheetContext, setSheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final job in jobs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              Expanded(child: Text([job.item.name, ?job.variantLabel].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis)),
-              QtyStepper(value: job.copies.toDouble(), onChanged: (v) => setSheet(() => job.copies = math.max(0, v.round()))),
-            ]),
-          ),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, 'a4'), child: Text(l10n.labelsA4))),
-          if (bluetooth) ...[
-            const SizedBox(width: 8),
-            Expanded(child: FilledButton(onPressed: () => Navigator.pop(sheetContext, 'bluetooth'), child: Text(l10n.labelsBluetooth))),
+      builder: (sheetContext, setSheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final job in jobs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(child: Text([job.item.name, ?job.variantLabel].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                    QtyStepper(value: job.copies.toDouble(), onChanged: (v) => setSheet(() => job.copies = math.max(0, v.round()))),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext, 'a4'), child: Text(l10n.labelsA4)),
+                ),
+                if (bluetooth) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(onPressed: () => Navigator.pop(sheetContext, 'bluetooth'), child: Text(l10n.labelsBluetooth)),
+                  ),
+                ],
+              ],
+            ),
           ],
-        ]),
-      ]),
+        ),
+      ),
     ),
   );
   if (where == null || !context.mounted) return;
   final wanted = jobs.where((job) => job.copies > 0).toList();
   if (wanted.isEmpty) return;
   // Codes first: one without a code gets one (only for who may change products).
-  final codes = <String, String>{for (final job in wanted) if (job.item.itemCode case final code? when code.isNotEmpty) job.item.id: code};
-  final missing = {for (final job in wanted) if (!codes.containsKey(job.item.id)) job.item.id};
+  final codes = <String, String>{
+    for (final job in wanted)
+      if (job.item.itemCode case final code? when code.isNotEmpty) job.item.id: code,
+  };
+  final missing = {
+    for (final job in wanted)
+      if (!codes.containsKey(job.item.id)) job.item.id,
+  };
   if (missing.isNotEmpty && (ref.read(storeProvider)?.can('items', 'update') ?? false)) {
     final result = await runWithProgress<Json>(
       context,
@@ -87,7 +108,12 @@ Future<void> printLabels(BuildContext context, WidgetRef ref, List<LabelJob> job
   final shop = ref.read(storeProvider)?.name ?? '';
   Future<Uint8List> build(InvoiceFormat format) => buildLabelsPdf(shop: shop, jobs: wanted, codes: codes, format: format);
   if (where == 'bluetooth') {
-    await printOnBluetooth(context, ref, build, otherWay: () => Printing.layoutPdf(name: 'labels.pdf', onLayout: (_) => build(InvoiceFormat.a4)));
+    await printOnBluetooth(
+      context,
+      ref,
+      build,
+      otherWay: () => Printing.layoutPdf(name: 'labels.pdf', onLayout: (_) => build(InvoiceFormat.a4)),
+    );
   } else {
     await Printing.layoutPdf(name: 'labels.pdf', onLayout: (_) => build(InvoiceFormat.a4));
   }
@@ -102,7 +128,10 @@ Future<Uint8List> buildLabelsPdf({
   required InvoiceFormat format,
 }) async {
   final kit = await PdfKit.load();
-  final labels = [for (final job in jobs) for (var i = 0; i < job.copies; i++) job];
+  final labels = [
+    for (final job in jobs)
+      for (var i = 0; i < job.copies; i++) job,
+  ];
   pw.Widget label(LabelJob job, double width, double height) {
     final code = codes[job.item.id];
     final ean = code != null && RegExp(r'^\d{13}$').hasMatch(code);
@@ -110,24 +139,27 @@ Future<Uint8List> buildLabelsPdf({
       width: width,
       height: height,
       padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        kit.text(shop, size: 6.5, color: PdfInk.muted, align: pw.TextAlign.center),
-        kit.text(job.item.name, size: 8.5, bold: true, align: pw.TextAlign.center),
-        if (job.variantLabel case final variant?) kit.text(variant, size: 7, align: pw.TextAlign.center),
-        kit.text(formatMoney(job.item.salePrice), size: 10, bold: true, align: pw.TextAlign.center),
-        if (code != null)
-          pw.Expanded(
-            child: pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 2),
-              child: pw.BarcodeWidget(
-                barcode: ean ? pw.Barcode.ean13() : pw.Barcode.code128(),
-                data: code,
-                drawText: true,
-                textStyle: const pw.TextStyle(fontSize: 6.5),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.center,
+        children: [
+          kit.text(shop, size: 6.5, color: PdfInk.muted, align: pw.TextAlign.center),
+          kit.text(job.item.name, size: 8.5, bold: true, align: pw.TextAlign.center),
+          if (job.variantLabel case final variant?) kit.text(variant, size: 7, align: pw.TextAlign.center),
+          kit.text(formatMoney(job.item.salePrice), size: 10, bold: true, align: pw.TextAlign.center),
+          if (code != null)
+            pw.Expanded(
+              child: pw.Padding(
+                padding: const pw.EdgeInsets.only(top: 2),
+                child: pw.BarcodeWidget(
+                  barcode: ean ? pw.Barcode.ean13() : pw.Barcode.code128(),
+                  data: code,
+                  drawText: true,
+                  textStyle: const pw.TextStyle(fontSize: 6.5),
+                ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 
@@ -138,16 +170,22 @@ Future<Uint8List> buildLabelsPdf({
       if (format.isRoll) {
         final width = format.page.width;
         const height = 34 * PdfPageFormat.mm;
-        doc.addPage(pw.Page(
-          pageFormat: PdfPageFormat(width, height * labels.length + 8, marginAll: 0),
-          build: (_) => pw.Column(children: [
-            for (final job in labels)
-              pw.Container(
-                decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.5))),
-                child: label(job, width, height),
-              ),
-          ]),
-        ));
+        doc.addPage(
+          pw.Page(
+            pageFormat: PdfPageFormat(width, height * labels.length + 8, marginAll: 0),
+            build: (_) => pw.Column(
+              children: [
+                for (final job in labels)
+                  pw.Container(
+                    decoration: const pw.BoxDecoration(
+                      border: pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.5)),
+                    ),
+                    child: label(job, width, height),
+                  ),
+              ],
+            ),
+          ),
+        );
         return;
       }
       const columns = 3;
@@ -157,16 +195,20 @@ Future<Uint8List> buildLabelsPdf({
       final height = (PdfPageFormat.a4.height - margin * 2) / rows;
       for (var start = 0; start < labels.length; start += columns * rows) {
         final page = labels.sublist(start, math.min(labels.length, start + columns * rows));
-        doc.addPage(pw.Page(
-          pageFormat: PdfPageFormat.a4.copyWith(marginLeft: margin, marginRight: margin, marginTop: margin, marginBottom: margin),
-          build: (_) => pw.Wrap(children: [
-            for (final job in page)
-              pw.Container(
-                decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfInk.line, width: 0.3)),
-                child: label(job, width, height),
-              ),
-          ]),
-        ));
+        doc.addPage(
+          pw.Page(
+            pageFormat: PdfPageFormat.a4.copyWith(marginLeft: margin, marginRight: margin, marginTop: margin, marginBottom: margin),
+            build: (_) => pw.Wrap(
+              children: [
+                for (final job in page)
+                  pw.Container(
+                    decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfInk.line, width: 0.3)),
+                    child: label(job, width, height),
+                  ),
+              ],
+            ),
+          ),
+        );
       }
     },
   );
@@ -174,11 +216,11 @@ Future<Uint8List> buildLabelsPdf({
 
 /// "লেবেল ছাপুন" for one product (its variants each get a row).
 Future<void> printItemLabels(BuildContext context, WidgetRef ref, Item item) => printLabels(context, ref, [
-      if (item.variants.where((v) => v.status == 'active' && !v.unassigned).isEmpty)
-        LabelJob(item: item)
-      else
-        for (final variant in item.variants.where((v) => v.status == 'active' && !v.unassigned)) LabelJob(item: item, variantLabel: variant.label),
-    ]);
+  if (item.variants.where((v) => v.status == 'active' && !v.unassigned).isEmpty)
+    LabelJob(item: item)
+  else
+    for (final variant in item.variants.where((v) => v.status == 'active' && !v.unassigned)) LabelJob(item: item, variantLabel: variant.label),
+]);
 
 /// A small helper so screens need not import the catalog to make purchase jobs.
 List<LabelJob> labelJobsFor(WidgetRef ref, Purchase purchase) => purchaseLabelJobs(purchase, ref.read(catalogProvider));

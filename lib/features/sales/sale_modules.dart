@@ -39,7 +39,10 @@ Future<void> deliveryChallan(BuildContext context, WidgetRef ref, Sale sale) asy
     context,
     title: context.l10n.deliveryChallan,
     subtitle: sale.invoiceNumber,
-    builder: (_) => _DeliveryForm(sale: sale, saved: saved),
+    builder: (_) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+      child: _DeliveryForm(sale: sale, saved: saved),
+    ),
   );
 }
 
@@ -92,10 +95,13 @@ class _DeliveryFormState extends ConsumerState<_DeliveryForm> {
     };
     final result = await runWithProgress<Json>(
       context,
-      () async => Json.from(await ref.read(apiClientProvider).post('/modules/sales/${widget.sale.id}/delivery', body: body, idempotencyKey: _key.forBody(body)) as Map),
+      () async =>
+          Json.from(await ref.read(apiClientProvider).post('/modules/sales/${widget.sale.id}/delivery', body: body, idempotencyKey: _key.forBody(body)) as Map),
     );
     if (result == null || !mounted) return null;
-    ref.notifyChanged([if (fare > 0 && _paidBy == 'shop') 'expenses' else ...['sales', 'parties']]);
+    ref.notifyChanged([
+      if (fare > 0 && _paidBy == 'shop') 'expenses' else ...['sales', 'parties'],
+    ]);
     ref.invalidate(saleDetailProvider(widget.sale.id));
     setState(() => _delivery = result.obj('delivery'));
     return _delivery;
@@ -119,44 +125,62 @@ class _DeliveryFormState extends ConsumerState<_DeliveryForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locked = _delivery != null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: AppTextField(controller: _vehicle, label: l10n.vehicleNumber, enabled: !locked)),
-        const SizedBox(width: Insets.sm),
-        Expanded(child: AppTextField(controller: _driver, label: l10n.driverName, enabled: !locked)),
-      ]),
-      const SizedBox(height: Insets.md),
-      AppTextField(controller: _phone, label: l10n.driverPhone, keyboardType: TextInputType.phone, enabled: !locked),
-      const SizedBox(height: Insets.md),
-      AppTextField(controller: _address, label: l10n.deliveryAddress, maxLines: 2, enabled: !locked),
-      const SizedBox(height: Insets.md),
-      if (locked)
-        Text(
-          (widget.saved?.money('fare') ?? _delivery!.money('fare')) > 0
-              ? l10n.fareRecorded(formatMoney(_delivery!.money('fare')), _delivery!.str('farePaidBy') == 'shop' ? l10n.farePaidByShop : l10n.farePaidByCustomer)
-              : l10n.challanSaved,
-          style: context.text.bodySmall?.copyWith(color: context.palette.muted),
-        )
-      else ...[
-        MoneyField(controller: _fare, label: l10n.lorryFare, onChanged: (_) => setState(() {})),
-        if (parseMoney(_fare.text) > 0) ...[
-          const SizedBox(height: Insets.sm),
-          // Chosen each time (ঠ৮).
-          ChoiceChips<String>(
-            options: const ['customer', 'shop'],
-            selected: _paidBy,
-            label: (v) => v == 'shop' ? l10n.farePaidByShop : l10n.farePaidByCustomer,
-            onSelected: (v) => setState(() => _paidBy = v),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(controller: _vehicle, label: l10n.vehicleNumber, enabled: !locked),
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: AppTextField(controller: _driver, label: l10n.driverName, enabled: !locked),
+            ),
+          ],
+        ),
+        const SizedBox(height: Insets.md),
+        AppTextField(controller: _phone, label: l10n.driverPhone, keyboardType: TextInputType.phone, enabled: !locked),
+        const SizedBox(height: Insets.md),
+        AppTextField(controller: _address, label: l10n.deliveryAddress, maxLines: 2, enabled: !locked),
+        const SizedBox(height: Insets.md),
+        if (locked)
+          Text(
+            (widget.saved?.money('fare') ?? _delivery!.money('fare')) > 0
+                ? l10n.fareRecorded(
+                    formatMoney(_delivery!.money('fare')),
+                    _delivery!.str('farePaidBy') == 'shop' ? l10n.farePaidByShop : l10n.farePaidByCustomer,
+                  )
+                : l10n.challanSaved,
+            style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+          )
+        else ...[
+          MoneyField(controller: _fare, label: l10n.lorryFare, onChanged: (_) => setState(() {})),
+          if (parseMoney(_fare.text) > 0) ...[
+            const SizedBox(height: Insets.sm),
+            // Chosen each time (ঠ৮).
+            ChoiceChips<String>(
+              options: const ['customer', 'shop'],
+              selected: _paidBy,
+              label: (v) => v == 'shop' ? l10n.farePaidByShop : l10n.farePaidByCustomer,
+              onSelected: (v) => setState(() => _paidBy = v),
+            ),
+          ],
         ],
+        const SizedBox(height: Insets.lg),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(onPressed: () => _out(share: true), icon: const Icon(AppIcons.share), label: Text(l10n.share)),
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: FilledButton.icon(onPressed: () => _out(share: false), icon: const Icon(AppIcons.print), label: Text(l10n.print)),
+            ),
+          ],
+        ),
       ],
-      const SizedBox(height: Insets.lg),
-      Row(children: [
-        Expanded(child: OutlinedButton.icon(onPressed: () => _out(share: true), icon: const Icon(AppIcons.share), label: Text(l10n.share))),
-        const SizedBox(width: Insets.sm),
-        Expanded(child: FilledButton.icon(onPressed: () => _out(share: false), icon: const Icon(AppIcons.print), label: Text(l10n.print))),
-      ]),
-    ]);
+    );
   }
 }
 
@@ -175,88 +199,119 @@ Future<Uint8List> buildDeliveryChallanPdf({required String shop, required Sale s
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [label(heading), kit.text(value, size: 10.5)]),
         );
   pw.Widget signature(String text) => pw.Container(
-        padding: const pw.EdgeInsets.only(top: 5),
-        decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: PdfInk.muted, width: 0.8))),
-        child: kit.text(text, size: 9, color: PdfInk.muted, align: pw.TextAlign.center),
-      );
+    padding: const pw.EdgeInsets.only(top: 5),
+    decoration: const pw.BoxDecoration(
+      border: pw.Border(top: pw.BorderSide(color: PdfInk.muted, width: 0.8)),
+    ),
+    child: kit.text(text, size: 9, color: PdfInk.muted, align: pw.TextAlign.center),
+  );
   final driver = [delivery.strOrNull('driverName'), delivery.strOrNull('driverPhone')].whereType<String>().where((v) => v.isNotEmpty).join(' · ');
   return kit.render(
     title: '${l10n.deliveryChallan} ${sale.invoiceNumber}',
     author: shop,
-    compose: (doc) => doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
-      build: (context) => [
-        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Expanded(
-            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              kit.text(shop, size: 16, bold: true),
-              pw.SizedBox(height: 3),
-              kit.text(l10n.deliveryChallan, size: 10, bold: true, color: PdfInk.brand),
-            ]),
-          ),
-          pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-            kit.text(sale.invoiceNumber, size: 14, bold: true),
-            kit.text(formatDate(sale.invoiceDate ?? sale.createdAt ?? DateTime.now()), size: 9.5, color: PdfInk.muted),
-          ]),
-        ]),
-        pw.SizedBox(height: 10),
-        pw.Container(height: 1.6, color: PdfInk.brand),
-        pw.SizedBox(height: 14),
-        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Expanded(
-            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              field(l10n.customer, [sale.billingName ?? sale.partyName, sale.customerPhone].whereType<String>().where((v) => v.isNotEmpty).join(' · ')),
-              field(l10n.deliveryAddress, delivery.strOrNull('address')),
-            ]),
-          ),
-          pw.SizedBox(width: 16),
-          pw.Expanded(
-            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              field(l10n.vehicleNumber, delivery.strOrNull('vehicle')),
-              field(l10n.driverName, driver),
-            ]),
-          ),
-        ]),
-        pw.SizedBox(height: 12),
-        pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-          decoration: const pw.BoxDecoration(color: PdfInk.brand, borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(4))),
-          child: pw.Row(children: [
-            pw.SizedBox(width: 26, child: kit.text('#', size: 9, bold: true, color: PdfColors.white)),
-            pw.Expanded(child: kit.text(l10n.product, size: 9, bold: true, color: PdfColors.white)),
-            pw.SizedBox(width: 90, child: kit.text(l10n.quantity, size: 9, bold: true, color: PdfColors.white, align: pw.TextAlign.right)),
-          ]),
-        ),
-        for (var i = 0; i < lines.length; i++)
-          pw.Container(
-            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: pw.BoxDecoration(
-              color: i.isOdd ? PdfInk.stripe : null,
-              border: const pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6)),
-            ),
-            child: pw.Row(children: [
-              pw.SizedBox(width: 26, child: kit.text(formatNumber(i + 1), size: 9.5)),
-              pw.Expanded(child: kit.text([lines[i].itemName, ?lines[i].variantLabel].join(' · '), size: 10, bold: true)),
-              pw.SizedBox(
-                width: 90,
-                child: kit.text(
-                  lines[i].unit == null ? formatQuantity(lines[i].quantity) : '${formatQuantity(lines[i].quantity)} ${lines[i].unit}',
-                  size: 10,
-                  bold: true,
-                  align: pw.TextAlign.right,
+    compose: (doc) => doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
+        build: (context) => [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    kit.text(shop, size: 16, bold: true),
+                    pw.SizedBox(height: 3),
+                    kit.text(l10n.deliveryChallan, size: 10, bold: true, color: PdfInk.brand),
+                  ],
                 ),
               ),
-            ]),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  kit.text(sale.invoiceNumber, size: 14, bold: true),
+                  kit.text(formatDate(sale.invoiceDate ?? sale.createdAt ?? DateTime.now()), size: 9.5, color: PdfInk.muted),
+                ],
+              ),
+            ],
           ),
-        pw.SizedBox(height: 56),
-        pw.Row(children: [
-          pw.Expanded(child: signature(l10n.challanSentBy)),
-          pw.SizedBox(width: 40),
-          pw.Expanded(child: signature(l10n.challanReceivedBy)),
-        ]),
-      ],
-    )),
+          pw.SizedBox(height: 10),
+          pw.Container(height: 1.6, color: PdfInk.brand),
+          pw.SizedBox(height: 14),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    field(l10n.customer, [sale.billingName ?? sale.partyName, sale.customerPhone].whereType<String>().where((v) => v.isNotEmpty).join(' · ')),
+                    field(l10n.deliveryAddress, delivery.strOrNull('address')),
+                  ],
+                ),
+              ),
+              pw.SizedBox(width: 16),
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [field(l10n.vehicleNumber, delivery.strOrNull('vehicle')), field(l10n.driverName, driver)],
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 12),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            decoration: const pw.BoxDecoration(
+              color: PdfInk.brand,
+              borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(4)),
+            ),
+            child: pw.Row(
+              children: [
+                pw.SizedBox(width: 26, child: kit.text('#', size: 9, bold: true, color: PdfColors.white)),
+                pw.Expanded(child: kit.text(l10n.product, size: 9, bold: true, color: PdfColors.white)),
+                pw.SizedBox(
+                  width: 90,
+                  child: kit.text(l10n.quantity, size: 9, bold: true, color: PdfColors.white, align: pw.TextAlign.right),
+                ),
+              ],
+            ),
+          ),
+          for (var i = 0; i < lines.length; i++)
+            pw.Container(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: pw.BoxDecoration(
+                color: i.isOdd ? PdfInk.stripe : null,
+                border: const pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6)),
+              ),
+              child: pw.Row(
+                children: [
+                  pw.SizedBox(width: 26, child: kit.text(formatNumber(i + 1), size: 9.5)),
+                  pw.Expanded(child: kit.text([lines[i].itemName, ?lines[i].variantLabel].join(' · '), size: 10, bold: true)),
+                  pw.SizedBox(
+                    width: 90,
+                    child: kit.text(
+                      lines[i].unit == null ? formatQuantity(lines[i].quantity) : '${formatQuantity(lines[i].quantity)} ${lines[i].unit}',
+                      size: 10,
+                      bold: true,
+                      align: pw.TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          pw.SizedBox(height: 56),
+          pw.Row(
+            children: [
+              pw.Expanded(child: signature(l10n.challanSentBy)),
+              pw.SizedBox(width: 40),
+              pw.Expanded(child: signature(l10n.challanReceivedBy)),
+            ],
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -278,18 +333,26 @@ Future<String?> addSite(BuildContext context, WidgetRef ref, String partyId) asy
   final ok = await showAppSheet<bool>(
     context,
     title: l10n.newSite,
-    builder: (sheetContext) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppTextField(controller: name, label: l10n.siteName, autofocus: true),
-      const SizedBox(height: Insets.md),
-      AppTextField(controller: address, label: l10n.address, maxLines: 2),
-      const SizedBox(height: Insets.lg),
-      FilledButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(l10n.save)),
-    ]),
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(controller: name, label: l10n.siteName, autofocus: true),
+          const SizedBox(height: Insets.md),
+          AppTextField(controller: address, label: l10n.address, maxLines: 2),
+          const SizedBox(height: Insets.lg),
+          FilledButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(l10n.save)),
+        ],
+      ),
+    ),
   );
   if (ok != true || name.text.trim().isEmpty || !context.mounted) return null;
   final result = await runWithProgress<Json>(
     context,
-    () async => Json.from(await ref.read(apiClientProvider).post('/modules/sites', body: {'partyId': partyId, 'name': name.text.trim(), 'address': address.text.trim()}) as Map),
+    () async => Json.from(
+      await ref.read(apiClientProvider).post('/modules/sites', body: {'partyId': partyId, 'name': name.text.trim(), 'address': address.text.trim()}) as Map,
+    ),
   );
   ref.invalidate(partySitesProvider(partyId));
   return result?.obj('site').str('id');
@@ -309,24 +372,25 @@ class SitePicker extends ConsumerWidget {
     final canAdd = ref.watch(storeProvider)?.can('parties', 'update') ?? false;
     return Padding(
       padding: const EdgeInsets.only(top: Insets.sm),
-      child: Wrap(spacing: Insets.sm, runSpacing: Insets.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Text(l10n.site, style: context.text.labelLarge),
-        for (final site in sites)
-          ChoiceChip(
-            label: Text(site.str('name')),
-            selected: selected == site.str('id'),
-            onSelected: (on) => onChanged(on ? site.str('id') : null),
-          ),
-        if (canAdd)
-          ActionChip(
-            avatar: const Icon(AppIcons.add, size: 16),
-            label: Text(l10n.newSite),
-            onPressed: () async {
-              final id = await addSite(context, ref, partyId);
-              if (id != null) onChanged(id);
-            },
-          ),
-      ]),
+      child: Wrap(
+        spacing: Insets.sm,
+        runSpacing: Insets.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l10n.site, style: context.text.labelLarge),
+          for (final site in sites)
+            ChoiceChip(label: Text(site.str('name')), selected: selected == site.str('id'), onSelected: (on) => onChanged(on ? site.str('id') : null)),
+          if (canAdd)
+            ActionChip(
+              avatar: const Icon(AppIcons.add, size: 16),
+              label: Text(l10n.newSite),
+              onPressed: () async {
+                final id = await addSite(context, ref, partyId);
+                if (id != null) onChanged(id);
+              },
+            ),
+        ],
+      ),
     );
   }
 }
@@ -345,26 +409,29 @@ class PartySitesCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: Insets.md),
       child: SectionCard(
         title: l10n.sites,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (sites.isEmpty) Text(l10n.noSites, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
-          for (final site in sites)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              onTap: () => context.push('/sites/${site.str('id')}'),
-              title: Text(site.str('name')),
-              subtitle: Text(l10n.siteMemos(formatNumber(site.integer('memos')), formatMoney(site.money('billed')))),
-              trailing: Text(
-                site.money('due') > 0 ? l10n.dueAmount(formatMoney(site.money('due'))) : l10n.statusPaid,
-                style: TextStyle(fontWeight: FontWeight.w700, color: site.money('due') > 0 ? context.status.danger : context.status.success),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (sites.isEmpty) Text(l10n.noSites, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+            for (final site in sites)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                onTap: () => context.push('/sites/${site.str('id')}'),
+                title: Text(site.str('name')),
+                subtitle: Text(l10n.siteMemos(formatNumber(site.integer('memos')), formatMoney(site.money('billed')))),
+                trailing: Text(
+                  site.money('due') > 0 ? l10n.dueAmount(formatMoney(site.money('due'))) : l10n.statusPaid,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: site.money('due') > 0 ? context.status.danger : context.status.success),
+                ),
               ),
-            ),
-          if (ref.watch(storeProvider)?.can('parties', 'update') ?? false)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(onPressed: () => addSite(context, ref, partyId), icon: const Icon(AppIcons.add), label: Text(l10n.newSite)),
-            ),
-        ]),
+            if (ref.watch(storeProvider)?.can('parties', 'update') ?? false)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(onPressed: () => addSite(context, ref, partyId), icon: const Icon(AppIcons.add), label: Text(l10n.newSite)),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -394,11 +461,14 @@ class SiteStatementScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
             children: [
               SectionCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (data.obj('site').strOrNull('address') case final address?) Text(address, style: context.text.bodySmall),
-                  const SizedBox(height: Insets.sm),
-                  KeyValueRow(l10n.due, formatMoney(data.money('due')), emphasize: true),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (data.obj('site').strOrNull('address') case final address?) Text(address, style: context.text.bodySmall),
+                    const SizedBox(height: Insets.sm),
+                    KeyValueRow(l10n.due, formatMoney(data.money('due')), emphasize: true),
+                  ],
+                ),
               ),
               const SizedBox(height: Insets.md),
               if (rows.isEmpty) EmptyState(icon: AppIcons.document, title: l10n.noSiteMemos),
@@ -409,11 +479,18 @@ class SiteStatementScreen extends ConsumerWidget {
                     leading: Icon(row.str('kind') == 'sale' ? AppIcons.receipt : AppIcons.wallet),
                     title: Text(row.str('kind') == 'sale' ? row.str('label') : '${l10n.paymentReceived} · ${paymentMethodLabel(row.str('label'))}'),
                     subtitle: Text(formatDate(row.date('date'))),
-                    trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(formatMoney(row.money('amount')), style: const TextStyle(fontWeight: FontWeight.w700)),
-                      if (row.str('kind') == 'sale' && row.money('amount') > row.money('received'))
-                        Text(l10n.dueAmount(formatMoney(row.money('amount') - row.money('received'))), style: context.text.bodySmall?.copyWith(color: context.status.danger)),
-                    ]),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(formatMoney(row.money('amount')), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        if (row.str('kind') == 'sale' && row.money('amount') > row.money('received'))
+                          Text(
+                            l10n.dueAmount(formatMoney(row.money('amount') - row.money('received'))),
+                            style: context.text.bodySmall?.copyWith(color: context.status.danger),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -436,11 +513,14 @@ class SiteStatementScreen extends ConsumerWidget {
 
 /// Puts the rest of [sale] on monthly installments.
 Future<void> startInstallments(BuildContext context, WidgetRef ref, Sale sale) => showAppSheet<void>(
-      context,
-      title: context.l10n.onInstallments,
-      subtitle: '${sale.invoiceNumber} · ${context.l10n.dueAmount(formatMoney(sale.due))}',
-      builder: (_) => _InstallmentForm(sale: sale),
-    );
+  context,
+  title: context.l10n.onInstallments,
+  subtitle: '${sale.invoiceNumber} · ${context.l10n.dueAmount(formatMoney(sale.due))}',
+  builder: (_) => Padding(
+    padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+    child: _InstallmentForm(sale: sale),
+  ),
+);
 
 class _InstallmentForm extends ConsumerStatefulWidget {
   const _InstallmentForm({required this.sale});
@@ -503,47 +583,62 @@ class _InstallmentFormState extends ConsumerState<_InstallmentForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final plan = previewPlan(widget.sale.due, _monthCount, parseMoney(_charge.text), _percent);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      KeyValueRow(l10n.downPayment, formatMoney(widget.sale.receivedAmount)),
-      const SizedBox(height: Insets.md),
-      Row(children: [
-        Expanded(
-          child: AppTextField(controller: _months, label: l10n.installmentMonths, keyboardType: TextInputType.number, onChanged: (_) => setState(() {})),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KeyValueRow(l10n.downPayment, formatMoney(widget.sale.receivedAmount)),
+        const SizedBox(height: Insets.md),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(controller: _months, label: l10n.installmentMonths, keyboardType: TextInputType.number, onChanged: (_) => setState(() {})),
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final picked = await showDatePicker(context: context, initialDate: _start, firstDate: now, lastDate: DateTime(now.year + 2));
+                  if (picked != null) setState(() => _start = picked);
+                },
+                icon: const Icon(AppIcons.calendar, size: 18),
+                label: Text(l10n.firstInstallment(formatDate(_start))),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: Insets.sm),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              final now = DateTime.now();
-              final picked = await showDatePicker(context: context, initialDate: _start, firstDate: now, lastDate: DateTime(now.year + 2));
-              if (picked != null) setState(() => _start = picked);
-            },
-            icon: const Icon(AppIcons.calendar, size: 18),
-            label: Text(l10n.firstInstallment(formatDate(_start))),
+        const SizedBox(height: Insets.md),
+        Row(
+          children: [
+            Expanded(
+              child: MoneyField(controller: _charge, label: l10n.serviceChargeOptional, onChanged: (_) => setState(() {})),
+            ),
+            const SizedBox(width: Insets.sm),
+            ChoiceChips<bool>(options: const [true, false], selected: _percent, label: (v) => v ? '%' : '৳', onSelected: (v) => setState(() => _percent = v)),
+          ],
+        ),
+        const SizedBox(height: Insets.md),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(controller: _guarantor, label: l10n.guarantorName),
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: AppTextField(controller: _guarantorPhone, label: l10n.guarantorPhone, keyboardType: TextInputType.phone),
+            ),
+          ],
+        ),
+        const SizedBox(height: Insets.md),
+        if (_monthCount > 0)
+          Text(
+            l10n.installmentPreview(formatNumber(_monthCount), formatMoney(plan.monthly), formatMoney(plan.financed)),
+            style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
-        ),
-      ]),
-      const SizedBox(height: Insets.md),
-      Row(children: [
-        Expanded(child: MoneyField(controller: _charge, label: l10n.serviceChargeOptional, onChanged: (_) => setState(() {}))),
-        const SizedBox(width: Insets.sm),
-        ChoiceChips<bool>(options: const [true, false], selected: _percent, label: (v) => v ? '%' : '৳', onSelected: (v) => setState(() => _percent = v)),
-      ]),
-      const SizedBox(height: Insets.md),
-      Row(children: [
-        Expanded(child: AppTextField(controller: _guarantor, label: l10n.guarantorName)),
-        const SizedBox(width: Insets.sm),
-        Expanded(child: AppTextField(controller: _guarantorPhone, label: l10n.guarantorPhone, keyboardType: TextInputType.phone)),
-      ]),
-      const SizedBox(height: Insets.md),
-      if (_monthCount > 0)
-        Text(
-          l10n.installmentPreview(formatNumber(_monthCount), formatMoney(plan.monthly), formatMoney(plan.financed)),
-          style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      const SizedBox(height: Insets.lg),
-      FilledButton(onPressed: _monthCount > 0 && _monthCount <= 60 ? _save : null, child: Text(l10n.startInstallments)),
-    ]);
+        const SizedBox(height: Insets.lg),
+        FilledButton(onPressed: _monthCount > 0 && _monthCount <= 60 ? _save : null, child: Text(l10n.startInstallments)),
+      ],
+    );
   }
 }
 
@@ -577,41 +672,50 @@ class InstallmentsScreen extends ConsumerWidget {
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(Insets.md),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      InkWell(
-                        onTap: () => context.push('/sales/${plan.str('saleId')}'),
-                        child: Row(children: [
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(plan.str('partyName'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                              Text(
-                                '${plan.str('invoiceNumber')} · ${l10n.installmentProgress(formatNumber(plan.integer('paidCount')), formatNumber(plan.integer('months')), formatMoney(plan.money('monthly')))}',
-                                style: context.text.bodySmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: () => context.push('/sales/${plan.str('saleId')}'),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(plan.str('partyName'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    Text(
+                                      '${plan.str('invoiceNumber')} · ${l10n.installmentProgress(formatNumber(plan.integer('paidCount')), formatNumber(plan.integer('months')), formatMoney(plan.money('monthly')))}',
+                                      style: context.text.bodySmall,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ]),
+                              if (plan.boolean('isLate'))
+                                StatusChip('late', label: l10n.lateAmount(formatMoney(plan.money('late'))), tone: Tone.danger)
+                              else if (plan.date('next') case final next?)
+                                Text(l10n.nextOn(formatDate(next)), style: context.text.bodySmall),
+                            ],
                           ),
-                          if (plan.boolean('isLate'))
-                            StatusChip('late', label: l10n.lateAmount(formatMoney(plan.money('late'))), tone: Tone.danger)
-                          else if (plan.date('next') case final next?)
-                            Text(l10n.nextOn(formatDate(next)), style: context.text.bodySmall),
-                        ]),
-                      ),
-                      const SizedBox(height: Insets.sm),
-                      LinearProgressIndicator(value: plan.money('financed') > 0 ? (plan.money('paid') / plan.money('financed')).clamp(0, 1) : 0),
-                      const SizedBox(height: Insets.sm),
-                      Row(children: [
-                        Expanded(child: Text(l10n.installmentLeft(formatMoney(plan.money('left'))), style: context.text.bodySmall)),
-                        // The customer's SMS is the shopkeeper's tap (ঠ১১).
-                        if (plan.boolean('isLate'))
-                          TextButton.icon(
-                            onPressed: () => sendSms(context, ref, SmsTarget.dueReminder(partyId: plan.str('partyId'), partyName: plan.str('partyName'))),
-                            icon: const Icon(AppIcons.sms, size: 18),
-                            label: Text(l10n.smsReminder),
-                          ),
-                        if (canTake)
-                          FilledButton.tonal(onPressed: () => _pay(context, ref, plan), child: Text(l10n.takeInstallment)),
-                      ]),
-                    ]),
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        LinearProgressIndicator(value: plan.money('financed') > 0 ? (plan.money('paid') / plan.money('financed')).clamp(0, 1) : 0),
+                        const SizedBox(height: Insets.sm),
+                        Row(
+                          children: [
+                            Expanded(child: Text(l10n.installmentLeft(formatMoney(plan.money('left'))), style: context.text.bodySmall)),
+                            // The customer's SMS is the shopkeeper's tap (ঠ১১).
+                            if (plan.boolean('isLate'))
+                              TextButton.icon(
+                                onPressed: () => sendSms(context, ref, SmsTarget.dueReminder(partyId: plan.str('partyId'), partyName: plan.str('partyName'))),
+                                icon: const Icon(AppIcons.sms, size: 18),
+                                label: Text(l10n.smsReminder),
+                              ),
+                            if (canTake) FilledButton.tonal(onPressed: () => _pay(context, ref, plan), child: Text(l10n.takeInstallment)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -631,18 +735,27 @@ class InstallmentsScreen extends ConsumerWidget {
       title: l10n.takeInstallment,
       subtitle: plan.str('partyName'),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          MoneyField(controller: amount, label: l10n.amount, autofocus: true),
-          const SizedBox(height: Insets.md),
-          ChoiceChips<String>(options: paymentMethods, selected: method, label: paymentMethodLabel, onSelected: (v) => setSheet(() => method = v)),
-          const SizedBox(height: Insets.lg),
-          FilledButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(l10n.save)),
-        ]),
+        builder: (sheetContext, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyField(controller: amount, label: l10n.amount, autofocus: true),
+              const SizedBox(height: Insets.md),
+              ChoiceChips<String>(options: paymentMethods, selected: method, label: paymentMethodLabel, onSelected: (v) => setSheet(() => method = v)),
+              const SizedBox(height: Insets.lg),
+              FilledButton(onPressed: () => Navigator.pop(sheetContext, true), child: Text(l10n.save)),
+            ],
+          ),
+        ),
       ),
     );
     if (ok != true || !context.mounted) return;
     final body = {'amount': jsonNumber(parseMoney(amount.text)), 'paymentMethod': method};
-    final result = await runWithProgress(context, () => ref.read(apiClientProvider).post('/modules/installments/${plan.str('id')}/pay', body: body, idempotencyKey: key.forBody(body)));
+    final result = await runWithProgress(
+      context,
+      () => ref.read(apiClientProvider).post('/modules/installments/${plan.str('id')}/pay', body: body, idempotencyKey: key.forBody(body)),
+    );
     if (result == null || !context.mounted) return;
     showSuccess(context, l10n.installmentTaken);
     ref.notifyChanged(['payments', 'parties', 'sales']);

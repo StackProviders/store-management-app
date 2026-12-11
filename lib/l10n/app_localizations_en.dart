@@ -8887,7 +8887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String branchPricesDiffered(String count) {
-    return 'The price was different in $count branches';
+    return 'Branches with a different price: $count';
   }
 
   @override
@@ -8963,7 +8963,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String promoted(String count) {
-    return '$count products are in every shop now';
+    return 'Now in every shop: $count';
   }
 
   @override
@@ -9013,7 +9013,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String collectedAcross(String count) {
-    return 'Payment recorded in $count shops';
+    return 'Shops with a payment recorded: $count';
   }
 
   @override
@@ -9196,12 +9196,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String savePricesCount(String count) {
-    return 'Save $count prices';
+    return 'Save prices ($count)';
   }
 
   @override
   String pricesSaved(String count) {
-    return '$count prices changed';
+    return 'Prices changed: $count';
   }
 
   @override
@@ -9293,7 +9293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String siteMemos(String count, String amount) {
-    return '$count memos · $amount';
+    return 'Memos: $count · $amount';
   }
 
   @override
@@ -9479,12 +9479,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String presetAddCount(String count) {
-    return 'Add $count products';
+    return 'Add products ($count)';
   }
 
   @override
   String presetAdded(String count) {
-    return '$count products added; set their prices';
+    return 'Products added: $count. Set their prices next.';
   }
 
   @override
@@ -9498,4 +9498,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceUnavailable => 'Voice search isn\'t available on this phone';
+
+  @override
+  String get voiceNotHeard =>
+      'Couldn\'t hear you. Check that the app may use the microphone, then try again.';
+
+  @override
+  String get voiceTryAgain => 'Try again';
 }
