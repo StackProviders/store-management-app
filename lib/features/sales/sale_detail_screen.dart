@@ -20,7 +20,7 @@ import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
-import 'sale_modules.dart' show deliveryChallan, startInstallments;
+import 'sale_modules.dart' show deliveryChallan, isChargeLine, startInstallments;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
@@ -465,7 +465,7 @@ class _SaleBody extends ConsumerWidget {
                               if (field.value.isNotEmpty) Text('${field.key}: ${field.value}', style: context.text.bodySmall),
                             // A line sold off the list: one tap puts it on
                             // the product list for next time (plan answer ঘ৩).
-                            if (line.itemId == null && canAddItems) _SaveLineToItems(line: line),
+                            if (line.itemId == null && canAddItems && !isChargeLine(line)) _SaveLineToItems(line: line),
                           ],
                         ),
                       ),

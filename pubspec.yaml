@@ -1,7 +1,7 @@
 name: store_management_app
 description: My Store mobile & desktop app (Flutter client for the /api/mobile/v1 API).
 publish_to: "none"
-version: 2.22.4+43
+version: 3.0.0+44
 
 environment:
   sdk: ^3.13.0
@@ -18,6 +18,7 @@ dependencies:
   # service account stays on the server.
   file_selector: ^1.1.0
   firebase_core: ^5.1.0
+  firebase_crashlytics: ^6.1.0
   firebase_messaging: ^17.0.1
   fl_chart: ^1.2.0
   flutter:

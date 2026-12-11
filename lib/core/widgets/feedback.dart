@@ -40,6 +40,36 @@ void showError(BuildContext context, Object error, {VoidCallback? onRetry}) {
   // The screen checks who may change the plan; the link is harmless.
   final planRefusal = error is ApiException && (error.code == 'PLAN_REQUIRED' || error.code == 'PLAN_LIMIT');
   final router = planRefusal ? GoRouter.maybeOf(context) : null;
+  // In a sheet or dialog a snackbar sits behind it, unseen: say it on top.
+  if (ModalRoute.of(context) is PopupRoute) {
+    unawaited(showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: Icon(planRefusal ? AppIcons.lockFilled : AppIcons.warning, color: planRefusal ? AppColors.warningDark : AppColors.dangerDark),
+        content: Text(errorMessage(error)),
+        actions: [
+          if (router != null)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialog);
+                router.push('/billing');
+              },
+              child: Text(context.l10n.seePlans),
+            )
+          else if (onRetry != null)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialog);
+                onRetry();
+              },
+              child: Text(context.l10n.retry),
+            ),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(MaterialLocalizations.of(dialog).okButtonLabel)),
+        ],
+      ),
+    ));
+    return;
+  }
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(_toast(

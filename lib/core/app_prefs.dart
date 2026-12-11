@@ -130,10 +130,9 @@ final costHiddenProvider = Provider<bool>((ref) {
   return allowed && ref.watch(appPrefsProvider.select((p) => p.hideCost));
 });
 
-/// The app locale: the chosen language, else the phone's when it is Bangla.
+/// The app locale: the chosen language, else Bangla (plan step 7, ঢ১৬).
 final localeProvider = Provider<Locale?>((ref) {
-  final code = ref.watch(appPrefsProvider.select((p) => p.language));
-  return code == null ? null : Locale(code);
+  return Locale(ref.watch(appPrefsProvider.select((p) => p.language)) ?? 'bn');
 });
 
 class ThemeModeController extends Notifier<ThemeMode> {

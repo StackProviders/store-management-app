@@ -184,13 +184,16 @@ class _DeliveryFormState extends ConsumerState<_DeliveryForm> {
   }
 }
 
+/// The lorry fare or installment charge this app added to a memo: not a product.
+// shortcut: matched by name in the current language, so a memo made in the other language still offers Save to Items; mark charge lines on the server if shops trip on it.
+bool isChargeLine(SaleLine line) => line.itemId == null && {currentL10n.lorryFare, currentL10n.serviceChargeLine}.contains(line.itemName);
+
 /// The paper that travels with the goods: the shop, the memo, the customer,
 /// the vehicle and driver, every product with its quantity, and no prices.
 Future<Uint8List> buildDeliveryChallanPdf({required String shop, required Sale sale, required Json delivery}) async {
   final kit = await PdfKit.load();
   final l10n = currentL10n;
-  final charges = {l10n.lorryFare, l10n.serviceChargeLine};
-  final lines = sale.lines.where((line) => !(line.itemId == null && charges.contains(line.itemName))).toList();
+  final lines = sale.lines.where((line) => !isChargeLine(line)).toList();
   pw.Widget label(String text) => kit.text(text, size: 8, bold: true, color: PdfInk.muted);
   pw.Widget field(String heading, String? value) => value == null || value.isEmpty
       ? pw.SizedBox()

@@ -501,16 +501,16 @@ class AppSettingsScreen extends ConsumerWidget {
                 icon: AppIcons.language,
                 iconColor: context.status.info,
                 title: l10n.language,
-                subtitle: languageName(prefs.language),
+                subtitle: languageName(prefs.language ?? 'bn'),
                 onTap: () async {
                   final choice = await pickOption<String>(
                     context,
                     title: l10n.language,
-                    options: const ['system', 'en', 'bn'],
-                    label: (o) => languageName(o == 'system' ? null : o),
-                    selected: prefs.language ?? 'system',
+                    options: const ['bn', 'en'],
+                    label: languageName,
+                    selected: prefs.language ?? 'bn',
                   );
-                  if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice == 'system' ? null : choice);
+                  if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice);
                 },
               ),
             ],

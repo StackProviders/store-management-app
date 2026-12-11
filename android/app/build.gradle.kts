@@ -1,9 +1,12 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Crash reports (plan step 7, ঢ১২): stamps the build id the Crashlytics SDK needs at start-up.
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing: android/key.properties (git-ignored, see README "Release
@@ -66,6 +69,8 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
+            // No google-services.json (Firebase starts from env/*.json), so no app id to upload mappings under.
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
     }
 }

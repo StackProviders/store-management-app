@@ -210,6 +210,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(context.l10n.restoredCart),
           action: SnackBarAction(label: context.l10n.startOver, onPressed: _reset),
+          // An action would keep it up on every page after this one.
+          persist: false,
         ));
       }
       if (widget.startWithScan) unawaited(_scanIfOffered());
