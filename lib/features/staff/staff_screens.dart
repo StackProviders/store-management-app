@@ -408,7 +408,8 @@ class _LeavesScreenState extends ConsumerState<LeavesScreen> {
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(heroTag: 'new-leave', onPressed: () => showLeaveForm(context, ref), icon: const Icon(AppIcons.add), label: Text(context.l10n.addLeave))
           : null,
-      body: Column(children: [
+      // Stretch, not centre: the chips line up with the title, as on other lists.
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.all(Insets.lg),
           child: ChoiceChips<String>(
