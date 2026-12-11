@@ -37,6 +37,7 @@ class AppUser {
     this.phoneNumber,
     this.needsName = false,
     this.knowsPhone = false,
+    this.hasPassword,
   });
 
   final String id;
@@ -57,6 +58,10 @@ class AppUser {
   /// The server sent [phoneNumber] at all (step 3 or later). An older server
   /// can't add a number, so the app never asks for one there.
   final bool knowsPhone;
+
+  /// The account has a password (round ত). Null from a server before it,
+  /// which can neither sign in with one nor set one.
+  final bool? hasPassword;
 
   /// The number as a shopkeeper writes it: `01712345678`.
   String? get localPhone => phoneNumber == null ? null : (phoneNumber!.startsWith('88') ? phoneNumber!.substring(2) : phoneNumber);
@@ -80,6 +85,7 @@ class AppUser {
         phoneNumber: json.strOrNull('phoneNumber'),
         needsName: json.boolean('needsName'),
         knowsPhone: json.containsKey('phoneNumber'),
+        hasPassword: json.containsKey('hasPassword') ? json.boolean('hasPassword') : null,
       );
 
   Json toJson() => {
@@ -91,6 +97,7 @@ class AppUser {
         'platformAdmin': platformAdmin,
         if (knowsPhone) 'phoneNumber': phoneNumber,
         'needsName': needsName,
+        if (hasPassword != null) 'hasPassword': hasPassword,
       };
 
   String get initials {

@@ -83,14 +83,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     setState(() => _sending = true);
     try {
       final session = ref.read(sessionProvider.notifier);
-      if (_byEmail) {
-        await session.sendOtp(_email.text);
-        if (mounted) unawaited(context.push('/otp?email=${Uri.encodeComponent(_email.text.trim().toLowerCase())}'));
-      } else {
-        final phone = normalizeBdMobile(_phone.text)!;
-        await session.sendPhoneCode(phone);
-        if (mounted) unawaited(context.push('/otp?phone=$phone'));
+      final email = _email.text.trim().toLowerCase();
+      final phone = _byEmail ? null : normalizeBdMobile(_phone.text)!;
+      final query = phone != null ? 'phone=$phone' : 'email=${Uri.encodeComponent(email)}';
+      // Round ত৫: an account with a password is asked for it; else a code goes out.
+      if (await session.hasPassword(phone: phone, email: phone == null ? email : null)) {
+        if (mounted) unawaited(context.push('/password?$query'));
+        return;
       }
+      if (phone == null) {
+        await session.sendOtp(email);
+      } else {
+        await session.sendPhoneCode(phone);
+      }
+      if (mounted) unawaited(context.push('/otp?$query'));
     } catch (error) {
       if (mounted) showInfo(context, authErrorText(error));
     } finally {
@@ -254,7 +260,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                 onPressed: _sending ? null : _sendCode,
                                 loading: _sending,
                                 icon: _byEmail ? AppIcons.arrowForward : AppIcons.sms,
-                                label: _byEmail ? l10n.sendSignInCode : l10n.sendSmsCode,
+                                label: l10n.loginNext,
                               ),
                               if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[
                                 const SizedBox(height: Insets.lg),

@@ -15685,6 +15685,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get voiceTryAgain;
+
+  /// No description provided for @loginNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get loginNext;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @enterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterPasswordTitle;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @useCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a code instead'**
+  String get useCodeInstead;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @errWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get errWrongPassword;
+
+  /// No description provided for @errPasswordLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong passwords. Sign in with a code, or try again in 15 minutes.'**
+  String get errPasswordLocked;
+
+  /// No description provided for @passwordMin8.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get passwordMin8;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @enterCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get enterCurrentPassword;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a password'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time you can sign in with it, without waiting for a code.'**
+  String get setPasswordBody;
+
+  /// No description provided for @setPasswordLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get setPasswordLater;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @passwordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved'**
+  String get passwordSaved;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Other phones were signed out.'**
+  String get passwordChanged;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get resetCodeLabel;
+
+  /// No description provided for @resetAndSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and sign in'**
+  String get resetAndSignIn;
+
+  /// No description provided for @passwordNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get passwordNotSet;
+
+  /// No description provided for @passwordIsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get passwordIsSet;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

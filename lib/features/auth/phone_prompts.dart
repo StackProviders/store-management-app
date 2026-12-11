@@ -28,6 +28,8 @@ String authErrorText(Object error) {
     'PHONE_IN_USE' => l10n.errPhoneInUse,
     'ALREADY_MEMBER' => l10n.errAlreadyMember,
     'RATE_LIMITED' => l10n.errTryLater,
+    'INVALID_PASSWORD' => l10n.errWrongPassword,
+    'PASSWORD_LOCKED' => l10n.errPasswordLocked,
     _ when api.fieldError('phone') != null => l10n.invalidMobileNumber,
     _ => api.message,
   };

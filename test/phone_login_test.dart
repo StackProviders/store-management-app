@@ -48,7 +48,7 @@ class _NumberOnly extends SessionController {
       );
 }
 
-Json _authResult({required bool needsName}) => {
+Json _authResult({required bool needsName, bool? hasPassword}) => {
       'accessToken': 'access-token-0000000000',
       'accessTokenExpiresAt': '2030-01-01T00:00:00Z',
       'refreshToken': 'smr_refresh-token-000000',
@@ -62,6 +62,7 @@ Json _authResult({required bool needsName}) => {
         'phoneNumber': '8801712345678',
         'needsName': needsName,
         'platformAdmin': false,
+        'hasPassword': ?hasPassword,
       },
       'stores': <Json>[],
       'activeStoreId': null,
@@ -71,8 +72,19 @@ void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   group('where the app goes', () {
-    String? go(String location, {SessionStatus session = SessionStatus.ready, bool needsName = false, bool askPhone = false}) =>
-        appRedirect(location: location, session: session, locked: false, blocked: false, needsName: needsName, askPhone: askPhone);
+    String? go(String location, {SessionStatus session = SessionStatus.ready, bool needsName = false, bool askPassword = false, bool askPhone = false}) =>
+        appRedirect(location: location, session: session, locked: false, blocked: false, needsName: needsName, askPassword: askPassword, askPhone: askPhone);
+
+    test('round ta: after a code sign-in the password comes after the name and before the number', () {
+      expect(go('/home', needsName: true, askPassword: true), '/your-name');
+      expect(go('/home', askPassword: true, askPhone: true), '/set-password');
+      expect(go('/set-password', askPassword: true), isNull);
+      expect(go('/set-password'), '/home', reason: 'set or skipped');
+      expect(go('/account/password'), isNull, reason: 'the account page opens its own');
+      expect(go('/password', session: SessionStatus.signedOut), isNull);
+      expect(go('/password-reset', session: SessionStatus.signedOut), isNull);
+      expect(go('/password'), '/home');
+    });
 
     test('the name first, then the number, then the shop', () {
       expect(go('/home', needsName: true, askPhone: true), '/your-name');
@@ -131,6 +143,8 @@ void main() {
       expect(authErrorText(err('PHONE_IN_USE')), 'এই নম্বর দিয়ে অন্য একটা অ্যাকাউন্টে ঢোকা হয়।');
       expect(authErrorText(err('VALIDATION_FAILED', {'phone': ['x']})), startsWith('সঠিক মোবাইল নম্বর দিন'));
       expect(authErrorText(err('SOMETHING_ELSE')), 'server text');
+      expect(authErrorText(err('INVALID_PASSWORD')), 'পাসওয়ার্ড ভুল');
+      expect(authErrorText(err('PASSWORD_LOCKED')), startsWith('অনেকবার ভুল পাসওয়ার্ড'));
       setCurrentL10n(lookupAppLocalizations(const Locale('en')));
     });
   });
@@ -165,7 +179,7 @@ void main() {
 
       // A Bangla keyboard, with a dash.
       await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '০১৭১২-৩৪৫৬৭৮');
-      await tester.tap(find.text('Send code by SMS'));
+      await tester.tap(find.text('Next'));
       await settleApp(tester);
       expect(sent.single, {'phone': '01712345678'});
       expect(find.text('Check your SMS'), findsOneWidget);
@@ -180,6 +194,148 @@ void main() {
       await tester.tap(find.text('Save'));
       await settleApp(tester);
       expect(sent[2], {'name': 'Karim'});
+      expect(router.state.matchedLocation, '/stores');
+    });
+
+    testWidgets('round ta: a number with a password gets the password page, not a code', (tester) async {
+      final sent = <String, Json>{};
+      var tries = 0;
+      final router = await pumpRoutedApp(
+        tester,
+        session: _SignedOut.new,
+        routes: {
+          ...routes(),
+          '/auth/password/status': (RequestOptions o) {
+            sent['status'] = Json.from(o.data as Map);
+            return {'data': {'hasPassword': true}};
+          },
+          '/auth/phone/send': (_) => throw StateError('no code for an account with a password'),
+          '/auth/password/sign-in': (RequestOptions o) {
+            sent['sign-in'] = Json.from(o.data as Map);
+            if (tries++ == 0) return (401, {'error': {'code': 'INVALID_PASSWORD', 'message': 'Wrong password'}});
+            return {'data': _authResult(needsName: false, hasPassword: true)};
+          },
+          '/me/invitations': (_) => {'data': <Json>[]},
+        },
+      );
+      await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '01712345678');
+      await tester.tap(find.text('Next'));
+      await settleApp(tester);
+      expect(sent['status'], {'phone': '01712345678'});
+      expect(router.state.matchedLocation, '/password');
+      expect(find.text('Sign in with a code instead'), findsOneWidget);
+      expect(find.text('Forgot password?'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('password-field')).first, 'not-it-123');
+      await tester.tap(find.text('Sign in'));
+      await settleApp(tester);
+      expect(find.text('Wrong password'), findsOneWidget);
+      expect(router.state.matchedLocation, '/password');
+
+      await tester.enterText(find.byKey(const ValueKey('password-field')).first, 'secret-123');
+      await tester.tap(find.text('Sign in'));
+      await settleApp(tester);
+      expect(sent['sign-in'], containsPair('password', 'secret-123'));
+      expect(sent['sign-in'], containsPair('phone', '01712345678'));
+      expect(router.state.matchedLocation, '/stores', reason: 'signed in with a password: no offer to set one');
+    });
+
+    testWidgets('round ta: forgot password, a code and a new one, then signed in with it', (tester) async {
+      final sent = <String, Json>{};
+      final router = await pumpRoutedApp(
+        tester,
+        session: _SignedOut.new,
+        routes: {
+          ...routes(),
+          '/auth/password/status': (_) => {'data': {'hasPassword': true}},
+          '/auth/password/forgot': (RequestOptions o) {
+            sent['forgot'] = Json.from(o.data as Map);
+            return (204, <String, Object>{});
+          },
+          '/auth/password/reset': (RequestOptions o) {
+            sent['reset'] = Json.from(o.data as Map);
+            return (204, <String, Object>{});
+          },
+          '/auth/password/sign-in': (RequestOptions o) {
+            sent['sign-in'] = Json.from(o.data as Map);
+            return {'data': _authResult(needsName: false, hasPassword: true)};
+          },
+          '/me/invitations': (_) => {'data': <Json>[]},
+        },
+      );
+      await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '01712345678');
+      await tester.tap(find.text('Next'));
+      await settleApp(tester);
+      await tester.tap(find.text('Forgot password?'));
+      await settleApp(tester);
+      expect(sent['forgot'], {'phone': '01712345678'});
+      expect(router.state.matchedLocation, '/password-reset');
+
+      await tester.enterText(find.byKey(const ValueKey('reset-code')).first, '654321');
+      await tester.enterText(find.byKey(const ValueKey('reset-password')).first, 'brand-new-1');
+      await tester.tap(find.text('Save and sign in'));
+      await settleApp(tester);
+      expect(sent['reset'], {'phone': '01712345678', 'code': '654321', 'newPassword': 'brand-new-1'});
+      expect(sent['sign-in'], containsPair('password', 'brand-new-1'));
+      expect(router.state.matchedLocation, '/stores');
+    });
+
+    testWidgets('round ta: a code sign-in without a password offers one; "Later" goes on', (tester) async {
+      final router = await pumpRoutedApp(
+        tester,
+        session: _SignedOut.new,
+        routes: {
+          ...routes(),
+          '/auth/password/status': (_) => {'data': {'hasPassword': false}},
+          '/auth/phone/send': (_) => (204, <String, Object>{}),
+          '/auth/phone/verify': (_) => {'data': _authResult(needsName: false, hasPassword: false)},
+          '/me/invitations': (_) => {'data': <Json>[]},
+        },
+      );
+      await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '01712345678');
+      await tester.tap(find.text('Next'));
+      await settleApp(tester);
+      expect(find.text('Check your SMS'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '123456');
+      await settleApp(tester);
+      expect(router.state.matchedLocation, '/set-password');
+      await tester.tap(find.text('Later'));
+      await settleApp(tester);
+      expect(router.state.matchedLocation, '/stores');
+    });
+
+    testWidgets('round ta: setting the password checks 8 characters, then saves it', (tester) async {
+      final saved = <Json>[];
+      final router = await pumpRoutedApp(
+        tester,
+        session: _SignedOut.new,
+        routes: {
+          ...routes(),
+          '/auth/password/status': (_) => {'data': {'hasPassword': false}},
+          '/auth/phone/send': (_) => (204, <String, Object>{}),
+          '/auth/phone/verify': (_) => {'data': _authResult(needsName: false, hasPassword: false)},
+          '/me/password': (RequestOptions o) {
+            saved.add(Json.from(o.data as Map));
+            return {'data': {'hasPassword': true}};
+          },
+          '/me/invitations': (_) => {'data': <Json>[]},
+        },
+      );
+      await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '01712345678');
+      await tester.tap(find.text('Next'));
+      await settleApp(tester);
+      await tester.enterText(find.byKey(const ValueKey('otp-field')), '123456');
+      await settleApp(tester);
+      await tester.enterText(find.byKey(const ValueKey('new-password')).first, 'short');
+      await tester.tap(find.text('Save'));
+      await settleApp(tester);
+      expect(find.text('Use at least 8 characters'), findsOneWidget);
+      expect(saved, isEmpty);
+
+      await tester.enterText(find.byKey(const ValueKey('new-password')).first, 'long-enough');
+      await tester.tap(find.text('Save'));
+      await settleApp(tester);
+      expect(saved.single, {'newPassword': 'long-enough'});
       expect(router.state.matchedLocation, '/stores');
     });
 
@@ -199,7 +355,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('sign-in-other-way')));
       await settleApp(tester);
       await tester.enterText(find.byType(TextFormField).first, 'rahim@example.com');
-      await tester.tap(find.text('Email me a sign-in code'));
+      await tester.tap(find.text('Next'));
       await settleApp(tester);
       expect(sent, hasLength(1));
       expect(find.text('Check your email'), findsOneWidget);

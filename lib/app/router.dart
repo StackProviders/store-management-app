@@ -14,6 +14,7 @@ import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
 import '../features/auth/lock_screen.dart';
 import '../features/auth/otp_screen.dart';
+import '../features/auth/password_screens.dart';
 import '../features/auth/phone_prompts.dart';
 import '../features/auth/store_picker_screen.dart';
 import '../features/auth/welcome_screen.dart';
@@ -76,6 +77,7 @@ class _RouterRefresh extends ChangeNotifier {
       if (previous?.status != next.status ||
           previous?.activeStoreId != next.activeStoreId ||
           previous?.needsName != next.needsName ||
+          previous?.askPassword != next.askPassword ||
           previous?.askPhone != next.askPhone) {
         notifyListeners();
       }
@@ -93,15 +95,18 @@ String? appRedirect({
   required bool locked,
   required bool blocked,
   bool needsName = false,
+  bool askPassword = false,
   bool askPhone = false,
 }) {
   if (blocked) return location == '/blocked' ? null : '/blocked';
-  final onAuth = location == '/welcome' || location == '/otp';
+  final onAuth = location == '/welcome' || location == '/otp' || location == '/password' || location == '/password-reset';
   if (session == SessionStatus.signedOut) return onAuth ? null : '/welcome';
   if (locked) return location == '/lock' ? null : '/lock';
   // Plan step 3: a new account by number gives its name first, then an
   // account without a number is asked for one once.
   if (needsName) return location == '/your-name' ? null : '/your-name';
+  // Round ত৬: after a code sign-in, a password is offered ("পরে করব" skips it).
+  if (askPassword) return location == '/set-password' ? null : '/set-password';
   final addingPhone = location.startsWith('/add-phone');
   if (askPhone) return addingPhone ? null : '/add-phone';
   if (session == SessionStatus.needsStore) {
@@ -111,7 +116,7 @@ String? appRedirect({
     final allowed = location.startsWith('/stores') || location.startsWith('/invitations') || location.startsWith('/admin') || addingPhone;
     return allowed ? null : '/stores';
   }
-  if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked' || location == '/your-name') return '/home';
+  if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked' || location == '/your-name' || location == '/set-password') return '/home';
   return null;
 }
 
@@ -168,12 +173,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         locked: ref.read(appLockProvider).locked,
         blocked: ref.read(appGateProvider).blocked,
         needsName: session.needsName,
+        askPassword: session.askPassword,
         askPhone: session.askPhone,
       );
     },
     routes: [
       GoRoute(path: '/blocked', builder: (_, _) => const BlockedScreen()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: '/password',
+        builder: (_, state) => PasswordSignInScreen(email: state.uri.queryParameters['email'], phone: state.uri.queryParameters['phone']),
+      ),
+      GoRoute(
+        path: '/password-reset',
+        builder: (_, state) => ResetPasswordScreen(email: state.uri.queryParameters['email'], phone: state.uri.queryParameters['phone']),
+      ),
+      GoRoute(path: '/set-password', builder: (_, _) => const SetPasswordScreen()),
       GoRoute(
         path: '/otp',
         builder: (_, state) => OtpScreen(email: state.uri.queryParameters['email'] ?? '', phone: state.uri.queryParameters['phone'] ?? ''),
@@ -382,6 +397,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),
       _page('/billing', (_) => const BillingScreen()),
       _page('/account', (_) => const AccountScreen()),
+      _page('/account/password', (_) => const SetPasswordScreen(fromAccount: true)),
       _page('/devices', (_) => const DevicesScreen()),
       _page('/settings', (_) => const AppSettingsScreen()),
       _page('/settings/printer', (_) => const PrinterSettingsScreen()),

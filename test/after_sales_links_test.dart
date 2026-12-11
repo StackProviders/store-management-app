@@ -188,6 +188,39 @@ void main() {
     });
   });
 
+  group('item detail, online store', () {
+    StoreContext shop(Set<String> modules) {
+      final base = demoStore();
+      return StoreContext(
+        id: base.id,
+        name: base.name,
+        role: base.role,
+        memberId: base.memberId,
+        permissions: base.permissions,
+        viewPurchasePrice: base.viewPurchasePrice,
+        manageAllSales: base.manageAllSales,
+        itemSettings: base.itemSettings,
+        modules: modules,
+      );
+    }
+
+    Map<String, Object> item({bool published = false}) => {
+          'data': {...itemDetail()['data']! as Map<String, Object?>, 'publishOnline': published},
+        };
+
+    for (final (label, modules, published, shown) in [
+      ('online orders off: no toggle', <String>{}, false, false),
+      ('online orders on: the toggle', {'onlineStore'}, false, true),
+      ('off but already published: the toggle, to take it off', <String>{}, true, true),
+    ]) {
+      testWidgets(label, (tester) async {
+        final overrides = await baseOverrides({...routes(), '/items/i3': (_) => item(published: published)}, store: shop(modules));
+        await _pump(tester, const ItemDetailScreen(id: 'i3'), overrides);
+        expect(find.text('Show in online store'), shown ? findsOneWidget : findsNothing);
+      });
+    }
+  });
+
   group('customer page', () {
     Map<String, Object> returnsPage() => page([
           {

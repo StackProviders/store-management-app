@@ -210,7 +210,8 @@ class _ItemBody extends ConsumerWidget {
                     if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
                 ]),
               ),
-              if (store?.can('items', 'update') ?? false) ...[
+              // Only with online orders on (More features); a published item keeps it, to take it off.
+              if ((store?.can('items', 'update') ?? false) && ((store?.isOn('onlineStore') ?? false) || item.publishOnline)) ...[
                 const SizedBox(height: Insets.md),
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: Insets.xs),

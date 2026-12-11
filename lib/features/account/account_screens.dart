@@ -199,6 +199,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               // change is confirmed by mail to the old one.
               if (user.email.isNotEmpty)
                 SettingsRow(icon: AppIcons.email, iconColor: context.status.info, title: context.l10n.email, subtitle: user.email, trailing: const Icon(AppIcons.edit, size: 18), onTap: _changeEmail),
+              if (user.hasPassword != null)
+                SettingsRow(
+                  icon: AppIcons.password,
+                  iconColor: context.status.info,
+                  title: context.l10n.passwordLabel,
+                  subtitle: user.hasPassword! ? context.l10n.passwordIsSet : context.l10n.passwordNotSet,
+                  onTap: () => context.push('/account/password'),
+                ),
               SettingsRow(icon: AppIcons.devices, iconColor: context.status.violet, title: context.l10n.signedInDevices, onTap: () => context.push('/devices')),
             ],
           ),
@@ -233,7 +241,7 @@ class _LinkedAccounts extends ConsumerWidget {
 
   (String, IconData) _describe(String providerId) => switch (providerId) {
         'google' => ('Google', AppIcons.google),
-        'credential' => (currentL10n.emailAndPassword, AppIcons.password),
+        'credential' => (currentL10n.passwordLabel, AppIcons.password),
         'email-otp' || 'email' => (currentL10n.emailSignInCode, AppIcons.mail),
         _ => (humanize(providerId), AppIcons.link),
       };
@@ -282,7 +290,10 @@ class _LinkedAccounts extends ConsumerWidget {
                       () => ref.read(apiClientProvider).delete('/me/accounts/${account.str('providerId')}', noStore: true),
                       success: context.l10n.unlinked(label),
                     );
-                    if (done) ref.invalidate(_accountsProvider);
+                    if (!done) return;
+                    ref.invalidate(_accountsProvider);
+                    // An unlinked password leaves "set" on the password row until re-read.
+                    if (account.str('providerId') == 'credential') await ref.read(sessionProvider.notifier).reloadMe();
                   },
                   child: Text(context.l10n.unlink),
                 ),

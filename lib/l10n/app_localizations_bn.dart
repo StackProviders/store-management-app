@@ -9276,4 +9276,82 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get voiceTryAgain => 'আবার বলুন';
+
+  @override
+  String get loginNext => 'পরবর্তী';
+
+  @override
+  String get passwordLabel => 'পাসওয়ার্ড';
+
+  @override
+  String get enterPasswordTitle => 'পাসওয়ার্ড দিন';
+
+  @override
+  String get signInButton => 'ঢুকুন';
+
+  @override
+  String get useCodeInstead => 'কোড দিয়ে ঢুকুন';
+
+  @override
+  String get forgotPassword => 'পাসওয়ার্ড ভুলে গেছি';
+
+  @override
+  String get errWrongPassword => 'পাসওয়ার্ড ভুল';
+
+  @override
+  String get errPasswordLocked =>
+      'অনেকবার ভুল পাসওয়ার্ড। কোড দিয়ে ঢুকুন, বা ১৫ মিনিট পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get passwordMin8 => 'কমপক্ষে ৮ অক্ষর দিন';
+
+  @override
+  String get newPasswordLabel => 'নতুন পাসওয়ার্ড';
+
+  @override
+  String get currentPasswordLabel => 'বর্তমান পাসওয়ার্ড';
+
+  @override
+  String get enterCurrentPassword => 'বর্তমান পাসওয়ার্ড দিন';
+
+  @override
+  String get setPasswordTitle => 'পাসওয়ার্ড সেট করুন';
+
+  @override
+  String get setPasswordBody =>
+      'পরের বার কোডের অপেক্ষা ছাড়াই পাসওয়ার্ড দিয়ে ঢুকতে পারবেন।';
+
+  @override
+  String get setPasswordLater => 'পরে করব';
+
+  @override
+  String get changePasswordTitle => 'পাসওয়ার্ড বদলান';
+
+  @override
+  String get passwordSaved => 'পাসওয়ার্ড সেভ হয়েছে';
+
+  @override
+  String get passwordChanged =>
+      'পাসওয়ার্ড বদলানো হয়েছে। অন্য সব ফোন থেকে লগআউট হয়েছে।';
+
+  @override
+  String get resetPasswordTitle => 'নতুন পাসওয়ার্ড দিন';
+
+  @override
+  String get resetCodeLabel => 'কোড';
+
+  @override
+  String get resetAndSignIn => 'সেভ করে ঢুকুন';
+
+  @override
+  String get passwordNotSet => 'সেট করা নেই';
+
+  @override
+  String get passwordIsSet => 'সেট করা আছে';
+
+  @override
+  String get showPassword => 'পাসওয়ার্ড দেখান';
+
+  @override
+  String get hidePassword => 'পাসওয়ার্ড লুকান';
 }

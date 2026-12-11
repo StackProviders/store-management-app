@@ -43,6 +43,7 @@ class SessionState {
     this.activeStoreId,
     this.notice,
     this.phonePrompted = true,
+    this.askPassword = false,
   });
 
   final SessionStatus status;
@@ -59,6 +60,10 @@ class SessionState {
     final user = this.user;
     return status != SessionStatus.signedOut && user != null && user.knowsPhone && user.phoneNumber == null && !phonePrompted;
   }
+
+  /// Just signed in with a code and the account has no password: offered
+  /// once per code sign-in, "পরে করব" skips it (round ত৬).
+  final bool askPassword;
 
   /// Signed in, but the name is still the number: asked before anything else.
   bool get needsName => status != SessionStatus.signedOut && (user?.needsName ?? false);
@@ -81,6 +86,7 @@ class SessionState {
     String? notice,
     bool clearStore = false,
     bool? phonePrompted,
+    bool? askPassword,
   }) =>
       SessionState(
         status: status ?? this.status,
@@ -89,6 +95,7 @@ class SessionState {
         activeStoreId: clearStore ? null : (activeStoreId ?? this.activeStoreId),
         notice: notice,
         phonePrompted: phonePrompted ?? this.phonePrompted,
+        askPassword: askPassword ?? this.askPassword,
       );
 }
 
@@ -125,8 +132,13 @@ class SessionController extends Notifier<SessionState> {
       activeStoreId: active,
       notice: notice,
       phonePrompted: tokens.phonePrompted(tokens.user!.id),
+      askPassword: _askPassword && tokens.user!.hasPassword == false,
     );
   }
+
+  /// Set by a code sign-in, kept here so a token refresh or store switch
+  /// rebuilding the state doesn't drop the offer.
+  bool _askPassword = false;
 
   Json get _device => ref.read(deviceProfileProvider).toJson(_tokens.installationId);
 
@@ -142,7 +154,62 @@ class SessionController extends Notifier<SessionState> {
       body: {'phone': phone.trim(), 'code': code.trim(), 'device': _device},
       public: true,
     );
+    await _applyAuthResult(Map<String, dynamic>.from(result as Map), byCode: true);
+  }
+
+  // ── Password (round ত) ───────────────────────────────────────────────────
+
+  /// `{phone}` or `{email}`, as the password routes take them.
+  Json _who({String? phone, String? email}) => phone != null ? {'phone': phone.trim()} : {'email': email!.trim().toLowerCase()};
+
+  /// Has this number or email a password? False from a server without them.
+  Future<bool> hasPassword({String? phone, String? email}) async {
+    try {
+      final result = await _api.post('/auth/password/status', body: _who(phone: phone, email: email), public: true);
+      return result is Map && result['hasPassword'] == true;
+    } on ApiException catch (error) {
+      if (error.status == 404) return false;
+      rethrow;
+    }
+  }
+
+  Future<void> signInWithPassword({String? phone, String? email, required String password}) async {
+    final result = await _api.post(
+      '/auth/password/sign-in',
+      body: {..._who(phone: phone, email: email), 'password': password, 'device': _device},
+      public: true,
+    );
     await _applyAuthResult(Map<String, dynamic>.from(result as Map));
+  }
+
+  /// Forgot the password: a code by SMS or email.
+  Future<void> sendPasswordReset({String? phone, String? email}) async {
+    await _api.post('/auth/password/forgot', body: _who(phone: phone, email: email), public: true);
+  }
+
+  /// The code and a new password, then in with it (the server signed every device out).
+  Future<void> resetPassword({String? phone, String? email, required String code, required String newPassword}) async {
+    await _api.post(
+      '/auth/password/reset',
+      body: {..._who(phone: phone, email: email), 'code': code.trim(), 'newPassword': newPassword},
+      public: true,
+    );
+    await signInWithPassword(phone: phone, email: email, password: newPassword);
+  }
+
+  /// Sets a first password, or changes it with [current].
+  Future<void> savePassword(String newPassword, {String? current}) async {
+    await _api.post('/me/password', body: {'newPassword': newPassword, 'currentPassword': ?current}, noStore: true);
+    _askPassword = false;
+    final user = state.user;
+    if (user != null) await updateUser(AppUser.fromJson({...user.toJson(), 'hasPassword': true}));
+    state = state.copyWith(askPassword: false);
+  }
+
+  /// "পরে করব" on the set-password page.
+  void skipPasswordPrompt() {
+    _askPassword = false;
+    state = state.copyWith(askPassword: false);
   }
 
   /// The name asked once after the first login by number.
@@ -205,7 +272,7 @@ class SessionController extends Notifier<SessionState> {
       },
       public: true,
     );
-    await _applyAuthResult(Map<String, dynamic>.from(result as Map));
+    await _applyAuthResult(Map<String, dynamic>.from(result as Map), byCode: true);
   }
 
   Future<void> signInWithGoogleIdToken(String idToken) async {
@@ -217,8 +284,9 @@ class SessionController extends Notifier<SessionState> {
     await _applyAuthResult(Map<String, dynamic>.from(result as Map));
   }
 
-  Future<void> _applyAuthResult(Json result) async {
+  Future<void> _applyAuthResult(Json result, {bool byCode = false}) async {
     await _tokens.saveAuthResult(result);
+    _askPassword = byCode;
     state = _stateFromTokens();
   }
 

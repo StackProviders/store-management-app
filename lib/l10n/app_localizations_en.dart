@@ -9505,4 +9505,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceTryAgain => 'Try again';
+
+  @override
+  String get loginNext => 'Next';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get enterPasswordTitle => 'Enter your password';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get useCodeInstead => 'Sign in with a code instead';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get errWrongPassword => 'Wrong password';
+
+  @override
+  String get errPasswordLocked =>
+      'Too many wrong passwords. Sign in with a code, or try again in 15 minutes.';
+
+  @override
+  String get passwordMin8 => 'Use at least 8 characters';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get setPasswordTitle => 'Set a password';
+
+  @override
+  String get setPasswordBody =>
+      'Next time you can sign in with it, without waiting for a code.';
+
+  @override
+  String get setPasswordLater => 'Later';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get passwordSaved => 'Password saved';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Other phones were signed out.';
+
+  @override
+  String get resetPasswordTitle => 'Set a new password';
+
+  @override
+  String get resetCodeLabel => 'Code';
+
+  @override
+  String get resetAndSignIn => 'Save and sign in';
+
+  @override
+  String get passwordNotSet => 'Not set';
+
+  @override
+  String get passwordIsSet => 'Set';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 }
