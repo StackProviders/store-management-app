@@ -1974,7 +1974,7 @@
       }
     }
   },
-  "unlinkBody": "You can still sign in with a code sent to your email.",
+  "unlinkBody": "You can still sign in with a code sent to your phone or email.",
   "unlink": "Unlink",
   "unlinked": "{provider} unlinked",
   "@unlinked": {
@@ -4570,6 +4570,7 @@
     }
   },
   "errSaleCancelled": "This memo is cancelled.",
+  "errSharedPartyCredit": "This person is from another branch. You may not sell or buy on credit with them.",
   "cancelSale": "Cancel memo",
   "cancelSaleTitle": "Cancel {invoice}?",
   "@cancelSaleTitle": {
@@ -5184,6 +5185,7 @@
   "enterCurrentPassword": "Enter your current password",
   "setPasswordTitle": "Set a password",
   "setPasswordBody": "Next time you can sign in with it, without waiting for a code.",
+  "changePasswordBody": "Changing it signs you out on every other phone.",
   "setPasswordLater": "Later",
   "changePasswordTitle": "Change password",
   "passwordSaved": "Password saved",

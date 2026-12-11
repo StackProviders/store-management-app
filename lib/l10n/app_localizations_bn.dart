@@ -3332,7 +3332,8 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get unlinkBody => 'ইমেইলে পাঠানো কোড দিয়ে এখনো সাইন ইন করতে পারবেন।';
+  String get unlinkBody =>
+      'ফোন বা ইমেইলে পাঠানো কোড দিয়ে এখনো সাইন ইন করতে পারবেন।';
 
   @override
   String get unlink => 'বিচ্ছিন্ন করুন';
@@ -7702,6 +7703,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get errSaleCancelled => 'এই মেমো বাতিল করা হয়েছে।';
 
   @override
+  String get errSharedPartyCredit =>
+      'এই মানুষটি অন্য শাখার। তাঁর সাথে বাকিতে বিক্রি বা কেনার অনুমতি আপনার নেই।';
+
+  @override
   String get cancelSale => 'মেমো বাতিল';
 
   @override
@@ -9317,6 +9322,9 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get setPasswordBody =>
       'পরের বার কোডের অপেক্ষা ছাড়াই পাসওয়ার্ড দিয়ে ঢুকতে পারবেন।';
+
+  @override
+  String get changePasswordBody => 'বদলালে অন্য সব ফোন থেকে লগআউট হবে।';
 
   @override
   String get setPasswordLater => 'পরে করব';

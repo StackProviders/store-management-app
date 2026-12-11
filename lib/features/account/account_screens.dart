@@ -232,7 +232,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 }
 
-final _accountsProvider = FutureProvider.autoDispose<List<Json>>((ref) => ref.read(apiClientProvider).getList('/me/accounts', noStore: true));
+final _accountsProvider = FutureProvider.autoDispose<List<Json>>((ref) {
+  // A password set or removed elsewhere adds or drops a row here.
+  ref.watch(sessionProvider.select((s) => s.user?.hasPassword));
+  return ref.read(apiClientProvider).getList('/me/accounts', noStore: true);
+});
 
 /// Providers linked to this user (`GET /me/accounts`): Google, email, …
 /// The last one can't be removed, or the user couldn't sign in again.

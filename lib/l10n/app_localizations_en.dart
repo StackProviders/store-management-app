@@ -3448,7 +3448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlinkBody =>
-      'You can still sign in with a code sent to your email.';
+      'You can still sign in with a code sent to your phone or email.';
 
   @override
   String get unlink => 'Unlink';
@@ -7901,6 +7901,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errSaleCancelled => 'This memo is cancelled.';
 
   @override
+  String get errSharedPartyCredit =>
+      'This person is from another branch. You may not sell or buy on credit with them.';
+
+  @override
   String get cancelSale => 'Cancel memo';
 
   @override
@@ -9545,6 +9549,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setPasswordBody =>
       'Next time you can sign in with it, without waiting for a code.';
+
+  @override
+  String get changePasswordBody =>
+      'Changing it signs you out on every other phone.';
 
   @override
   String get setPasswordLater => 'Later';

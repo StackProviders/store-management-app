@@ -259,7 +259,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               GradientButton(
                                 onPressed: _sending ? null : _sendCode,
                                 loading: _sending,
-                                icon: _byEmail ? AppIcons.arrowForward : AppIcons.sms,
+                                // An account with a password gets the password page, not an SMS.
+                                icon: AppIcons.arrowForward,
                                 label: l10n.loginNext,
                               ),
                               if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[

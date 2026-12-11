@@ -5747,7 +5747,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlinkBody.
   ///
   /// In en, this message translates to:
-  /// **'You can still sign in with a code sent to your email.'**
+  /// **'You can still sign in with a code sent to your phone or email.'**
   String get unlinkBody;
 
   /// No description provided for @unlink.
@@ -13022,6 +13022,12 @@ abstract class AppLocalizations {
   /// **'This memo is cancelled.'**
   String get errSaleCancelled;
 
+  /// No description provided for @errSharedPartyCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is from another branch. You may not sell or buy on credit with them.'**
+  String get errSharedPartyCredit;
+
   /// No description provided for @cancelSale.
   ///
   /// In en, this message translates to:
@@ -15763,6 +15769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next time you can sign in with it, without waiting for a code.'**
   String get setPasswordBody;
+
+  /// No description provided for @changePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing it signs you out on every other phone.'**
+  String get changePasswordBody;
 
   /// No description provided for @setPasswordLater.
   ///

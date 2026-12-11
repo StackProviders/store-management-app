@@ -62,6 +62,10 @@ void main() {
         'Anker 33W Charger: এই দাম কেনা দামের চেয়ে কম। ছাড় কম দিন।',
       );
       expect(_refusal('SALE_CANCELLED', 'This memo is cancelled').message, 'এই মেমো বাতিল করা হয়েছে।');
+      expect(
+        _refusal('SHARED_PARTY_CREDIT', 'This person is from another branch: you may not sell or buy on credit with them').message,
+        'এই মানুষটি অন্য শাখার। তাঁর সাথে বাকিতে বিক্রি বা কেনার অনুমতি আপনার নেই।',
+      );
     });
 
     test('anything else keeps the server text', () {

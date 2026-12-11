@@ -349,7 +349,7 @@ class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
       appBar: widget.fromAccount,
       icon: AppIcons.password,
       title: _changing ? l10n.changePasswordTitle : l10n.setPasswordTitle,
-      body: Text(l10n.setPasswordBody),
+      body: Text(_changing ? l10n.changePasswordBody : l10n.setPasswordBody),
       form: _form,
       children: [
         if (_changing) ...[
