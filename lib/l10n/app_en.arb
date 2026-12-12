@@ -5205,5 +5205,22 @@
   "featureSharedParties": "Other branches' customers and suppliers",
   "featureSharedPartiesHint": "People added in another shop of the group",
   "rolePermTradeOnCredit": "Sell and buy on credit",
-  "rolePermEditNamePhone": "Change name and phone"
+  "rolePermEditNamePhone": "Change name and phone",
+  "feedback": "Report a problem or idea",
+  "feedbackHint": "Something wrong, or something you need",
+  "feedbackTypeBug": "Problem",
+  "feedbackTypeFeature": "Want something new",
+  "feedbackTypeOther": "Something else",
+  "feedbackTitle": "Title",
+  "feedbackTitleHint": "In one line: what happened, or what you want",
+  "feedbackDescription": "Details",
+  "feedbackDescriptionHint": "What were you doing, what should have happened, and what happened instead?",
+  "feedbackPhotos": "Screenshots (up to 3)",
+  "feedbackWhatGoes": "Your name, phone number and the app's details go with it, so we can find the problem.",
+  "feedbackSend": "Send",
+  "feedbackSent": "Sent, thank you. Number #{number}",
+  "@feedbackSent": {"placeholders": {"number": {"type": "String"}}},
+  "feedbackTitleTooShort": "Write at least 5 letters",
+  "feedbackNeedsInternet": "Sending needs the internet. What you wrote stays here; send it when you are online.",
+  "errFeedbackOff": "Reports can't be sent right now. Try again later."
 }

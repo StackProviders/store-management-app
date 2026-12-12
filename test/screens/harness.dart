@@ -384,11 +384,12 @@ Future<GoRouter> pumpRoutedApp(
   Map<String, Object> prefs = const {},
   /// Stand-ins for the phone's own parts (a printer, WhatsApp, …).
   List<Object> extra = const [],
+  bool online = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await baseOverrides(routes, store: store, session: session, prefs: prefs);
+  final overrides = await baseOverrides(routes, store: store, session: session, prefs: prefs, online: online);
   late GoRouter router;
   await tester.pumpWidget(
     ProviderScope(

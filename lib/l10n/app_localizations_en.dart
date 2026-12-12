@@ -9616,4 +9616,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rolePermEditNamePhone => 'Change name and phone';
+
+  @override
+  String get feedback => 'Report a problem or idea';
+
+  @override
+  String get feedbackHint => 'Something wrong, or something you need';
+
+  @override
+  String get feedbackTypeBug => 'Problem';
+
+  @override
+  String get feedbackTypeFeature => 'Want something new';
+
+  @override
+  String get feedbackTypeOther => 'Something else';
+
+  @override
+  String get feedbackTitle => 'Title';
+
+  @override
+  String get feedbackTitleHint =>
+      'In one line: what happened, or what you want';
+
+  @override
+  String get feedbackDescription => 'Details';
+
+  @override
+  String get feedbackDescriptionHint =>
+      'What were you doing, what should have happened, and what happened instead?';
+
+  @override
+  String get feedbackPhotos => 'Screenshots (up to 3)';
+
+  @override
+  String get feedbackWhatGoes =>
+      'Your name, phone number and the app\'s details go with it, so we can find the problem.';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String feedbackSent(String number) {
+    return 'Sent, thank you. Number #$number';
+  }
+
+  @override
+  String get feedbackTitleTooShort => 'Write at least 5 letters';
+
+  @override
+  String get feedbackNeedsInternet =>
+      'Sending needs the internet. What you wrote stays here; send it when you are online.';
+
+  @override
+  String get errFeedbackOff =>
+      'Reports can\'t be sent right now. Try again later.';
 }

@@ -15895,6 +15895,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change name and phone'**
   String get rolePermEditNamePhone;
+
+  /// No description provided for @feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem or idea'**
+  String get feedback;
+
+  /// No description provided for @feedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Something wrong, or something you need'**
+  String get feedbackHint;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Want something new'**
+  String get feedbackTypeFeature;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In one line: what happened, or what you want'**
+  String get feedbackTitleHint;
+
+  /// No description provided for @feedbackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get feedbackDescription;
+
+  /// No description provided for @feedbackDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What were you doing, what should have happened, and what happened instead?'**
+  String get feedbackDescriptionHint;
+
+  /// No description provided for @feedbackPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots (up to 3)'**
+  String get feedbackPhotos;
+
+  /// No description provided for @feedbackWhatGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, phone number and the app\'s details go with it, so we can find the problem.'**
+  String get feedbackWhatGoes;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, thank you. Number #{number}'**
+  String feedbackSent(String number);
+
+  /// No description provided for @feedbackTitleTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write at least 5 letters'**
+  String get feedbackTitleTooShort;
+
+  /// No description provided for @feedbackNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending needs the internet. What you wrote stays here; send it when you are online.'**
+  String get feedbackNeedsInternet;
+
+  /// No description provided for @errFeedbackOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports can\'t be sent right now. Try again later.'**
+  String get errFeedbackOff;
 }
 
 class _AppLocalizationsDelegate

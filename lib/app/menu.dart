@@ -141,6 +141,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
         covers: const ['/notification-settings', '/admin'],
       ),
       MenuEntry(l10n.account, AppIcons.person, s.violet, '/account', hint: l10n.accountHint, covers: const ['/devices']),
+      // To the developer as a GitHub issue (plan round থ); everyone may send.
+      MenuEntry(l10n.feedback, AppIcons.feedback, _orange, '/feedback', hint: l10n.feedbackHint),
     ]),
   ];
 

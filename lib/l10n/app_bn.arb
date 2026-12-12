@@ -2763,5 +2763,21 @@
   "featureSharedParties": "অন্য শাখার কাস্টমার ও মহাজন",
   "featureSharedPartiesHint": "গ্রুপের অন্য দোকানে যোগ করা মানুষ",
   "rolePermTradeOnCredit": "বাকিতে বিক্রি ও কেনা",
-  "rolePermEditNamePhone": "নাম-ফোন বদলানো"
+  "rolePermEditNamePhone": "নাম-ফোন বদলানো",
+  "feedback": "সমস্যা বা পরামর্শ জানান",
+  "feedbackHint": "কোনো ভুল, বা নতুন কিছু দরকার হলে",
+  "feedbackTypeBug": "সমস্যা",
+  "feedbackTypeFeature": "নতুন কিছু চাই",
+  "feedbackTypeOther": "অন্য কথা",
+  "feedbackTitle": "শিরোনাম",
+  "feedbackTitleHint": "এক লাইনে: কী হয়েছে, বা কী চান",
+  "feedbackDescription": "বিস্তারিত",
+  "feedbackDescriptionHint": "কী করছিলেন, কী হওয়ার কথা ছিল, আর কী হলো?",
+  "feedbackPhotos": "স্ক্রিনশট (৩টা পর্যন্ত)",
+  "feedbackWhatGoes": "আপনার নাম, ফোন নম্বর আর অ্যাপের তথ্য সাথে যাবে, যাতে আমরা সমস্যাটা খুঁজে পাই।",
+  "feedbackSend": "পাঠান",
+  "feedbackSent": "পাঠানো হয়েছে, ধন্যবাদ। নম্বর #{number}",
+  "feedbackTitleTooShort": "অন্তত ৫ অক্ষর লিখুন",
+  "feedbackNeedsInternet": "পাঠাতে ইন্টারনেট লাগবে। আপনার লেখা এখানেই আছে, ইন্টারনেট এলে পাঠান।",
+  "errFeedbackOff": "এখন রিপোর্ট পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"
 }

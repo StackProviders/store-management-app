@@ -9387,4 +9387,58 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rolePermEditNamePhone => 'নাম-ফোন বদলানো';
+
+  @override
+  String get feedback => 'সমস্যা বা পরামর্শ জানান';
+
+  @override
+  String get feedbackHint => 'কোনো ভুল, বা নতুন কিছু দরকার হলে';
+
+  @override
+  String get feedbackTypeBug => 'সমস্যা';
+
+  @override
+  String get feedbackTypeFeature => 'নতুন কিছু চাই';
+
+  @override
+  String get feedbackTypeOther => 'অন্য কথা';
+
+  @override
+  String get feedbackTitle => 'শিরোনাম';
+
+  @override
+  String get feedbackTitleHint => 'এক লাইনে: কী হয়েছে, বা কী চান';
+
+  @override
+  String get feedbackDescription => 'বিস্তারিত';
+
+  @override
+  String get feedbackDescriptionHint =>
+      'কী করছিলেন, কী হওয়ার কথা ছিল, আর কী হলো?';
+
+  @override
+  String get feedbackPhotos => 'স্ক্রিনশট (৩টা পর্যন্ত)';
+
+  @override
+  String get feedbackWhatGoes =>
+      'আপনার নাম, ফোন নম্বর আর অ্যাপের তথ্য সাথে যাবে, যাতে আমরা সমস্যাটা খুঁজে পাই।';
+
+  @override
+  String get feedbackSend => 'পাঠান';
+
+  @override
+  String feedbackSent(String number) {
+    return 'পাঠানো হয়েছে, ধন্যবাদ। নম্বর #$number';
+  }
+
+  @override
+  String get feedbackTitleTooShort => 'অন্তত ৫ অক্ষর লিখুন';
+
+  @override
+  String get feedbackNeedsInternet =>
+      'পাঠাতে ইন্টারনেট লাগবে। আপনার লেখা এখানেই আছে, ইন্টারনেট এলে পাঠান।';
+
+  @override
+  String get errFeedbackOff =>
+      'এখন রিপোর্ট পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।';
 }

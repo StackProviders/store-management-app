@@ -33,6 +33,7 @@ import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
 import '../features/items/serial_numbers_screen.dart';
 import '../features/items/shop_modules.dart' show DailyPriceScreen, ExpiringScreen;
+import '../features/more/feedback_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
@@ -161,7 +162,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/home',
     refreshListenable: refresh,
@@ -400,6 +401,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/account/password', (_) => const SetPasswordScreen(fromAccount: true)),
       _page('/devices', (_) => const DevicesScreen()),
       _page('/settings', (_) => const AppSettingsScreen()),
+      _page('/feedback', (_) => const FeedbackScreen()),
       _page('/settings/printer', (_) => const PrinterSettingsScreen()),
       // Platform console. Reachable only from App settings, and only for a
       // platform admin; the server answers everyone else with a 404.
@@ -423,4 +425,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       body: Center(child: Text('${context.l10n.pageNotFound}: ${state.uri}')),
     ),
   );
+  // For problem reports: where the user had been (feedback_screen.dart).
+  router.routerDelegate.addListener(() => notePage(router.routerDelegate.currentConfiguration.uri.path));
+  return router;
 });

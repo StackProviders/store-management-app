@@ -80,6 +80,9 @@ abstract final class AppIcons {
   static const IconData google = IconData(0xe292, fontFamily: _bold); // googleLogo bold
   static const IconData group = IconData(0xe68e, fontFamily: _regular); // usersThree regular
   static const IconData help = IconData(0xe3e8, fontFamily: _regular); // question regular
+  static const IconData feedback = IconData(0xe16c, fontFamily: _regular); // chatCircleDots regular
+  static const IconData bug = IconData(0xe5f4, fontFamily: _regular); // bug regular
+  static const IconData idea = IconData(0xe2dc, fontFamily: _regular); // lightbulb regular
   static const IconData hidden = IconData(0xe224, fontFamily: _regular); // eyeSlash regular
   static const IconData visible = IconData(0xe220, fontFamily: _regular); // eye regular
   static const IconData home = IconData(0xe2c2, fontFamily: _regular); // house regular

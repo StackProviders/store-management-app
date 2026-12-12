@@ -211,12 +211,35 @@ class ApiClient {
       }
     }
 
+    _noteError(options, response?.statusCode, apiError);
     handler.reject(DioException(
       requestOptions: options,
       response: response,
       type: error.type,
       error: apiError,
     ));
+  }
+
+  /// The last 10 failed calls, oldest first, sent with a problem report
+  /// (API_CONTRACT §18): what failed and how, never a body, query or header.
+  final recentErrors = <Json>[];
+
+  void _noteError(RequestOptions options, int? status, ApiException error) {
+    final note = <String, dynamic>{
+      'at': DateTime.now().toIso8601String().substring(0, 19),
+      'method': options.method,
+      'path': options.path.split('?').first,
+      'status': status ?? 0,
+      'code': error.code,
+    };
+    // The same failure again (sync while offline) only moves its time, so it
+    // can't push the one that matters out of the ten.
+    final last = recentErrors.lastOrNull;
+    if (last != null && last['method'] == note['method'] && last['path'] == note['path'] && last['code'] == note['code']) {
+      recentErrors.removeLast();
+    }
+    recentErrors.add(note);
+    if (recentErrors.length > 10) recentErrors.removeAt(0);
   }
 
   bool _endsSession(ApiException error) => const {
@@ -449,6 +472,26 @@ class ApiClient {
     });
     final data = await _send('POST', '/parties/$partyId/documents', body: form, receiveTimeout: const Duration(seconds: 90));
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  /// A problem report or idea (API_CONTRACT §18), opened as a GitHub issue by
+  /// the server. [photos] are already shrunk. Returns the issue number.
+  Future<int> sendFeedback({
+    required String type,
+    required String title,
+    required String description,
+    required Json context,
+    required List<XFile> photos,
+  }) async {
+    final form = FormData.fromMap({
+      'type': type,
+      'title': title,
+      'description': description,
+      'context': jsonEncode(context),
+      'photos': [for (final (i, photo) in photos.indexed) await _multipartFile(photo, 'photo-${i + 1}.jpg')],
+    });
+    final data = await _send('POST', '/feedback', body: form, receiveTimeout: const Duration(seconds: 90));
+    return data is Map ? Map<String, dynamic>.from(data).integer('number') : 0;
   }
 
   /// Photo search (multipart `image`). Returns `[{ item: ItemSummary, score }]`.

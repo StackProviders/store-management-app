@@ -115,6 +115,8 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'STORE_CLOSED' => currentL10n.errStoreClosed,
       // Credit with another branch's customer or supplier, not allowed for this role (ত৩).
       'SHARED_PARTY_CREDIT' => currentL10n.errSharedPartyCredit,
+      // Reports to the developer not set up on the server (round থ).
+      'FEEDBACK_OFF' => currentL10n.errFeedbackOff,
       // Cancelling and cash close (4গ).
       'NO_ACCOUNT_FOR_ADVANCE' => currentL10n.errNoAccountForAdvance,
       'KEPT_MORE_THAN_COUNTED' => currentL10n.cashKeptTooMuch,
