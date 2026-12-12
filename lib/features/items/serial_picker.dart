@@ -6,6 +6,7 @@ import '../../core/barcode.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
@@ -141,10 +142,13 @@ class _SerialPickerState extends ConsumerState<SerialPicker> {
                       : ListView(
                           children: [
                             for (final serial in list)
-                              CheckboxListTile(
-                                value: _selected.contains(serial),
-                                title: Text(serial),
-                                onChanged: (v) => setState(() => v == true ? _selected.add(serial) : _selected.remove(serial)),
+                              CopyOnHold(
+                                text: serial,
+                                child: CheckboxListTile(
+                                  value: _selected.contains(serial),
+                                  title: Text(serial),
+                                  onChanged: (v) => setState(() => v == true ? _selected.add(serial) : _selected.remove(serial)),
+                                ),
                               ),
                           ],
                         ),

@@ -95,6 +95,16 @@ class VariantStockDraft {
     }
   }
 
+  /// Fills the draft from an item being duplicated: its options, none of its
+  /// combinations' ids, stock or serials, so the copy starts as a new item.
+  void copyFrom(Item item) {
+    loadFrom(item);
+    savedFields = const [];
+    saved = const [];
+    stock.clear();
+    serialKeys.clear();
+  }
+
   /// Turning a field on or off. The order fields are picked in is the order
   /// their options read in a label ("Green / M").
   void toggleField(String field) {

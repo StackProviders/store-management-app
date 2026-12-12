@@ -29,8 +29,12 @@ import 'variant_stock_editor.dart';
 /// Create / edit a product or service. Field visibility follows the store's
 /// item settings, exactly like the web item form.
 class ItemFormScreen extends ConsumerStatefulWidget {
-  const ItemFormScreen({super.key, this.editId, this.initialType = 'product', this.initialCode, this.initialName, this.initialSalePrice, this.returnCreated = false});
+  const ItemFormScreen({super.key, this.editId, this.copyFromId, this.initialType = 'product', this.initialCode, this.initialName, this.initialSalePrice, this.returnCreated = false});
   final String? editId;
+
+  /// "Duplicate" on an item's page: a new item filled from this one, without
+  /// its code, stock or serials (those belong to one item only).
+  final String? copyFromId;
   final String initialType;
   final String? initialCode;
   final String? initialName;
@@ -74,7 +78,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   /// "আরও তথ্য": everything past name, price and stock (plan step 1: a
   /// product needs only a name and a sale price). Open when editing, and
   /// opened by a failed save so a mistake in it is never out of sight.
-  late bool _showMore = _isEdit;
+  late bool _showMore = _isEdit || _isCopy;
   String? _unitId;
   String? _secondaryUnitId;
   final _categoryIds = <String>{};
@@ -110,6 +114,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   bool _toBranches = true;
 
   bool get _isEdit => widget.editId != null;
+  bool get _isCopy => widget.copyFromId != null;
 
   @override
   void initState() {
@@ -117,7 +122,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     if (widget.initialCode != null) _code.text = widget.initialCode!;
     if (widget.initialName != null) _name.text = widget.initialName!;
     if ((widget.initialSalePrice ?? 0) > 0) _sale.text = moneyInputText(widget.initialSalePrice!);
-    if (_isEdit) {
+    if (_isEdit || _isCopy) {
       _load();
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
@@ -133,9 +138,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final item = Item.fromJson(await ref.read(apiClientProvider).getJson('/items/${widget.editId}'));
-      _name.text = item.name;
-      _code.text = item.itemCode ?? '';
+      final item = Item.fromJson(await ref.read(apiClientProvider).getJson('/items/${widget.editId ?? widget.copyFromId}'));
+      if (!mounted) return;
+      final copy = _isCopy;
+      final opening = copy ? 0.0 : item.openingStock;
+      _name.text = copy ? context.l10n.copyOfName(item.name) : item.name;
+      _code.text = copy ? '' : item.itemCode ?? '';
       _type = item.type;
       _status = item.status;
       _sale.text = moneyInputText(item.salePrice);
@@ -144,15 +152,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _wholesale.text = item.wholesalePrice == 0 ? '' : moneyInputText(item.wholesalePrice);
       _minWholesale.text = item.minWholesaleQty == 0 ? '' : quantityInputText(item.minWholesaleQty);
       _tax.text = item.taxRate == 0 ? '' : '${item.taxRate}';
-      _opening.text = quantityInputText(item.openingStock);
+      _opening.text = quantityInputText(opening);
       _minAlert.text = quantityInputText(item.minStockAlert);
       // Shown in the primary unit when both figures read exactly in it
       // (1500 gm as 1.5 kg); a count only the small unit can hold stays in it.
       // Same test as [_rate], so the boxes and the save agree on the unit.
       final rate = item.unitId != null && item.secondaryUnitId != null && (item.conversionRate ?? 0) > 0 ? item.conversionRate! : null;
-      _stockInPrimary = rate == null || (fitsPrimaryUnit(item.openingStock, rate) && fitsPrimaryUnit(item.minStockAlert, rate));
+      _stockInPrimary = rate == null || (fitsPrimaryUnit(opening, rate) && fitsPrimaryUnit(item.minStockAlert, rate));
       if (rate != null && _stockInPrimary) {
-        _opening.text = quantityInputText(toPrimaryUnit(item.openingStock, rate));
+        _opening.text = quantityInputText(toPrimaryUnit(opening, rate));
         _minAlert.text = quantityInputText(toPrimaryUnit(item.minStockAlert, rate));
       }
       _description.text = item.description ?? '';
@@ -161,16 +169,23 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _conversion.text = item.conversionRate == null ? '' : quantityInputText(item.conversionRate!);
       _stockManagement = item.stockManagement;
       _serialTracking = item.serialNoTracking;
-      _publishOnline = item.publishOnline;
+      // A copy is not listed online until the shop chooses to.
+      _publishOnline = !copy && item.publishOnline;
       _unitId = item.unitId;
       _secondaryUnitId = item.secondaryUnitId;
       _categoryIds.addAll(item.categoryIds);
       _images = [...item.images];
-      _serials.addAll(item.availableSerials);
-      _soldSerials = item.serialNumbers.where((s) => s.isSold).map((s) => s.serialNo).toList();
+      if (!copy) {
+        _serials.addAll(item.availableSerials);
+        _soldSerials = item.serialNumbers.where((s) => s.isSold).map((s) => s.serialNo).toList();
+      }
       _existingCustomFields = Map.of(item.customFields ?? const {});
-      _stockOnHand = item.currentStock;
-      _variants.loadFrom(item);
+      _stockOnHand = copy ? 0 : item.currentStock;
+      if (copy) {
+        _variants.copyFrom(item);
+      } else {
+        _variants.loadFrom(item);
+      }
       final w = item.defaultWarranty;
       if (w != null) _warranty = WarrantyPeriod(id: 'item', label: w.label, days: w.days);
       for (final entry in item.customFieldValues.entries) {

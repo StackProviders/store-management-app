@@ -53,6 +53,7 @@ abstract final class AppIcons {
   static const IconData coins = IconData(0xe78e, fontFamily: _regular); // coins regular
   static const IconData computer = IconData(0xe560, fontFamily: _regular); // desktop regular
   static const IconData confetti = IconData(0xe81a, fontFamily: _regular); // confetti regular
+  static const IconData copy = IconData(0xe1ca, fontFamily: _regular); // copy regular
   static const IconData construction = IconData(0xe80e, fontFamily: _regular); // hammer regular
   static const IconData dateRange = IconData(0xe10a, fontFamily: _regular); // calendarBlank regular
   static const IconData delete = IconData(0xe4a6, fontFamily: _regular); // trash regular

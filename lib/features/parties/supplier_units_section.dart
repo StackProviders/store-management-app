@@ -8,6 +8,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 
 final supplierUnitsProvider = FutureProvider.autoDispose.family<Json, String>((ref, partyId) {
@@ -126,31 +127,34 @@ class _UnitTile extends StatelessWidget {
       l10n.sentOn(formatDate(unit.date('sentAt'))),
       expected == null ? l10n.noExpectedDate : l10n.expectedOn(formatDate(expected)),
     ].join(' · ');
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: IconTile(
-        claimId != null ? AppIcons.warranty : AppIcons.returns,
-        color: late ? context.status.danger : context.status.info,
-        size: 38,
-      ),
-      // The late chip sits on the title line so the details keep the full width.
-      title: Row(children: [
-        Expanded(
-          child: Text(
-            quantity > 1 ? '${unit.str('itemName')} × ${formatQuantity(quantity)}' : unit.str('itemName'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+    return CopyOnHold(
+      text: unit.strOrNull('serialNo'),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: IconTile(
+          claimId != null ? AppIcons.warranty : AppIcons.returns,
+          color: late ? context.status.danger : context.status.info,
+          size: 38,
         ),
-        if (late) ...[
-          const SizedBox(width: Insets.sm),
-          StatusChip('overdue', label: l10n.daysLate(unit.integer('daysOverdue', 1)), tone: Tone.danger, dense: true),
-        ],
-      ]),
-      subtitle: Text([if (who.isNotEmpty) who, when].join('\n')),
-      isThreeLine: who.isNotEmpty,
-      onTap: route == null ? null : () => context.push(route),
+        // The late chip sits on the title line so the details keep the full width.
+        title: Row(children: [
+          Expanded(
+            child: Text(
+              quantity > 1 ? '${unit.str('itemName')} × ${formatQuantity(quantity)}' : unit.str('itemName'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (late) ...[
+            const SizedBox(width: Insets.sm),
+            StatusChip('overdue', label: l10n.daysLate(unit.integer('daysOverdue', 1)), tone: Tone.danger, dense: true),
+          ],
+        ]),
+        subtitle: Text([if (who.isNotEmpty) who, when].join('\n')),
+        isThreeLine: who.isNotEmpty,
+        onTap: route == null ? null : () => context.push(route),
+      ),
     );
   }
 }

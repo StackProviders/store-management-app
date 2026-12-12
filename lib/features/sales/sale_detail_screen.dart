@@ -455,7 +455,13 @@ class _SaleBody extends ConsumerWidget {
                               ],
                             ]),
                             Text('${formatQuantity(line.quantity)}${line.unit == null ? '' : ' ${line.unit}'} × ${formatMoney(line.price)}', style: context.text.bodySmall),
-                            if (line.serials.isNotEmpty) Text('S/N: ${line.serials.join(', ')}', style: context.text.bodySmall),
+                            // One piece per serial, so holding one copies just that unit.
+                            if (line.serials.isNotEmpty)
+                              Wrap(children: [
+                                Text('S/N: ', style: context.text.bodySmall),
+                                for (final (i, serial) in line.serials.indexed)
+                                  CopyOnHold(text: serial, child: Text(i == line.serials.length - 1 ? serial : '$serial, ', style: context.text.bodySmall)),
+                              ]),
                             if (warranty && line.warrantyLabel != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
@@ -543,17 +549,20 @@ class _SaleBody extends ConsumerWidget {
                 ),
               if (warranty)
                 for (final claim in sale.claims)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const IconTile(AppIcons.shieldStar, size: 38),
-                    title: Text(claim.itemName),
-                    subtitle: Text([
-                      claim.claimNumber,
-                      if (claim.serialNo != null) 'S/N ${claim.serialNo}',
-                      formatDate(claim.createdAt),
-                    ].join(' · ')),
-                    trailing: StatusChip(claim.status, dense: true),
-                    onTap: () => context.push('/warranty/claims/${claim.id}'),
+                  CopyOnHold(
+                    text: claim.serialNo,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const IconTile(AppIcons.shieldStar, size: 38),
+                      title: Text(claim.itemName),
+                      subtitle: Text([
+                        claim.claimNumber,
+                        if (claim.serialNo != null) 'S/N ${claim.serialNo}',
+                        formatDate(claim.createdAt),
+                      ].join(' · ')),
+                      trailing: StatusChip(claim.status, dense: true),
+                      onTap: () => context.push('/warranty/claims/${claim.id}'),
+                    ),
                   ),
             ]),
           ),

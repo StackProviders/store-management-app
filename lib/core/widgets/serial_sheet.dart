@@ -214,30 +214,33 @@ class _SerialSheetBodyState extends State<_SerialSheetBody> {
                         // Numbered by its place on the line, not in the filter,
                         // so a number means the same thing while searching.
                         final position = widget.serials.indexOf(serial) + 1;
-                        return AppListRow(
-                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-                          leading: SizedBox(
-                            width: 26,
-                            child: Text('$position', textAlign: TextAlign.center, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
-                          ),
-                          title: Text(serial, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyLarge),
-                          trailing: widget.readOnly
-                              ? null
-                              : Row(mainAxisSize: MainAxisSize.min, children: [
-                                  if (widget.allowEdit)
+                        return CopyOnHold(
+                          text: serial,
+                          child: AppListRow(
+                            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                            leading: SizedBox(
+                              width: 26,
+                              child: Text('$position', textAlign: TextAlign.center, style: context.text.labelSmall?.copyWith(color: context.palette.muted)),
+                            ),
+                            title: Text(serial, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyLarge),
+                            trailing: widget.readOnly
+                                ? null
+                                : Row(mainAxisSize: MainAxisSize.min, children: [
+                                    if (widget.allowEdit)
+                                      IconButton(
+                                        tooltip: l10n.edit,
+                                        visualDensity: VisualDensity.compact,
+                                        icon: const Icon(AppIcons.edit, size: 18),
+                                        onPressed: () => _rename(serial),
+                                      ),
                                     IconButton(
-                                      tooltip: l10n.edit,
+                                      tooltip: l10n.delete,
                                       visualDensity: VisualDensity.compact,
-                                      icon: const Icon(AppIcons.edit, size: 18),
-                                      onPressed: () => _rename(serial),
+                                      icon: Icon(AppIcons.delete, size: 18, color: context.status.danger),
+                                      onPressed: () => _remove(serial),
                                     ),
-                                  IconButton(
-                                    tooltip: l10n.delete,
-                                    visualDensity: VisualDensity.compact,
-                                    icon: Icon(AppIcons.delete, size: 18, color: context.status.danger),
-                                    onPressed: () => _remove(serial),
-                                  ),
-                                ]),
+                                  ]),
+                          ),
                         );
                       },
                     ),

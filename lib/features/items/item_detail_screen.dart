@@ -64,6 +64,10 @@ class ItemDetailScreen extends ConsumerWidget {
           TonalIconButton(tooltip: l10n.edit, icon: AppIcons.edit, onPressed: () => context.push('/items/$id/edit')),
           const SizedBox(width: Insets.sm),
         ],
+        if (item.hasValue && (store?.can('items', 'create') ?? false)) ...[
+          TonalIconButton(tooltip: l10n.duplicateItem, icon: AppIcons.copy, onPressed: () => context.push('/items/new?copy=$id')),
+          const SizedBox(width: Insets.sm),
+        ],
         if (item.hasValue && (store?.can('items', 'delete') ?? false))
           TonalIconButton(
             tooltip: l10n.delete,
@@ -250,7 +254,7 @@ class _ItemBody extends ConsumerWidget {
                       else
                         Wrap(spacing: 6, runSpacing: 6, children: [
                           for (final serial in available)
-                            Chip(label: Text(serial), avatar: const Icon(AppIcons.items, size: 16)),
+                            CopyOnHold(text: serial, child: Chip(label: Text(serial), avatar: const Icon(AppIcons.items, size: 16))),
                         ]),
                       if (item.serialNumbers.isNotEmpty) ...[
                         const SizedBox(height: Insets.sm),

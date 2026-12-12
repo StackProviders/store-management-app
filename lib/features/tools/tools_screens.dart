@@ -257,7 +257,7 @@ class _WarrantyScreenState extends ConsumerState<WarrantyScreen> {
                     Expanded(child: Text(r.str('itemName'), style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
                     StatusChip(r.str('status')),
                   ]),
-                  if (r.strOrNull('serialNo') != null) Text(context.l10n.serialNo(r.str('serialNo'))),
+                  if (r.strOrNull('serialNo') != null) CopyOnHold(text: r.str('serialNo'), child: Text(context.l10n.serialNo(r.str('serialNo')))),
                   const SizedBox(height: Insets.sm),
                   KeyValueRow(context.l10n.customer, [r.strOrNull('partyName'), r.strOrNull('customerPhone')].whereType<String>().join(' · ')),
                   KeyValueRow(context.l10n.invoice, r.str('invoiceNumber')),

@@ -27,6 +27,31 @@ SnackBar _toast(BuildContext context, {required IconData icon, required Color co
   );
 }
 
+/// Puts [text] (a serial, an IMEI) on the clipboard and says so.
+Future<void> copyText(BuildContext context, String text) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) showSuccess(context, context.l10n.copiedValue(text));
+}
+
+/// Press and hold [child] to copy [text]. A null [text] leaves [child] as is,
+/// so a row that only sometimes has a serial can always be wrapped.
+class CopyOnHold extends StatelessWidget {
+  const CopyOnHold({super.key, required this.text, required this.child});
+  final String? text;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = text;
+    if (value == null || value.isEmpty) return child;
+    // The hint makes TalkBack read "double tap and hold to copy".
+    return Semantics(
+      onLongPressHint: context.l10n.copy,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: () => copyText(context, value), child: child),
+    );
+  }
+}
+
 void showSuccess(BuildContext context, String message) {
   HapticFeedback.lightImpact();
   ScaffoldMessenger.of(context)

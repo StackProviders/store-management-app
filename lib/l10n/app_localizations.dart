@@ -15997,6 +15997,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more items'**
   String get addMoreItems;
+
+  /// No description provided for @duplicateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicateItem;
+
+  /// No description provided for @copyOfName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyOfName(String name);
+
+  /// No description provided for @copiedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied: {value}'**
+  String copiedValue(String value);
 }
 
 class _AppLocalizationsDelegate

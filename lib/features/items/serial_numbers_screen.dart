@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/scanner.dart';
@@ -167,26 +168,29 @@ class _SerialTile extends ConsumerWidget {
     final showCost = ref.watch(showCostProvider);
     final price = state == 'sold' ? serial.salePrice : (showCost ? serial.purchasePrice : null);
 
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: toneColor(context, tone).withValues(alpha: 0.14),
-        child: Icon(serialStateIcon(state), size: 18, color: toneColor(context, tone)),
-      ),
-      title: Text(serial.serialNo, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: serial.soldAt == null
-          ? null
-          : Text(context.l10n.soldOn(formatDate(serial.soldAt))),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          StatusChip(state, label: serialStateLabel(context, state), tone: tone, dense: true),
-          if (price != null && price > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: MoneyText(price, style: context.text.bodySmall),
-            ),
-        ],
+    return CopyOnHold(
+      text: serial.serialNo,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: toneColor(context, tone).withValues(alpha: 0.14),
+          child: Icon(serialStateIcon(state), size: 18, color: toneColor(context, tone)),
+        ),
+        title: Text(serial.serialNo, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: serial.soldAt == null
+            ? null
+            : Text(context.l10n.soldOn(formatDate(serial.soldAt))),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            StatusChip(state, label: serialStateLabel(context, state), tone: tone, dense: true),
+            if (price != null && price > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: MoneyText(price, style: context.text.bodySmall),
+              ),
+          ],
+        ),
       ),
     );
   }

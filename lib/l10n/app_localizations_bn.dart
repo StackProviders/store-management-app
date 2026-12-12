@@ -9444,4 +9444,17 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get addMoreItems => 'আরও পণ্য যোগ করুন';
+
+  @override
+  String get duplicateItem => 'ডুপ্লিকেট';
+
+  @override
+  String copyOfName(String name) {
+    return '$name (কপি)';
+  }
+
+  @override
+  String copiedValue(String value) {
+    return 'কপি হয়েছে: $value';
+  }
 }

@@ -308,15 +308,18 @@ class ReturnDetailScreen extends ConsumerWidget {
                 title: context.l10n.navItems,
                 child: Column(children: [
                   for (final line in row.objList('items'))
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
-                      subtitle: Text([
-                        'Qty ${formatQuantity(line.qty('quantity'))}',
-                        if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
-                        if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
-                      ].join(' · ')),
-                      trailing: MoneyText(line.money('refundAmount'), style: context.text.bodyLarge),
+                    CopyOnHold(
+                      text: line.strOrNull('serialNo'),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
+                        subtitle: Text([
+                          'Qty ${formatQuantity(line.qty('quantity'))}',
+                          if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
+                          if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
+                        ].join(' · ')),
+                        trailing: MoneyText(line.money('refundAmount'), style: context.text.bodyLarge),
+                      ),
                     ),
                 ]),
               ),
@@ -344,15 +347,18 @@ class _ExchangeTakenCard extends ConsumerWidget {
       title: l10n.itemsTakenInstead,
       child: Column(children: [
         for (final line in exchange.objList('items'))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(line.str('itemName', l10n.item)),
-            subtitle: Text([
-              '${l10n.quantity} ${formatQuantity(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
-              if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
-              if (warranty && line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
-            ].join(' · ')),
-            trailing: MoneyText(line.money('total'), style: context.text.bodyLarge),
+          CopyOnHold(
+            text: line.strOrNull('serialNo'),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(line.str('itemName', l10n.item)),
+              subtitle: Text([
+                '${l10n.quantity} ${formatQuantity(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
+                if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
+                if (warranty && line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
+              ].join(' · ')),
+              trailing: MoneyText(line.money('total'), style: context.text.bodyLarge),
+            ),
           ),
         const Divider(),
         KeyValueRow(l10n.creditForReturn, formatMoney(row.money('totalRefundAmount'))),
@@ -846,15 +852,18 @@ class _ReturnLineCard extends StatelessWidget {
               if (serials.isNotEmpty)
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final serial in serials)
-                    FilterChip(
-                      label: Text(serial),
-                      selected: line.serials.contains(serial),
-                      onSelected: (selected) {
-                        if (selected && line.serials.length >= line.maxQty) return;
-                        selected ? line.serials.add(serial) : line.serials.remove(serial);
-                        line.quantity = line.serials.length.toDouble();
-                        onChanged();
-                      },
+                    CopyOnHold(
+                      text: serial,
+                      child: FilterChip(
+                        label: Text(serial),
+                        selected: line.serials.contains(serial),
+                        onSelected: (selected) {
+                          if (selected && line.serials.length >= line.maxQty) return;
+                          selected ? line.serials.add(serial) : line.serials.remove(serial);
+                          line.quantity = line.serials.length.toDouble();
+                          onChanged();
+                        },
+                      ),
                     ),
                 ])
               else
@@ -998,12 +1007,15 @@ class _ExchangeLineCard extends StatelessWidget {
               const SizedBox(height: Insets.sm),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final serial in line.serials)
-                  InputChip(
-                    label: Text(serial),
-                    onDeleted: () {
-                      line.setSerials(line.serials.where((s) => s != serial).toList());
-                      onChanged();
-                    },
+                  CopyOnHold(
+                    text: serial,
+                    child: InputChip(
+                      label: Text(serial),
+                      onDeleted: () {
+                        line.setSerials(line.serials.where((s) => s != serial).toList());
+                        onChanged();
+                      },
+                    ),
                   ),
               ]),
             ],

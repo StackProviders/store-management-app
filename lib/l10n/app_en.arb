@@ -5223,5 +5223,18 @@
   "feedbackTitleTooShort": "Write at least 5 letters",
   "feedbackNeedsInternet": "Sending needs the internet. What you wrote stays here; send it when you are online.",
   "errFeedbackOff": "Reports can't be sent right now. Try again later.",
-  "addMoreItems": "Add more items"
+  "addMoreItems": "Add more items",
+  "duplicateItem": "Duplicate",
+  "copyOfName": "{name} (copy)",
+  "@copyOfName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "copiedValue": "Copied: {value}",
+  "@copiedValue": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  }
 }

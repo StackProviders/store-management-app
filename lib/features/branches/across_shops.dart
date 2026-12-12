@@ -51,23 +51,26 @@ class OtherShopsResults extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(horizontal: Insets.lg),
         child: Column(children: [
           for (final row in serials)
-            ListTile(
-              leading: const Icon(AppIcons.qrCode),
-              title: Text('${row.str('serial')} · ${row.str('itemName')}'),
-              subtitle: Text([
-                shop(row),
-                if (row.objOrNull('memo') case final memo?)
-                  [
-                    memo.str('number'),
-                    formatDate(memo.date('date')),
-                    ?memo.strOrNull('customerName'),
-                    ?memo.strOrNull('customerPhone'),
-                    if (memo.moneyOrNull('price') case final price?) formatMoney(price),
-                  ].join(' · ')
-                else
-                  l10n.inStockHere,
-              ].join('\n')),
-              isThreeLine: row.objOrNull('memo') != null,
+            CopyOnHold(
+              text: row.str('serial'),
+              child: ListTile(
+                leading: const Icon(AppIcons.qrCode),
+                title: Text('${row.str('serial')} · ${row.str('itemName')}'),
+                subtitle: Text([
+                  shop(row),
+                  if (row.objOrNull('memo') case final memo?)
+                    [
+                      memo.str('number'),
+                      formatDate(memo.date('date')),
+                      ?memo.strOrNull('customerName'),
+                      ?memo.strOrNull('customerPhone'),
+                      if (memo.moneyOrNull('price') case final price?) formatMoney(price),
+                    ].join(' · ')
+                  else
+                    l10n.inStockHere,
+                ].join('\n')),
+                isThreeLine: row.objOrNull('memo') != null,
+              ),
             ),
           for (final row in items)
             ListTile(

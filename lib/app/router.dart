@@ -226,6 +226,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 _page(
                   'new',
                   (s) => ItemFormScreen(
+                    copyFromId: s.uri.queryParameters['copy'],
                     initialType: s.uri.queryParameters['type'] ?? 'product',
                     initialCode: s.uri.queryParameters['code'],
                     initialName: s.uri.queryParameters['name'],

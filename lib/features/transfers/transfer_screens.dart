@@ -365,7 +365,7 @@ class _LineCard extends ConsumerWidget {
             Wrap(
               spacing: Insets.xs,
               runSpacing: Insets.xs,
-              children: [for (final serial in line.serials) _SerialChip(serial: serial, state: _serialState(line, serial))],
+              children: [for (final serial in line.serials) CopyOnHold(text: serial, child: _SerialChip(serial: serial, state: _serialState(line, serial)))],
             ),
           ],
         ],
@@ -696,13 +696,16 @@ class _ReceiveFormState extends ConsumerState<_ReceiveForm> {
                         const SizedBox(height: Insets.sm),
                         if (line.serialTracked)
                           for (final serial in line.pendingSerials)
-                            CheckboxListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              value: _ticked[line.index]!.contains(serial),
-                              title: Text(serial),
-                              onChanged: (on) => setState(() => on == true ? _ticked[line.index]!.add(serial) : _ticked[line.index]!.remove(serial)),
+                            CopyOnHold(
+                              text: serial,
+                              child: CheckboxListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                controlAffinity: ListTileControlAffinity.leading,
+                                value: _ticked[line.index]!.contains(serial),
+                                title: Text(serial),
+                                onChanged: (on) => setState(() => on == true ? _ticked[line.index]!.add(serial) : _ticked[line.index]!.remove(serial)),
+                              ),
                             )
                         else
                           Align(

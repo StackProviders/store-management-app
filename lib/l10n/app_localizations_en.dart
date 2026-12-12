@@ -9674,4 +9674,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addMoreItems => 'Add more items';
+
+  @override
+  String get duplicateItem => 'Duplicate';
+
+  @override
+  String copyOfName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String copiedValue(String value) {
+    return 'Copied: $value';
+  }
 }

@@ -2780,5 +2780,8 @@
   "feedbackTitleTooShort": "অন্তত ৫ অক্ষর লিখুন",
   "feedbackNeedsInternet": "পাঠাতে ইন্টারনেট লাগবে। আপনার লেখা এখানেই আছে, ইন্টারনেট এলে পাঠান।",
   "errFeedbackOff": "এখন রিপোর্ট পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।",
-  "addMoreItems": "আরও পণ্য যোগ করুন"
+  "addMoreItems": "আরও পণ্য যোগ করুন",
+  "duplicateItem": "ডুপ্লিকেট",
+  "copyOfName": "{name} (কপি)",
+  "copiedValue": "কপি হয়েছে: {value}"
 }

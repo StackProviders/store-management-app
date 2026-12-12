@@ -599,7 +599,7 @@ class _CoverageCard extends StatelessWidget {
         ]),
         const Divider(height: Insets.lg),
         KeyValueRow(context.l10n.item, line.str('itemName')),
-        if (line.strOrNull('serialNo') != null) KeyValueRow(context.l10n.serialNo(line.str('serialNo')), null),
+        if (line.strOrNull('serialNo') != null) CopyOnHold(text: line.str('serialNo'), child: KeyValueRow(context.l10n.serialNo(line.str('serialNo')), null)),
         KeyValueRow(context.l10n.invoice, line.str('invoiceNumber')),
         KeyValueRow(context.l10n.sold, formatDate(line.date('invoiceDate'))),
         if (line.integer('warrantyDays') > 0)
@@ -828,7 +828,7 @@ class _ClaimDetail extends ConsumerWidget {
           trailing: StatusChip(status),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(claim.str('itemName'), style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            if (claim.strOrNull('serialNo') != null) Text(context.l10n.serialNo(claim.str('serialNo'))),
+            if (claim.strOrNull('serialNo') != null) CopyOnHold(text: claim.str('serialNo'), child: Text(context.l10n.serialNo(claim.str('serialNo')))),
             const SizedBox(height: Insets.sm),
             Text(claim.str('issue')),
             if (claim.strOrNull('accessories') != null) ...[
@@ -895,7 +895,7 @@ class _ClaimDetail extends ConsumerWidget {
               if (claim.strOrNull('replacementSerialNo') != null) ...[
                 const Divider(height: Insets.lg),
                 KeyValueRow(context.l10n.handedOver, formatDate(claim.date('handedOverAt'))),
-                KeyValueRow(context.l10n.serialNo(claim.str('replacementSerialNo')), null),
+                CopyOnHold(text: claim.str('replacementSerialNo'), child: KeyValueRow(context.l10n.serialNo(claim.str('replacementSerialNo')), null)),
                 if (claim.intOrNull('replacementWarrantyDays') != null)
                   KeyValueRow(
                     context.l10n.warranty,
