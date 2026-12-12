@@ -35,7 +35,7 @@ class HomeTile {
         'expense' => l10n.tileExpense,
         'report' => l10n.tileReport,
         'returns' => l10n.tileReturns,
-        'serial' => l10n.tileSerial,
+        'serial' => l10n.qaScanSell,
         'warranty' => l10n.tileWarranty,
         'quickSale' => l10n.moduleQuickSale,
         'loose' => l10n.moduleLoose,
@@ -77,7 +77,9 @@ class HomeTile {
     HomeTile('expense', AppIcons.expense, '/expenses', resource: 'expenses'),
     HomeTile('report', AppIcons.chart, '/reports', resource: 'report'),
     HomeTile('returns', AppIcons.returns, '/sales-returns', resource: 'sales', action: 'update'),
-    HomeTile('serial', AppIcons.barcode, '/warranty', resource: 'sales', module: 'warranty'),
+    // Scan & sell: a scanned serial puts its unit on a new sale. Finding an
+    // IMEI stays in More (Warranty checker).
+    HomeTile('serial', AppIcons.scan, '/pos?scan=1', resource: 'sales', action: 'create', module: 'serial'),
     HomeTile('warranty', AppIcons.warranty, '/warranty/claims', resource: 'warranty', module: 'warranty'),
     // Plan step 5: the shop types' own tiles.
     HomeTile('quickSale', AppIcons.bolt, '/pos', resource: 'sales', action: 'create', module: 'quickSale'),

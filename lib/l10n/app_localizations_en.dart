@@ -9671,4 +9671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errFeedbackOff =>
       'Reports can\'t be sent right now. Try again later.';
+
+  @override
+  String get addMoreItems => 'Add more items';
 }

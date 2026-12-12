@@ -135,8 +135,9 @@ void main() {
       expect(_tiles(_shop(type: ShopTypeId.other, modules: const {})), ['purchase', 'khata', 'stock', 'expense', 'report']);
     });
 
-    test('warranty switched off takes its tiles with it', () {
-      expect(_tiles(_shop(type: ShopTypeId.electronics, modules: {'serial'})), ['purchase', 'khata', 'stock', 'memo', 'expense']);
+    test('warranty switched off takes its tile with it; Scan & sell follows serial numbers', () {
+      expect(_tiles(_shop(type: ShopTypeId.electronics, modules: {'serial'})), ['purchase', 'khata', 'stock', 'serial', 'memo']);
+      expect(_tiles(_shop(type: ShopTypeId.electronics, modules: {'warranty'})), ['purchase', 'khata', 'stock', 'warranty', 'memo']);
     });
 
     test('staff see only what their role opens', () {
@@ -174,7 +175,7 @@ void main() {
     testWidgets('Home of a typed shop shows its tiles and আরও', (tester) async {
       await _pump(tester, const HomeScreen(), _shop(type: ShopTypeId.electronics, modules: {'serial', 'warranty'}));
       expect(find.text('What kind of shop is this?'), findsNothing);
-      for (final label in ['Buy stock', 'Dues book', 'Stock', 'Find IMEI', 'Warranty', 'More']) {
+      for (final label in ['Buy stock', 'Dues book', 'Stock', 'Scan & sell', 'Warranty', 'More']) {
         expect(find.text(label), findsWidgets, reason: label);
       }
     });

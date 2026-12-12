@@ -9441,4 +9441,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get errFeedbackOff =>
       'এখন রিপোর্ট পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get addMoreItems => 'আরও পণ্য যোগ করুন';
 }

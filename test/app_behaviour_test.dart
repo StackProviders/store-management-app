@@ -14,6 +14,7 @@ import 'package:store_management_app/core/utils/version.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/form_guard.dart';
 import 'package:store_management_app/core/widgets/hardware_scanner.dart';
+import 'package:store_management_app/core/widgets/qty_stepper.dart';
 import 'package:store_management_app/features/notifications/notifications_screen.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/features/sales/sales_list_screen.dart';
@@ -581,7 +582,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // One more ৳450 cable: 10% of ৳51,100.
-      final more = find.byIcon(AppIcons.add).last;
+      final more = find.descendant(of: find.byType(QtyStepper), matching: find.byIcon(AppIcons.add)).last;
       await tester.ensureVisible(more);
       await tester.pumpAndSettle();
       await tester.tap(more);

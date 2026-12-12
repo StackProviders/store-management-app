@@ -15991,6 +15991,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reports can\'t be sent right now. Try again later.'**
   String get errFeedbackOff;
+
+  /// No description provided for @addMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more items'**
+  String get addMoreItems;
 }
 
 class _AppLocalizationsDelegate

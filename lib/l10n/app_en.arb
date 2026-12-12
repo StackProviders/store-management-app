@@ -5222,5 +5222,6 @@
   "@feedbackSent": {"placeholders": {"number": {"type": "String"}}},
   "feedbackTitleTooShort": "Write at least 5 letters",
   "feedbackNeedsInternet": "Sending needs the internet. What you wrote stays here; send it when you are online.",
-  "errFeedbackOff": "Reports can't be sent right now. Try again later."
+  "errFeedbackOff": "Reports can't be sent right now. Try again later.",
+  "addMoreItems": "Add more items"
 }

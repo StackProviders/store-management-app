@@ -332,4 +332,27 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Add to cart'), findsOneWidget);
     });
   });
+
+  group('where to tap', () {
+    testWidgets('the tile under the cart opens the item list and then reads "Add more items"', (tester) async {
+      await _pump(tester);
+      expect(find.text('Add more items'), findsNothing);
+      await tester.ensureVisible(find.text('Add item'));
+      await tester.tap(find.text('Add item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Anker 33W Charger').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add item'), findsNothing);
+      expect(find.text('Add more items'), findsOneWidget);
+    });
+
+    testWidgets('the arrow on the customer card opens the customer list', (tester) async {
+      await _pump(tester);
+      expect(find.text('Customer'), findsNothing);
+      await tester.tap(find.byIcon(AppIcons.chevronRight));
+      await tester.pumpAndSettle();
+      expect(find.text('Customer'), findsOneWidget);
+    });
+  });
 }
