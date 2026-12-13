@@ -373,9 +373,10 @@ TextTheme _textTheme(Color ink, Color muted, Locale? locale) {
   );
 }
 
-ThemeData buildTheme(Brightness brightness, {Locale? locale}) {
+/// [paletteOverride] replaces the built-in palette (the tutorial-video screenshots use stronger hairlines).
+ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? paletteOverride}) {
   final isDark = brightness == Brightness.dark;
-  final palette = isDark ? AppPalette.dark : AppPalette.light;
+  final palette = paletteOverride ?? (isDark ? AppPalette.dark : AppPalette.light);
   final ink = isDark ? const Color(0xFFEDF4F1) : const Color(0xFF0E1A16);
   final primary = isDark ? const Color(0xFF34D399) : AppColors.brand;
 
