@@ -12,8 +12,8 @@ import 'package:store_management_app/app/shell.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/paged_list.dart';
-import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/features/items/item_form_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/features/parties/party_screens.dart';
@@ -284,7 +284,7 @@ void main() {
       router.go('/items');
       await settleApp(tester);
       expect(find.byType(ContextFab), findsNothing);
-      await tester.tap(find.byTooltip('Add item'));
+      await tester.tap(find.widgetWithText(HeaderAddButton, 'Add item'));
       await settleApp(tester);
       expect(find.byType(ItemFormScreen), findsOneWidget);
     });
@@ -295,7 +295,7 @@ void main() {
       await openTab(tester, 4);
       expect(fabLabel(tester), 'Add customer');
       // No add button in the header on a phone: the "+" is it.
-      expect(find.byTooltip('Add customer'), findsNothing);
+      expect(find.byType(HeaderAddButton), findsNothing);
 
       await tester.tap(find.text('Suppliers'));
       await settleApp(tester);

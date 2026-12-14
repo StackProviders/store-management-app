@@ -206,7 +206,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
           actions: [
             // Phones and tablets add from the shell's "+"; the desktop has none (NEXT_TASKS ১৪).
             if (context.isExpanded && (store?.can('items', 'create') ?? false)) ...[
-              TonalIconButton(tooltip: l10n.qaAddItem, icon: AppIcons.addItem, onPressed: () => context.push('/items/new')),
+              HeaderAddButton(label: l10n.qaAddItem, icon: AppIcons.addItem, onPressed: () => context.push('/items/new')),
               const SizedBox(width: Insets.sm),
             ],
             if (ref.watch(photoSearchProvider)) ...[

@@ -10,13 +10,14 @@ import '../core/widgets/common.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/store/store_screens.dart';
 import '../l10n/l10n.dart';
+import 'keyboard_shortcuts.dart';
 import 'menu.dart';
 import 'router.dart';
 import 'theme.dart';
 
 /// Pages that stand alone, without the sidebar: signing in, the lock and
 /// store picker, a blocked app.
-const _bare = {'', '/welcome', '/otp', '/lock', '/stores', '/blocked'};
+const barePages = {'', '/welcome', '/otp', '/lock', '/stores', '/blocked'};
 
 /// The desktop window: a grouped sidebar beside every page once the app is
 /// open in a store (docs/UI_UX.md §3, "Sidebar and split view").
@@ -61,15 +62,15 @@ class _AppFrameState extends ConsumerState<AppFrame> {
   void _routeChanged() {
     if (!mounted || _current() == _location) return;
     // The router can report its first page while it is itself being built,
-    // under this widget. Rebuilding an ancestor then is not allowed, so that
-    // change waits for the end of the frame.
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
+    // under this widget. Rebuilding an ancestor then is not allowed, so the
+    // change waits for the end of a frame. That includes the very first
+    // build at start, which runs outside a frame: a window reopened on a page
+    // otherwise came up without its sidebar.
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
         if (mounted) setState(() => _location = _current());
-      });
-      return;
-    }
-    setState(() => _location = _current());
+      })
+      ..scheduleFrame();
   }
 
   @override
@@ -78,7 +79,7 @@ class _AppFrameState extends ConsumerState<AppFrame> {
     // Read, not watched: a session that ends or starts moves the router (to
     // Welcome, to a store), and that route change rebuilds this.
     final ready = ref.read(sessionProvider).status == SessionStatus.ready;
-    if (!context.isExpanded || !ready || _bare.contains(_location.path)) return pages;
+    if (!context.isExpanded || !ready || barePages.contains(_location.path)) return pages;
     return Row(
       children: [
         SizedBox(width: Layout.sidebar, child: _Sidebar(location: _location, router: _router)),
@@ -141,6 +142,7 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                   height: 46,
                   icon: AppIcons.pos,
                   label: l10n.newSale,
+                  trailing: const KeyCap('F2', onHero: true),
                   onPressed: () => widget.router.push('/pos'),
                 ),
               ),
@@ -160,6 +162,10 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                     if (_isOpen(group, i, current))
                       for (final entry in group.entries) _NavLine(entry: entry, selected: entry == current, onTap: () => _go(entry.route)),
                   ],
+                  _ShortcutsLine(onTap: () {
+                    final context = widget.router.routerDelegate.navigatorKey.currentContext;
+                    if (context != null) showKeyboardShortcuts(context, canSell: canSell);
+                  }),
                 ],
               ),
             ),
@@ -266,6 +272,8 @@ class _SearchBox extends StatelessWidget {
                   style: context.text.bodyMedium?.copyWith(color: palette.subtle),
                 ),
               ),
+              const KeyCap('Ctrl K'),
+              const SizedBox(width: Insets.sm),
             ]),
           ),
         ),
@@ -310,6 +318,30 @@ class _GroupHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The list of keyboard shortcuts (F1), at the foot of the menu.
+class _ShortcutsLine extends StatelessWidget {
+  const _ShortcutsLine({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: Insets.sm),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radii.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.sm),
+            child: Row(children: [
+              Icon(AppIcons.keyboard, size: 18, color: context.palette.muted),
+              const SizedBox(width: Insets.md),
+              Expanded(child: Text(context.l10n.keyboardShortcuts, style: context.text.bodySmall?.copyWith(color: context.palette.muted))),
+              const KeyCap('F1'),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// One page in the sidebar. The open page's line is tinted with the brand,

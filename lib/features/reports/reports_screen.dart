@@ -274,7 +274,9 @@ class _ReportBody extends ConsumerWidget {
             ),
           ),
         LayoutBuilder(builder: (context, c) {
-          final w = (c.maxWidth - Insets.sm) / 2;
+          // Four to a row on a computer screen (the owner's pick, 2026-12-15).
+          final perRow = c.maxWidth >= Layout.split ? 4 : 2;
+          final w = (c.maxWidth - Insets.sm * (perRow - 1)) / perRow;
           return Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
             SizedBox(width: w, child: KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.money('revenue'))), caption: delta('revenue'))),
             if (canProfit)
@@ -323,7 +325,7 @@ class _ReportBody extends ConsumerWidget {
                         getTitlesWidget: (v, _) {
                           final i = v.toInt();
                           if (i < 0 || i >= trend.length) return const SizedBox.shrink();
-                          return Padding(padding: const EdgeInsets.only(top: 4), child: Text(trend[i].str('label'), style: context.text.labelSmall));
+                          return Padding(padding: const EdgeInsets.only(top: 4), child: Text(_periodLabel(trend[i]), style: context.text.labelSmall));
                         },
                       ),
                     ),
@@ -444,4 +446,13 @@ class _Breakdown extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// A chart period in the app's language: the server's `label` is English
+/// ("Dec 1"), its `key` the day (`2026-12-01`) or month (`2026-12`).
+String _periodLabel(Json point) {
+  final key = point.str('key', '');
+  final day = DateTime.tryParse(key.length == 7 ? '$key-01' : key);
+  if (day == null) return point.str('label');
+  return key.length == 7 ? formatMonth(day) : formatDateShort(day);
 }

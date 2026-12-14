@@ -947,14 +947,75 @@ class SettingsSwitchRow extends StatelessWidget {
   }
 }
 
+/// A tab's "add" in its header on a wide window, where the shell has no "+"
+/// at the bottom: with its words, so it is found at a glance (NEXT_TASKS ১৪,
+/// the owner's pick 2026-12-15).
+class HeaderAddButton extends StatelessWidget {
+  const HeaderAddButton({super.key, required this.label, required this.icon, required this.onPressed});
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: Insets.lg)),
+      );
+}
+
 /// Full-width primary action pinned above the keyboard/bottom inset.
-class BottomActionBar extends StatelessWidget {
+class BottomActionBar extends StatefulWidget {
   const BottomActionBar({super.key, required this.child, this.top});
   final Widget child;
   final Widget? top;
 
+  /// Ctrl+S (app/keyboard_shortcuts.dart): presses the main button of the
+  /// bar on the page in front, the last enabled filled one (its save). False
+  /// when that page has none, or a dialog is over it.
+  static bool pressMain() {
+    for (final bar in _BottomActionBarState._shown) {
+      if (!bar.mounted || !(ModalRoute.of(bar.context)?.isCurrent ?? false)) continue;
+      VoidCallback? press;
+      void visit(Element element) {
+        final widget = element.widget;
+        if (widget is FilledButton && widget.onPressed != null) press = widget.onPressed;
+        if (widget is GradientButton && widget.onPressed != null && !widget.loading) press = widget.onPressed;
+        element.visitChildren(visit);
+      }
+
+      bar.context.visitChildElements(visit);
+      if (press != null) {
+        press!();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  State<BottomActionBar> createState() => _BottomActionBarState();
+}
+
+class _BottomActionBarState extends State<BottomActionBar> {
+  static final _shown = <_BottomActionBarState>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _shown.add(this);
+  }
+
+  @override
+  void dispose() {
+    _shown.remove(this);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final top = widget.top;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.palette.card,
@@ -967,7 +1028,7 @@ class BottomActionBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md + 2, Insets.lg, Insets.md),
           // Primary actions span the full width (docs/UI_UX.md §2 touch targets).
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, child]),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, widget.child]),
         ),
       ),
     );

@@ -21,6 +21,7 @@ import '../features/auth/app_lock.dart';
 import '../features/home/getting_started.dart' show FirstTimeTips;
 import '../l10n/l10n.dart';
 import 'app_frame.dart';
+import 'keyboard_shortcuts.dart';
 import 'router.dart';
 import 'system_ui.dart';
 import 'theme.dart';
@@ -137,10 +138,10 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
       onGenerateTitle: (context) => context.l10n.appTitle,
       builder: (context, child) {
         _applyLanguage(context);
-        // The desktop sidebar frames every page, so it lives here, above
-        // the router, rather than in the tab shell.
+        // The desktop sidebar frames every page, and the keyboard's keys reach
+        // every page, so they live here, above the router, not in the tab shell.
         // A page's one-line tip, the first time it opens (plan step 6, ড২).
-        return AppSystemUi(child: OfflineBanner(child: FirstTimeTips(router: router, child: AppFrame(child: child ?? const SizedBox.shrink()))));
+        return AppSystemUi(child: OfflineBanner(child: FirstTimeTips(router: router, child: KeyboardShortcuts(router: router, child: AppFrame(child: child ?? const SizedBox.shrink())))));
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

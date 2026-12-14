@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 // English uses intl's built-in default locale, which needs no initialization.
 var _day = DateFormat('d MMM yyyy');
 var _dayShort = DateFormat('d MMM');
+var _month = DateFormat('MMM yyyy');
 var _dayTime = DateFormat('d MMM yyyy, h:mm a');
 var _time = DateFormat('h:mm a');
 final _isoDay = DateFormat('yyyy-MM-dd');
@@ -21,6 +22,7 @@ void setDateLanguage(String languageCode) {
   try {
     _day = DateFormat('d MMM yyyy', locale);
     _dayShort = DateFormat('d MMM', locale);
+    _month = DateFormat('MMM yyyy', locale);
     _dayTime = DateFormat('d MMM yyyy, h:mm a', locale);
     _time = DateFormat('h:mm a', locale);
     _dateLanguage = code;
@@ -31,6 +33,7 @@ void setDateLanguage(String languageCode) {
 
 String formatDate(DateTime? date) => date == null ? '—' : _day.format(date);
 String formatDateShort(DateTime? date) => date == null ? '—' : _dayShort.format(date);
+String formatMonth(DateTime? date) => date == null ? '—' : _month.format(date);
 String formatDateTime(DateTime? date) => date == null ? '—' : _dayTime.format(date);
 String formatTime(DateTime? date) => date == null ? '—' : _time.format(date);
 

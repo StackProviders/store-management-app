@@ -141,8 +141,8 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
           // Phones and tablets add from the shell's "+" at the bottom right;
           // the desktop has none, so the button lives up here.
           if (canCreate && context.isExpanded)
-            TonalIconButton(
-              tooltip: customers ? l10n.addCustomer : l10n.addSupplier,
+            HeaderAddButton(
+              label: customers ? l10n.addCustomer : l10n.addSupplier,
               icon: AppIcons.personAdd,
               onPressed: () => context.push('/parties/new?type=$_type'),
             ),

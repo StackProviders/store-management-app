@@ -5144,7 +5144,7 @@
   "setupStepCredit": "Sell on credit once",
   "gotIt": "Got it",
   "tipPresets": "Tick what your shop sells; set prices and stock later on each product.",
-  "tipItemForm": "Only the name is a must; price, stock and the rest can come later.",
+  "tipItemForm": "Only the name and the selling price are a must; stock and the rest can come later.",
   "tipPurchaseForm": "Pick the supplier, add what came in; stock goes up when you save.",
   "tipPaymentForm": "Pick the customer and the amount; it comes off their due.",
   "tipExpenseForm": "Rent, bills, tea: every taka spent here keeps the profit true.",
@@ -5269,5 +5269,9 @@
   "newItemQuickSave": "New item. Add its cost and it is saved to your Items too",
   "saveAndAddToCart": "Save and add to cart",
   "saveWithMoreDetails": "Save with more details",
-  "pressBackAgainToLeave": "Press back again to leave"
+  "pressBackAgainToLeave": "Press back again to leave",
+  "keyboardShortcuts": "Keyboard shortcuts",
+  "shortcutSave": "Save (the page's main button)",
+  "shortcutBack": "Back from a page",
+  "shortcutHelp": "This list"
 }

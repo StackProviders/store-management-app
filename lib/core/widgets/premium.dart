@@ -52,35 +52,75 @@ class Pressable extends StatefulWidget {
 class _PressableState extends State<Pressable> {
   bool _down = false;
 
+  /// Reached with the keyboard (Tab): a ring shows where Enter or Space
+  /// will press (the owner's pick, 2026-12-15). Never shown after a tap.
+  bool _focused = false;
+
   void _set(bool down) {
     if (_down != down && mounted) setState(() => _down = down);
+  }
+
+  void _tap() {
+    if (widget.haptic) HapticFeedback.selectionClick();
+    widget.onTap!();
   }
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null || widget.onLongPress != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: enabled ? (_) => _set(true) : null,
-      onTapUp: enabled ? (_) => _set(false) : null,
-      onTapCancel: enabled ? () => _set(false) : null,
-      onTap: widget.onTap == null
-          ? null
-          : () {
-              if (widget.haptic) HapticFeedback.selectionClick();
-              widget.onTap!();
-            },
-      onLongPress: widget.onLongPress == null
-          ? null
-          : () {
-              HapticFeedback.mediumImpact();
-              widget.onLongPress!();
-            },
-      child: AnimatedScale(
-        scale: _down ? widget.scale : 1,
-        duration: const Duration(milliseconds: 110),
-        curve: Curves.easeOut,
-        child: widget.child,
+    return FocusableActionDetector(
+      enabled: widget.onTap != null,
+      includeFocusSemantics: false,
+      mouseCursor: widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+      onShowFocusHighlight: (show) {
+        if (_focused != show) setState(() => _focused = show);
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+          _tap();
+          return null;
+        }),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: enabled ? (_) => _set(true) : null,
+        onTapUp: enabled ? (_) => _set(false) : null,
+        onTapCancel: enabled ? () => _set(false) : null,
+        onTap: widget.onTap == null ? null : _tap,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                widget.onLongPress!();
+              },
+        // Outside the child, so it shows on a filled button of any colour.
+        child: Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            AnimatedScale(
+              scale: _down ? widget.scale : 1,
+              duration: const Duration(milliseconds: 110),
+              curve: Curves.easeOut,
+              child: widget.child,
+            ),
+            if (_focused)
+              Positioned(
+                left: -4,
+                top: -4,
+                right: -4,
+                bottom: -4,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.md + 4),
+                      border: Border.all(color: context.colors.primary, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
