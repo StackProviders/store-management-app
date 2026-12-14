@@ -13,6 +13,7 @@ class AppPrefs {
     this.scanAutoZoom = false,
     this.language,
     this.hideCost = false,
+    this.voiceInput = true,
   });
 
   /// `ask` (choose each time), `a4` or `roll80` (80 mm receipt printer).
@@ -35,6 +36,9 @@ class AppPrefs {
   /// the owner's own phone shows it; turning it off asks for the app lock.
   final bool hideCost;
 
+  /// The mic on search and name boxes (NEXT_TASKS ২). Off hides every one.
+  final bool voiceInput;
+
   AppPrefs copyWith({
     String? invoiceFormat,
     bool? scanSound,
@@ -43,6 +47,7 @@ class AppPrefs {
     String? language,
     bool systemLanguage = false,
     bool? hideCost,
+    bool? voiceInput,
   }) =>
       AppPrefs(
         invoiceFormat: invoiceFormat ?? this.invoiceFormat,
@@ -51,6 +56,7 @@ class AppPrefs {
         scanAutoZoom: scanAutoZoom ?? this.scanAutoZoom,
         language: systemLanguage ? null : (language ?? this.language),
         hideCost: hideCost ?? this.hideCost,
+        voiceInput: voiceInput ?? this.voiceInput,
       );
 }
 
@@ -61,6 +67,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
   static const _kScanAutoZoom = 'pref.scanAutoZoom';
   static const _kLanguage = 'pref.language';
   static const _kHideCost = 'pref.hideCost';
+  static const _kVoiceInput = 'pref.voiceInput';
 
   @override
   AppPrefs build() {
@@ -72,6 +79,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
       scanAutoZoom: prefs.getBool(_kScanAutoZoom) ?? false,
       language: prefs.getString(_kLanguage),
       hideCost: prefs.getBool(_kHideCost) ?? false,
+      voiceInput: prefs.getBool(_kVoiceInput) ?? true,
     );
   }
 
@@ -103,6 +111,11 @@ class AppPrefsController extends Notifier<AppPrefs> {
     } else {
       await prefs.setString(_kLanguage, code);
     }
+  }
+
+  Future<void> setVoiceInput(bool on) async {
+    state = state.copyWith(voiceInput: on);
+    await ref.read(preferencesProvider).setBool(_kVoiceInput, on);
   }
 
   /// Callers ask for the app lock before turning it off ([confirmShowCost]).

@@ -9714,4 +9714,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get halfAmount => 'Half';
+
+  @override
+  String get voiceInputSetting => 'Voice input';
+
+  @override
+  String get voiceInputSettingHint => 'Show the mic on search and name boxes';
 }

@@ -5259,5 +5259,7 @@
   },
   "goodNoon": "Good afternoon",
   "goodNight": "Good evening",
-  "halfAmount": "Half"
+  "halfAmount": "Half",
+  "voiceInputSetting": "Voice input",
+  "voiceInputSettingHint": "Show the mic on search and name boxes"
 }

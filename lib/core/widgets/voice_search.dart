@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../app_prefs.dart';
+import '../utils/spoken_numbers.dart';
 import 'feedback.dart';
 
 /// Plan step 6 (answer ড৩): search by voice with the phone's own recognizer
@@ -27,12 +30,15 @@ Future<bool> _init() async => _ready ??= await _speech
     )
     .catchError((Object _) => false);
 
-class VoiceSearchButton extends StatelessWidget {
+/// Nothing at all when App settings turn voice off (NEXT_TASKS ২). Numbers
+/// said aloud arrive as digits ("পাঁচ ওয়াট" → "5 ওয়াট", NEXT_TASKS ৩).
+class VoiceSearchButton extends ConsumerWidget {
   const VoiceSearchButton({super.key, required this.onText});
   final ValueChanged<String> onText;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appPrefsProvider.select((p) => p.voiceInput))) return const SizedBox.shrink();
     return IconButton(
       tooltip: context.l10n.voiceSearch,
       icon: const Icon(AppIcons.mic),
@@ -43,7 +49,8 @@ class VoiceSearchButton extends StatelessWidget {
         }
         if (!context.mounted) return;
         final text = await showModalBottomSheet<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
-        if (text != null && text.trim().isNotEmpty) onText(text.trim());
+        final typed = spokenNumbersToDigits(text ?? '');
+        if (typed.isNotEmpty) onText(typed);
       },
     );
   }

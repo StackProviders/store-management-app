@@ -16057,6 +16057,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Half'**
   String get halfAmount;
+
+  /// No description provided for @voiceInputSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input'**
+  String get voiceInputSetting;
+
+  /// No description provided for @voiceInputSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the mic on search and name boxes'**
+  String get voiceInputSettingHint;
 }
 
 class _AppLocalizationsDelegate

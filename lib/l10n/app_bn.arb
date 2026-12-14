@@ -2790,5 +2790,7 @@
   "errNotEnoughAdvance": "কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ {amount} কাটা যাবে। আবার চেষ্টা করুন।",
   "goodNoon": "শুভ দুপুর",
   "goodNight": "শুভ রাত্রি",
-  "halfAmount": "অর্ধেক"
+  "halfAmount": "অর্ধেক",
+  "voiceInputSetting": "ভয়েস দিয়ে লেখা",
+  "voiceInputSettingHint": "খোঁজা আর নামের ঘরে মাইক বাটন দেখাবে"
 }

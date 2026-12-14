@@ -9484,4 +9484,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get halfAmount => 'অর্ধেক';
+
+  @override
+  String get voiceInputSetting => 'ভয়েস দিয়ে লেখা';
+
+  @override
+  String get voiceInputSettingHint => 'খোঁজা আর নামের ঘরে মাইক বাটন দেখাবে';
 }

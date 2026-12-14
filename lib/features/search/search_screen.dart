@@ -16,6 +16,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart' show ListRowCard;
 import '../../core/widgets/scanner.dart';
+import '../../core/widgets/voice_search.dart';
 import '../../l10n/l10n.dart';
 import '../branches/across_shops.dart' show OtherShopsResults;
 import '../items/items_screen.dart' show ItemTile;
@@ -228,6 +229,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               onPressed: () {
                 _controller.clear();
                 _changed('');
+              },
+            )
+          else
+            VoiceSearchButton(
+              onText: (text) {
+                _controller.text = text;
+                _changed(text);
               },
             ),
           if (ref.watch(itemScanProvider)) IconButton(tooltip: l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),

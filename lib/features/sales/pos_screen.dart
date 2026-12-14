@@ -38,6 +38,7 @@ import '../../core/widgets/qty_stepper.dart';
 import '../../core/widgets/scan_feedback.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
+import '../../core/widgets/voice_search.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
 import '../items/shop_modules.dart' show QuickSaleGrid, askLooseQuantity, expiredItemIdsProvider;
@@ -599,6 +600,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 autofocus: line == null && !focusPrice,
                 textCapitalization: TextCapitalization.words,
                 validator: requiredText,
+                suffix: VoiceSearchButton(onText: (text) => nameController.text = text),
               ),
               // What the shop already sells under this name, in either
               // script ("ফ্যান" finds "Fan"): the real item counts its stock.

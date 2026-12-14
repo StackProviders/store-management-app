@@ -584,6 +584,14 @@ class AppSettingsScreen extends ConsumerWidget {
                 value: prefs.scanAutoZoom,
                 onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
               ),
+              SettingsSwitchRow(
+                icon: AppIcons.mic,
+                iconColor: context.status.info,
+                title: l10n.voiceInputSetting,
+                subtitle: l10n.voiceInputSettingHint,
+                value: prefs.voiceInput,
+                onChanged: (v) => ref.read(appPrefsProvider.notifier).setVoiceInput(v),
+              ),
             ],
           ),
           SettingsSection(
