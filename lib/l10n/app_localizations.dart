@@ -16015,6 +16015,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied: {value}'**
   String copiedValue(String value);
+
+  /// No description provided for @advanceAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance on account: {amount}'**
+  String advanceAvailable(String amount);
+
+  /// No description provided for @payFromAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay this bill from the advance'**
+  String get payFromAdvance;
+
+  /// No description provided for @fromAdvanceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} comes off the advance, {left} stays'**
+  String fromAdvanceHelp(String used, String left);
+
+  /// No description provided for @errNotEnoughAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} of the customer\'s advance can be used now. Try again.'**
+  String errNotEnoughAdvance(String amount);
 }
 
 class _AppLocalizationsDelegate

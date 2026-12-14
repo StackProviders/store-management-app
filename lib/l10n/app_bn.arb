@@ -2783,5 +2783,9 @@
   "addMoreItems": "আরও পণ্য যোগ করুন",
   "duplicateItem": "ডুপ্লিকেট",
   "copyOfName": "{name} (কপি)",
-  "copiedValue": "কপি হয়েছে: {value}"
+  "copiedValue": "কপি হয়েছে: {value}",
+  "advanceAvailable": "অগ্রিম আছে {amount}",
+  "payFromAdvance": "এই বিল অগ্রিম থেকে কাটুন",
+  "fromAdvanceHelp": "অগ্রিম থেকে {used} কাটা হবে, {left} অগ্রিম থাকবে",
+  "errNotEnoughAdvance": "কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ {amount} কাটা যাবে। আবার চেষ্টা করুন।"
 }

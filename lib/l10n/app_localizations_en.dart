@@ -9687,4 +9687,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String copiedValue(String value) {
     return 'Copied: $value';
   }
+
+  @override
+  String advanceAvailable(String amount) {
+    return 'Advance on account: $amount';
+  }
+
+  @override
+  String get payFromAdvance => 'Pay this bill from the advance';
+
+  @override
+  String fromAdvanceHelp(String used, String left) {
+    return '$used comes off the advance, $left stays';
+  }
+
+  @override
+  String errNotEnoughAdvance(String amount) {
+    return 'Only $amount of the customer\'s advance can be used now. Try again.';
+  }
 }

@@ -32,6 +32,7 @@ import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/hardware_scanner.dart';
+import '../../core/widgets/party_balance.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/qty_stepper.dart';
 import '../../core/widgets/scan_feedback.dart';
@@ -888,6 +889,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? imageUrl,
     DateTime? dueDate,
     String? creditPhone,
+    Money fromAdvance = 0,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty)
@@ -916,6 +918,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         'discount': jsonNumber(_discountAmount),
         'paymentMethod': method,
         'receivedAmount': jsonNumber(received),
+        // Paid from the customer's advance, besides what was taken (NEXT_TASKS ০খ).
+        if (fromAdvance > 0) 'useAdvance': jsonNumber(fromAdvance),
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
         'imageUrl': ?imageUrl,
         // UTC on the wire, chosen in the store's timezone. Always sent on an
@@ -957,13 +961,21 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Asked before the sheet opens, so the switch is there from the first
     // frame rather than appearing under the cashier's thumb.
     final smsOffered = _party != null && await smsAvailable(ref, kind: 'sale_due', phone: _party!.phone);
+    // What the customer's advance can pay (NEXT_TASKS ০খ). Online only: the
+    // phone cannot know offline what is left of it.
+    final advance = !_isEdit && _party != null && _party!.inAdvance && ref.read(onlineProvider).value != false
+        ? await _usableAdvance(_party!.id)
+        : 0.0;
     if (!mounted) return;
     final result = await showModalBottomSheet<CheckoutResult>(
       context: context,
       isScrollControlled: true,
       builder: (_) => CheckoutSheet(
         total: _total,
-        initialReceived: _editReceived ?? _total,
+        advance: advance,
+        advanceHeld: _party?.inAdvance == true ? _party!.due.abs() : 0,
+        // The advance pays first; the rest is what to take.
+        initialReceived: _editReceived ?? roundMoney(_total - math.min(advance, _total)),
         initialMethod: _editMethod ?? 'cash',
         initialNotes: _editNotes ?? '',
         hasParty: _party != null,
@@ -992,9 +1004,21 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         imageUrl: result.imageUrl,
         dueDate: result.dueDate,
         creditPhone: _party != null ? result.creditPhone : null,
+        fromAdvance: result.fromAdvance,
       ),
       sendSms: result.sendSms,
     );
+  }
+
+  /// `GET /parties/:id/advance`, fresh: nothing when it cannot be read, so
+  /// the bill is simply taken as before.
+  Future<Money> _usableAdvance(String partyId) async {
+    try {
+      final json = await ref.read(apiClientProvider).getJson('/parties/$partyId/advance', cache: false);
+      return roundMoney((json['usable'] as num?)?.toDouble() ?? 0);
+    } on Object {
+      return 0;
+    }
   }
 
   Future<void> _submit(Map<String, dynamic> body, {bool sendSms = false}) async {
@@ -1051,7 +1075,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Who to text about it, read before the cart is cleared. A walk-in with
     // no saved customer has nobody to text.
     final customer = _party;
-    final received = (body['receivedAmount'] as num?)?.toDouble() ?? 0;
+    // Paid from the advance is paid, for the message too.
+    final received = ((body['receivedAmount'] as num?)?.toDouble() ?? 0) + ((body['useAdvance'] as num?)?.toDouble() ?? 0);
     // The sale is on the server: the cart, its draft and its number are done.
     _memoNumber = null;
     _reset();
@@ -1761,9 +1786,13 @@ class _CustomerCardState extends State<_CustomerCard> {
                 ),
             ]),
             title: Text(party?.name ?? context.l10n.walkInCustomer, style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(party == null
-                ? context.l10n.tapToChooseCustomer
-                : [?party.phone, if (party.balance != 0) context.l10n.dueAmount(formatMoney(party.balance))].join(' · ')),
+            subtitle: party == null
+                ? Text(context.l10n.tapToChooseCustomer)
+                : Row(children: [
+                    if (party.phone != null) Flexible(child: Text(party.phone!, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    if (party.phone != null && (party.hasDue || party.inAdvance)) const Text(' · '),
+                    Flexible(child: PartyBalance(party, inline: true)),
+                  ]),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (party != null)
                 IconButton(tooltip: context.l10n.removeCustomer, icon: const Icon(AppIcons.close), onPressed: widget.onClear)
@@ -2193,8 +2222,12 @@ class CheckoutResult {
     this.sendSms = false,
     this.creditName,
     this.creditPhone,
+    this.fromAdvance = 0,
   });
   final Money received;
+
+  /// Paid from the customer's advance, besides [received] (NEXT_TASKS ০খ).
+  final Money fromAdvance;
   final String method;
   final String? notes;
   final String? imageUrl;
@@ -2218,6 +2251,8 @@ class CheckoutSheet extends StatefulWidget {
   const CheckoutSheet({
     super.key,
     required this.total,
+    this.advance = 0,
+    this.advanceHeld,
     required this.initialReceived,
     required this.initialMethod,
     required this.initialNotes,
@@ -2230,6 +2265,14 @@ class CheckoutSheet extends StatefulWidget {
     this.initialPhone = '',
   });
   final Money total;
+
+  /// How much of the customer's advance can pay this bill (NEXT_TASKS ০খ);
+  /// above zero, the sheet offers it, switched on.
+  final Money advance;
+
+  /// All the advance the customer's balance holds, usable or not: what
+  /// "stays" is read from it. Defaults to [advance].
+  final Money? advanceHeld;
   final Money initialReceived;
   final String initialMethod;
   final String initialNotes;
@@ -2279,6 +2322,13 @@ class CheckoutSheetState extends State<CheckoutSheet> {
 
   Money get _receivedValue => parseMoney(_received.text);
 
+  /// The customer paid ahead for this: on unless the cashier turns it off.
+  late bool _useAdvance = widget.advance > 0;
+  Money get _fromAdvance => _useAdvance ? math.min(widget.advance, widget.total) : 0;
+
+  /// What is left to take once the advance has paid its part.
+  Money get _toTake => roundMoney(widget.total - _fromAdvance);
+
   String? get _creditNameError => widget.needsName && _creditName.text.trim().isEmpty ? context.l10n.creditNameNeeded : null;
   String? get _creditPhoneError => widget.needsPhone && normalizeBdMobile(_creditPhone.text) == null ? context.l10n.invalidMobileNumber : null;
 
@@ -2292,8 +2342,9 @@ class CheckoutSheetState extends State<CheckoutSheet> {
   @override
   Widget build(BuildContext context) {
     final received = _receivedValue;
-    final change = roundMoney(received - widget.total);
-    final due = roundMoney(widget.total - received);
+    final toTake = _toTake;
+    final change = roundMoney(received - toTake);
+    final due = roundMoney(toTake - received);
     return Padding(
       padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(context).bottom + Insets.lg),
       child: SingleChildScrollView(
@@ -2312,6 +2363,18 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                 MoneyText(widget.total, style: context.text.headlineSmall?.copyWith(color: Colors.white), weight: FontWeight.w800),
               ]),
             ),
+            if (widget.advance > 0) ...[
+              const SizedBox(height: Insets.md),
+              _AdvanceCard(
+                held: math.max(widget.advanceHeld ?? 0, widget.advance),
+                used: _fromAdvance,
+                on: _useAdvance,
+                onChanged: (v) => setState(() {
+                  _useAdvance = v;
+                  _received.text = moneyInputText(_toTake);
+                }),
+              ),
+            ],
             const SizedBox(height: Insets.lg),
             ChoiceChips<String>(
               options: paymentMethods,
@@ -2324,9 +2387,9 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             MoneyField(controller: _received, label: context.l10n.amountReceived, onChanged: (_) => setState(() {})),
             const SizedBox(height: Insets.sm),
             Wrap(spacing: Insets.sm, children: [
-              ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = moneyInputText(widget.total))),
+              ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = moneyInputText(toTake))),
               for (final note in [500, 1000, 2000, 5000])
-                if (note >= widget.total) ActionChip(label: Text(formatMoney(note)), onPressed: () => setState(() => _received.text = '$note')),
+                if (note >= toTake) ActionChip(label: Text(formatMoney(note)), onPressed: () => setState(() => _received.text = '$note')),
               ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _received.text = '0')),
             ]),
             const SizedBox(height: Insets.md),
@@ -2429,7 +2492,8 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                 Navigator.pop(
                   context,
                   CheckoutResult(
-                    received: received.clamp(0, widget.total),
+                    received: received.clamp(0, toTake),
+                    fromAdvance: _fromAdvance,
                     method: _method,
                     notes: _notes.text,
                     imageUrl: _photos.isEmpty ? null : _photos.first,
@@ -2445,6 +2509,40 @@ class CheckoutSheetState extends State<CheckoutSheet> {
               label: context.l10n.completeSale,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Pay this bill from the advance" (NEXT_TASKS ০খ): what the customer paid
+/// ahead, and once switched on, what comes off it and what stays.
+class _AdvanceCard extends StatelessWidget {
+  const _AdvanceCard({required this.held, required this.used, required this.on, required this.onChanged});
+  final Money held;
+  final Money used;
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tone = context.status.success;
+    return Material(
+      color: tone.withValues(alpha: 0.08),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.md),
+        side: BorderSide(color: tone.withValues(alpha: 0.35)),
+      ),
+      child: SwitchListTile.adaptive(
+        value: on,
+        onChanged: onChanged,
+        secondary: Icon(AppIcons.wallet, color: tone),
+        title: Text(l10n.payFromAdvance, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        subtitle: Text(
+          on ? l10n.fromAdvanceHelp(formatMoney(used), formatMoney(roundMoney(held - used))) : l10n.advanceAvailable(formatMoney(held)),
+          style: context.text.bodySmall,
         ),
       ),
     );

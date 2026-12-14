@@ -23,6 +23,7 @@ import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
+import '../../core/widgets/party_balance.dart';
 import '../../l10n/l10n.dart';
 import '../branches/all_shops.dart' show CustomerDueAcrossCard;
 import '../sales/sale_modules.dart' show PartySitesCard;
@@ -398,8 +399,6 @@ class PartyTile extends ConsumerWidget {
       );
 
   Widget _tile(BuildContext context, VoidCallback onLongPress) {
-    final owes = party.hasDue;
-    final balanceColor = owes ? (party.isCustomer ? context.status.warning : context.status.danger) : context.status.success;
     return AppListRow(
       onLongPress: onLongPress,
       onTap: () => context.push('/parties/${party.id}'),
@@ -413,23 +412,7 @@ class PartyTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: party.hasDue || party.inAdvance
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      MoneyText(party.due.abs(), style: context.text.titleSmall?.copyWith(color: balanceColor), weight: FontWeight.w800),
-                      Text(
-                        owes ? (party.isCustomer ? context.l10n.toCollect : context.l10n.toPay) : context.l10n.advance,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.labelSmall?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  )
-                : Text(context.l10n.settled, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelMedium?.copyWith(color: context.palette.subtle)),
-          ),
+          Flexible(child: PartyBalance(party, showSettled: true)),
           if (party.phone != null) ...[
             const SizedBox(width: Insets.sm),
             Tooltip(

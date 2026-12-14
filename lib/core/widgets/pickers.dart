@@ -18,6 +18,7 @@ import '../utils/stock.dart';
 import '../visual_search/visual_search.dart';
 import 'common.dart';
 import 'paged_list.dart';
+import 'party_balance.dart';
 import 'scanner.dart';
 
 /// Search parties on the server; optional "add new" that returns the created party.
@@ -84,7 +85,7 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
               leading: AppAvatar(imageUrl: party.image, label: party.name, size: 40),
               title: Text(party.name),
               subtitle: Text(party.phone ?? humanize(party.type)),
-              trailing: party.balance == 0 ? null : MoneyText(party.balance.abs(), style: context.text.bodyMedium, colored: false),
+              trailing: party.hasDue || party.inAdvance ? PartyBalance(party) : null,
               onTap: () => Navigator.pop(context, party),
             ),
           ),

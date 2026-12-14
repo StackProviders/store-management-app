@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../l10n/l10n.dart';
+import '../utils/money.dart';
 
 /// Every failure the UI can see. Built from the server's
 /// `{ error: { code, message, details } }` envelope or from transport errors.
@@ -119,6 +120,8 @@ String? _memoRuleMessage(String code, Object? details) => switch (code) {
       'FEEDBACK_OFF' => currentL10n.errFeedbackOff,
       // Cancelling and cash close (4গ).
       'NO_ACCOUNT_FOR_ADVANCE' => currentL10n.errNoAccountForAdvance,
+      // A bill paid from the customer's advance for more than it holds now (NEXT_TASKS ০খ).
+      'NOT_ENOUGH_ADVANCE' => currentL10n.errNotEnoughAdvance(formatMoney(details is Map ? (details['usable'] as num? ?? 0) : 0)),
       'KEPT_MORE_THAN_COUNTED' => currentL10n.cashKeptTooMuch,
       'NOTES_DO_NOT_ADD_UP' => currentL10n.errNotesDoNotAddUp,
       'OPENING_NEEDED' => currentL10n.errOpeningNeeded,

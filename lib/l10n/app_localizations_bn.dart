@@ -9457,4 +9457,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String copiedValue(String value) {
     return 'কপি হয়েছে: $value';
   }
+
+  @override
+  String advanceAvailable(String amount) {
+    return 'অগ্রিম আছে $amount';
+  }
+
+  @override
+  String get payFromAdvance => 'এই বিল অগ্রিম থেকে কাটুন';
+
+  @override
+  String fromAdvanceHelp(String used, String left) {
+    return 'অগ্রিম থেকে $used কাটা হবে, $left অগ্রিম থাকবে';
+  }
+
+  @override
+  String errNotEnoughAdvance(String amount) {
+    return 'কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ $amount কাটা যাবে। আবার চেষ্টা করুন।';
+  }
 }

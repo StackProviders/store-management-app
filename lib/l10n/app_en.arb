@@ -5236,5 +5236,25 @@
     "placeholders": {
       "value": {"type": "String"}
     }
+  },
+  "advanceAvailable": "Advance on account: {amount}",
+  "@advanceAvailable": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "payFromAdvance": "Pay this bill from the advance",
+  "fromAdvanceHelp": "{used} comes off the advance, {left} stays",
+  "@fromAdvanceHelp": {
+    "placeholders": {
+      "used": {"type": "String"},
+      "left": {"type": "String"}
+    }
+  },
+  "errNotEnoughAdvance": "Only {amount} of the customer's advance can be used now. Try again.",
+  "@errNotEnoughAdvance": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
   }
 }
