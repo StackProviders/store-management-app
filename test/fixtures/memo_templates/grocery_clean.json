@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "key": "grocery_clean",
+  "name": {
+    "bn": "মুদি পরিষ্কার",
+    "en": "Grocery clean"
+  },
+  "description": {
+    "bn": "উপরে রঙের দাগ, মাঝখানে নাম, দাগের টেবিল",
+    "en": "A colour bar, the name centred, a ruled table"
+  },
+  "ink": "#1F4E79",
+  "frame": "top_bar",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "center"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "inline"
+    },
+    {
+      "type": "items",
+      "style": "rules"
+    },
+    {
+      "type": "summary"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

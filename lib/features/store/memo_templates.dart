@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -30,12 +33,10 @@ class MemoTemplateChoice {
   final String descriptionBn;
   final String descriptionEn;
 
-  /// The drawing; null for classic, and for a file this app can't draw
-  /// (which then prints as classic, and the picker leaves it out).
+  /// The drawing; null for a file this app can't draw (the picker leaves it
+  /// out, and such a store prints with the memo pad).
   final MemoTemplate? template;
   final bool recommended;
-
-  bool get isClassic => key == classicTemplate;
 
   String name(bool bangla) => bangla ? nameBn : nameEn;
   String description(bool bangla) => bangla ? descriptionBn : descriptionEn;
@@ -54,10 +55,6 @@ class MemoTemplateChoice {
       recommended: json.boolean('recommended'),
     );
   }
-
-  /// Classic, when the list can't be fetched (offline): the one choice that
-  /// needs nothing from the server.
-  static const classic = MemoTemplateChoice(key: classicTemplate, nameBn: 'ক্লাসিক', nameEn: 'Classic');
 }
 
 /// The designs this store may pick, with the one it uses now among them.
@@ -67,7 +64,7 @@ final memoTemplateChoicesProvider = FutureProvider.autoDispose<List<MemoTemplate
   final rows = await ref.read(apiClientProvider).getList('/invoice-settings/templates');
   return [
     for (final choice in rows.map(MemoTemplateChoice.fromJson))
-      if (choice.isClassic || choice.template != null) choice,
+      if (choice.template != null) choice,
   ];
 });
 
@@ -316,6 +313,111 @@ class MemoTemplatePickerScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The memo as it prints now, drawn again a moment after each change: the
+/// settings screen's live preview (NEXT_TASKS §৬, round 3). One page as
+/// tall as the memo; tap to open it full size.
+class LiveMemoPreview extends StatefulWidget {
+  const LiveMemoPreview({super.key, required this.invoice, required this.settings, required this.template, this.onTap});
+
+  final Json invoice;
+  final InvoiceSettings settings;
+  final MemoTemplate template;
+  final VoidCallback? onTap;
+
+  @override
+  State<LiveMemoPreview> createState() => _LiveMemoPreviewState();
+}
+
+class _LiveMemoPreviewState extends State<LiveMemoPreview> {
+  Uint8List? _image;
+  Object? _error;
+  Timer? _wait;
+  int _run = 0;
+  bool _drawing = false;
+
+  static String _fingerprint(LiveMemoPreview w) => jsonEncode([w.invoice, w.settings.toJson(), w.template.key]);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_run == 0) unawaited(_draw());
+  }
+
+  @override
+  void didUpdateWidget(LiveMemoPreview old) {
+    super.didUpdateWidget(old);
+    if (_fingerprint(old) == _fingerprint(widget)) return;
+    // Typing in a box changes it on every key: draw once the typing pauses.
+    _wait?.cancel();
+    _wait = Timer(const Duration(milliseconds: 450), () => unawaited(_draw()));
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _draw() async {
+    final run = ++_run;
+    final pixels = math.min(MediaQuery.sizeOf(context).width, 560) * MediaQuery.devicePixelRatioOf(context) * 1.5;
+    setState(() => _drawing = true);
+    try {
+      final pages = await rasterMemo(
+        buildInvoicePdf(widget.invoice, settings: widget.settings, template: widget.template, fit: true),
+        dpi: (pixels / InvoiceFormat.a5.page.width * 72).clamp(110.0, 300.0),
+        pages: 1,
+      );
+      if (!mounted || run != _run) return;
+      setState(() {
+        _image = pages.firstOrNull;
+        _error = null;
+        _drawing = false;
+      });
+    } catch (error) {
+      if (!mounted || run != _run) return;
+      setState(() {
+        _error = error;
+        _drawing = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _image;
+    return Semantics(
+      button: widget.onTap != null,
+      label: context.l10n.memoPreview,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Stack(children: [
+          Positioned.fill(
+            child: image != null
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(Insets.md),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 10)],
+                      ),
+                      child: Image.memory(image, fit: BoxFit.fitWidth, gaplessPlayback: true, filterQuality: FilterQuality.medium),
+                    ),
+                  )
+                : Center(
+                    child: _error != null
+                        ? ErrorView(error: _error!, compact: true, onRetry: () => unawaited(_draw()))
+                        : const CircularProgressIndicator(),
+                  ),
+          ),
+          if (_drawing && image != null)
+            const Positioned(top: Insets.sm, right: Insets.sm, child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+        ]),
       ),
     );
   }

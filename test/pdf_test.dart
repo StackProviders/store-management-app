@@ -227,10 +227,27 @@ void main() {
       }
     });
 
-    testWidgets('an English invoice with Latin names is all vector text', (tester) async {
+    testWidgets('an English receipt with Latin names is all vector text', (tester) async {
+      // Sheet memos draw their serif headings as pictures (memo templates);
+      // a roll receipt has none, so Latin text stays text.
       _useLanguage('en');
-      final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a4), 'invoice_a4_en');
+      final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.roll80), 'invoice_roll80_en_vector');
       expect(_images(pdf), 0);
+    });
+
+    testWidgets('a sheet memo without a design prints with the memo pad (no classic)', (tester) async {
+      _useLanguage('en');
+      final none = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a5), 'invoice_a5_fallback');
+      final memoPad = await _build(
+        tester,
+        () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a5, template: _template('memo_pad')),
+        'invoice_a5_memo_pad',
+      );
+      expect(none.length, memoPad.length);
+      // The app's copy of the memo pad is the server's file.
+      expect(fallbackMemoTemplate.key, 'memo_pad');
+      expect(jsonEncode(jsonDecode(File('test/fixtures/memo_templates/memo_pad.json').readAsStringSync())),
+          jsonEncode(jsonDecode(File('lib/core/pdf/fallback_template.dart').readAsStringSync().split("r'''")[1].split("'''")[0])));
     });
 
     testWidgets('every paper renders, in both languages', (tester) async {

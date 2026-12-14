@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "key": "rod_bill",
+  "name": {
+    "bn": "রড-সিমেন্ট বিল",
+    "en": "Rod & cement bill"
+  },
+  "description": {
+    "bn": "অফিসের বিলের ধাঁচ: ডানে মেমোর ঘর, ক্রেতা আর পরিশোধের দুই কার্ড, মোট= জমা= বাকী=",
+    "en": "An office bill: the memo box on the right, customer and payment cards, total = paid = due"
+  },
+  "ink": "#1E5631",
+  "frame": "top_bar",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "left"
+    },
+    {
+      "type": "contacts"
+    },
+    {
+      "type": "customer",
+      "style": "boxes"
+    },
+    {
+      "type": "items",
+      "style": "grid",
+      "tintRate": true
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

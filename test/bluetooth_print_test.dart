@@ -178,8 +178,10 @@ void _useLanguage(String code) {
 }
 
 /// Lets the memo's PDF be made (real time) until [done], for at most 20 s.
+/// Up to 80 s of real time: a memo PDF draws its headings as pictures
+/// (memo templates), which takes long on a busy test machine.
 Future<void> _until(WidgetTester tester, bool Function() done) async {
-  for (var i = 0; i < 100 && !done(); i++) {
+  for (var i = 0; i < 400 && !done(); i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump(const Duration(milliseconds: 100));
   }

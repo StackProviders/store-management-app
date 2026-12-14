@@ -9856,10 +9856,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'What prints above the items. A box left empty prints nothing.';
 
   @override
-  String get memoClassicHeaderNote =>
-      'The classic design prints only the first number and the address.';
-
-  @override
   String get memoTopLine => 'Line above the name';
 
   @override
@@ -9948,10 +9944,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not offered any more; shops already using it keep it.';
 
   @override
-  String get adminTemplateClassicNote =>
-      'Every shop can always go back to classic.';
-
-  @override
   String get adminTemplateFile => 'Template file';
 
   @override
@@ -9993,4 +9985,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutHelp => 'This list';
+
+  @override
+  String get memoLogoSection => 'Logo';
+
+  @override
+  String get memoLogoHelp =>
+      'The shop\'s logo on every memo. Changing it here changes the shop\'s logo too.';
+
+  @override
+  String get memoShowLogo => 'Show the logo on memos';
+
+  @override
+  String get memoLogoPosition => 'Where the logo sits';
+
+  @override
+  String get memoLogoLeft => 'Left';
+
+  @override
+  String get memoLogoCenter => 'Above the name';
+
+  @override
+  String get memoLogoRight => 'Right';
+
+  @override
+  String get memoLivePreviewHint =>
+      'A sample sale with your settings as they are now. Tap it to see it full size.';
 }

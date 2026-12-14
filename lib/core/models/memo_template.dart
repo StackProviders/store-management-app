@@ -14,6 +14,18 @@ enum MemoLanguage {
   static MemoLanguage parse(String? wire) => values.firstWhere((l) => l.wire == wire, orElse: () => app);
 }
 
+/// Where the shop's logo sits in a memo's heading (NEXT_TASKS §৬, round 3).
+enum MemoLogoPosition {
+  left('left'),
+  center('center'),
+  right('right');
+
+  const MemoLogoPosition(this.wire);
+  final String wire;
+
+  static MemoLogoPosition parse(String? wire) => values.firstWhere((p) => p.wire == wire, orElse: () => left);
+}
+
 enum MemoFrame { none, single, double, topBar }
 
 enum MemoBlockType { header, contacts, memoLine, customer, items, summary, signatures, warrantyCard, notes }
@@ -88,7 +100,7 @@ class MemoTemplate {
   static const _items = {'grid', 'warranty', 'rules'};
 
   /// The file, or null when it says anything this app can't draw (a newer
-  /// format, block, style or option): such a memo prints as classic rather
+  /// format, block, style or option): such a memo prints with the memo pad rather
   /// than with a part missing.
   static MemoTemplate? tryParse(Object? value) {
     if (value is! Map) return null;

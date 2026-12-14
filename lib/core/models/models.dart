@@ -547,6 +547,9 @@ enum InvoicePaper { a4, a5, roll80, roll58 }
 enum InvoiceDocumentTitle { invoice, cashMemo, both }
 
 /// The layout from before templates, drawn from the app's own code.
+/// The stored [InvoiceSettings.template] of a store that never chose one.
+/// The classic layout it named is gone (NEXT_TASKS §৬, the owner,
+/// 2026-12-15): the server sends such a store its kind of shop's default.
 const classicTemplate = 'classic';
 
 /// One number on the memo and the services it takes, shown as logos beside it.
@@ -582,6 +585,7 @@ class InvoiceSettings {
     this.storePhone = '',
     this.storeAddress = '',
     this.showLogo = true,
+    this.logoPosition = MemoLogoPosition.left,
     this.showCustomerPhone = true,
     this.showCustomerAddress = true,
     this.showBarcode = true,
@@ -611,6 +615,9 @@ class InvoiceSettings {
   final String storeAddress;
 
   final bool showLogo;
+
+  /// Where the logo sits in the heading: left of the name, above it, or right.
+  final MemoLogoPosition logoPosition;
   final bool showCustomerPhone;
   final bool showCustomerAddress;
   final bool showBarcode;
@@ -625,8 +632,8 @@ class InvoiceSettings {
   final String footerNote;
   final String termsNote;
 
-  /// The memo template's key (`classic`, a built-in or one uploaded from
-  /// the console); its design is [StoreContext.invoiceTemplate].
+  /// The memo template's key (a built-in or one uploaded from the console);
+  /// its design is [StoreContext.invoiceTemplate].
   final String template;
 
   /// The memo's own words in the phone's language, or always one.
@@ -637,7 +644,7 @@ class InvoiceSettings {
 
   /// The numbers the templates print, in order; empty falls back to
   /// [storePhone]. Saving them also writes the first to [storePhone], for
-  /// the classic layout and older apps.
+  /// the roll receipt and older apps.
   final List<InvoicePhone> phones;
 
   /// A line above the name (বিসমিল্লাহির রাহমানির রাহিম).
@@ -676,6 +683,7 @@ class InvoiceSettings {
         storePhone: json.str('storePhone', ''),
         storeAddress: json.str('storeAddress', ''),
         showLogo: json.boolean('showLogo', true),
+        logoPosition: MemoLogoPosition.parse(json.strOrNull('logoPosition')),
         showCustomerPhone: json.boolean('showCustomerPhone', true),
         showCustomerAddress: json.boolean('showCustomerAddress', true),
         showBarcode: json.boolean('showBarcode', true),
@@ -716,6 +724,7 @@ class InvoiceSettings {
         'storePhone': storePhone,
         'storeAddress': storeAddress,
         'showLogo': showLogo,
+        'logoPosition': logoPosition.wire,
         'showCustomerPhone': showCustomerPhone,
         'showCustomerAddress': showCustomerAddress,
         'showBarcode': showBarcode,
@@ -744,6 +753,7 @@ class InvoiceSettings {
     String? storePhone,
     String? storeAddress,
     bool? showLogo,
+    MemoLogoPosition? logoPosition,
     bool? showCustomerPhone,
     bool? showCustomerAddress,
     bool? showBarcode,
@@ -771,6 +781,7 @@ class InvoiceSettings {
         storePhone: storePhone ?? this.storePhone,
         storeAddress: storeAddress ?? this.storeAddress,
         showLogo: showLogo ?? this.showLogo,
+        logoPosition: logoPosition ?? this.logoPosition,
         showCustomerPhone: showCustomerPhone ?? this.showCustomerPhone,
         showCustomerAddress: showCustomerAddress ?? this.showCustomerAddress,
         showBarcode: showBarcode ?? this.showBarcode,
@@ -888,7 +899,7 @@ class StoreContext {
   final InvoiceSettings invoiceSettings;
 
   /// The design [InvoiceSettings.template] names, sent with the context so a
-  /// memo prints offline. Null draws classic: the classic template itself,
+  /// memo prints offline. Null prints the memo pad ([fallbackMemoTemplate]):
   /// an older server, or a file this app can't draw.
   final MemoTemplate? invoiceTemplate;
 

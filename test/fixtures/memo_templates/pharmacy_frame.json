@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "key": "pharmacy_frame",
+  "name": {
+    "bn": "ফার্মেসি ফ্রেম",
+    "en": "Pharmacy frame"
+  },
+  "description": {
+    "bn": "দুই দাগের ফ্রেম, মাঝখানে নাম, মোট= জমা= বাকী=",
+    "en": "A double frame, the name centred, total = paid = due"
+  },
+  "ink": "#00695C",
+  "frame": "double",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "center"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "grid"
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

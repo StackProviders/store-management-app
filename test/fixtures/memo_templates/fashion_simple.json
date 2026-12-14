@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "key": "fashion_simple",
+  "name": {
+    "bn": "ফ্যাশন সহজ",
+    "en": "Fashion simple"
+  },
+  "description": {
+    "bn": "ছোট আর পরিষ্কার, এক লাইনে ক্রেতা",
+    "en": "Small and clean, the customer on one line"
+  },
+  "ink": "#7A4E2D",
+  "frame": "none",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "split"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "inline"
+    },
+    {
+      "type": "items",
+      "style": "rules"
+    },
+    {
+      "type": "summary"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "key": "grocery_khata",
+  "name": {
+    "bn": "মুদি খাতা মেমো",
+    "en": "Grocery ledger memo"
+  },
+  "description": {
+    "bn": "বড় নাম, পাশে খাড়া \"ক্যাশ মেমো\", দরের কলামে হালকা রং",
+    "en": "A big name, the title standing at the side, the rate column tinted"
+  },
+  "ink": "#8A5A00",
+  "frame": "single",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "banner"
+    },
+    {
+      "type": "memo_line",
+      "title": false
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "grid",
+      "tintRate": true
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

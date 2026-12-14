@@ -5317,7 +5317,6 @@
   "memoInkHelp": "A dark ink prints well on black-and-white printers too.",
   "memoHeaderSection": "Memo heading",
   "memoHeaderHelp": "What prints above the items. A box left empty prints nothing.",
-  "memoClassicHeaderNote": "The classic design prints only the first number and the address.",
   "memoTopLine": "Line above the name",
   "memoTopLineHint": "e.g. Bismillahir Rahmanir Rahim",
   "memoProprietor": "Proprietor",
@@ -5346,7 +5345,6 @@
   "adminTemplateDefaultHelp": "Each kind has one; ticking it here takes it from the other template. Shops that exist keep their design.",
   "adminTemplateHide": "Hide from shops",
   "adminTemplateHideHelp": "Not offered any more; shops already using it keep it.",
-  "adminTemplateClassicNote": "Every shop can always go back to classic.",
   "adminTemplateFile": "Template file",
   "adminTemplateFileHelp": "Paste the file's text. The format: docs/mobile-api/INVOICE_TEMPLATES.md in the server.",
   "adminTemplatePaste": "Paste",
@@ -5359,5 +5357,13 @@
   "keyboardShortcuts": "Keyboard shortcuts",
   "shortcutSave": "Save (the page's main button)",
   "shortcutBack": "Back from a page",
-  "shortcutHelp": "This list"
+  "shortcutHelp": "This list",
+  "memoLogoSection": "Logo",
+  "memoLogoHelp": "The shop's logo on every memo. Changing it here changes the shop's logo too.",
+  "memoShowLogo": "Show the logo on memos",
+  "memoLogoPosition": "Where the logo sits",
+  "memoLogoLeft": "Left",
+  "memoLogoCenter": "Above the name",
+  "memoLogoRight": "Right",
+  "memoLivePreviewHint": "A sample sale with your settings as they are now. Tap it to see it full size."
 }

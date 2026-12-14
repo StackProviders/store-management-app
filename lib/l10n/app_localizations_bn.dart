@@ -9624,10 +9624,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'পণ্যের তালিকার উপরে যা ছাপা হয়। কোনো ঘর খালি রাখলে সেখানে কিছু ছাপা হয় না।';
 
   @override
-  String get memoClassicHeaderNote =>
-      'ক্লাসিক নকশায় শুধু প্রথম নম্বর আর ঠিকানা ছাপা হয়।';
-
-  @override
   String get memoTopLine => 'নামের উপরের লাইন';
 
   @override
@@ -9717,9 +9713,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'আর কেউ বাছতে পারবে না; যারা এখন ব্যবহার করছে তাদেরটা থাকবে।';
 
   @override
-  String get adminTemplateClassicNote => 'ক্লাসিকে সব দোকান সবসময় ফিরতে পারে।';
-
-  @override
   String get adminTemplateFile => 'টেমপ্লেট ফাইল';
 
   @override
@@ -9761,4 +9754,30 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get shortcutHelp => 'এই তালিকা';
+
+  @override
+  String get memoLogoSection => 'লোগো';
+
+  @override
+  String get memoLogoHelp =>
+      'প্রতিটা মেমোয় দোকানের লোগো। এখানে বদলালে দোকানের লোগোও বদলায়।';
+
+  @override
+  String get memoShowLogo => 'মেমোয় লোগো দেখান';
+
+  @override
+  String get memoLogoPosition => 'লোগোর জায়গা';
+
+  @override
+  String get memoLogoLeft => 'বাঁয়ে';
+
+  @override
+  String get memoLogoCenter => 'নামের উপরে';
+
+  @override
+  String get memoLogoRight => 'ডানে';
+
+  @override
+  String get memoLivePreviewHint =>
+      'নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে। চাপ দিলে বড় করে দেখাবে।';
 }

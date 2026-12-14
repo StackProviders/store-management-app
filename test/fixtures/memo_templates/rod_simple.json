@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "key": "rod_simple",
+  "name": {
+    "bn": "রড-সিমেন্ট সহজ",
+    "en": "Rod & cement simple"
+  },
+  "description": {
+    "bn": "কম কালির সহজ বিল: বাঁয়ে দোকান, ডানে নম্বর, দাগের টেবিল",
+    "en": "A plain bill that saves ink: shop left, numbers right, ruled table"
+  },
+  "ink": "#5B3A29",
+  "frame": "single",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "split"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "rules"
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

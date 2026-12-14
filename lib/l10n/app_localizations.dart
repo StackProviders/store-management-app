@@ -16310,12 +16310,6 @@ abstract class AppLocalizations {
   /// **'What prints above the items. A box left empty prints nothing.'**
   String get memoHeaderHelp;
 
-  /// No description provided for @memoClassicHeaderNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The classic design prints only the first number and the address.'**
-  String get memoClassicHeaderNote;
-
   /// No description provided for @memoTopLine.
   ///
   /// In en, this message translates to:
@@ -16478,12 +16472,6 @@ abstract class AppLocalizations {
   /// **'Not offered any more; shops already using it keep it.'**
   String get adminTemplateHideHelp;
 
-  /// No description provided for @adminTemplateClassicNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Every shop can always go back to classic.'**
-  String get adminTemplateClassicNote;
-
   /// No description provided for @adminTemplateFile.
   ///
   /// In en, this message translates to:
@@ -16561,6 +16549,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This list'**
   String get shortcutHelp;
+
+  /// No description provided for @memoLogoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get memoLogoSection;
+
+  /// No description provided for @memoLogoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s logo on every memo. Changing it here changes the shop\'s logo too.'**
+  String get memoLogoHelp;
+
+  /// No description provided for @memoShowLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the logo on memos'**
+  String get memoShowLogo;
+
+  /// No description provided for @memoLogoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the logo sits'**
+  String get memoLogoPosition;
+
+  /// No description provided for @memoLogoLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get memoLogoLeft;
+
+  /// No description provided for @memoLogoCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the name'**
+  String get memoLogoCenter;
+
+  /// No description provided for @memoLogoRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get memoLogoRight;
+
+  /// No description provided for @memoLivePreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A sample sale with your settings as they are now. Tap it to see it full size.'**
+  String get memoLivePreviewHint;
 }
 
 class _AppLocalizationsDelegate

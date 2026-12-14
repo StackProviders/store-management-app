@@ -341,6 +341,18 @@ class _Blocks {
     );
   }
 
+  MemoLogoPosition get _logoAt => s.logoPosition;
+
+  /// [name] with [logo] where the owner put it: before it, above it, or after.
+  pw.Widget _withLogo(pw.Widget? logo, pw.Widget name, {double gap = 8, pw.CrossAxisAlignment above = pw.CrossAxisAlignment.center}) {
+    if (logo == null) return name;
+    return switch (_logoAt) {
+      MemoLogoPosition.left => pw.Row(children: [logo, pw.SizedBox(width: gap * t.k), pw.Expanded(child: name)]),
+      MemoLogoPosition.right => pw.Row(children: [pw.Expanded(child: name), pw.SizedBox(width: gap * t.k), logo]),
+      MemoLogoPosition.center => pw.Column(crossAxisAlignment: above, children: [logo, pw.SizedBox(height: 3 * t.k), name]),
+    };
+  }
+
   pw.Widget _rule({double width = 0.7}) => pw.Container(height: width, color: t.ink);
 
   pw.Widget _doubleRule() => pw.Column(children: [
@@ -424,14 +436,27 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        pw.SizedBox(width: side, child: pw.Align(alignment: pw.Alignment.centerLeft, child: _framedLogo(round: true))),
+        // The logo in the left column, or the right one (the numbers then
+        // move left), or above the name in the middle.
+        pw.SizedBox(
+          width: side,
+          child: _logoAt == MemoLogoPosition.right
+              ? _contactsColumn()
+              : pw.Align(alignment: pw.Alignment.centerLeft, child: _logoAt == MemoLogoPosition.left ? _framedLogo(round: true) : null),
+        ),
         pw.Expanded(
           child: pw.Column(children: [
+            if (_logoAt == MemoLogoPosition.center && logo != null) ...[_framedLogo(round: true)!, pw.SizedBox(height: 3 * t.k)],
             _name(23, 174),
             if (_proprietor.isNotEmpty) kit.text('— ${l10n.pdfProprietor(_proprietor)} —', size: t.small, color: t.ink, align: pw.TextAlign.center),
           ]),
         ),
-        pw.SizedBox(width: side, child: _contactsColumn()),
+        pw.SizedBox(
+          width: side,
+          child: _logoAt == MemoLogoPosition.right
+              ? pw.Align(alignment: pw.Alignment.centerRight, child: _framedLogo(round: true))
+              : _contactsColumn(),
+        ),
       ]),
       if (band.isNotEmpty) ...[
         pw.SizedBox(height: 5 * t.k),
@@ -454,14 +479,17 @@ class _Blocks {
     return [
       ..._topLine(after: 7),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 8 * t.k)],
         pw.Expanded(
-          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            _name(19, logo == null ? 222 : 168, align: pw.TextAlign.left),
-            if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
-            if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
-            if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
-          ]),
+          child: _withLogo(
+            framed,
+            above: pw.CrossAxisAlignment.start,
+            pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 222 : 168, align: pw.TextAlign.left),
+              if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
+              if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
+              if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
+            ]),
+          ),
         ),
         pw.SizedBox(width: 10 * t.k),
         pw.SizedBox(
@@ -490,13 +518,15 @@ class _Blocks {
       _doubleRule(),
       pw.SizedBox(height: 5 * t.k),
       pw.Row(mainAxisAlignment: pw.MainAxisAlignment.center, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 10 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 10 * t.k)],
         pw.Flexible(
           child: pw.Column(children: [
-            _name(23, logo == null ? 360 : 300),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(23, logo == null || _logoAt == MemoLogoPosition.center ? 360 : 300),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink, align: pw.TextAlign.center),
           ]),
         ),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 10 * t.k), framed],
       ]),
       if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small, color: t.ink, align: pw.TextAlign.center),
       if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted, align: pw.TextAlign.center),
@@ -514,16 +544,18 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 8 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 8 * t.k)],
         pw.Expanded(
           child: pw.Column(children: [
-            _name(25, logo == null ? 320 : 266),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(25, logo == null || _logoAt == MemoLogoPosition.center ? 320 : 266),
             if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.body, color: t.ink, align: pw.TextAlign.center),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, align: pw.TextAlign.center),
             pw.SizedBox(height: 3 * t.k),
             pw.Center(child: _contactsWrap(align: pw.WrapAlignment.center)),
           ]),
         ),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 8 * t.k), framed],
         pw.SizedBox(width: 8 * t.k),
         pw.Container(
           padding: pw.EdgeInsets.symmetric(horizontal: 3 * t.k, vertical: 8 * t.k),
@@ -544,10 +576,11 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 7 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 7 * t.k)],
         pw.Expanded(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            _name(19, logo == null ? 250 : 206, align: pw.TextAlign.left),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 250 : 206, align: pw.TextAlign.left),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
             if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
             if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
@@ -555,6 +588,7 @@ class _Blocks {
         ),
         pw.SizedBox(width: 8 * t.k),
         _contactsColumn(align: pw.CrossAxisAlignment.end),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 7 * t.k), framed],
       ]),
       pw.SizedBox(height: 4 * t.k),
       _rule(width: 1),

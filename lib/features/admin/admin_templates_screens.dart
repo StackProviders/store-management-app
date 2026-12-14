@@ -47,10 +47,10 @@ class AdminTemplate {
   final String descriptionBn;
   final String descriptionEn;
 
-  /// The file as the server keeps it; null for classic.
+  /// The file as the server keeps it.
   final Json? spec;
 
-  /// The file as this app draws it; null for classic, or a file this app
+  /// The file as this app draws it; null for a file this app
   /// version can't draw.
   final MemoTemplate? template;
   final bool builtIn;
@@ -59,12 +59,11 @@ class AdminTemplate {
   final bool hidden;
   final int? storesUsing;
 
-  bool get isClassic => key == classicTemplate;
   String name(bool bangla) => bangla ? nameBn : nameEn;
   String description(bool bangla) => bangla ? descriptionBn : descriptionEn;
 
   factory AdminTemplate.fromJson(Json json) {
-    final key = json.str('key', classicTemplate);
+    final key = json.str('key');
     final name = json.obj('name');
     final description = json.obj('description');
     final spec = json['spec'];
@@ -228,7 +227,7 @@ class _AdminTemplateDetailScreenState extends ConsumerState<AdminTemplateDetailS
   Future<void> _save(AdminTemplate row) async {
     final shopTypes = _shopTypes ?? row.shopTypes;
     final body = <String, Object?>{
-      if (_shopTypes != null && !row.isClassic) 'shopTypes': shopTypes.toList(),
+      if (_shopTypes != null) 'shopTypes': shopTypes.toList(),
       // A default must be a kind that sees the template.
       if (_defaultFor != null || _shopTypes != null) 'defaultFor': (_defaultFor ?? row.defaultFor).where(shopTypes.contains).toList(),
       if (_hidden != null) 'hidden': _hidden,
@@ -297,7 +296,7 @@ class _AdminTemplateDetailScreenState extends ConsumerState<AdminTemplateDetailS
                 if (row.description(bangla).isNotEmpty) Text(row.description(bangla), style: context.text.bodyMedium),
                 const SizedBox(height: Insets.sm),
                 if (row.storesUsing != null) Text(l10n.adminTemplateStoresUsing(formatNumber(row.storesUsing!)), style: context.text.bodySmall),
-                if (!row.isClassic && row.template == null)
+                if (row.template == null)
                   Text(l10n.adminTemplateNotDrawable, style: context.text.bodySmall?.copyWith(color: context.status.danger)),
                 TextButton.icon(
                   icon: const Icon(AppIcons.visible),
@@ -309,10 +308,7 @@ class _AdminTemplateDetailScreenState extends ConsumerState<AdminTemplateDetailS
           ]),
         ),
         _section(context, l10n.adminTemplateShopTypes, [
-          if (row.isClassic)
-            Text(l10n.adminTemplateClassicNote, style: context.text.bodySmall)
-          else
-            _TypeChips(selected: shopTypes, onChanged: (next) => setState(() => _shopTypes = next)),
+          _TypeChips(selected: shopTypes, onChanged: (next) => setState(() => _shopTypes = next)),
         ]),
         _section(context, l10n.adminTemplateDefaultFor, [
           Text(l10n.adminTemplateDefaultHelp, style: context.text.bodySmall),
@@ -323,8 +319,7 @@ class _AdminTemplateDetailScreenState extends ConsumerState<AdminTemplateDetailS
             onChanged: (next) => setState(() => _defaultFor = next),
           ),
         ]),
-        if (!row.isClassic)
-          SettingsSection(children: [
+        SettingsSection(children: [
             SettingsSwitchRow(
               icon: AppIcons.visible,
               iconColor: context.palette.muted,
