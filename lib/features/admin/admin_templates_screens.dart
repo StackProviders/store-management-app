@@ -201,6 +201,7 @@ class _TypeChips extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(spacing: Insets.sm, runSpacing: Insets.xs, children: [
         for (final type in ShopCatalog.types)
           FilterChip(
+            showCheckmark: true,
             label: Text(type.name(context.l10n)),
             selected: selected.contains(type.id.name),
             onSelected: onChanged == null || (only != null && !only!.contains(type.id.name))

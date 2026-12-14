@@ -34,8 +34,9 @@ class PdfKit {
   /// them match the Bangla.
   static const _serifFamily = 'NotoSerifBengali';
 
-  /// Raster scale: 4 px per point ≈ 288 dpi, sharp on laser and thermal printers.
-  static const _scale = 4.0;
+  /// Raster scale: 6 px per point ≈ 432 dpi, sharp on printers and when a
+  /// PDF is zoomed in on a phone.
+  static const _scale = 6.0;
 
   static Future<(pw.Font, pw.Font, pw.Font)>? _fonts;
 

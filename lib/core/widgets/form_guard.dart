@@ -20,8 +20,12 @@ mixin UnsavedChangesGuard<T extends StatefulWidget> on State<T> {
   /// What the form would save right now (any JSON-encodable value).
   Object? formFingerprint();
 
-  /// Records the current values as "unchanged".
-  void rememberPristine() => _pristine = _encode();
+  /// Records the current values as "unchanged". A screen that stays open
+  /// after saving calls it again, and from then on tracks new changes.
+  void rememberPristine() {
+    _pristine = _encode();
+    _saved = false;
+  }
 
   /// The next pop leaves without asking.
   void markSaved() => _saved = true;

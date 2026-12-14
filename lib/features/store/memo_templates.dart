@@ -141,9 +141,16 @@ class _MemoPreviewScreenState extends State<MemoPreviewScreen> {
   InvoiceFormat _format = InvoiceFormat.a5;
   late Future<List<Uint8List>> _pages = _draw();
 
-  Future<List<Uint8List>> _draw() => rasterMemo(
-        buildInvoicePdf(widget.invoice, format: _format, settings: widget.settings, template: widget.template),
-      );
+  /// Sharp on this screen with room to zoom: the page drawn at one and a
+  /// half times the screen's own pixels.
+  Future<List<Uint8List>> _draw() {
+    final pixels = MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context) * 1.5;
+    final dpi = (pixels / _format.page.width * 72).clamp(150.0, 320.0);
+    return rasterMemo(
+      buildInvoicePdf(widget.invoice, format: _format, settings: widget.settings, template: widget.template),
+      dpi: dpi,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,9 +191,13 @@ class _MemoPreviewScreenState extends State<MemoPreviewScreen> {
                     for (final page in pages)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Insets.md),
+                        // Paper is white: the PDF has no background of its own.
                         child: DecoratedBox(
-                          decoration: BoxDecoration(boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 8)]),
-                          child: Image.memory(page, fit: BoxFit.fitWidth, semanticLabel: l10n.memoPreview),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 8)],
+                          ),
+                          child: Image.memory(page, fit: BoxFit.fitWidth, filterQuality: FilterQuality.medium, semanticLabel: l10n.memoPreview),
                         ),
                       ),
                   ],
@@ -216,7 +227,7 @@ class MemoThumbnail extends StatefulWidget {
 class _MemoThumbnailState extends State<MemoThumbnail> {
   late final Future<List<Uint8List>> _page = rasterMemo(
     buildInvoicePdf(widget.invoice, settings: widget.settings, template: widget.template),
-    dpi: 48,
+    dpi: 96,
     pages: 1,
   );
 

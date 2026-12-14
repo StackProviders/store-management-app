@@ -274,6 +274,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   Widget _phoneRow(BuildContext context, _PhoneDraft phone, bool canEdit) {
     final l10n = context.l10n;
     Widget service(String label, bool value, void Function(bool) set) => FilterChip(
+          showCheckmark: true,
           label: Text(label),
           selected: value,
           onSelected: canEdit ? (on) => setState(() => set(on)) : null,

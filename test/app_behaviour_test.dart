@@ -253,6 +253,22 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
+  testWidgets('a form that stays open after saving still sees the next change', (tester) async {
+    // Invoice, SMS and notification settings save and stay on the screen.
+    await tester.pumpWidget(const MaterialApp(home: _GuardedForm()));
+    final form = tester.state<_GuardedFormState>(find.byType(_GuardedForm));
+    await tester.enterText(find.byType(TextField), 'first');
+    expect(form.hasUnsavedChanges, isTrue);
+
+    form
+      ..markSaved()
+      ..rememberPristine();
+    expect(form.hasUnsavedChanges, isFalse);
+
+    await tester.enterText(find.byType(TextField), 'second');
+    expect(form.hasUnsavedChanges, isTrue);
+  });
+
   group('sales search looks beyond the default period', () {
     /// Settle the tree, then drain the bare timers flutter_animate uses for
     /// entrance delays — they outlive pumpAndSettle and fail the test's

@@ -381,7 +381,8 @@ void main() {
         template: 'memo_pad',
         showContactIcons: false,
         phones: [InvoicePhone('01711-223344', whatsapp: true, bkash: true)],
-        facebook: 'rahimelectronics',
+        facebook: 'https://www.facebook.com/rahimelectronics/',
+        website: 'rahim.com.bd',
       );
       final pdf = await _build(
         tester,
