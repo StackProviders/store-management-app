@@ -479,6 +479,7 @@ void main() {
       expect(paymentMethodNeedsReference('rocket'), isTrue);
       expect(paymentMethodLogo('nogod'), 'assets/payment/nagad.png');
       expect(paymentMethodLogo('nagad'), 'assets/payment/nagad.png');
+      expect(paymentMethodLogo('bkash'), 'assets/payment/bkash.png');
       expect(paymentMethodLogo('cash'), isNull);
       expect(paymentMethodNeedsReference('cash'), isFalse);
     });

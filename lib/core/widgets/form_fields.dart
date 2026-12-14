@@ -883,6 +883,7 @@ IconData paymentMethodIcon(String method) {
 /// The brand's own mark for a method, where the app has it (assets/payment/SOURCES.md).
 String? paymentMethodLogo(String method) => switch (normalizePaymentMethod(method)) {
       'nogod' => 'assets/payment/nagad.png',
+      'bkash' => 'assets/payment/bkash.png',
       _ => null,
     };
 

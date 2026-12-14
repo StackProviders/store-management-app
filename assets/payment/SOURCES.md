@@ -7,7 +7,7 @@ with the owner's permission on 2026-12-14. They stay the brands' trademarks.
 | File | Brand | Source |
 |---|---|---|
 | nagad.png | Nagad | https://nagad.com.bd/_nuxt/icons/icon_64x64.f451ed.png (64×64 PNG, 5,466 bytes) |
+| bkash.png | bKash | https://merchantdemo.sandbox.bka.sh/resource/img/bkash_small_oVDqli_1796212638133.png (32×32 PNG, 2,052 bytes), bKash's own demo merchant site. bkash.com refuses automated downloads; this is the same mark the owner chose. |
 
-bKash: the site refuses automated downloads, so its chip keeps the app's
-own icon until the file is added here. Bangla QR: no official file was
-found; its chip keeps the QR icon (owner's choice).
+Bangla QR: no official file was found; its chip keeps the QR icon (owner's
+choice).
