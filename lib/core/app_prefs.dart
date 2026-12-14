@@ -8,6 +8,7 @@ import 'providers.dart';
 class AppPrefs {
   const AppPrefs({
     this.invoiceFormat = 'ask',
+    this.invoiceFormatChosen = false,
     this.scanSound = true,
     this.scanVibrate = true,
     this.scanAutoZoom = false,
@@ -18,6 +19,10 @@ class AppPrefs {
 
   /// `ask` (choose each time), `a4` or `roll80` (80 mm receipt printer).
   final String invoiceFormat;
+
+  /// The paper was set on this phone (in App settings, or by the one-time
+  /// question at the first print). Until then the first memo asks.
+  final bool invoiceFormatChosen;
   final bool scanSound;
   final bool scanVibrate;
 
@@ -51,6 +56,7 @@ class AppPrefs {
   }) =>
       AppPrefs(
         invoiceFormat: invoiceFormat ?? this.invoiceFormat,
+        invoiceFormatChosen: invoiceFormat != null || invoiceFormatChosen,
         scanSound: scanSound ?? this.scanSound,
         scanVibrate: scanVibrate ?? this.scanVibrate,
         scanAutoZoom: scanAutoZoom ?? this.scanAutoZoom,
@@ -74,6 +80,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
     final prefs = ref.read(preferencesProvider);
     return AppPrefs(
       invoiceFormat: prefs.getString(_kInvoice) ?? 'ask',
+      invoiceFormatChosen: prefs.containsKey(_kInvoice),
       scanSound: prefs.getBool(_kScanSound) ?? true,
       scanVibrate: prefs.getBool(_kScanVibrate) ?? true,
       scanAutoZoom: prefs.getBool(_kScanAutoZoom) ?? false,

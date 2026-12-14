@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/utils/print_language.dart';
 import 'app_localizations.dart';
 import 'app_localizations_bn.dart';
 import 'app_localizations_bn_numerals.dart';
@@ -30,6 +31,13 @@ AppLocalizations _current = lookupAppLocalizations(const Locale('en'));
 /// The strings for helpers that have no BuildContext (status chip labels,
 /// payment method names). The app updates it whenever the locale changes;
 /// widgets should prefer `context.l10n` so they rebuild on a language switch.
-AppLocalizations get currentL10n => _banglaNumerals(_current);
+///
+/// While a memo is drawn in its own language ([inPrintLanguage]) the code
+/// drawing it gets that language's strings instead.
+AppLocalizations get currentL10n {
+  final memo = printLanguage;
+  if (memo != null) return _banglaNumerals(lookupAppLocalizations(Locale(memo == 'bn' ? 'bn' : 'en')));
+  return _banglaNumerals(_current);
+}
 
 void setCurrentL10n(AppLocalizations value) => _current = value;

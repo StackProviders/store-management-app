@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "key": "boutique",
+  "name": { "bn": "বুটিক", "en": "Boutique" },
+  "description": { "bn": "কাপড় আর জুতার দোকানের জন্য: মাঝখানে নাম, হালকা ফ্রেম, বদলের নিয়ম নিচে", "en": "For clothes and shoes: centred name, light frame, the exchange rule at the bottom" },
+  "ink": "#6B2D5C",
+  "frame": "single",
+  "blocks": [
+    { "type": "header", "style": "center" },
+    { "type": "memo_line" },
+    { "type": "customer", "style": "inline" },
+    { "type": "items", "style": "rules" },
+    { "type": "summary" },
+    { "type": "signatures" },
+    { "type": "notes" }
+  ]
+}

@@ -16171,6 +16171,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press back again to leave'**
   String get pressBackAgainToLeave;
+
+  /// No description provided for @invoiceFormatRemembered.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone will use {format} from now on. Change it in App settings → Invoice format.'**
+  String invoiceFormatRemembered(String format);
+
+  /// No description provided for @memoDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo design'**
+  String get memoDesign;
+
+  /// No description provided for @memoDesignHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How the memo looks on A5 and A4 paper. A receipt printer always prints the receipt.'**
+  String get memoDesignHelp;
+
+  /// No description provided for @memoDesignRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'For your kind of shop'**
+  String get memoDesignRecommended;
+
+  /// No description provided for @memoDesignOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to see the other designs.'**
+  String get memoDesignOffline;
+
+  /// No description provided for @memoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'See the memo'**
+  String get memoPreview;
+
+  /// No description provided for @memoPreviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A sample sale with your settings as they are now, saved or not.'**
+  String get memoPreviewHelp;
+
+  /// No description provided for @memoPreviewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Karim Mia'**
+  String get memoPreviewCustomer;
+
+  /// No description provided for @memoPreviewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Station Road'**
+  String get memoPreviewAddress;
+
+  /// No description provided for @memoPreviewItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung Galaxy A15 (8/256)'**
+  String get memoPreviewItem1;
+
+  /// No description provided for @memoPreviewItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'33W charger'**
+  String get memoPreviewItem2;
+
+  /// No description provided for @memoPreviewItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ceiling fan 56\"'**
+  String get memoPreviewItem3;
+
+  /// No description provided for @memoPreviewWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get memoPreviewWarranty;
+
+  /// No description provided for @memoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo language'**
+  String get memoLanguage;
+
+  /// No description provided for @memoLanguageApp.
+  ///
+  /// In en, this message translates to:
+  /// **'The printing phone\'s app language'**
+  String get memoLanguageApp;
+
+  /// No description provided for @memoLanguageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the memo\'s own words, dates and amounts change. Names, products and numbers print as they were typed.'**
+  String get memoLanguageHelp;
+
+  /// No description provided for @memoInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink colour'**
+  String get memoInk;
+
+  /// No description provided for @memoInkTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'The design\'s own'**
+  String get memoInkTemplate;
+
+  /// No description provided for @memoInkCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Own colour code'**
+  String get memoInkCustom;
+
+  /// No description provided for @memoInkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a colour code like #1D4F91'**
+  String get memoInkInvalid;
+
+  /// No description provided for @memoInkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A dark ink prints well on black-and-white printers too.'**
+  String get memoInkHelp;
+
+  /// No description provided for @memoHeaderSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo heading'**
+  String get memoHeaderSection;
+
+  /// No description provided for @memoHeaderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What prints above the items. A box left empty prints nothing.'**
+  String get memoHeaderHelp;
+
+  /// No description provided for @memoClassicHeaderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The classic design prints only the first number and the address.'**
+  String get memoClassicHeaderNote;
+
+  /// No description provided for @memoTopLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line above the name'**
+  String get memoTopLine;
+
+  /// No description provided for @memoTopLineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bismillahir Rahmanir Rahim'**
+  String get memoTopLineHint;
+
+  /// No description provided for @memoProprietor.
+  ///
+  /// In en, this message translates to:
+  /// **'Proprietor'**
+  String get memoProprietor;
+
+  /// No description provided for @memoTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'What the shop sells'**
+  String get memoTagline;
+
+  /// No description provided for @memoTaglineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. TV, fridge, AC and all electric goods'**
+  String get memoTaglineHint;
+
+  /// No description provided for @memoPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers on the memo'**
+  String get memoPhones;
+
+  /// No description provided for @memoPhonesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what each number has; its logos print beside it.'**
+  String get memoPhonesHelp;
+
+  /// No description provided for @memoAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a number'**
+  String get memoAddPhone;
+
+  /// No description provided for @memoFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook page'**
+  String get memoFacebook;
+
+  /// No description provided for @memoFacebookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'facebook.com/yourshop'**
+  String get memoFacebookHint;
+
+  /// No description provided for @memoWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get memoWebsite;
+
+  /// No description provided for @showContactIconsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logos beside the numbers'**
+  String get showContactIconsLabel;
+
+  /// No description provided for @showVerifyQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR to check the memo'**
+  String get showVerifyQrLabel;
+
+  /// No description provided for @showVerifyQrHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer scans it to see the memo is real.'**
+  String get showVerifyQrHelp;
+
+  /// No description provided for @showPaidStampHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A light watermark behind the new designs.'**
+  String get showPaidStampHelp;
+
+  /// No description provided for @adminTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo templates'**
+  String get adminTemplates;
+
+  /// No description provided for @adminTemplatesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Designs shops can pick, by kind of shop'**
+  String get adminTemplatesHelp;
+
+  /// No description provided for @adminTemplateUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a template'**
+  String get adminTemplateUpload;
+
+  /// No description provided for @adminTemplateBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get adminTemplateBuiltIn;
+
+  /// No description provided for @adminTemplateUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get adminTemplateUploaded;
+
+  /// No description provided for @adminTemplateHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get adminTemplateHidden;
+
+  /// No description provided for @adminTemplateStoresUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shops use it'**
+  String adminTemplateStoresUsing(String count);
+
+  /// No description provided for @adminTemplateShopTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinds of shop that see it'**
+  String get adminTemplateShopTypes;
+
+  /// No description provided for @adminTemplateDefaultFor.
+  ///
+  /// In en, this message translates to:
+  /// **'New shops of these kinds start with it'**
+  String get adminTemplateDefaultFor;
+
+  /// No description provided for @adminTemplateDefaultHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each kind has one; ticking it here takes it from the other template. Shops that exist keep their design.'**
+  String get adminTemplateDefaultHelp;
+
+  /// No description provided for @adminTemplateHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from shops'**
+  String get adminTemplateHide;
+
+  /// No description provided for @adminTemplateHideHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not offered any more; shops already using it keep it.'**
+  String get adminTemplateHideHelp;
+
+  /// No description provided for @adminTemplateClassicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every shop can always go back to classic.'**
+  String get adminTemplateClassicNote;
+
+  /// No description provided for @adminTemplateFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Template file'**
+  String get adminTemplateFile;
+
+  /// No description provided for @adminTemplateFileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the file\'s text. The format: docs/mobile-api/INVOICE_TEMPLATES.md in the server.'**
+  String get adminTemplateFileHelp;
+
+  /// No description provided for @adminTemplatePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get adminTemplatePaste;
+
+  /// No description provided for @adminTemplateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and preview'**
+  String get adminTemplateCheck;
+
+  /// No description provided for @adminTemplateNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a template file (it doesn\'t read as JSON).'**
+  String get adminTemplateNotJson;
+
+  /// No description provided for @adminTemplateNotDrawable.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t draw every part of this file: check the blocks and styles, or update the app.'**
+  String get adminTemplateNotDrawable;
+
+  /// No description provided for @adminTemplateReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the file'**
+  String get adminTemplateReplace;
+
+  /// No description provided for @adminTemplateReplaceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every shop using it prints the new version.'**
+  String get adminTemplateReplaceHelp;
+
+  /// No description provided for @adminTemplateUploaded1.
+  ///
+  /// In en, this message translates to:
+  /// **'Template uploaded'**
+  String get adminTemplateUploaded1;
 }
 
 class _AppLocalizationsDelegate

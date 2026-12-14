@@ -9547,4 +9547,206 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pressBackAgainToLeave => 'বের হতে আবার ব্যাক চাপুন';
+
+  @override
+  String invoiceFormatRemembered(String format) {
+    return 'এখন থেকে এই ফোনে $format। বদলাতে: অ্যাপ সেটিংস → মেমোর ধরন';
+  }
+
+  @override
+  String get memoDesign => 'মেমোর নকশা';
+
+  @override
+  String get memoDesignHelp =>
+      'A5 আর A4 কাগজে মেমো দেখতে কেমন হবে। রসিদ প্রিন্টারে সবসময় রসিদই ছাপা হয়।';
+
+  @override
+  String get memoDesignRecommended => 'আপনার দোকানের জন্য';
+
+  @override
+  String get memoDesignOffline => 'অন্য নকশাগুলো দেখতে ইন্টারনেট চালু করুন।';
+
+  @override
+  String get memoPreview => 'মেমো দেখুন';
+
+  @override
+  String get memoPreviewHelp =>
+      'নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে (সেভ করা হোক বা না হোক)।';
+
+  @override
+  String get memoPreviewCustomer => 'মোঃ করিম মিয়া';
+
+  @override
+  String get memoPreviewAddress => 'স্টেশন রোড';
+
+  @override
+  String get memoPreviewItem1 => 'স্যামসাং গ্যালাক্সি A15 (৮/২৫৬)';
+
+  @override
+  String get memoPreviewItem2 => '৩৩ ওয়াট চার্জার';
+
+  @override
+  String get memoPreviewItem3 => 'সিলিং ফ্যান ৫৬\"';
+
+  @override
+  String get memoPreviewWarranty => '১ বছর';
+
+  @override
+  String get memoLanguage => 'মেমোর ভাষা';
+
+  @override
+  String get memoLanguageApp => 'যে ফোন থেকে ছাপা, তার অ্যাপের ভাষা';
+
+  @override
+  String get memoLanguageHelp =>
+      'বদলায় শুধু মেমোর নিজের লেখা, তারিখ আর টাকার অঙ্ক। নাম, পণ্য আর নম্বর যেভাবে লেখা আছে সেভাবেই ছাপা হয়।';
+
+  @override
+  String get memoInk => 'কালির রং';
+
+  @override
+  String get memoInkTemplate => 'নকশার নিজের রং';
+
+  @override
+  String get memoInkCustom => 'নিজের রং কোড';
+
+  @override
+  String get memoInkInvalid => '#1D4F91 এর মতো রং কোড দিন';
+
+  @override
+  String get memoInkHelp => 'গাঢ় রং সাদা-কালো প্রিন্টারেও ভালো ছাপা হয়।';
+
+  @override
+  String get memoHeaderSection => 'মেমোর মাথা';
+
+  @override
+  String get memoHeaderHelp =>
+      'পণ্যের তালিকার উপরে যা ছাপা হয়। কোনো ঘর খালি রাখলে সেখানে কিছু ছাপা হয় না।';
+
+  @override
+  String get memoClassicHeaderNote =>
+      'ক্লাসিক নকশায় শুধু প্রথম নম্বর আর ঠিকানা ছাপা হয়।';
+
+  @override
+  String get memoTopLine => 'নামের উপরের লাইন';
+
+  @override
+  String get memoTopLineHint => 'যেমন: বিসমিল্লাহির রাহমানির রাহিম';
+
+  @override
+  String get memoProprietor => 'প্রোপ্রাইটর (প্রোঃ)';
+
+  @override
+  String get memoTagline => 'কী কী পাওয়া যায়';
+
+  @override
+  String get memoTaglineHint =>
+      'যেমন: এখানে টিভি, ফ্রিজ, এসি ও সব ধরনের ইলেকট্রিক মাল পাওয়া যায়';
+
+  @override
+  String get memoPhones => 'মেমোর নম্বর';
+
+  @override
+  String get memoPhonesHelp =>
+      'কোন নম্বরে কী আছে টিক দিন; পাশে তাদের লোগো ছাপা হবে।';
+
+  @override
+  String get memoAddPhone => 'নম্বর যোগ করুন';
+
+  @override
+  String get memoFacebook => 'ফেসবুক পেজ';
+
+  @override
+  String get memoFacebookHint => 'facebook.com/yourshop';
+
+  @override
+  String get memoWebsite => 'ওয়েবসাইট';
+
+  @override
+  String get showContactIconsLabel => 'নম্বরের পাশে লোগো';
+
+  @override
+  String get showVerifyQrLabel => 'মেমো যাচাইয়ের QR';
+
+  @override
+  String get showVerifyQrHelp => 'কাস্টমার স্ক্যান করে দেখবেন মেমো আসল কিনা।';
+
+  @override
+  String get showPaidStampHelp => 'নতুন নকশায় পেছনে হালকা জলছাপ।';
+
+  @override
+  String get adminTemplates => 'মেমো টেমপ্লেট';
+
+  @override
+  String get adminTemplatesHelp =>
+      'দোকানগুলো যে নকশা বাছতে পারে, দোকানের ধরন অনুযায়ী';
+
+  @override
+  String get adminTemplateUpload => 'টেমপ্লেট আপলোড';
+
+  @override
+  String get adminTemplateBuiltIn => 'অ্যাপের সাথে আছে';
+
+  @override
+  String get adminTemplateUploaded => 'আপলোড করা';
+
+  @override
+  String get adminTemplateHidden => 'লুকানো';
+
+  @override
+  String adminTemplateStoresUsing(String count) {
+    return '$countটা দোকান ব্যবহার করছে';
+  }
+
+  @override
+  String get adminTemplateShopTypes => 'যে ধরনের দোকান দেখবে';
+
+  @override
+  String get adminTemplateDefaultFor =>
+      'এই ধরনের নতুন দোকান এটা দিয়ে শুরু করবে';
+
+  @override
+  String get adminTemplateDefaultHelp =>
+      'প্রতিটা ধরনের একটাই থাকে; এখানে টিক দিলে আগেরটা থেকে সরে আসবে। চালু দোকানের নকশা বদলায় না।';
+
+  @override
+  String get adminTemplateHide => 'দোকানগুলো থেকে লুকান';
+
+  @override
+  String get adminTemplateHideHelp =>
+      'আর কেউ বাছতে পারবে না; যারা এখন ব্যবহার করছে তাদেরটা থাকবে।';
+
+  @override
+  String get adminTemplateClassicNote => 'ক্লাসিকে সব দোকান সবসময় ফিরতে পারে।';
+
+  @override
+  String get adminTemplateFile => 'টেমপ্লেট ফাইল';
+
+  @override
+  String get adminTemplateFileHelp =>
+      'ফাইলের লেখা এখানে পেস্ট করুন। ফরম্যাট: সার্ভারের docs/mobile-api/INVOICE_TEMPLATES.md।';
+
+  @override
+  String get adminTemplatePaste => 'পেস্ট করুন';
+
+  @override
+  String get adminTemplateCheck => 'যাচাই ও প্রিভিউ';
+
+  @override
+  String get adminTemplateNotJson =>
+      'এটা টেমপ্লেট ফাইল নয় (JSON হিসেবে পড়া যাচ্ছে না)।';
+
+  @override
+  String get adminTemplateNotDrawable =>
+      'এই অ্যাপ ফাইলটার সব অংশ আঁকতে পারে না: ব্লক আর স্টাইল দেখুন, বা অ্যাপ আপডেট করুন।';
+
+  @override
+  String get adminTemplateReplace => 'ফাইল বদলান';
+
+  @override
+  String get adminTemplateReplaceHelp =>
+      'যে দোকানগুলো এটা ব্যবহার করে, সবাই নতুনটা ছাপবে।';
+
+  @override
+  String get adminTemplateUploaded1 => 'টেমপ্লেট আপলোড হয়েছে';
 }

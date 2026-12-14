@@ -60,33 +60,50 @@ Future<void> shareOrPrintInvoiceData(
   // How this store lays its invoices out; shared with the web
   // (docs/INVOICE_PLAN.md). Absent until the server sends it, so defaults.
   final settings = store?.invoiceSettings ?? InvoiceSettings.defaults;
+  final template = store?.invoiceTemplate;
   if (print && !anyPaper && ref.read(bluetoothPrintReadyProvider)) {
     await printOnBluetooth(
       context,
       ref,
-      (format) => buildInvoicePdf(invoice, format: format, settings: settings),
+      (format) => buildInvoicePdf(invoice, format: format, settings: settings, template: template),
       otherWay: () => shareOrPrintInvoiceData(context, ref, () async => invoice, print: true, anyPaper: true),
     );
     return;
   }
-  final format = _preferredFormat(ref, settings) ??
-      await pickOption<InvoiceFormat>(
-        context,
-        title: print ? context.l10n.printAs : context.l10n.shareAs,
-        options: InvoiceFormat.values,
-        label: (f) => invoiceFormatLabel(context.l10n, f),
-        icon: _formatIcon,
-      );
+  final format = _preferredFormat(ref, settings) ?? await _askFormatOnce(context, ref, print: print);
   if (format == null) return;
   try {
     if (print) {
-      await printInvoice(invoice, format: format, settings: settings);
+      await printInvoice(invoice, format: format, settings: settings, template: template);
     } else {
-      await shareInvoice(invoice, format: format, settings: settings);
+      await shareInvoice(invoice, format: format, settings: settings, template: template);
     }
   } catch (error) {
     if (context.mounted) showError(context, error);
   }
+}
+
+/// The first time this phone prints or shares a memo it asks for the paper
+/// once and keeps the answer (NEXT_TASKS §৬: never asked on every memo);
+/// App settings → Invoice format changes it, or sets it to ask every time.
+Future<InvoiceFormat?> _askFormatOnce(BuildContext context, WidgetRef ref, {required bool print}) async {
+  final prefs = ref.read(appPrefsProvider);
+  final format = await pickOption<InvoiceFormat>(
+    context,
+    title: print ? context.l10n.printAs : context.l10n.shareAs,
+    options: InvoiceFormat.values,
+    label: (f) => invoiceFormatLabel(context.l10n, f),
+    icon: _formatIcon,
+  );
+  if (format == null || prefs.invoiceFormatChosen) return format;
+  await ref.read(appPrefsProvider.notifier).setInvoiceFormat(switch (format) {
+    InvoiceFormat.a4 => 'a4',
+    InvoiceFormat.a5 => 'a5',
+    InvoiceFormat.roll80 => 'roll80',
+    InvoiceFormat.roll58 => 'roll58',
+  });
+  if (context.mounted) showInfo(context, context.l10n.invoiceFormatRemembered(invoiceFormatLabel(context.l10n, format)));
+  return format;
 }
 
 /// App settings → Invoice format picks the paper on this device; "store"
@@ -106,13 +123,15 @@ InvoiceFormat? _preferredFormat(WidgetRef ref, InvoiceSettings settings) => swit
 Future<void> sendInvoiceOnWhatsApp(BuildContext context, WidgetRef ref, Future<Json> Function() load) async {
   final invoice = await runWithProgress(context, load);
   if (invoice == null || !context.mounted) return;
-  final settings = ref.read(storeProvider)?.invoiceSettings ?? InvoiceSettings.defaults;
+  final store = ref.read(storeProvider);
+  final settings = store?.invoiceSettings ?? InvoiceSettings.defaults;
   final format = _preferredFormat(ref, settings) ?? InvoiceFormatX.of(settings.paper);
   final reference = invoice.str('referenceNumber', 'invoice').replaceAll(RegExp(r'[\\/:*?"<>|\s]'), '-');
   await sendPdfOnWhatsApp(
     context,
     ref,
-    build: () => buildInvoicePdf(invoice, format: format, settings: settings),
+    // A PDF to read on a phone: one page as tall as the memo.
+    build: () => buildInvoicePdf(invoice, format: format, settings: settings, template: store?.invoiceTemplate, fit: true),
     filename: '$reference.pdf',
     phone: invoice.strOrNull('customerPhone'),
   );
@@ -125,6 +144,7 @@ Future<String?>? autoPrintCopy(WidgetRef ref, Future<Json> Function() load) {
   if (!ref.read(bluetoothPrintReadyProvider) || !ref.read(printerSettingsProvider).autoPrint) return null;
   final printer = ref.read(receiptPrinterProvider);
   final settings = ref.read(storeProvider)?.invoiceSettings ?? InvoiceSettings.defaults;
+  final template = ref.read(storeProvider)?.invoiceTemplate;
   return () async {
     final Json invoice;
     try {
@@ -132,7 +152,7 @@ Future<String?>? autoPrintCopy(WidgetRef ref, Future<Json> Function() load) {
     } catch (_) {
       return 'RENDER_FAILED';
     }
-    return printQuietly(printer, (format) => buildInvoicePdf(invoice, format: format, settings: settings));
+    return printQuietly(printer, (format) => buildInvoicePdf(invoice, format: format, settings: settings, template: template));
   }();
 }
 

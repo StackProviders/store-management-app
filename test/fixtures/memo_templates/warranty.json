@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "key": "warranty",
+  "name": { "bn": "ওয়ারেন্টি মেমো", "en": "Warranty invoice" },
+  "description": { "bn": "IMEI/সিরিয়াল আর ওয়ারেন্টির শেষ তারিখ, কেটে রাখার ওয়ারেন্টি কার্ড", "en": "IMEI/serials and warranty end dates, with a cut-off warranty card" },
+  "ink": "#0F6E56",
+  "frame": "top_bar",
+  "blocks": [
+    { "type": "header", "style": "left" },
+    { "type": "contacts" },
+    { "type": "customer", "style": "boxes" },
+    { "type": "items", "style": "warranty" },
+    { "type": "summary" },
+    { "type": "signatures" },
+    { "type": "warranty_card" },
+    { "type": "notes" }
+  ]
+}

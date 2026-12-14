@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
+import 'print_language.dart';
 
 // Display formats follow the app language (Bangla month names and digits in
 // বাংলা). API dates (`isoDay`) are always ASCII.
@@ -29,10 +30,34 @@ void setDateLanguage(String languageCode) {
   }
 }
 
-String formatDate(DateTime? date) => date == null ? '—' : _day.format(date);
-String formatDateShort(DateTime? date) => date == null ? '—' : _dayShort.format(date);
-String formatDateTime(DateTime? date) => date == null ? '—' : _dayTime.format(date);
-String formatTime(DateTime? date) => date == null ? '—' : _time.format(date);
+/// A memo's own date formats while one is drawn in another language
+/// ([printLanguage]); null on the screens.
+typedef _DateFormats = ({DateFormat day, DateFormat dayShort, DateFormat dayTime, DateFormat time});
+final _memoFormats = <String, _DateFormats>{};
+
+_DateFormats? get _memo {
+  final code = printLanguage;
+  if (code == null) return null;
+  return _memoFormats.putIfAbsent(code, () {
+    _DateFormats make(String? locale) => (
+          day: DateFormat('d MMM yyyy', locale),
+          dayShort: DateFormat('d MMM', locale),
+          dayTime: DateFormat('d MMM yyyy, h:mm a', locale),
+          time: DateFormat('h:mm a', locale),
+        );
+    try {
+      return make(code == 'bn' ? 'bn' : null);
+    } catch (_) {
+      // Bangla symbols not loaded (tests): English rather than failing.
+      return make(null);
+    }
+  });
+}
+
+String formatDate(DateTime? date) => date == null ? '—' : (_memo?.day ?? _day).format(date);
+String formatDateShort(DateTime? date) => date == null ? '—' : (_memo?.dayShort ?? _dayShort).format(date);
+String formatDateTime(DateTime? date) => date == null ? '—' : (_memo?.dayTime ?? _dayTime).format(date);
+String formatTime(DateTime? date) => date == null ? '—' : (_memo?.time ?? _time).format(date);
 
 /// `yyyy-MM-dd` for `from`/`to` query filters (store-local days).
 String isoDay(DateTime date) => _isoDay.format(date);

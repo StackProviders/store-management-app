@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "key": "memo_pad",
+  "name": { "bn": "মেমো প্যাড", "en": "Memo pad" },
+  "description": { "bn": "হাতের মেমো প্যাডের মতো: দুই দাগের ফ্রেম, টাকা-পয়সার ঘর", "en": "Like a printed memo pad: double frame, taka and paisa columns" },
+  "ink": "#1D4F91",
+  "frame": "double",
+  "blocks": [
+    { "type": "header", "style": "pad" },
+    { "type": "memo_line" },
+    { "type": "customer", "style": "dotted" },
+    { "type": "items", "style": "grid", "paisa": true },
+    { "type": "summary" },
+    { "type": "signatures" },
+    { "type": "notes" }
+  ]
+}

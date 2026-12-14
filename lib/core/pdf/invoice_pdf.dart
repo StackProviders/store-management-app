@@ -1,3 +1,4 @@
+import 'dart:convert' show latin1;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -12,6 +13,7 @@ import '../utils/amount_words.dart';
 import '../utils/dates.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
+import '../utils/print_language.dart';
 import '../widgets/form_fields.dart' show paymentMethodLabel;
 import 'pdf_kit.dart';
 
@@ -52,46 +54,82 @@ Future<pw.ImageProvider?> loadPdfLogo(String? url) async {
 }
 
 /// Builds an invoice/receipt PDF from the server's InvoiceData
-/// (`GET /sales/:id/invoice`, same shape as web lib/invoice-utils.ts), in the
-/// app's language: A4 for printing and sharing, or an 80 mm thermal receipt.
+/// (`GET /sales/:id/invoice`, same shape as web lib/invoice-utils.ts): on a
+/// sheet with the store's [template] (classic when null), or as a roll
+/// receipt. The memo's own words follow the store's `language` (the app's
+/// when it says so).
+///
+/// [fit]: a sheet memo on one page as tall as the memo itself, for a PDF
+/// that is sent rather than printed (NEXT_TASKS §৬, auto size).
 Future<Uint8List> buildInvoicePdf(
   Json invoice, {
   InvoiceFormat format = InvoiceFormat.a5,
   InvoiceSettings settings = InvoiceSettings.defaults,
-}) async {
-  final kit = await PdfKit.load();
-  final view = _InvoiceView.from(invoice, settings: settings);
-  final logo = settings.showLogo ? await loadPdfLogo(invoice.strOrNull('orgLogo')) : null;
-  // The templates are sheet layouts; a roll keeps its own.
-  final icons = format.isRoll || settings.template == InvoiceTemplate.classic ? null : await _MemoAssets.load();
-  return kit.render(
-    title: '${view.title} ${view.reference}',
-    author: view.storeName,
-    compose: (doc) => doc.addPage(format.isRoll
-        ? _roll(kit, view, logo, format)
-        : icons != null
-            ? _memo(kit, view, logo, format, icons)
-            : _sheet(kit, view, logo, format)),
-  );
+  MemoTemplate? template,
+  bool fit = false,
+}) =>
+    inPrintLanguage(settings.language == MemoLanguage.app ? null : settings.language.wire, () async {
+      final kit = await PdfKit.load();
+      final view = _InvoiceView.from(invoice, settings: settings);
+      final logo = settings.showLogo ? await loadPdfLogo(invoice.strOrNull('orgLogo')) : null;
+      // The templates are sheet layouts; a roll keeps its own.
+      final drawn = format.isRoll ? null : template;
+      final icons = drawn == null ? null : await _MemoAssets.load();
+      final sheetFit = fit && !format.isRoll;
+      return kit.render(
+        title: '${view.title} ${view.reference}',
+        author: view.storeName,
+        compose: (doc) => doc.addPage(format.isRoll
+            ? _roll(kit, view, logo, format)
+            : drawn != null && icons != null
+                ? _memo(kit, view, logo, format, icons, drawn, fit: sheetFit)
+                : _sheet(kit, view, logo, format, fit: sheetFit)),
+      );
+    });
+
+/// How many pages a sheet memo takes on [format]: a memo that overflows A5
+/// prints on A4 when the printer has it (NEXT_TASKS §৬, auto size).
+Future<int> invoicePageCount(Json invoice, {required InvoiceFormat format, required InvoiceSettings settings, MemoTemplate? template}) async {
+  final bytes = await buildInvoicePdf(invoice, format: format, settings: settings, template: template);
+  return RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(bytes, allowInvalid: true)).length;
+}
+
+/// The paper a sheet memo starts on in the print dialog: [preferred], or
+/// A4 when it would run over an A5 page.
+Future<InvoiceFormat> fittedSheetFormat(Json invoice, InvoiceFormat preferred, InvoiceSettings settings, MemoTemplate? template) async {
+  if (preferred != InvoiceFormat.a5) return preferred;
+  final pages = await invoicePageCount(invoice, format: InvoiceFormat.a5, settings: settings, template: template);
+  return pages > 1 ? InvoiceFormat.a4 : InvoiceFormat.a5;
 }
 
 Future<void> printInvoice(
   Json invoice, {
   InvoiceFormat format = InvoiceFormat.a5,
   InvoiceSettings settings = InvoiceSettings.defaults,
-}) =>
-    Printing.layoutPdf(
-      name: invoice.str('referenceNumber', 'invoice'),
-      format: format.page,
-      onLayout: (_) => buildInvoicePdf(invoice, format: format, settings: settings),
-    );
+  MemoTemplate? template,
+}) async {
+  final paper = format.isRoll ? format : await fittedSheetFormat(invoice, format, settings, template);
+  await Printing.layoutPdf(
+    name: invoice.str('referenceNumber', 'invoice'),
+    format: paper.page,
+    // The print dialog may change the paper: lay out on what it chose.
+    onLayout: (page) => buildInvoicePdf(
+      invoice,
+      format: format.isRoll ? format : (page.width > PdfPageFormat.a5.width + 1 ? InvoiceFormat.a4 : InvoiceFormat.a5),
+      settings: settings,
+      template: template,
+    ),
+  );
+}
 
+/// A PDF to send: a sheet memo on one page as tall as it is.
 Future<void> shareInvoice(
   Json invoice, {
   InvoiceFormat format = InvoiceFormat.a5,
   InvoiceSettings settings = InvoiceSettings.defaults,
+  MemoTemplate? template,
 }) async {
-  final bytes = await buildInvoicePdf(invoice, format: format, settings: settings);
+  final bytes = await buildInvoicePdf(invoice, format: format, settings: settings, template: template, fit: true);
   await Printing.sharePdf(bytes: bytes, filename: '${invoice.str('referenceNumber', 'invoice')}.pdf');
 }
 
@@ -371,9 +409,24 @@ class _Sheet {
   );
 }
 
-pw.MultiPage _sheet(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat format) {
+pw.Page _sheet(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat format, {bool fit = false}) {
   final l10n = currentL10n;
   final m = format == InvoiceFormat.a5 ? _Sheet.a5 : _Sheet.a4;
+  final body = _sheetBody(kit, v, logo, m);
+  if (fit) {
+    // One page as tall as the memo: no page numbers, the thank-you under it.
+    return pw.Page(
+      pageFormat: PdfPageFormat(format.page.width, double.infinity),
+      margin: m.margin,
+      build: (context) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
+        ...body,
+        pw.SizedBox(height: m.gap),
+        pw.Container(height: 0.6, color: PdfInk.line),
+        pw.SizedBox(height: 6),
+        kit.text(v.isPurchase ? v.storeName : l10n.pdfThanksShopping, size: m.micro + 0.5, color: PdfInk.muted),
+      ]),
+    );
+  }
   return pw.MultiPage(
     pageFormat: format.page,
     margin: m.margin,
@@ -394,7 +447,13 @@ pw.MultiPage _sheet(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceF
         kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)), size: m.micro + 0.5, color: PdfInk.muted),
       ]),
     ]),
-    build: (context) => [
+    build: (context) => body,
+  );
+}
+
+List<pw.Widget> _sheetBody(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, _Sheet m) {
+  final l10n = currentL10n;
+  return [
       _sheetHeader(kit, v, logo, m),
       pw.SizedBox(height: m.gap),
       pw.Container(height: 2, color: PdfInk.brand),
@@ -420,8 +479,7 @@ pw.MultiPage _sheet(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceF
           _signature(kit, l10n.pdfAuthorizedSignature),
         ]),
       ],
-    ],
-  );
+    ];
 }
 
 /// Free text the store prints on every document (terms, a thank-you note).

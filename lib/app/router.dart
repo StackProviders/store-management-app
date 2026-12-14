@@ -10,6 +10,7 @@ import '../core/widgets/readable_width.dart';
 import '../features/account/account_screens.dart';
 import '../features/admin/admin_billing_screens.dart';
 import '../features/admin/admin_screens.dart';
+import '../features/admin/admin_templates_screens.dart';
 import '../features/auth/app_lock.dart';
 import '../features/auth/blocked_screen.dart';
 import '../features/auth/lock_screen.dart';
@@ -419,6 +420,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           _page(':id', (s) => AdminUserDetailScreen(id: s.pathParameters['id']!)),
         ]),
         _page('audit', (_) => const AdminAuditScreen()),
+        _page('templates', (_) => const AdminTemplatesScreen(), routes: [
+          _page('upload', (s) => AdminTemplateUploadScreen(replace: s.uri.queryParameters['replace'])),
+          _page(':key', (s) => AdminTemplateDetailScreen(templateKey: s.pathParameters['key']!)),
+        ]),
       ]),
     ],
     errorBuilder: (context, state) => Scaffold(

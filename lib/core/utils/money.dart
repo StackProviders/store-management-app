@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 
+import 'print_language.dart';
+
 /// Money in BDT major units, to the paisa (৳4.20, ৳5.08), matching the
 /// server: every money column in prisma/schema.prisma is a Float kept to two
 /// places (store-management/lib/decimal.ts). Rows written while those columns
@@ -61,37 +63,45 @@ num jsonQty(num value) => jsonNumber(value, places: quantityDecimals);
 // South-Asian grouping in both languages; Bangla digits when the app is in
 // বাংলা (docs/ARCHITECTURE.md §9). The ৳ always leads, as it does in shops.
 String _locale = 'en_IN';
-late NumberFormat _currency;
-late NumberFormat _currencyPaisa;
-late NumberFormat _plain;
-late NumberFormat _plainPaisa;
-late NumberFormat _quantity;
-late NumberFormat _compact;
-late NumberFormat _axis;
-bool _ready = false;
 
-void _build() {
-  _currency = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0');
-  _currencyPaisa = NumberFormat.currency(locale: _locale, symbol: '৳', decimalDigits: 2, customPattern: '¤#,##,##0.00');
-  _plain = NumberFormat('#,##,##0', _locale);
-  _plainPaisa = NumberFormat('#,##,##0.00', _locale);
-  _quantity = NumberFormat('#,##,##0.###', _locale);
-  // Deliberately NOT compactCurrency: see [formatMoneyCompact].
-  _compact = NumberFormat.compact(locale: _locale);
-  _axis = NumberFormat.compact(locale: _locale);
-  _ready = true;
+class _Formats {
+  _Formats(this.locale)
+      : currency = NumberFormat.currency(locale: locale, symbol: '৳', decimalDigits: 0, customPattern: '¤#,##,##0'),
+        currencyPaisa = NumberFormat.currency(locale: locale, symbol: '৳', decimalDigits: 2, customPattern: '¤#,##,##0.00'),
+        plain = NumberFormat('#,##,##0', locale),
+        plainPaisa = NumberFormat('#,##,##0.00', locale),
+        quantity = NumberFormat('#,##,##0.###', locale),
+        // Deliberately NOT compactCurrency: see [formatMoneyCompact].
+        compact = NumberFormat.compact(locale: locale),
+        axis = NumberFormat.compact(locale: locale);
+
+  final String locale;
+  final NumberFormat currency;
+  final NumberFormat currencyPaisa;
+  final NumberFormat plain;
+  final NumberFormat plainPaisa;
+  final NumberFormat quantity;
+  final NumberFormat compact;
+  final NumberFormat axis;
 }
 
-void _ensure() {
-  if (!_ready) _build();
+_Formats? _app;
+final _memo = <String, _Formats>{};
+
+/// The app's formats, or a memo's own language while one is drawn
+/// ([printLanguage]).
+_Formats get _f {
+  final memo = printLanguage;
+  if (memo != null) return _memo.putIfAbsent(memo, () => _Formats(memo == 'bn' ? 'bn' : 'en_IN'));
+  return _app ??= _Formats(_locale);
 }
 
 /// Switches number formatting to `en` or `bn` (Bangla digits).
 void setMoneyLanguage(String languageCode) {
   final next = languageCode == 'bn' ? 'bn' : 'en_IN';
-  if (next == _locale && _ready) return;
+  if (next == _locale && _app != null) return;
   _locale = next;
-  _build();
+  _app = _Formats(_locale);
 }
 
 /// ৳1,25,000 (South-Asian digit grouping, as used across Bangladesh).
@@ -99,16 +109,14 @@ void setMoneyLanguage(String languageCode) {
 /// Whole taka read exactly as they always have; an amount with paisa shows
 /// both places (৳42.50, ৳5.08) rather than being rounded away.
 String formatMoney(num value) {
-  _ensure();
   final amount = roundMoney(value);
-  return (hasPaisa(amount) ? _currencyPaisa : _currency).format(amount);
+  return (hasPaisa(amount) ? _f.currencyPaisa : _f.currency).format(amount);
 }
 
 /// 1,250 or 42.50 without the symbol, for money in a table cell.
 String formatMoneyPlain(num value) {
-  _ensure();
   final amount = roundMoney(value);
-  return (hasPaisa(amount) ? _plainPaisa : _plain).format(amount);
+  return (hasPaisa(amount) ? _f.plainPaisa : _f.plain).format(amount);
 }
 
 /// Money as the digits to put back into an editable field: `1250`, `42.5`,
@@ -145,16 +153,14 @@ String _inputText(double value, int places) {
 /// "34% মার্জিন" beside money already reading "৳৯৮,৩০০". A CSV or anything
 /// else read back by a machine does want 0-9, and keeps `toStringAsFixed`.
 String formatNumber(num value, {int digits = 0}) {
-  _ensure();
-  if (digits == 0) return _plain.format(value);
-  return NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
+  if (digits == 0) return _f.plain.format(value);
+  return NumberFormat.decimalPatternDigits(locale: _f.locale, decimalDigits: digits).format(value);
 }
 
 /// 1.5 / 0.25 / 1.125 / 2 / 1,25,000 — a count that may not land on a whole
 /// unit, to a thousandth, with trailing zeros dropped.
 String formatQuantity(num value) {
-  _ensure();
-  return _quantity.format(roundQty(value));
+  return _f.quantity.format(roundQty(value));
 }
 
 /// ৳1.2L style for KPI tiles.
@@ -173,15 +179,13 @@ String formatQuantity(num value) {
 ///
 /// The sign leads, so a negative reads "-৳1.2L" rather than "৳-1.2L".
 String formatMoneyCompact(num value) {
-  _ensure();
   if (value.abs() < 100000) return formatMoney(value);
-  return '${value.isNegative ? '-' : ''}৳${_compact.format(value.abs())}';
+  return '${value.isNegative ? '-' : ''}৳${_f.compact.format(value.abs())}';
 }
 
 /// 20K / 1.5L style chart-axis label (no symbol).
 String formatAxis(num value) {
-  _ensure();
-  return value.abs() < 1000 ? _plain.format(value) : _axis.format(value);
+  return value.abs() < 1000 ? _f.plain.format(value) : _f.axis.format(value);
 }
 
 /// A round step (1, 2, 2.5 or 5 × 10ⁿ) splitting 0…[max] into about [ticks] parts.
@@ -287,8 +291,7 @@ String formatPercent(num value, {int digits = 1, bool signed = true}) {
   // Nothing to report reads "0%", not "0.0%" or "NaN%".
   if (!value.isFinite || value.abs() < 0.05) value = 0;
   if (value == 0) digits = 0;
-  _ensure();
   final sign = signed && value > 0 ? '+' : '';
-  final number = NumberFormat.decimalPatternDigits(locale: _locale, decimalDigits: digits).format(value);
+  final number = NumberFormat.decimalPatternDigits(locale: _f.locale, decimalDigits: digits).format(value);
   return '$sign$number%';
 }

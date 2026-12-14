@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
@@ -19,6 +20,14 @@ import 'package:store_management_app/l10n/l10n.dart';
 
 /// `PDF_OUT=<dir> flutter test test/pdf_test.dart` also writes the PDFs there to look at.
 final _out = Platform.environment['PDF_OUT'];
+
+/// The server's built-in designs (store-management lib/invoice-templates/
+/// builtin), copied: the app gets them from the store context.
+MemoTemplate _template(String key) =>
+    MemoTemplate.tryParse(jsonDecode(File('test/fixtures/memo_templates/$key.json').readAsStringSync()))!;
+const _templateKeys = ['memo_pad', 'warranty', 'showroom', 'rod_pad', 'boutique', 'compact'];
+
+int _pages(Uint8List pdf) => RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(pdf)).length;
 
 Map<String, Object?> _invoice({String partyName = 'Karim Traders', String item = 'Redmi Note 13 (8/256)'}) => {
       'type': 'sale',
@@ -100,7 +109,7 @@ void main() {
   });
 
   group('invoice settings', () {
-    test('a newer template reads as classic; empty numbers are dropped', () {
+    test('a template is a key; empty numbers are dropped; the memo language defaults to the app', () {
       final settings = InvoiceSettings.fromJson({
         'template': 'rod_cement_bill',
         'phones': [
@@ -108,7 +117,10 @@ void main() {
           {'number': ' '},
         ],
       });
-      expect(settings.template, InvoiceTemplate.classic);
+      expect(settings.template, 'rod_cement_bill');
+      expect(settings.language, MemoLanguage.app);
+      expect(InvoiceSettings.fromJson(const {}).template, classicTemplate);
+      expect(InvoiceSettings.fromJson(const {'language': 'fr'}).language, MemoLanguage.app);
       expect(settings.phones.single.bkash, isTrue);
       expect(settings.phones.single.whatsapp, isFalse);
       expect(settings.showContactIcons, isTrue);
@@ -116,10 +128,60 @@ void main() {
     });
 
     test('the new fields go back to the server as they came', () {
-      const settings = InvoiceSettings(template: InvoiceTemplate.warranty, phones: [InvoicePhone('01711', nagad: true)], facebook: 'shop');
+      const settings = InvoiceSettings(
+        template: 'warranty',
+        language: MemoLanguage.bn,
+        phones: [InvoicePhone('01711', nagad: true)],
+        facebook: 'shop',
+      );
       final again = InvoiceSettings.fromJson(settings.toJson());
-      expect(again.template, InvoiceTemplate.warranty);
+      expect(again.template, 'warranty');
+      expect(again.language, MemoLanguage.bn);
       expect(again.toJson(), settings.toJson());
+    });
+
+    test('the store context carries the design only when it is the store\'s', () {
+      final spec = jsonDecode(File('test/fixtures/memo_templates/compact.json').readAsStringSync());
+      Map<String, Object?> context(String chosen, String sent) => {
+            'organization': {'id': 'o1', 'name': 'Shop', 'slug': 'shop'},
+            'member': {'role': 'owner'},
+            'permissions': <String, Object?>{},
+            'invoiceSettings': {'template': chosen},
+            'invoiceTemplate': {'key': sent, 'spec': spec},
+          };
+      expect(StoreContext.fromJson(context('compact', 'compact')).invoiceTemplate?.key, 'compact');
+      expect(StoreContext.fromJson(context('classic', 'compact')).invoiceTemplate, isNull);
+    });
+  });
+
+  group('memo template files', () {
+    test('the six built-in designs read', () {
+      for (final key in _templateKeys) {
+        final template = _template(key);
+        expect(template.key, key);
+        expect(template.has(MemoBlockType.header) && template.has(MemoBlockType.items) && template.has(MemoBlockType.summary), isTrue);
+        expect(template.name(true), isNotEmpty);
+        expect(template.name(false), isNotEmpty);
+      }
+    });
+
+    test('a file this app cannot draw reads as nothing (it prints classic)', () {
+      Map<String, Object?> spec([Map<String, Object?> change = const {}]) => {
+            ...jsonDecode(File('test/fixtures/memo_templates/compact.json').readAsStringSync()) as Map<String, Object?>,
+            ...change,
+          };
+      List<Object?> blocks(Object? extra) => [...(spec()['blocks']! as List), extra];
+      expect(MemoTemplate.tryParse(spec()), isNotNull);
+      expect(MemoTemplate.tryParse(spec({'format': 2})), isNull);
+      expect(MemoTemplate.tryParse(spec({'frame': 'wavy'})), isNull);
+      expect(MemoTemplate.tryParse(spec({'key': 'classic'})), isNull);
+      expect(MemoTemplate.tryParse(spec({'ink': 'blue'})), isNull);
+      expect(MemoTemplate.tryParse(spec({'blocks': blocks({'type': 'map'})})), isNull);
+      expect(MemoTemplate.tryParse(spec({'blocks': blocks({'type': 'header', 'style': 'pad'})})), isNull, reason: 'a block twice');
+      expect(MemoTemplate.tryParse(spec({'blocks': blocks({'type': 'warranty_card', 'size': 3})})), isNull, reason: 'an unknown option');
+      expect(MemoTemplate.tryParse(spec({'blocks': [{'type': 'header'}, {'type': 'items'}, {'type': 'notes'}]})), isNull, reason: 'no summary');
+      expect(MemoTemplate.tryParse('not a map'), isNull);
+      expect(MemoTemplate.tryParse(null), isNull);
     });
   });
 
@@ -227,9 +289,10 @@ void main() {
           'checkUrl': 'https://mystore.stackprovider.com/v/ax_P1BbuQ8eY_4d_prDxm_pSYUpOh7aw',
         };
         ((invoice['items'] as List).first as Map)['warrantyDays'] = 365;
-        for (final template in InvoiceTemplate.values.where((t) => t != InvoiceTemplate.classic)) {
+        for (final key in _templateKeys) {
+          final template = _template(key);
           final settings = InvoiceSettings(
-            template: template,
+            template: key,
             documentTitle: InvoiceDocumentTitle.cashMemo,
             topLine: bn ? 'বিসমিল্লাহির রাহমানির রাহিম' : '',
             proprietor: bn ? 'মোঃ আব্দুর রহিম' : 'Abdur Rahim',
@@ -245,13 +308,64 @@ void main() {
           for (final format in [InvoiceFormat.a5, InvoiceFormat.a4]) {
             final pdf = await _build(
               tester,
-              () => buildInvoicePdf(invoice, format: format, settings: settings),
-              'memo_${template.wire}_${format.name}_$language',
+              () => buildInvoicePdf(invoice, format: format, settings: settings, template: template),
+              'memo_${key}_${format.name}_$language',
             );
-            expect(pdf, isNotEmpty, reason: '${template.wire} ${format.name} $language');
+            expect(_pages(pdf), 1, reason: '$key ${format.name} $language');
           }
+          // The PDF that is sent: one page, as tall as the memo.
+          final fit = await _build(
+            tester,
+            () => buildInvoicePdf(invoice, settings: settings, template: template, fit: true),
+            'memo_${key}_fit_$language',
+          );
+          expect(_pages(fit), 1);
         }
       }
+    });
+
+    testWidgets('the memo prints in its own language, whatever the app is in', (tester) async {
+      _useLanguage('bn');
+      final invoice = _invoice();
+      final template = _template('compact');
+      Future<String> text(MemoLanguage language) async {
+        final pdf = await _build(
+          tester,
+          () => buildInvoicePdf(invoice, settings: InvoiceSettings(template: 'compact', language: language), template: template),
+          'memo_language_${language.wire}',
+        );
+        return latin1.decode(pdf);
+      }
+
+      // The page's text is in subset fonts; the document title is plain.
+      final english = await text(MemoLanguage.en);
+      final app = await text(MemoLanguage.app);
+      expect(english, isNot(app));
+      // Back outside the memo, the app's own words and numbers stay Bangla.
+      expect(currentL10n.localeName, 'bn');
+      expect(formatNumber(12), '১২');
+      // (Dates: Bangla date symbols load at app start, not in tests.)
+    });
+
+    testWidgets('an A5 memo that runs over a page prints on A4', (tester) async {
+      _useLanguage('en');
+      final short = _invoice();
+      final long = {
+        ..._invoice(),
+        'items': [
+          for (var i = 0; i < 30; i++)
+            {'id': 'l$i', 'name': 'Item ${i + 1}', 'quantity': 1, 'unitPrice': 100, 'total': 100, 'extras': <String, String>{}},
+        ],
+      };
+      const settings = InvoiceSettings(template: 'compact');
+      final template = _template('compact');
+      await tester.runAsync(() async {
+        expect(await fittedSheetFormat(short, InvoiceFormat.a5, settings, template), InvoiceFormat.a5);
+        expect(await fittedSheetFormat(long, InvoiceFormat.a5, settings, template), InvoiceFormat.a4);
+        expect(await fittedSheetFormat(long, InvoiceFormat.a4, settings, template), InvoiceFormat.a4);
+        // Classic too.
+        expect(await fittedSheetFormat(long, InvoiceFormat.a5, const InvoiceSettings(), null), InvoiceFormat.a4);
+      });
     });
 
     testWidgets('a long memo runs onto more pages, and the icons can be off', (tester) async {
@@ -264,13 +378,24 @@ void main() {
         ],
       };
       const settings = InvoiceSettings(
-        template: InvoiceTemplate.memoPad,
+        template: 'memo_pad',
         showContactIcons: false,
         phones: [InvoicePhone('01711-223344', whatsapp: true, bkash: true)],
         facebook: 'rahimelectronics',
       );
-      final pdf = await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.a5, settings: settings), 'memo_long_a5_bn');
-      expect(RegExp(r'/Type\s*/Page\b').allMatches(String.fromCharCodes(pdf)).length, greaterThan(1));
+      final pdf = await _build(
+        tester,
+        () => buildInvoicePdf(invoice, format: InvoiceFormat.a5, settings: settings, template: _template('memo_pad')),
+        'memo_long_a5_bn',
+      );
+      expect(_pages(pdf), greaterThan(1));
+      // Sent rather than printed, the same memo is one tall page.
+      final fit = await _build(
+        tester,
+        () => buildInvoicePdf(invoice, settings: settings, template: _template('memo_pad'), fit: true),
+        'memo_long_fit_bn',
+      );
+      expect(_pages(fit), 1);
     });
 
     testWidgets('a receipt and a statement in Bangla', (tester) async {

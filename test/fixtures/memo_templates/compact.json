@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "key": "compact",
+  "name": { "bn": "সহজ মেমো", "en": "Simple memo" },
+  "description": { "bn": "ছোট আর পরিষ্কার: বাঁয়ে দোকান, ডানে নম্বর; মুদি আর ফার্মেসির জন্য", "en": "Small and clear: the shop on the left, numbers on the right; for grocery and pharmacy" },
+  "ink": "#1F3A5F",
+  "frame": "none",
+  "blocks": [
+    { "type": "header", "style": "split" },
+    { "type": "memo_line" },
+    { "type": "customer", "style": "inline" },
+    { "type": "items", "style": "rules" },
+    { "type": "summary" },
+    { "type": "notes" }
+  ]
+}

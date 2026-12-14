@@ -9777,4 +9777,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressBackAgainToLeave => 'Press back again to leave';
+
+  @override
+  String invoiceFormatRemembered(String format) {
+    return 'This phone will use $format from now on. Change it in App settings → Invoice format.';
+  }
+
+  @override
+  String get memoDesign => 'Memo design';
+
+  @override
+  String get memoDesignHelp =>
+      'How the memo looks on A5 and A4 paper. A receipt printer always prints the receipt.';
+
+  @override
+  String get memoDesignRecommended => 'For your kind of shop';
+
+  @override
+  String get memoDesignOffline =>
+      'Connect to the internet to see the other designs.';
+
+  @override
+  String get memoPreview => 'See the memo';
+
+  @override
+  String get memoPreviewHelp =>
+      'A sample sale with your settings as they are now, saved or not.';
+
+  @override
+  String get memoPreviewCustomer => 'Karim Mia';
+
+  @override
+  String get memoPreviewAddress => 'Station Road';
+
+  @override
+  String get memoPreviewItem1 => 'Samsung Galaxy A15 (8/256)';
+
+  @override
+  String get memoPreviewItem2 => '33W charger';
+
+  @override
+  String get memoPreviewItem3 => 'Ceiling fan 56\"';
+
+  @override
+  String get memoPreviewWarranty => '1 year';
+
+  @override
+  String get memoLanguage => 'Memo language';
+
+  @override
+  String get memoLanguageApp => 'The printing phone\'s app language';
+
+  @override
+  String get memoLanguageHelp =>
+      'Only the memo\'s own words, dates and amounts change. Names, products and numbers print as they were typed.';
+
+  @override
+  String get memoInk => 'Ink colour';
+
+  @override
+  String get memoInkTemplate => 'The design\'s own';
+
+  @override
+  String get memoInkCustom => 'Own colour code';
+
+  @override
+  String get memoInkInvalid => 'Use a colour code like #1D4F91';
+
+  @override
+  String get memoInkHelp =>
+      'A dark ink prints well on black-and-white printers too.';
+
+  @override
+  String get memoHeaderSection => 'Memo heading';
+
+  @override
+  String get memoHeaderHelp =>
+      'What prints above the items. A box left empty prints nothing.';
+
+  @override
+  String get memoClassicHeaderNote =>
+      'The classic design prints only the first number and the address.';
+
+  @override
+  String get memoTopLine => 'Line above the name';
+
+  @override
+  String get memoTopLineHint => 'e.g. Bismillahir Rahmanir Rahim';
+
+  @override
+  String get memoProprietor => 'Proprietor';
+
+  @override
+  String get memoTagline => 'What the shop sells';
+
+  @override
+  String get memoTaglineHint => 'e.g. TV, fridge, AC and all electric goods';
+
+  @override
+  String get memoPhones => 'Numbers on the memo';
+
+  @override
+  String get memoPhonesHelp =>
+      'Tick what each number has; its logos print beside it.';
+
+  @override
+  String get memoAddPhone => 'Add a number';
+
+  @override
+  String get memoFacebook => 'Facebook page';
+
+  @override
+  String get memoFacebookHint => 'facebook.com/yourshop';
+
+  @override
+  String get memoWebsite => 'Website';
+
+  @override
+  String get showContactIconsLabel => 'Logos beside the numbers';
+
+  @override
+  String get showVerifyQrLabel => 'QR to check the memo';
+
+  @override
+  String get showVerifyQrHelp =>
+      'The customer scans it to see the memo is real.';
+
+  @override
+  String get showPaidStampHelp => 'A light watermark behind the new designs.';
+
+  @override
+  String get adminTemplates => 'Memo templates';
+
+  @override
+  String get adminTemplatesHelp => 'Designs shops can pick, by kind of shop';
+
+  @override
+  String get adminTemplateUpload => 'Upload a template';
+
+  @override
+  String get adminTemplateBuiltIn => 'Built in';
+
+  @override
+  String get adminTemplateUploaded => 'Uploaded';
+
+  @override
+  String get adminTemplateHidden => 'Hidden';
+
+  @override
+  String adminTemplateStoresUsing(String count) {
+    return '$count shops use it';
+  }
+
+  @override
+  String get adminTemplateShopTypes => 'Kinds of shop that see it';
+
+  @override
+  String get adminTemplateDefaultFor =>
+      'New shops of these kinds start with it';
+
+  @override
+  String get adminTemplateDefaultHelp =>
+      'Each kind has one; ticking it here takes it from the other template. Shops that exist keep their design.';
+
+  @override
+  String get adminTemplateHide => 'Hide from shops';
+
+  @override
+  String get adminTemplateHideHelp =>
+      'Not offered any more; shops already using it keep it.';
+
+  @override
+  String get adminTemplateClassicNote =>
+      'Every shop can always go back to classic.';
+
+  @override
+  String get adminTemplateFile => 'Template file';
+
+  @override
+  String get adminTemplateFileHelp =>
+      'Paste the file\'s text. The format: docs/mobile-api/INVOICE_TEMPLATES.md in the server.';
+
+  @override
+  String get adminTemplatePaste => 'Paste';
+
+  @override
+  String get adminTemplateCheck => 'Check and preview';
+
+  @override
+  String get adminTemplateNotJson =>
+      'This isn\'t a template file (it doesn\'t read as JSON).';
+
+  @override
+  String get adminTemplateNotDrawable =>
+      'This app can\'t draw every part of this file: check the blocks and styles, or update the app.';
+
+  @override
+  String get adminTemplateReplace => 'Replace the file';
+
+  @override
+  String get adminTemplateReplaceHelp =>
+      'Every shop using it prints the new version.';
+
+  @override
+  String get adminTemplateUploaded1 => 'Template uploaded';
 }

@@ -124,6 +124,13 @@ class AdminHomeScreen extends ConsumerWidget {
                   onTap: () => context.push('/admin/billing'),
                 ),
                 SettingsRow(
+                  icon: AppIcons.document,
+                  iconColor: context.status.warning,
+                  title: l10n.adminTemplates,
+                  subtitle: l10n.adminTemplatesHelp,
+                  onTap: () => context.push('/admin/templates'),
+                ),
+                SettingsRow(
                   icon: AppIcons.clockCounter,
                   iconColor: context.status.violet,
                   title: l10n.adminAudit,

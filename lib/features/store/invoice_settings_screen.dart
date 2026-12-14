@@ -9,6 +9,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../l10n/l10n.dart';
+import 'memo_templates.dart';
 
 /// `GET /invoice-settings` — how this store's invoices print. The web reads
 /// the same record, so the two clients cannot drift (docs/INVOICE_PLAN.md).
@@ -17,6 +18,28 @@ final invoiceSettingsProvider = FutureProvider.autoDispose<InvoiceSettings>((ref
   ref.watch(changesProvider.select((c) => c['store'] ?? 0));
   return InvoiceSettings.fromJson(await ref.read(apiClientProvider).getJson('/invoice-settings'));
 });
+
+/// Inks that print well, like a memo pad's (NEXT_TASKS §৬): dark enough for
+/// a black-and-white printer too.
+const memoInks = ['#1D4F91', '#0F6E56', '#7A1F2B', '#8A3B12', '#6B2D5C', '#1F3A5F', '#2F2F2F', '#9C1C24'];
+
+Color _color(String hex) => Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+
+/// One number being edited, with the services it takes.
+class _PhoneDraft {
+  _PhoneDraft(InvoicePhone phone)
+      : number = TextEditingController(text: phone.number),
+        whatsapp = phone.whatsapp,
+        bkash = phone.bkash,
+        nagad = phone.nagad;
+
+  final TextEditingController number;
+  bool whatsapp;
+  bool bkash;
+  bool nagad;
+
+  InvoicePhone get value => InvoicePhone(number.text.trim(), whatsapp: whatsapp, bkash: bkash, nagad: nagad);
+}
 
 class InvoiceSettingsScreen extends ConsumerStatefulWidget {
   const InvoiceSettingsScreen({super.key});
@@ -28,40 +51,73 @@ class InvoiceSettingsScreen extends ConsumerStatefulWidget {
 class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> with UnsavedChangesGuard {
   /// The edited copy; null until the server's settings arrive.
   InvoiceSettings? _draft;
-  final _phone = TextEditingController();
   final _address = TextEditingController();
   final _terms = TextEditingController();
   final _footer = TextEditingController();
+  final _topLine = TextEditingController();
+  final _proprietor = TextEditingController();
+  final _tagline = TextEditingController();
+  final _facebook = TextEditingController();
+  final _website = TextEditingController();
+  List<_PhoneDraft> _phones = [];
+
+  List<TextEditingController> get _texts => [_address, _terms, _footer, _topLine, _proprietor, _tagline, _facebook, _website];
 
   @override
   Object? formFingerprint() => _draft == null ? null : _current.toJson();
 
   @override
   void dispose() {
-    _phone.dispose();
-    _address.dispose();
-    _terms.dispose();
-    _footer.dispose();
+    for (final controller in _texts) {
+      controller.dispose();
+    }
+    for (final phone in _phones) {
+      phone.number.dispose();
+    }
     super.dispose();
   }
 
   void _adopt(InvoiceSettings settings) {
     _draft = settings;
-    _phone.text = settings.storePhone;
     _address.text = settings.storeAddress;
     _terms.text = settings.termsNote;
     _footer.text = settings.footerNote;
+    _topLine.text = settings.topLine;
+    _proprietor.text = settings.proprietor;
+    _tagline.text = settings.tagline;
+    _facebook.text = settings.facebook;
+    _website.text = settings.website;
+    for (final phone in _phones) {
+      phone.number.dispose();
+    }
+    // A store from before the list has its one number in storePhone.
+    _phones = [
+      for (final phone in settings.phones.isNotEmpty
+          ? settings.phones
+          : [if (settings.storePhone.trim().isNotEmpty) InvoicePhone(settings.storePhone.trim())])
+        _PhoneDraft(phone),
+    ];
     rememberPristine();
   }
 
   void _edit(InvoiceSettings next) => setState(() => _draft = next);
 
-  InvoiceSettings get _current => _draft!.copyWith(
-        storePhone: _phone.text,
-        storeAddress: _address.text,
-        termsNote: _terms.text,
-        footerNote: _footer.text,
-      );
+  InvoiceSettings get _current {
+    final phones = [for (final phone in _phones) if (phone.number.text.trim().isNotEmpty) phone.value];
+    return _draft!.copyWith(
+      // The classic layout and older apps print this one.
+      storePhone: phones.isEmpty ? '' : phones.first.number,
+      phones: phones,
+      storeAddress: _address.text,
+      termsNote: _terms.text,
+      footerNote: _footer.text,
+      topLine: _topLine.text,
+      proprietor: _proprietor.text,
+      tagline: _tagline.text,
+      facebook: _facebook.text,
+      website: _website.text,
+    );
+  }
 
   Future<void> _save() async {
     final body = _current.toJson();
@@ -71,7 +127,8 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
       success: context.l10n.settingsSaved,
     );
     if (!ok) return;
-    // The store context carries these too (every invoice reads them there).
+    // The store context carries these too (every invoice reads them there),
+    // and the chosen design with them.
     await ref.read(storeContextProvider.notifier).reload();
     if (!mounted) return;
     markSaved();
@@ -91,16 +148,212 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
         InvoiceDocumentTitle.both => l10n.docTitleBoth,
       };
 
+  String _languageLabel(AppLocalizations l10n, MemoLanguage language) => switch (language) {
+        MemoLanguage.app => l10n.memoLanguageApp,
+        MemoLanguage.bn => 'বাংলা',
+        MemoLanguage.en => 'English',
+      };
+
+  /// The choices from the server, or what is known offline: classic and
+  /// the design the store uses now.
+  List<MemoTemplateChoice> _choices(AsyncValue<List<MemoTemplateChoice>> async, StoreContext? store) {
+    final list = async.value;
+    if (list != null && list.isNotEmpty) return list;
+    final current = store?.invoiceTemplate;
+    return [
+      MemoTemplateChoice.classic,
+      if (current != null)
+        MemoTemplateChoice(key: current.key, nameBn: current.nameBn, nameEn: current.nameEn, template: current),
+    ];
+  }
+
+  MemoTemplate? _templateOf(String key, List<MemoTemplateChoice> choices, StoreContext? store) {
+    for (final choice in choices) {
+      if (choice.key == key) return choice.template;
+    }
+    return store?.invoiceTemplate?.key == key ? store?.invoiceTemplate : null;
+  }
+
+  Map<String, Object?> _sample(BuildContext context, InvoiceSettings settings, StoreContext? store) => sampleInvoice(
+        memoL10n(context, settings),
+        storeName: store?.name ?? 'My Store',
+        logo: store?.logo,
+        qr: settings.showVerifyQr,
+      );
+
+  Future<void> _pickTemplate(List<MemoTemplateChoice> choices, StoreContext? store) async {
+    final settings = _current;
+    final picked = await Navigator.of(context).push<MemoTemplateChoice>(MaterialPageRoute(
+      builder: (_) => MemoTemplatePickerScreen(
+        choices: choices,
+        selected: settings.template,
+        invoice: _sample(context, settings, store),
+        settings: settings,
+      ),
+    ));
+    if (picked != null) _edit(_current.copyWith(template: picked.key));
+  }
+
+  void _preview(List<MemoTemplateChoice> choices, StoreContext? store) {
+    final settings = _current;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MemoPreviewScreen(
+        invoice: _sample(context, settings, store),
+        settings: settings,
+        template: _templateOf(settings.template, choices, store),
+      ),
+    ));
+  }
+
+  Future<void> _pickInk() async {
+    final l10n = context.l10n;
+    final custom = TextEditingController(text: _draft!.accentColor);
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => Padding(
+        padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg + MediaQuery.viewInsetsOf(sheet).bottom),
+        child: StatefulBuilder(
+          builder: (sheet, setSheet) {
+            final hex = custom.text.trim();
+            final valid = RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex);
+            return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l10n.memoInk, style: sheet.text.titleMedium),
+              const SizedBox(height: Insets.xs),
+              Text(l10n.memoInkHelp, style: sheet.text.bodySmall),
+              const SizedBox(height: Insets.md),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.document),
+                title: Text(l10n.memoInkTemplate),
+                onTap: () => Navigator.of(sheet).pop(''),
+              ),
+              Wrap(spacing: Insets.md, runSpacing: Insets.md, children: [
+                for (final ink in memoInks)
+                  Semantics(
+                    button: true,
+                    label: ink,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.of(sheet).pop(ink),
+                      child: CircleAvatar(radius: 20, backgroundColor: _color(ink)),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: Insets.lg),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: custom,
+                    label: l10n.memoInkCustom,
+                    hint: '#1D4F91',
+                    onChanged: (_) => setSheet(() {}),
+                  ),
+                ),
+                const SizedBox(width: Insets.sm),
+                Padding(
+                  padding: const EdgeInsets.only(top: Insets.xs),
+                  child: FilledButton(onPressed: valid ? () => Navigator.of(sheet).pop(hex.toUpperCase()) : null, child: Text(l10n.save)),
+                ),
+              ]),
+              if (hex.isNotEmpty && !valid)
+                Padding(
+                  padding: const EdgeInsets.only(top: Insets.xs),
+                  child: Text(l10n.memoInkInvalid, style: sheet.text.bodySmall?.copyWith(color: sheet.status.danger)),
+                ),
+            ]);
+          },
+        ),
+      ),
+    );
+    custom.dispose();
+    if (picked != null) _edit(_current.copyWith(accentColor: picked));
+  }
+
+  Widget _phoneRow(BuildContext context, _PhoneDraft phone, bool canEdit) {
+    final l10n = context.l10n;
+    Widget service(String label, bool value, void Function(bool) set) => FilterChip(
+          label: Text(label),
+          selected: value,
+          onSelected: canEdit ? (on) => setState(() => set(on)) : null,
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: AppTextField(
+              controller: phone.number,
+              label: l10n.phone,
+              enabled: canEdit,
+              keyboardType: TextInputType.phone,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          if (canEdit)
+            IconButton(
+              tooltip: l10n.remove,
+              icon: const Icon(AppIcons.close),
+              onPressed: () => setState(() {
+                _phones.remove(phone);
+                phone.number.dispose();
+              }),
+            ),
+        ]),
+        const SizedBox(height: Insets.xs),
+        Wrap(spacing: Insets.sm, children: [
+          service(l10n.whatsapp, phone.whatsapp, (on) => phone.whatsapp = on),
+          service(l10n.methodBkash, phone.bkash, (on) => phone.bkash = on),
+          service(l10n.methodNagad, phone.nagad, (on) => phone.nagad = on),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _card(BuildContext context, String title, List<Widget> children) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionLabel(title, padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
+            AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+          ],
+        ),
+      );
+
+  Widget _field(TextEditingController controller, String label, bool canEdit, {String? hint, int maxLines = 1, TextInputType? keyboard}) => Padding(
+        padding: const EdgeInsets.only(top: Insets.md),
+        child: AppTextField(
+          controller: controller,
+          label: label,
+          hint: hint,
+          enabled: canEdit,
+          maxLines: maxLines,
+          keyboardType: keyboard,
+          onChanged: (_) => setState(() {}),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final bangla = l10n.localeName.startsWith('bn');
     final async = ref.watch(invoiceSettingsProvider);
+    final store = ref.watch(storeProvider);
+    final choicesAsync = ref.watch(memoTemplateChoicesProvider);
     // Everyone who can print an invoice may look at how it prints; only an
     // owner or manager may change it (server: organization:update).
-    final canEdit = ref.watch(storeProvider)?.can('organization', 'update') ?? false;
+    final canEdit = store?.can('organization', 'update') ?? false;
     // Adopt the server's copy once; later refreshes must not throw away edits.
     if (_draft == null && async.hasValue) _adopt(async.value!);
     final draft = _draft;
+    final choices = _choices(choicesAsync, store);
+    MemoTemplateChoice? chosen;
+    for (final choice in choices) {
+      if (choice.key == draft?.template) chosen = choice;
+    }
+    final classic = draft == null || draft.template == classicTemplate;
 
     return guardPop(
       child: Scaffold(
@@ -125,6 +378,58 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                   Padding(
                     padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
                     child: Text(l10n.invoiceSettingsHelp, style: context.text.bodyMedium?.copyWith(color: context.palette.muted)),
+                  ),
+                  SettingsSection(
+                    title: l10n.memoDesign,
+                    children: [
+                      SettingsRow(
+                        icon: AppIcons.document,
+                        title: l10n.memoDesign,
+                        subtitle: chosen?.name(bangla) ?? draft.template,
+                        onTap: canEdit ? () => _pickTemplate(choices, store) : null,
+                      ),
+                      SettingsRow(
+                        icon: AppIcons.visible,
+                        iconColor: context.status.info,
+                        title: l10n.memoPreview,
+                        onTap: () => _preview(choices, store),
+                      ),
+                      if (!classic)
+                        SettingsRow(
+                          icon: AppIcons.edit,
+                          iconColor: draft.accentColor.isEmpty ? context.palette.muted : _color(draft.accentColor),
+                          title: l10n.memoInk,
+                          subtitle: draft.accentColor.isEmpty ? l10n.memoInkTemplate : draft.accentColor,
+                          onTap: canEdit ? _pickInk : null,
+                        ),
+                      SettingsRow(
+                        icon: AppIcons.language,
+                        iconColor: context.status.violet,
+                        title: l10n.memoLanguage,
+                        subtitle: _languageLabel(l10n, draft.language),
+                        onTap: !canEdit
+                            ? null
+                            : () async {
+                                final picked = await pickOption<MemoLanguage>(
+                                  context,
+                                  title: l10n.memoLanguage,
+                                  options: MemoLanguage.values,
+                                  label: (language) => _languageLabel(l10n, language),
+                                  selected: draft.language,
+                                );
+                                if (picked != null) _edit(_current.copyWith(language: picked));
+                              },
+                      ),
+                    ],
+                  ),
+                  if (choicesAsync.hasError)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+                      child: Text(l10n.memoDesignOffline, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+                    child: Text(l10n.memoLanguageHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
                   ),
                   SettingsSection(
                     children: [
@@ -165,88 +470,58 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                       ),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SectionLabel(l10n.storeContactSection, padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
-                        AppCard(
-                          child: Column(children: [
-                            Text(l10n.storeContactHelp, style: context.text.bodySmall),
-                            const SizedBox(height: Insets.md),
-                            AppTextField(
-                              controller: _phone,
-                              label: l10n.phone,
-                              enabled: canEdit,
-                              keyboardType: TextInputType.phone,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                            const SizedBox(height: Insets.md),
-                            AppTextField(
-                              controller: _address,
-                              label: l10n.address,
-                              enabled: canEdit,
-                              maxLines: 2,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                          ]),
+                  _card(context, l10n.memoHeaderSection, [
+                    Text(classic ? '${l10n.memoHeaderHelp} ${l10n.memoClassicHeaderNote}' : l10n.memoHeaderHelp, style: context.text.bodySmall),
+                    _field(_topLine, l10n.memoTopLine, canEdit, hint: l10n.memoTopLineHint),
+                    _field(_proprietor, l10n.memoProprietor, canEdit),
+                    _field(_tagline, l10n.memoTagline, canEdit, hint: l10n.memoTaglineHint, maxLines: 2),
+                    _field(_address, l10n.address, canEdit, maxLines: 2),
+                  ]),
+                  _card(context, l10n.memoPhones, [
+                    Text(l10n.memoPhonesHelp, style: context.text.bodySmall),
+                    const SizedBox(height: Insets.md),
+                    for (final phone in _phones) _phoneRow(context, phone, canEdit),
+                    if (canEdit && _phones.length < 4)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          icon: const Icon(AppIcons.add),
+                          label: Text(l10n.memoAddPhone),
+                          onPressed: () => setState(() => _phones.add(_PhoneDraft(const InvoicePhone('')))),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    _field(_facebook, l10n.memoFacebook, canEdit, hint: l10n.memoFacebookHint, keyboard: TextInputType.url),
+                    _field(_website, l10n.memoWebsite, canEdit, keyboard: TextInputType.url),
+                  ]),
                   SettingsSection(
                     title: l10n.invoiceShowsSection,
                     children: [
-                      for (final (icon, label, value, apply) in <(IconData, String, bool, InvoiceSettings Function(bool))>[
-                        (AppIcons.image, l10n.showStoreLogo, draft.showLogo, (v) => _current.copyWith(showLogo: v)),
-                        (AppIcons.call, l10n.showCustomerPhoneLabel, draft.showCustomerPhone, (v) => _current.copyWith(showCustomerPhone: v)),
-                        (AppIcons.place, l10n.showCustomerAddressLabel, draft.showCustomerAddress, (v) => _current.copyWith(showCustomerAddress: v)),
-                        (AppIcons.barcode, l10n.showInvoiceBarcode, draft.showBarcode, (v) => _current.copyWith(showBarcode: v)),
-                        (AppIcons.note, l10n.showAmountInWordsLabel, draft.showAmountInWords, (v) => _current.copyWith(showAmountInWords: v)),
-                        (AppIcons.checkCircle, l10n.showPaidStamp, draft.showPaymentStatusStamp, (v) => _current.copyWith(showPaymentStatusStamp: v)),
-                        (AppIcons.edit, l10n.showSignatureLines, draft.showSignatures, (v) => _current.copyWith(showSignatures: v)),
-                        (AppIcons.items, l10n.showTotalQuantityLabel, draft.showTotalQuantity, (v) => _current.copyWith(showTotalQuantity: v)),
+                      for (final (icon, label, help, value, apply) in <(IconData, String, String?, bool, InvoiceSettings Function(bool))>[
+                        (AppIcons.image, l10n.showStoreLogo, null, draft.showLogo, (v) => _current.copyWith(showLogo: v)),
+                        (AppIcons.call, l10n.showContactIconsLabel, null, draft.showContactIcons, (v) => _current.copyWith(showContactIcons: v)),
+                        (AppIcons.call, l10n.showCustomerPhoneLabel, null, draft.showCustomerPhone, (v) => _current.copyWith(showCustomerPhone: v)),
+                        (AppIcons.place, l10n.showCustomerAddressLabel, null, draft.showCustomerAddress, (v) => _current.copyWith(showCustomerAddress: v)),
+                        (AppIcons.barcode, l10n.showInvoiceBarcode, null, draft.showBarcode, (v) => _current.copyWith(showBarcode: v)),
+                        (AppIcons.barcode, l10n.showVerifyQrLabel, l10n.showVerifyQrHelp, draft.showVerifyQr, (v) => _current.copyWith(showVerifyQr: v)),
+                        (AppIcons.note, l10n.showAmountInWordsLabel, null, draft.showAmountInWords, (v) => _current.copyWith(showAmountInWords: v)),
+                        (AppIcons.checkCircle, l10n.showPaidStamp, l10n.showPaidStampHelp, draft.showPaymentStatusStamp, (v) => _current.copyWith(showPaymentStatusStamp: v)),
+                        (AppIcons.edit, l10n.showSignatureLines, null, draft.showSignatures, (v) => _current.copyWith(showSignatures: v)),
+                        (AppIcons.items, l10n.showTotalQuantityLabel, null, draft.showTotalQuantity, (v) => _current.copyWith(showTotalQuantity: v)),
                       ])
                         SettingsSwitchRow(
                           icon: icon,
                           iconColor: context.palette.muted,
                           title: label,
+                          subtitle: help,
                           value: value,
                           onChanged: canEdit ? (v) => _edit(apply(v)) : null,
                         ),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SectionLabel(l10n.invoiceNotesSection, padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
-                        AppCard(
-                          child: Column(children: [
-                            AppTextField(
-                              controller: _terms,
-                              label: l10n.invoiceTermsLabel,
-                              hint: l10n.invoiceTermsHint,
-                              enabled: canEdit,
-                              maxLines: 2,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                            const SizedBox(height: Insets.md),
-                            AppTextField(
-                              controller: _footer,
-                              label: l10n.invoiceFooterLabel,
-                              hint: l10n.invoiceFooterHint,
-                              enabled: canEdit,
-                              maxLines: 2,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                          ]),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _card(context, l10n.invoiceNotesSection, [
+                    _field(_terms, l10n.invoiceTermsLabel, canEdit, hint: l10n.invoiceTermsHint, maxLines: 2),
+                    _field(_footer, l10n.invoiceFooterLabel, canEdit, hint: l10n.invoiceFooterHint, maxLines: 2),
+                  ]),
                 ],
               ),
       ),

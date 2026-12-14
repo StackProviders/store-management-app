@@ -2,9 +2,11 @@ import '../shop_types.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
 import 'billing.dart';
+import 'memo_template.dart';
 import 'party_fields.dart';
 
 export 'billing.dart';
+export 'memo_template.dart';
 export 'party_fields.dart';
 
 /// Page of a list endpoint: `{ data: [...], meta: { total, limit, offset, hasMore } }`.
@@ -544,22 +546,8 @@ enum InvoicePaper { a4, a5, roll80, roll58 }
 /// What the document calls itself.
 enum InvoiceDocumentTitle { invoice, cashMemo, both }
 
-/// How a sheet invoice is drawn. [classic] is the layout from before
-/// templates; the others are the ink-saving memos of NEXT_TASKS §৬:
-/// [memoPad] ই-১, [warranty] ই-২ (IMEI shops), [showroom] ই-৩. Rolls keep
-/// their own layout.
-enum InvoiceTemplate {
-  classic('classic'),
-  memoPad('memo_pad'),
-  warranty('warranty'),
-  showroom('showroom');
-
-  const InvoiceTemplate(this.wire);
-  final String wire;
-
-  /// A value from a newer server reads as [classic].
-  static InvoiceTemplate parse(String? wire) => values.firstWhere((t) => t.wire == wire, orElse: () => classic);
-}
+/// The layout from before templates, drawn from the app's own code.
+const classicTemplate = 'classic';
 
 /// One number on the memo and the services it takes, shown as logos beside it.
 class InvoicePhone {
@@ -603,7 +591,8 @@ class InvoiceSettings {
     this.showTotalQuantity = true,
     this.footerNote = '',
     this.termsNote = '',
-    this.template = InvoiceTemplate.classic,
+    this.template = classicTemplate,
+    this.language = MemoLanguage.app,
     this.accentColor = '',
     this.phones = const [],
     this.topLine = '',
@@ -636,7 +625,12 @@ class InvoiceSettings {
   final String footerNote;
   final String termsNote;
 
-  final InvoiceTemplate template;
+  /// The memo template's key (`classic`, a built-in or one uploaded from
+  /// the console); its design is [StoreContext.invoiceTemplate].
+  final String template;
+
+  /// The memo's own words in the phone's language, or always one.
+  final MemoLanguage language;
 
   /// The template's one ink colour, `#rrggbb`; empty keeps its own.
   final String accentColor;
@@ -691,7 +685,8 @@ class InvoiceSettings {
         showTotalQuantity: json.boolean('showTotalQuantity', true),
         footerNote: json.str('footerNote', ''),
         termsNote: json.str('termsNote', ''),
-        template: InvoiceTemplate.parse(json.strOrNull('template')),
+        template: json.str('template', classicTemplate),
+        language: MemoLanguage.parse(json.strOrNull('language')),
         accentColor: json.str('accentColor', ''),
         phones: [
           for (final phone in json.objList('phones').map(InvoicePhone.fromJson))
@@ -730,7 +725,8 @@ class InvoiceSettings {
         'showTotalQuantity': showTotalQuantity,
         'footerNote': footerNote,
         'termsNote': termsNote,
-        'template': template.wire,
+        'template': template,
+        'language': language.wire,
         'accentColor': accentColor,
         'phones': [for (final phone in phones) phone.toJson()],
         'topLine': topLine,
@@ -757,7 +753,8 @@ class InvoiceSettings {
     bool? showTotalQuantity,
     String? footerNote,
     String? termsNote,
-    InvoiceTemplate? template,
+    String? template,
+    MemoLanguage? language,
     String? accentColor,
     List<InvoicePhone>? phones,
     String? topLine,
@@ -784,6 +781,7 @@ class InvoiceSettings {
         footerNote: footerNote ?? this.footerNote,
         termsNote: termsNote ?? this.termsNote,
         template: template ?? this.template,
+        language: language ?? this.language,
         accentColor: accentColor ?? this.accentColor,
         phones: phones ?? this.phones,
         topLine: topLine ?? this.topLine,
@@ -811,6 +809,7 @@ class StoreContext {
     required this.manageAllSales,
     required this.itemSettings,
     this.invoiceSettings = InvoiceSettings.defaults,
+    this.invoiceTemplate,
     this.adminAccess = false,
     this.billing = StoreBilling.unrestricted,
     this.branch,
@@ -888,6 +887,11 @@ class StoreContext {
   /// it, in which case the defaults apply (docs/INVOICE_PLAN.md §3 step 1).
   final InvoiceSettings invoiceSettings;
 
+  /// The design [InvoiceSettings.template] names, sent with the context so a
+  /// memo prints offline. Null draws classic: the classic template itself,
+  /// an older server, or a file this app can't draw.
+  final MemoTemplate? invoiceTemplate;
+
   /// This is somebody else's shop, opened from the admin console: the server
   /// granted owner permissions without a membership (API_CONTRACT 16.1). The
   /// shell keeps a banner up for as long as it is true, so nothing is edited
@@ -922,6 +926,9 @@ class StoreContext {
       manageAllSales: json.obj('criteria').boolean('manageAllSales'),
       itemSettings: ItemSettings.fromJson(json.obj('itemSettings')),
       invoiceSettings: InvoiceSettings.fromJson(json.obj('invoiceSettings')),
+      invoiceTemplate: json.obj('invoiceTemplate').str('key', '') == json.obj('invoiceSettings').str('template', classicTemplate)
+          ? MemoTemplate.tryParse(json.obj('invoiceTemplate')['spec'])
+          : null,
       adminAccess: json.boolean('adminAccess'),
       billing: json.objOrNull('billing') == null ? StoreBilling.unrestricted : StoreBilling.fromJson(json.obj('billing')),
       branch: json.objOrNull('branch') == null ? null : StoreBranchInfo.fromJson(json.obj('branch')),

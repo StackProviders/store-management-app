@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "key": "rod_pad",
+  "name": { "bn": "রড-সিমেন্ট মেমো", "en": "Rod & cement memo" },
+  "description": { "bn": "রড-সিমেন্টের মেমো প্যাডের ধাঁচ: পাশে খাড়া \"ক্যাশ মেমো\", মোট= জমা= বাকী=", "en": "A rod & cement memo pad: the title standing at the side, total = paid = due" },
+  "ink": "#8A3B12",
+  "frame": "single",
+  "blocks": [
+    { "type": "header", "style": "banner" },
+    { "type": "memo_line", "title": false },
+    { "type": "customer", "style": "dotted" },
+    { "type": "items", "style": "grid", "tintRate": true },
+    { "type": "summary", "totals": "equals" },
+    { "type": "signatures" },
+    { "type": "notes" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "key": "showroom",
+  "name": { "bn": "শোরুম", "en": "Showroom" },
+  "description": { "bn": "মাঝখানে বড় নাম দুই দাগের মাঝে, বড় দোকান আর A4-এর জন্য", "en": "Centred name between double rules, for bigger shops and A4" },
+  "ink": "#7A1F2B",
+  "frame": "none",
+  "blocks": [
+    { "type": "header", "style": "center" },
+    { "type": "customer", "style": "bill_to" },
+    { "type": "items", "style": "rules" },
+    { "type": "summary", "qr": "none" },
+    { "type": "signatures", "qr": true },
+    { "type": "notes" }
+  ]
+}
