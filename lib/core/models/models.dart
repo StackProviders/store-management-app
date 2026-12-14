@@ -544,6 +544,42 @@ enum InvoicePaper { a4, a5, roll80, roll58 }
 /// What the document calls itself.
 enum InvoiceDocumentTitle { invoice, cashMemo, both }
 
+/// How a sheet invoice is drawn. [classic] is the layout from before
+/// templates; the others are the ink-saving memos of NEXT_TASKS §৬:
+/// [memoPad] ই-১, [warranty] ই-২ (IMEI shops), [showroom] ই-৩. Rolls keep
+/// their own layout.
+enum InvoiceTemplate {
+  classic('classic'),
+  memoPad('memo_pad'),
+  warranty('warranty'),
+  showroom('showroom');
+
+  const InvoiceTemplate(this.wire);
+  final String wire;
+
+  /// A value from a newer server reads as [classic].
+  static InvoiceTemplate parse(String? wire) => values.firstWhere((t) => t.wire == wire, orElse: () => classic);
+}
+
+/// One number on the memo and the services it takes, shown as logos beside it.
+class InvoicePhone {
+  const InvoicePhone(this.number, {this.whatsapp = false, this.bkash = false, this.nagad = false});
+
+  final String number;
+  final bool whatsapp;
+  final bool bkash;
+  final bool nagad;
+
+  factory InvoicePhone.fromJson(Json json) => InvoicePhone(
+        json.str('number', ''),
+        whatsapp: json.boolean('whatsapp', false),
+        bkash: json.boolean('bkash', false),
+        nagad: json.boolean('nagad', false),
+      );
+
+  Json toJson() => {'number': number, 'whatsapp': whatsapp, 'bkash': bkash, 'nagad': nagad};
+}
+
 /// How this store's invoices are laid out, shared by the web and the app so
 /// one sale prints the same from either (`organization.metadata
 /// .invoiceSettings`, docs/INVOICE_PLAN.md §2).
@@ -567,6 +603,16 @@ class InvoiceSettings {
     this.showTotalQuantity = true,
     this.footerNote = '',
     this.termsNote = '',
+    this.template = InvoiceTemplate.classic,
+    this.accentColor = '',
+    this.phones = const [],
+    this.topLine = '',
+    this.proprietor = '',
+    this.tagline = '',
+    this.website = '',
+    this.facebook = '',
+    this.showContactIcons = true,
+    this.showVerifyQr = false,
   });
 
   final InvoicePaper paper;
@@ -581,7 +627,7 @@ class InvoiceSettings {
   final bool showBarcode;
   final bool showAmountInWords;
 
-  /// The PAID / PARTIAL / UNPAID rubber stamp.
+  /// The PAID / PARTIAL / UNPAID rubber stamp; a watermark in the templates.
   final bool showPaymentStatusStamp;
   final bool showSignatures;
   final bool showTotalQuantity;
@@ -589,6 +635,35 @@ class InvoiceSettings {
   /// Free text under the totals ("Goods once sold are not returnable").
   final String footerNote;
   final String termsNote;
+
+  final InvoiceTemplate template;
+
+  /// The template's one ink colour, `#rrggbb`; empty keeps its own.
+  final String accentColor;
+
+  /// The numbers the templates print, in order; empty falls back to
+  /// [storePhone]. Saving them also writes the first to [storePhone], for
+  /// the classic layout and older apps.
+  final List<InvoicePhone> phones;
+
+  /// A line above the name (বিসমিল্লাহির রাহমানির রাহিম).
+  final String topLine;
+
+  /// প্রোঃ ... under the name.
+  final String proprietor;
+
+  /// What the shop sells, under the header.
+  final String tagline;
+  final String website;
+
+  /// A page name or link; printed without the facebook.com part.
+  final String facebook;
+
+  /// WhatsApp, bKash and Nagad logos beside the numbers.
+  final bool showContactIcons;
+
+  /// A QR that opens the public memo check page (the invoice's `checkUrl`).
+  final bool showVerifyQr;
 
   static const defaults = InvoiceSettings();
 
@@ -616,6 +691,19 @@ class InvoiceSettings {
         showTotalQuantity: json.boolean('showTotalQuantity', true),
         footerNote: json.str('footerNote', ''),
         termsNote: json.str('termsNote', ''),
+        template: InvoiceTemplate.parse(json.strOrNull('template')),
+        accentColor: json.str('accentColor', ''),
+        phones: [
+          for (final phone in json.objList('phones').map(InvoicePhone.fromJson))
+            if (phone.number.trim().isNotEmpty) phone,
+        ],
+        topLine: json.str('topLine', ''),
+        proprietor: json.str('proprietor', ''),
+        tagline: json.str('tagline', ''),
+        website: json.str('website', ''),
+        facebook: json.str('facebook', ''),
+        showContactIcons: json.boolean('showContactIcons', true),
+        showVerifyQr: json.boolean('showVerifyQr', false),
       );
 
   Json toJson() => {
@@ -642,6 +730,16 @@ class InvoiceSettings {
         'showTotalQuantity': showTotalQuantity,
         'footerNote': footerNote,
         'termsNote': termsNote,
+        'template': template.wire,
+        'accentColor': accentColor,
+        'phones': [for (final phone in phones) phone.toJson()],
+        'topLine': topLine,
+        'proprietor': proprietor,
+        'tagline': tagline,
+        'website': website,
+        'facebook': facebook,
+        'showContactIcons': showContactIcons,
+        'showVerifyQr': showVerifyQr,
       };
 
   InvoiceSettings copyWith({
@@ -659,6 +757,16 @@ class InvoiceSettings {
     bool? showTotalQuantity,
     String? footerNote,
     String? termsNote,
+    InvoiceTemplate? template,
+    String? accentColor,
+    List<InvoicePhone>? phones,
+    String? topLine,
+    String? proprietor,
+    String? tagline,
+    String? website,
+    String? facebook,
+    bool? showContactIcons,
+    bool? showVerifyQr,
   }) =>
       InvoiceSettings(
         paper: paper ?? this.paper,
@@ -675,6 +783,16 @@ class InvoiceSettings {
         showTotalQuantity: showTotalQuantity ?? this.showTotalQuantity,
         footerNote: footerNote ?? this.footerNote,
         termsNote: termsNote ?? this.termsNote,
+        template: template ?? this.template,
+        accentColor: accentColor ?? this.accentColor,
+        phones: phones ?? this.phones,
+        topLine: topLine ?? this.topLine,
+        proprietor: proprietor ?? this.proprietor,
+        tagline: tagline ?? this.tagline,
+        website: website ?? this.website,
+        facebook: facebook ?? this.facebook,
+        showContactIcons: showContactIcons ?? this.showContactIcons,
+        showVerifyQr: showVerifyQr ?? this.showVerifyQr,
       );
 }
 

@@ -2540,6 +2540,29 @@
       }
     }
   },
+  "pdfMemoNo": "No.",
+  "pdfSl": "Sl.",
+  "pdfPaisa": "Ps.",
+  "pdfItemAndSerial": "Item & IMEI / serial",
+  "pdfValidUntil": "until {date}",
+  "@pdfValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfWarrantyCard": "Warranty card",
+  "pdfCutAndKeep": "Cut and keep",
+  "pdfScanToCheck": "Scan to check this memo",
+  "pdfProprietor": "Prop. {name}",
+  "@pdfProprietor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfMoneyReceipt": "MONEY RECEIPT",
   "pdfPaymentVoucher": "PAYMENT VOUCHER",
   "pdfReceivedFrom": "Received from",

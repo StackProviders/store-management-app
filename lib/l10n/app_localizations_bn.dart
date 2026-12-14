@@ -4288,6 +4288,37 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get pdfMemoNo => 'নং';
+
+  @override
+  String get pdfSl => 'ক্রঃ';
+
+  @override
+  String get pdfPaisa => 'পঃ';
+
+  @override
+  String get pdfItemAndSerial => 'পণ্য ও IMEI / সিরিয়াল';
+
+  @override
+  String pdfValidUntil(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
+  String get pdfWarrantyCard => 'ওয়ারেন্টি কার্ড';
+
+  @override
+  String get pdfCutAndKeep => 'কেটে রাখুন';
+
+  @override
+  String get pdfScanToCheck => 'স্ক্যান করে মেমো যাচাই করুন';
+
+  @override
+  String pdfProprietor(String name) {
+    return 'প্রোঃ $name';
+  }
+
+  @override
   String get pdfMoneyReceipt => 'মানি রিসিপ্ট';
 
   @override

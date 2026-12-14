@@ -30,6 +30,10 @@ class PdfKit {
   /// Font family of the shaped text; the same font as the vector text.
   static const _family = 'NotoSansBengali';
 
+  /// Headings on the memo templates; always shaped, so Latin and digits in
+  /// them match the Bangla.
+  static const _serifFamily = 'NotoSerifBengali';
+
   /// Raster scale: 4 px per point ≈ 288 dpi, sharp on laser and thermal printers.
   static const _scale = 4.0;
 
@@ -60,6 +64,10 @@ class PdfKit {
 
   /// A run of text in a PDF: vector text, or shaped by Flutter when it has
   /// Bangla. Alignment applies within the space the parent gives it.
+  ///
+  /// [serif] sets it in the memo templates' heading font; [stroke] draws
+  /// only the letters' outline, that wide (a watermark that spends no ink
+  /// inside the letters).
   pw.Widget text(
     String text, {
     double size = 10,
@@ -68,11 +76,13 @@ class PdfKit {
     pw.TextAlign align = pw.TextAlign.left,
     int? maxLines,
     double letterSpacing = 0,
+    bool serif = false,
+    double? stroke,
   }) {
     final style = pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color, letterSpacing: letterSpacing);
     final vector = pw.Text(text, style: style, textAlign: align, maxLines: maxLines, overflow: maxLines == null ? null : pw.TextOverflow.clip);
-    final widget = needsShaping(text)
-        ? _ShapedText(this, _TextSpec(text, size, bold, color, align, maxLines, letterSpacing), vector)
+    final widget = needsShaping(text) || serif || stroke != null
+        ? _ShapedText(this, _TextSpec(text, size, bold, color, align, maxLines, letterSpacing, serif, stroke), vector)
         : vector;
     return switch (align) {
       pw.TextAlign.right => pw.Align(alignment: pw.Alignment.centerRight, child: widget),
@@ -98,7 +108,11 @@ class PdfKit {
   }
 
   ui.Paragraph _paragraph(_TextSpec spec, double width) {
-    final weight = spec.bold ? ui.FontWeight.w700 : ui.FontWeight.w400;
+    final family = spec.serif ? _serifFamily : _family;
+    final weight = spec.bold ? ui.FontWeight.w700 : (spec.serif ? ui.FontWeight.w500 : ui.FontWeight.w400);
+    // The serif is a variable font: its weight is an axis, not a file.
+    final variations = spec.serif ? [ui.FontVariation.weight(spec.bold ? 700 : 500)] : null;
+    final stroke = spec.stroke;
     final builder = ui.ParagraphBuilder(ui.ParagraphStyle(
       textAlign: switch (spec.align) {
         pw.TextAlign.right => ui.TextAlign.right,
@@ -109,15 +123,22 @@ class PdfKit {
       textDirection: ui.TextDirection.ltr,
       maxLines: spec.maxLines,
       ellipsis: spec.maxLines == null ? null : '…',
-      fontFamily: _family,
+      fontFamily: family,
       fontSize: spec.size,
       fontWeight: weight,
     ))
       ..pushStyle(ui.TextStyle(
-        color: ui.Color(spec.color.toInt()),
-        fontFamily: _family,
+        color: stroke == null ? ui.Color(spec.color.toInt()) : null,
+        foreground: stroke == null
+            ? null
+            : (ui.Paint()
+              ..style = ui.PaintingStyle.stroke
+              ..strokeWidth = stroke
+              ..color = ui.Color(spec.color.toInt())),
+        fontFamily: family,
         fontSize: spec.size,
         fontWeight: weight,
+        fontVariations: variations,
         letterSpacing: spec.letterSpacing,
       ))
       ..addText(spec.text);
@@ -187,7 +208,7 @@ bool needsShaping(String text) {
 }
 
 class _TextSpec {
-  const _TextSpec(this.text, this.size, this.bold, this.color, this.align, this.maxLines, this.letterSpacing);
+  const _TextSpec(this.text, this.size, this.bold, this.color, this.align, this.maxLines, this.letterSpacing, this.serif, this.stroke);
   final String text;
   final double size;
   final bool bold;
@@ -195,8 +216,11 @@ class _TextSpec {
   final pw.TextAlign align;
   final int? maxLines;
   final double letterSpacing;
+  final bool serif;
+  final double? stroke;
 
-  String key(double maxWidth) => '$size|$bold|${color.toInt()}|${align.index}|$maxLines|$letterSpacing|${maxWidth.toStringAsFixed(2)}|$text';
+  String key(double maxWidth) =>
+      '$size|$bold|${color.toInt()}|${align.index}|$maxLines|$letterSpacing|$serif|$stroke|${maxWidth.toStringAsFixed(2)}|$text';
 }
 
 class _Raster {

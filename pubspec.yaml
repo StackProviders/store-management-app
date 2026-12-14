@@ -67,6 +67,8 @@ flutter:
     - assets/branding/logo.png
     # The brands' own marks for the payment chips (assets/payment/SOURCES.md).
     - assets/payment/
+    # WhatsApp and Facebook beside a memo's numbers (assets/brand/SOURCES.md).
+    - assets/brand/
 
   # Bundled (no runtime font downloads). Licenses next to the files:
   # Plus Jakarta Sans + Noto Sans Bengali (OFL 1.1), Phosphor icons (MIT).
@@ -96,6 +98,11 @@ flutter:
           weight: 600
         - asset: assets/fonts/NotoSansBengali-Bold.ttf
           weight: 700
+    # Headings on the memo templates (OFL 1.1). Variable: weight by
+    # FontVariation, drawn only through the PDF's shaped text.
+    - family: NotoSerifBengali
+      fonts:
+        - asset: assets/fonts/NotoSerifBengali-Variable.ttf
     - family: PhosphorRegular
       fonts:
         - asset: assets/fonts/phosphor/Phosphor-Regular.ttf

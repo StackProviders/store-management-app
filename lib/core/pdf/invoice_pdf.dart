@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -13,6 +14,8 @@ import '../utils/json.dart';
 import '../utils/money.dart';
 import '../widgets/form_fields.dart' show paymentMethodLabel;
 import 'pdf_kit.dart';
+
+part 'invoice_templates.dart';
 
 /// The papers an invoice can be printed on. A5 is the medium sheet most
 /// counters use; the rolls are thermal receipt printers
@@ -59,10 +62,16 @@ Future<Uint8List> buildInvoicePdf(
   final kit = await PdfKit.load();
   final view = _InvoiceView.from(invoice, settings: settings);
   final logo = settings.showLogo ? await loadPdfLogo(invoice.strOrNull('orgLogo')) : null;
+  // The templates are sheet layouts; a roll keeps its own.
+  final icons = format.isRoll || settings.template == InvoiceTemplate.classic ? null : await _MemoAssets.load();
   return kit.render(
     title: '${view.title} ${view.reference}',
     author: view.storeName,
-    compose: (doc) => doc.addPage(format.isRoll ? _roll(kit, view, logo, format) : _sheet(kit, view, logo, format)),
+    compose: (doc) => doc.addPage(format.isRoll
+        ? _roll(kit, view, logo, format)
+        : icons != null
+            ? _memo(kit, view, logo, format, icons)
+            : _sheet(kit, view, logo, format)),
   );
 }
 
@@ -88,12 +97,30 @@ Future<void> shareInvoice(
 
 /// One item line, ready to print.
 class _Line {
-  const _Line(this.name, this.quantity, this.rate, this.amount, this.details);
+  const _Line(
+    this.name,
+    this.quantity,
+    this.rate,
+    this.amount,
+    this.details, {
+    this.serials = const [],
+    this.warranty,
+    this.warrantyDays,
+    this.extras = const [],
+  });
   final String name;
   final String quantity;
   final Money rate;
   final Money amount;
+
+  /// Serial, warranty and custom fields as one list (the classic layout).
   final List<String> details;
+
+  /// The same, apart, for the templates.
+  final List<String> serials;
+  final String? warranty;
+  final int? warrantyDays;
+  final List<String> extras;
 }
 
 /// The invoice JSON with its labels in the app's language.
@@ -120,6 +147,7 @@ class _InvoiceView {
     required this.paymentMethod,
     required this.notes,
     required this.settings,
+    required this.checkUrl,
   });
 
   factory _InvoiceView.from(Json invoice, {required InvoiceSettings settings}) {
@@ -135,6 +163,16 @@ class _InvoiceView {
             if (line.strOrNull('serialNo') != null) '${l10n.pdfSerialNo}: ${line.str('serialNo')}',
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
               if ('$value'.trim().isNotEmpty) '${key == 'Warranty' ? l10n.warranty : key}: $value',
+          ],
+          serials: [
+            for (final serial in (line.strOrNull('serialNo') ?? '').split(RegExp(r'[,\n]')))
+              if (serial.trim().isNotEmpty) serial.trim(),
+          ],
+          warranty: line.obj('extras').strOrNull('Warranty'),
+          warrantyDays: line.intOrNull('warrantyDays'),
+          extras: [
+            for (final MapEntry(:key, :value) in line.obj('extras').entries)
+              if (key != 'Warranty' && '$value'.trim().isNotEmpty) '$key: $value',
           ],
         ),
     ];
@@ -165,6 +203,7 @@ class _InvoiceView {
       paymentMethod: method == null ? null : paymentMethodLabel(method),
       notes: invoice.strOrNull('notes'),
       settings: settings,
+      checkUrl: invoice.strOrNull('checkUrl'),
     );
   }
 
@@ -192,6 +231,10 @@ class _InvoiceView {
   final String? paymentMethod;
   final String? notes;
   final InvoiceSettings settings;
+
+  /// The public memo check the QR opens; the server sends it only while the
+  /// store has the check on.
+  final String? checkUrl;
 
   bool get isPurchase => type.startsWith('purchase');
   Money get due => roundMoney((total - paid).clamp(0, total));

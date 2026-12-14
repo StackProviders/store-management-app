@@ -63,6 +63,10 @@ Future<void> _loadBanglaFont() async {
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
+  // The memo templates' headings.
+  final serif = FontLoader('NotoSerifBengali')
+    ..addFont(Future.value(ByteData.sublistView(File('assets/fonts/NotoSerifBengali-Variable.ttf').readAsBytesSync())));
+  await serif.load();
 }
 
 void _useLanguage(String code) {
@@ -92,6 +96,30 @@ void main() {
       expect(needsShaping('Karim Traders'), isFalse);
       expect(needsShaping('৳১২,৫০০'), isFalse);
       expect(needsShaping('INV-1041 · ১৩ অক্টো'), isTrue);
+    });
+  });
+
+  group('invoice settings', () {
+    test('a newer template reads as classic; empty numbers are dropped', () {
+      final settings = InvoiceSettings.fromJson({
+        'template': 'rod_cement_bill',
+        'phones': [
+          {'number': '01711-223344', 'bkash': true},
+          {'number': ' '},
+        ],
+      });
+      expect(settings.template, InvoiceTemplate.classic);
+      expect(settings.phones.single.bkash, isTrue);
+      expect(settings.phones.single.whatsapp, isFalse);
+      expect(settings.showContactIcons, isTrue);
+      expect(settings.showVerifyQr, isFalse);
+    });
+
+    test('the new fields go back to the server as they came', () {
+      const settings = InvoiceSettings(template: InvoiceTemplate.warranty, phones: [InvoicePhone('01711', nagad: true)], facebook: 'shop');
+      final again = InvoiceSettings.fromJson(settings.toJson());
+      expect(again.template, InvoiceTemplate.warranty);
+      expect(again.toJson(), settings.toJson());
     });
   });
 
@@ -188,6 +216,61 @@ void main() {
       );
       expect(memo, isNotEmpty);
       expect(roll, isNotEmpty);
+    });
+
+    testWidgets('the memo templates render on both sheets, in both languages (NEXT_TASKS ৬)', (tester) async {
+      for (final language in ['en', 'bn']) {
+        _useLanguage(language);
+        final bn = language == 'bn';
+        final invoice = {
+          ...(bn ? _invoice(partyName: 'মোঃ করিম মিয়া', item: 'স্যামসাং গ্যালাক্সি A15 (৮/২৫৬)') : _invoice()),
+          'checkUrl': 'https://mystore.stackprovider.com/v/ax_P1BbuQ8eY_4d_prDxm_pSYUpOh7aw',
+        };
+        ((invoice['items'] as List).first as Map)['warrantyDays'] = 365;
+        for (final template in InvoiceTemplate.values.where((t) => t != InvoiceTemplate.classic)) {
+          final settings = InvoiceSettings(
+            template: template,
+            documentTitle: InvoiceDocumentTitle.cashMemo,
+            topLine: bn ? 'বিসমিল্লাহির রাহমানির রাহিম' : '',
+            proprietor: bn ? 'মোঃ আব্দুর রহিম' : 'Abdur Rahim',
+            tagline: bn ? 'এখানে টিভি, ফ্রিজ, এসি, ফ্যান ও সব ধরনের ইলেকট্রিক মাল পাওয়া যায়' : 'TV, fridge, AC, fans and all electrical goods',
+            storeAddress: bn ? 'সাতমাথা, বগুড়া-৫৮০০' : 'Satmatha, Bogura 5800',
+            phones: const [InvoicePhone('01711-223344', whatsapp: true, bkash: true, nagad: true), InvoicePhone('01811-556677', bkash: true)],
+            facebook: 'https://www.facebook.com/rahimelectronics/',
+            website: 'https://rahim.com.bd/',
+            showVerifyQr: true,
+            termsNote: bn ? 'ভাঙা, পানি ঢোকা বা সিল খোলা হলে ওয়ারেন্টি থাকবে না।' : 'No warranty for broken, wet or opened units.',
+            footerNote: bn ? 'বিক্রিত মাল ফেরত নেওয়া হয় না' : 'Goods once sold are not returned',
+          );
+          for (final format in [InvoiceFormat.a5, InvoiceFormat.a4]) {
+            final pdf = await _build(
+              tester,
+              () => buildInvoicePdf(invoice, format: format, settings: settings),
+              'memo_${template.wire}_${format.name}_$language',
+            );
+            expect(pdf, isNotEmpty, reason: '${template.wire} ${format.name} $language');
+          }
+        }
+      }
+    });
+
+    testWidgets('a long memo runs onto more pages, and the icons can be off', (tester) async {
+      _useLanguage('bn');
+      final invoice = {
+        ..._invoice(partyName: 'মোঃ করিম মিয়া'),
+        'items': [
+          for (var i = 0; i < 40; i++)
+            {'id': 'l$i', 'name': 'পণ্য ${i + 1}', 'quantity': 1, 'unitPrice': 100, 'total': 100, 'extras': <String, String>{}},
+        ],
+      };
+      const settings = InvoiceSettings(
+        template: InvoiceTemplate.memoPad,
+        showContactIcons: false,
+        phones: [InvoicePhone('01711-223344', whatsapp: true, bkash: true)],
+        facebook: 'rahimelectronics',
+      );
+      final pdf = await _build(tester, () => buildInvoicePdf(invoice, format: InvoiceFormat.a5, settings: settings), 'memo_long_a5_bn');
+      expect(RegExp(r'/Type\s*/Page\b').allMatches(String.fromCharCodes(pdf)).length, greaterThan(1));
     });
 
     testWidgets('a receipt and a statement in Bangla', (tester) async {

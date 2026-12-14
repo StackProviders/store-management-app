@@ -4414,6 +4414,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pdfMemoNo => 'No.';
+
+  @override
+  String get pdfSl => 'Sl.';
+
+  @override
+  String get pdfPaisa => 'Ps.';
+
+  @override
+  String get pdfItemAndSerial => 'Item & IMEI / serial';
+
+  @override
+  String pdfValidUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get pdfWarrantyCard => 'Warranty card';
+
+  @override
+  String get pdfCutAndKeep => 'Cut and keep';
+
+  @override
+  String get pdfScanToCheck => 'Scan to check this memo';
+
+  @override
+  String pdfProprietor(String name) {
+    return 'Prop. $name';
+  }
+
+  @override
   String get pdfMoneyReceipt => 'MONEY RECEIPT';
 
   @override

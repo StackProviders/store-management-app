@@ -7370,6 +7370,60 @@ abstract class AppLocalizations {
   /// **'Page {page} of {pages}'**
   String pdfPageOf(String page, String pages);
 
+  /// No description provided for @pdfMemoNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get pdfMemoNo;
+
+  /// No description provided for @pdfSl.
+  ///
+  /// In en, this message translates to:
+  /// **'Sl.'**
+  String get pdfSl;
+
+  /// No description provided for @pdfPaisa.
+  ///
+  /// In en, this message translates to:
+  /// **'Ps.'**
+  String get pdfPaisa;
+
+  /// No description provided for @pdfItemAndSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Item & IMEI / serial'**
+  String get pdfItemAndSerial;
+
+  /// No description provided for @pdfValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String pdfValidUntil(String date);
+
+  /// No description provided for @pdfWarrantyCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty card'**
+  String get pdfWarrantyCard;
+
+  /// No description provided for @pdfCutAndKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut and keep'**
+  String get pdfCutAndKeep;
+
+  /// No description provided for @pdfScanToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to check this memo'**
+  String get pdfScanToCheck;
+
+  /// No description provided for @pdfProprietor.
+  ///
+  /// In en, this message translates to:
+  /// **'Prop. {name}'**
+  String pdfProprietor(String name);
+
   /// No description provided for @pdfMoneyReceipt.
   ///
   /// In en, this message translates to:
