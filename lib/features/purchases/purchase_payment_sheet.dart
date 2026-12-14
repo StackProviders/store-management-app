@@ -69,7 +69,7 @@ class PurchasePaymentSheet extends StatefulWidget {
 
 class _PurchasePaymentSheetState extends State<PurchasePaymentSheet> {
   late String _method = normalizePaymentMethod(widget.initialMethod).isEmpty ? 'cash' : normalizePaymentMethod(widget.initialMethod);
-  late final _paid = TextEditingController(text: moneyInputText(widget.initialPaid));
+  late final _paid = TextEditingController(text: moneyFieldText(widget.initialPaid));
 
   @override
   void dispose() {
@@ -77,7 +77,7 @@ class _PurchasePaymentSheetState extends State<PurchasePaymentSheet> {
     super.dispose();
   }
 
-  void _setPaid(Money value) => setState(() => _paid.text = moneyInputText(value));
+  void _setPaid(Money value) => setState(() => _paid.text = moneyFieldText(value));
 
   @override
   Widget build(BuildContext context) {

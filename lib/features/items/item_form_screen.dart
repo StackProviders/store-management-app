@@ -60,8 +60,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   final _wholesale = TextEditingController();
   final _minWholesale = TextEditingController();
   final _tax = TextEditingController();
-  final _opening = TextEditingController(text: '0');
-  final _minAlert = TextEditingController(text: '0');
+  final _opening = TextEditingController();
+  final _minAlert = TextEditingController();
   final _description = TextEditingController();
   // Plan step 5 (ঠ৩, ঠ৪).
   final _generic = TextEditingController();
@@ -152,16 +152,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _wholesale.text = item.wholesalePrice == 0 ? '' : moneyInputText(item.wholesalePrice);
       _minWholesale.text = item.minWholesaleQty == 0 ? '' : quantityInputText(item.minWholesaleQty);
       _tax.text = item.taxRate == 0 ? '' : '${item.taxRate}';
-      _opening.text = quantityInputText(opening);
-      _minAlert.text = quantityInputText(item.minStockAlert);
+      _opening.text = quantityFieldText(opening);
+      _minAlert.text = quantityFieldText(item.minStockAlert);
       // Shown in the primary unit when both figures read exactly in it
       // (1500 gm as 1.5 kg); a count only the small unit can hold stays in it.
       // Same test as [_rate], so the boxes and the save agree on the unit.
       final rate = item.unitId != null && item.secondaryUnitId != null && (item.conversionRate ?? 0) > 0 ? item.conversionRate! : null;
       _stockInPrimary = rate == null || (fitsPrimaryUnit(opening, rate) && fitsPrimaryUnit(item.minStockAlert, rate));
       if (rate != null && _stockInPrimary) {
-        _opening.text = quantityInputText(toPrimaryUnit(opening, rate));
-        _minAlert.text = quantityInputText(toPrimaryUnit(item.minStockAlert, rate));
+        _opening.text = quantityFieldText(toPrimaryUnit(opening, rate));
+        _minAlert.text = quantityFieldText(toPrimaryUnit(item.minStockAlert, rate));
       }
       _description.text = item.description ?? '';
       _generic.text = item.genericName ?? '';

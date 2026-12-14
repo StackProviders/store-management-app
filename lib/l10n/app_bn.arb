@@ -2789,5 +2789,6 @@
   "fromAdvanceHelp": "অগ্রিম থেকে {used} কাটা হবে, {left} অগ্রিম থাকবে",
   "errNotEnoughAdvance": "কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ {amount} কাটা যাবে। আবার চেষ্টা করুন।",
   "goodNoon": "শুভ দুপুর",
-  "goodNight": "শুভ রাত্রি"
+  "goodNight": "শুভ রাত্রি",
+  "halfAmount": "অর্ধেক"
 }

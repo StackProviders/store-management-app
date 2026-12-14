@@ -9481,4 +9481,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goodNight => 'শুভ রাত্রি';
+
+  @override
+  String get halfAmount => 'অর্ধেক';
 }

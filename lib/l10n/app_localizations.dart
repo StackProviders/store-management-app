@@ -16051,6 +16051,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Good evening'**
   String get goodNight;
+
+  /// No description provided for @halfAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Half'**
+  String get halfAmount;
 }
 
 class _AppLocalizationsDelegate

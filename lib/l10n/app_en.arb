@@ -5258,5 +5258,6 @@
     }
   },
   "goodNoon": "Good afternoon",
-  "goodNight": "Good evening"
+  "goodNight": "Good evening",
+  "halfAmount": "Half"
 }

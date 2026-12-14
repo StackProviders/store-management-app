@@ -692,7 +692,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _address = TextEditingController();
-  final _balance = TextEditingController(text: '0');
+  final _balance = TextEditingController();
   // A godown has suppliers and no customers (plan step 5খ, ঝ১৩).
   late String _type = widget.editId == null && (ref.read(storeProvider)?.isGodown ?? false) ? 'supplier' : widget.initialType;
   String _status = 'active';
@@ -749,7 +749,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
       _phone.text = p.phone ?? '';
       _email.text = p.email ?? '';
       _address.text = p.address ?? '';
-      _balance.text = moneyInputText(p.balance);
+      _balance.text = moneyFieldText(p.balance);
       _type = p.type;
       _status = p.status;
       _image = p.image == null ? [] : [p.image!];
@@ -895,6 +895,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
                     decoration: InputDecoration(
                       labelText: _isEdit ? l10n.balance : l10n.openingBalance,
                       prefixText: '৳ ',
+                      hintText: '0',
                       helperText: _type == 'customer' ? l10n.customerBalanceHelp : l10n.supplierBalanceHelp,
                     ),
                     validator: (v) => (v ?? '').trim().isEmpty || parseDecimal(v!) != null ? null : l10n.enterAmount,

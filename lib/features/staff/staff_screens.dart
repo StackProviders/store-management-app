@@ -214,7 +214,7 @@ class StaffDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _paySalary(BuildContext context, WidgetRef ref, StaffMember s) async {
-    final amount = TextEditingController(text: moneyInputText(s.salaryAmount));
+    final amount = TextEditingController(text: moneyFieldText(s.salaryAmount));
     final now = DateTime.now();
     final period = TextEditingController(text: DateFormat('MMMM yyyy', Localizations.localeOf(context).languageCode == 'bn' ? 'bn' : null).format(now));
     var method = 'cash';
@@ -480,7 +480,7 @@ class _StaffFormScreenState extends ConsumerState<StaffFormScreen> with UnsavedC
         final s = StaffMember.fromJson(await api.getJson('/staff/${widget.editId}'));
         _designation.text = s.designation ?? '';
         _phone.text = s.phone ?? '';
-        _salary.text = moneyInputText(s.salaryAmount);
+        _salary.text = moneyFieldText(s.salaryAmount);
         _address.text = s.address ?? '';
         _notes.text = s.notes ?? '';
         _salaryType = s.salaryType;

@@ -116,6 +116,13 @@ String formatMoneyPlain(num value) {
 /// box's own parser reads it straight back.
 String moneyInputText(num value) => _inputText(roundMoney(value), moneyDecimals);
 
+/// What a money box starts with: nothing for 0, so the "0" hint shows and
+/// the shop types over nothing (NEXT_TASKS ৭). An empty box reads as 0.
+String moneyFieldText(num value) => roundMoney(value) == 0 ? '' : moneyInputText(value);
+
+/// [moneyFieldText] for a quantity box.
+String quantityFieldText(num value) => roundQty(value) == 0 ? '' : quantityInputText(value);
+
 /// A quantity as the digits to put back into an editable field: `2`, `1.5`,
 /// `0.25`, `1.125`.
 String quantityInputText(num value) => _inputText(roundQty(value), quantityDecimals);

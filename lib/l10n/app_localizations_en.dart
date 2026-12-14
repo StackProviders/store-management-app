@@ -9711,4 +9711,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodNight => 'Good evening';
+
+  @override
+  String get halfAmount => 'Half';
 }

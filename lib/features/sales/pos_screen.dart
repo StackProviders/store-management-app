@@ -2247,6 +2247,18 @@ class CheckoutResult {
   final String? creditPhone;
 }
 
+/// The amounts a customer is likely to hand over for [bill]: the bill
+/// rounded up to the next 50, 100, 500, 1000 and 5000, above the bill,
+/// at most four (NEXT_TASKS ৭). ৳20 → 50, 100, 500, 1000; ৳1,270 → 1300,
+/// 1500, 2000, 5000; ৳500 → 1000, 5000.
+List<Money> notesFor(Money bill) {
+  final notes = <Money>{
+    for (final step in const [50, 100, 500, 1000, 5000])
+      if ((bill / step).ceil() * step case final note when note > bill) note.toDouble(),
+  };
+  return (notes.toList()..sort()).take(4).toList();
+}
+
 class CheckoutSheet extends StatefulWidget {
   const CheckoutSheet({
     super.key,
@@ -2299,7 +2311,7 @@ class CheckoutSheet extends StatefulWidget {
 
 class CheckoutSheetState extends State<CheckoutSheet> {
   late String _method = normalizePaymentMethod(widget.initialMethod);
-  late final _received = TextEditingController(text: moneyInputText(widget.initialReceived));
+  late final _received = TextEditingController(text: moneyFieldText(widget.initialReceived));
   late final _notes = TextEditingController(text: widget.initialNotes);
   List<String> _photos = const [];
   // Note and photo start folded away; a note carried over from a draft opens them.
@@ -2371,7 +2383,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                 on: _useAdvance,
                 onChanged: (v) => setState(() {
                   _useAdvance = v;
-                  _received.text = moneyInputText(_toTake);
+                  _received.text = moneyFieldText(_toTake);
                 }),
               ),
             ],
@@ -2387,10 +2399,13 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             MoneyField(controller: _received, label: context.l10n.amountReceived, onChanged: (_) => setState(() {})),
             const SizedBox(height: Insets.sm),
             Wrap(spacing: Insets.sm, children: [
-              ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = moneyInputText(toTake))),
-              for (final note in [500, 1000, 2000, 5000])
-                if (note >= toTake) ActionChip(label: Text(formatMoney(note)), onPressed: () => setState(() => _received.text = '$note')),
-              ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _received.text = '0')),
+              if (toTake > 0) ...[
+                ActionChip(label: Text(context.l10n.exact), onPressed: () => setState(() => _received.text = moneyFieldText(toTake))),
+                for (final note in notesFor(toTake))
+                  ActionChip(label: Text(formatMoney(note)), onPressed: () => setState(() => _received.text = moneyFieldText(note))),
+                ActionChip(label: Text(context.l10n.halfAmount), onPressed: () => setState(() => _received.text = moneyFieldText(roundMoney(toTake / 2)))),
+                ActionChip(label: Text(context.l10n.statusUnpaid), onPressed: () => setState(() => _received.text = '')),
+              ],
             ]),
             const SizedBox(height: Insets.md),
             AnimatedSwitcher(

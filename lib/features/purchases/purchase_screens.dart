@@ -404,7 +404,7 @@ class _PurchaseLine {
   /// arriving do not exist yet, so the line says what they are and each
   /// serial received is bound to it (docs/VARIANT_STOCK_PLAN.md).
   String? variantId;
-  late final costController = TextEditingController(text: moneyInputText(costPrice));
+  late final costController = TextEditingController(text: moneyFieldText(costPrice));
 
   /// A lot's batch and expiry (plan step 5, ঠ১).
   final batchController = TextEditingController();
@@ -444,7 +444,7 @@ class _PurchaseLine {
         costPrice = before != null && roundMoney(before / rate) == costPrice ? before : roundMoney(costPrice * rate);
         _costBeforeSplit = null;
       }
-      costController.text = moneyInputText(costPrice);
+      costController.text = moneyFieldText(costPrice);
     }
     useSecondaryUnit = !useSecondaryUnit;
   }
