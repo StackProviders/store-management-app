@@ -9513,4 +9513,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get saveWithMoreDetails => 'আরো তথ্যসহ সেভ';
+
+  @override
+  String get pressBackAgainToLeave => 'বের হতে আবার ব্যাক চাপুন';
 }

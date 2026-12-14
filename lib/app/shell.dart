@@ -115,10 +115,47 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   StatefulNavigationShell get shell => widget.shell;
 
+  /// The tabs seen before this one, the latest last, each once: the phone's
+  /// Back at a tab's first page walks back through them (NEXT_TASKS ১২).
+  final _visited = <int>[];
+  bool _goingBack = false;
+  DateTime? _askedToLeaveAt;
+
   @override
   void didUpdateWidget(AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.shell.currentIndex != shell.currentIndex) _fabOpen.value = true;
+    final from = oldWidget.shell.currentIndex;
+    final to = shell.currentIndex;
+    if (from == to) return;
+    _fabOpen.value = true;
+    if (!_goingBack) _visited..remove(from)..remove(to)..add(from);
+    _goingBack = false;
+  }
+
+  /// Back with the keyboard up only puts the keyboard away.
+  Future<bool> _closeKeyboard() async {
+    if (View.of(context).viewInsets.bottom <= 0) return false;
+    FocusManager.instance.primaryFocus?.unfocus();
+    return true;
+  }
+
+  /// Back at a tab's first page, with nothing of its own to close: the tab
+  /// seen before, then Home; on Home a second Back within 2 s leaves the app
+  /// (the owner's answers).
+  void _backFromTab() {
+    if (_visited.isNotEmpty || shell.currentIndex != _homeBranch) {
+      _goingBack = true;
+      shell.goBranch(_visited.isEmpty ? _homeBranch : _visited.removeLast());
+      return;
+    }
+    final now = DateTime.now();
+    final asked = _askedToLeaveAt;
+    if (asked != null && now.difference(asked) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _askedToLeaveAt = now;
+    showInfo(context, context.l10n.pressBackAgainToLeave);
   }
 
   @override
@@ -184,7 +221,18 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BackButtonListener(
+        onBackButtonPressed: _closeKeyboard,
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _backFromTab();
+          },
+          child: _layout(context),
+        ),
+      );
+
+  Widget _layout(BuildContext context) {
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
     final visible = [

@@ -9743,4 +9743,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveWithMoreDetails => 'Save with more details';
+
+  @override
+  String get pressBackAgainToLeave => 'Press back again to leave';
 }

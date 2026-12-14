@@ -16111,6 +16111,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save with more details'**
   String get saveWithMoreDetails;
+
+  /// No description provided for @pressBackAgainToLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to leave'**
+  String get pressBackAgainToLeave;
 }
 
 class _AppLocalizationsDelegate

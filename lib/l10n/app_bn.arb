@@ -2799,5 +2799,6 @@
   "createAnyway": "তবুও নতুন বানান",
   "newItemQuickSave": "নতুন পণ্য। কেনা দাম দিলে দোকানের তালিকাতেও সেভ হবে",
   "saveAndAddToCart": "সেভ করে কার্টে যোগ করুন",
-  "saveWithMoreDetails": "আরো তথ্যসহ সেভ"
+  "saveWithMoreDetails": "আরো তথ্যসহ সেভ",
+  "pressBackAgainToLeave": "বের হতে আবার ব্যাক চাপুন"
 }

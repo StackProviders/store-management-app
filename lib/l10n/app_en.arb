@@ -5268,5 +5268,6 @@
   "createAnyway": "Create a new one anyway",
   "newItemQuickSave": "New item. Add its cost and it is saved to your Items too",
   "saveAndAddToCart": "Save and add to cart",
-  "saveWithMoreDetails": "Save with more details"
+  "saveWithMoreDetails": "Save with more details",
+  "pressBackAgainToLeave": "Press back again to leave"
 }
