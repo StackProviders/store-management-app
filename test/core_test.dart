@@ -458,7 +458,7 @@ void main() {
   group('payment methods', () {
     // All six, card under bank (plan answer ঘ৫).
     test('offers cash, bKash, Nagad, Rocket, Bangla QR, bank or card', () {
-      expect(paymentMethods, ['cash', 'bkash', 'nogod', 'rocket', 'bangla_qr', 'bank_transfer']);
+      expect(paymentMethods, ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer']);
       expect(paymentMethodLabel('rocket'), 'Rocket');
       expect(paymentMethodLabel('bank_transfer'), 'Bank / Card');
     });

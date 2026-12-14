@@ -257,13 +257,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get outOfStock => 'স্টক শেষ';
 
   @override
-  String get methodCash => 'নগদ';
+  String get methodCash => 'ক্যাশ';
 
   @override
   String get methodBkash => 'বিকাশ';
 
   @override
-  String get methodNagad => 'নগদ (মোবাইল)';
+  String get methodNagad => 'নগদ';
 
   @override
   String get methodCard => 'কার্ড';

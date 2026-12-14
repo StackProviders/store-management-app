@@ -833,9 +833,10 @@ class ChoiceChips<T> extends StatelessWidget {
 
 /// Payment methods offered when money comes in or goes out, in the shop's
 /// order (the server keeps the same list in `lib/payment-methods.ts`). Older
-/// records may carry others (`card`, `other`) or other spellings (`nagad`,
-/// `bank`); they still display through [paymentMethodLabel].
-const paymentMethods = ['cash', 'bkash', 'nogod', 'rocket', 'bangla_qr', 'bank_transfer'];
+/// records may carry others (`card`, `other`, `rocket`, no longer offered
+/// since NEXT_TASKS ৮) or other spellings (`nagad`, `bank`); they still
+/// display through [paymentMethodLabel].
+const paymentMethods = ['cash', 'bkash', 'nogod', 'bangla_qr', 'bank_transfer'];
 
 const _paymentMethodAliases = {'nagad': 'nogod', 'bank': 'bank_transfer', 'banglaqr': 'bangla_qr'};
 
