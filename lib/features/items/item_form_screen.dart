@@ -22,6 +22,7 @@ import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/same_item.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
+import '../../core/widgets/voice_search.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show BranchPushTick, confirmBranchPrices, mayPushToBranches;
 import 'category_picker.dart';
@@ -558,6 +559,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               errorText: _fieldErrors['name'],
               textCapitalization: TextCapitalization.words,
               validator: (v) => requiredText(v, l10n.itemNameRequired),
+              // Say the name instead of typing it (hidden when voice is off).
+              suffix: VoiceSearchButton(onText: (text) => _name.text = text),
             ),
             // A medicine's generic name and shelf (plan step 5, ঠ৩, ঠ৪).
             if ((ref.watch(storeProvider)?.isOn('generic') ?? false) || (ref.watch(storeProvider)?.isOn('shelf') ?? false)) ...[
