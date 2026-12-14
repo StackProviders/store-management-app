@@ -5261,5 +5261,12 @@
   "goodNight": "Good evening",
   "halfAmount": "Half",
   "voiceInputSetting": "Voice input",
-  "voiceInputSettingHint": "Show the mic on search and name boxes"
+  "voiceInputSettingHint": "Show the mic on search and name boxes",
+  "sameItemTitle": "This item is already in your Items",
+  "sameItemHelp": "Use it instead of a new one, so its stock and sales stay in one place.",
+  "useThisItem": "Use this item",
+  "createAnyway": "Create a new one anyway",
+  "newItemQuickSave": "New item. Add its cost and it is saved to your Items too",
+  "saveAndAddToCart": "Save and add to cart",
+  "saveWithMoreDetails": "Save with more details"
 }

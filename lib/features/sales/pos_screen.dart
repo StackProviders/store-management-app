@@ -35,6 +35,7 @@ import '../../core/widgets/hardware_scanner.dart';
 import '../../core/widgets/party_balance.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/qty_stepper.dart';
+import '../../core/widgets/same_item.dart';
 import '../../core/widgets/scan_feedback.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
@@ -573,6 +574,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final quantity = TextEditingController(text: quantityInputText(line?.quantity ?? 1));
     final form = GlobalKey<FormState>();
     final canSave = ref.read(storeProvider)?.can('items', 'create') ?? false;
+    // NEXT_TASKS ৪: what it cost, to save a new name to Items in one step.
+    final cost = TextEditingController();
+    final showCost = ref.read(showCostProvider);
     final catalog = ref.read(catalogProvider);
     // A name brought from the search leaves the price as the next thing to type.
     final focusPrice = line == null && nameController.text.isNotEmpty;
@@ -649,25 +653,28 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ),
                 ),
               ]),
+              // A name the shop may want to keep: its cost and one tap save it
+              // to Items and put the real item on this bill (NEXT_TASKS ৪).
+              if (canSave)
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: nameController,
+                  // Not for the very item listed above: that one is picked, not made.
+                  builder: (context, value, _) => value.text.trim().runes.length < 2 || sameNamedItem(catalog, value.text) != null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(top: Insets.md),
+                          child: _QuickSaveCard(
+                            cost: showCost ? cost : null,
+                            onSave: () => submit(_AdditionalLineAction.quickSave),
+                            onMore: () => submit(_AdditionalLineAction.saveToItems),
+                          ),
+                        ),
+                ),
               const SizedBox(height: Insets.xl),
               FilledButton(
                 onPressed: () => submit(_AdditionalLineAction.apply),
                 child: Text(line == null ? l10n.additionalItemAdd : l10n.apply),
               ),
-              if (canSave) ...[
-                const SizedBox(height: Insets.sm),
-                OutlinedButton.icon(
-                  onPressed: () => submit(_AdditionalLineAction.saveToItems),
-                  icon: const Icon(AppIcons.items, size: 18),
-                  label: Text(l10n.saveToItems),
-                ),
-                const SizedBox(height: Insets.xs),
-                Text(
-                  l10n.saveToItemsHelp,
-                  textAlign: TextAlign.center,
-                  style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.muted),
-                ),
-              ],
             ]),
           ),
         );
@@ -700,6 +707,34 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       }
     });
     if (action == _AdditionalLineAction.saveToItems) await _saveToItems(updated);
+    if (action == _AdditionalLineAction.quickSave) await _quickSave(updated, cost: cost.text.trim().isEmpty ? null : parseMoney(cost.text));
+  }
+
+  /// Saves an additional line's name to Items with its price and [cost],
+  /// and puts that item on the bill (NEXT_TASKS ৪). Its stock starts at what
+  /// this sale takes, so selling it leaves 0, not less (owner's answer). An
+  /// item the shop already has by that name is offered first (৫).
+  Future<void> _quickSave(CartLine line, {Money? cost}) async {
+    final body = <String, dynamic>{
+      'name': line.item.name,
+      'salePrice': jsonNumber(line.unitPrice),
+      'purchasePrice': ?(cost == null ? null : jsonNumber(cost)),
+      'openingStock': jsonQty(line.quantity),
+    };
+    final id = await createItemAsking(context, ref, body, IdempotencyKey());
+    if (id == null || !mounted) return;
+    ref.notifyChanged(['items']);
+    await ref.read(catalogProvider.notifier).sync();
+    // Not synced down yet (or the sync failed): ask for the one item.
+    final item = ref.read(catalogProvider).byId(id) ??
+        await ref.read(apiClientProvider).getJson('/items/$id').then(Item.fromJson, onError: (Object _) => null);
+    final index = _lines.indexOf(line);
+    if (item == null || index < 0 || !mounted) return;
+    // The price already agreed at the till stays on the bill.
+    final linked = _lineFor(item, quantity: line.quantity, unitPrice: line.unitPrice);
+    setState(() => _lines[index] = linked);
+    showSuccess(context, context.l10n.savedToItemsLinked(item.name));
+    if (item.serialNoTracking) await _editSerials(linked);
   }
 
   /// A suggested catalog item instead of the additional line being typed.
@@ -2147,7 +2182,43 @@ class _CostCard extends StatelessWidget {
 
 /// How the additional item sheet closed: keep the line, keep it and save it
 /// to Items, or take a suggested catalog item instead.
-enum _AdditionalLineAction { apply, saveToItems, useItem }
+enum _AdditionalLineAction { apply, saveToItems, quickSave, useItem }
+
+/// Under an additional line's price: its cost and one tap to keep the name
+/// in Items (NEXT_TASKS ৪). [cost] is null where this phone hides cost.
+class _QuickSaveCard extends StatelessWidget {
+  const _QuickSaveCard({required this.cost, required this.onSave, required this.onMore});
+  final TextEditingController? cost;
+  final VoidCallback onSave;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(Insets.md),
+      decoration: BoxDecoration(
+        color: context.colors.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(Radii.md),
+        border: Border.all(color: context.colors.primary.withValues(alpha: 0.4)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(AppIcons.items, size: 20, color: context.colors.primary),
+          const SizedBox(width: Insets.sm),
+          Expanded(child: Text(l10n.newItemQuickSave, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+        ]),
+        if (cost case final cost?) ...[
+          const SizedBox(height: Insets.sm),
+          MoneyField(controller: cost, label: l10n.purchasePrice, textInputAction: TextInputAction.done),
+        ],
+        const SizedBox(height: Insets.sm),
+        FilledButton.tonalIcon(onPressed: onSave, icon: const Icon(AppIcons.check, size: 18), label: Text(l10n.saveAndAddToCart)),
+        TextButton(onPressed: onMore, child: Text(l10n.saveWithMoreDetails)),
+      ]),
+    );
+  }
+}
 
 /// Catalog items that match the name typed for an additional line, so a
 /// shop that already sells the thing puts the real item on the bill.

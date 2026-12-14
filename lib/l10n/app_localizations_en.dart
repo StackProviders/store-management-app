@@ -9720,4 +9720,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceInputSettingHint => 'Show the mic on search and name boxes';
+
+  @override
+  String get sameItemTitle => 'This item is already in your Items';
+
+  @override
+  String get sameItemHelp =>
+      'Use it instead of a new one, so its stock and sales stay in one place.';
+
+  @override
+  String get useThisItem => 'Use this item';
+
+  @override
+  String get createAnyway => 'Create a new one anyway';
+
+  @override
+  String get newItemQuickSave =>
+      'New item. Add its cost and it is saved to your Items too';
+
+  @override
+  String get saveAndAddToCart => 'Save and add to cart';
+
+  @override
+  String get saveWithMoreDetails => 'Save with more details';
 }

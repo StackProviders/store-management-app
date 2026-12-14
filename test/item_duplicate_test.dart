@@ -87,6 +87,31 @@ void main() {
     expect(body['publishOnline'], isFalse);
   });
 
+  // NEXT_TASKS ৫: a new item by a name the shop already has, in other words.
+  testWidgets('a new item named like one the shop has offers that one and creates nothing', (tester) async {
+    demoCatalogItems = items();
+    addTearDown(() => demoCatalogItems = const []);
+    final created = <Map<String, Object?>>[];
+    final router = await pumpRoutedApp(tester, routes: _routes(created), size: const Size(412, 2400));
+    unawaited(router.push('/items/new'));
+    await settleApp(tester);
+
+    await tester.enterText(fieldWithLabel('Name'), 'a35 samsung galaxy');
+    await tester.enterText(fieldWithLabel('Sale price'), '100');
+    final create = find.widgetWithText(FilledButton, 'Create item');
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
+    await tester.tap(create);
+    await settleApp(tester);
+
+    expect(find.text('This item is already in your Items'), findsOneWidget);
+    await tester.tap(find.text('Use this item'));
+    await settleApp(tester);
+
+    expect(created, isEmpty);
+    expect(router.routerDelegate.currentConfiguration.matches.last.matchedLocation, '/items/i3', reason: 'its page opens instead');
+  });
+
   testWidgets('no Duplicate for a role that cannot add items', (tester) async {
     final router = await pumpRoutedApp(tester, routes: _routes([]), size: const Size(412, 2400), store: demoStore(owner: false, canAddItems: false));
     unawaited(router.push('/items/i3'));

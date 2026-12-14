@@ -16069,6 +16069,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the mic on search and name boxes'**
   String get voiceInputSettingHint;
+
+  /// No description provided for @sameItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is already in your Items'**
+  String get sameItemTitle;
+
+  /// No description provided for @sameItemHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it instead of a new one, so its stock and sales stay in one place.'**
+  String get sameItemHelp;
+
+  /// No description provided for @useThisItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this item'**
+  String get useThisItem;
+
+  /// No description provided for @createAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new one anyway'**
+  String get createAnyway;
+
+  /// No description provided for @newItemQuickSave.
+  ///
+  /// In en, this message translates to:
+  /// **'New item. Add its cost and it is saved to your Items too'**
+  String get newItemQuickSave;
+
+  /// No description provided for @saveAndAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add to cart'**
+  String get saveAndAddToCart;
+
+  /// No description provided for @saveWithMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Save with more details'**
+  String get saveWithMoreDetails;
 }
 
 class _AppLocalizationsDelegate

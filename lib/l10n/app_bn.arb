@@ -2792,5 +2792,12 @@
   "goodNight": "শুভ রাত্রি",
   "halfAmount": "অর্ধেক",
   "voiceInputSetting": "ভয়েস দিয়ে লেখা",
-  "voiceInputSettingHint": "খোঁজা আর নামের ঘরে মাইক বাটন দেখাবে"
+  "voiceInputSettingHint": "খোঁজা আর নামের ঘরে মাইক বাটন দেখাবে",
+  "sameItemTitle": "এই পণ্যটা আগে থেকেই আছে",
+  "sameItemHelp": "নতুন না বানিয়ে এটাই ব্যবহার করলে স্টক আর হিসাব এক জায়গায় থাকবে।",
+  "useThisItem": "এটাই ব্যবহার করুন",
+  "createAnyway": "তবুও নতুন বানান",
+  "newItemQuickSave": "নতুন পণ্য। কেনা দাম দিলে দোকানের তালিকাতেও সেভ হবে",
+  "saveAndAddToCart": "সেভ করে কার্টে যোগ করুন",
+  "saveWithMoreDetails": "আরো তথ্যসহ সেভ"
 }

@@ -294,7 +294,7 @@ void main() {
       await _addFromButton(tester);
       await tester.tap(find.text(_name));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save to Items'));
+      await tester.tap(find.text('Save with more details'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ItemFormScreen), findsOneWidget);
@@ -328,8 +328,86 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Additional item'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Save to Items'), findsNothing);
+      await tester.enterText(fieldWithLabel('Name'), _name);
+      await tester.pumpAndSettle();
+      expect(find.text('Save and add to cart'), findsNothing);
+      expect(find.text('Save with more details'), findsNothing);
       expect(find.widgetWithText(FilledButton, 'Add to cart'), findsOneWidget);
+    });
+  });
+
+  // NEXT_TASKS ৪ and ৫: a new name saved in one step, its stock what this
+  // sale takes; a name the shop already has is offered instead.
+  group('quick save', () {
+    Future<void> fill(WidgetTester tester, String name, {String? cost}) async {
+      await tester.tap(find.widgetWithText(TextButton, 'Additional item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldWithLabel('Name'), name);
+      await tester.enterText(fieldWithLabel('Sale price'), '150');
+      await tester.enterText(fieldWithLabel('Quantity'), '2');
+      await tester.pumpAndSettle();
+      if (cost != null) await tester.enterText(fieldWithLabel('Purchase price'), cost);
+      await tester.ensureVisible(find.text('Save and add to cart'));
+      await tester.tap(find.text('Save and add to cart'));
+      await tester.pumpAndSettle();
+    }
+
+    const created = {'id': 'i99', 'name': _name, 'type': 'product', 'salePrice': 150, 'currentStock': 2, 'stockManagement': true};
+
+    testWidgets('saves the name with its cost and stock, and the line uses the item', (tester) async {
+      final posted = <Map<Object?, Object?>>[];
+      await _pump(tester, extra: {
+        '/items': (options) {
+          posted.add(options.data as Map<Object?, Object?>);
+          return {'data': created};
+        },
+        '/items/i99': (_) => {'data': created},
+      });
+      await fill(tester, _name, cost: '100');
+
+      expect(posted.single['name'], _name);
+      expect(posted.single['salePrice'], 150);
+      expect(posted.single['purchasePrice'], 100);
+      expect(posted.single['openingStock'], 2, reason: 'what this sale takes, so it ends at 0');
+      expect(posted.single.containsKey('allowDuplicate'), isFalse);
+      expect(find.text('Additional'), findsNothing, reason: 'the line is a catalog item now');
+      expect(find.text('$_name is in your Items now, and this sale uses it'), findsOneWidget);
+    });
+
+    testWidgets('is not offered for the very item the shop has', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'Additional item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldWithLabel('Name'), 'A35 Samsung Galaxy');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Samsung Galaxy A35'), findsOneWidget, reason: 'offered to pick');
+      expect(find.text('Save and add to cart'), findsNothing);
+    });
+
+    testWidgets("the server's same-named item can still be passed over", (tester) async {
+      final posted = <Map<Object?, Object?>>[];
+      await _pump(tester, extra: {
+        '/items': (options) {
+          posted.add(Map.of(options.data as Map<Object?, Object?>));
+          if (posted.length == 1) {
+            return (409, {
+              'error': {'code': 'SIMILAR_ITEM', 'message': 'An item with the same name already exists', 'details': {'id': 'i7', 'name': 'Fan Repair Service'}},
+            });
+          }
+          return {'data': created};
+        },
+        '/items/i99': (_) => {'data': created},
+      });
+      await fill(tester, _name);
+
+      expect(find.text('Fan Repair Service'), findsOneWidget);
+      await tester.tap(find.text('Create a new one anyway'));
+      await tester.pumpAndSettle();
+
+      expect(posted, hasLength(2));
+      expect(posted.last['allowDuplicate'], isTrue);
+      expect(find.text('Additional'), findsNothing);
     });
   });
 

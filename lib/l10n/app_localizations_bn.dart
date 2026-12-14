@@ -9490,4 +9490,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get voiceInputSettingHint => 'খোঁজা আর নামের ঘরে মাইক বাটন দেখাবে';
+
+  @override
+  String get sameItemTitle => 'এই পণ্যটা আগে থেকেই আছে';
+
+  @override
+  String get sameItemHelp =>
+      'নতুন না বানিয়ে এটাই ব্যবহার করলে স্টক আর হিসাব এক জায়গায় থাকবে।';
+
+  @override
+  String get useThisItem => 'এটাই ব্যবহার করুন';
+
+  @override
+  String get createAnyway => 'তবুও নতুন বানান';
+
+  @override
+  String get newItemQuickSave =>
+      'নতুন পণ্য। কেনা দাম দিলে দোকানের তালিকাতেও সেভ হবে';
+
+  @override
+  String get saveAndAddToCart => 'সেভ করে কার্টে যোগ করুন';
+
+  @override
+  String get saveWithMoreDetails => 'আরো তথ্যসহ সেভ';
 }

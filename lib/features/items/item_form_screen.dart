@@ -19,6 +19,7 @@ import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/same_item.dart';
 import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../l10n/l10n.dart';
@@ -112,6 +113,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   /// "শাখাতেও যোগ করুন / বদলান" (plan step 5গ, ঞ১–ঞ৪): ticked, since the
   /// main store's product is the branches' product.
   bool _toBranches = true;
+
+  /// The person said a same-named item really is another one (NEXT_TASKS ৫).
+  bool _allowDuplicate = false;
 
   bool get _isEdit => widget.editId != null;
   bool get _isCopy => widget.copyFromId != null;
@@ -381,10 +385,21 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       showInfo(context, problem);
       return;
     }
+    // The shop already has it under another spelling (NEXT_TASKS ৫).
+    if (!_isEdit && !_allowDuplicate) {
+      if (sameNamedItem(ref.read(catalogProvider), _name.text) case final same?) {
+        final choice = await askSameItem(context, same.name);
+        if (choice == null || !mounted) return;
+        if (choice == SameItemChoice.useIt) return _openExisting(same.id);
+        _allowDuplicate = true;
+      }
+    }
+    if (!mounted) return;
     final store = ref.read(storeProvider);
     // With cost hidden on this device the field is not on the form, so the
     // item keeps the cost it had (a PATCH without `purchasePrice`).
     final body = _payload(store?.itemSettings ?? const ItemSettings(), ref.read(showCostProvider));
+    if (!_isEdit && _allowDuplicate) body['allowDuplicate'] = true;
     if (mayPushToBranches(store) && _toBranches) {
       if (_isEdit &&
           !await confirmBranchPrices(
@@ -402,6 +417,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     }
     final api = ref.read(apiClientProvider);
     Json? created;
+    Json? similar;
     final id = await runWithProgress<String?>(
       context,
       () async {
@@ -418,7 +434,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
           await api.patch('/items/${widget.editId}', body: body);
           return widget.editId;
         }
-        created = Json.from(await api.create('/items', body, idempotencyKey: _key.forBody(body)) as Map);
+        try {
+          created = Json.from(await api.create('/items', body, idempotencyKey: _key.forBody(body)) as Map);
+        } catch (error) {
+          // This phone's catalog was behind: the server knows a same-named item.
+          if (ApiException.from(error).code != 'SIMILAR_ITEM') rethrow;
+          similar = Json.from(ApiException.from(error).details);
+          return null;
+        }
         return created!['id']?.toString();
       },
       onFieldErrors: (errors) => setState(() {
@@ -427,6 +450,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       }),
     );
     if (id == null) {
+      if (similar case final same? when mounted) {
+        final choice = await askSameItem(context, same['name']?.toString() ?? _name.text);
+        if (choice == null || !mounted) return;
+        if (choice == SameItemChoice.useIt) return _openExisting(same['id'].toString());
+        _allowDuplicate = true;
+        return _save();
+      }
       if (mounted) _reportHiddenErrors();
       return;
     }
@@ -443,6 +473,20 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     } else {
       context.pushReplacement('/items/$id');
     }
+  }
+
+  /// Leaves the form for the item the shop already had, as if it had been
+  /// the one saved: a picker gets it back, otherwise its page opens.
+  Future<void> _openExisting(String id) async {
+    markSaved();
+    if (!widget.returnCreated) {
+      context.pushReplacement('/items/$id');
+      return;
+    }
+    await ref.read(catalogProvider.notifier).sync();
+    if (!mounted) return;
+    final item = ref.read(catalogProvider).byId(id) ?? Item.fromJson(await ref.read(apiClientProvider).getJson('/items/$id'));
+    if (mounted) context.pop(item);
   }
 
   /// What still has to be chosen before an item counted by option can save.
