@@ -210,7 +210,7 @@
   "updateBannerTitle": "My Store {version} এসে গেছে",
   "updateBannerBody": "কী নতুন দেখতে চাপুন",
   "goodMorning": "শুভ সকাল",
-  "goodAfternoon": "শুভ অপরাহ্ন",
+  "goodAfternoon": "শুভ বিকেল",
   "goodEvening": "শুভ সন্ধ্যা",
   "greetingWithName": "{greeting}, {name}",
   "kpiToday": "আজ",
@@ -2787,5 +2787,7 @@
   "advanceAvailable": "অগ্রিম আছে {amount}",
   "payFromAdvance": "এই বিল অগ্রিম থেকে কাটুন",
   "fromAdvanceHelp": "অগ্রিম থেকে {used} কাটা হবে, {left} অগ্রিম থাকবে",
-  "errNotEnoughAdvance": "কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ {amount} কাটা যাবে। আবার চেষ্টা করুন।"
+  "errNotEnoughAdvance": "কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ {amount} কাটা যাবে। আবার চেষ্টা করুন।",
+  "goodNoon": "শুভ দুপুর",
+  "goodNight": "শুভ রাত্রি"
 }

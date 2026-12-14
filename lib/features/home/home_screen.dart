@@ -362,11 +362,41 @@ List<Widget> _pendingChips(AppLocalizations l10n) => [
       _Pending(_HeroPill(icon: AppIcons.due, label: '${l10n.homeOnCredit} ${formatMoney(1000)}'), radius: 999, onHero: true),
     ];
 
-String _greeting(AppLocalizations l10n, String? name) {
-  final hour = DateTime.now().hour;
-  final part = hour < 12 ? l10n.goodMorning : (hour < 17 ? l10n.goodAfternoon : l10n.goodEvening);
-  final first = (name ?? '').trim().split(' ').first;
+String _greeting(AppLocalizations l10n, String? name) => greetingFor(DateTime.now(), l10n, name);
+
+/// The Home greeting for the phone's own clock (NEXT_TASKS ১): morning
+/// 5–12, noon 12–3, afternoon 3–6, evening 6–8, night 8–5. One in the
+/// morning was "Good morning" before.
+String greetingFor(DateTime now, AppLocalizations l10n, String? name) {
+  final hour = now.hour;
+  final part = hour >= 5 && hour < 12
+      ? l10n.goodMorning
+      : hour >= 12 && hour < 15
+          ? l10n.goodNoon
+          : hour >= 15 && hour < 18
+              ? l10n.goodAfternoon
+              : hour >= 18 && hour < 20
+                  ? l10n.goodEvening
+                  : l10n.goodNight;
+  final first = displayFirstName(name);
   return first.isEmpty ? part : l10n.greetingWithName(part, first);
+}
+
+/// Titles that come before a name here and are not what anyone is called.
+const _nameTitles = {
+  'md', 'mohammad', 'mohammed', 'muhammad', 'mohd', 'mst', 'mosammat', 'mr', 'mrs', 'ms', //
+  'মোঃ', 'মো', 'মোহাম্মদ', 'মুহাম্মদ', 'মোছাঃ', 'মোছা', 'মোসাম্মৎ', 'মিসেস',
+};
+
+/// The name to greet: the first word that is not a title ("MD Minhas" →
+/// "Minhas", "মোঃ করিম" → "করিম"). A name of titles only keeps its first word.
+String displayFirstName(String? name) {
+  final words = (name ?? '').trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  for (final word in words) {
+    final bare = word.toLowerCase().replaceAll(RegExp(r'[.:ঃ]+$'), '');
+    if (!_nameTitles.contains(bare) && !_nameTitles.contains(word.toLowerCase())) return word;
+  }
+  return words.isEmpty ? '' : words.first;
 }
 
 // ── Header ─────────────────────────────────────────────────────────────────

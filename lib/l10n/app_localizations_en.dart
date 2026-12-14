@@ -9705,4 +9705,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String errNotEnoughAdvance(String amount) {
     return 'Only $amount of the customer\'s advance can be used now. Try again.';
   }
+
+  @override
+  String get goodNoon => 'Good afternoon';
+
+  @override
+  String get goodNight => 'Good evening';
 }

@@ -675,7 +675,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get goodMorning => 'শুভ সকাল';
 
   @override
-  String get goodAfternoon => 'শুভ অপরাহ্ন';
+  String get goodAfternoon => 'শুভ বিকেল';
 
   @override
   String get goodEvening => 'শুভ সন্ধ্যা';
@@ -9475,4 +9475,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String errNotEnoughAdvance(String amount) {
     return 'কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ $amount কাটা যাবে। আবার চেষ্টা করুন।';
   }
+
+  @override
+  String get goodNoon => 'শুভ দুপুর';
+
+  @override
+  String get goodNight => 'শুভ রাত্রি';
 }

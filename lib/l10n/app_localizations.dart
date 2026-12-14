@@ -16039,6 +16039,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only {amount} of the customer\'s advance can be used now. Try again.'**
   String errNotEnoughAdvance(String amount);
+
+  /// No description provided for @goodNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get goodNoon;
+
+  /// No description provided for @goodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get goodNight;
 }
 
 class _AppLocalizationsDelegate

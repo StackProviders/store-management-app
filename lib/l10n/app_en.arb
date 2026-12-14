@@ -5256,5 +5256,7 @@
     "placeholders": {
       "amount": {"type": "String"}
     }
-  }
+  },
+  "goodNoon": "Good afternoon",
+  "goodNight": "Good evening"
 }
