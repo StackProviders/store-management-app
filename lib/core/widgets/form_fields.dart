@@ -772,12 +772,15 @@ class _Slot extends StatelessWidget {
 
 /// Horizontal single-select chips (payment method, type, status…).
 class ChoiceChips<T> extends StatelessWidget {
-  const ChoiceChips({super.key, required this.options, required this.selected, required this.label, required this.onSelected, this.icon});
+  const ChoiceChips({super.key, required this.options, required this.selected, required this.label, required this.onSelected, this.icon, this.logo});
 
   final List<T> options;
   final T? selected;
   final String Function(T) label;
   final IconData Function(T)? icon;
+
+  /// An asset image shown in place of [icon] when it gives one (a brand's mark).
+  final String? Function(T)? logo;
   final ValueChanged<T> onSelected;
 
   @override
@@ -810,7 +813,10 @@ class ChoiceChips<T> extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (icon != null) ...[
+                    if (logo?.call(option) case final asset?) ...[
+                      Image.asset(asset, width: 18, height: 18, excludeFromSemantics: true),
+                      const SizedBox(width: 8),
+                    ] else if (icon != null) ...[
                       Icon(icon!(option), size: 18, color: option == selected ? context.colors.primary : context.palette.muted),
                       const SizedBox(width: 8),
                     ],
@@ -873,6 +879,12 @@ IconData paymentMethodIcon(String method) {
     _ => AppIcons.moreHoriz,
   };
 }
+
+/// The brand's own mark for a method, where the app has it (assets/payment/SOURCES.md).
+String? paymentMethodLogo(String method) => switch (normalizePaymentMethod(method)) {
+      'nogod' => 'assets/payment/nagad.png',
+      _ => null,
+    };
 
 /// Methods paid through a provider that issues a transaction ID worth keeping.
 bool paymentMethodNeedsReference(String? method) =>

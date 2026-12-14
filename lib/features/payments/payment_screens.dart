@@ -783,7 +783,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           if (_type == 'IN' && _party != null && !_isEdit && sitesOn(ref.watch(storeProvider)))
             SitePicker(partyId: _party!.id, selected: _siteId, onChanged: (v) => setState(() => _siteId = v)),
           const SizedBox(height: Insets.md),
-          ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, onSelected: (v) => setState(() => _method = v)),
+          ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, logo: paymentMethodLogo, onSelected: (v) => setState(() => _method = v)),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,

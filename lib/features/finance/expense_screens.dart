@@ -348,7 +348,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with Unsa
           SectionLabel(context.l10n.category, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
           ChoiceChips<String>(options: expenseCategories, selected: _category, label: expenseLabel, icon: expenseIcon, onSelected: (v) => setState(() => _category = v)),
           SectionLabel(context.l10n.paidWith, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
-          ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, onSelected: (v) => setState(() => _method = v)),
+          ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, logo: paymentMethodLogo, onSelected: (v) => setState(() => _method = v)),
           const SizedBox(height: Insets.lg),
           DateField(label: context.l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date), lastDate: DateTime.now()),
           const SizedBox(height: Insets.md),

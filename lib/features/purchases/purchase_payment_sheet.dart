@@ -109,6 +109,7 @@ class _PurchasePaymentSheetState extends State<PurchasePaymentSheet> {
               selected: _method,
               label: paymentMethodLabel,
               icon: paymentMethodIcon,
+              logo: paymentMethodLogo,
               onSelected: (v) => setState(() => _method = v),
             ),
             const SizedBox(height: Insets.lg),
