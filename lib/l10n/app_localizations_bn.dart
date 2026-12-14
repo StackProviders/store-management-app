@@ -711,7 +711,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get cashInHand => 'হাতে নগদ';
+  String get cashInHand => 'হাতে ক্যাশ';
 
   @override
   String get customersOwe => 'কাস্টমারের বাকি';
@@ -6733,7 +6733,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRecordPaymentHelp =>
-      'হাতে নেওয়া নগদ, ব্যাংক বা bKash; সঙ্গে সঙ্গে চালু হবে';
+      'হাতে নেওয়া ক্যাশ, ব্যাংক বা bKash; সঙ্গে সঙ্গে চালু হবে';
 
   @override
   String get adminNote => 'নোট';
@@ -7925,7 +7925,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get cashOpening => 'শুরুতে ছিল';
 
   @override
-  String get cashSales => 'নগদ বিক্রি';
+  String get cashSales => 'ক্যাশ বিক্রি';
 
   @override
   String get cashReceived => 'বাকি আদায়';
