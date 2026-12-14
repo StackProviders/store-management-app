@@ -9448,7 +9448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tipItemForm =>
-      'Only the name is a must; price, stock and the rest can come later.';
+      'Only the name and the selling price are a must; stock and the rest can come later.';
 
   @override
   String get tipPurchaseForm =>
@@ -9981,4 +9981,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminTemplateUploaded1 => 'Template uploaded';
+
+  @override
+  String get keyboardShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutSave => 'Save (the page\'s main button)';
+
+  @override
+  String get shortcutBack => 'Back from a page';
+
+  @override
+  String get shortcutHelp => 'This list';
 }

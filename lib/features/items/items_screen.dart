@@ -204,6 +204,11 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
         appBar: AppBar(
           title: LargeTitle(l10n.navItems, subtitle: catalog.loaded ? subtitle : null),
           actions: [
+            // Phones and tablets add from the shell's "+"; the desktop has none (NEXT_TASKS ১৪).
+            if (context.isExpanded && (store?.can('items', 'create') ?? false)) ...[
+              HeaderAddButton(label: l10n.qaAddItem, icon: AppIcons.addItem, onPressed: () => context.push('/items/new')),
+              const SizedBox(width: Insets.sm),
+            ],
             if (ref.watch(photoSearchProvider)) ...[
               TonalIconButton(
                 tooltip: l10n.findByPhoto,

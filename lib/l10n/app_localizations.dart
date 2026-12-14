@@ -15593,7 +15593,7 @@ abstract class AppLocalizations {
   /// No description provided for @tipItemForm.
   ///
   /// In en, this message translates to:
-  /// **'Only the name is a must; price, stock and the rest can come later.'**
+  /// **'Only the name and the selling price are a must; stock and the rest can come later.'**
   String get tipItemForm;
 
   /// No description provided for @tipPurchaseForm.
@@ -16537,6 +16537,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Template uploaded'**
   String get adminTemplateUploaded1;
+
+  /// No description provided for @keyboardShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keyboardShortcuts;
+
+  /// No description provided for @shortcutSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save (the page\'s main button)'**
+  String get shortcutSave;
+
+  /// No description provided for @shortcutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from a page'**
+  String get shortcutBack;
+
+  /// No description provided for @shortcutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This list'**
+  String get shortcutHelp;
 }
 
 class _AppLocalizationsDelegate

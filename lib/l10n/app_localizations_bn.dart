@@ -9224,7 +9224,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tipItemForm =>
-      'শুধু নাম লাগবেই; দাম, স্টক আর বাকি সব পরে দিলেও চলবে।';
+      'শুধু নাম আর বিক্রির দাম লাগবেই; স্টক আর বাকি সব পরে দিলেও চলবে।';
 
   @override
   String get tipPurchaseForm =>
@@ -9749,4 +9749,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminTemplateUploaded1 => 'টেমপ্লেট আপলোড হয়েছে';
+
+  @override
+  String get keyboardShortcuts => 'কীবোর্ড শর্টকাট';
+
+  @override
+  String get shortcutSave => 'সেভ (পাতার মূল বাটন)';
+
+  @override
+  String get shortcutBack => 'পাতা থেকে পেছনে';
+
+  @override
+  String get shortcutHelp => 'এই তালিকা';
 }

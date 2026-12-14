@@ -152,6 +152,11 @@ A `NavigationRail` with the same five tabs and the same "+" at the bottom right;
 - **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right.
 - **Home** is an inset header, the figures in a grid, the quick actions in one row of cards, then the sections in two columns (charts and low stock; recent sales and the payment split).
 - **Other pages stay readable**: every page opened over the tabs is centered at no more than `Layout.readable` (880) unless it is built for the whole window (`_page(wide: true)`: New sale, reports).
+- **Desktop, the owner's picks (2026-12-15):**
+  - **Keys** (`lib/app/keyboard_shortcuts.dart`, above the router): F2 or Ctrl+N New sale, Ctrl+K or `/` search (`/` types normally in a field), Ctrl+S presses the main filled button of the page's `BottomActionBar` (its save), Esc goes back from a page as the phone's back does (a page with unsaved changes still asks; a tab never leaves the app; dialogs, sheets and menus close themselves), F1 lists them. The sidebar shows `F2` on New sale, `Ctrl K` in search and a "Keyboard shortcuts F1" line.
+  - **Add with words**: a tab with no "+" on the desktop (Items, Parties) has a `HeaderAddButton` ("+ Add item", "+ Add customer") in its header.
+  - **Focus you can see**: `Pressable` (house buttons, tiles) is reachable with Tab, presses with Enter or Space, shows a click cursor and a brand ring outside it while focused; Material buttons get a 2 px ring (ink on a filled button), rows and tiles a stronger `focusColor` tint. Rings show for keyboard use only.
+  - **Width used**: Home goes to two columns from a 1280 px window (the day's work left, the shop's other cards right; simple mode keeps one); Reports puts four figures to a row from `Layout.split`.
 
 See ARCHITECTURE.md §14.
 

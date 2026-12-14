@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:store_management_app/app/app_frame.dart';
+import 'package:store_management_app/app/keyboard_shortcuts.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
@@ -408,7 +409,8 @@ Future<GoRouter> pumpRoutedApp(
           routerConfig: router,
           builder: (context, child) {
             setCurrentL10n(context.l10n);
-            return child!;
+            // As in the app: the keyboard's keys reach every page.
+            return KeyboardShortcuts(router: router, child: child!);
           },
         );
       }),

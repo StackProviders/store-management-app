@@ -9,9 +9,11 @@
 // and that every tile shows its whole name ("Purchase returns", a long
 // Bangla word) without splitting a word, at the sizes that squeeze it: the
 // 320-wide floor, 2x text, Bangla at 1.6x, and a tablet.
+import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:store_management_app/app/system_ui.dart';
@@ -38,11 +40,12 @@ Future<void> _pump(
   Size size = const Size(412, 2000),
   double scale = 1.0,
   Locale locale = const Locale('en'),
+  Map<String, Object Function(RequestOptions)> extra = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await baseOverrides(routes(), store: store);
+  final overrides = await baseOverrides({...routes(), ...extra}, store: store);
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, _) => screen),
     GoRoute(path: '/:a', builder: (_, state) => Scaffold(body: Text('opened ${state.uri}'))),
@@ -230,6 +233,30 @@ void main() {
       await settleApp(tester);
       expect(find.text('Store name'), findsOneWidget);
       expect(find.text('Store URL name'), findsOneWidget);
+    });
+
+    // NEXT_TASKS ১৩: a store without a logo sent `logo: null` with every
+    // rename, which the server's better-auth call refused.
+    testWidgets('renaming a store without a logo sends no logo', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final sent = <Object?>[];
+      await _pump(tester, const StoreSettingsScreen(), extra: {
+        '/stores/current': (o) {
+          if (o.method == 'PATCH') sent.add(o.data);
+          return {'data': {'id': 's1', 'name': 'New name', 'slug': 'shakib', 'logo': null}};
+        },
+        '/me': (_) => {
+              'data': {'user': demoUser.toJson(), 'stores': demoStores.map((store) => store.toJson()).toList(), 'activeStoreId': 's1'},
+            },
+      });
+      await tester.tap(find.byTooltip('Edit store profile'));
+      await settleApp(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'Shakib Electronics'), 'New name');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await settleApp(tester);
+      expect(sent, hasLength(1));
+      expect((sent.single as Map).containsKey('logo'), isFalse);
+      expect((sent.single as Map)['name'], 'New name');
     });
 
     testWidgets('a seller sees only what a seller may open, and may leave', (tester) async {

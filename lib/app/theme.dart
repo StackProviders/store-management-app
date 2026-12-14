@@ -415,11 +415,17 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
 
   const fieldRadius = Radii.field;
   final pill = BorderRadius.circular(Radii.md + 2);
+  // A keyboard user sees which button has the focus (the owner's pick,
+  // 2026-12-15); a filled green button gets the ink colour so it shows.
+  WidgetStateProperty<BorderSide?> focusRing(Color color, [BorderSide? rest]) =>
+      WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.focused) ? BorderSide(color: color, width: 2) : rest);
 
   return base.copyWith(
     scaffoldBackgroundColor: palette.canvas,
     canvasColor: palette.canvas,
     dividerColor: palette.hairline,
+    // Rows, tiles and the sidebar tint clearly while the keyboard is on them.
+    focusColor: primary.withValues(alpha: isDark ? 0.28 : 0.2),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
@@ -491,7 +497,7 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
         shape: RoundedRectangleBorder(borderRadius: pill),
         textStyle: text.labelLarge?.copyWith(fontSize: 15.5, fontWeight: FontWeight.w700),
         elevation: 0,
-      ),
+      ).copyWith(side: focusRing(ink)),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -501,25 +507,24 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
         backgroundColor: palette.cardRaised,
         foregroundColor: ink,
         textStyle: text.labelLarge,
-      ),
+      ).copyWith(side: focusRing(primary)),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(64, 50),
         shape: RoundedRectangleBorder(borderRadius: pill),
-        side: BorderSide(color: palette.hairline, width: 1.2),
         foregroundColor: ink,
         textStyle: text.labelLarge,
-      ),
+      ).copyWith(side: focusRing(primary, BorderSide(color: palette.hairline, width: 1.2))),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         textStyle: text.labelLarge,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm + 2)),
-      ),
+      ).copyWith(side: focusRing(primary)),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md))),
+      style: IconButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md))).copyWith(side: focusRing(primary)),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: primary,

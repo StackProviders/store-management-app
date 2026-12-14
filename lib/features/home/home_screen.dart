@@ -53,6 +53,12 @@ double _bottomPad(BuildContext context) => context.isWide ? Insets.xxl : tabScro
 /// The widest Home gets on a large monitor.
 const _desktopHomeWidth = 760.0;
 
+/// Home in two columns on a computer screen (the owner's pick, 2026-12-15):
+/// the day's work on the left, the shop's other cards on the right, rather
+/// than one narrow column with empty sides. Simple mode keeps one.
+const _desktopHomeWideWidth = 1240.0;
+bool _homeTwoColumns(BuildContext context) => context.isExpanded && MediaQuery.sizeOf(context).width >= 1280;
+
 /// Home (plan step 1, StockDesk's approved home): today's sales with the cash
 /// that came in and what went on credit, the shop's tiles, the latest memos.
 /// The "New sale" button is the shell's. Charts and the month's figures live
@@ -69,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
       value: systemOverlayFor(Theme.of(context).brightness),
       child: Scaffold(
         body: ReadableWidth(
-          maxWidth: _desktopHomeWidth,
+          maxWidth: _homeTwoColumns(context) ? _desktopHomeWideWidth : _desktopHomeWidth,
           child: AsyncValueView<StoreContext>(
             value: storeAsync,
             onRetry: () => ref.invalidate(storeContextProvider),
@@ -118,6 +124,65 @@ class _SimpleHome extends ConsumerWidget {
             if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatMoney(summary.money('returnsAmount')))),
           ];
 
+    // Simple mode keeps selling, dues, buying, expenses and today (plan step 6, ড৪).
+    final upper = [
+      // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
+      const IncomingGoodsBar(),
+      // Every shop of the group, today: the main store's owner (plan step 5ক).
+      const AllShopsHomeCard(),
+    ];
+    final lower = [
+      // Count the drawer (plan step 4গ).
+      const CashCloseHomeCard(),
+      // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
+      const ExpiringCard(),
+      const _WarrantyServiceCard(),
+      if (store.can('items', 'read')) const _StockShortcuts(),
+    ];
+    final columns = !simple && _homeTwoColumns(context);
+    final memos = [
+      if (today.hasError && today.value == null)
+        Padding(
+          padding: const EdgeInsets.only(top: Insets.lg),
+          child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(homeTodayProvider)),
+        ),
+      SectionHeader(l10n.homeLastMemos, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
+      ...today.maybeWhen(
+        orElse: () => [
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+            child: Column(children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
+                _PendingSaleRow(index: i, showProfit: false),
+              ],
+            ]),
+          ),
+        ],
+        data: (data) => data.$2.isEmpty
+            ? [
+                AppCard(
+                  child: Row(children: [
+                    const IconTile(AppIcons.receipt, size: 40),
+                    const SizedBox(width: Insets.md),
+                    Expanded(child: Text(l10n.homeNoMemos, style: context.text.bodyMedium)),
+                  ]),
+                ),
+              ]
+            : [
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                  child: Column(children: [
+                    for (var i = 0; i < data.$2.length; i++) ...[
+                      if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
+                      _MemoRow(sale: data.$2[i]),
+                    ],
+                  ]),
+                ),
+              ],
+      ),
+    ];
+
     return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
@@ -132,65 +197,35 @@ class _SimpleHome extends ConsumerWidget {
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
-            // A new shop's five first steps (plan step 6, ড২).
-            SetupChecklistCard(store: store),
-            // Simple mode keeps selling, dues, buying, expenses and today (plan step 6, ড৪).
-            if (!simple) ...[
-              // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
-              const IncomingGoodsBar(),
-              // Every shop of the group, today: the main store's owner (plan step 5ক).
-              const AllShopsHomeCard(),
+            if (columns)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SetupChecklistCard(store: store),
+                      const SizedBox(height: Insets.lg),
+                      _ShopTiles(store: store),
+                      ...memos,
+                    ]),
+                  ),
+                  const SizedBox(width: Insets.xl),
+                  Expanded(
+                    flex: 2,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...upper, ...lower]),
+                  ),
+                ],
+              )
+            else ...[
+              // A new shop's five first steps (plan step 6, ড২).
+              SetupChecklistCard(store: store),
+              if (!simple) ...upper,
+              const SizedBox(height: Insets.lg),
+              _ShopTiles(store: store),
+              if (!simple) ...lower,
+              ...memos,
             ],
-            const SizedBox(height: Insets.lg),
-            _ShopTiles(store: store),
-            if (!simple) ...[
-              // Count the drawer (plan step 4গ).
-              const CashCloseHomeCard(),
-              // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
-              const ExpiringCard(),
-              const _WarrantyServiceCard(),
-              if (store.can('items', 'read')) const _StockShortcuts(),
-            ],
-            if (today.hasError && today.value == null)
-              Padding(
-                padding: const EdgeInsets.only(top: Insets.lg),
-                child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(homeTodayProvider)),
-              ),
-            SectionHeader(l10n.homeLastMemos, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
-            ...today.maybeWhen(
-              orElse: () => [
-                AppCard(
-                  padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-                  child: Column(children: [
-                    for (var i = 0; i < 3; i++) ...[
-                      if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
-                      _PendingSaleRow(index: i, showProfit: false),
-                    ],
-                  ]),
-                ),
-              ],
-              data: (data) => data.$2.isEmpty
-                  ? [
-                      AppCard(
-                        child: Row(children: [
-                          const IconTile(AppIcons.receipt, size: 40),
-                          const SizedBox(width: Insets.md),
-                          Expanded(child: Text(l10n.homeNoMemos, style: context.text.bodyMedium)),
-                        ]),
-                      ),
-                    ]
-                  : [
-                      AppCard(
-                        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-                        child: Column(children: [
-                          for (var i = 0; i < data.$2.length; i++) ...[
-                            if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
-                            _MemoRow(sale: data.$2[i]),
-                          ],
-                        ]),
-                      ),
-                    ],
-            ),
           ],
         ),
       ),
