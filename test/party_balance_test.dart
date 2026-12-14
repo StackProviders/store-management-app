@@ -27,11 +27,11 @@ void main() {
     ('supplier', 200, 'advance', true),
   ];
   for (final (type, balance, word, toShop) in cases) {
-    testWidgets('$type $balance reads "$word", ${toShop ? 'green in' : 'red out'}', (tester) async {
+    testWidgets('$type $balance reads "$word", ${toShop ? 'red in' : 'green out'}', (tester) async {
       for (final inline in [false, true]) {
         await _pump(tester, PartyBalance(_party(type, balance), inline: inline));
         final status = StatusColors.light;
-        final color = toShop ? status.success : status.danger;
+        final color = toShop ? status.danger : status.success;
         final icon = tester.widget<Icon>(find.byType(Icon));
         expect(icon.icon, toShop ? AppIcons.moneyIn : AppIcons.moneyOut);
         expect(icon.color, color);
