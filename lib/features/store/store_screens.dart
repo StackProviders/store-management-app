@@ -94,12 +94,14 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
               const SizedBox(height: Insets.lg),
               FilledButton(
                 onPressed: () async {
+                  final newLogo = logo.isEmpty ? null : logo.first;
                   final ok = await runTask(
                     sheetContext,
                     () => ref.read(apiClientProvider).patch('/stores/current', body: {
                       'name': _name.text.trim(),
                       'slug': _slug.text.trim().toLowerCase(),
-                      'logo': logo.isEmpty ? null : logo.first,
+                      // Only a changed logo: a server before NEXT_TASKS ১৩ refuses `logo: null`.
+                      if (newLogo != store.logo) 'logo': newLogo,
                     }),
                     success: l10n.storeUpdated,
                   );

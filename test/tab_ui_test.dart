@@ -278,6 +278,17 @@ void main() {
       semantics.dispose();
     });
 
+    // NEXT_TASKS ১৪: the desktop has no "+" at the bottom, so Items keeps one up top.
+    testWidgets('on a desktop Items has its own add button', (tester) async {
+      final router = await pumpRoutedApp(tester, routes: routes(), size: const Size(1280, 900));
+      router.go('/items');
+      await settleApp(tester);
+      expect(find.byType(ContextFab), findsNothing);
+      await tester.tap(find.byTooltip('Add item'));
+      await settleApp(tester);
+      expect(find.byType(ItemFormScreen), findsOneWidget);
+    });
+
     testWidgets('on Parties adds the kind of party whose list is showing', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpRoutedApp(tester, routes: routes());
