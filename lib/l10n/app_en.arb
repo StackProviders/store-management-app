@@ -5569,19 +5569,6 @@
   "paddyChooseMillFirst": "Choose the mill and the variety, then the weight and the rate",
   "paddyFareNoted": "Noted only: it does not come off the profit",
   "paddyFareOff": "Comes off this truck's profit",
-  "paddyRates": "Today's rates",
-  "paddyBuyRate": "Buying rate",
-  "paddySellRate": "Selling rate",
-  "paddyRatesHelp": "Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.",
-  "paddyRatesSaved": "Rates saved",
-  "paddyAvgCostShort": "Avg cost {amount}",
-  "@paddyAvgCostShort": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "paddyDayBook": "Paddy day book",
   "paddyBought": "Bought",
   "paddySold": "Sold",
@@ -5780,7 +5767,6 @@
   "featMembers": "Let staff into the shop with their own number",
   "featPlan": "What each plan has, and buying SMS",
   "featPaddyTrucks": "Trucks to the mill, the mill's weight and the profit",
-  "featPaddyRates": "Today's buying and selling rates",
   "featPaddyDayBook": "Maunds bought and sold each day",
   "profitPer100": "{amount} taka in every 100",
   "@profitPer100": {
@@ -5798,5 +5784,21 @@
   "moreFigures": "More figures",
   "@moreFigures": {
     "description": "Opens the rest of the figures in Reports"
+  },
+  "priceFor": "Price is for one",
+  "@priceFor": {
+    "description": "Beside a switch between the two units on the item form: which unit the prices typed are for"
+  },
+  "equalsPerUnit": "= {price} per {unit}",
+  "@equalsPerUnit": {
+    "description": "Under a price typed per one unit: what it comes to per the other",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

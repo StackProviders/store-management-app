@@ -110,7 +110,8 @@ void main() {
   testWidgets('stock the server keeps in grams opens in kg', (tester) async {
     await _pumpEdit(tester, await baseOverrides(_routes([])));
 
-    expect(find.byType(StockUnitSwitch), findsOneWidget);
+    // One for the prices, one for the stock.
+    expect(find.byType(StockUnitSwitch), findsNWidgets(2));
     expect(_text(fieldWithLabel('Opening stock')), '1.5');
     expect(_text(fieldWithLabel('Low stock alert at')), '0.2');
     // What each comes to in the unit the shelf is counted in.
@@ -135,7 +136,7 @@ void main() {
     final saved = <Map<String, Object?>>[];
     await _pumpEdit(tester, await baseOverrides(_routes(saved)));
 
-    final gm = find.descendant(of: find.byType(StockUnitSwitch), matching: find.text('gm'));
+    final gm = find.descendant(of: find.byType(StockUnitSwitch).last, matching: find.text('gm'));
     await tester.ensureVisible(gm);
     await tester.tap(gm);
     await tester.pumpAndSettle();
@@ -153,7 +154,7 @@ void main() {
 
     // 1.5005 kg cannot be typed to a thousandth, so the exact grams show.
     expect(_text(fieldWithLabel('Opening stock')), '1500.5');
-    expect(find.textContaining(RegExp(r'^= ')), findsNothing);
+    expect(find.textContaining(RegExp(r'^= [0-9,.]+ gm')), findsNothing);
   });
 
   group('a second unit, in a shop with Two units off', () {
@@ -260,6 +261,9 @@ void main() {
     await pick('Unit', 'kg');
     await pick('Secondary unit', 'gm');
     await tester.enterText(fieldWithLabel('1 kg = how many gm?'), '1000');
+    await tester.pumpAndSettle();
+    // The price switch came in above; the cursor stayed where it was.
+    expect(tester.widget<EditableText>(fieldWithLabel('1 kg = how many gm?')).focusNode.hasFocus, isTrue);
     await tester.enterText(fieldWithLabel('Opening stock'), '2');
     await tester.pumpAndSettle();
     expect(find.text('= 2,000 gm'), findsOneWidget);
@@ -270,5 +274,66 @@ void main() {
     expect(saved.single, containsPair('secondaryUnitId', 'u4'));
     expect(saved.single, containsPair('conversionRate', 1000));
     expect(saved.single, containsPair('openingStock', 2000));
+  });
+
+  group('which unit a price is for (NEXT_TASKS ২৪)', () {
+    Finder price(String unit) => find.descendant(of: find.byType(StockUnitSwitch).first, matching: find.text(unit));
+
+    testWidgets('it says so, and turns over to the other unit at a tap', (tester) async {
+      final saved = <Map<String, Object?>>[];
+      await _pumpEdit(tester, await baseOverrides(_routes(saved)));
+      // ৳72.5 a kilo of 1,000 grams.
+      expect(_text(fieldWithLabel('Sale price')), '72.5');
+      expect(find.text('/ kg'), findsWidgets);
+      expect(find.text('= ৳0.07 per gm'), findsOneWidget);
+
+      // A look at the gram's price and back changes nothing, rounding or not.
+      await tester.tap(price('gm'));
+      await tester.pumpAndSettle();
+      expect(_text(fieldWithLabel('Sale price')), '0.07');
+      expect(find.text('= ৳72.50 per kg'), findsOneWidget);
+      await _save(tester);
+      expect(saved.single['salePrice'], 72.5);
+    });
+
+    testWidgets('a price typed for the small unit is saved for the first one', (tester) async {
+      final saved = <Map<String, Object?>>[];
+      await _pumpEdit(tester, await baseOverrides(_routes(saved)));
+      await tester.tap(price('gm'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldWithLabel('Sale price'), '0.08');
+      await tester.pumpAndSettle();
+      expect(find.text('= ৳80 per kg'), findsOneWidget);
+      await _save(tester);
+      expect(saved.single['salePrice'], 80);
+      expect((saved.single['customFields']! as Map).containsKey('secondarySalePrice'), isFalse);
+    });
+
+    testWidgets('a price of its own for the small unit stays its own', (tester) async {
+      final saved = <Map<String, Object?>>[];
+      final own = {
+        ..._routes(saved),
+        '/items/i3': (RequestOptions options) {
+          final answer = _routes(saved)['/items/i3']!(options) as Map;
+          if (options.method == 'PATCH') return answer;
+          return {
+            'data': {
+              ...(answer['data'] as Map).cast<String, Object?>(),
+              'customFields': {'secondarySalePrice': 0.1},
+            },
+          };
+        },
+      };
+      await _pumpEdit(tester, await baseOverrides(own));
+      expect(find.text('= ৳0.10 per gm'), findsOneWidget);
+      await tester.tap(price('gm'));
+      await tester.pumpAndSettle();
+      expect(_text(fieldWithLabel('Sale price')), '0.1');
+      await tester.enterText(fieldWithLabel('Sale price'), '0.12');
+      await tester.pumpAndSettle();
+      await _save(tester);
+      expect(saved.single['salePrice'], 72.5, reason: 'the kilo keeps its price');
+      expect((saved.single['customFields']! as Map)['secondarySalePrice'], 0.12);
+    });
   });
 }

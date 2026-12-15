@@ -10343,27 +10343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paddyFareOff => 'Comes off this truck\'s profit';
 
   @override
-  String get paddyRates => 'Today\'s rates';
-
-  @override
-  String get paddyBuyRate => 'Buying rate';
-
-  @override
-  String get paddySellRate => 'Selling rate';
-
-  @override
-  String get paddyRatesHelp =>
-      'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.';
-
-  @override
-  String get paddyRatesSaved => 'Rates saved';
-
-  @override
-  String paddyAvgCostShort(String amount) {
-    return 'Avg cost $amount';
-  }
-
-  @override
   String get paddyDayBook => 'Paddy day book';
 
   @override
@@ -10701,9 +10680,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Trucks to the mill, the mill\'s weight and the profit';
 
   @override
-  String get featPaddyRates => 'Today\'s buying and selling rates';
-
-  @override
   String get featPaddyDayBook => 'Maunds bought and sold each day';
 
   @override
@@ -10716,4 +10692,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreFigures => 'More figures';
+
+  @override
+  String get priceFor => 'Price is for one';
+
+  @override
+  String equalsPerUnit(String price, String unit) {
+    return '= $price per $unit';
+  }
 }

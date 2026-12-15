@@ -2979,12 +2979,6 @@
   "paddyChooseMillFirst": "মিল আর জাত বেছে নিন, তারপর ওজন আর দর লিখুন",
   "paddyFareNoted": "শুধু লেখা থাকবে, লাভ থেকে বাদ যাবে না",
   "paddyFareOff": "এই ট্রাকের লাভ থেকে বাদ যাবে",
-  "paddyRates": "আজকের দর",
-  "paddyBuyRate": "কেনার দর",
-  "paddySellRate": "বিক্রির দর",
-  "paddyRatesHelp": "মণ প্রতি দর। কেনার দর নতুন কেনায় বসবে, বিক্রির দর নতুন ট্রাকে।",
-  "paddyRatesSaved": "দর সেভ হয়েছে",
-  "paddyAvgCostShort": "গড় কেনা {amount}",
   "paddyDayBook": "ধান-চালের হিসাব",
   "paddyBought": "কেনা",
   "paddySold": "বিক্রি",
@@ -3081,9 +3075,10 @@
   "featMembers": "কর্মচারীকে তার নিজের নম্বরে দোকানে ঢুকতে দিন",
   "featPlan": "কোন প্ল্যানে কী আছে, SMS কেনা",
   "featPaddyTrucks": "মিলে ট্রাক পাঠানো, মিলের ওজন আর লাভ",
-  "featPaddyRates": "আজ কত দরে কিনবেন, কত দরে বেচবেন",
   "featPaddyDayBook": "দিনে কত মণ কেনা, কত মণ বেচা",
   "profitPer100": "১০০ টাকায় {amount} টাকা",
   "stillToCollect": "এখনো পাবেন",
-  "moreFigures": "আরও হিসাব"
+  "moreFigures": "আরও হিসাব",
+  "priceFor": "দাম কোন এককের",
+  "equalsPerUnit": "= প্রতি {unit} {price}"
 }

@@ -9,7 +9,6 @@ import '../../core/app_prefs.dart';
 import '../../core/device_caps.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/bytes.dart';
-import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/visual_search/embedding_index.dart';
 import '../../core/visual_search/model_manager.dart';
@@ -570,13 +569,13 @@ class VisualMatchList extends ConsumerWidget {
               l10n.percentMatch((match.score.clamp(0, 1) * 100).round()),
               if (match.item.itemCode != null) match.item.itemCode!,
               if (match.item.tracksStock) l10n.stockQuantity(stockAmount(match.item, match.item.currentStock)),
-              if (showCost && match.item.purchasePrice != null) l10n.costAmount(formatMoney(match.item.purchasePrice!)),
+              if (showCost && match.item.purchasePrice != null) l10n.costAmount(formatItemPrice(match.item, match.item.purchasePrice!)),
             ].join(' · ')),
             trailing: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                MoneyText(match.item.salePrice, style: context.text.bodyLarge),
+                ItemPrice(match.item, style: context.text.bodyLarge),
                 if (match.item.isOutOfStock) StatusChip('out', label: l10n.outOfStock, dense: true),
               ],
             ),

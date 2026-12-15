@@ -25,6 +25,13 @@ String stockAmount(Item item, num quantity) {
   return exactStockAmount(item, quantity);
 }
 
+/// The unit an item's prices are for, where that needs saying: it is kept in
+/// two. Prices are per the first one (a box, not a piece).
+String? priceUnit(Item item) => item.hasSecondaryUnit ? item.unit?.shortName : null;
+
+/// [price] of [item] with that unit, "৳120 / Box".
+String formatItemPrice(Item item, num price) => [formatMoney(price), ?priceUnit(item)].join(' / ');
+
 /// The conversion rate when [stockAmount] shows [quantity] in the primary
 /// unit, else null.
 num? _shownInPrimary(Item item, num quantity) {

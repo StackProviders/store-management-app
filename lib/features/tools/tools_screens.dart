@@ -125,7 +125,7 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
                   leading: AppAvatar(imageUrl: result.image, label: result.name, square: true, size: 40),
                   title: Text(result.name),
                   subtitle: result.itemCode == null ? null : Text(result.itemCode!),
-                  trailing: MoneyText(result.salePrice),
+                  trailing: ItemPrice(result),
                   onTap: () => setState(() => _selected = result),
                 ),
               ),
@@ -161,10 +161,11 @@ class _PriceCard extends StatelessWidget {
           Text(context.l10n.salePrice, style: context.text.labelLarge),
           MoneyText(item.salePrice, style: context.text.displaySmall, weight: FontWeight.w800),
           if (item.unit != null) Text(context.l10n.perUnit(item.unit!.shortName), style: context.text.bodySmall),
+          if (item.secondaryUnitPrice case final price?) Text(context.l10n.pricePerUnit(formatMoney(price), item.secondaryUnit!.shortName), style: context.text.titleMedium),
           const SizedBox(height: Insets.lg),
-          if (item.wholesalePrice > 0) KeyValueRow(context.l10n.wholesale, context.l10n.wholesaleWithMin(formatMoney(item.wholesalePrice), item.minWholesaleQty)),
-          if (item.mrp > 0) KeyValueRow(context.l10n.mrp, formatMoney(item.mrp)),
-          if (showCost && item.purchasePrice != null) KeyValueRow(context.l10n.cost, formatMoney(item.purchasePrice!)),
+          if (item.wholesalePrice > 0) KeyValueRow(context.l10n.wholesale, context.l10n.wholesaleWithMin(formatItemPrice(item, item.wholesalePrice), item.minWholesaleQty)),
+          if (item.mrp > 0) KeyValueRow(context.l10n.mrp, formatItemPrice(item, item.mrp)),
+          if (showCost && item.purchasePrice != null) KeyValueRow(context.l10n.cost, formatItemPrice(item, item.purchasePrice!)),
           if (item.tracksStock)
             KeyValueRow(
               context.l10n.inStock,

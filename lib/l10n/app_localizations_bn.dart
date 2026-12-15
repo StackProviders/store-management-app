@@ -10112,27 +10112,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get paddyFareOff => 'এই ট্রাকের লাভ থেকে বাদ যাবে';
 
   @override
-  String get paddyRates => 'আজকের দর';
-
-  @override
-  String get paddyBuyRate => 'কেনার দর';
-
-  @override
-  String get paddySellRate => 'বিক্রির দর';
-
-  @override
-  String get paddyRatesHelp =>
-      'মণ প্রতি দর। কেনার দর নতুন কেনায় বসবে, বিক্রির দর নতুন ট্রাকে।';
-
-  @override
-  String get paddyRatesSaved => 'দর সেভ হয়েছে';
-
-  @override
-  String paddyAvgCostShort(String amount) {
-    return 'গড় কেনা $amount';
-  }
-
-  @override
   String get paddyDayBook => 'ধান-চালের হিসাব';
 
   @override
@@ -10463,9 +10442,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featPaddyTrucks => 'মিলে ট্রাক পাঠানো, মিলের ওজন আর লাভ';
 
   @override
-  String get featPaddyRates => 'আজ কত দরে কিনবেন, কত দরে বেচবেন';
-
-  @override
   String get featPaddyDayBook => 'দিনে কত মণ কেনা, কত মণ বেচা';
 
   @override
@@ -10478,4 +10454,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moreFigures => 'আরও হিসাব';
+
+  @override
+  String get priceFor => 'দাম কোন এককের';
+
+  @override
+  String equalsPerUnit(String price, String unit) {
+    return '= প্রতি $unit $price';
+  }
 }

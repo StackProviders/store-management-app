@@ -17186,42 +17186,6 @@ abstract class AppLocalizations {
   /// **'Comes off this truck\'s profit'**
   String get paddyFareOff;
 
-  /// No description provided for @paddyRates.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s rates'**
-  String get paddyRates;
-
-  /// No description provided for @paddyBuyRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Buying rate'**
-  String get paddyBuyRate;
-
-  /// No description provided for @paddySellRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Selling rate'**
-  String get paddySellRate;
-
-  /// No description provided for @paddyRatesHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.'**
-  String get paddyRatesHelp;
-
-  /// No description provided for @paddyRatesSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Rates saved'**
-  String get paddyRatesSaved;
-
-  /// No description provided for @paddyAvgCostShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg cost {amount}'**
-  String paddyAvgCostShort(String amount);
-
   /// No description provided for @paddyDayBook.
   ///
   /// In en, this message translates to:
@@ -17803,12 +17767,6 @@ abstract class AppLocalizations {
   /// **'Trucks to the mill, the mill\'s weight and the profit'**
   String get featPaddyTrucks;
 
-  /// No description provided for @featPaddyRates.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s buying and selling rates'**
-  String get featPaddyRates;
-
   /// No description provided for @featPaddyDayBook.
   ///
   /// In en, this message translates to:
@@ -17832,6 +17790,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More figures'**
   String get moreFigures;
+
+  /// Beside a switch between the two units on the item form: which unit the prices typed are for
+  ///
+  /// In en, this message translates to:
+  /// **'Price is for one'**
+  String get priceFor;
+
+  /// Under a price typed per one unit: what it comes to per the other
+  ///
+  /// In en, this message translates to:
+  /// **'= {price} per {unit}'**
+  String equalsPerUnit(String price, String unit);
 }
 
 class _AppLocalizationsDelegate

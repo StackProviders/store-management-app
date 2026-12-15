@@ -398,7 +398,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('new', (_) => const PaddyTruckFormScreen()),
         _page(':id', (s) => PaddyTruckScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/paddy/rates', (_) => const PaddyRatesScreen()),
       _page('/paddy/report', (_) => const PaddyReportScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.

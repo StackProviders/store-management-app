@@ -106,7 +106,6 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
     if (store.inGroup && store.can('items', 'read')) AppFeature(l10n.transfers, l10n.featTransfers, AppIcons.transport, FeatureGroup.items, '/transfers', words: 'transfer branch শাখা'),
     if (store.isPaddy) ...[
       if (store.can('sales', 'read')) AppFeature(l10n.paddyTrucks, l10n.featPaddyTrucks, AppIcons.transport, FeatureGroup.items, '/paddy/trucks', words: 'truck mill মিল'),
-      if (store.can('items', 'read')) AppFeature(l10n.paddyRates, l10n.featPaddyRates, AppIcons.priceTag, FeatureGroup.items, '/paddy/rates', words: 'rate dor দর'),
       if (store.can('report', 'read')) AppFeature(l10n.paddyDayBook, l10n.featPaddyDayBook, AppIcons.grains, FeatureGroup.items, '/paddy/report', words: 'day book হিসাব'),
     ],
     if (store.can('categories', 'read')) AppFeature(l10n.categories, l10n.featCategories, AppIcons.category, FeatureGroup.items, '/categories', words: 'category'),

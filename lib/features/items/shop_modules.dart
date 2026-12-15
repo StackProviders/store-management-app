@@ -10,13 +10,13 @@ import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/utils/stock.dart' show formatItemPrice;
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/paged_list.dart' show SearchField;
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show mayPushToBranches;
-import '../paddy/paddy_reports.dart' show PaddyRatesScreen;
 
 /// Plan step 5: the shop-type modules' pages (answers ঠ১–ঠ৭).
 
@@ -226,7 +226,7 @@ class SameGenericCard extends ConsumerWidget {
                       dense: true,
                       onTap: () => context.push('/items/${other.id}'),
                       title: Text(other.nameWithShelf),
-                      trailing: Text('${formatMoney(other.salePrice)} · ${l10n.inStockCount(formatQuantity(other.currentStock))}'),
+                      trailing: Text('${formatItemPrice(other, other.salePrice)} · ${l10n.inStockCount(formatQuantity(other.currentStock))}'),
                     ),
                 ],
               ),
@@ -316,7 +316,7 @@ class QuickSaleGrid extends ConsumerWidget {
                 onLongPress: canPin ? () => _togglePin(context, ref, rows, row) : null,
                 child: ActionChip(
                   avatar: row.boolean('pinned') ? const Icon(AppIcons.pin, size: 16) : null,
-                  label: Text('${item.name} · ${formatMoney(item.salePrice)}'),
+                  label: Text('${item.name} · ${formatItemPrice(item, item.salePrice)}'),
                   onPressed: () => onPick(item),
                 ),
               ),
@@ -377,13 +377,11 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // A paddy shop's day has two rates per variety, a buying and a selling
-    // one (docs/SHOP_TYPES.md): its own page. Every other shop's is below.
-    if (ref.watch(storeProvider)?.isPaddy ?? false) return const PaddyRatesScreen();
     final l10n = context.l10n;
     final value = ref.watch(dailyPricesProvider);
     final rows = value.value ?? const <Json>[];
     final store = ref.watch(storeProvider);
+    final catalog = ref.watch(catalogProvider);
     final changes = _changes(rows);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dailyPriceTitle)),
@@ -426,8 +424,13 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
                           ),
                         ),
                         SizedBox(
-                          width: 120,
-                          child: MoneyField(controller: _controller(row), label: l10n.today, onChanged: (_) => setState(() {})),
+                          width: 160,
+                          child: MoneyField(
+                            controller: _controller(row),
+                            label: l10n.today,
+                            perUnit: catalog.byId(row.str('id'))?.unit?.shortName,
+                            onChanged: (_) => setState(() {}),
+                          ),
                         ),
                       ],
                     ),

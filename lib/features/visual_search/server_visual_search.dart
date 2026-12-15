@@ -9,7 +9,6 @@ import '../../core/device_caps.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
-import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -77,9 +76,9 @@ Future<Item?> findItemByPhotoOnServer(BuildContext context, WidgetRef ref) async
                       sheetContext.l10n.percentMatch((result.score.clamp(0, 1) * 100).round()),
                       if (result.item.itemCode != null) result.item.itemCode!,
                       if (result.item.tracksStock) sheetContext.l10n.stockQuantity(stockAmount(result.item, result.item.currentStock)),
-                      if (showCost && result.item.purchasePrice != null) sheetContext.l10n.costAmount(formatMoney(result.item.purchasePrice!)),
+                      if (showCost && result.item.purchasePrice != null) sheetContext.l10n.costAmount(formatItemPrice(result.item, result.item.purchasePrice!)),
                     ].join(' · ')),
-                    trailing: MoneyText(result.item.salePrice, style: sheetContext.text.bodyLarge),
+                    trailing: ItemPrice(result.item, style: sheetContext.text.bodyLarge),
                     onTap: () => Navigator.pop(sheetContext, result.item),
                   ),
               ],

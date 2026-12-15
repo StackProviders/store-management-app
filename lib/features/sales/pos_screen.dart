@@ -2293,7 +2293,7 @@ class _ItemSuggestions extends StatelessWidget {
                         children: [
                           Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text(
-                            [formatMoney(item.salePrice), if (item.tracksStock) l10n.stockQuantity(stockAmount(item, item.currentStock))].join(' · '),
+                            [formatItemPrice(item, item.salePrice), if (item.tracksStock) l10n.stockQuantity(stockAmount(item, item.currentStock))].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.text.bodySmall,

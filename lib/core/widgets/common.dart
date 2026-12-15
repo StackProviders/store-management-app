@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../models/models.dart' show Item;
 import '../network/api_exception.dart';
 import '../utils/money.dart';
+import '../utils/stock.dart' show priceUnit;
 import 'premium.dart';
 
 export 'premium.dart';
@@ -28,6 +30,30 @@ class MoneyText extends StatelessWidget {
       textStyle = textStyle.copyWith(color: amount > 0 ? context.status.success : context.status.danger);
     }
     return Text(compact ? formatMoneyCompact(amount) : formatMoney(amount), style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis);
+  }
+}
+
+/// An item's sale price in a list. One kept in two units says which of them
+/// the price is for, "৳120 / Box" (NEXT_TASKS ২৪); any other is just the price.
+class ItemPrice extends StatelessWidget {
+  const ItemPrice(this.item, {super.key, this.style, this.weight = FontWeight.w600});
+  final Item item;
+  final TextStyle? style;
+  final FontWeight weight;
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = priceUnit(item);
+    if (unit == null) return MoneyText(item.salePrice, style: style, weight: weight);
+    return Text.rich(
+      TextSpan(
+        text: formatMoney(item.salePrice),
+        style: moneyStyle(style ?? context.text.titleMedium, weight: weight),
+        children: [TextSpan(text: ' / $unit', style: context.text.bodySmall?.copyWith(color: context.palette.muted))],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 }
 

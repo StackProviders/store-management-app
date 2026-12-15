@@ -11,6 +11,7 @@ import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/shop_types.dart';
+import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/features/items/shop_modules.dart';
 import 'package:store_management_app/features/paddy/paddy_reports.dart';
 import 'package:store_management_app/l10n/l10n.dart';
@@ -40,107 +41,56 @@ Future<void> _pump(WidgetTester tester, Widget screen, StoreContext store, {Map<
   await tester.pumpAndSettle();
 }
 
-Future<void> _type(WidgetTester tester, String key, String text) async {
-  await tester.enterText(find.descendant(of: find.byKey(Key(key)), matching: find.byType(TextFormField)), text);
-  await tester.pumpAndSettle();
-}
-
-Map<String, Object> _rates() => {
-      'data': {
-        'items': [
-          {'id': 'v1', 'name': 'Miniket paddy', 'buyRate': 1380, 'salePrice': 1500, 'stockKg': 20000, 'averageCost': 1300},
-          {'id': 'v2', 'name': 'BRRI-28 paddy', 'buyRate': null, 'salePrice': 0, 'stockKg': 65},
-        ],
-      },
-    };
-
 void main() {
   setUpAll(loadAppFonts);
   setUp(() => demoCatalogItems = items());
   tearDown(() => demoCatalogItems = const []);
 
-  group("today's rates", () {
-    testWidgets('a paddy shop keeps a buying and a selling rate for each variety, and sends only what changed', (tester) async {
-      final asked = <String>[];
-      final sent = <Object?>[];
-      await _pump(tester, const DailyPriceScreen(), paddyTestShop(), extra: {
-        '/paddy/rates': (RequestOptions options) {
-          asked.add(options.method);
-          if (options.method == 'POST') {
-            sent.add(options.data);
-            return {'data': {'changed': 1}};
-          }
-          return _rates();
-        },
-        '/modules/daily-prices': (RequestOptions options) => {
-              'data': {
-                'items': [
-                  {'id': 'v1', 'name': 'Miniket paddy', 'salePrice': 1500, 'yesterday': 1480, 'changedToday': true},
-                ],
-              },
-            },
-      });
-      // The paddy shop's own page, not the one-price page.
-      expect(find.byType(PaddyRatesScreen), findsOneWidget);
-      expect(find.textContaining('Yesterday'), findsNothing);
-      expect(find.text("Today's rates"), findsOneWidget);
-      expect(find.text('Miniket paddy'), findsOneWidget);
-      // 20,000 kg is 500 maunds; the average cost shows for the owner.
-      expect(find.text('In stock: 500 maund · Avg cost ৳1,300'), findsOneWidget);
-      expect(find.text('In stock: 1 maund 25 kg'), findsOneWidget);
-      expect(find.text('Buying rate'), findsNWidgets(2));
-      expect(find.text('Selling rate'), findsNWidgets(2));
-
-      await _type(tester, 'paddy-buy-v1', '1400');
-      await _type(tester, 'paddy-sell-v2', '1450');
-      await tester.tap(find.byKey(const Key('paddy-rates-save')));
-      await tester.pumpAndSettle();
-      expect(sent.single, {
-        'rates': [
-          {'itemId': 'v1', 'buyRate': 1400},
-          {'itemId': 'v2', 'salePrice': 1450},
-        ],
-      });
-      expect(asked, ['GET', 'POST', 'GET']);
-    });
-
-    testWidgets('a seller reads the rates without the average cost and cannot change them', (tester) async {
-      await _pump(tester, const PaddyRatesScreen(), paddyTestShop(owner: false), extra: {
-        '/paddy/rates': (RequestOptions _) => {
-              'data': {
-                'items': [
-                  {'id': 'v1', 'name': 'Miniket paddy', 'buyRate': 1380, 'salePrice': 1500, 'stockKg': 20000},
-                ],
-              },
-            },
-      });
-      expect(find.text('In stock: 500 maund'), findsOneWidget);
-      expect(find.textContaining('Avg cost'), findsNothing);
-      expect(find.byKey(const Key('paddy-rates-save')), findsNothing);
-    });
-
-    for (final type in [ShopTypeId.construction, ShopTypeId.grocery]) {
-      testWidgets('${type.name}: today\'s price is the page it always was', (tester) async {
-        final asked = <String>[];
-        await _pump(tester, const DailyPriceScreen(), paddyTestShop(type: type, modules: {'dailyPrice'}), extra: {
-          '/paddy/rates': (RequestOptions _) {
-            asked.add('paddy');
-            return _rates();
+  group("today's price", () {
+    // One page for every kind of shop, and only the selling price on it (the
+    // owner, NEXT_TASKS ২৫): a paddy shop's buying rate follows what it paid.
+    for (final type in [ShopTypeId.paddy, ShopTypeId.construction, ShopTypeId.grocery]) {
+      testWidgets('${type.name}: sets selling prices, says which unit each is for, and shows no cost', (tester) async {
+        final sent = <Object?>[];
+        demoCatalogItems = [
+          {
+            ...items().first,
+            'id': 'v1',
+            'unitId': 'u1',
+            'unit': {'id': 'u1', 'fullName': 'Maund', 'shortName': 'maund'},
+            'secondaryUnitId': 'u2',
+            'secondaryUnit': {'id': 'u2', 'fullName': 'Kilogram', 'shortName': 'kg'},
+            'conversionRate': 40,
+            'purchasePrice': 1300,
           },
-          '/modules/daily-prices': (RequestOptions _) {
-            asked.add('generic');
+        ];
+        await _pump(tester, const DailyPriceScreen(), paddyTestShop(type: type, modules: {'dailyPrice'}), extra: {
+          '/modules/daily-prices': (RequestOptions options) {
+            if (options.method == 'POST') {
+              sent.add(options.data);
+              return {'data': {'changed': 1, 'pushed': 0}};
+            }
             return {
               'data': {
                 'items': [
-                  {'id': 'i1', 'name': 'BSRM rod 12mm', 'salePrice': 98000, 'yesterday': 97500, 'changedToday': true},
+                  {'id': 'v1', 'name': 'Miniket', 'salePrice': 1500, 'yesterday': 1480, 'changedToday': true},
                 ],
               },
             };
           },
         });
-        expect(find.text('BSRM rod 12mm'), findsOneWidget);
-        expect(find.text('Buying rate'), findsNothing);
-        expect(asked, ['generic']);
+        expect(find.text('Miniket'), findsOneWidget);
+        expect(find.textContaining('Yesterday'), findsOneWidget);
+        expect(find.text('/ maund'), findsOneWidget);
+        expect(find.textContaining('1,300'), findsNothing, reason: 'the cost');
+        expect(find.byType(MoneyField), findsOneWidget);
+        await tester.enterText(find.descendant(of: find.byType(MoneyField), matching: find.byType(TextFormField)), '1520');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(FilledButton).last);
+        await tester.pumpAndSettle();
+        expect((sent.single! as Map)['prices'], [
+          {'itemId': 'v1', 'salePrice': 1520},
+        ]);
       });
     }
   });
@@ -198,7 +148,7 @@ void main() {
     }
 
     testWidgets('a paddy shop has its trucks, rates and day book', (tester) async {
-      expect(await menuFor(tester, paddyTestShop()), containsAll(['/paddy/trucks', '/paddy/rates', '/paddy/report']));
+      expect(await menuFor(tester, paddyTestShop()), containsAll(['/paddy/trucks', '/items/daily-price', '/paddy/report']));
     });
 
     testWidgets('no other shop has any of them', (tester) async {

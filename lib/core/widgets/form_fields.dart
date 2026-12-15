@@ -195,10 +195,14 @@ class MoneyField extends StatelessWidget {
     this.enabled = true,
     this.textInputAction = TextInputAction.next,
     this.isRequired = false,
+    this.perUnit,
   });
 
   final TextEditingController controller;
   final String label;
+
+  /// The unit the price is for, "/ Box" at the end of the field.
+  final String? perUnit;
   final String? Function(String?)? validator;
   final ValueChanged<Money>? onChanged;
   final String? errorText;
@@ -226,6 +230,7 @@ class MoneyField extends StatelessWidget {
         style: moneyStyle(context.text.bodyLarge, weight: FontWeight.w500),
         decoration: InputDecoration(
           prefixText: '৳ ',
+          suffixText: perUnit == null ? null : '/ $perUnit',
           // No label inside any more, so the taka sign has to be shown
           // unconditionally rather than only while the field has focus.
           floatingLabelBehavior: FloatingLabelBehavior.always,

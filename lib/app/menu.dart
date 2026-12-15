@@ -104,7 +104,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       // A paddy shop's own pages (docs/SHOP_TYPES.md); no other shop has them.
       if (store?.isPaddy ?? false) ...[
         MenuEntry(l10n.paddyTrucks, AppIcons.transport, s.info, '/paddy/trucks', resource: 'sales'),
-        MenuEntry(l10n.paddyRates, AppIcons.priceTag, _orange, '/paddy/rates', resource: 'items'),
+        MenuEntry(l10n.dailyPriceTitle, AppIcons.priceTag, _orange, '/items/daily-price', resource: 'items', action: 'update', module: 'dailyPrice'),
         MenuEntry(l10n.paddyDayBook, AppIcons.grains, AppColors.teal, '/paddy/report', resource: 'report'),
       ],
     ]),

@@ -12,7 +12,6 @@ import '../catalog.dart';
 import '../models/models.dart';
 import '../providers.dart';
 import '../scan_lookup.dart';
-import '../utils/money.dart';
 import '../utils/search_text.dart';
 import '../utils/stock.dart';
 import '../visual_search/visual_search.dart';
@@ -349,13 +348,13 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                           subtitle: Text([
                             if (item.itemCode != null) item.itemCode!,
                             if (item.tracksStock) context.l10n.stockQuantity(stockAmount(item, item.currentStock)),
-                            if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatMoney(item.purchasePrice!)),
+                            if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)),
                           ].join(' · ')),
                           trailing: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              MoneyText(item.salePrice, style: context.text.bodyLarge),
+                              ItemPrice(item, style: context.text.bodyLarge),
                               if (item.isOutOfStock) ...[
                                 const SizedBox(height: Insets.xs),
                                 StatusChip('out', label: context.l10n.outOfStock, dense: true),

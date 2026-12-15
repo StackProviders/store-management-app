@@ -202,10 +202,10 @@ class _ItemBody extends ConsumerWidget {
               SectionCard(
                 title: l10n.pricing,
                 child: Column(children: [
-                  if (showCost && item.purchasePrice != null) KeyValueRow(l10n.purchasePrice, formatMoney(item.purchasePrice!)),
-                  if (item.mrp > 0) KeyValueRow(l10n.mrp, formatMoney(item.mrp)),
-                  if (item.wholesalePrice > 0) KeyValueRow(l10n.wholesale, l10n.wholesaleWithMin(formatMoney(item.wholesalePrice), item.minWholesaleQty)),
-                  if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatMoney(item.maxSalePrice)),
+                  if (showCost && item.purchasePrice != null) KeyValueRow((ref.watch(storeProvider)?.isPaddy ?? false) ? l10n.paddyAverageCost : l10n.purchasePrice, formatItemPrice(item, item.purchasePrice!)),
+                  if (item.mrp > 0) KeyValueRow(l10n.mrp, formatItemPrice(item, item.mrp)),
+                  if (item.wholesalePrice > 0) KeyValueRow(l10n.wholesale, l10n.wholesaleWithMin(formatItemPrice(item, item.wholesalePrice), item.minWholesaleQty)),
+                  if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatItemPrice(item, item.maxSalePrice)),
                   if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
                   if (item.secondaryUnit != null && item.conversionRate != null)
                     KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),

@@ -111,6 +111,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   /// unit was switched: 1 pc shown as 0.083 Box is still 1 pc until the box is
   /// edited, or the units change under it.
   final _heldCounts = <TextEditingController, ({String text, bool primary, Qty rate, Qty count})>{};
+
+  /// With two units, the prices are typed for the first one (a box) or the
+  /// second (a piece), as picked; they are always saved for the first
+  /// (NEXT_TASKS ২৪).
+  bool _priceInPrimary = true;
+
+  /// What a price box came to for the first unit before it was turned over to
+  /// the second, so ৳100 a box of 12 is still ৳100 after a look at the piece.
+  final _heldPrices = <TextEditingController, ({String text, Qty rate, Money price})>{};
+
+  /// A price the shop set for the second unit on its own (the website's item
+  /// form has it): not the first one's split, so each is changed by itself.
+  Money? _ownSecondPrice;
   String? _codeError;
   Map<String, String> _fieldErrors = {};
   bool _loading = false;
@@ -206,6 +219,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         _soldSerials = item.serialNumbers.where((s) => s.isSold).map((s) => s.serialNo).toList();
       }
       _existingCustomFields = Map.of(item.customFields ?? const {});
+      if (_existingCustomFields['secondarySalePrice'] case final num own when own > 0 && rate != null) _ownSecondPrice = roundMoney(own);
       _stockOnHand = copy ? 0 : item.currentStock;
       if (copy) {
         _variants.copyFrom(item);
@@ -260,9 +274,58 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     setState(() => _stockInPrimary = primary);
   }
 
+  /// Whether the price boxes hold the first unit's prices right now.
+  bool get _pricesForPrimary => _priceInPrimary || _rate == null;
+
+  /// What [box] comes to for the first unit: ৳10 a piece of a box of 12 is ৳120.
+  Money _price(TextEditingController box) {
+    final typed = parseMoney(box.text);
+    if (_pricesForPrimary) return typed;
+    final held = _heldPrices[box];
+    if (held != null && held.text == box.text && held.rate == _rate) return held.price;
+    return roundMoney(typed * _rate!);
+  }
+
+  /// The sale price for the first unit. With a second price of its own, the
+  /// box shows that one, and the first stays as it was.
+  Money get _salePrice => !_pricesForPrimary && _ownSecondPrice != null ? _heldPrices[_sale]!.price : _price(_sale);
+
+  /// Turns the price boxes over to the other unit.
+  void _switchPriceUnit(bool primary) {
+    final rate = _rate;
+    if (rate == null || primary == _priceInPrimary) return;
+    for (final box in [_sale, _purchase, _mrp, _wholesale]) {
+      final own = box == _sale ? _ownSecondPrice : null;
+      if (box.text.trim().isEmpty && own == null) continue;
+      if (primary) {
+        final price = box == _sale ? _salePrice : _price(box);
+        if (own != null) _ownSecondPrice = parseMoney(box.text);
+        box.text = moneyInputText(price);
+        _heldPrices.remove(box);
+      } else {
+        final price = parseMoney(box.text);
+        box.text = moneyInputText(own ?? roundMoney(price / rate));
+        _heldPrices[box] = (text: box.text, rate: rate, price: price);
+      }
+    }
+    setState(() => _priceInPrimary = primary);
+  }
+
+  /// "= ৳10 per piece" under a price typed per box, and the other way round.
+  String? _otherPrice(TextEditingController box, String? primaryUnit, String? secondaryUnit) {
+    final rate = _rate;
+    if (rate == null || primaryUnit == null || secondaryUnit == null || parseMoney(box.text) == 0) return null;
+    final own = box == _sale ? _ownSecondPrice : null;
+    return _pricesForPrimary
+        ? context.l10n.equalsPerUnit(formatMoney(own ?? roundMoney(_price(box) / rate)), secondaryUnit)
+        : context.l10n.equalsPerUnit(formatMoney(box == _sale ? _salePrice : _price(box)), primaryUnit);
+  }
+
   /// The secondary unit is going away: boxes typed in it would suddenly mean
   /// the primary unit (1500 gm read as 1500 kg), so carry them over first.
   void _beforeDroppingSecondaryUnit() {
+    _switchPriceUnit(true);
+    _ownSecondPrice = null;
     final rate = _rate;
     if (rate == null || _stockInPrimary) return;
     for (final box in [_opening, _minAlert]) {
@@ -347,6 +410,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     customFields['customFieldValues'] = values;
     customFields['warranty'] = (_warranty == null || _warranty!.days == 0) ? null : {'label': _warranty!.label, 'days': _warranty!.days};
 
+    if (_ownSecondPrice != null) {
+      customFields['secondarySalePrice'] = jsonNumber(_pricesForPrimary ? _ownSecondPrice! : parseMoney(_sale.text));
+    } else {
+      customFields.remove('secondarySalePrice');
+    }
+
     final isProduct = _type == 'product';
     // An item counted by option takes its stock from its combinations, so the
     // opening-stock box is replaced by the share-out in the editor.
@@ -357,10 +426,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       'itemCode': _code.text.trim().isEmpty ? null : _code.text.trim(),
       'type': _type,
       'status': _status,
-      'salePrice': jsonNumber(parseMoney(_sale.text)),
-      if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': jsonNumber(parseMoney(_purchase.text)),
-      if (settings.mrpPrice) 'mrp': jsonNumber(parseMoney(_mrp.text)),
-      if (settings.wholesalePrice) ...{'wholesalePrice': jsonNumber(parseMoney(_wholesale.text)), 'minWholesaleQty': jsonQty(parseQuantity(_minWholesale.text) ?? 0)},
+      'salePrice': jsonNumber(_salePrice),
+      if (showCost && _purchase.text.isNotEmpty) 'purchasePrice': jsonNumber(_price(_purchase)),
+      if (settings.mrpPrice) 'mrp': jsonNumber(_price(_mrp)),
+      if (settings.wholesalePrice) ...{'wholesalePrice': jsonNumber(_price(_wholesale)), 'minWholesaleQty': jsonQty(parseQuantity(_minWholesale.text) ?? 0)},
       if (settings.taxRate) 'taxRate': (parseWholeNumber(_tax.text) ?? 0).clamp(0, 100),
       'categoryIds': _categoryIds.toList(),
       'unitId': _unitId,
@@ -429,9 +498,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
             context,
             ref,
             itemId: widget.editId!,
-            sale: parseMoney(_sale.text),
-            wholesale: parseMoney(_wholesale.text),
-            mrp: parseMoney(_mrp.text),
+            sale: _salePrice,
+            wholesale: _price(_wholesale),
+            mrp: _price(_mrp),
           )) {
         return;
       }
@@ -605,6 +674,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
 
     if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
     final l10n = context.l10n;
+    // Which unit the prices are for, said in every price box.
+    final perUnit = _pricesForPrimary ? primaryUnit : stockUnit;
+    String? otherPrice(TextEditingController box) => _otherPrice(box, primaryUnit, stockUnit);
     final openingCounted = counted(_opening);
 
     return Scaffold(
@@ -635,7 +707,28 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ]),
             ],
             const SizedBox(height: Insets.md),
-            MoneyField(controller: _sale, label: l10n.salePrice, isRequired: true, validator: (v) => requiredText(v)),
+            // One child of the list: the switch comes and goes while the
+            // conversion below is typed, and must not move the field it is
+            // typed in (the keyboard would jump to another).
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              MoneyField(
+                controller: _sale,
+                label: l10n.salePrice,
+                isRequired: true,
+                perUnit: perUnit,
+                helperText: otherPrice(_sale),
+                onChanged: canSwitchUnit ? (_) => setState(() {}) : null,
+                validator: (v) => requiredText(v),
+              ),
+              // For this price and the ones under More details.
+              if (canSwitchUnit) ...[
+                const SizedBox(height: Insets.sm),
+                Row(children: [
+                  Expanded(child: Text(l10n.priceFor, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+                  StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _priceInPrimary, onChanged: _switchPriceUnit),
+                ]),
+              ],
+            ]),
             // A new product's opening stock and its unit; serials and
             // variants count stock themselves, under More details.
             if (!_isEdit && isProduct && _stockManagement && !_serialTracking && !_variants.on) ...[
@@ -715,12 +808,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ),
             ),
             SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            if (showCost) MoneyField(controller: _purchase, label: l10n.purchasePrice),
-            if (settings.mrpPrice) ...[const SizedBox(height: Insets.md), MoneyField(controller: _mrp, label: l10n.mrp)],
+            if (showCost) MoneyField(controller: _purchase, label: l10n.purchasePrice, perUnit: perUnit, helperText: otherPrice(_purchase), onChanged: (_) => setState(() {})),
+            if (settings.mrpPrice) ...[
+              const SizedBox(height: Insets.md),
+              MoneyField(controller: _mrp, label: l10n.mrp, perUnit: perUnit, helperText: otherPrice(_mrp), onChanged: (_) => setState(() {})),
+            ],
             if (settings.wholesalePrice) ...[
               const SizedBox(height: Insets.md),
               Row(children: [
-                Expanded(child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice)),
+                Expanded(
+                  child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice, perUnit: perUnit, helperText: otherPrice(_wholesale), onChanged: (_) => setState(() {})),
+                ),
                 const SizedBox(width: Insets.sm),
                 Expanded(child: QtyField(controller: _minWholesale, label: l10n.minQty)),
               ]),
