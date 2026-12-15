@@ -208,6 +208,7 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'delivery', child: MenuRow(icon: AppIcons.transport, label: l10n.deliveryChallan)),
                 if ((store?.isOn('emi') ?? false) &&
                     (store?.can('sales', 'update') ?? false) &&
+                    editable &&
                     sale.value!.partyId != null &&
                     sale.value!.due > 0 &&
                     !sale.value!.isDraft &&
