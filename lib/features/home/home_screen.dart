@@ -896,7 +896,7 @@ class _StockShortcuts extends ConsumerWidget {
     if (out == 0 && low == 0) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
+      padding: const EdgeInsets.only(top: Insets.sm),
       child: Wrap(
         spacing: Insets.sm,
         runSpacing: Insets.xs,

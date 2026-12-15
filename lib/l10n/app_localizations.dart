@@ -17572,7 +17572,7 @@ abstract class AppLocalizations {
   /// Home's checklist of a new shop: how many of its first steps are left
   ///
   /// In en, this message translates to:
-  /// **'{count} steps to go'**
+  /// **'Steps left: {count}'**
   String setupStepsLeft(String count);
 
   /// Beside setupStepsLeft: how many of the steps are done

@@ -49,34 +49,35 @@ enum FeatureGroup {
       };
 }
 
-/// Where each module is used: the page, and what its role must be allowed.
-const _modulePages = <String, (String route, String resource, String action)>{
-  'quickSale': ('/pos', 'sales', 'create'),
-  'emi': ('/installments', 'sales', 'read'),
-  'loose': ('/pos', 'sales', 'create'),
-  'warranty': ('/warranty/claims', 'warranty', 'read'),
-  'challan': ('/sales', 'sales', 'read'),
-  'siteDue': ('/parties', 'parties', 'read'),
-  'onlineStore': ('/online-orders', 'onlineOrders', 'read'),
-  'dualUnit': ('/items/new', 'items', 'create'),
-  'expiry': ('/items/expiring', 'items', 'read'),
-  'batch': ('/purchases/new', 'purchase', 'create'),
-  'generic': ('/items', 'items', 'read'),
-  'shelf': ('/items', 'items', 'read'),
-  'mrp': ('/items/new', 'items', 'create'),
-  'wholesale': ('/items/new', 'items', 'create'),
-  'dailyPrice': ('/items/daily-price', 'items', 'update'),
-  'variants': ('/items/new', 'items', 'create'),
-  'serial': ('/pos?scan=1', 'sales', 'create'),
-  'barcodeLabel': ('/items', 'items', 'read'),
-  'photoSearch': ('/items', 'items', 'read'),
-  'paddyRice': ('/paddy/trucks', 'sales', 'read'),
-  'paddyPercent': ('/purchases/new', 'purchase', 'create'),
-  'paddyCommission': ('/paddy/trucks', 'sales', 'read'),
-  'shopLoan': ('/loans', 'expenses', 'update'),
-  'salary': ('/staff', 'staff', 'read'),
-  'customRoles': ('/roles', 'roles', 'read'),
-  'apiKeys': ('/api-keys', 'organization', 'update'),
+/// Where each module is used: the page, what its role must be allowed, and the
+/// other names people type for it, in either language.
+const _modulePages = <String, (String route, String resource, String action, String words)>{
+  'quickSale': ('/pos', 'sales', 'create', 'quick sale fast দ্রুত'),
+  'emi': ('/installments', 'sales', 'read', 'emi kisti installment কিস্তি'),
+  'loose': ('/pos', 'sales', 'create', 'loose khola gram খোলা গ্রাম'),
+  'warranty': ('/warranty/claims', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
+  'challan': ('/sales', 'sales', 'read', 'challan delivery চালান ডেলিভারি'),
+  'siteDue': ('/parties', 'parties', 'read', 'site সাইট'),
+  'onlineStore': ('/online-orders', 'onlineOrders', 'read', 'online order website অনলাইন'),
+  'dualUnit': ('/items/new', 'items', 'create', 'second secondary unit box piece দ্বিতীয় একক বক্স পাতা'),
+  'expiry': ('/items/expiring', 'items', 'read', 'expiry date meyad মেয়াদ তারিখ'),
+  'batch': ('/purchases/new', 'purchase', 'create', 'batch lot ব্যাচ লট'),
+  'generic': ('/items', 'items', 'read', 'generic medicine জেনেরিক ওষুধ'),
+  'shelf': ('/items', 'items', 'read', 'shelf rack তাক'),
+  'mrp': ('/items/new', 'items', 'create', 'mrp price গায়ের দাম'),
+  'wholesale': ('/items/new', 'items', 'create', 'wholesale paikari পাইকারি'),
+  'dailyPrice': ('/items/daily-price', 'items', 'update', 'daily price today dor আজকের দর'),
+  'variants': ('/items/new', 'items', 'create', 'size color variant সাইজ রং'),
+  'serial': ('/pos?scan=1', 'sales', 'create', 'serial imei barcode সিরিয়াল'),
+  'barcodeLabel': ('/items', 'items', 'read', 'barcode label sticker বারকোড লেবেল'),
+  'photoSearch': ('/items', 'items', 'read', 'photo image camera search ছবি ক্যামেরা'),
+  'paddyRice': ('/paddy/trucks', 'sales', 'read', 'rice chal চাল'),
+  'paddyPercent': ('/purchases/new', 'purchase', 'create', 'percent deduction কাটতি'),
+  'paddyCommission': ('/paddy/trucks', 'sales', 'read', 'commission কমিশন'),
+  'shopLoan': ('/loans', 'expenses', 'update', 'loan rin ঋণ লোন'),
+  'salary': ('/staff', 'staff', 'read', 'salary beton staff বেতন হাজিরা'),
+  'customRoles': ('/roles', 'roles', 'read', 'role permission অনুমতি'),
+  'apiKeys': ('/api-keys', 'organization', 'update', 'api key developer'),
 };
 
 /// What [store]'s member may open, group by group. A module that is off is
@@ -130,15 +131,15 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
     AppFeature(l10n.account, l10n.accountHint, AppIcons.person, FeatureGroup.shop, '/account', words: 'profile password পাসওয়ার্ড'),
     AppFeature(l10n.feedback, l10n.feedbackHint, AppIcons.feedback, FeatureGroup.shop, '/feedback', words: 'help problem support সাহায্য'),
     for (final module in ShopCatalog.modulesFor(store.shopProfile?.type))
-      if (_modulePages[module.id] case (final route, final resource, final action)? when store.can(resource, action))
+      if (_modulePages[module.id] case (final route, final resource, final action, final words)? when store.can(resource, action))
         if (store.isOn(module.id))
-          _moduleFeature(l10n, module, route)
+          _moduleFeature(l10n, module, route, words)
         else if (owner && store.shopProfile != null)
-          _moduleFeature(l10n, module, Uri(path: '/more-features', queryParameters: {'find': module.name(l10n)}).toString(), off: true),
+          _moduleFeature(l10n, module, Uri(path: '/more-features', queryParameters: {'find': module.name(l10n)}).toString(), words, off: true),
   ];
 }
 
-AppFeature _moduleFeature(AppLocalizations l10n, ModuleDef module, String route, {bool off = false}) => AppFeature(
+AppFeature _moduleFeature(AppLocalizations l10n, ModuleDef module, String route, String words, {bool off = false}) => AppFeature(
       module.name(l10n),
       module.description(l10n),
       module.icon,
@@ -149,7 +150,7 @@ AppFeature _moduleFeature(AppLocalizations l10n, ModuleDef module, String route,
         ModuleGroup.team => FeatureGroup.shop,
       },
       route,
-      words: module.id,
+      words: words,
       off: off,
     );
 

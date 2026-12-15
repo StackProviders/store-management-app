@@ -10572,7 +10572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String setupStepsLeft(String count) {
-    return '$count steps to go';
+    return 'Steps left: $count';
   }
 
   @override

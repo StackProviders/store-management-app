@@ -58,11 +58,11 @@ void main() {
 
     testWidgets('starts with the tiles; the checklist under them has only what is left', (tester) async {
       await pumpRoutedApp(tester, routes: progress(), store: _shop());
-      expect(find.text('2 steps to go'), findsOneWidget);
+      expect(find.text('Steps left: 2'), findsOneWidget);
       expect(find.text('3 of 5'), findsOneWidget);
       expect(find.text('Add your products'), findsNothing, reason: 'done');
       final tiles = tester.getTopLeft(find.byType(TileGrid).first).dy;
-      expect(tiles, lessThan(tester.getTopLeft(find.text('2 steps to go')).dy));
+      expect(tiles, lessThan(tester.getTopLeft(find.text('Steps left: 2')).dy));
       expect(tiles, lessThan(tester.getTopLeft(find.text('Close your cash')).dy));
     });
 
@@ -122,6 +122,15 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await type(tester, 'expiry', store: _shop(role: 'seller'));
       expect(find.text('Off'), findsNothing);
+    });
+
+    test('every switch is found by its everyday name, in an app of either language', () {
+      for (final code in ['en', 'bn']) {
+        final features = appFeatures(lookupAppLocalizations(Locale(code)), _shop(modules: {for (final m in ShopCatalog.modules) m.id}));
+        for (final (typed, route) in [('kisti', '/installments'), ('কিস্তি', '/installments'), ('secondary unit', '/items/new'), ('দ্বিতীয় একক', '/items/new'), ('loan', '/loans'), ('বেতন', '/staff')]) {
+          expect([for (final f in features) if (f.matches(typed)) f.route], contains(route), reason: '$typed in $code');
+        }
+      }
     });
 
     test('finds a word by its sound in the other script', () {

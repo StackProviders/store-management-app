@@ -5684,7 +5684,7 @@
   "@pickUnitFirst": {
     "description": "Beside the second unit's box on the item form while no first unit is picked"
   },
-  "setupStepsLeft": "{count} steps to go",
+  "setupStepsLeft": "Steps left: {count}",
   "@setupStepsLeft": {
     "description": "Home's checklist of a new shop: how many of its first steps are left",
     "placeholders": {
