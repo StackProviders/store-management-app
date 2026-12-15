@@ -1004,9 +1004,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// What this phone last sold on installments with in this shop: the next
   /// sale starts from the same extra.
+  InstallmentSettings get _installmentSettings => ref.read(storeProvider)?.installmentSettings ?? InstallmentSettings.defaults;
+
   InstallmentTerms get _lastTerms {
     final raw = _prefs.getString(_termsKey);
-    return raw == null ? const InstallmentTerms() : InstallmentTerms.fromJson(Json.from(jsonDecode(raw) as Map));
+    return InstallmentTerms.next(_installmentSettings, raw == null ? null : Json.from(jsonDecode(raw) as Map));
   }
 
   Future<void> _checkout() async {
@@ -1046,12 +1048,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         initialName: _walkInName.text.trim(),
         initialPhone: _party == null ? _walkInPhone.text.trim() : '',
         installment: onInstallments ? _lastTerms : null,
+        installmentSettings: _installmentSettings,
         onInstallmentLocked: store?.has(PlanFeature.loans) ?? true ? null : () => showPlanUpgradeSheet(context, feature: PlanFeature.loans),
       ),
     );
     if (result == null) return;
     if (result.installment case final terms?) {
-      unawaited(_prefs.setString(_termsKey, jsonEncode(terms.toJson(chargeLabel: ''))));
+      unawaited(_prefs.setString(_termsKey, jsonEncode({...terms.toJson(chargeLabel: ''), 'over': ?terms.over})));
     }
     // What was typed for the credit customer stays on the bill, as if it had
     // been typed in the customer card.
@@ -2384,6 +2387,7 @@ class CheckoutSheet extends StatefulWidget {
     this.initialName = '',
     this.initialPhone = '',
     this.installment,
+    this.installmentSettings,
     this.onInstallmentLocked,
   });
   final Money total;
@@ -2423,6 +2427,7 @@ class CheckoutSheet extends StatefulWidget {
   /// (no saved customer, nothing on the bill sold that way, or a shop that
   /// does not do it).
   final InstallmentTerms? installment;
+  final InstallmentSettings? installmentSettings;
 
   /// Said instead of switching it on, when the shop's plan has none.
   final VoidCallback? onInstallmentLocked;
@@ -2450,6 +2455,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
 
   bool _installmentOn = false;
   late InstallmentTerms _terms = widget.installment ?? const InstallmentTerms();
+  late final _installmentSettings = widget.installmentSettings ?? InstallmentSettings.defaults;
 
   late final _creditName = TextEditingController(text: widget.initialName);
   late final _creditPhone = TextEditingController(text: widget.initialPhone);
@@ -2582,6 +2588,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                     if (widget.onInstallmentLocked case final locked?) return locked();
                     setState(() => _installmentOn = v);
                   },
+                  settings: _installmentSettings,
                   terms: _terms,
                   due: due,
                   onChanged: (v) => setState(() => _terms = v),

@@ -115,6 +115,8 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
     if (store.can('sales', 'create')) AppFeature(l10n.cashClose, l10n.featCashClose, AppIcons.coins, FeatureGroup.money, '/cash-close', words: 'cash drawer close ড্রয়ার'),
     if (store.can('report', 'read')) AppFeature(l10n.reports, l10n.featReports, AppIcons.chart, FeatureGroup.money, '/reports', words: 'report profit labh লাভ হিসাব'),
     if (store.seesAllShops) AppFeature(l10n.allShops, l10n.featAllShops, AppIcons.branches, FeatureGroup.money, '/branches/all', words: 'branch total'),
+    if (store.installmentSettings != null && store.isOn('emi') && owner)
+      AppFeature(l10n.installmentSettingsTitle, l10n.installmentSettingsHint, AppIcons.calendar, FeatureGroup.money, '/installment-settings', words: 'installment emi kisti days কিস্তি দিন পর পর মেয়াদ'),
     if (store.can('parties', 'read')) AppFeature(l10n.tileKhata, l10n.featKhata, AppIcons.khata, FeatureGroup.parties, '/parties', words: 'due baki khata customer supplier dena paona বাকি দেনা পাওনা কাস্টমার মহাজন'),
     if (store.can('parties', 'update')) AppFeature(l10n.smsSettingsTitle, l10n.featSms, AppIcons.sms, FeatureGroup.parties, '/sms-settings', words: 'sms message reminder মেসেজ রিমাইন্ডার'),
     if (owner && store.partySettings != null) AppFeature(l10n.partySettingsTitle, l10n.partySettingsHint, AppIcons.badge, FeatureGroup.parties, '/party-settings', words: 'nid field'),

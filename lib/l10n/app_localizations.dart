@@ -15422,12 +15422,6 @@ abstract class AppLocalizations {
   /// **'Extra on installments (optional)'**
   String get serviceChargeOptional;
 
-  /// No description provided for @installmentPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'{months} installments × {monthly} · {total} in all'**
-  String installmentPreview(String months, String monthly, String total);
-
   /// No description provided for @startInstallments.
   ///
   /// In en, this message translates to:
@@ -17324,17 +17318,6 @@ abstract class AppLocalizations {
   /// **'The rest is paid a part at a time'**
   String get installmentSwitchHelp;
 
-  /// No description provided for @installmentLineMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} installments × {each} · {total} in all ({extra} more than cash)'**
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  );
-
   /// No description provided for @installmentCountRange.
   ///
   /// In en, this message translates to:
@@ -17802,6 +17785,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'= {price} per {unit}'**
   String equalsPerUnit(String price, String unit);
+
+  /// No description provided for @installmentOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off in'**
+  String get installmentOver;
+
+  /// No description provided for @installmentHowOften.
+  ///
+  /// In en, this message translates to:
+  /// **'An installment every'**
+  String get installmentHowOften;
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String monthsCount(String count);
+
+  /// No description provided for @oneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get oneMonth;
+
+  /// No description provided for @yearsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} years'**
+  String yearsCount(String count);
+
+  /// No description provided for @oneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get oneYear;
+
+  /// No description provided for @everyNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days} days'**
+  String everyNDays(String days);
+
+  /// No description provided for @installmentEachN.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} every {days} days'**
+  String installmentEachN(String amount, String days);
+
+  /// No description provided for @installmentSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installments × {each}'**
+  String installmentSum(String count, String each);
+
+  /// After how often: "Monthly · last one on 15 Jun 2027"
+  ///
+  /// In en, this message translates to:
+  /// **'last one on {date}'**
+  String installmentLastDay(String date);
+
+  /// No description provided for @installmentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in all'**
+  String installmentTotal(String total);
+
+  /// No description provided for @installmentTotalMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in all, {extra} more than cash'**
+  String installmentTotalMore(String total, String extra);
+
+  /// No description provided for @installmentSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment settings'**
+  String get installmentSettingsTitle;
+
+  /// No description provided for @installmentSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How often, and over how long'**
+  String get installmentSettingsHint;
+
+  /// No description provided for @installmentKindsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The ones that are on are offered when you sell on installments. Plans already running do not change.'**
+  String get installmentKindsHelp;
+
+  /// No description provided for @installmentAddKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own'**
+  String get installmentAddKind;
+
+  /// No description provided for @installmentAddKindHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days apart? 10 or 15, for example.'**
+  String get installmentAddKindHelp;
+
+  /// No description provided for @installmentDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days between installments'**
+  String get installmentDaysLabel;
+
+  /// No description provided for @installmentDaysRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max} days'**
+  String installmentDaysRange(String min, String max);
+
+  /// No description provided for @installmentKindTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That one is already in the list'**
+  String get installmentKindTaken;
+
+  /// No description provided for @installmentKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one on'**
+  String get installmentKeepOne;
+
+  /// No description provided for @installmentMonthsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of these when selling, and how many installments and how much each is worked out for you.'**
+  String get installmentMonthsHelp;
+
+  /// No description provided for @installmentReminderRow.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS to remind them of an installment'**
+  String get installmentReminderRow;
+
+  /// Among the times to pay in: type the number of installments instead
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get installmentOther;
 }
 
 class _AppLocalizationsDelegate

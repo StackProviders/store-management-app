@@ -51,6 +51,7 @@ import '../features/purchases/purchase_screens.dart';
 import '../features/reports/report_breakdown_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/returns/returns_screens.dart';
+import '../features/sales/installment_settings_screen.dart';
 import '../features/sales/installments.dart' show InstallmentsScreen;
 import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
@@ -393,6 +394,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
+      _page('/installment-settings', (_) => const InstallmentSettingsScreen()),
       // A paddy shop's trucks to mills (docs/SHOP_TYPES.md).
       _page('/paddy/trucks', (_) => const PaddyTrucksScreen(), routes: [
         _page('new', (_) => const PaddyTruckFormScreen()),

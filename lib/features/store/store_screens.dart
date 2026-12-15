@@ -16,6 +16,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../auth/phone_prompts.dart';
 import '../branches/branch_catalog.dart' show ManagerCostSwitch, shopRoleLabel;
+import '../sales/installment_settings_screen.dart';
 
 const memberRoles = ['owner', 'manager', 'seller', 'viewer'];
 
@@ -209,6 +210,14 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
               if (store.can('units', 'read')) SettingsRow(icon: AppIcons.units, iconColor: AppColors.teal, title: l10n.units, onTap: () => open('/units')),
               if (store.can('items', 'update'))
                 SettingsRow(icon: AppIcons.filter, iconColor: s.violet, title: l10n.itemSettings, onTap: () => open('/item-settings')),
+              if (InstallmentSettingsScreen.availableIn(store))
+                SettingsRow(
+                  icon: AppIcons.calendar,
+                  iconColor: s.info,
+                  title: l10n.installmentSettingsTitle,
+                  subtitle: l10n.installmentSettingsHint,
+                  onTap: () => open('/installment-settings'),
+                ),
             ],
           ),
           // What customers and suppliers carry beyond name and mobile

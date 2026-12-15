@@ -1,3 +1,4 @@
+import '../installment_terms.dart';
 import '../shop_types.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
@@ -836,6 +837,7 @@ class StoreContext {
     this.shopProfile,
     this.modules,
     this.partySettings,
+    this.installmentSettings,
     this.paddyMaundKg,
   });
 
@@ -856,6 +858,10 @@ class StoreContext {
   /// (API_CONTRACT 3.4). Null from a server that predates them, where the
   /// party form and page show none.
   final PartySettings? partySettings;
+
+  /// The installments the till offers (API_CONTRACT 3.5). Null from a server
+  /// that predates them, which takes only daily, weekly and monthly.
+  final InstallmentSettings? installmentSettings;
 
   /// The kind of shop. Null until the owner picks one (a store from before
   /// types: API_CONTRACT 3.3), which Home asks once.
@@ -966,6 +972,7 @@ class StoreContext {
       shopProfile: ShopProfile.fromJson(json['shopProfile']),
       modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
       partySettings: json.objOrNull('partySettings') == null ? null : PartySettings.fromJson(json.obj('partySettings')),
+      installmentSettings: json.objOrNull('installmentSettings') == null ? null : InstallmentSettings.fromJson(json.obj('installmentSettings')),
       paddyMaundKg: json.objOrNull('paddy') == null ? null : json.obj('paddy').qty('maundKg', 40),
     );
   }

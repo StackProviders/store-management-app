@@ -5133,8 +5133,6 @@
   "firstInstallment": "First: {date}",
   "@firstInstallment": {"placeholders": {"date": {"type": "String"}}},
   "serviceChargeOptional": "Extra on installments (optional)",
-  "installmentPreview": "{months} installments × {monthly} · {total} in all",
-  "@installmentPreview": {"placeholders": {"months": {"type": "String"}, "monthly": {"type": "String"}, "total": {"type": "String"}}},
   "startInstallments": "Start installments",
   "installmentsStarted": "Installments started",
   "warnNoNid": "The customer has no NID number",
@@ -5604,8 +5602,6 @@
   "buySms": "Buy SMS",
   "installmentSwitch": "On installments",
   "installmentSwitchHelp": "The rest is paid a part at a time",
-  "installmentLineMore": "{count} installments × {each} · {total} in all ({extra} more than cash)",
-  "@installmentLineMore": {"placeholders": {"count": {"type": "String"}, "each": {"type": "String"}, "total": {"type": "String"}, "extra": {"type": "String"}}},
   "installmentCountRange": "Between 1 and {max} installments",
   "@installmentCountRange": {"placeholders": {"max": {"type": "String"}}},
   "itemEmiAllowed": "Can be sold on installments",
@@ -5800,5 +5796,108 @@
         "type": "String"
       }
     }
+  },
+  "installmentOver": "Paid off in",
+  "installmentHowOften": "An installment every",
+  "monthsCount": "{count} months",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMonth": "1 month",
+  "yearsCount": "{count} years",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oneYear": "1 year",
+  "everyNDays": "Every {days} days",
+  "@everyNDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentEachN": "{amount} every {days} days",
+  "@installmentEachN": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentSum": "{count} installments × {each}",
+  "@installmentSum": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "each": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentLastDay": "last one on {date}",
+  "@installmentLastDay": {
+    "description": "After how often: \"Monthly · last one on 15 Jun 2027\"",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentTotal": "{total} in all",
+  "@installmentTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentTotalMore": "{total} in all, {extra} more than cash",
+  "@installmentTotalMore": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentSettingsTitle": "Installment settings",
+  "installmentSettingsHint": "How often, and over how long",
+  "installmentKindsHelp": "The ones that are on are offered when you sell on installments. Plans already running do not change.",
+  "installmentAddKind": "Add your own",
+  "installmentAddKindHelp": "How many days apart? 10 or 15, for example.",
+  "installmentDaysLabel": "Days between installments",
+  "installmentDaysRange": "Between {min} and {max} days",
+  "@installmentDaysRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentKindTaken": "That one is already in the list",
+  "installmentKeepOne": "Keep at least one on",
+  "installmentMonthsHelp": "Pick one of these when selling, and how many installments and how much each is worked out for you.",
+  "installmentReminderRow": "SMS to remind them of an installment",
+  "installmentOther": "Other",
+  "@installmentOther": {
+    "description": "Among the times to pay in: type the number of installments instead"
   }
 }

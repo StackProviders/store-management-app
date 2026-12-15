@@ -9348,11 +9348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceChargeOptional => 'Extra on installments (optional)';
 
   @override
-  String installmentPreview(String months, String monthly, String total) {
-    return '$months installments × $monthly · $total in all';
-  }
-
-  @override
   String get startInstallments => 'Start installments';
 
   @override
@@ -10416,16 +10411,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installmentSwitchHelp => 'The rest is paid a part at a time';
 
   @override
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  ) {
-    return '$count installments × $each · $total in all ($extra more than cash)';
-  }
-
-  @override
   String installmentCountRange(String max) {
     return 'Between 1 and $max installments';
   }
@@ -10700,4 +10685,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String equalsPerUnit(String price, String unit) {
     return '= $price per $unit';
   }
+
+  @override
+  String get installmentOver => 'Paid off in';
+
+  @override
+  String get installmentHowOften => 'An installment every';
+
+  @override
+  String monthsCount(String count) {
+    return '$count months';
+  }
+
+  @override
+  String get oneMonth => '1 month';
+
+  @override
+  String yearsCount(String count) {
+    return '$count years';
+  }
+
+  @override
+  String get oneYear => '1 year';
+
+  @override
+  String everyNDays(String days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String installmentEachN(String amount, String days) {
+    return '$amount every $days days';
+  }
+
+  @override
+  String installmentSum(String count, String each) {
+    return '$count installments × $each';
+  }
+
+  @override
+  String installmentLastDay(String date) {
+    return 'last one on $date';
+  }
+
+  @override
+  String installmentTotal(String total) {
+    return '$total in all';
+  }
+
+  @override
+  String installmentTotalMore(String total, String extra) {
+    return '$total in all, $extra more than cash';
+  }
+
+  @override
+  String get installmentSettingsTitle => 'Installment settings';
+
+  @override
+  String get installmentSettingsHint => 'How often, and over how long';
+
+  @override
+  String get installmentKindsHelp =>
+      'The ones that are on are offered when you sell on installments. Plans already running do not change.';
+
+  @override
+  String get installmentAddKind => 'Add your own';
+
+  @override
+  String get installmentAddKindHelp =>
+      'How many days apart? 10 or 15, for example.';
+
+  @override
+  String get installmentDaysLabel => 'Days between installments';
+
+  @override
+  String installmentDaysRange(String min, String max) {
+    return 'Between $min and $max days';
+  }
+
+  @override
+  String get installmentKindTaken => 'That one is already in the list';
+
+  @override
+  String get installmentKeepOne => 'Keep at least one on';
+
+  @override
+  String get installmentMonthsHelp =>
+      'Pick one of these when selling, and how many installments and how much each is worked out for you.';
+
+  @override
+  String get installmentReminderRow => 'SMS to remind them of an installment';
+
+  @override
+  String get installmentOther => 'Other';
 }

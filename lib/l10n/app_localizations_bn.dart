@@ -9124,11 +9124,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get serviceChargeOptional => 'কিস্তিতে বাড়তি (ইচ্ছামতো)';
 
   @override
-  String installmentPreview(String months, String monthly, String total) {
-    return '$months কিস্তি × $monthly · মোট $total';
-  }
-
-  @override
   String get startInstallments => 'কিস্তি শুরু করুন';
 
   @override
@@ -10185,16 +10180,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get installmentSwitchHelp => 'বাকিটা ভাগ ভাগ করে দেবে';
 
   @override
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  ) {
-    return '$count কিস্তি × $each · মোট $total (নগদের চেয়ে $extra বেশি)';
-  }
-
-  @override
   String installmentCountRange(String max) {
     return '১ থেকে $max-এর মধ্যে দিন';
   }
@@ -10462,4 +10447,97 @@ class AppLocalizationsBn extends AppLocalizations {
   String equalsPerUnit(String price, String unit) {
     return '= প্রতি $unit $price';
   }
+
+  @override
+  String get installmentOver => 'কতদিনে শোধ হবে';
+
+  @override
+  String get installmentHowOften => 'কতদিন পর পর কিস্তি';
+
+  @override
+  String monthsCount(String count) {
+    return '$count মাস';
+  }
+
+  @override
+  String get oneMonth => '১ মাস';
+
+  @override
+  String yearsCount(String count) {
+    return '$count বছর';
+  }
+
+  @override
+  String get oneYear => '১ বছর';
+
+  @override
+  String everyNDays(String days) {
+    return '$days দিন পর পর';
+  }
+
+  @override
+  String installmentEachN(String amount, String days) {
+    return '$days দিন পর পর $amount';
+  }
+
+  @override
+  String installmentSum(String count, String each) {
+    return '$count কিস্তি × $each';
+  }
+
+  @override
+  String installmentLastDay(String date) {
+    return 'শেষ কিস্তি $date';
+  }
+
+  @override
+  String installmentTotal(String total) {
+    return 'মোট $total';
+  }
+
+  @override
+  String installmentTotalMore(String total, String extra) {
+    return 'মোট $total, নগদের চেয়ে $extra বেশি';
+  }
+
+  @override
+  String get installmentSettingsTitle => 'কিস্তি সেটিংস';
+
+  @override
+  String get installmentSettingsHint => 'কতদিন পর পর কিস্তি, কতদিনে শোধ';
+
+  @override
+  String get installmentKindsHelp =>
+      'যেগুলো চালু, কিস্তিতে বিক্রির সময় সেগুলো থেকে বেছে নেবেন। চলতি কিস্তি বদলাবে না।';
+
+  @override
+  String get installmentAddKind => 'নিজের নিয়ম যোগ করুন';
+
+  @override
+  String get installmentAddKindHelp =>
+      'কতদিন পর পর কিস্তি নেবেন? যেমন ১০ বা ১৫ দিন।';
+
+  @override
+  String get installmentDaysLabel => 'কত দিন পর পর';
+
+  @override
+  String installmentDaysRange(String min, String max) {
+    return '$min থেকে $max দিনের মধ্যে দিন';
+  }
+
+  @override
+  String get installmentKindTaken => 'এটা তালিকায় আগে থেকেই আছে';
+
+  @override
+  String get installmentKeepOne => 'অন্তত একটা চালু রাখুন';
+
+  @override
+  String get installmentMonthsHelp =>
+      'বিক্রির সময় এই মেয়াদগুলো থেকে বেছে নিলেই কয় কিস্তি আর কত করে, নিজে হিসাব হয়ে যাবে।';
+
+  @override
+  String get installmentReminderRow => 'কিস্তি মনে করানোর SMS';
+
+  @override
+  String get installmentOther => 'অন্য';
 }

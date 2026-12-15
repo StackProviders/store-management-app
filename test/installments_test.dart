@@ -22,7 +22,7 @@ import 'screens/harness.dart';
 typedef Routes = Map<String, Object Function(RequestOptions)>;
 
 /// A shop with installments on or off, on a plan that has them or not.
-StoreContext _shop({bool emi = true, StoreBilling billing = StoreBilling.unrestricted, Map<String, List<String>>? permissions}) {
+StoreContext _shop({bool emi = true, StoreBilling billing = StoreBilling.unrestricted, Map<String, List<String>>? permissions, Json? installments}) {
   final store = demoStore();
   return StoreContext(
     id: store.id,
@@ -35,6 +35,7 @@ StoreContext _shop({bool emi = true, StoreBilling billing = StoreBilling.unrestr
     itemSettings: store.itemSettings,
     modules: {if (emi) 'emi', 'serial', 'warranty'},
     billing: billing,
+    installmentSettings: installments == null ? null : InstallmentSettings.fromJson(installments),
   );
 }
 
@@ -104,9 +105,42 @@ void main() {
       expect(previewPlan(100, 30, 0, true).count, 25);
     });
 
-    test('changing how often starts the day over, and a count nobody changed', () {
-      const monthly = InstallmentTerms();
-      expect(monthly.every('daily').count, 30);
+    test('a time to pay in gives how many installments, whatever their days', () {
+      // Months, weeks and days, and a shop's own every 10 and 15 days.
+      expect([for (final m in [1, 3, 6, 12]) installmentsIn(m, 'monthly')], [1, 3, 6, 12]);
+      expect([for (final m in [1, 3, 6, 12]) installmentsIn(m, 'weekly')], [4, 13, 26, 52]);
+      expect([for (final m in [1, 3, 12]) installmentsIn(m, 'daily')], [30, 90, 365]);
+      expect([for (final m in [1, 3, 12]) installmentsIn(m, 'every-10')], [3, 9, 36]);
+      expect([for (final m in [1, 6, 12]) installmentsIn(m, 'every-15')], [2, 12, 24]);
+      expect((installmentDays('every-15'), installmentDays('monthly')), (15, null));
+    });
+
+    test('the last day is counted as the server counts it', () {
+      final monthly = const InstallmentTerms().copyWith(firstDay: DateTime(2027, 1, 31));
+      expect(monthly.last(2), DateTime(2027, 2, 28, 12));
+      expect(monthly.every('every-10').copyWith(firstDay: DateTime(2027, 1, 1)).last(4), DateTime(2027, 1, 31, 12));
+    });
+
+    test('the next sale starts from what the shop offers', () {
+      final settings = InstallmentSettings.fromJson({
+        'kinds': [{'id': 'every-15', 'on': true}, {'id': 'daily', 'on': false}, {'id': 'weekly', 'on': true}],
+        'months': [3, 12],
+      });
+      expect(settings.offered, ['every-15', 'weekly']);
+      InstallmentTerms next(Json? last) => InstallmentTerms.next(settings, last);
+      expect((next(null).frequency, next(null).over, next(null).count), ('every-15', 3, 6));
+      // As last time, months and all.
+      expect((next({'frequency': 'weekly', 'months': 52, 'over': 12}).over, next({'frequency': 'weekly', 'months': 52, 'over': 12}).count), (12, 52));
+      // Monthly was switched off since: start over, with the same extra.
+      final off = next({'frequency': 'monthly', 'months': 6, 'serviceCharge': 10});
+      expect((off.frequency, off.count, off.extra), ('every-15', 6, 10.0));
+      // Six months is no longer offered: the count stays, as if typed.
+      expect((next({'frequency': 'weekly', 'months': 26, 'over': 6}).over, next({'frequency': 'weekly', 'months': 26, 'over': 6}).count), (null, 26));
+    });
+
+    test('changing how often starts the day over, and a count nobody typed', () {
+      final monthly = const InstallmentTerms().within(6);
+      expect(monthly.every('daily').count, 180);
       expect(monthly.every('daily').every('monthly').count, 6);
       expect(monthly.copyWith(count: 4).every('weekly').count, 4);
       expect(monthly.copyWith(firstDay: DateTime(2027, 1, 5)).every('weekly').firstDay, isNull);
@@ -209,10 +243,13 @@ void main() {
       await tapText(tester, 'On installments');
       // Its own dates take the place of one promised date.
       expect(find.text('Payment date'), findsNothing);
-      expect(find.text('6 installments × ৳1,667 · ৳10,000 in all · the last one ৳1,665'), findsOneWidget);
+      expect(find.text('6 installments × ৳1,667'), findsOneWidget);
+      expect(find.textContaining('the last one ৳1,665'), findsOneWidget);
+      expect(find.text('৳10,000 in all'), findsOneWidget);
       await tester.enterText(_field('Extra on installments (optional)'), '10');
       await settleApp(tester);
-      expect(find.text('6 installments × ৳1,834 · ৳11,000 in all (৳1,000 more than cash) · the last one ৳1,830'), findsOneWidget);
+      expect(find.text('6 installments × ৳1,834'), findsOneWidget);
+      expect(find.text('৳11,000 in all, ৳1,000 more than cash'), findsOneWidget);
 
       await tapText(tester, 'Complete sale');
       expect(posted, hasLength(1));
@@ -232,12 +269,33 @@ void main() {
       await receive(tester, '2000');
       await tapText(tester, 'On installments');
       await tapText(tester, 'Daily');
-      expect(find.text('30 installments × ৳334 · ৳10,000 in all · the last one ৳314'), findsOneWidget);
+      await tapText(tester, '1 month');
+      expect(find.text('30 installments × ৳334'), findsOneWidget);
+      // The number is asked only when none of the times fits.
+      expect(_field('How many installments'), findsNothing);
+      await tapText(tester, 'Other');
       await tester.enterText(_field('How many installments'), '');
       await settleApp(tester);
       expect(find.text('Between 1 and 366 installments'), findsOneWidget);
       await tapText(tester, 'Complete sale');
       expect(posted, isEmpty);
+    });
+
+    testWidgets('the shop\'s own kinds and times are the ones offered, and the count follows', (tester) async {
+      await openCheckout(tester, store: _shop(installments: {
+        'kinds': [{'id': 'every-15', 'on': true}, {'id': 'monthly', 'on': true}, {'id': 'daily', 'on': false}, {'id': 'weekly', 'on': false}],
+        'months': [3, 12],
+      }));
+      await receive(tester, '2000');
+      await tapText(tester, 'On installments');
+      expect(find.text('Daily'), findsNothing);
+      expect(find.text('3 installments × ৳3,334'), findsOneWidget);
+      await tapText(tester, 'Every 15 days');
+      expect(find.text('6 installments × ৳1,667'), findsOneWidget);
+      await tapText(tester, '1 year');
+      expect(find.text('24 installments × ৳417'), findsOneWidget);
+      await tapText(tester, 'Complete sale');
+      expect(posted.single['installment'], allOf(containsPair('frequency', 'every-15'), containsPair('months', 24), isNot(contains('over'))));
     });
 
     testWidgets('a memo made without the internet carries its terms when it goes', (tester) async {
@@ -539,6 +597,49 @@ void main() {
       final item = Item.fromJson(const {'id': 'i1', 'name': 'TV', 'emiAllowed': true});
       expect(Item.fromJson(item.toCacheJson()).emiAllowed, isTrue);
       expect(Item.fromJson(const {'id': 'i2', 'name': 'Fan'}).emiAllowed, isFalse);
+    });
+  });
+
+  group('installment settings', () {
+    late List<Json> saved;
+    Future<void> open(WidgetTester tester) async {
+      saved = [];
+      final store = _shop(installments: InstallmentSettings.defaults.toJson());
+      final router = await pumpRoutedApp(tester, store: store, routes: {
+        ...routes(),
+        '/stores/current/installment-settings': (o) {
+          saved.add(Json.from(jsonDecode(jsonEncode(o.data)) as Map));
+          return (200, {'data': o.data});
+        },
+        '/stores/current': (_) => (200, {'data': {'store': {'id': 's1', 'name': 'Shop'}, 'role': 'owner', 'permissions': {'organization': ['update']}, 'modules': ['emi'], 'installmentSettings': saved.last}}),
+      });
+      unawaited(router.push('/installment-settings'));
+      await settleApp(tester);
+    }
+
+    testWidgets('a kind of the shop\'s own is added by its days', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Add your own'));
+      await settleApp(tester);
+      await tester.enterText(_field('Days between installments'), '7');
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await settleApp(tester);
+      expect(find.text('That one is already in the list'), findsOneWidget);
+      expect(saved, isEmpty);
+      await tester.enterText(_field('Days between installments'), '10');
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await settleApp(tester);
+      expect((saved.single['kinds'] as List).last, {'id': 'every-10', 'on': true});
+    });
+
+    testWidgets('a kind goes off, and a time is added, each kept at once', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Daily'));
+      await settleApp(tester);
+      expect((saved.single['kinds'] as List).first, {'id': 'daily', 'on': false});
+      await tester.tap(find.text('9 months'));
+      await settleApp(tester);
+      expect(saved.last['months'], [1, 3, 6, 9, 12]);
     });
   });
 }
