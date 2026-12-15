@@ -257,8 +257,16 @@ String smsSampleBody(
   final values = {
     'store': storeName,
     'name': language == 'bn' ? 'করিম মিয়া' : 'Karim Mia',
+    'total': smsMoney(3000, language),
+    'received': smsMoney(500, language),
     'due': smsMoney(2500, language),
+    'invoice': 'INV-A-42',
+    'reference': 'RCP-0031',
     'date': smsDate(now ?? DateTime.now(), language),
+    'payDate': smsDate((now ?? DateTime.now()).add(const Duration(days: 3)), language),
+    'count': language == 'bn' ? '৫' : '5',
+    'each': smsMoney(500, language),
+    'every': language == 'bn' ? 'প্রতি মাসে' : 'every month',
     'storePhone': storePhone,
   };
   return template

@@ -17929,6 +17929,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get installmentOther;
+
+  /// No description provided for @smsEventSaleInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale on installments'**
+  String get smsEventSaleInstallment;
+
+  /// No description provided for @smsPlaceholderPayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay date'**
+  String get smsPlaceholderPayDate;
+
+  /// No description provided for @smsPlaceholderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments left'**
+  String get smsPlaceholderCount;
+
+  /// No description provided for @smsPlaceholderEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment amount'**
+  String get smsPlaceholderEach;
 }
 
 class _AppLocalizationsDelegate

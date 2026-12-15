@@ -2755,6 +2755,7 @@ class SmsSettings {
   static String base(String kind) => switch (kind) {
         'sale_due' => 'saleDue',
         'sale_due_dated' => 'saleDueDated',
+        'sale_installment' => 'saleInstallment',
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
@@ -2764,11 +2765,11 @@ class SmsSettings {
 
   /// The switch a kind answers to.
   ///
-  /// A sale left unpaid has two wordings — with and without a promised
-  /// payment date — but it is one moment in the shop's day, so it has one
+  /// A sale left unpaid has three wordings (with or without a promised
+  /// payment date, or on installments) but it is one moment in the shop's day, so it has one
   /// switch (server: `eventKey` in `lib/zod-schema/sms-settings-schema.ts`).
   static String eventOf(String kind) => switch (kind) {
-        'sale_due' || 'sale_due_dated' => 'saleDue',
+        'sale_due' || 'sale_due_dated' || 'sale_installment' => 'saleDue',
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
@@ -2816,8 +2817,9 @@ class SmsSettings {
       placeholders: {for (final e in rawPlaceholders.entries) e.key: rawPlaceholders.strList(e.key)},
       kinds: [
         ...(kinds.isEmpty ? smsKinds : kinds),
-        // Left out of `kinds` for the apps that did not know it (API_CONTRACT §15).
-        if (rawPlaceholders.containsKey('installment_due') && !kinds.contains('installment_due')) 'installment_due',
+        // Left out of `kinds` for the apps that did not know them (API_CONTRACT §15).
+        for (final kind in const ['sale_installment', 'installment_due'])
+          if (rawPlaceholders.containsKey(kind) && !kinds.contains(kind)) kind,
       ],
       templateMaxLength: json.integer('templateMaxLength', 480),
     );

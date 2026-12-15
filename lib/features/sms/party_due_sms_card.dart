@@ -135,7 +135,9 @@ class SmsMessageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final kindLabel = switch (message.kind) {
-      'sale_due' => l10n.smsEventSaleDue,
+      'sale_due' || 'sale_due_dated' => l10n.smsEventSaleDue,
+      'sale_installment' => l10n.smsEventSaleInstallment,
+      'installment_due' => l10n.smsEventInstallment,
       'sale_paid' => l10n.smsEventSalePaid,
       'payment_received' => l10n.smsEventPayment,
       _ => l10n.smsEventDueReminder,

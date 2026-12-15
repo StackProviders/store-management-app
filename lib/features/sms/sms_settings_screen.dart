@@ -104,9 +104,10 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         _ => l10n.smsEventDueReminder,
       };
 
-  /// The name of one wording within it. Only a sale left unpaid has two.
+  /// The name of one wording within it. Only a sale left unpaid has more than one.
   String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
         'sale_due_dated' => l10n.smsEventSaleDueDated,
+        'sale_installment' => l10n.smsEventSaleInstallment,
         'payment_due_today' => l10n.smsEventDueToday,
         'sale_due' => l10n.smsEventSaleDue,
         'sale_paid' => l10n.smsEventSalePaid,
@@ -235,8 +236,8 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
                       ),
                     ),
                   // One card per moment in the shop's day. A sale left
-                  // unpaid has two wordings under one switch — with and
-                  // without a promised payment date — so the card holds both.
+                  // unpaid has its wordings under one switch (with or
+                  // without a promised payment date, or on installments).
                   // Installments' only where the shop sells on them.
                   for (final (event, kinds) in draft.eventGroups)
                     if (event != 'installmentDue' || (store?.isOn('emi') ?? false)) SmsEventCard(
@@ -254,6 +255,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
                       onExpand: () => setState(() => _expanded = _expanded == event ? null : event),
                       editors: [
                         for (final kind in kinds)
+                          if (kind != 'sale_installment' || (store?.isOn('emi') ?? false))
                           for (final (language, name) in const [('en', 'English'), ('bn', 'বাংলা')])
                             SmsTemplateEditor(
                               language: language,
@@ -398,6 +400,10 @@ class SmsTemplateEditor extends StatelessWidget {
         'reference' => l10n.smsPlaceholderReference,
         'date' => l10n.smsPlaceholderDate,
         'storePhone' => l10n.smsPlaceholderStorePhone,
+        'payDate' => l10n.smsPlaceholderPayDate,
+        'count' => l10n.smsPlaceholderCount,
+        'each' => l10n.smsPlaceholderEach,
+        'every' => l10n.installmentHowOften,
         _ => key,
       };
 
@@ -456,7 +462,7 @@ class SmsTemplateEditor extends StatelessWidget {
           const SizedBox(height: Insets.xs),
           Text(example, style: context.text.bodyMedium),
           const SizedBox(height: Insets.sm),
-          SmsCostLine(measured: measured),
+          SmsCostLine(measured: measured, bangla: language == 'bn'),
           if (controller.text.length > maxLength) ...[
             const SizedBox(height: Insets.xs),
             Text(

@@ -5899,5 +5899,9 @@
   "installmentOther": "Other",
   "@installmentOther": {
     "description": "Among the times to pay in: type the number of installments instead"
-  }
+  },
+  "smsEventSaleInstallment": "Sale on installments",
+  "smsPlaceholderPayDate": "Pay date",
+  "smsPlaceholderCount": "Installments left",
+  "smsPlaceholderEach": "Installment amount"
 }

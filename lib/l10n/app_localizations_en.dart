@@ -10778,4 +10778,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installmentOther => 'Other';
+
+  @override
+  String get smsEventSaleInstallment => 'Sale on installments';
+
+  @override
+  String get smsPlaceholderPayDate => 'Pay date';
+
+  @override
+  String get smsPlaceholderCount => 'Installments left';
+
+  @override
+  String get smsPlaceholderEach => 'Installment amount';
 }

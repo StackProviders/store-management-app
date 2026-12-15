@@ -10540,4 +10540,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get installmentOther => 'অন্য';
+
+  @override
+  String get smsEventSaleInstallment => 'কিস্তিতে বিক্রি';
+
+  @override
+  String get smsPlaceholderPayDate => 'কবে দেবে';
+
+  @override
+  String get smsPlaceholderCount => 'কয় কিস্তি';
+
+  @override
+  String get smsPlaceholderEach => 'কিস্তির টাকা';
 }

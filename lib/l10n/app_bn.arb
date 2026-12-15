@@ -3102,5 +3102,9 @@
   "installmentKeepOne": "অন্তত একটা চালু রাখুন",
   "installmentMonthsHelp": "বিক্রির সময় এই মেয়াদগুলো থেকে বেছে নিলেই কয় কিস্তি আর কত করে, নিজে হিসাব হয়ে যাবে।",
   "installmentReminderRow": "কিস্তি মনে করানোর SMS",
-  "installmentOther": "অন্য"
+  "installmentOther": "অন্য",
+  "smsEventSaleInstallment": "কিস্তিতে বিক্রি",
+  "smsPlaceholderPayDate": "কবে দেবে",
+  "smsPlaceholderCount": "কয় কিস্তি",
+  "smsPlaceholderEach": "কিস্তির টাকা"
 }
