@@ -18163,6 +18163,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the charge'**
   String get typeServiceCharge;
+
+  /// No description provided for @forTheCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'For the customer'**
+  String get forTheCustomer;
+
+  /// No description provided for @toSendToSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'To send to the supplier'**
+  String get toSendToSupplier;
+
+  /// No description provided for @nobodyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer is waiting'**
+  String get nobodyWaiting;
+
+  /// No description provided for @nobodyWaitingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When something comes back, scan it or find its memo above.'**
+  String get nobodyWaitingHint;
+
+  /// No description provided for @noUnitsToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to send'**
+  String get noUnitsToSend;
+
+  /// No description provided for @noUnitsToSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When you replace an item from stock, the faulty one comes here by itself.'**
+  String get noUnitsToSendHint;
+
+  /// No description provided for @nothingAtSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is at a supplier'**
+  String get nothingAtSuppliers;
+
+  /// No description provided for @claimGoodsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The goods are in'**
+  String get claimGoodsIn;
+
+  /// No description provided for @claimRepairToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken for repair today'**
+  String get claimRepairToday;
+
+  /// No description provided for @claimRepairDays.
+  ///
+  /// In en, this message translates to:
+  /// **'In repair for {count} days'**
+  String claimRepairDays(String count);
+
+  /// No description provided for @claimWaitsForStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in stock, give it when it comes'**
+  String get claimWaitsForStock;
+
+  /// No description provided for @claimUndecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken in, not decided yet'**
+  String get claimUndecided;
+
+  /// No description provided for @promisedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'promised {date}'**
+  String promisedBy(String date);
+
+  /// No description provided for @giveToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it to the customer'**
+  String get giveToCustomer;
+
+  /// No description provided for @decideNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide what to do'**
+  String get decideNow;
+
+  /// No description provided for @goodsArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'It has arrived'**
+  String get goodsArrived;
+
+  /// No description provided for @checkWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a warranty'**
+  String get checkWarranty;
+
+  /// No description provided for @underWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Under warranty'**
+  String get underWarranty;
+
+  /// No description provided for @warrantyDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days left'**
+  String warrantyDaysLeft(String count);
+
+  /// No description provided for @warrantyLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is the last day'**
+  String get warrantyLastDay;
+
+  /// No description provided for @warrantyOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty is over'**
+  String get warrantyOver;
+
+  /// No description provided for @warrantyEndedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'It ended {count} days ago'**
+  String warrantyEndedAgo(String count);
+
+  /// No description provided for @boughtOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on'**
+  String get boughtOn;
+
+  /// No description provided for @whatIsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get whatIsWrong;
+
+  /// No description provided for @fineToSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'(fine to skip)'**
+  String get fineToSkip;
+
+  /// No description provided for @problemDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Won\'t turn on'**
+  String get problemDead;
+
+  /// No description provided for @problemWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t work right'**
+  String get problemWeak;
+
+  /// No description provided for @problemHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets hot'**
+  String get problemHot;
+
+  /// No description provided for @problemCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Won\'t charge'**
+  String get problemCharge;
+
+  /// No description provided for @problemBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get problemBroken;
+
+  /// No description provided for @writeOrPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Write, or add a photo'**
+  String get writeOrPhoto;
+
+  /// No description provided for @whatWillYouDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you do?'**
+  String get whatWillYouDo;
+
+  /// No description provided for @swapIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace it'**
+  String get swapIt;
+
+  /// No description provided for @repairIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get repairIt;
+
+  /// No description provided for @repairItHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it and give it back'**
+  String get repairItHint;
+
+  /// No description provided for @giveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Give later'**
+  String get giveLater;
+
+  /// No description provided for @giveLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in stock now'**
+  String get giveLaterHint;
+
+  /// No description provided for @otherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways'**
+  String get otherWays;
+
+  /// No description provided for @giveOtherModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Give another model'**
+  String get giveOtherModel;
+
+  /// No description provided for @refuseClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse it'**
+  String get refuseClaim;
+
+  /// No description provided for @keepForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it in, decide later'**
+  String get keepForNow;
+
+  /// No description provided for @takeItIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it in'**
+  String get takeItIn;
+
+  /// No description provided for @swapWillDo.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves your stock, and the faulty one goes on the list to send to the supplier.'**
+  String get swapWillDo;
+
+  /// No description provided for @newUnitSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial of the new one'**
+  String get newUnitSerial;
+
+  /// No description provided for @newSerialNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or choose the new one\'s serial'**
+  String get newSerialNeeded;
+
+  /// No description provided for @serialNotInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{serial} is not in stock'**
+  String serialNotInStock(String serial);
+
+  /// No description provided for @extraFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra money from the customer'**
+  String get extraFromCustomer;
+
+  /// No description provided for @leaveEmptyIfNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty if you take none'**
+  String get leaveEmptyIfNone;
+
+  /// No description provided for @extraMemoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference for {item}'**
+  String extraMemoLine(String item);
+
+  /// No description provided for @repairMemoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair charge: {item}'**
+  String repairMemoLine(String item);
+
+  /// No description provided for @howManyCame.
+  ///
+  /// In en, this message translates to:
+  /// **'How many came back?'**
+  String get howManyCame;
+
+  /// No description provided for @alreadyTakenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already taken in as {number}'**
+  String alreadyTakenIn(String number);
+
+  /// No description provided for @cameBackBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Came back before'**
+  String get cameBackBefore;
+
+  /// No description provided for @alreadyReturnedUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'This one was already returned'**
+  String get alreadyReturnedUnit;
+
+  /// No description provided for @doneSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced'**
+  String get doneSwapped;
+
+  /// No description provided for @doneSwappedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The faulty one is on the list to send to the supplier.'**
+  String get doneSwappedHint;
+
+  /// No description provided for @doneRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken in for repair'**
+  String get doneRepair;
+
+  /// No description provided for @doneRepairHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is fixed, tap Repair done on the Warranty page.'**
+  String get doneRepairHint;
+
+  /// No description provided for @doneLater.
+  ///
+  /// In en, this message translates to:
+  /// **'On the waiting list'**
+  String get doneLater;
+
+  /// No description provided for @doneLaterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app tells you as soon as it is in stock.'**
+  String get doneLaterHint;
+
+  /// No description provided for @doneRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'The money back is written'**
+  String get doneRefund;
+
+  /// No description provided for @doneRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken, and written down'**
+  String get doneRefused;
+
+  /// No description provided for @doneKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken in'**
+  String get doneKept;
+
+  /// No description provided for @doneKeptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later from the Warranty page.'**
+  String get doneKeptHint;
+
+  /// No description provided for @moneyOnMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} taken on memo {number}'**
+  String moneyOnMemo(String amount, String number);
+
+  /// No description provided for @slipForCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Slip for the customer'**
+  String get slipForCustomer;
+
+  /// No description provided for @repairCostYours.
+  ///
+  /// In en, this message translates to:
+  /// **'What the repair cost you'**
+  String get repairCostYours;
+
+  /// No description provided for @repairCostYoursHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into Expenses by itself'**
+  String get repairCostYoursHint;
+
+  /// No description provided for @takenFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from the customer'**
+  String get takenFromCustomer;
+
+  /// No description provided for @warrantyChipDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty: {count} days left'**
+  String warrantyChipDays(String count);
+
+  /// No description provided for @warrantyChipOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty over'**
+  String get warrantyChipOver;
+
+  /// No description provided for @stockHas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String stockHas(String count);
+
+  /// No description provided for @handOverWillDo.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves your stock and is the customer\'s from now on.'**
+  String get handOverWillDo;
 }
 
 class _AppLocalizationsDelegate

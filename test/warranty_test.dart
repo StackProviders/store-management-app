@@ -2,11 +2,9 @@
 // stock queue and the handover, driven through the real screens against canned
 // API responses. The server owns the rules — these tests check the app asks the
 // right questions and sends the right calls.
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/filters.dart';
@@ -107,60 +105,6 @@ Map<String, Object> _summary({int ready = 1, int awaiting = 2, int supplier = 0,
       },
     };
 
-Map<String, Object> _eligibility({
-  String coverage = 'in_warranty',
-  int available = 2,
-  List<String>? serials,
-  int daysRemaining = 345,
-  bool canClaim = true,
-  bool canOverride = true,
-  String? blockedReason,
-  Map<String, Object?>? openClaim,
-}) => {
-      'data': {
-        'query': 'SN-OLD-1',
-        'claimsEnabled': true,
-        'canOverride': canOverride,
-        'lines': [
-          {
-            'saleId': 'sa3',
-            'saleItemId': 'line-1',
-            'invoiceNumber': 'INV-1046',
-            'invoiceDate': _ago(20).toIso8601String(),
-            'itemId': 'i3',
-            'itemName': 'Smart LED Bulb',
-            'serialNo': 'SN-OLD-1',
-            'quantity': 1,
-            'unitPrice': 1200,
-            'partyId': 'p3',
-            'customerName': 'Karim Traders',
-            'customerPhone': '01711000000',
-            'warrantyLabel': '1 Year',
-            'warrantyDays': 365,
-            'expiryDate': DateTime.now().add(Duration(days: daysRemaining)).toIso8601String(),
-            'daysRemaining': daysRemaining,
-            'coverage': coverage,
-            'warrantyStatus': coverage == 'in_warranty' ? 'active' : 'expired',
-            'returnedQty': 0,
-            'claimableQty': 1,
-            'openClaim': openClaim,
-            'pastClaims': <Object>[],
-            'replacement': {
-              'itemId': 'i3',
-              'itemName': 'Smart LED Bulb',
-              'currentStock': available,
-              'reservedStock': 0,
-              'available': available,
-              'serials': serials ?? (available > 0 ? ['SN-NEW-1'] : <String>[]),
-              'waitingAhead': available > 0 ? 0 : 1,
-            },
-            'canClaim': canClaim,
-            'blockedReason': blockedReason,
-          },
-        ],
-      },
-    };
-
 Future<void> _pump(WidgetTester tester, Widget screen, List<Object> overrides) async {
   // A phone-shaped surface: the default 800x600 test window is shorter than
   // any real device and makes long cards look like overflow bugs.
@@ -182,63 +126,6 @@ Future<void> _pump(WidgetTester tester, Widget screen, List<Object> overrides) a
       ),
     ),
   );
-  await tester.pumpAndSettle();
-}
-
-/// The new-claim screen inside a tiny real router: after opening a claim it
-/// pops itself and pushes the claim page.
-Future<void> _pumpNewClaim(WidgetTester tester, List<Object> overrides) async {
-  tester.view.physicalSize = const Size(412, 1400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final router = GoRouter(
-    initialLocation: '/warranty/claims/new',
-    routes: [
-      GoRoute(
-        path: '/warranty/claims',
-        builder: (_, _) => const Scaffold(body: Text('claims list')),
-        routes: [
-          GoRoute(path: 'new', builder: (_, _) => const NewClaimScreen(initialQuery: 'SN-OLD-1')),
-          GoRoute(path: ':id', builder: (_, state) => Scaffold(body: Text('claim page ${state.pathParameters['id']}'))),
-        ],
-      ),
-    ],
-  );
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: overrides.cast(),
-      child: MaterialApp.router(
-        theme: buildTheme(Brightness.light),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) {
-          setCurrentL10n(context.l10n);
-          return child!;
-        },
-        routerConfig: router,
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
-
-/// Fakes the claim endpoints a new claim touches, recording every POST.
-Map<String, Object Function(RequestOptions)> _openFlowRoutes(Map<String, Object> eligibility, Map<String, Object?> posted) => {
-      '/warranty/claims/eligibility': (_) => eligibility,
-      '/warranty/claims': (options) {
-        posted['/warranty/claims'] = options.data;
-        return {'data': {'id': 'wc9', 'claimNumber': 'WC-1009'}};
-      },
-      '/warranty/claims/wc9/replace': (options) {
-        posted['/warranty/claims/wc9/replace'] = options.data;
-        return {'data': _claim(id: 'wc9', status: 'resolved')};
-      },
-    };
-
-Future<void> _describeAndOpen(WidgetTester tester) async {
-  await tester.enterText(fieldWithLabel('Problem the customer reported (optional)'), 'No power');
-  await tester.tap(find.widgetWithText(FilledButton, 'Open claim'));
   await tester.pumpAndSettle();
 }
 
@@ -344,152 +231,6 @@ void main() {
     });
   });
 
-  group('the coverage gate', () {
-    testWidgets('an in-warranty unit shows the days left and the free stock', (tester) async {
-      final overrides = await baseOverrides({
-        ...routes(),
-        '/warranty/claims/eligibility': (_) => _eligibility(),
-      });
-
-      await _pump(tester, const NewClaimScreen(initialQuery: 'SN-OLD-1'), overrides);
-
-      expect(find.text('345 days of warranty left'), findsOneWidget);
-      expect(find.text('2 available now'), findsOneWidget);
-      expect(find.text('Open claim'), findsOneWidget);
-      // No override section while the unit is covered.
-      expect(find.text('Accept outside warranty'), findsNothing);
-    });
-
-    testWidgets('an expired unit asks for a reason before it can be accepted', (tester) async {
-      final overrides = await baseOverrides({
-        ...routes(),
-        '/warranty/claims/eligibility': (_) => _eligibility(
-              coverage: 'out_of_warranty',
-              daysRemaining: -12,
-              canClaim: false,
-              blockedReason: 'Warranty ended 12 day(s) ago.',
-            ),
-      });
-
-      await _pump(tester, const NewClaimScreen(initialQuery: 'SN-OLD-1'), overrides);
-
-      expect(find.text('Warranty ended 12 days ago'), findsOneWidget);
-      // The override section sits below the fold.
-      await tester.scrollUntilVisible(
-        find.text('Accept outside warranty'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Accept outside warranty'), findsOneWidget);
-      expect(find.text('Why are you accepting it?'), findsOneWidget);
-    });
-
-    testWidgets('a seller cannot take an expired unit when the store wants a manager', (tester) async {
-      final overrides = await baseOverrides(
-        {
-          ...routes(),
-          '/warranty/claims/eligibility': (_) => _eligibility(
-                coverage: 'out_of_warranty',
-                daysRemaining: -12,
-                canClaim: false,
-                canOverride: false,
-                blockedReason: 'Warranty ended 12 day(s) ago.',
-              ),
-        },
-        store: demoStore(owner: false),
-      );
-
-      await _pump(tester, const NewClaimScreen(initialQuery: 'SN-OLD-1'), overrides);
-
-      // The unit is listed with the reason, but cannot be picked.
-      expect(find.textContaining('Warranty ended 12 day(s) ago.'), findsOneWidget);
-      await tester.tap(find.text('Smart LED Bulb'));
-      await tester.pumpAndSettle();
-      expect(find.text('Open claim'), findsNothing);
-      expect(find.text('Accept outside warranty'), findsNothing);
-    });
-
-    testWidgets('nothing found is said plainly', (tester) async {
-      final overrides = await baseOverrides({
-        ...routes(),
-        '/warranty/claims/eligibility': (_) => {
-              'data': {'query': 'zzz', 'claimsEnabled': true, 'lines': <Object>[]},
-            },
-      });
-
-      await _pump(tester, const NewClaimScreen(initialQuery: 'zzz'), overrides);
-
-      expect(find.textContaining('Nothing found'), findsOneWidget);
-    });
-  });
-
-  group('opening a claim', () {
-    testWidgets('the shop then chooses what happens; deciding later sends nothing more', (tester) async {
-      final posted = <String, Object?>{};
-      final overrides = await baseOverrides({...routes(), ..._openFlowRoutes(_eligibility(), posted)});
-
-      await _pumpNewClaim(tester, overrides);
-      await _describeAndOpen(tester);
-
-      expect(posted['/warranty/claims'], containsPair('saleItemId', 'line-1'));
-      expect(posted['/warranty/claims'], containsPair('serialNo', 'SN-OLD-1'));
-      // Nothing is handed out without the shop saying so.
-      expect(find.text('What happens next?'), findsOneWidget);
-      expect(find.text('Replace now · 2 available now'), findsOneWidget);
-      expect(find.text('Send for repair'), findsOneWidget);
-      await tester.tap(find.text('Decide later'));
-      await tester.pumpAndSettle();
-
-      expect(posted.keys, ['/warranty/claims']);
-      expect(find.text('claim page wc9'), findsOneWidget);
-    });
-
-    testWidgets('opens a claim with nothing written down: the problem is optional', (tester) async {
-      final posted = <String, Object?>{};
-      final overrides = await baseOverrides({...routes(), ..._openFlowRoutes(_eligibility(), posted)});
-
-      await _pumpNewClaim(tester, overrides);
-      // Straight to Open claim, without typing the problem.
-      await tester.tap(find.widgetWithText(FilledButton, 'Open claim'));
-      await tester.pumpAndSettle();
-
-      final body = posted['/warranty/claims'] as Map<String, Object?>?;
-      expect(body, isNotNull);
-      expect(body, containsPair('saleItemId', 'line-1'));
-      // An empty box sends no issue at all rather than an empty string.
-      expect(body!.containsKey('issue'), isFalse);
-      expect(find.text('What happens next?'), findsOneWidget);
-    });
-
-    testWidgets('replacing an item without serials hands over any unit', (tester) async {
-      final posted = <String, Object?>{};
-      final overrides = await baseOverrides({
-        ...routes(),
-        ..._openFlowRoutes(_eligibility(serials: const []), posted),
-      });
-
-      await _pumpNewClaim(tester, overrides);
-      await _describeAndOpen(tester);
-      await tester.tap(find.text('Replace now · 2 available now'));
-      await tester.pumpAndSettle();
-
-      expect(posted['/warranty/claims/wc9/replace'], isNot(contains('replacementSerialNo')));
-      expect(find.text('claim page wc9'), findsOneWidget);
-    });
-
-    testWidgets('with no free stock the choice is to wait, not to replace', (tester) async {
-      final posted = <String, Object?>{};
-      final overrides = await baseOverrides({...routes(), ..._openFlowRoutes(_eligibility(available: 0), posted)});
-
-      await _pumpNewClaim(tester, overrides);
-      await _describeAndOpen(tester);
-
-      expect(find.textContaining('Replace now'), findsNothing);
-      expect(find.text('Wait for stock'), findsOneWidget);
-    });
-  });
-
   group('claim actions', () {
     ({ClaimAction? primary, List<ClaimAction> more}) actions(
       Map<String, Object?> claim, {
@@ -581,13 +322,83 @@ void main() {
       await tester.tap(find.text('Hand over now'));
       await tester.pumpAndSettle();
       // Serial-tracked item: the exact unit is picked before anything is sent.
-      expect(find.text('Pick serial'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand it to the customer'));
+      await tester.pumpAndSettle();
+      expect(find.text("Scan or choose the new one's serial"), findsOneWidget);
+      expect(posted, isEmpty);
       await tester.tap(find.text('SN-NEW-2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand it to the customer'));
       await tester.pumpAndSettle();
 
       expect(posted['path'], '/warranty/claims/wc1/fulfill');
       expect(posted['body'], containsPair('replacementSerialNo', 'SN-NEW-2'));
       expect(posted['key'], isNotNull);
+    });
+
+    testWidgets('a finished repair books what it cost and takes what the customer pays', (tester) async {
+      Object? body;
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/wc1': (_) => {'data': _claim(status: 'in_repair')},
+        '/warranty/claims/wc1/repair': (options) {
+          body = options.data;
+          return {'data': _claim(status: 'resolved', resolution: 'repaired')};
+        },
+      });
+
+      await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+      await tester.tap(find.text('Repair done'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldWithLabel('What the repair cost you'), '300');
+      // How it was paid is asked only once there is something to pay.
+      expect(find.text('bKash'), findsNothing);
+      await tester.enterText(fieldWithLabel('Taken from the customer'), '500');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('bKash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Repair done').last);
+      await tester.pumpAndSettle();
+
+      expect(body, {
+        'done': true,
+        'cost': 300,
+        'bookCost': true,
+        'charge': {'amount': 500, 'paymentMethod': 'bkash', 'label': 'Repair charge: Smart LED Bulb'},
+      });
+    });
+
+    testWidgets('a repair that cost nothing books nothing', (tester) async {
+      Object? body;
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/wc1': (_) => {'data': _claim(status: 'in_repair')},
+        '/warranty/claims/wc1/repair': (options) {
+          body = options.data;
+          return {'data': _claim(status: 'resolved', resolution: 'repaired')};
+        },
+      });
+      await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+      await tester.tap(find.text('Repair done'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Repair done').last);
+      await tester.pumpAndSettle();
+      expect(body, {'done': true});
+    });
+
+    testWidgets('money taken on a claim links to its memo', (tester) async {
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/wc1': (_) => {
+              'data': {
+                ..._claim(status: 'resolved', resolution: 'repaired'),
+                'charge': {'saleId': 'sa9', 'invoiceNumber': 'INV-A-41', 'amount': 500, 'cancelled': false},
+              },
+            },
+      });
+      await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+      await tester.scrollUntilVisible(find.text('INV-A-41'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Taken from the customer'), findsOneWidget);
     });
 
     testWidgets('with no free stock the primary action is the queue', (tester) async {

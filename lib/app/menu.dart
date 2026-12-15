@@ -71,8 +71,13 @@ const _orange = Color(0xFFEA580C);
 /// phones and tablets, and the desktop sidebar lists it up top.
 List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
   final store = ref.watch(storeProvider);
-  // Warranty's three pages exist only while the store gives warranties.
+  // Warranty's page exists only while the store gives warranties.
   final warranty = ref.watch(warrantyProvider);
+  // One page for all of it (NEXT_TASKS ৪৪); it shows the side the role may see.
+  final warrantySide = ['warranty', 'sales', 'purchase'].firstWhere(
+    (resource) => store?.can(resource, 'read') ?? false,
+    orElse: () => 'warranty',
+  );
   final pendingOrders = ref.watch(pendingOrdersProvider).value ?? 0;
   final l10n = context.l10n;
   final s = context.status;
@@ -106,11 +111,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
     ]),
     MenuGroup(l10n.groupToolsTeam, [
       MenuEntry(l10n.priceChecker, AppIcons.priceTag, _orange, '/price-checker', resource: 'items'),
-      if (warranty) ...[
-        MenuEntry(l10n.warrantyChecker, AppIcons.warranty, s.success, '/warranty', resource: 'sales'),
-        MenuEntry(l10n.warrantyService, AppIcons.shieldStar, s.violet, '/warranty/claims', resource: 'warranty'),
-        MenuEntry(l10n.warrantyStock, AppIcons.purchase, s.warning, '/warranty/stock', resource: 'purchase'),
-      ],
+      if (warranty) MenuEntry(l10n.warranty, AppIcons.warranty, s.success, '/warranty', resource: warrantySide),
       MenuEntry(l10n.staff, AppIcons.badge, s.info, '/staff', resource: 'staff', module: 'salary'),
       MenuEntry(l10n.leaves, AppIcons.leave, s.violet, '/leaves', resource: 'staff', module: 'salary'),
     ]),

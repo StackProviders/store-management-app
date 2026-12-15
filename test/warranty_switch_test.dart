@@ -85,6 +85,10 @@ Map<String, Object Function(RequestOptions)> _server() => {
             'data': {'readyForHandover': 2, 'awaitingStock': 1, 'withSupplier': 0, 'overdue': 0},
           },
       '/warranty/claims': (_) => page([_claim]),
+      '/warranty/stock/summary': (_) => {
+            'data': {'pending': 1, 'sent': 0, 'overdue': 0, 'completed': 0},
+          },
+      '/warranty/stock': (_) => page(const []),
       '/sales/sa3': (_) => {
             'data': {...(saleDetail()['data']! as Map), 'claims': [_claim]},
           },
@@ -200,7 +204,8 @@ Future<void> _switchWarranty(WidgetTester tester, bool on) async {
   await settleApp(tester);
 }
 
-const _warrantyPages = ['Warranty checker', 'Warranty service', 'Warranty stock'];
+/// Warranty's one entry in the menu.
+const _warrantyPages = ['Warranty'];
 const _off = 'Warranty is turned off';
 
 void main() {
@@ -224,8 +229,7 @@ void main() {
       testWidgets('the desktop sidebar follows too', (tester) async {
         // On a page in Tools and team, so the sidebar has that group open.
         await _pumpApp(tester, warranty: warranty, location: '/price-checker', size: const Size(1280, 1600));
-        expect(find.text('Warranty checker'), shown);
-        expect(find.text('Warranty stock'), shown);
+        expect(find.text('Warranty'), shown);
       });
 
       testWidgets('a sale: the warranty chip, its claims and the menu\'s Warranty claim', (tester) async {
@@ -263,7 +267,7 @@ void main() {
 
       testWidgets('Home\'s warranty card', (tester) async {
         await _pumpApp(tester, warranty: warranty, location: '/home');
-        expect(find.text('Warranty service'), shown);
+        expect(find.textContaining('ready to hand over'), shown);
         expect(find.textContaining('ready to hand over'), shown);
       });
 
@@ -323,7 +327,7 @@ void main() {
     testWidgets('with warranty on the page itself opens', (tester) async {
       await _pumpApp(tester, warranty: true, location: '/warranty');
       expect(find.text(_off), findsNothing);
-      expect(find.text('Warranty checker'), findsOneWidget);
+      expect(find.text('For the customer'), findsOneWidget);
     });
 
     testWidgets('in Bangla', (tester) async {
@@ -336,7 +340,7 @@ void main() {
   group('switching it', () {
     testWidgets('on: More gains the warranty pages without a restart', (tester) async {
       await _pumpApp(tester, warranty: false, location: '/more');
-      expect(find.text('Warranty service'), findsNothing);
+      expect(find.text('Warranty'), findsNothing);
 
       await _switchWarranty(tester, true);
       for (final label in _warrantyPages) {
@@ -358,7 +362,7 @@ void main() {
 
       await _switchWarranty(tester, true);
       expect(find.text(_off), findsNothing);
-      expect(find.text('Warranty checker'), findsOneWidget);
+      expect(find.text('For the customer'), findsOneWidget);
     });
 
     testWidgets('an open sale drops and regains its warranty chip', (tester) async {
@@ -384,7 +388,7 @@ void main() {
           },
         },
       );
-      expect(find.text('Warranty checker'), findsNothing);
+      expect(find.text('Warranty'), findsNothing);
 
       unawaited(router.push('/item-settings'));
       await settleApp(tester);
@@ -396,7 +400,7 @@ void main() {
 
       router.pop();
       await settleApp(tester);
-      expect(find.text('Warranty checker'), findsOneWidget);
+      expect(find.text('Warranty'), findsOneWidget);
     });
   });
 

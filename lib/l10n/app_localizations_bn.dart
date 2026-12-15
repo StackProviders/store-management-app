@@ -4547,7 +4547,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get refundClaim => 'টাকা ফেরত';
 
   @override
-  String get rejectClaim => 'বাতিল করুন';
+  String get rejectClaim => 'নেওয়া হবে না';
 
   @override
   String get cancelClaim => 'ক্লেইম বাতিল';
@@ -4670,7 +4670,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get claimSentToSupplier => 'মহাজনের কাছে পাঠানো হয়েছে';
 
   @override
-  String get claimRejectedMsg => 'ক্লেইম বাতিল হয়েছে';
+  String get claimRejectedMsg => 'নেওয়া হয়নি, লিখে রাখা হলো';
 
   @override
   String get claimCancelledMsg => 'ক্লেইম বাতিল হয়েছে';
@@ -10734,4 +10734,250 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get typeServiceCharge => 'চার্জ লিখুন';
+
+  @override
+  String get forTheCustomer => 'কাস্টমার পাবে';
+
+  @override
+  String get toSendToSupplier => 'মহাজনকে পাঠাতে হবে';
+
+  @override
+  String get nobodyWaiting => 'কোনো কাস্টমার অপেক্ষায় নেই';
+
+  @override
+  String get nobodyWaitingHint =>
+      'কেউ মাল ফেরত আনলে উপরে স্ক্যান করুন বা মেমো খুঁজুন।';
+
+  @override
+  String get noUnitsToSend => 'পাঠানোর মতো কিছু নেই';
+
+  @override
+  String get noUnitsToSendHint =>
+      'স্টক থেকে বদলে দিলে নষ্টটা নিজে থেকেই এখানে আসবে।';
+
+  @override
+  String get nothingAtSuppliers => 'কোনো মহাজনের কাছে কিছু নেই';
+
+  @override
+  String get claimGoodsIn => 'মাল এসে গেছে';
+
+  @override
+  String get claimRepairToday => 'আজ মেরামতে নেওয়া';
+
+  @override
+  String claimRepairDays(String count) {
+    return '$count দিন ধরে মেরামতে';
+  }
+
+  @override
+  String get claimWaitsForStock => 'স্টকে নেই, মাল এলে দেবেন';
+
+  @override
+  String get claimUndecided => 'জমা আছে, কী করবেন ঠিক হয়নি';
+
+  @override
+  String promisedBy(String date) {
+    return '$date দেওয়ার কথা';
+  }
+
+  @override
+  String get giveToCustomer => 'কাস্টমারকে দিয়ে দিন';
+
+  @override
+  String get decideNow => 'কী করবেন ঠিক করুন';
+
+  @override
+  String get goodsArrived => 'মাল এসেছে';
+
+  @override
+  String get checkWarranty => 'ওয়ারেন্টি দেখুন';
+
+  @override
+  String get underWarranty => 'ওয়ারেন্টি আছে';
+
+  @override
+  String warrantyDaysLeft(String count) {
+    return 'আর $count দিন বাকি';
+  }
+
+  @override
+  String get warrantyLastDay => 'আজই শেষ দিন';
+
+  @override
+  String get warrantyOver => 'ওয়ারেন্টি শেষ';
+
+  @override
+  String warrantyEndedAgo(String count) {
+    return '$count দিন আগে শেষ হয়েছে';
+  }
+
+  @override
+  String get boughtOn => 'কেনার তারিখ';
+
+  @override
+  String get whatIsWrong => 'কী সমস্যা?';
+
+  @override
+  String get fineToSkip => '(না লিখলেও চলে)';
+
+  @override
+  String get problemDead => 'চালু হয় না';
+
+  @override
+  String get problemWeak => 'ঠিকমতো চলে না';
+
+  @override
+  String get problemHot => 'গরম হয়';
+
+  @override
+  String get problemCharge => 'চার্জ হয় না';
+
+  @override
+  String get problemBroken => 'ভাঙা';
+
+  @override
+  String get writeOrPhoto => 'লিখুন বা ছবি দিন';
+
+  @override
+  String get whatWillYouDo => 'কী করবেন?';
+
+  @override
+  String get swapIt => 'বদলে দিন';
+
+  @override
+  String get repairIt => 'মেরামত';
+
+  @override
+  String get repairItHint => 'ঠিক করে ফেরত দেবেন';
+
+  @override
+  String get giveLater => 'পরে দেবেন';
+
+  @override
+  String get giveLaterHint => 'এখন স্টকে নেই';
+
+  @override
+  String get otherWays => 'আরও উপায়';
+
+  @override
+  String get giveOtherModel => 'অন্য মডেল দিন';
+
+  @override
+  String get refuseClaim => 'নেওয়া হবে না';
+
+  @override
+  String get keepForNow => 'জমা রাখুন, পরে ঠিক করবেন';
+
+  @override
+  String get takeItIn => 'জমা নিন';
+
+  @override
+  String get swapWillDo =>
+      'আপনার স্টক থেকে কমবে, আর নষ্টটা মহাজনকে পাঠানোর তালিকায় যাবে।';
+
+  @override
+  String get newUnitSerial => 'নতুন মালের সিরিয়াল';
+
+  @override
+  String get newSerialNeeded => 'নতুন মালের সিরিয়াল স্ক্যান করুন বা বেছে নিন';
+
+  @override
+  String serialNotInStock(String serial) {
+    return '$serial স্টকে নেই';
+  }
+
+  @override
+  String get extraFromCustomer => 'কাস্টমারের কাছ থেকে বাড়তি টাকা';
+
+  @override
+  String get leaveEmptyIfNone => 'না নিলে ফাঁকা রাখুন';
+
+  @override
+  String extraMemoLine(String item) {
+    return '$item দিয়ে বদলের বাড়তি টাকা';
+  }
+
+  @override
+  String repairMemoLine(String item) {
+    return 'মেরামত চার্জ: $item';
+  }
+
+  @override
+  String get howManyCame => 'কয়টা এসেছে?';
+
+  @override
+  String alreadyTakenIn(String number) {
+    return 'এটা আগেই নেওয়া আছে: $number';
+  }
+
+  @override
+  String get cameBackBefore => 'আগেও এসেছিল';
+
+  @override
+  String get alreadyReturnedUnit => 'এটা আগেই ফেরত নেওয়া হয়েছে';
+
+  @override
+  String get doneSwapped => 'বদলে দেওয়া হলো';
+
+  @override
+  String get doneSwappedHint => 'নষ্টটা মহাজনকে পাঠানোর তালিকায় রাখা হয়েছে।';
+
+  @override
+  String get doneRepair => 'মেরামতে নেওয়া হলো';
+
+  @override
+  String get doneRepairHint =>
+      'ঠিক হলে ওয়ারেন্টি পাতায় \"মেরামত শেষ\" চাপুন।';
+
+  @override
+  String get doneLater => 'অপেক্ষার তালিকায় রাখা হলো';
+
+  @override
+  String get doneLaterHint => 'মাল স্টকে ঢুকলেই অ্যাপ জানাবে।';
+
+  @override
+  String get doneRefund => 'টাকা ফেরত লেখা হলো';
+
+  @override
+  String get doneRefused => 'নেওয়া হয়নি, লিখে রাখা হলো';
+
+  @override
+  String get doneKept => 'জমা নেওয়া হলো';
+
+  @override
+  String get doneKeptHint => 'ওয়ারেন্টি পাতা থেকে পরে ঠিক করুন।';
+
+  @override
+  String moneyOnMemo(String amount, String number) {
+    return '$amount নেওয়া হলো, মেমো $number';
+  }
+
+  @override
+  String get slipForCustomer => 'কাস্টমারকে স্লিপ দিন';
+
+  @override
+  String get repairCostYours => 'মেরামতে আপনার খরচ';
+
+  @override
+  String get repairCostYoursHint => 'খরচের খাতায় নিজে থেকেই উঠবে';
+
+  @override
+  String get takenFromCustomer => 'কাস্টমারের কাছ থেকে নিলেন';
+
+  @override
+  String warrantyChipDays(String count) {
+    return 'ওয়ারেন্টি: আর $count দিন';
+  }
+
+  @override
+  String get warrantyChipOver => 'ওয়ারেন্টি শেষ';
+
+  @override
+  String stockHas(String count) {
+    return 'স্টকে $countটা আছে';
+  }
+
+  @override
+  String get handOverWillDo =>
+      'আপনার স্টক থেকে কমবে, আর মালটা কাস্টমারের হয়ে যাবে।';
 }

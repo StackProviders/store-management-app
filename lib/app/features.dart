@@ -62,7 +62,7 @@ const _modulePages = <String, (String route, String resource, String action, Str
   'quickSale': ('/pos', 'sales', 'create', 'quick sale fast দ্রুত'),
   'emi': ('/installments', 'sales', 'read', 'emi kisti installment কিস্তি'),
   'loose': ('/pos', 'sales', 'create', 'loose khola gram খোলা গ্রাম'),
-  'warranty': ('/warranty/claims', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
+  'warranty': ('/warranty', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
   'challan': ('/sales', 'sales', 'read', 'challan delivery চালান ডেলিভারি'),
   'siteDue': ('/parties', 'parties', 'read', 'site সাইট'),
   'onlineStore': ('/online-orders', 'onlineOrders', 'read', 'online order website অনলাইন'),

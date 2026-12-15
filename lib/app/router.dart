@@ -70,7 +70,9 @@ import '../features/tools/tools_screens.dart';
 import '../features/transfers/new_transfer_screen.dart';
 import '../features/transfers/transfer_screens.dart';
 import '../features/warranty/claim_screens.dart';
+import '../features/warranty/take_in_screen.dart';
 import '../features/warranty/warranty_gate.dart';
+import '../features/warranty/warranty_home_screen.dart';
 import '../features/warranty/warranty_stock_screens.dart';
 import '../l10n/l10n.dart';
 import 'shell.dart';
@@ -368,10 +370,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ]),
       _page('/price-checker', (_) => const PriceCheckerScreen()),
       // Warranty's pages, each behind the store's Enable warranty switch.
-      _page('/warranty', (_) => const WarrantyGate(child: WarrantyScreen())),
+      _page('/warranty', (s) => WarrantyGate(child: WarrantyHomeScreen(initialPile: s.uri.queryParameters['pile']))),
       _page('/warranty/stock', (s) => WarrantyGate(child: WarrantyStockScreen(initialStatus: s.uri.queryParameters['status']))),
       _page('/warranty/claims', (_) => const WarrantyGate(child: ClaimsListScreen()), routes: [
-        _page('new', (s) => WarrantyGate(child: NewClaimScreen(initialQuery: s.uri.queryParameters['q']))),
+        _page(
+          'new',
+          (s) => WarrantyGate(
+            child: TakeInScreen(
+              initialQuery: s.uri.queryParameters['q'],
+              saleId: s.uri.queryParameters['saleId'],
+              saleItemId: s.uri.queryParameters['line'],
+            ),
+          ),
+        ),
         _page(':id', (s) => WarrantyGate(child: ClaimDetailScreen(id: s.pathParameters['id']!))),
       ]),
       _page('/notifications', (_) => const NotificationsScreen(), routes: [

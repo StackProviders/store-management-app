@@ -387,7 +387,7 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
           FilledButton.icon(
             onPressed: () {
               Navigator.of(sheetContext).pop();
-              _receiveFor(context, ref, row.str('purchaseReturnId'));
+              receiveWarrantyReturn(context, ref, row.str('purchaseReturnId'));
             },
             icon: const Icon(AppIcons.checkCircle),
             label: Text(l10n.receiveReplacement),
@@ -424,7 +424,7 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
 /// The server receives a return in one go, so the sheet has to show every line
 /// on it — which means loading the return first rather than guessing from the
 /// row.
-Future<void> _receiveFor(BuildContext context, WidgetRef ref, String returnId) async {
+Future<void> receiveWarrantyReturn(BuildContext context, WidgetRef ref, String returnId) async {
   Json detail;
   try {
     detail = await ref.read(apiClientProvider).getJson('/purchase-returns/$returnId');

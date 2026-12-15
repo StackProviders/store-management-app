@@ -5931,5 +5931,158 @@
   },
   "serviceHistory": "Sales of this service",
   "serviceChargeNeeded": "Type the charge, or 0 if it is free",
-  "typeServiceCharge": "Type the charge"
+  "typeServiceCharge": "Type the charge",
+  "forTheCustomer": "For the customer",
+  "toSendToSupplier": "To send to the supplier",
+  "nobodyWaiting": "No customer is waiting",
+  "nobodyWaitingHint": "When something comes back, scan it or find its memo above.",
+  "noUnitsToSend": "Nothing to send",
+  "noUnitsToSendHint": "When you replace an item from stock, the faulty one comes here by itself.",
+  "nothingAtSuppliers": "Nothing is at a supplier",
+  "claimGoodsIn": "The goods are in",
+  "claimRepairToday": "Taken for repair today",
+  "claimRepairDays": "In repair for {count} days",
+  "@claimRepairDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "claimWaitsForStock": "Not in stock, give it when it comes",
+  "claimUndecided": "Taken in, not decided yet",
+  "promisedBy": "promised {date}",
+  "@promisedBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "giveToCustomer": "Hand it to the customer",
+  "decideNow": "Decide what to do",
+  "goodsArrived": "It has arrived",
+  "checkWarranty": "Check a warranty",
+  "underWarranty": "Under warranty",
+  "warrantyDaysLeft": "{count} days left",
+  "@warrantyDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyLastDay": "Today is the last day",
+  "warrantyOver": "Warranty is over",
+  "warrantyEndedAgo": "It ended {count} days ago",
+  "@warrantyEndedAgo": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "boughtOn": "Bought on",
+  "whatIsWrong": "What is wrong?",
+  "fineToSkip": "(fine to skip)",
+  "problemDead": "Won't turn on",
+  "problemWeak": "Doesn't work right",
+  "problemHot": "Gets hot",
+  "problemCharge": "Won't charge",
+  "problemBroken": "Broken",
+  "writeOrPhoto": "Write, or add a photo",
+  "whatWillYouDo": "What will you do?",
+  "swapIt": "Replace it",
+  "repairIt": "Repair",
+  "repairItHint": "Fix it and give it back",
+  "giveLater": "Give later",
+  "giveLaterHint": "Not in stock now",
+  "otherWays": "Other ways",
+  "giveOtherModel": "Give another model",
+  "refuseClaim": "Refuse it",
+  "keepForNow": "Take it in, decide later",
+  "takeItIn": "Take it in",
+  "swapWillDo": "It leaves your stock, and the faulty one goes on the list to send to the supplier.",
+  "newUnitSerial": "Serial of the new one",
+  "newSerialNeeded": "Scan or choose the new one's serial",
+  "serialNotInStock": "{serial} is not in stock",
+  "@serialNotInStock": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "extraFromCustomer": "Extra money from the customer",
+  "leaveEmptyIfNone": "Leave empty if you take none",
+  "extraMemoLine": "Difference for {item}",
+  "@extraMemoLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "repairMemoLine": "Repair charge: {item}",
+  "@repairMemoLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "howManyCame": "How many came back?",
+  "alreadyTakenIn": "Already taken in as {number}",
+  "@alreadyTakenIn": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cameBackBefore": "Came back before",
+  "alreadyReturnedUnit": "This one was already returned",
+  "doneSwapped": "Replaced",
+  "doneSwappedHint": "The faulty one is on the list to send to the supplier.",
+  "doneRepair": "Taken in for repair",
+  "doneRepairHint": "When it is fixed, tap Repair done on the Warranty page.",
+  "doneLater": "On the waiting list",
+  "doneLaterHint": "The app tells you as soon as it is in stock.",
+  "doneRefund": "The money back is written",
+  "doneRefused": "Not taken, and written down",
+  "doneKept": "Taken in",
+  "doneKeptHint": "Decide later from the Warranty page.",
+  "moneyOnMemo": "{amount} taken on memo {number}",
+  "@moneyOnMemo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "slipForCustomer": "Slip for the customer",
+  "repairCostYours": "What the repair cost you",
+  "repairCostYoursHint": "Goes into Expenses by itself",
+  "takenFromCustomer": "Taken from the customer",
+  "warrantyChipDays": "Warranty: {count} days left",
+  "@warrantyChipDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyChipOver": "Warranty over",
+  "stockHas": "{count} in stock",
+  "@stockHas": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverWillDo": "It leaves your stock and is the customer's from now on."
 }

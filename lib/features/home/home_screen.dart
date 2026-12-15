@@ -846,13 +846,13 @@ class _WarrantyServiceCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Insets.lg),
       child: AppCard(
-        onTap: () => context.push('/warranty/claims'),
+        onTap: () => context.push('/warranty'),
         child: Row(children: [
           IconTile(ready > 0 ? AppIcons.checkCircle : AppIcons.timer, color: tone, size: 40),
           const SizedBox(width: Insets.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l10n.warrantyService, style: context.text.titleSmall),
+              Text(l10n.warranty, style: context.text.titleSmall),
               Text(
                 [
                   if (ready > 0) l10n.claimsReadyCount(ready),

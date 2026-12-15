@@ -10972,4 +10972,251 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typeServiceCharge => 'Type the charge';
+
+  @override
+  String get forTheCustomer => 'For the customer';
+
+  @override
+  String get toSendToSupplier => 'To send to the supplier';
+
+  @override
+  String get nobodyWaiting => 'No customer is waiting';
+
+  @override
+  String get nobodyWaitingHint =>
+      'When something comes back, scan it or find its memo above.';
+
+  @override
+  String get noUnitsToSend => 'Nothing to send';
+
+  @override
+  String get noUnitsToSendHint =>
+      'When you replace an item from stock, the faulty one comes here by itself.';
+
+  @override
+  String get nothingAtSuppliers => 'Nothing is at a supplier';
+
+  @override
+  String get claimGoodsIn => 'The goods are in';
+
+  @override
+  String get claimRepairToday => 'Taken for repair today';
+
+  @override
+  String claimRepairDays(String count) {
+    return 'In repair for $count days';
+  }
+
+  @override
+  String get claimWaitsForStock => 'Not in stock, give it when it comes';
+
+  @override
+  String get claimUndecided => 'Taken in, not decided yet';
+
+  @override
+  String promisedBy(String date) {
+    return 'promised $date';
+  }
+
+  @override
+  String get giveToCustomer => 'Hand it to the customer';
+
+  @override
+  String get decideNow => 'Decide what to do';
+
+  @override
+  String get goodsArrived => 'It has arrived';
+
+  @override
+  String get checkWarranty => 'Check a warranty';
+
+  @override
+  String get underWarranty => 'Under warranty';
+
+  @override
+  String warrantyDaysLeft(String count) {
+    return '$count days left';
+  }
+
+  @override
+  String get warrantyLastDay => 'Today is the last day';
+
+  @override
+  String get warrantyOver => 'Warranty is over';
+
+  @override
+  String warrantyEndedAgo(String count) {
+    return 'It ended $count days ago';
+  }
+
+  @override
+  String get boughtOn => 'Bought on';
+
+  @override
+  String get whatIsWrong => 'What is wrong?';
+
+  @override
+  String get fineToSkip => '(fine to skip)';
+
+  @override
+  String get problemDead => 'Won\'t turn on';
+
+  @override
+  String get problemWeak => 'Doesn\'t work right';
+
+  @override
+  String get problemHot => 'Gets hot';
+
+  @override
+  String get problemCharge => 'Won\'t charge';
+
+  @override
+  String get problemBroken => 'Broken';
+
+  @override
+  String get writeOrPhoto => 'Write, or add a photo';
+
+  @override
+  String get whatWillYouDo => 'What will you do?';
+
+  @override
+  String get swapIt => 'Replace it';
+
+  @override
+  String get repairIt => 'Repair';
+
+  @override
+  String get repairItHint => 'Fix it and give it back';
+
+  @override
+  String get giveLater => 'Give later';
+
+  @override
+  String get giveLaterHint => 'Not in stock now';
+
+  @override
+  String get otherWays => 'Other ways';
+
+  @override
+  String get giveOtherModel => 'Give another model';
+
+  @override
+  String get refuseClaim => 'Refuse it';
+
+  @override
+  String get keepForNow => 'Take it in, decide later';
+
+  @override
+  String get takeItIn => 'Take it in';
+
+  @override
+  String get swapWillDo =>
+      'It leaves your stock, and the faulty one goes on the list to send to the supplier.';
+
+  @override
+  String get newUnitSerial => 'Serial of the new one';
+
+  @override
+  String get newSerialNeeded => 'Scan or choose the new one\'s serial';
+
+  @override
+  String serialNotInStock(String serial) {
+    return '$serial is not in stock';
+  }
+
+  @override
+  String get extraFromCustomer => 'Extra money from the customer';
+
+  @override
+  String get leaveEmptyIfNone => 'Leave empty if you take none';
+
+  @override
+  String extraMemoLine(String item) {
+    return 'Difference for $item';
+  }
+
+  @override
+  String repairMemoLine(String item) {
+    return 'Repair charge: $item';
+  }
+
+  @override
+  String get howManyCame => 'How many came back?';
+
+  @override
+  String alreadyTakenIn(String number) {
+    return 'Already taken in as $number';
+  }
+
+  @override
+  String get cameBackBefore => 'Came back before';
+
+  @override
+  String get alreadyReturnedUnit => 'This one was already returned';
+
+  @override
+  String get doneSwapped => 'Replaced';
+
+  @override
+  String get doneSwappedHint =>
+      'The faulty one is on the list to send to the supplier.';
+
+  @override
+  String get doneRepair => 'Taken in for repair';
+
+  @override
+  String get doneRepairHint =>
+      'When it is fixed, tap Repair done on the Warranty page.';
+
+  @override
+  String get doneLater => 'On the waiting list';
+
+  @override
+  String get doneLaterHint => 'The app tells you as soon as it is in stock.';
+
+  @override
+  String get doneRefund => 'The money back is written';
+
+  @override
+  String get doneRefused => 'Not taken, and written down';
+
+  @override
+  String get doneKept => 'Taken in';
+
+  @override
+  String get doneKeptHint => 'Decide later from the Warranty page.';
+
+  @override
+  String moneyOnMemo(String amount, String number) {
+    return '$amount taken on memo $number';
+  }
+
+  @override
+  String get slipForCustomer => 'Slip for the customer';
+
+  @override
+  String get repairCostYours => 'What the repair cost you';
+
+  @override
+  String get repairCostYoursHint => 'Goes into Expenses by itself';
+
+  @override
+  String get takenFromCustomer => 'Taken from the customer';
+
+  @override
+  String warrantyChipDays(String count) {
+    return 'Warranty: $count days left';
+  }
+
+  @override
+  String get warrantyChipOver => 'Warranty over';
+
+  @override
+  String stockHas(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get handOverWillDo =>
+      'It leaves your stock and is the customer\'s from now on.';
 }

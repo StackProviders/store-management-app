@@ -1604,6 +1604,7 @@ class SaleLine {
     this.variantLabel,
     this.warrantyLabel,
     this.warrantyDays,
+    this.warrantyDaysLeft,
     this.unit,
     this.useSecondaryUnit = false,
     this.conversionRate,
@@ -1630,6 +1631,10 @@ class SaleLine {
   final String? variantLabel;
   final String? warrantyLabel;
   final int? warrantyDays;
+
+  /// Days of warranty left today as the server counts them, negative once it
+  /// has ended (sale detail only; null from a server that does not send it).
+  final int? warrantyDaysLeft;
   final String? unit;
   final bool useSecondaryUnit;
   final Qty? conversionRate;
@@ -1659,6 +1664,7 @@ class SaleLine {
       variantLabel: json.strOrNull('variantLabel'),
       warrantyLabel: json.strOrNull('warrantyLabel'),
       warrantyDays: json.intOrNull('warrantyDays'),
+      warrantyDaysLeft: json.objOrNull('warranty')?.intOrNull('daysRemaining'),
       unit: json.strOrNull('unit'),
       useSecondaryUnit: json.boolean('useSecondaryUnit'),
       conversionRate: json.qtyOrNull('conversionRate'),
