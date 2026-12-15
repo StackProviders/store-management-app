@@ -238,6 +238,20 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
             const SizedBox(width: Insets.lg),
           ],
         ),
+        // What is running short, straight onto a purchase (NEXT_TASKS ৯).
+        bottomNavigationBar: _standalone &&
+                _type == 'product' &&
+                (_current.stock?.isShortage ?? false) &&
+                lists.first.isNotEmpty &&
+                (store?.can('purchase', 'create') ?? false)
+            ? BottomActionBar(
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/purchases/new?items=${lists.first.map((i) => i.id).join(',')}'),
+                  icon: const Icon(AppIcons.purchase),
+                  label: Text(l10n.buyShortItems(formatNumber(lists.first.length))),
+                ),
+              )
+            : null,
         body: Column(
           children: [
             Padding(

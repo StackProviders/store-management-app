@@ -60,6 +60,7 @@ class RolePermissions {
     required this.scopes,
     required this.viewPurchasePrice,
     required this.manageAllSales,
+    this.lowStockAlerts = false,
     this.updatedAt,
   });
 
@@ -78,6 +79,9 @@ class RolePermissions {
   final bool viewPurchasePrice;
   final bool manageAllSales;
 
+  /// Hears when an item runs low (NEXT_TASKS ৯); the owner always does.
+  final bool lowStockAlerts;
+
   String scope(String resource, String action) => scopes[resource]?[action] ?? scopeNone;
 
   /// What `PUT /stores/current/roles/:role` takes. The whole matrix goes, so
@@ -85,9 +89,10 @@ class RolePermissions {
   Json toBody() => {
         'scopes': {for (final entry in scopes.entries) entry.key: Map<String, String>.from(entry.value)},
         'viewPurchasePrice': viewPurchasePrice,
+        'lowStockAlerts': lowStockAlerts,
       };
 
-  RolePermissions copyWith({Map<String, Map<String, String>>? scopes, bool? viewPurchasePrice}) {
+  RolePermissions copyWith({Map<String, Map<String, String>>? scopes, bool? viewPurchasePrice, bool? lowStockAlerts}) {
     final next = scopes ?? this.scopes;
     return RolePermissions(
       role: role,
@@ -97,6 +102,7 @@ class RolePermissions {
       updatedAt: updatedAt,
       scopes: next,
       viewPurchasePrice: viewPurchasePrice ?? this.viewPurchasePrice,
+      lowStockAlerts: lowStockAlerts ?? this.lowStockAlerts,
       // The server's rule: sales update and delete both reach every invoice.
       manageAllSales: next['sales']?['update'] == scopeAll && next['sales']?['delete'] == scopeAll,
     );
@@ -119,6 +125,7 @@ class RolePermissions {
       },
       viewPurchasePrice: json.boolean('viewPurchasePrice'),
       manageAllSales: json.boolean('manageAllSales'),
+      lowStockAlerts: json.boolean('lowStockAlerts'),
     );
   }
 }

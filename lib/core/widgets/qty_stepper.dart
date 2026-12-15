@@ -18,7 +18,7 @@ class QtyStepper extends StatelessWidget {
   final ValueChanged<Qty> onChanged;
 
   Future<void> _type(BuildContext context) async {
-    final controller = TextEditingController(text: quantityInputText(value));
+    final controller = TextEditingController(text: quantityFieldText(value));
     final result = await showDialog<Qty>(
       context: context,
       builder: (dialogContext) => AlertDialog(

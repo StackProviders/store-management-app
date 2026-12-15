@@ -451,8 +451,11 @@ class _PurchaseLine {
 }
 
 class PurchaseFormScreen extends ConsumerStatefulWidget {
-  const PurchaseFormScreen({super.key, this.editId});
+  const PurchaseFormScreen({super.key, this.editId, this.itemIds = const []});
   final String? editId;
+
+  /// Items a new bill opens with, from the low-stock list (NEXT_TASKS ৯).
+  final List<String> itemIds;
 
   @override
   ConsumerState<PurchaseFormScreen> createState() => _PurchaseFormScreenState();
@@ -504,6 +507,16 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     if (_isEdit) {
       _load();
     } else {
+      final catalog = ref.read(catalogProvider);
+      for (final item in widget.itemIds.map(catalog.byId).nonNulls) {
+        _lines.add(_PurchaseLine(
+          item: item,
+          costPrice: item.purchasePrice ?? 0,
+          // How many to buy is the shop's call; the bill can't be saved until it says.
+          quantity: 0,
+          variantId: item.countsByOption && item.sellableVariants.length == 1 ? item.sellableVariants.first.id : null,
+        ));
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
     }
   }

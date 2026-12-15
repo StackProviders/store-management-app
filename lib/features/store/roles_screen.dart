@@ -290,6 +290,13 @@ class _RoleEditorScreenState extends ConsumerState<RoleEditorScreen> with Unsave
                                 _errors = const {};
                               }),
                     ),
+                    SettingsSwitchRow(
+                      icon: AppIcons.warning,
+                      title: l10n.roleLowStockAlerts,
+                      subtitle: l10n.roleLowStockAlertsHelp,
+                      value: draft.lowStockAlerts,
+                      onChanged: !editable ? null : (v) => setState(() => _draft = draft.copyWith(lowStockAlerts: v)),
+                    ),
                   ]),
                   if (_errors['viewPurchasePrice'] != null) _FieldError(_errors['viewPurchasePrice']!),
                   // Other shops' people only mean something in a group of branches.

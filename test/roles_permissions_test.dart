@@ -121,7 +121,8 @@ Future<void> _pick(WidgetTester tester, String resource, String action, String l
   await tester.pumpAndSettle();
 }
 
-Switch _costSwitch(WidgetTester tester) => tester.widget<Switch>(find.byType(Switch));
+/// The "see cost prices" switch: the first of the editor's switches.
+Switch _costSwitch(WidgetTester tester) => tester.widget<Switch>(find.byType(Switch).first);
 
 void main() {
   group('the matrix', () {
@@ -189,6 +190,12 @@ void main() {
       expect((body['scopes'] as Map)['purchase'], _crud('own', 'all', 'none', 'none'));
       expect((body['scopes'] as Map)['sales'], _crud('own', 'all', 'own', 'own'));
       expect(body['viewPurchasePrice'], isTrue);
+    });
+
+    test('carries who hears low stock (NEXT_TASKS ৯)', () {
+      final seller = RolePermissions.fromJson({..._role('seller', scopes: const {}), 'lowStockAlerts': false});
+      expect(seller.lowStockAlerts, isFalse);
+      expect(seller.copyWith(lowStockAlerts: true).toBody()['lowStockAlerts'], isTrue);
     });
   });
 

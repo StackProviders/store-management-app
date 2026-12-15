@@ -2984,6 +2984,7 @@ class NotificationPrefsView {
     this.storeEnabled = true,
     this.storeKinds = const {},
     this.customerSms = false,
+    this.lowStockDelayMinutes = 15,
     this.kinds = defaultKinds,
     this.pushAvailable = false,
     this.schedulesAvailable = false,
@@ -2998,6 +2999,9 @@ class NotificationPrefsView {
   /// as unavailable rather than as the member's own choice.
   final Map<String, bool> storeKinds;
   final bool customerSms;
+
+  /// The owner's wait before a low-stock alert: 15, 20 or 30 minutes (NEXT_TASKS ৯).
+  final int lowStockDelayMinutes;
 
   /// The kinds the server knows, in the order to show them.
   final List<String> kinds;
@@ -3037,6 +3041,7 @@ class NotificationPrefsView {
           if (entry.value is bool) entry.key: entry.value as bool,
       },
       customerSms: store.boolean('customerSms'),
+      lowStockDelayMinutes: store.integer('lowStockDelayMinutes', 15),
       kinds: kinds.isEmpty ? defaultKinds : kinds,
       pushAvailable: capabilities.boolean('push'),
       schedulesAvailable: capabilities.boolean('schedules'),
