@@ -277,7 +277,7 @@ class AppListRow extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.padding = const EdgeInsets.fromLTRB(14, 8, 14, 8),
-    this.crossAxisAlignment = CrossAxisAlignment.start,
+    this.crossAxisAlignment,
     this.semanticLabel,
   });
 
@@ -290,7 +290,10 @@ class AppListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final EdgeInsetsGeometry padding;
-  final CrossAxisAlignment crossAxisAlignment;
+
+  /// From the top by default; centred when a name stands alone, or it would
+  /// hang above the middle of the picture beside it.
+  final CrossAxisAlignment? crossAxisAlignment;
   final String? semanticLabel;
 
   @override
@@ -298,7 +301,7 @@ class AppListRow extends StatelessWidget {
     final row = Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: crossAxisAlignment,
+        crossAxisAlignment: crossAxisAlignment ?? (subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start),
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: Insets.md)],
           Expanded(
