@@ -548,7 +548,7 @@ void main() {
           ...base,
           // No internet: the memo is kept on the phone, with its number.
           '/sales': (o) => o.method == 'POST' ? throw DioException(requestOptions: o, type: DioExceptionType.connectionError) : list(o),
-          '/sales/memo-numbers': (_) => (201, {'data': {'numbers': ['ক-1', 'ক-2']}}),
+          '/sales/memo-numbers': (_) => (201, {'data': {'numbers': ['INV-A-1', 'INV-A-2']}}),
         },
         prefs: {...posDraftPrefs(), ..._printerPrefs(autoPrint: true)},
         extra: [
@@ -574,7 +574,7 @@ void main() {
       await tester.tap(find.text('Send on WhatsApp'));
       await _until(tester, () => whatsApp.sent.isNotEmpty);
       final (filename, app, number, size) = whatsApp.sent.single;
-      expect(filename, 'ক-1.pdf');
+      expect(filename, 'INV-A-1.pdf');
       expect(app, WhatsAppApp.personal);
       expect(number, isNull, reason: 'a walk-in with no number: WhatsApp asks which chat');
       expect(size, greaterThan(1000), reason: 'the memo PDF');

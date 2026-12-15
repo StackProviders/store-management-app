@@ -14,6 +14,7 @@ import 'package:store_management_app/core/network/api_exception.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/sync/memo_numbers.dart';
 import 'package:store_management_app/core/sync/outbox.dart';
+import 'package:store_management_app/core/utils/memo_number.dart';
 import 'package:store_management_app/features/sales/unsent_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
@@ -62,7 +63,7 @@ Future<ProviderContainer> makeContainer(Routes routes, {Map<String, Object> pref
 }
 
 /// The run of numbers the server hands a phone.
-List<String> run(int from, int count) => [for (var i = from; i < from + count; i++) 'ক-$i'];
+List<String> run(int from, int count) => [for (var i = from; i < from + count; i++) 'INV-A-$i'];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -287,13 +288,33 @@ void main() {
       await numbers.topUp();
       expect(asked, [20]);
       expect(numbers.left, 20);
-      expect(numbers.take(), 'ক-1');
-      expect(numbers.take(), 'ক-2');
+      expect(numbers.take(), 'INV-A-1');
+      expect(numbers.take(), 'INV-A-2');
       expect(numbers.left, 18);
 
       // Dropped from the cart: the number is the next one again.
-      numbers.giveBack('ক-2');
-      expect(numbers.take(), 'ক-2');
+      numbers.giveBack('INV-A-2');
+      expect(numbers.take(), 'INV-A-2');
+    });
+
+    // NEXT_TASKS ১৫: numbers read INV-A-125, never Bangla letters or digits.
+    test('numbers taken before the new style go out in it, the same book and serial', () async {
+      final container = await makeContainer({}, prefs: {
+        'memonums.u1.s1': jsonEncode(['ক-১২৫', 'ক-126', 'INV-A-127', 'MIR-খ-৭']),
+      });
+      final numbers = container.read(memoNumbersProvider);
+      expect([numbers.take(), numbers.take(), numbers.take(), numbers.take()], ['INV-A-125', 'INV-A-126', 'INV-A-127', 'MIR-INV-B-7']);
+      // One of the old style handed back is not kept twice.
+      numbers.giveBack('ক-১২৫');
+      numbers.giveBack('INV-A-125');
+      expect(numbers.left, 1);
+
+      expect(modernMemoNumber('হ-৯'), 'INV-AE-9');
+      expect(modernMemoNumber('কখ-১'), 'INV-AG-1');
+      // Not ours to rewrite: a typed number, a purchase's, an older INV.
+      for (final other in ['INV-1043', 'PUR-A-3', '2026/15', 'ক১২']) {
+        expect(modernMemoNumber(other), other);
+      }
     });
 
     test('asks for more while it can, once few are left', () async {
@@ -307,7 +328,7 @@ void main() {
         'memonums.u1.s1': jsonEncode(run(1, 5)),
       });
       final numbers = container.read(memoNumbersProvider);
-      expect(numbers.take(), 'ক-1');
+      expect(numbers.take(), 'INV-A-1');
       await pumpEventQueue();
       expect(batches, 1);
       expect(numbers.left, 24);
@@ -357,10 +378,10 @@ void main() {
       await settleApp(tester);
 
       expect(find.text('Saved on this phone'), findsOneWidget);
-      expect(find.text('ক-1'), findsOneWidget);
+      expect(find.text('INV-A-1'), findsOneWidget);
       final container = containerOf(tester);
       final kept = container.read(outboxProvider).entries.single;
-      expect(kept.invoiceNumber, 'ক-1');
+      expect(kept.invoiceNumber, 'INV-A-1');
       expect(kept.body['clientRef'], kept.id);
       expect(kept.cart, isNotNull, reason: 'to make it again if the shop refuses it');
       // The shelf on this phone follows: one Galaxy A35 of 14 is gone.
@@ -370,7 +391,7 @@ void main() {
       await settleApp(tester);
       expect(container.read(preferencesProvider).getString('draft.pos.s1'), isNull, reason: 'the counter is clear');
       // The number is on the memo: it is not handed out again.
-      expect(container.read(memoNumbersProvider).take(), 'ক-2');
+      expect(container.read(memoNumbersProvider).take(), 'INV-A-2');
     });
 
     testWidgets('Home and Sales say what is on the phone; the memo opens and shares', (tester) async {
@@ -410,7 +431,7 @@ void main() {
       expect(container.read(outboxProvider).isEmpty, isTrue);
       expect(find.text('New sale'), findsWidgets, reason: 'the POS is open');
       expect(find.text('Samsung Galaxy A35'), findsOneWidget, reason: 'with the cart it was made from');
-      expect(container.read(memoNumbersProvider).take(), 'ক-7', reason: 'its own number comes back first');
+      expect(container.read(memoNumbersProvider).take(), 'INV-A-7', reason: 'its own number comes back first, in today\'s style');
     });
 
     testWidgets('signing out waits until the phone has sent everything', (tester) async {
