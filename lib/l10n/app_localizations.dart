@@ -15425,7 +15425,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentPreview.
   ///
   /// In en, this message translates to:
-  /// **'{months} installments × {monthly} = {total}'**
+  /// **'{months} installments × {monthly} · {total} in all'**
   String installmentPreview(String months, String monthly, String total);
 
   /// No description provided for @startInstallments.
@@ -17369,7 +17369,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentLineMore.
   ///
   /// In en, this message translates to:
-  /// **'{count} installments × {each} = {total} ({extra} more than cash)'**
+  /// **'{count} installments × {each} · {total} in all ({extra} more than cash)'**
   String installmentLineMore(
     String count,
     String each,
@@ -17556,6 +17556,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} back from the farmer'**
   String paddyChangeBack(String amount);
+
+  /// After the line of an installment sale's terms, when the last installment is smaller than the others
+  ///
+  /// In en, this message translates to:
+  /// **'the last one {amount}'**
+  String installmentLast(String amount);
 }
 
 class _AppLocalizationsDelegate

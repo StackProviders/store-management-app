@@ -2685,7 +2685,7 @@
   "installmentMonths": "কয় কিস্তি",
   "firstInstallment": "প্রথম কিস্তি: {date}",
   "serviceChargeOptional": "কিস্তিতে বাড়তি (ইচ্ছামতো)",
-  "installmentPreview": "{months} কিস্তি × {monthly} = {total}",
+  "installmentPreview": "{months} কিস্তি × {monthly} · মোট {total}",
   "startInstallments": "কিস্তি শুরু করুন",
   "installmentsStarted": "কিস্তি শুরু হলো",
   "warnNoNid": "কাস্টমারের NID নম্বর নেই",
@@ -3009,7 +3009,7 @@
   "buySms": "SMS কিনুন",
   "installmentSwitch": "কিস্তিতে",
   "installmentSwitchHelp": "বাকিটা ভাগ ভাগ করে দেবে",
-  "installmentLineMore": "{count} কিস্তি × {each} = {total} (নগদের চেয়ে {extra} বেশি)",
+  "installmentLineMore": "{count} কিস্তি × {each} · মোট {total} (নগদের চেয়ে {extra} বেশি)",
   "installmentCountRange": "১ থেকে {max}-এর মধ্যে দিন",
   "itemEmiAllowed": "কিস্তিতে বেচা যায়",
   "itemEmiAllowedHelp": "বিক্রির সময় কিস্তির সুইচ আসবে",
@@ -3039,5 +3039,6 @@
   "paddyPayFarmer": "কৃষককে টাকা দিন",
   "paddyOwedToFarmer": "কৃষকের {amount} পাওনা থাকবে",
   "paddyAddFarmerForDue": "{amount} বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)",
-  "paddyChangeBack": "কৃষক {amount} ফেরত দেবেন"
+  "paddyChangeBack": "কৃষক {amount} ফেরত দেবেন",
+  "installmentLast": "শেষটা {amount}"
 }

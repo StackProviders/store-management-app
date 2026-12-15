@@ -5133,7 +5133,7 @@
   "firstInstallment": "First: {date}",
   "@firstInstallment": {"placeholders": {"date": {"type": "String"}}},
   "serviceChargeOptional": "Extra on installments (optional)",
-  "installmentPreview": "{months} installments × {monthly} = {total}",
+  "installmentPreview": "{months} installments × {monthly} · {total} in all",
   "@installmentPreview": {"placeholders": {"months": {"type": "String"}, "monthly": {"type": "String"}, "total": {"type": "String"}}},
   "startInstallments": "Start installments",
   "installmentsStarted": "Installments started",
@@ -5619,7 +5619,7 @@
   "buySms": "Buy SMS",
   "installmentSwitch": "On installments",
   "installmentSwitchHelp": "The rest is paid a part at a time",
-  "installmentLineMore": "{count} installments × {each} = {total} ({extra} more than cash)",
+  "installmentLineMore": "{count} installments × {each} · {total} in all ({extra} more than cash)",
   "@installmentLineMore": {"placeholders": {"count": {"type": "String"}, "each": {"type": "String"}, "total": {"type": "String"}, "extra": {"type": "String"}}},
   "installmentCountRange": "Between 1 and {max} installments",
   "@installmentCountRange": {"placeholders": {"max": {"type": "String"}}},
@@ -5672,5 +5672,10 @@
     "placeholders": {
       "amount": {"type": "String"}
     }
+  },
+  "installmentLast": "the last one {amount}",
+  "@installmentLast": {
+    "description": "After the line of an installment sale's terms, when the last installment is smaller than the others",
+    "placeholders": { "amount": { "type": "String" } }
   }
 }

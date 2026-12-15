@@ -9349,7 +9349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String installmentPreview(String months, String monthly, String total) {
-    return '$months installments × $monthly = $total';
+    return '$months installments × $monthly · $total in all';
   }
 
   @override
@@ -10448,7 +10448,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String total,
     String extra,
   ) {
-    return '$count installments × $each = $total ($extra more than cash)';
+    return '$count installments × $each · $total in all ($extra more than cash)';
   }
 
   @override
@@ -10562,5 +10562,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String paddyChangeBack(String amount) {
     return '$amount back from the farmer';
+  }
+
+  @override
+  String installmentLast(String amount) {
+    return 'the last one $amount';
   }
 }

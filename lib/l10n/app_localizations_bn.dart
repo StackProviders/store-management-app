@@ -9125,7 +9125,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String installmentPreview(String months, String monthly, String total) {
-    return '$months কিস্তি × $monthly = $total';
+    return '$months কিস্তি × $monthly · মোট $total';
   }
 
   @override
@@ -10217,7 +10217,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String total,
     String extra,
   ) {
-    return '$count কিস্তি × $each = $total (নগদের চেয়ে $extra বেশি)';
+    return '$count কিস্তি × $each · মোট $total (নগদের চেয়ে $extra বেশি)';
   }
 
   @override
@@ -10329,5 +10329,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String paddyChangeBack(String amount) {
     return 'কৃষক $amount ফেরত দেবেন';
+  }
+
+  @override
+  String installmentLast(String amount) {
+    return 'শেষটা $amount';
   }
 }

@@ -209,10 +209,10 @@ void main() {
       await tapText(tester, 'On installments');
       // Its own dates take the place of one promised date.
       expect(find.text('Payment date'), findsNothing);
-      expect(find.text('6 installments × ৳1,667 = ৳10,000'), findsOneWidget);
+      expect(find.text('6 installments × ৳1,667 · ৳10,000 in all · the last one ৳1,665'), findsOneWidget);
       await tester.enterText(_field('Extra on installments (optional)'), '10');
       await settleApp(tester);
-      expect(find.text('6 installments × ৳1,834 = ৳11,000 (৳1,000 more than cash)'), findsOneWidget);
+      expect(find.text('6 installments × ৳1,834 · ৳11,000 in all (৳1,000 more than cash) · the last one ৳1,830'), findsOneWidget);
 
       await tapText(tester, 'Complete sale');
       expect(posted, hasLength(1));
@@ -232,7 +232,7 @@ void main() {
       await receive(tester, '2000');
       await tapText(tester, 'On installments');
       await tapText(tester, 'Daily');
-      expect(find.text('30 installments × ৳334 = ৳10,000'), findsOneWidget);
+      expect(find.text('30 installments × ৳334 · ৳10,000 in all · the last one ৳314'), findsOneWidget);
       await tester.enterText(_field('How many installments'), '');
       await settleApp(tester);
       expect(find.text('Between 1 and 366 installments'), findsOneWidget);
@@ -437,6 +437,15 @@ void main() {
       expect(find.text('Paid off'), findsOneWidget);
       expect(find.text('Closed'), findsOneWidget);
       expect(find.text('Took ৳1,834'), findsOneWidget);
+    });
+
+    testWidgets('a closed one comes after the running one and asks for nothing more', (tester) async {
+      await openAt(tester, '/parties/p3', [
+        {..._plan('old', status: 'cancelled'), 'rows': _rows(2)},
+        {..._plan('now'), 'rows': _rows(2)},
+      ]);
+      expect(tester.getTopLeft(find.text('INV-now')).dy, lessThan(tester.getTopLeft(find.text('INV-old')).dy));
+      expect(find.textContaining('৳9,166'), findsOneWidget);
     });
 
     testWidgets('a long daily one opens on where it stands', (tester) async {

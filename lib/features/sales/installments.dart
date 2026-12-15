@@ -63,6 +63,8 @@ class _InstallmentFieldsState extends State<InstallmentFields> {
     final terms = widget.terms;
     final plan = previewPlan(widget.due, terms.count, terms.extra, terms.percent);
     final count = formatNumber(plan.count);
+    // Whole takas rounded up, so the last one is often smaller: said, or the sum looks wrong.
+    final last = roundMoney(plan.financed - plan.monthly * (plan.count - 1));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -114,9 +116,12 @@ class _InstallmentFieldsState extends State<InstallmentFields> {
         const SizedBox(height: Insets.md),
         if (terms.valid)
           Text(
-            plan.charge > 0
-                ? l10n.installmentLineMore(count, formatMoney(plan.monthly), formatMoney(plan.financed), formatMoney(plan.charge))
-                : l10n.installmentPreview(count, formatMoney(plan.monthly), formatMoney(plan.financed)),
+            [
+              plan.charge > 0
+                  ? l10n.installmentLineMore(count, formatMoney(plan.monthly), formatMoney(plan.financed), formatMoney(plan.charge))
+                  : l10n.installmentPreview(count, formatMoney(plan.monthly), formatMoney(plan.financed)),
+              if (last != plan.monthly) l10n.installmentLast(formatMoney(last)),
+            ].join(' · '),
             style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: context.colors.primary),
           )
         else
@@ -486,7 +491,10 @@ class InstallmentCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!(ref.watch(storeProvider)?.isOn('emi') ?? false)) return const SizedBox.shrink();
-    final plans = ref.watch(_cardsProvider((by: by, id: id))).value ?? const <Json>[];
+    final all = ref.watch(_cardsProvider((by: by, id: id))).value ?? const <Json>[];
+    bool runs(Json plan) => plan.str('status') == 'active';
+    // The ones still being paid first; a closed one must not push them down.
+    final plans = [...all.where(runs), ...all.where((plan) => !runs(plan))];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -539,7 +547,11 @@ class _InstallmentCardState extends State<_InstallmentCard> {
               onTap: () => context.push('/sales/${plan.str('saleId')}'),
               child: Text(plan.str('invoiceNumber'), style: context.text.titleSmall?.copyWith(color: context.colors.primary)),
             ),
-          Text('${_progress(l10n, plan)} · ${l10n.installmentLeft(formatMoney(plan.money('left')))}', style: context.text.bodySmall),
+          Text(
+            // Nothing is owed on a memo that was cancelled or came back.
+            status == 'cancelled' ? _progress(l10n, plan) : '${_progress(l10n, plan)} · ${l10n.installmentLeft(formatMoney(plan.money('left')))}',
+            style: context.text.bodySmall,
+          ),
           const SizedBox(height: Insets.sm),
           _progressBar(plan),
           const SizedBox(height: Insets.sm),
