@@ -910,7 +910,8 @@ class _Blocks {
     final qr = block.qr ? _qr : null;
     final facts = [
       if (s.showAmountInWords) kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: t.small),
-      if (s.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity)}', size: t.small, color: t.muted),
+      if (s.showTotalQuantity && v.totalQuantity != null)
+        kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity!)}', size: t.small, color: t.muted),
       if (v.notes != null) kit.text('${l10n.notes}: ${v.notes}', size: t.small, color: t.muted),
     ];
     return [

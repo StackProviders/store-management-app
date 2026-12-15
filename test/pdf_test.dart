@@ -154,6 +154,15 @@ void main() {
     });
   });
 
+  test('the total quantity only adds up lines in one unit', () {
+    Map<String, Object?> line(num quantity, [String? unit]) => {'quantity': quantity, 'unit': ?unit};
+    expect(invoiceTotalQuantity({'items': [line(2), line(1.5)]}), 3.5);
+    expect(invoiceTotalQuantity({'items': [line(25, 'kg'), line(2, ' kg ')]}), 27);
+    expect(invoiceTotalQuantity({'items': [line(500, 'kg'), line(100, 'bags')]}), isNull);
+    expect(invoiceTotalQuantity({'items': [line(1, 'pcs'), line(2)]}), isNull);
+    expect(invoiceTotalQuantity({'items': <Object?>[]}), 0);
+  });
+
   group('memo template files', () {
     test('the six built-in designs read', () {
       for (final key in _templateKeys) {

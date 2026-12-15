@@ -92,6 +92,15 @@ Future<Uint8List> buildInvoicePdf(
 /// clock, a later test would wait on it forever.
 Future<void> loadMemoAssets() => _MemoAssets.load();
 
+/// What a memo's lines add up to, for its "total qty" line; null when they
+/// are in different units, as 500 kg and 100 bags make no total (the owner,
+/// 2026-12-15). Lines with no unit count as one unit.
+Qty? invoiceTotalQuantity(Json invoice) {
+  final lines = invoice.objList('items');
+  if ({for (final line in lines) (line.strOrNull('unit') ?? '').trim()}.length > 1) return null;
+  return roundQty(lines.fold<double>(0, (sum, line) => sum + line.qty('quantity')));
+}
+
 /// How many pages a sheet memo takes on [format]: a memo that overflows A5
 /// prints on A4 when the printer has it (NEXT_TASKS §৬, auto size).
 Future<int> invoicePageCount(Json invoice, {required InvoiceFormat format, required InvoiceSettings settings, MemoTemplate? template}) async {
@@ -236,7 +245,7 @@ class _InvoiceView {
             '${partyFieldLabel(l10n, PartyFieldSetting(key: field.key, name: field.name))}: ${field.value}',
       ],
       lines: lines,
-      totalQuantity: roundQty(invoice.objList('items').fold<double>(0, (sum, line) => sum + line.qty('quantity'))),
+      totalQuantity: invoiceTotalQuantity(invoice),
       subtotal: invoice.money('subtotal'),
       discount: invoice.money('discount'),
       tax: invoice.money('tax'),
@@ -264,7 +273,8 @@ class _InvoiceView {
   /// name: Abdul Hamid" (API_CONTRACT 3.4). Never the NID or papers.
   final List<String> partyLines;
   final List<_Line> lines;
-  final Qty totalQuantity;
+  /// What the lines add up to; null when they are in different units.
+  final Qty? totalQuantity;
   final Money subtotal;
   final Money discount;
   final Money tax;
@@ -451,7 +461,8 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       pw.SizedBox(height: 6),
       if (v.settings.showAmountInWords) kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: tiny + 0.5),
       if (v.paymentMethod != null) kit.text('${l10n.pdfPaymentMethod}: ${v.paymentMethod}', size: tiny + 0.5),
-      if (v.settings.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity)}', size: tiny + 0.5),
+      if (v.settings.showTotalQuantity && v.totalQuantity != null)
+        kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity!)}', size: tiny + 0.5),
       if (v.notes != null) ...[pw.SizedBox(height: 4), kit.text(v.notes!, size: tiny + 0.5)],
       dashed(),
       if (v.showStatus && v.settings.showPaymentStatusStamp)
