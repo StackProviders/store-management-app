@@ -40,6 +40,8 @@ import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
+import '../features/paddy/paddy_reports.dart';
+import '../features/paddy/paddy_trucks.dart';
 import '../features/parties/party_screens.dart';
 import '../features/parties/party_settings_screen.dart';
 import '../features/payments/payment_screens.dart';
@@ -389,6 +391,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
+      // A paddy shop's trucks to mills (docs/SHOP_TYPES.md).
+      _page('/paddy/trucks', (_) => const PaddyTrucksScreen(), routes: [
+        _page('new', (_) => const PaddyTruckFormScreen()),
+        _page(':id', (s) => PaddyTruckScreen(id: s.pathParameters['id']!)),
+      ]),
+      _page('/paddy/rates', (_) => const PaddyRatesScreen()),
+      _page('/paddy/report', (_) => const PaddyReportScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.
       _page('/transfers', (_) => const TransfersScreen(), routes: [

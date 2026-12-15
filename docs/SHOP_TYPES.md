@@ -6,8 +6,9 @@ the plan page (StockDesk rounds 1–3, and My Store answers খ৫, খ৬, খ�
 
 ## The rule
 
-A store is one of six kinds of shop: electronics & mobile, grocery, pharmacy,
-rod & cement, clothes & shoes, other. Each kind comes with a preset of
+A store is one of seven kinds of shop: electronics & mobile, grocery, pharmacy,
+rod & cement, clothes & shoes, paddy & rice (its own section below), other.
+Each kind comes with a preset of
 **modules** (feature blocks). The owner switches any module on or off in
 **More → আরও ফিচার**.
 
@@ -24,7 +25,7 @@ a page can be used.
 | Colour/size (`variants`) | electronics, clothing | variant stock in the item form |
 | Photo search (`photoSearch`) | electronics, clothing | camera buttons (Items, POS, pickers, price checker) |
 | MRP (`mrp`), Wholesale (`wholesale`) | pharmacy, grocery / grocery, rod & cement | item form prices |
-| Two units (`dualUnit`) | pharmacy, grocery, rod & cement | second unit in the item form |
+| Two units (`dualUnit`) | pharmacy, grocery, rod & cement, paddy & rice | second unit in the item form |
 | Shop loans (`shopLoan`), Salary & leave (`salary`) | nobody | More menu |
 | Online orders, API keys, Detailed permissions | nobody ("for bigger shops") | More menu, store settings, roles |
 
@@ -58,3 +59,62 @@ Then the latest memos. Charts and the month's figures are in Reports (হিস�
 
 The app offers মালিক (owner) and কর্মচারী (seller). Manager and viewer, and the
 Roles & permissions page, appear once "Detailed permissions" is on.
+
+## The paddy and rice shop ("ধান-চাল", NEXT_TASKS ১৭)
+
+The seventh type, for a trader who buys paddy from farmers and sells it to
+mills by the truck. It is an add-on: every page, field and word below shows
+only while `StoreContext.isPaddy` (the type is `paddy`), and the other six
+types are exactly as they were. The server decides every weight and amount
+(`../store-management/lib/paddy.ts`, API_CONTRACT 3.7); the app's
+`lib/features/paddy/paddy_math.dart` is the same sums as a preview.
+
+- **Words.** The people it buys from are কৃষক (farmers; suppliers and
+  purchases underneath) and the people it sells to are মিল/পার্টি (mills;
+  customers and sales underneath): `partyWords()` in
+  `lib/core/party_labels.dart`. Nothing else about a party changes.
+- **Units.** Stock is kept in kg and prices are said per maund. A variety is
+  a product with two units, মণ over কেজি; the shop's maund is 40 kg until its
+  owner changes it in More features (`StoreContext.maundKg`). A weight reads
+  the way traders say it: 65 kg is "১ মণ ২৫ কেজি" (`formatMaunds`).
+- **On from the start:** two units and today's price. **Off:** serial/IMEI,
+  warranty, colour/size, photo search, MRP, barcode labels, installments,
+  like any module the type's preset leaves out.
+- **Its own switches**, off until the owner turns one on, and offered to no
+  other type (`ModuleDef.onlyFor`): চালও কেনা-বেচা (`paddyRice`: the
+  ready-made list offers rice too), দালালি কমিশন (`paddyCommission`),
+  শতাংশে কাটতি (`paddyPercent`).
+- **Items.** The ready-made list is the paddy varieties (মিনিকেট, ব্রি-২৮,
+  ব্রি-২৯, স্বর্ণা, …). A new product starts as মণ over কেজি.
+- **Buying from a farmer** is the ordinary purchase form
+  (`lib/features/purchases`), so the payment sheet, dues and the supplier's
+  advance (দাদন: money paid to a farmer ahead, then "অগ্রিম থেকে কাটুন") are
+  the general ones. What differs is the line: it takes a weighing
+  (`lib/features/paddy/paddy_purchase.dart`): gross weight, bags and the kilos
+  off for each, kilos off per maund (ধলতা), a percentage once শতাংশে কাটতি is
+  on, and the maund rate. The form, the purchase page and the printed memo
+  show gross weight, what was deducted, net weight and the amount, one under
+  the other. A weighed purchase opens for editing with its weighing; the
+  server refuses any edit that does not send it again.
+- **Selling to a mill** is by the truck (`paddy_trucks.dart`): Home's
+  ট্রাকের হিসাব tile and More list the trucks with each one's profit; ট্রাকে
+  বিক্রি makes one memo for one variety (loaded kilos at a rate per maund or
+  per ton) with the truck number, driver, fare, labour and, once দালালি কমিশন
+  is on, the commission per maund. Who pays the fare is chosen for each truck:
+  ভাড়া আমার comes off that truck's profit, ভাড়া মিলের is only noted. The
+  truck's page takes the mill's own weight and cut later, which fixes the
+  amount, and prints the challan. A truck's memo is changed on the truck's
+  page: the memo page offers no Edit for it. Cost and profit follow
+  `showCostProvider`.
+- **Today's rates** (আজকের দর, `paddy_reports.dart`): the today's-price tile
+  and More open a page with two rates per maund for each variety, the buying
+  rate (what a new purchase line starts at, `Item.buyRate`) and the selling
+  rate (the sale price, what a new truck starts at). A variety's purchase
+  price is its average cost; no rate moves it. Every other shop's today's
+  price is the one-price page it was.
+- **The day book** (ধান-চালের হিসাব, More): maunds bought and sold each day
+  with the average rate, what is owed to farmers, what mills owe, the dadon
+  farmers hold, and a way to the trucks for profit by truck.
+- **An app from before this type** (below 3.3.0) is told a paddy shop is an
+  ordinary one by the server, so it never asks its owner to pick a type and
+  cannot change the type; it buys and sells there as in any shop.

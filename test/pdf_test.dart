@@ -272,6 +272,36 @@ void main() {
       }
     });
 
+    // A paddy shop's purchase line carries its weighing (NEXT_TASKS ১৭): the
+    // memo prints maunds at the maund rate, with the weights under the name.
+    testWidgets('a weighed purchase prints on every paper, in both languages', (tester) async {
+      final invoice = {
+        ..._invoice(partyName: 'রহিম কৃষক', item: 'মিনিকেট ধান'),
+        'type': 'purchase',
+        'items': [
+          {
+            'id': 'l1',
+            'name': 'মিনিকেট ধান',
+            'quantity': 1950,
+            'unitPrice': 36.38,
+            'total': 70931.25,
+            'paddy': {'grossKg': 2050, 'bags': 50, 'bagDeduct': 50, 'maundDeduct': 50, 'percentDeduct': 0, 'deductKg': 100, 'netKg': 1950, 'ratePerMaund': 1455, 'maundKg': 40, 'amount': 70931.25},
+          },
+        ],
+        'subtotal': 70931.25,
+        'discount': 0,
+        'total': 70931.25,
+        'paidAmount': 20000,
+      };
+      for (final language in ['en', 'bn']) {
+        _useLanguage(language);
+        for (final format in InvoiceFormat.values) {
+          final pdf = await _build(tester, () => buildInvoicePdf(invoice, format: format), 'invoice_paddy_${format.name}_$language');
+          expect(pdf, isNotEmpty, reason: '${format.name} in $language');
+        }
+      }
+    });
+
     testWidgets('Bangla text is drawn shaped, on the sheet and the 80 mm receipt', (tester) async {
       _useLanguage('bn');
       final invoice = _invoice(partyName: 'মোঃ রহিম উদ্দিন', item: 'স্মার্টফোন চার্জার (দ্রুত)');

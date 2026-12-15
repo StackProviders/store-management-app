@@ -836,10 +836,21 @@ class StoreContext {
     this.shopProfile,
     this.modules,
     this.partySettings,
+    this.paddyMaundKg,
   });
 
   final String id;
   final String name;
+
+  /// A paddy and rice shop (docs/SHOP_TYPES.md): farmers and mills, weights
+  /// in maunds and kilos, sales by the truck. Every paddy page and field
+  /// shows only while this is true.
+  bool get isPaddy => shopProfile?.type == ShopTypeId.paddy;
+
+  /// Kilos in this paddy shop's maund (API_CONTRACT 3.7); null in any other
+  /// shop. Read it through [maundKg].
+  final double? paddyMaundKg;
+  double get maundKg => paddyMaundKg ?? 40;
 
   /// The fields customers and suppliers carry beyond name and phone
   /// (API_CONTRACT 3.4). Null from a server that predates them, where the
@@ -955,6 +966,7 @@ class StoreContext {
       shopProfile: ShopProfile.fromJson(json['shopProfile']),
       modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
       partySettings: json.objOrNull('partySettings') == null ? null : PartySettings.fromJson(json.obj('partySettings')),
+      paddyMaundKg: json.objOrNull('paddy') == null ? null : json.obj('paddy').qty('maundKg', 40),
     );
   }
 
@@ -1191,6 +1203,7 @@ class Item {
     this.description,
     this.genericName,
     this.shelf,
+    this.buyRate,
     this.customFields,
     this.openingStock = 0,
     this.categories = const [],
@@ -1242,6 +1255,10 @@ class Item {
 
   /// Where it sits, "A-3" (ঠ৪): shown beside the name.
   final String? shelf;
+
+  /// A paddy shop's buying rate for today, per maund (API_CONTRACT 3.7): what
+  /// a new purchase starts at. Null on every other item.
+  final Money? buyRate;
   final Json? customFields;
   final Qty openingStock;
   final List<Category> categories;
@@ -1396,6 +1413,7 @@ class Item {
       description: json.strOrNull('description'),
       genericName: json.strOrNull('genericName'),
       shelf: json.strOrNull('shelf'),
+      buyRate: json.moneyOrNull('buyRate'),
       customFields: json.objOrNull('customFields'),
       openingStock: json.qty('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
@@ -1437,6 +1455,7 @@ class Item {
         'description': description,
         'genericName': genericName,
         'shelf': shelf,
+        if (buyRate != null) 'buyRate': buyRate,
         'customFields': customFields,
         'variantFields': variantFields,
         'variants': variants.map((v) => v.toJson()).toList(),
@@ -1918,7 +1937,13 @@ class PurchaseLine {
     this.secondaryUnit,
     this.image,
     this.serialNoTracking = false,
+    this.paddy,
   });
+
+  /// A paddy shop's weighing of this line as the server worked it out
+  /// (API_CONTRACT 3.7): gross weight, cuts, net weight, rate. Null on every
+  /// other line.
+  final Json? paddy;
 
   final String id;
   final String itemId;
@@ -1960,6 +1985,7 @@ class PurchaseLine {
       secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
       image: json.strOrNull('image'),
       serialNoTracking: json.boolean('serialNoTracking'),
+      paddy: json.objOrNull('paddy'),
     );
   }
 }

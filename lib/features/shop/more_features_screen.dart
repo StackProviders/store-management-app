@@ -9,6 +9,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
+import '../paddy/paddy_settings.dart';
 import 'shop_type_widgets.dart';
 
 /// "আরও ফিচার": the kind of shop, and every module with its switch
@@ -34,10 +35,11 @@ class MoreFeaturesScreen extends ConsumerWidget {
       );
     }
 
-    final shop = [for (final m in ShopCatalog.modules) if (m.group == ModuleGroup.shop) m];
+    final offered = ShopCatalog.modulesFor(profile.type);
+    final shop = [for (final m in offered) if (m.group == ModuleGroup.shop) m];
     final on = [for (final m in shop) if (store.isOn(m.id)) m];
     final off = [for (final m in shop) if (!store.isOn(m.id)) m];
-    final advanced = [for (final m in ShopCatalog.modules) if (m.group == ModuleGroup.advanced) m];
+    final advanced = [for (final m in offered) if (m.group == ModuleGroup.advanced) m];
 
     Widget section(String title, List<ModuleDef> modules, {double top = Insets.xl}) => SettingsSection(
           title: title,
@@ -51,6 +53,10 @@ class MoreFeaturesScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
         children: [
           _TypeCard(store: store, profile: profile, canChange: canChange),
+          if (store.isPaddy) ...[
+            const SizedBox(height: Insets.md),
+            PaddyMaundRow(store: store, canChange: canChange),
+          ],
           if (!canChange)
             Padding(
               padding: const EdgeInsets.only(top: Insets.md),

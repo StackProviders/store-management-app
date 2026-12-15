@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
+import '../../core/party_labels.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/pdf/invoice_pdf.dart' show InvoiceFormat;
 import '../../core/print/bluetooth_printer.dart';
@@ -746,7 +747,10 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           Card(
             child: ListTile(
               leading: AppAvatar(label: _party?.name ?? l10n.party, icon: _party == null ? AppIcons.personSearch : null, size: 40),
-              title: Text(_party?.name ?? (_type == 'IN' ? l10n.chooseCustomer : l10n.chooseSupplier), style: const TextStyle(fontWeight: FontWeight.w600)),
+              title: Text(
+                _party?.name ?? (_type == 'IN' ? partyWords(l10n, ref.watch(storeProvider)).chooseCustomer : partyWords(l10n, ref.watch(storeProvider)).chooseSupplier),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
               subtitle: _party == null ? null : Text(_party!.balance == 0 ? l10n.noBalance : l10n.balanceAmount(formatMoney(_party!.balance))),
               trailing: _isEdit ? null : const Icon(AppIcons.chevronRight),
               onTap: _isEdit

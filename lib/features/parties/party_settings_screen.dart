@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
+import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
@@ -85,7 +86,11 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-          child: PillTabBar(controller: _tabs, labels: [l10n.customers, l10n.suppliers], icons: const [AppIcons.people, AppIcons.store]),
+          child: PillTabBar(
+            controller: _tabs,
+            labels: [partyWords(l10n, ref.watch(storeProvider)).customers, partyWords(l10n, ref.watch(storeProvider)).suppliers],
+            icons: const [AppIcons.people, AppIcons.store],
+          ),
         ),
         Expanded(
           child: ListView(

@@ -44,6 +44,7 @@ class HomeTile {
         'dailyPrice' => l10n.moduleDailyPrice,
         'challan' => l10n.tileChallan,
         'emi' => l10n.installments,
+        'paddyTruck' => l10n.paddyTrucks,
         _ => id,
       };
 
@@ -90,6 +91,8 @@ class HomeTile {
     // A challan goes from a memo: the tile opens the memos (ঠ৮).
     HomeTile('challan', AppIcons.transport, '/sales', resource: 'sales', module: 'challan', tab: true),
     HomeTile('emi', AppIcons.calendar, '/installments', resource: 'sales', module: 'emi'),
+    // The paddy shop's trucks to mills; only that type names the tile.
+    HomeTile('paddyTruck', AppIcons.transport, '/paddy/trucks', resource: 'sales'),
   ];
 
   static const _fixed = ['purchase', 'khata', 'stock'];
