@@ -137,3 +137,24 @@ Money truckCosts({required Money fare, required bool fareByShop, required Money 
 /// A truck's profit: what the mill pays, less what the paddy cost, less the shop's costs on it.
 Money truckProfit({required Money amount, required Money cost, required Money fare, required bool fareByShop, required Money labour, Money commission = 0}) =>
     roundMoney(amount - cost - truckCosts(fare: fare, fareByShop: fareByShop, labour: labour, commission: commission));
+
+/// "বস্তা ৫০ · ধলতা ৫০": what the deducted kilos are made of.
+String paddyDeductionParts(AppLocalizations l10n, PaddyWeighed w) => [
+      if (w.bagDeduct > 0) l10n.paddyDeductBags(formatQuantity(w.bagDeduct)),
+      if (w.maundDeduct > 0) l10n.paddyDeductMaund(formatQuantity(w.maundDeduct)),
+      if (w.percentDeduct > 0) l10n.paddyDeductPercent(formatQuantity(w.percentDeduct)),
+    ].join(' · ');
+
+/// A weighed purchase line's weights for the printed memo, one to a line:
+/// gross weight, what was deducted, net weight. [paddy] is the line's
+/// `paddy` (API_CONTRACT 3.7). The rate and the amount have their own columns.
+List<String> paddyMemoLines(AppLocalizations l10n, Json paddy) {
+  final w = PaddyWeighed.fromJson(paddy);
+  final bags = paddy.integer('bags');
+  final parts = paddyDeductionParts(l10n, w);
+  return [
+    '${l10n.paddyGrossWeight}: ${[l10n.paddyKgOnly(formatQuantity(w.grossKg)), if (bags > 0) l10n.paddyBagsCount(formatNumber(bags))].join(' · ')}',
+    if (w.deductKg > 0) '${l10n.paddyDeduction}: ${[l10n.paddyKgOnly(formatQuantity(w.deductKg)), if (parts.isNotEmpty) '($parts)'].join(' ')}',
+    '${l10n.paddyNetWeight}: ${l10n.paddyKgOnly(formatQuantity(w.netKg))}',
+  ];
+}

@@ -5452,5 +5452,123 @@
   "paddyMaundSetting": "One maund",
   "paddyMaundSettingHelp": "How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.",
   "paddyMaundSaved": "Maund saved",
-  "paddyMaundInvalid": "Type a number from 1 to 100"
+  "paddyMaundInvalid": "Type a number from 1 to 100",
+  "paddyWeighTitle": "Weight and rate",
+  "paddyGrossWeight": "Gross weight",
+  "paddyBags": "Bags",
+  "paddyBagDeduct": "Off per bag",
+  "paddyMaundDeduct": "Off per maund (dholta)",
+  "paddyPercentDeduct": "Off by percent",
+  "paddyRatePerMaund": "Rate per maund",
+  "paddyDeduction": "Deducted",
+  "paddyNetWeight": "Net weight",
+  "paddyAmount": "Amount",
+  "paddyDeductBags": "bags {kg}",
+  "@paddyDeductBags": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyDeductMaund": "dholta {kg}",
+  "@paddyDeductMaund": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyDeductPercent": "percent {kg}",
+  "@paddyDeductPercent": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyBagsCount": "{count} bags",
+  "@paddyBagsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyRateText": "{rate} / maund",
+  "@paddyRateText": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyAddWeight": "Add the weight",
+  "paddyNothingLeft": "Nothing is left of the weight after the cuts",
+  "paddyBuyTitle": "Buy paddy",
+  "paddyAverageCost": "Average cost per maund",
+  "paddyTrucks": "Trucks",
+  "paddyNewTruck": "Sell by truck",
+  "paddyTruck": "Truck",
+  "paddyVariety": "Variety",
+  "paddyChooseVariety": "Choose variety",
+  "paddyInStock": "In stock: {weight}",
+  "@paddyInStock": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyLoadedWeight": "Loaded weight",
+  "paddyRate": "Rate",
+  "paddyPerMaund": "Per maund",
+  "paddyPerTon": "Per ton",
+  "paddyRateTonText": "{rate} / ton",
+  "@paddyRateTonText": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyTruckNo": "Truck number",
+  "paddyFare": "Truck fare",
+  "paddyFareMine": "I pay the fare",
+  "paddyFareMill": "The mill pays the fare",
+  "paddyLabour": "Labour cost",
+  "paddyCommissionRate": "Commission per maund",
+  "paddyCommission": "Broker commission",
+  "paddyReceivedNow": "Received now",
+  "paddySaleAmount": "Sale amount",
+  "paddyMillWeightTitle": "Mill's weight",
+  "paddyMillWeighed": "Mill weighed",
+  "paddyMillDeduct": "Mill's cut",
+  "paddyMillPaysFor": "Mill pays for",
+  "paddyShortWeight": "Weight short",
+  "paddyEnterMillWeight": "Enter the mill's weight",
+  "paddyClearMillWeight": "Clear the mill's weight",
+  "paddyMillWeightHelp": "The mill pays for its weight less its cut. The memo's amount is set by it.",
+  "paddyMillNotYet": "The mill's weight is not in yet. The amount is by the loaded weight.",
+  "paddyMillWeightLine": "Mill weight difference",
+  "paddyTruckProfit": "Profit on this truck",
+  "paddyPaddyCost": "Cost of the paddy",
+  "paddyTruckCosts": "Truck's costs",
+  "paddyTruckSaved": "Truck saved",
+  "paddyTruckUpdated": "Truck updated",
+  "paddyNoTrucksYet": "No trucks yet",
+  "paddyMemoCancelled": "Memo cancelled",
+  "paddyTruckDetails": "Truck details",
+  "paddyTrucksCount": "{count} trucks",
+  "@paddyTrucksCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyOpenMemo": "Open the memo",
+  "paddyChooseMillFirst": "Choose the mill and the variety, then the weight and the rate",
+  "paddyFareNoted": "Noted only: it does not come off the profit",
+  "paddyFareOff": "Comes off this truck's profit"
 }

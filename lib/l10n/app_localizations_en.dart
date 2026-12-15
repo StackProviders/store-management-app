@@ -10141,4 +10141,209 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paddyMaundInvalid => 'Type a number from 1 to 100';
+
+  @override
+  String get paddyWeighTitle => 'Weight and rate';
+
+  @override
+  String get paddyGrossWeight => 'Gross weight';
+
+  @override
+  String get paddyBags => 'Bags';
+
+  @override
+  String get paddyBagDeduct => 'Off per bag';
+
+  @override
+  String get paddyMaundDeduct => 'Off per maund (dholta)';
+
+  @override
+  String get paddyPercentDeduct => 'Off by percent';
+
+  @override
+  String get paddyRatePerMaund => 'Rate per maund';
+
+  @override
+  String get paddyDeduction => 'Deducted';
+
+  @override
+  String get paddyNetWeight => 'Net weight';
+
+  @override
+  String get paddyAmount => 'Amount';
+
+  @override
+  String paddyDeductBags(String kg) {
+    return 'bags $kg';
+  }
+
+  @override
+  String paddyDeductMaund(String kg) {
+    return 'dholta $kg';
+  }
+
+  @override
+  String paddyDeductPercent(String kg) {
+    return 'percent $kg';
+  }
+
+  @override
+  String paddyBagsCount(String count) {
+    return '$count bags';
+  }
+
+  @override
+  String paddyRateText(String rate) {
+    return '$rate / maund';
+  }
+
+  @override
+  String get paddyAddWeight => 'Add the weight';
+
+  @override
+  String get paddyNothingLeft => 'Nothing is left of the weight after the cuts';
+
+  @override
+  String get paddyBuyTitle => 'Buy paddy';
+
+  @override
+  String get paddyAverageCost => 'Average cost per maund';
+
+  @override
+  String get paddyTrucks => 'Trucks';
+
+  @override
+  String get paddyNewTruck => 'Sell by truck';
+
+  @override
+  String get paddyTruck => 'Truck';
+
+  @override
+  String get paddyVariety => 'Variety';
+
+  @override
+  String get paddyChooseVariety => 'Choose variety';
+
+  @override
+  String paddyInStock(String weight) {
+    return 'In stock: $weight';
+  }
+
+  @override
+  String get paddyLoadedWeight => 'Loaded weight';
+
+  @override
+  String get paddyRate => 'Rate';
+
+  @override
+  String get paddyPerMaund => 'Per maund';
+
+  @override
+  String get paddyPerTon => 'Per ton';
+
+  @override
+  String paddyRateTonText(String rate) {
+    return '$rate / ton';
+  }
+
+  @override
+  String get paddyTruckNo => 'Truck number';
+
+  @override
+  String get paddyFare => 'Truck fare';
+
+  @override
+  String get paddyFareMine => 'I pay the fare';
+
+  @override
+  String get paddyFareMill => 'The mill pays the fare';
+
+  @override
+  String get paddyLabour => 'Labour cost';
+
+  @override
+  String get paddyCommissionRate => 'Commission per maund';
+
+  @override
+  String get paddyCommission => 'Broker commission';
+
+  @override
+  String get paddyReceivedNow => 'Received now';
+
+  @override
+  String get paddySaleAmount => 'Sale amount';
+
+  @override
+  String get paddyMillWeightTitle => 'Mill\'s weight';
+
+  @override
+  String get paddyMillWeighed => 'Mill weighed';
+
+  @override
+  String get paddyMillDeduct => 'Mill\'s cut';
+
+  @override
+  String get paddyMillPaysFor => 'Mill pays for';
+
+  @override
+  String get paddyShortWeight => 'Weight short';
+
+  @override
+  String get paddyEnterMillWeight => 'Enter the mill\'s weight';
+
+  @override
+  String get paddyClearMillWeight => 'Clear the mill\'s weight';
+
+  @override
+  String get paddyMillWeightHelp =>
+      'The mill pays for its weight less its cut. The memo\'s amount is set by it.';
+
+  @override
+  String get paddyMillNotYet =>
+      'The mill\'s weight is not in yet. The amount is by the loaded weight.';
+
+  @override
+  String get paddyMillWeightLine => 'Mill weight difference';
+
+  @override
+  String get paddyTruckProfit => 'Profit on this truck';
+
+  @override
+  String get paddyPaddyCost => 'Cost of the paddy';
+
+  @override
+  String get paddyTruckCosts => 'Truck\'s costs';
+
+  @override
+  String get paddyTruckSaved => 'Truck saved';
+
+  @override
+  String get paddyTruckUpdated => 'Truck updated';
+
+  @override
+  String get paddyNoTrucksYet => 'No trucks yet';
+
+  @override
+  String get paddyMemoCancelled => 'Memo cancelled';
+
+  @override
+  String get paddyTruckDetails => 'Truck details';
+
+  @override
+  String paddyTrucksCount(String count) {
+    return '$count trucks';
+  }
+
+  @override
+  String get paddyOpenMemo => 'Open the memo';
+
+  @override
+  String get paddyChooseMillFirst =>
+      'Choose the mill and the variety, then the weight and the rate';
+
+  @override
+  String get paddyFareNoted => 'Noted only: it does not come off the profit';
+
+  @override
+  String get paddyFareOff => 'Comes off this truck\'s profit';
 }

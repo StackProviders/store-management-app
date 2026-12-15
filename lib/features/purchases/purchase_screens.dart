@@ -32,6 +32,8 @@ import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
 import '../items/barcode_labels.dart' show labelJobsFor, labelsOn, printLabels;
 import '../items/shop_modules.dart' show LotFields;
+import '../paddy/paddy_math.dart';
+import '../paddy/paddy_purchase.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
 import 'purchase_payment_sheet.dart';
@@ -303,9 +305,18 @@ class PurchaseDetailScreen extends ConsumerWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${formatQuantity(line.quantity)}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
-                        ),
+                        // A paddy shop's weighed line: gross, deducted, net and rate, one under the other.
+                        if (line.paddy case final weighed?)
+                          PaddyWeighSummary(
+                            weighed: PaddyWeighed.fromJson(weighed),
+                            ratePerMaund: weighed.money('ratePerMaund'),
+                            maundKg: weighed.qty('maundKg', 40),
+                            bags: weighed.integer('bags'),
+                          )
+                        else
+                          Text(
+                            '${formatQuantity(line.quantity)}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
+                          ),
                         // Spelling every serial out here ran one line to a
                         // dozen rows on a boxful; the count opens the list.
                         if (line.serials.isNotEmpty)
@@ -419,7 +430,24 @@ class _PurchaseLine {
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
   /// Rounded per line, the way the server works the bill out.
-  Money get total => roundMoney(quantity * costPrice);
+  Money get total => paddy == null ? roundMoney(quantity * costPrice) : paddy!.weighed(maundKg).amount;
+
+  /// A paddy shop's weighing (docs/SHOP_TYPES.md): gross weight, cuts and
+  /// the maund rate. Null in every other shop, where the line is a quantity
+  /// at a cost.
+  PaddyWeigh? paddy;
+  double maundKg = 40;
+
+  /// Weighs the line: it is then its net kilos, at the amount the maund rate
+  /// gives. The server weighs it again from [paddy] and its figures stand.
+  void setWeigh(PaddyWeigh weigh, double kgPerMaund) {
+    paddy = weigh;
+    maundKg = kgPerMaund;
+    final weighed = weigh.weighed(kgPerMaund);
+    quantity = weighed.netKg;
+    useSecondaryUnit = item.hasSecondaryUnit;
+    costPrice = weighed.netKg > 0 ? roundMoney(weighed.amount / weighed.netKg) : 0;
+  }
 
   ItemVariant? get variant => item.variantById(variantId);
 
@@ -532,7 +560,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         _supplier?.id,
         _reference.text,
         _date.toIso8601String(),
-        for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials, l.variantId],
+        for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials, l.variantId, l.paddy],
         _discount,
         _notes.text,
       ];
@@ -544,14 +572,20 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       final catalog = ref.read(catalogProvider);
       _lines
         ..clear()
-        ..addAll(p.lines.map((l) => _PurchaseLine(
-              item: catalog.byId(l.itemId) ?? Item(id: l.itemId, name: l.itemName, unit: l.unit, secondaryUnit: l.secondaryUnit, conversionRate: l.conversionRate),
-              costPrice: l.costPrice,
-              quantity: l.quantity,
-              useSecondaryUnit: l.useSecondaryUnit,
-              serials: l.serials,
-              variantId: l.variantId,
-            )));
+        ..addAll(p.lines.map((l) {
+          final line = _PurchaseLine(
+            item: catalog.byId(l.itemId) ?? Item(id: l.itemId, name: l.itemName, unit: l.unit, secondaryUnit: l.secondaryUnit, conversionRate: l.conversionRate),
+            costPrice: l.costPrice,
+            quantity: l.quantity,
+            useSecondaryUnit: l.useSecondaryUnit,
+            serials: l.serials,
+            variantId: l.variantId,
+          );
+          // A weighed line opens with its weighing, to be sent again on save.
+          final weigh = PaddyWeigh.fromJson(l.paddy);
+          if (weigh != null) line.setWeigh(weigh, ref.read(storeProvider)?.maundKg ?? 40);
+          return line;
+        }));
       if (p.partyId != null) _supplier = Party(id: p.partyId!, type: 'supplier', name: p.partyName);
       _reference.text = p.referenceNumber ?? '';
       _notes.text = p.notes ?? '';
@@ -575,6 +609,15 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   /// over the first, so its line says what is left to do instead. Returns
   /// false when the shop backed out of choosing a combination.
   Future<bool> _add(Item item, {bool scanSerials = true}) async {
+    // A paddy shop buys by weight (docs/SHOP_TYPES.md): every other shop goes on as before.
+    final store = ref.read(storeProvider);
+    if (store != null && store.isPaddy && !item.serialNoTracking && !item.countsByOption) {
+      unawaited(HapticFeedback.selectionClick());
+      final line = _PurchaseLine(item: item, costPrice: 0, quantity: 0)..setWeigh(PaddyWeigh(ratePerMaund: item.buyRate ?? 0), store.maundKg);
+      setState(() => _lines.add(line));
+      await _weighLine(line);
+      return true;
+    }
     // An item counted by option is bought one combination per line: the
     // server has to know which units are arriving before any stock moves.
     String? variantId;
@@ -681,6 +724,20 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         content: Text(context.l10n.removedItem(line.item.name)),
         action: SnackBarAction(label: context.l10n.undo, onPressed: () => setState(() => _lines.insert(index.clamp(0, _lines.length), line))),
       ));
+  }
+
+  /// A paddy shop's line: its gross weight, cuts and rate, typed in a sheet.
+  Future<void> _weighLine(_PurchaseLine line) async {
+    final result = await showPaddyWeighSheet(
+      context,
+      title: line.item.name,
+      initial: line.paddy!,
+      maundKg: line.maundKg,
+      percent: ref.read(storeProvider)?.isOn('paddyPercent') ?? false,
+    );
+    if (result == null || !mounted) return;
+    if (result.remove) return _removeLine(line);
+    setState(() => line.setWeigh(result.weigh!, line.maundKg));
   }
 
   /// The line's cost, typed in a sheet so the bill stays one compact card per
@@ -854,6 +911,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             if (l.serials.isNotEmpty) 'serialNo': l.serials.join(','),
             if (l.hasSecondary) 'conversionRate': l.item.conversionRate,
             'useSecondaryUnit': l.useSecondaryUnit,
+            // The server works the line out from the weighing (API_CONTRACT 3.7).
+            if (l.paddy != null) 'paddy': l.paddy!.toJson(),
             if (l.batchController.text.trim().isNotEmpty) 'batchNo': l.batchController.text.trim(),
             if (l.expiry != null) 'expiryDate': l.expiry!.toIso8601String().substring(0, 10),
           },
@@ -889,7 +948,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     final blocker = _blocker;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? l10n.editPurchase : l10n.qaNewPurchase),
+        title: Text(_isEdit ? l10n.editPurchase : (ref.watch(storeProvider)?.isPaddy ?? false) ? l10n.paddyBuyTitle : l10n.qaNewPurchase),
         actions: [
           if (!_isEdit) TextButton(onPressed: _lines.isEmpty ? null : () => _save(draft: true), child: Text(l10n.saveDraft)),
         ],
@@ -924,16 +983,18 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                     child: Icon(AppIcons.delete, color: context.status.danger),
                   ),
                   onDismissed: (_) => _removeLine(line),
-                  child: _PurchaseLineCard(
-                    line: line,
-                    onEdit: () => _editLine(line),
-                    onQuantity: (v) => setState(() => line.quantity = v),
-                    onUnitToggle: () => setState(line.toggleUnit),
-                    onVariant: () => _editVariant(line),
-                    onScanSerials: () => _receiveSerials(line),
-                    onTypeSerial: () => _typeSerial(line),
-                    onSerials: () => _manageSerials(line),
-                  ),
+                  child: line.paddy != null
+                      ? PaddyPurchaseLineCard(name: line.item.name, weigh: line.paddy!, maundKg: line.maundKg, onTap: () => _weighLine(line))
+                      : _PurchaseLineCard(
+                          line: line,
+                          onEdit: () => _editLine(line),
+                          onQuantity: (v) => setState(() => line.quantity = v),
+                          onUnitToggle: () => setState(line.toggleUnit),
+                          onVariant: () => _editVariant(line),
+                          onScanSerials: () => _receiveSerials(line),
+                          onTypeSerial: () => _typeSerial(line),
+                          onSerials: () => _manageSerials(line),
+                        ),
                 ),
               ),
             const SizedBox(height: Insets.xs),
