@@ -8,13 +8,11 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
-import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
 import '../parties/party_screens.dart' show callPhone;
-import '../returns/returns_screens.dart' show receiveReplacementSheet;
-import 'claim_screens.dart' show sendClaimToSupplierSheet;
+import 'supplier_side.dart';
 
 /// Warranty stock — every defective unit that is with a supplier to be
 /// exchanged, across all suppliers.
@@ -25,15 +23,16 @@ import 'claim_screens.dart' show sendClaimToSupplierSheet;
 ///     took a refund) and the unit they handed back is now on the shelf. Every
 ///     unit starts here.
 ///  2. **Sent** — it has gone to the supplier to be exchanged.
-///  3. **Completed** — the supplier's new unit has been received, which is the
-///     same write that adds it to the shop's own stock.
+///  3. **Completed** — the supplier is done with it: another unit is in stock,
+///     this one came back repaired, its price is off the account, or they gave
+///     nothing.
 ///
 /// The row sheet draws those three steps, so the shop can see at a glance where
 /// a unit is and what the next move is.
 /// The server derives the rows from the documents that already exist (a
 /// replacement purchase return, or a claim sent to a supplier), so this page
-/// can never disagree with them: the two writes it offers are the same ones the
-/// returns screens use (`docs/RETURNS_WARRANTY_PLAN.md` §3.3).
+/// can never disagree with them. Sending, settling and undoing are in
+/// `supplier_side.dart`, shared with the warranty home page.
 const _stockPath = '/warranty/stock';
 
 /// The tabs, as the `status` filter `GET /warranty/stock` takes.
@@ -189,12 +188,13 @@ class WarrantyStockTile extends ConsumerWidget {
     final supplier = row.strOrNull('supplierName');
     final waitingFor = row.strOrNull('customerName');
     final quantity = row.qty('quantity');
+    final outcome = SupplierOutcome.of(row.strOrNull('outcome'));
 
     return ListTile(
       contentPadding: contentPadding,
       leading: CircleAvatar(
-        backgroundColor: toneColor(context, tone).withValues(alpha: 0.14),
-        child: Icon(stockStatusIcon(status), color: toneColor(context, tone)),
+        backgroundColor: toneColor(context, outcome?.tone ?? tone).withValues(alpha: 0.14),
+        child: Icon(outcome?.icon ?? stockStatusIcon(status), color: toneColor(context, outcome?.tone ?? tone)),
       ),
       title: Text(
         quantity > 1 ? '${row.str('itemName')} × ${formatQuantity(quantity)}' : row.str('itemName'),
@@ -217,8 +217,8 @@ class WarrantyStockTile extends ConsumerWidget {
         children: [
           StatusChip(
             status,
-            label: stockStatusLabel(context, status),
-            tone: tone,
+            label: outcome?.label(l10n) ?? stockStatusLabel(context, status),
+            tone: outcome?.tone ?? tone,
             dense: true,
           ),
           if (overdue)
@@ -321,12 +321,19 @@ class _StockSummary extends ConsumerWidget {
 Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json row) async {
   final l10n = context.l10n;
   final store = ref.read(storeProvider);
-  final canReceive = row.boolean('canReceive') && (store?.can('purchase', 'create') ?? false);
+  final canSettle = row.boolean('canSettle') && (store?.can('purchase', 'create') ?? false);
+  final outcome = SupplierOutcome.of(row.strOrNull('outcome'));
   final canSend = row.boolean('canSendToSupplier') && (store?.can('warranty', 'update') ?? false);
   final canOpenClaim = (store?.can('warranty', 'read') ?? false) && row.strOrNull('claimId') != null;
   final canOpenReturn = (store?.can('purchase', 'read') ?? false) && row.strOrNull('purchaseReturnId') != null;
   final status = row.str('status');
-  final pending = status == 'pending';
+  // A replacement is taken back by deleting the purchase it came in on, and a
+  // unit sent on a return of the shop's own by deleting that return.
+  final canUndo = (store?.can('purchase', 'delete') ?? false) &&
+      (status == 'sent'
+          ? row.strOrNull('claimId') != null
+          : status == 'completed' && outcome != null && outcome != SupplierOutcome.replaced);
+  final replacementPurchase = (store?.can('purchase', 'read') ?? false) ? row.strOrNull('replacementPurchaseId') : null;
   final phone = row.strOrNull('customerPhone');
   final quantity = row.qty('quantity');
   final received = row.integer('receivedQty');
@@ -338,10 +345,13 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
       padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Where this unit is in the loop, and what happens next.
-        _Journey(status: status, overdue: row.boolean('overdue'), daysOverdue: row.integer('daysOverdue')),
+        _Journey(status: status, outcome: outcome, overdue: row.boolean('overdue'), daysOverdue: row.integer('daysOverdue')),
         const SizedBox(height: Insets.lg),
         _Fact(label: l10n.quantity, value: formatQuantity(quantity)),
-        if (!pending || received > 0)
+        if (outcome != null) _Fact(label: l10n.supplierAnswer, value: outcome.label(l10n)),
+        if (row.money('creditAmount') > 0)
+          _Fact(label: l10n.takenOffAccount, value: formatMoney(row.money('creditAmount'))),
+        if (outcome == SupplierOutcome.replaced)
           _Fact(label: l10n.unitsReceived, value: '${formatQuantity(received)} / ${formatQuantity(quantity)}'),
         if (row.strOrNull('serialNo') != null) _Fact(label: l10n.serialImei, value: row.str('serialNo')),
         if (status == 'pending')
@@ -374,23 +384,27 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
           FilledButton.icon(
             onPressed: () {
               Navigator.of(sheetContext).pop();
-              sendClaimToSupplierSheet(context, ref, row.str('claimId'));
+              final suggested = row.objOrNull('suggestedSupplier');
+              sendUnitsSheet(
+                context,
+                ref,
+                [row],
+                to: suggested == null ? null : (id: suggested.str('id'), name: suggested.strOrNull('name')),
+              );
             },
             icon: const Icon(AppIcons.purchase),
             label: Text(l10n.sendToSupplier),
           ),
           const SizedBox(height: Insets.sm),
         ],
-        if (canReceive) ...[
-          Text(l10n.receiveReplacementHint, style: sheetContext.text.bodySmall),
-          const SizedBox(height: Insets.sm),
+        if (canSettle) ...[
           FilledButton.icon(
             onPressed: () {
               Navigator.of(sheetContext).pop();
-              receiveWarrantyReturn(context, ref, row.str('purchaseReturnId'));
+              context.push(settlePath(supplierId: row.strOrNull('supplierPartyId'), unitId: unitKeyOf(row)));
             },
-            icon: const Icon(AppIcons.checkCircle),
-            label: Text(l10n.receiveReplacement),
+            icon: const Icon(AppIcons.returnIn),
+            label: Text(l10n.writeWhatCame),
           ),
           const SizedBox(height: Insets.sm),
         ],
@@ -414,26 +428,30 @@ Future<void> showWarrantyStockSheet(BuildContext context, WidgetRef ref, Json ro
             label: Text(l10n.openReturn),
           ),
         ],
+        if (replacementPurchase != null && outcome == SupplierOutcome.replaced) ...[
+          const SizedBox(height: Insets.sm),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(sheetContext).pop();
+              context.push('/purchases/$replacementPurchase');
+            },
+            icon: const Icon(AppIcons.receipt),
+            label: Text(l10n.openReplacementPurchase),
+          ),
+        ],
+        if (canUndo) ...[
+          const SizedBox(height: Insets.xs),
+          TextButton(
+            onPressed: () {
+              Navigator.of(sheetContext).pop();
+              undoSupplierStep(context, ref, row);
+            },
+            child: Text(status == 'completed' ? l10n.undoSupplierSaid : l10n.undoSent),
+          ),
+        ],
       ]),
     ),
   );
-}
-
-/// Receive the supplier's replacement for the whole return this unit is on.
-///
-/// The server receives a return in one go, so the sheet has to show every line
-/// on it — which means loading the return first rather than guessing from the
-/// row.
-Future<void> receiveWarrantyReturn(BuildContext context, WidgetRef ref, String returnId) async {
-  Json detail;
-  try {
-    detail = await ref.read(apiClientProvider).getJson('/purchase-returns/$returnId');
-  } catch (error) {
-    if (context.mounted) showError(context, error);
-    return;
-  }
-  if (!context.mounted) return;
-  await receiveReplacementSheet(context, ref, returnId, detail);
 }
 
 /// The three steps of the loop, drawn in order, with the one this unit is on
@@ -442,8 +460,11 @@ Future<void> receiveWarrantyReturn(BuildContext context, WidgetRef ref, String r
 /// This is the part that makes the ecosystem legible: a shop owner can see that
 /// a unit goes shelf → supplier → back into stock, and where this one has got to.
 class _Journey extends StatelessWidget {
-  const _Journey({required this.status, required this.overdue, required this.daysOverdue});
+  const _Journey({required this.status, required this.overdue, required this.daysOverdue, this.outcome});
   final String status;
+
+  /// What the supplier did, once they are done.
+  final SupplierOutcome? outcome;
   final bool overdue;
   final int daysOverdue;
 
@@ -492,7 +513,11 @@ class _Journey extends StatelessWidget {
       ]),
       const SizedBox(height: Insets.md),
       Text(
-        overdue ? context.l10n.daysLate(daysOverdue) : stockStepHint(context, status),
+        overdue
+            ? context.l10n.daysLate(daysOverdue)
+            : outcome == null || outcome == SupplierOutcome.replaced
+                ? stockStepHint(context, status)
+                : outcome!.label(context.l10n),
         textAlign: TextAlign.center,
         style: context.text.bodySmall?.copyWith(color: overdue ? context.status.danger : null),
       ),

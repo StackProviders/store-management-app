@@ -5200,10 +5200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingCustomer => 'Waiting customer';
 
   @override
-  String get receiveReplacementHint =>
-      'Receiving adds the new units to stock and completes this warranty.';
-
-  @override
   String get openReturn => 'Open the return';
 
   @override
@@ -11025,9 +11021,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decideNow => 'Decide what to do';
 
   @override
-  String get goodsArrived => 'It has arrived';
-
-  @override
   String get checkWarranty => 'Check a warranty';
 
   @override
@@ -11219,4 +11212,177 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get handOverWillDo =>
       'It leaves your stock and is the customer\'s from now on.';
+
+  @override
+  String sendCountTogether(String count) {
+    return 'Send $count together';
+  }
+
+  @override
+  String get supplierNotKnown => 'Supplier not known';
+
+  @override
+  String get supplierNotKnownHint =>
+      'No purchase of these is in the app. Choose who to send them to.';
+
+  @override
+  String get changeSupplier => 'Change';
+
+  @override
+  String get supplierSlipNo => 'Supplier\'s slip number';
+
+  @override
+  String sentCountTo(String count, String name) {
+    return '$count sent to $name';
+  }
+
+  @override
+  String get giveListWithGoods =>
+      'Give this list with the goods, so nothing goes missing.';
+
+  @override
+  String get goodsList => 'List of the goods';
+
+  @override
+  String get pdfProblem => 'Problem';
+
+  @override
+  String get pdfWarrantyGoods => 'Goods sent for warranty';
+
+  @override
+  String withThemCount(String count) {
+    return '$count with them';
+  }
+
+  @override
+  String lateCount(String count) {
+    return '$count late';
+  }
+
+  @override
+  String get writeWhatCame => 'Write what came';
+
+  @override
+  String get whatCameBack => 'What came back';
+
+  @override
+  String get tickWhatCame => 'Tick the ones the supplier has answered for.';
+
+  @override
+  String get whatSupplierDid => 'What did the supplier do?';
+
+  @override
+  String get outcomeReplaced => 'Gave another';
+
+  @override
+  String get outcomeRepaired => 'Repaired it';
+
+  @override
+  String get outcomeCredited => 'Took it off the account';
+
+  @override
+  String get outcomeRefused => 'Gave nothing';
+
+  @override
+  String get outcomeReplacedHint => 'The new unit goes into your stock.';
+
+  @override
+  String get outcomeRepairedHint => 'It goes back into your stock.';
+
+  @override
+  String outcomeRepairedWaitingHint(String name) {
+    return '$name is waiting for it. It is theirs to collect.';
+  }
+
+  @override
+  String get outcomeCreditedHint => 'You will owe the supplier this much less.';
+
+  @override
+  String get outcomeRefusedHint =>
+      'It is only written down. No stock or money moves.';
+
+  @override
+  String customerStillWaits(String name) {
+    return '$name is still waiting: decide again what to give.';
+  }
+
+  @override
+  String get amountTakenOff => 'How much did they take off?';
+
+  @override
+  String get gaveOtherModel => 'Another model';
+
+  @override
+  String get supplierCharged => 'They charged extra';
+
+  @override
+  String get chargedEach => 'Charged for each';
+
+  @override
+  String get supplierChargedHint => 'It is added to what you owe them.';
+
+  @override
+  String get howManyArrived => 'How many came';
+
+  @override
+  String restNotGiven(String count) {
+    return 'The other $count will be written as not given.';
+  }
+
+  @override
+  String get newSerialsNeeded => 'Write the new serial';
+
+  @override
+  String get supplierMemoNo => 'Supplier\'s memo number';
+
+  @override
+  String get writeDown => 'Write down';
+
+  @override
+  String get emptyIfNoNumber => 'Leave empty if there is none';
+
+  @override
+  String writeDownCount(String count) {
+    return 'Write down ($count)';
+  }
+
+  @override
+  String get writtenDown => 'Written down';
+
+  @override
+  String writtenDownServed(String count) {
+    return 'Written down. $count waiting customers can have theirs now.';
+  }
+
+  @override
+  String get undoSupplierSaid => 'This was a mistake';
+
+  @override
+  String get undoSupplierSaidHint =>
+      'What was written is taken back, and the unit shows as still with the supplier.';
+
+  @override
+  String get undoSent => 'It was not sent';
+
+  @override
+  String get undoSentHint => 'The unit goes back among those to send.';
+
+  @override
+  String get takenBack => 'Taken back';
+
+  @override
+  String get openReplacementPurchase => 'Open the purchase it came on';
+
+  @override
+  String get ownUnitBack => 'Repaired and back';
+
+  @override
+  String get ownUnitBackHint =>
+      'The supplier repaired it. Give it back to the customer.';
+
+  @override
+  String get supplierAnswer => 'What the supplier did';
+
+  @override
+  String get takenOffAccount => 'Taken off the account';
 }

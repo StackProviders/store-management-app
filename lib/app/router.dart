@@ -70,6 +70,7 @@ import '../features/tools/tools_screens.dart';
 import '../features/transfers/new_transfer_screen.dart';
 import '../features/transfers/transfer_screens.dart';
 import '../features/warranty/claim_screens.dart';
+import '../features/warranty/settle_units_screen.dart';
 import '../features/warranty/take_in_screen.dart';
 import '../features/warranty/warranty_gate.dart';
 import '../features/warranty/warranty_home_screen.dart';
@@ -372,6 +373,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Warranty's pages, each behind the store's Enable warranty switch.
       _page('/warranty', (s) => WarrantyGate(child: WarrantyHomeScreen(initialPile: s.uri.queryParameters['pile']))),
       _page('/warranty/stock', (s) => WarrantyGate(child: WarrantyStockScreen(initialStatus: s.uri.queryParameters['status']))),
+      _page(
+        '/warranty/received',
+        (s) => WarrantyGate(
+          child: SettleUnitsScreen(supplierId: s.uri.queryParameters['supplier'], unitId: s.uri.queryParameters['unit']),
+        ),
+      ),
       _page('/warranty/claims', (_) => const WarrantyGate(child: ClaimsListScreen()), routes: [
         _page(
           'new',

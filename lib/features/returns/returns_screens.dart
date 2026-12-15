@@ -25,6 +25,7 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
+import '../warranty/supplier_side.dart' show settlePath;
 
 /// Sales returns and purchase returns share the same flow.
 enum ReturnKind {
@@ -291,13 +292,18 @@ class ReturnDetailScreen extends ConsumerWidget {
                           child: Text(context.l10n.replacementPurchase),
                         ),
                       )
-                    else if (ref.watch(storeProvider)?.can('purchase', 'create') ?? false)
+                    else if (row.str('status') == 'awaiting_replacement' &&
+                        (ref.watch(storeProvider)?.can('purchase', 'create') ?? false))
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FilledButton.icon(
-                          onPressed: () => receiveReplacementSheet(context, ref, id, row),
+                          // Everything a supplier can do is on the warranty
+                          // page; a store without warranty just receives.
+                          onPressed: () => warranty
+                              ? context.push(settlePath(unitId: row.strOrNull('claimId') ?? id))
+                              : receiveReplacementSheet(context, ref, id, row),
                           icon: const Icon(AppIcons.returnIn),
-                          label: Text(context.l10n.receiveReplacement),
+                          label: Text(warranty ? context.l10n.writeWhatCame : context.l10n.receiveReplacement),
                         ),
                       ),
                   ]),

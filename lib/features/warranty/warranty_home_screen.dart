@@ -14,6 +14,7 @@ import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../tools/tools_screens.dart' show WarrantyScreen;
 import 'claim_screens.dart';
+import 'supplier_side.dart';
 import 'warranty_stock_screens.dart';
 
 /// The three piles of warranty work, in the order the goods move.
@@ -96,9 +97,15 @@ class _WarrantyHomeScreenState extends ConsumerState<WarrantyHomeScreen> {
         if (seesSuppliers)
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
-            child: _Piles(selected: pile, liveKey: live, onSelected: (p) => setState(() => _pile = p)),
+            child: _Piles(selected: pile, onSelected: (p) => setState(() => _pile = p)),
           ),
-        Expanded(child: _PileList(key: ValueKey(pile), pile: pile, liveKey: live)),
+        Expanded(
+          child: switch (pile) {
+            WarrantyPile.customer => _CustomerPile(liveKey: live),
+            WarrantyPile.toSend => const ToSendPile(),
+            WarrantyPile.atSupplier => const AtSupplierPile(),
+          },
+        ),
       ]),
     );
   }
@@ -165,7 +172,12 @@ class _FindRow extends StatelessWidget {
 
 typedef _Counts = ({int customer, int toSend, int atSupplier, int late});
 
-final _countsProvider = FutureProvider.autoDispose.family<_Counts, Object>((ref, _) async {
+final _countsProvider = FutureProvider.autoDispose<_Counts>((ref) async {
+  // Watched here, not a key of the provider: the old figures stay on screen
+  // while new ones load.
+  ref.watch(changesProvider.select(
+    (c) => const ['warranty', 'items', 'returns', 'purchases'].fold(0, (sum, key) => sum + (c[key] ?? 0)),
+  ));
   final api = ref.read(apiClientProvider);
   final (claims, goods) = await (api.getJson('$claimsPath/summary'), api.getJson('/warranty/stock/summary')).wait;
   return (
@@ -179,14 +191,13 @@ final _countsProvider = FutureProvider.autoDispose.family<_Counts, Object>((ref,
 
 /// The three piles with how many are in each; tapping one shows its list.
 class _Piles extends ConsumerWidget {
-  const _Piles({required this.selected, required this.liveKey, required this.onSelected});
+  const _Piles({required this.selected, required this.onSelected});
   final WarrantyPile selected;
-  final Object liveKey;
   final ValueChanged<WarrantyPile> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final counts = ref.watch(_countsProvider(liveKey)).value;
+    final counts = ref.watch(_countsProvider).value;
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final pile in WarrantyPile.values) ...[
@@ -262,35 +273,24 @@ class _PileTile extends StatelessWidget {
   }
 }
 
-class _PileList extends ConsumerWidget {
-  const _PileList({super.key, required this.pile, required this.liveKey});
-  final WarrantyPile pile;
+/// Customers the shop owes something, who can be served now first.
+class _CustomerPile extends ConsumerWidget {
+  const _CustomerPile({required this.liveKey});
   final Object liveKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final api = ref.read(apiClientProvider);
-    final (path, query, icon, title, hint) = switch (pile) {
-      WarrantyPile.customer => (
-          claimsPath,
-          {'status': activeClaimStatuses, 'sort': 'ready'},
-          AppIcons.checkCircle,
-          l10n.nobodyWaiting,
-          l10n.nobodyWaitingHint,
-        ),
-      WarrantyPile.toSend => ('/warranty/stock', {'status': 'pending'}, AppIcons.stockBox, l10n.noUnitsToSend, l10n.noUnitsToSendHint),
-      WarrantyPile.atSupplier => ('/warranty/stock', {'status': 'sent'}, AppIcons.purchase, l10n.nothingAtSuppliers, null),
-    };
     return PagedListView<Json>(
       liveKey: liveKey,
-      fetch: (offset, limit) => api.getPage(path, (j) => j, query: {...query, 'offset': offset, 'limit': limit}),
-      empty: EmptyState(icon: icon, title: title, message: hint),
-      itemBuilder: (context, row, _) => switch (pile) {
-        WarrantyPile.customer => _CustomerRow(claim: row),
-        WarrantyPile.toSend => _UnitRow(row: row, sent: false),
-        WarrantyPile.atSupplier => _UnitRow(row: row, sent: true),
-      },
+      fetch: (offset, limit) => api.getPage(
+        claimsPath,
+        (j) => j,
+        query: {'status': activeClaimStatuses, 'sort': 'ready', 'offset': offset, 'limit': limit},
+      ),
+      empty: EmptyState(icon: AppIcons.checkCircle, title: l10n.nobodyWaiting, message: l10n.nobodyWaitingHint),
+      itemBuilder: (context, row, _) => _CustomerRow(claim: row),
     );
   }
 }
@@ -369,11 +369,6 @@ class _WorkRow extends StatelessWidget {
   }
 }
 
-String _itemTitle(Json row) {
-  final quantity = row.qty('quantity');
-  return quantity > 1 ? '${row.str('itemName')} × ${formatQuantity(quantity)}' : row.str('itemName');
-}
-
 class _CustomerRow extends ConsumerWidget {
   const _CustomerRow({required this.claim});
   final Json claim;
@@ -394,7 +389,10 @@ class _CustomerRow extends ConsumerWidget {
     final status = claim.str('status');
     final mayAct = ref.watch(storeProvider)?.can('warranty', 'update') ?? false;
     final days = DateTime.now().difference(claim.date('createdAt') ?? DateTime.now()).inDays;
+    // Their own unit came back repaired: that, not one from stock, goes out.
+    final ownUnit = claim.str('readyUnit') == 'own';
     final (icon, tone, state) = switch (status) {
+      'ready_for_handover' when ownUnit => (AppIcons.checkCircle, Tone.success, l10n.ownUnitBack),
       'ready_for_handover' => (AppIcons.checkCircle, Tone.success, l10n.claimGoodsIn),
       'in_repair' => (
           AppIcons.build,
@@ -413,7 +411,7 @@ class _CustomerRow extends ConsumerWidget {
       'ready_for_handover' => (
           l10n.giveToCustomer,
           AppIcons.checkCircle,
-          () => _next(context, ref, ClaimAction.fulfill),
+          () => _next(context, ref, ownUnit ? ClaimAction.giveBack : ClaimAction.fulfill),
         ),
       'in_repair' => (l10n.completeRepair, AppIcons.check, () => _next(context, ref, ClaimAction.completeRepair)),
       'open' => (l10n.decideNow, AppIcons.chevronRight, () => context.push(open)),
@@ -422,7 +420,7 @@ class _CustomerRow extends ConsumerWidget {
     return _WorkRow(
       icon: icon,
       tone: tone,
-      title: _itemTitle(claim),
+      title: unitTitle(claim),
       who: [claim.strOrNull('customerName') ?? claim.strOrNull('customerPhone'), claim.strOrNull('serialNo')].nonNulls.join(' · '),
       state: [state, if (waiting && promised != null) l10n.promisedBy(formatDateShort(promised))].join(' · '),
       late: waiting && promised != null && promised.isBefore(DateTime.now()),
@@ -431,53 +429,6 @@ class _CustomerRow extends ConsumerWidget {
       nextIcon: nextIcon,
       onNext: onNext,
       onTap: () => context.push(open),
-    );
-  }
-}
-
-class _UnitRow extends ConsumerWidget {
-  const _UnitRow({required this.row, required this.sent});
-  final Json row;
-  final bool sent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final store = ref.watch(storeProvider);
-    final canSend = row.boolean('canSendToSupplier') && (store?.can('warranty', 'update') ?? false);
-    final canReceive = row.boolean('canReceive') && (store?.can('purchase', 'create') ?? false);
-    final overdue = row.boolean('overdue');
-    final expected = row.date('expectedAt');
-    final since = formatDateShort(row.date('since') ?? row.date('sentAt'));
-    return _WorkRow(
-      icon: sent ? AppIcons.purchase : AppIcons.stockBox,
-      tone: sent ? Tone.warning : Tone.info,
-      title: _itemTitle(row),
-      who: [
-        if (sent) row.strOrNull('supplierName'),
-        row.strOrNull('serialNo'),
-        if (!sent) row.strOrNull('customerName'),
-      ].nonNulls.join(' · '),
-      state: !sent
-          ? '${l10n.inYourShop} · $since'
-          : overdue
-              ? l10n.daysLate(row.integer('daysOverdue'))
-              : expected != null
-                  ? '${l10n.expectedBack}: ${formatDateShort(expected)}'
-                  : '${l10n.sentToSupplier} · $since',
-      late: overdue,
-      next: canSend
-          ? l10n.sendToSupplier
-          : canReceive
-              ? l10n.goodsArrived
-              : null,
-      nextIcon: canSend ? AppIcons.purchase : AppIcons.returnIn,
-      onNext: canSend
-          ? () => sendClaimToSupplierSheet(context, ref, row.str('claimId'))
-          : canReceive
-              ? () => receiveWarrantyReturn(context, ref, row.str('purchaseReturnId'))
-              : null,
-      onTap: () => showWarrantyStockSheet(context, ref, row),
     );
   }
 }

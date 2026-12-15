@@ -371,7 +371,8 @@ void main() {
                     'supplierName': 'Dhaka Network',
                     'quantity': 1,
                     'purchaseReturnId': 'pr1',
-                    'canReceive': true,
+                    'canSettle': true,
+                    'supplierPartyId': 'p9',
                     'overdue': true,
                     'daysOverdue': 4,
                     'sentAt': _ago(20).toIso8601String(),
@@ -404,7 +405,7 @@ void main() {
       await tester.tap(find.text('At the supplier'));
       await tester.pumpAndSettle();
       expect(find.text('Faulty N301'), findsOneWidget);
-      expect(find.text('It has arrived'), findsOneWidget);
+      expect(find.text('Write what came'), findsOneWidget);
     });
 
     testWidgets('a seller, who cannot see purchases, gets the customers only', (tester) async {

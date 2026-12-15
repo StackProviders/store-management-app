@@ -446,6 +446,97 @@ Future<Uint8List> buildClaimSlipPdf(Json claim, {required String storeName, Stri
   );
 }
 
+/// The list that goes to a supplier with faulty goods (NEXT_TASKS ৪৪, step 2):
+/// what each unit is, its serial and what is wrong with it, with room for both
+/// signatures. [units] are rows of `GET /warranty/stock`, or claims.
+Future<Uint8List> buildWarrantyGoodsPdf(
+  List<Json> units, {
+  required String storeName,
+  String? storeLogo,
+  String? supplierName,
+  String slipNo = '',
+}) async {
+  final kit = await PdfKit.load();
+  final logo = await loadPdfLogo(storeLogo);
+  final l10n = currentL10n;
+  const colNo = 26.0;
+  const colIssue = 150.0;
+  const colQty = 56.0;
+
+  pw.Widget headerCell(String text, {pw.TextAlign align = pw.TextAlign.left}) =>
+      kit.text(text, size: 9, bold: true, color: PdfColors.white, align: align);
+  pw.Widget row(int index, Json unit) => pw.Container(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: pw.BoxDecoration(
+          color: index.isOdd ? PdfInk.stripe : null,
+          border: const pw.Border(bottom: pw.BorderSide(color: PdfInk.line, width: 0.6)),
+        ),
+        child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.SizedBox(width: colNo, child: kit.text(formatNumber(index + 1), size: 9.5)),
+          pw.Expanded(
+            child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              kit.text(unit.str('itemName'), size: 10, bold: true),
+              if (unit.strOrNull('serialNo') case final serial?)
+                kit.text('${l10n.pdfSerialNo} $serial', size: 9),
+              // The shop's own number for it, to find it again by.
+              if (unit.strOrNull('claimNumber') case final number?) kit.text(number, size: 8.5, color: PdfInk.muted),
+            ]),
+          ),
+          pw.SizedBox(width: 8),
+          pw.SizedBox(width: colIssue, child: kit.text(unit.str('issue', '—'), size: 9.5)),
+          pw.SizedBox(
+            width: colQty,
+            child: kit.text(formatQuantity(unit.qty('quantity', 1)), size: 10, bold: true, align: pw.TextAlign.right),
+          ),
+        ]),
+      );
+
+  return kit.render(
+    title: [l10n.pdfWarrantyGoods, ?supplierName].join(' '),
+    author: storeName,
+    compose: (doc) => doc.addPage(pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 26),
+      footer: (context) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)), size: 8.5, color: PdfInk.muted),
+      ),
+      build: (context) => [
+        _header(kit, storeName: storeName, logo: logo, title: l10n.pdfWarrantyGoods, subtitle: formatDate(DateTime.now())),
+        pw.SizedBox(height: 16),
+        if (supplierName != null) _kv(kit, l10n.supplier, supplierName, bold: true, size: 11),
+        if (slipNo.isNotEmpty) _kv(kit, l10n.supplierSlipNo, slipNo),
+        pw.SizedBox(height: 12),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: const pw.BoxDecoration(color: PdfInk.brand, borderRadius: pw.BorderRadius.vertical(top: pw.Radius.circular(4))),
+          child: pw.Row(children: [
+            pw.SizedBox(width: colNo, child: headerCell('#')),
+            pw.Expanded(child: headerCell(l10n.product)),
+            pw.SizedBox(width: 8),
+            pw.SizedBox(width: colIssue, child: headerCell(l10n.pdfProblem)),
+            pw.SizedBox(width: colQty, child: headerCell(l10n.quantity, align: pw.TextAlign.right)),
+          ]),
+        ),
+        for (var i = 0; i < units.length; i++) row(i, units[i]),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: pw.Row(children: [
+            pw.Expanded(child: kit.text(l10n.challanTotalCount, size: 10.5, bold: true)),
+            kit.text(formatQuantity(units.fold<Qty>(0, (sum, unit) => sum + unit.qty('quantity', 1))), size: 12, bold: true),
+          ]),
+        ),
+        pw.SizedBox(height: 56),
+        pw.Row(children: [
+          pw.Expanded(child: _signature(kit, l10n.challanSentBy)),
+          pw.SizedBox(width: 40),
+          pw.Expanded(child: _signature(kit, l10n.challanReceivedBy)),
+        ]),
+      ],
+    )),
+  );
+}
+
 /// The customer's paper for an exchange (RETURNS_WARRANTY_PLAN.md §3.2): what
 /// came back, what went out instead, and how the difference was settled.
 /// [ret] is `GET /sales-returns/:id` of a return whose `type` is `exchange`;

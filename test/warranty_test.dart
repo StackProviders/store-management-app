@@ -40,6 +40,8 @@ Map<String, Object?> _claim({
   String? resolution,
   String? purchaseReturnId,
   bool canSendToSupplier = false,
+  bool canSettleSupplier = false,
+  String? readyUnit,
   String supplierState = 'none',
 }) => {
       'id': id,
@@ -47,6 +49,8 @@ Map<String, Object?> _claim({
       'status': status,
       'nextStatuses': _next[status] ?? const <String>[],
       'canSendToSupplier': canSendToSupplier,
+      'canSettleSupplier': canSettleSupplier,
+      'readyUnit': readyUnit,
       'supplierState': supplierState,
       'resolution': resolution,
       'purchaseReturnId': purchaseReturnId,
@@ -242,8 +246,11 @@ void main() {
         claimActionsFor(claim.cast(), canUpdate: canUpdate, canManage: canManage, canDelete: canDelete, canReceive: canReceive);
 
     test('only moves the server allows: a waiting claim is never sent for repair', () {
-      final waiting = actions(_claim(status: 'awaiting_stock', available: 0));
+      final waiting = actions(_claim(status: 'awaiting_stock', available: 0, canSendToSupplier: true));
       expect(waiting.primary, ClaimAction.supplier);
+      // The supplier already gave one for it, and someone ahead took it: the
+      // unit is gone, so there is nothing to send.
+      expect(actions(_claim(status: 'awaiting_stock', available: 0)).primary, isNull);
       expect(waiting.more, isNot(contains(ClaimAction.repair)));
       expect(waiting.more, isNot(contains(ClaimAction.queue)));
 
@@ -253,13 +260,28 @@ void main() {
       expect(ready.more, isNot(contains(ClaimAction.supplier)));
     });
 
-    test('a unit with the supplier is received on its return, never sent twice', () {
-      final withReturn = actions(_claim(status: 'with_supplier', available: 0, purchaseReturnId: 'pr1'));
-      expect(withReturn.primary, ClaimAction.receive);
-      expect(withReturn.more, isNot(contains(ClaimAction.supplier)));
+    test('a unit with the supplier is settled, with or without a return, and never sent twice', () {
+      final away = actions(_claim(status: 'with_supplier', available: 0, canSettleSupplier: true));
+      expect(away.primary, ClaimAction.receive);
+      expect(away.more, isNot(contains(ClaimAction.supplier)));
 
       expect(actions(_claim(status: 'with_supplier', available: 0)).primary, isNull);
-      expect(actions(_claim(status: 'with_supplier', available: 0, purchaseReturnId: 'pr1'), canReceive: false).primary, isNull);
+      expect(actions(_claim(status: 'with_supplier', available: 0, canSettleSupplier: true), canReceive: false).primary, isNull);
+
+      // The customer left with another one; what the supplier does still counts.
+      final served = actions(_claim(
+        status: 'resolved',
+        resolution: 'replaced',
+        replacementSerialNo: 'SN-NEW-2',
+        canSettleSupplier: true,
+      ));
+      expect(served.primary, ClaimAction.slip);
+      expect(served.more, contains(ClaimAction.receive));
+    });
+
+    test("a customer's own unit, repaired by the supplier, is given back and takes nothing from stock", () {
+      expect(actions(_claim(status: 'ready_for_handover', readyUnit: 'own')).primary, ClaimAction.giveBack);
+      expect(actions(_claim(status: 'ready_for_handover', readyUnit: 'stock')).primary, ClaimAction.fulfill);
     });
 
     test('refunds are for owners and managers; a viewer gets nothing', () {
@@ -334,6 +356,25 @@ void main() {
       expect(posted['path'], '/warranty/claims/wc1/fulfill');
       expect(posted['body'], containsPair('replacementSerialNo', 'SN-NEW-2'));
       expect(posted['key'], isNotNull);
+    });
+
+    testWidgets('a unit the supplier repaired goes back through the repair, not from stock', (tester) async {
+      Object? body;
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/wc1': (_) => {'data': _claim(status: 'ready_for_handover', readyUnit: 'own')},
+        '/warranty/claims/wc1/repair': (options) {
+          body = options.data;
+          return {'data': _claim(status: 'resolved', resolution: 'repaired')};
+        },
+      });
+      await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+      expect(find.text('The supplier repaired it. Give it back to the customer.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand it to the customer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand it to the customer').last);
+      await tester.pumpAndSettle();
+      expect(body, {'done': true});
     });
 
     testWidgets('a finished repair books what it cost and takes what the customer pays', (tester) async {

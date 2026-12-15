@@ -10,6 +10,7 @@ import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import '../warranty/supplier_side.dart' show settlePath;
 
 final supplierUnitsProvider = FutureProvider.autoDispose.family<Json, String>((ref, partyId) {
   ref.watch(changesProvider.select((c) => (c['returns'] ?? 0) + (c['warranty'] ?? 0) + (c['purchases'] ?? 0)));
@@ -40,14 +41,15 @@ class SupplierUnitsSection extends ConsumerWidget {
           data: (data) {
             final units = data.objList('units');
             if (units.isEmpty && data.integer('dueBack') == 0) return const SizedBox.shrink();
-            return section(_SupplierUnitsCard(data: data, units: units));
+            return section(_SupplierUnitsCard(partyId: partyId, data: data, units: units));
           },
         );
   }
 }
 
 class _SupplierUnitsCard extends ConsumerWidget {
-  const _SupplierUnitsCard({required this.data, required this.units});
+  const _SupplierUnitsCard({required this.partyId, required this.data, required this.units});
+  final String partyId;
   final Json data;
   final List<Json> units;
 
@@ -78,8 +80,17 @@ class _SupplierUnitsCard extends ConsumerWidget {
             padding: const EdgeInsets.only(top: Insets.md),
             child: Text(l10n.nothingWithSupplier),
           )
-        else
+        else ...[
           for (final unit in units) _UnitTile(unit: unit, canOpenClaim: canOpenClaims),
+          if (ref.watch(storeProvider)?.can('purchase', 'create') ?? false) ...[
+            const SizedBox(height: Insets.sm),
+            FilledButton.icon(
+              onPressed: () => context.push(settlePath(supplierId: partyId)),
+              icon: const Icon(AppIcons.returnIn, size: 18),
+              label: Text(l10n.writeWhatCame),
+            ),
+          ],
+        ],
       ]),
     );
   }

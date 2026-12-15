@@ -109,6 +109,7 @@ Tone toneFor(String status) {
     case 'replaced':
     case 'repaired':
     case 'refunded':
+    case 'credited':
     case 'in_warranty':
       return Tone.success;
     case 'partial':
@@ -124,6 +125,7 @@ Tone toneFor(String status) {
     case 'unpaid':
     case 'cancelled':
     case 'rejected':
+    case 'refused':
     case 'expired':
     case 'overdue':
     case 'out':
@@ -207,6 +209,9 @@ String statusLabel(String status) {
     'replaced' => l10n.statusReplaced,
     'repaired' => l10n.statusRepaired,
     'refunded' => l10n.statusRefunded,
+    // What a supplier did with a faulty unit, on its purchase return.
+    'credited' => l10n.outcomeCredited,
+    'refused' => l10n.outcomeRefused,
     'returned' => l10n.statusReturned,
     'partly_returned' => l10n.statusPartlyReturned,
     'exchanged' => l10n.statusExchanged,

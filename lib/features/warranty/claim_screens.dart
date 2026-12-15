@@ -13,9 +13,9 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/paged_list.dart';
-import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
 import '../parties/party_screens.dart' show callPhone;
+import 'supplier_side.dart';
 import 'take_in_screen.dart' show GiveOut, showReplaceSheet;
 
 /// Warranty service: claims, the stock queue and handovers.
@@ -391,7 +391,7 @@ class _ClaimDetail extends ConsumerWidget {
           _Banner(
             icon: AppIcons.checkCircle,
             tone: Tone.success,
-            text: context.l10n.stockArrivedHandOver,
+            text: claim.str('readyUnit') == 'own' ? context.l10n.ownUnitBackHint : context.l10n.stockArrivedHandOver,
           ),
         if (status == 'awaiting_stock' && promised != null)
           _Banner(
@@ -494,7 +494,7 @@ class _ClaimDetail extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: () => context.push('/warranty/stock?status=pending'),
+                  onPressed: () => context.push('/warranty?pile=toSend'),
                   icon: const Icon(AppIcons.returnIn, size: 18),
                   label: Text(context.l10n.openWarrantyStock),
                 ),
@@ -510,7 +510,11 @@ class _ClaimDetail extends ConsumerWidget {
               if (claim.date('sentToSupplierAt') != null)
                 KeyValueRow(context.l10n.sentToSupplierOn(formatDate(claim.date('sentToSupplierAt'))), null),
               if (claim.strOrNull('supplierClaimRef') != null)
-                KeyValueRow(context.l10n.supplierClaimRef, claim.str('supplierClaimRef')),
+                KeyValueRow(context.l10n.supplierSlipNo, claim.str('supplierClaimRef')),
+              if (SupplierOutcome.of(claim.strOrNull('supplierOutcome')) case final outcome?)
+                KeyValueRow(context.l10n.supplierAnswer, outcome.label(context.l10n)),
+              if (claim.money('supplierCredit') > 0)
+                KeyValueRow(context.l10n.takenOffAccount, formatMoney(claim.money('supplierCredit'))),
               if (claim.strOrNull('purchaseReturnId') != null)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -615,7 +619,7 @@ class _TimelineRow extends StatelessWidget {
 }
 
 /// Everything a claim's action bar can offer.
-enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, receive, refund, note, reject, cancel, delete, slip }
+enum ClaimAction { replace, fulfill, giveBack, queue, repair, completeRepair, supplier, receive, refund, note, reject, cancel, delete, slip }
 
 /// What the action bar offers for [claim]: the one action it is waiting for,
 /// and the rest behind "more". Only moves the server lists in `nextStatuses`
@@ -631,7 +635,7 @@ enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, re
   final status = claim.str('status');
   final next = claim.strList('nextStatuses').toSet();
   final available = claim.objOrNull('replacement')?.integer('available') ?? 0;
-  final fromSupplier = canReceive && claim.strOrNull('purchaseReturnId') != null;
+  final fromSupplier = canReceive && claim.boolean('canSettleSupplier');
   // The supplier side outlives the claim: once the customer has been settled
   // from stock, the unit they handed back is still the shop's to exchange, and
   // the server says so rather than the app guessing from the status.
@@ -640,16 +644,18 @@ enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, re
   var primary = !canUpdate
       ? null
       : switch (status) {
+          // The supplier repaired the customer's own unit: nothing leaves stock.
+          'ready_for_handover' when claim.str('readyUnit') == 'own' => ClaimAction.giveBack,
           'ready_for_handover' => ClaimAction.fulfill,
           'in_repair' => ClaimAction.completeRepair,
           'open' => available > 0 ? ClaimAction.replace : ClaimAction.queue,
-          'awaiting_stock' => available > 0 ? ClaimAction.fulfill : ClaimAction.supplier,
+          'awaiting_stock' => available > 0 ? ClaimAction.fulfill : (holdsUnit ? ClaimAction.supplier : null),
           'with_supplier' => available > 0 ? ClaimAction.fulfill : (fromSupplier ? ClaimAction.receive : null),
           _ => null,
         };
   // Never a move the server would refuse.
   final target = switch (primary) {
-    ClaimAction.replace || ClaimAction.fulfill || ClaimAction.completeRepair => 'resolved',
+    ClaimAction.replace || ClaimAction.fulfill || ClaimAction.giveBack || ClaimAction.completeRepair => 'resolved',
     ClaimAction.queue => 'awaiting_stock',
     ClaimAction.supplier => 'with_supplier',
     _ => null,
@@ -662,6 +668,7 @@ enum ClaimAction { replace, fulfill, queue, repair, completeRepair, supplier, re
   }
 
   final more = <ClaimAction>[
+    if (fromSupplier) ClaimAction.receive,
     if (canUpdate) ...[
       if (next.contains('awaiting_stock')) ClaimAction.queue,
       if (next.contains('in_repair')) ClaimAction.repair,
@@ -743,11 +750,12 @@ String _actionLabel(BuildContext context, ClaimAction action) {
   return switch (action) {
     ClaimAction.replace => l10n.replaceNow,
     ClaimAction.fulfill => l10n.handOverNow,
+    ClaimAction.giveBack => l10n.giveToCustomer,
     ClaimAction.queue => l10n.queueForStock,
     ClaimAction.repair => l10n.startRepair,
     ClaimAction.completeRepair => l10n.completeRepair,
     ClaimAction.supplier => l10n.sendToSupplier,
-    ClaimAction.receive => l10n.receiveReplacement,
+    ClaimAction.receive => l10n.writeWhatCame,
     ClaimAction.refund => l10n.refundClaim,
     ClaimAction.note => l10n.addNote,
     ClaimAction.reject => l10n.rejectClaim,
@@ -758,7 +766,7 @@ String _actionLabel(BuildContext context, ClaimAction action) {
 }
 
 IconData _actionIcon(ClaimAction action) => switch (action) {
-      ClaimAction.replace || ClaimAction.fulfill => AppIcons.checkCircle,
+      ClaimAction.replace || ClaimAction.fulfill || ClaimAction.giveBack => AppIcons.checkCircle,
       ClaimAction.queue => AppIcons.timer,
       ClaimAction.repair || ClaimAction.completeRepair => AppIcons.build,
       ClaimAction.supplier => AppIcons.purchase,
@@ -783,10 +791,12 @@ Future<void> runClaimAction(BuildContext context, WidgetRef ref, Json claim, Cla
       await _startRepair(context, ref, id);
     case ClaimAction.completeRepair:
       await _completeRepair(context, ref, claim);
+    case ClaimAction.giveBack:
+      await _completeRepair(context, ref, claim, title: context.l10n.giveToCustomer);
     case ClaimAction.supplier:
-      await sendClaimToSupplierSheet(context, ref, id);
+      await sendUnitsSheet(context, ref, [claim]);
     case ClaimAction.receive:
-      await context.push('/purchase-returns/${claim.str('purchaseReturnId')}');
+      await context.push(settlePath(supplierId: claim.strOrNull('supplierPartyId'), unitId: id));
     case ClaimAction.refund:
       await _refund(context, ref, claim);
     case ClaimAction.note:
@@ -921,8 +931,9 @@ Future<void> _startRepair(BuildContext context, WidgetRef ref, String id) async 
 /// The unit is fixed and goes home with its customer. What the repair cost the
 /// shop goes into Expenses, and what the customer paid for it becomes a memo,
 /// both written by the server together with the claim.
-Future<void> _completeRepair(BuildContext context, WidgetRef ref, Json claim) async {
+Future<void> _completeRepair(BuildContext context, WidgetRef ref, Json claim, {String? title}) async {
   final l10n = context.l10n;
+  final action = title ?? l10n.completeRepair;
   final canSell = ref.read(storeProvider)?.can('sales', 'create') ?? false;
   final already = claim.money('repairCost');
   final cost = TextEditingController(text: already > 0 ? moneyInputText(already) : '');
@@ -931,7 +942,7 @@ Future<void> _completeRepair(BuildContext context, WidgetRef ref, Json claim) as
   var method = paymentMethods.first;
   final confirmed = await showAppSheet<bool>(
     context,
-    title: l10n.completeRepair,
+    title: action,
     subtitle: claim.str('itemName'),
     builder: (sheetContext) => StatefulBuilder(
       builder: (innerContext, setState) => Padding(
@@ -954,7 +965,7 @@ Future<void> _completeRepair(BuildContext context, WidgetRef ref, Json claim) as
           const SizedBox(height: Insets.md),
           AppTextField(controller: note, label: l10n.note, maxLines: 2),
           const SizedBox(height: Insets.lg),
-          FilledButton(onPressed: () => Navigator.of(sheetContext).pop(true), child: Text(l10n.completeRepair)),
+          FilledButton(onPressed: () => Navigator.of(sheetContext).pop(true), child: Text(action)),
         ]),
       ),
     ),
@@ -1002,59 +1013,6 @@ class PaidByChips extends StatelessWidget {
         logo: paymentMethodLogo,
         onSelected: onSelected,
       );
-}
-
-/// Send a claim's defective unit to a supplier to be exchanged.
-///
-/// Works both for a claim the customer is still waiting on and for one already
-/// settled from stock — in that case the unit is simply the shop's to recover,
-/// and the claim keeps its status. Also used by the warranty stock register
-/// (`features/warranty/warranty_stock_screens.dart`).
-Future<void> sendClaimToSupplierSheet(BuildContext context, WidgetRef ref, String id) async {
-  final supplier = await pickParty(context, type: 'supplier', title: context.l10n.pickSupplier);
-  if (supplier == null || !context.mounted) return;
-  final reference = TextEditingController();
-  DateTime? expected;
-  final confirmed = await showAppSheet<bool>(
-    context,
-    title: context.l10n.sendToSupplier,
-    builder: (sheetContext) => StatefulBuilder(
-      builder: (innerContext, setState) => Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(supplier.name, style: innerContext.text.titleSmall),
-          const SizedBox(height: Insets.md),
-          AppTextField(controller: reference, label: innerContext.l10n.supplierClaimRef),
-          const SizedBox(height: Insets.md),
-          DateField(
-            label: innerContext.l10n.expectedBack,
-            value: expected,
-            clearable: true,
-            firstDate: DateTime.now().subtract(const Duration(days: 1)),
-            onChanged: (value) => setState(() => expected = value),
-          ),
-          const SizedBox(height: Insets.lg),
-          FilledButton(
-            onPressed: () => Navigator.of(sheetContext).pop(true),
-            child: Text(innerContext.l10n.sendToSupplier),
-          ),
-        ]),
-      ),
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  await postClaimAction(
-    context,
-    ref,
-    claimId: id,
-    action: 'supplier-return',
-    body: {
-      'supplierPartyId': supplier.id,
-      if (reference.text.trim().isNotEmpty) 'supplierClaimRef': reference.text.trim(),
-      if (expected != null) 'expectedAt': expected!.toUtc().toIso8601String(),
-    },
-    success: context.l10n.claimSentToSupplier,
-  );
 }
 
 /// How much comes back and how: the fields the server takes, or null when
