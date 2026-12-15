@@ -275,7 +275,8 @@ class PlanBanner extends ConsumerWidget {
     if (content == null) return const SizedBox.shrink();
     final color = toneColor(context, content.$3);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+      // As wide as Home's other cards (the list has the side padding).
+      padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.sm),
       child: AppCard(
         color: color.withValues(alpha: context.isDark ? 0.16 : 0.08),
         onTap: () => context.push('/billing'),
