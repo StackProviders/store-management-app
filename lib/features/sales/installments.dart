@@ -16,22 +16,34 @@ import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../sms/sms_actions.dart' show sendSms;
 import '../sms/sms_providers.dart' show SmsTarget;
+import 'installment_settings_screen.dart';
 import 'sale_detail_screen.dart' show saleDetailProvider;
 
 // Sales on installments (plan step 5, ঠ১০–ঠ১২; NEXT_TASKS ১৮).
 
-String _frequencyLabel(AppLocalizations l10n, String frequency) => switch (frequency) {
-      'daily' => l10n.freqDaily,
-      'weekly' => l10n.freqWeekly,
-      _ => l10n.freqMonthly,
+String installmentFrequencyLabel(AppLocalizations l10n, String frequency) => switch (installmentDays(frequency)) {
+      1 => l10n.freqDaily,
+      7 => l10n.freqWeekly,
+      final days? => l10n.everyNDays(formatNumber(days)),
+      null => l10n.freqMonthly,
+    };
+
+/// "6 months", "1 year".
+String installmentMonthsLabel(AppLocalizations l10n, int months) => switch ((months ~/ 12, months % 12)) {
+      (1, 0) => l10n.oneYear,
+      (final years, 0) => l10n.yearsCount(formatNumber(years)),
+      (0, 1) => l10n.oneMonth,
+      _ => l10n.monthsCount(formatNumber(months)),
     };
 
 // ── Agreeing on the terms ─────────────────────────────────────────────────
 
-/// How often, how many, the extra and the first day, and the one line that
-/// says what it comes to for what is [due].
+/// Over how long and how often (NEXT_TASKS ২৬), what that comes to for what
+/// is [due], and the first day and the extra. The number of installments
+/// follows, unless "Other" is picked and it is typed.
 class InstallmentFields extends StatefulWidget {
-  const InstallmentFields({super.key, required this.terms, required this.due, required this.onChanged});
+  const InstallmentFields({super.key, required this.settings, required this.terms, required this.due, required this.onChanged});
+  final InstallmentSettings settings;
   final InstallmentTerms terms;
   final Money due;
   final ValueChanged<InstallmentTerms> onChanged;
@@ -51,6 +63,14 @@ class _InstallmentFieldsState extends State<InstallmentFields> {
     super.dispose();
   }
 
+  /// The "Other" among the months: the count is typed.
+  static const _other = 0;
+
+  void _change(InstallmentTerms next) {
+    if (next.count != widget.terms.count) _count.text = '${next.count}';
+    widget.onChanged(next);
+  }
+
   Future<void> _pickDay() async {
     final now = DateTime.now();
     final picked = await showDatePicker(context: context, initialDate: widget.terms.first, firstDate: now, lastDate: DateTime(now.year + 2));
@@ -62,38 +82,69 @@ class _InstallmentFieldsState extends State<InstallmentFields> {
     final l10n = context.l10n;
     final terms = widget.terms;
     final plan = previewPlan(widget.due, terms.count, terms.extra, terms.percent);
-    final count = formatNumber(plan.count);
     // Whole takas rounded up, so the last one is often smaller: said, or the sum looks wrong.
     final last = roundMoney(plan.financed - plan.monthly * (plan.count - 1));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _label(l10n.installmentOver),
+        ChoiceChips<int>(
+          // A daily plan of two years is more than a plan can hold.
+          options: [for (final m in widget.settings.months) if (installmentsIn(m, terms.frequency) <= InstallmentTerms.maxCount) m, _other],
+          selected: terms.over ?? _other,
+          label: (m) => m == _other ? l10n.installmentOther : installmentMonthsLabel(l10n, m),
+          onSelected: (m) => _change(m == _other ? terms.copyWith(count: terms.count) : terms.within(m)),
+        ),
+        if (terms.over == null) ...[
+          const SizedBox(height: Insets.md),
+          IntField(controller: _count, label: l10n.installmentMonths, onChanged: (v) => widget.onChanged(terms.copyWith(count: v))),
+        ],
+        const SizedBox(height: Insets.md),
+        _label(l10n.installmentHowOften),
         ChoiceChips<String>(
-          options: installmentFrequencies,
+          options: widget.settings.offered.isEmpty ? const ['monthly'] : widget.settings.offered,
           selected: terms.frequency,
-          label: (f) => _frequencyLabel(l10n, f),
-          onSelected: (f) {
-            final next = terms.every(f);
-            if (next.count != terms.count) _count.text = '${next.count}';
-            widget.onChanged(next);
-          },
+          label: (f) => installmentFrequencyLabel(l10n, f),
+          onSelected: (f) => _change(terms.every(f)),
         ),
         const SizedBox(height: Insets.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: IntField(controller: _count, label: l10n.installmentMonths, onChanged: (v) => widget.onChanged(terms.copyWith(count: v))),
+        if (terms.valid)
+          Container(
+            padding: const EdgeInsets.all(Insets.md),
+            decoration: BoxDecoration(color: context.colors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(Radii.md)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.installmentSum(formatNumber(plan.count), formatMoney(plan.monthly)),
+                  style: moneyStyle(context.text.titleLarge, weight: FontWeight.w800).copyWith(color: context.colors.primary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    installmentFrequencyLabel(l10n, terms.frequency),
+                    l10n.installmentLastDay(formatDateShort(terms.last(plan.count))),
+                    if (last != plan.monthly) l10n.installmentLast(formatMoney(last)),
+                  ].join(' · '),
+                  style: context.text.bodyMedium,
+                ),
+                Text(
+                  plan.charge > 0 ? l10n.installmentTotalMore(formatMoney(plan.financed), formatMoney(plan.charge)) : l10n.installmentTotal(formatMoney(plan.financed)),
+                  style: context.text.bodyMedium,
+                ),
+              ],
             ),
-            const SizedBox(width: Insets.sm),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _pickDay,
-                icon: const Icon(AppIcons.calendar, size: 18),
-                label: Text(l10n.firstInstallment(formatDateShort(terms.first)), textAlign: TextAlign.center),
-              ),
-            ),
-          ],
+          )
+        else
+          Text(
+            l10n.installmentCountRange(formatNumber(InstallmentTerms.maxCount)),
+            style: context.text.bodyMedium?.copyWith(color: context.colors.error),
+          ),
+        const SizedBox(height: Insets.md),
+        OutlinedButton.icon(
+          onPressed: _pickDay,
+          icon: const Icon(AppIcons.calendar, size: 18),
+          label: Text(l10n.firstInstallment(formatDateShort(terms.first)), textAlign: TextAlign.center),
         ),
         const SizedBox(height: Insets.md),
         Row(
@@ -113,31 +164,21 @@ class _InstallmentFieldsState extends State<InstallmentFields> {
             ),
           ],
         ),
-        const SizedBox(height: Insets.md),
-        if (terms.valid)
-          Text(
-            [
-              plan.charge > 0
-                  ? l10n.installmentLineMore(count, formatMoney(plan.monthly), formatMoney(plan.financed), formatMoney(plan.charge))
-                  : l10n.installmentPreview(count, formatMoney(plan.monthly), formatMoney(plan.financed)),
-              if (last != plan.monthly) l10n.installmentLast(formatMoney(last)),
-            ].join(' · '),
-            style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: context.colors.primary),
-          )
-        else
-          Text(
-            l10n.installmentCountRange(formatNumber(InstallmentTerms.maxCount)),
-            style: context.text.bodyMedium?.copyWith(color: context.colors.error),
-          ),
       ],
     );
   }
+
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: Insets.sm),
+        child: Text(text, style: context.text.labelLarge?.copyWith(color: context.palette.muted)),
+      );
 }
 
 /// "On installments" at the till, off and folded away until it is switched
 /// on. While on, its dates take the place of one promised payment date.
 class InstallmentSection extends StatelessWidget {
-  const InstallmentSection({super.key, required this.on, required this.onToggle, required this.terms, required this.due, required this.onChanged});
+  const InstallmentSection({super.key, required this.on, required this.onToggle, required this.settings, required this.terms, required this.due, required this.onChanged});
+  final InstallmentSettings settings;
   final bool on;
   final ValueChanged<bool> onToggle;
   final InstallmentTerms terms;
@@ -166,7 +207,7 @@ class InstallmentSection extends StatelessWidget {
           child: on
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: Insets.sm),
-                  child: InstallmentFields(terms: terms, due: due, onChanged: onChanged),
+                  child: InstallmentFields(settings: settings, terms: terms, due: due, onChanged: onChanged),
                 )
               : const SizedBox(width: double.infinity),
         ),
@@ -196,7 +237,8 @@ class _InstallmentForm extends ConsumerStatefulWidget {
 
 class _InstallmentFormState extends ConsumerState<_InstallmentForm> {
   final _key = IdempotencyKey();
-  var _terms = const InstallmentTerms();
+  late final _settings = ref.read(storeProvider)?.installmentSettings ?? InstallmentSettings.defaults;
+  late var _terms = InstallmentTerms.starting(_settings);
 
   Future<void> _save() async {
     final l10n = context.l10n;
@@ -226,7 +268,7 @@ class _InstallmentFormState extends ConsumerState<_InstallmentForm> {
       children: [
         KeyValueRow(l10n.downPayment, formatMoney(widget.sale.receivedAmount)),
         const SizedBox(height: Insets.md),
-        InstallmentFields(terms: _terms, due: widget.sale.due, onChanged: (v) => setState(() => _terms = v)),
+        InstallmentFields(settings: _settings, terms: _terms, due: widget.sale.due, onChanged: (v) => setState(() => _terms = v)),
         const SizedBox(height: Insets.lg),
         FilledButton(onPressed: _terms.valid ? _save : null, child: Text(l10n.startInstallments)),
       ],
@@ -239,10 +281,11 @@ class _InstallmentFormState extends ConsumerState<_InstallmentForm> {
 /// "৳1,834 a month".
 String _eachTime(AppLocalizations l10n, Json plan) {
   final amount = formatMoney(plan.money('monthly'));
-  return switch (plan.str('frequency')) {
-    'daily' => l10n.installmentEachDay(amount),
-    'weekly' => l10n.installmentEachWeek(amount),
-    _ => l10n.installmentEachMonth(amount),
+  return switch (installmentDays(plan.str('frequency'))) {
+    1 => l10n.installmentEachDay(amount),
+    7 => l10n.installmentEachWeek(amount),
+    final days? => l10n.installmentEachN(amount, formatNumber(days)),
+    null => l10n.installmentEachMonth(amount),
   };
 }
 
@@ -367,7 +410,13 @@ class _InstallmentsScreenState extends ConsumerState<InstallmentsScreen> with Si
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.installments)),
+      appBar: AppBar(
+        title: Text(l10n.installments),
+        actions: [
+          if (InstallmentSettingsScreen.availableIn(ref.watch(storeProvider)))
+            IconButton(tooltip: l10n.installmentSettingsTitle, icon: const Icon(AppIcons.settings), onPressed: () => context.push('/installment-settings')),
+        ],
+      ),
       body: AsyncValueView<List<Json>>(
         value: ref.watch(installmentsProvider),
         onRetry: () => ref.invalidate(installmentsProvider),

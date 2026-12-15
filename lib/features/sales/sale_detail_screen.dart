@@ -17,7 +17,6 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
-import '../paddy/paddy_trucks.dart' show paddyTruckOfSaleProvider;
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
@@ -168,10 +167,6 @@ class SaleDetailScreen extends ConsumerWidget {
     final store = ref.watch(storeProvider);
     final warranty = ref.watch(warrantyProvider);
     final l10n = context.l10n;
-    // A paddy shop's memo may be a truck's (docs/SHOP_TYPES.md): it is then
-    // changed on the truck's own page, never in the till. No other shop asks.
-    final truck = (store?.isPaddy ?? false) ? ref.watch(paddyTruckOfSaleProvider(id)) : null;
-    final editable = truck == null || (truck.hasValue && truck.value == null);
     return Scaffold(
       appBar: AppBar(
         title: Text(sale.value?.invoiceNumber ?? l10n.sale),
@@ -189,8 +184,7 @@ class SaleDetailScreen extends ConsumerWidget {
               itemBuilder: (_) => [
                 // A cancelled memo is only read: no fixing, returning or
                 // claiming on it (the server refuses those too).
-                if (truck?.value != null) PopupMenuItem(value: 'paddyTruck', child: MenuRow(icon: AppIcons.transport, label: l10n.paddyTrucks)),
-                if ((store?.can('sales', 'update') ?? false) && !sale.value!.isCancelled && editable)
+                if ((store?.can('sales', 'update') ?? false) && !sale.value!.isCancelled)
                   PopupMenuItem(value: 'edit', child: MenuRow(icon: AppIcons.edit, label: l10n.edit)),
                 // Taking goods back changes the memo, so it needs the right to
                 // fix memos (plan answer ঘ৫), not just to sell.
@@ -208,7 +202,6 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'delivery', child: MenuRow(icon: AppIcons.transport, label: l10n.deliveryChallan)),
                 if ((store?.isOn('emi') ?? false) &&
                     (store?.can('sales', 'update') ?? false) &&
-                    editable &&
                     sale.value!.partyId != null &&
                     sale.value!.due > 0 &&
                     !sale.value!.isDraft &&
@@ -273,9 +266,6 @@ class SaleDetailScreen extends ConsumerWidget {
         await deliveryChallan(context, ref, sale);
       case 'installments':
         await startInstallments(context, ref, sale);
-      case 'paddyTruck':
-        final truck = await ref.read(paddyTruckOfSaleProvider(id).future);
-        if (truck != null && context.mounted) await context.push('/paddy/trucks/${truck.id}');
       case 'edit':
         await context.push('/sales/$id/edit');
       case 'return':
@@ -334,10 +324,12 @@ class _ProfitRow extends StatelessWidget {
             Icon(AppIcons.warning, size: 14, color: tone),
             const SizedBox(width: 4),
           ],
-          Text(
-            onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
-            style: moneyStyle(context.text.titleMedium).copyWith(color: tone),
-            textAlign: TextAlign.right,
+          Flexible(
+            child: Text(
+              onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
+              style: moneyStyle(context.text.titleMedium).copyWith(color: tone),
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),

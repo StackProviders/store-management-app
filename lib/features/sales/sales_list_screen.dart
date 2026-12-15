@@ -24,7 +24,11 @@ import 'sale_detail_screen.dart' show SaleDetailScreen, shareOrPrintInvoice;
 import 'unsent_screens.dart' show UnsentSalesSection;
 
 class SalesListScreen extends ConsumerStatefulWidget {
-  const SalesListScreen({super.key});
+  const SalesListScreen({super.key, this.tab = true});
+
+  /// One of the shell's tabs, whose "+" starts a sale, rather than a page
+  /// with its own.
+  final bool tab;
 
   @override
   ConsumerState<SalesListScreen> createState() => _SalesListScreenState();
@@ -98,7 +102,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
     final table = MasterDetail.isSplit(context);
     return Scaffold(
       appBar: AppBar(
-        title: LargeTitle(l10n.sales),
+        title: widget.tab ? LargeTitle(l10n.sales) : Text(l10n.sales),
         actions: [
           TonalIconButton(tooltip: l10n.salesReturns, icon: AppIcons.returns, onPressed: () => context.push('/sales-returns')),
           if (store?.itemSettings.warrantyEnabled ?? false) ...[
@@ -108,6 +112,14 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
           const SizedBox(width: Insets.lg),
         ],
       ),
+      floatingActionButton: widget.tab || !(store?.can('sales', 'create') ?? false)
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'new-sale',
+              onPressed: () => context.push('/pos'),
+              icon: const Icon(AppIcons.add),
+              label: Text(l10n.qaNewSale),
+            ),
       body: Column(
         children: [
           Padding(

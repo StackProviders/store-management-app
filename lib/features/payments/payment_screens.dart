@@ -9,7 +9,6 @@ import '../../app/theme.dart';
 import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
-import '../../core/party_labels.dart';
 import '../../core/pdf/documents_pdf.dart';
 import '../../core/pdf/invoice_pdf.dart' show InvoiceFormat;
 import '../../core/print/bluetooth_printer.dart';
@@ -489,6 +488,17 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
         _allocations.entries.map((e) => '${e.key}:${e.value}').join(','),
       ];
 
+  /// Whose list opens first: the people sold to for money in, the people
+  /// bought from for money out.
+  String get _firstParty {
+    final store = ref.read(storeProvider);
+    return _type == 'IN' ? store?.saleParty ?? 'customer' : store?.purchaseParty ?? 'supplier';
+  }
+
+  /// What settles the party this way round: what they owe the shop for money
+  /// in, what the shop owes them for money out. Nothing or less when none.
+  Money get _fullBalance => _party == null ? 0 : (_type == 'IN' ? _party!.balance : -_party!.balance);
+
   Future<void> _loadPayment() async {
     setState(() => _loading = true);
     try {
@@ -748,7 +758,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
             child: ListTile(
               leading: AppAvatar(label: _party?.name ?? l10n.party, icon: _party == null ? AppIcons.personSearch : null, size: 40),
               title: Text(
-                _party?.name ?? (_type == 'IN' ? partyWords(l10n, ref.watch(storeProvider)).chooseCustomer : partyWords(l10n, ref.watch(storeProvider)).chooseSupplier),
+                _party?.name ?? (_firstParty == 'customer' ? l10n.chooseCustomer : l10n.chooseSupplier),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: _party == null ? null : Text(_party!.balance == 0 ? l10n.noBalance : l10n.balanceAmount(formatMoney(_party!.balance))),
@@ -756,7 +766,12 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
               onTap: _isEdit
                   ? null
                   : () async {
-                      final party = await pickParty(context, type: _type == 'IN' ? 'customer' : 'supplier');
+                      final store = ref.read(storeProvider);
+                      final party = await pickParty(
+                        context,
+                        type: _firstParty,
+                        either: !(store?.isGodown ?? false),
+                      );
                       if (party != null) {
                         setState(() {
                           _party = party;
@@ -776,13 +791,13 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
             autofocus: widget.partyId != null && (widget.focusSaleId == null || widget.partOfSale),
             onChanged: _onAmountChanged,
           ),
-          if (_party != null && _party!.hasDue && !_isEdit)
+          if (_fullBalance > 0 && !_isEdit)
             Align(
               alignment: Alignment.centerLeft,
               child: ActionChip(
-                label: Text(l10n.fullBalance(formatMoney(_party!.due))),
+                label: Text(l10n.fullBalance(formatMoney(_fullBalance))),
                 onPressed: () {
-                  _amount.text = moneyInputText(_party!.due);
+                  _amount.text = moneyInputText(_fullBalance);
                   _onAmountChanged();
                 },
               ),

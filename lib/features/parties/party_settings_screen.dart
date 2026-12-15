@@ -88,7 +88,7 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
           child: PillTabBar(
             controller: _tabs,
-            labels: [partyWords(l10n, ref.watch(storeProvider)).customers, partyWords(l10n, ref.watch(storeProvider)).suppliers],
+            labels: [l10n.customers, l10n.suppliers],
             icons: const [AppIcons.people, AppIcons.store],
           ),
         ),
@@ -102,6 +102,13 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
               ),
               SectionLabel(l10n.partyBuiltInFields),
               for (final field in builtIn) tile(field),
+              if (settings.emailOf != null)
+                SwitchListTile(
+                  secondary: Icon(AppIcons.mail, color: settings.asksEmail(_type) ? null : context.palette.subtle),
+                  title: SettingTitle(l10n.email),
+                  value: settings.asksEmail(_type),
+                  onChanged: (on) => setState(() => _edited = settings.withEmail(_type, on)),
+                ),
               SectionLabel(
                 l10n.partyCustomFieldsCount(custom.length),
                 trailing: custom.length >= PartyField.maxCustom
@@ -145,7 +152,7 @@ class _FieldTile extends StatelessWidget {
       if (field.on && field.canPrint && field.printOnMemo) l10n.printedOnInvoice,
     ];
     return ListTile(
-      title: Text(partyFieldLabel(l10n, field)),
+      title: SettingTitle(partyFieldLabel(l10n, field)),
       subtitle: notes.isEmpty ? null : Text(notes.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
       leading: Icon(field.holdsFiles ? AppIcons.document : (field.key == PartyField.nidNumber ? AppIcons.badge : AppIcons.edit), color: field.on ? null : context.palette.subtle),
       trailing: Switch(value: field.on, onChanged: onToggle),

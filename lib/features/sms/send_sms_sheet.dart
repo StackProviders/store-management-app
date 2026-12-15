@@ -48,12 +48,8 @@ class _SendSmsSheetBodyState extends ConsumerState<SendSmsSheetBody> {
   final _body = TextEditingController();
   final _key = IdempotencyKey();
 
-  /// Which template is shown. Null until the server says what the store's
-  /// default is, so the first load does not fetch the wrong language.
-  String? _language;
-
-  /// The preview this text was adopted from, so a language switch replaces
-  /// the text but a rebuild does not throw away an edit.
+  /// The preview this text was adopted from, so a rebuild does not throw
+  /// away an edit.
   String? _adoptedFor;
   bool _sending = false;
 
@@ -93,9 +89,10 @@ class _SendSmsSheetBodyState extends ConsumerState<SendSmsSheetBody> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(smsSettingsProvider);
-    final language = _language ?? settings.value?.defaultLanguage;
-    final key = (path: widget.target.previewPath, language: language);
+    // Always the shop's own message language (SMS settings), never asked here
+    // (NEXT_TASKS ২৭); null until the server says which, so the first load
+    // does not fetch the wrong one.
+    final key = (path: widget.target.previewPath, language: ref.watch(smsSettingsProvider).value?.defaultLanguage);
     final preview = ref.watch(smsPreviewProvider(key));
 
     return Padding(
@@ -107,15 +104,10 @@ class _SendSmsSheetBodyState extends ConsumerState<SendSmsSheetBody> {
         data: (data) {
           if (_adoptedFor != data.language) _adopt(data);
           if (!data.canSend) return _Blocked(target: widget.target, reason: data.reason);
-          // Both templates worded means the language switch is worth showing.
-          final both = (settings.value?.template(data.kind, 'en').isNotEmpty ?? false) &&
-              (settings.value?.template(data.kind, 'bn').isNotEmpty ?? false);
           return _Composer(
             preview: data,
             controller: _body,
             sending: _sending,
-            canPickLanguage: both,
-            onLanguage: (value) => setState(() => _language = value),
             onChanged: () => setState(() {}),
             onSend: () => _send(data),
           );
@@ -131,8 +123,6 @@ class _Composer extends StatelessWidget {
     required this.preview,
     required this.controller,
     required this.sending,
-    required this.canPickLanguage,
-    required this.onLanguage,
     required this.onChanged,
     required this.onSend,
   });
@@ -140,8 +130,6 @@ class _Composer extends StatelessWidget {
   final SmsPreview preview;
   final TextEditingController controller;
   final bool sending;
-  final bool canPickLanguage;
-  final ValueChanged<String> onLanguage;
   final VoidCallback onChanged;
   final VoidCallback onSend;
 
@@ -181,15 +169,6 @@ class _Composer extends StatelessWidget {
             ],
           ),
         ),
-        if (canPickLanguage) ...[
-          const SizedBox(height: Insets.md),
-          PillSegments<String>(
-            expand: true,
-            segments: const [('en', 'English'), ('bn', 'বাংলা')],
-            selected: preview.language,
-            onChanged: sending ? (_) {} : onLanguage,
-          ),
-        ],
         const SizedBox(height: Insets.md),
         AppTextField(
           controller: controller,
@@ -200,7 +179,7 @@ class _Composer extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: Insets.sm),
-        SmsCostLine(measured: measured),
+        SmsCostLine(measured: measured, bangla: preview.language == 'bn'),
         const SizedBox(height: Insets.lg),
         GradientButton(
           onPressed: sending || empty ? null : onSend,
@@ -213,11 +192,13 @@ class _Composer extends StatelessWidget {
 }
 
 /// What this message costs, in the words the gateway bills by: how many
-/// characters of this part are used, how many parts, and — when something
-/// pushed it into unicode — which character did it.
+/// characters of this part are used, how many parts, and, when something
+/// pushed an English message into unicode, which character did it. A
+/// [bangla] message always is, so nothing needs saying.
 class SmsCostLine extends StatelessWidget {
-  const SmsCostLine({super.key, required this.measured});
+  const SmsCostLine({super.key, required this.measured, required this.bangla});
   final SmsMeasurement measured;
+  final bool bangla;
 
   @override
   Widget build(BuildContext context) {
@@ -240,11 +221,11 @@ class SmsCostLine extends StatelessWidget {
               l10n.smsPartCount(parts),
               style: context.text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
             ),
-            if (measured.isUnicode)
+            if (measured.isUnicode && !bangla)
               StatusChip('unicode', label: l10n.smsUnicodeBadge, tone: Tone.info, dense: true),
           ],
         ),
-        if (measured.isUnicode && measured.unicodeTrigger != null) ...[
+        if (measured.isUnicode && !bangla && measured.unicodeTrigger != null) ...[
           const SizedBox(height: 4),
           Text(
             l10n.smsUnicodeBecause(measured.unicodeTrigger!),

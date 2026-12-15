@@ -2628,11 +2628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String unitLabel(String unit) {
-    return 'Unit: $unit';
-  }
-
-  @override
   String get typeIn => 'Type';
 
   @override
@@ -9132,7 +9127,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleQuickSaleDesc =>
-      'Buttons for the 12 best sellers on the sale page; long-press to pin.';
+      'Buttons for the 3 best sellers on the sale page; long-press to pin.';
 
   @override
   String get moduleDailyPrice => 'Today\'s price';
@@ -9348,11 +9343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceChargeOptional => 'Extra on installments (optional)';
 
   @override
-  String installmentPreview(String months, String monthly, String total) {
-    return '$months installments × $monthly · $total in all';
-  }
-
-  @override
   String get startInstallments => 'Start installments';
 
   @override
@@ -9407,17 +9397,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsReminder => 'SMS';
-
-  @override
-  String get simpleMode => 'Simple mode';
-
-  @override
-  String get simpleModeOnHint =>
-      'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.';
-
-  @override
-  String get simpleModeOffHint =>
-      'Everything shows. Turn on to keep only the daily work.';
 
   @override
   String get setupStepItems => 'Add your products';
@@ -10037,77 +10016,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopTypePaddy => 'Paddy & rice';
 
   @override
-  String get shopTypePaddyExamples => 'Buy paddy from farmers, sell to mills';
-
-  @override
-  String get modulePaddyRice => 'Rice too';
-
-  @override
-  String get modulePaddyRiceDesc =>
-      'Keep rice varieties beside the paddy. The ready-made list offers rice as well.';
-
-  @override
-  String get modulePaddyCommission => 'Broker commission';
-
-  @override
-  String get modulePaddyCommissionDesc =>
-      'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.';
-
-  @override
-  String get modulePaddyPercent => 'Cut by percent';
-
-  @override
-  String get modulePaddyPercentDesc =>
-      'When buying, take a percentage off the weight as well as kilos per maund.';
-
-  @override
-  String get paddyFarmer => 'Farmer';
-
-  @override
-  String get paddyFarmers => 'Farmers';
-
-  @override
-  String get paddyMill => 'Mill / party';
-
-  @override
-  String get paddyMills => 'Mills / parties';
-
-  @override
-  String get paddyAddFarmer => 'Add farmer';
-
-  @override
-  String get paddyAddMill => 'Add mill / party';
-
-  @override
-  String get paddyChooseFarmer => 'Choose farmer';
-
-  @override
-  String get paddyChooseMill => 'Choose mill / party';
-
-  @override
-  String get paddyNoFarmersYet => 'No farmers yet';
-
-  @override
-  String get paddyNoMillsYet => 'No mills or parties yet';
-
-  @override
-  String paddyFarmersCount(String count) {
-    return '$count farmers';
-  }
-
-  @override
-  String paddyMillsCount(String count) {
-    return '$count mills / parties';
-  }
-
-  @override
-  String get paddyMaund => 'maund';
+  String get shopTypePaddyExamples =>
+      'Buying and selling paddy and rice, by the maund and kilo';
 
   @override
   String get paddyKg => 'kg';
-
-  @override
-  String get paddyTon => 'ton';
 
   @override
   String paddyMaundKg(String maunds, String kg) {
@@ -10123,19 +10036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String paddyKgOnly(String kg) {
     return '$kg kg';
   }
-
-  @override
-  String get paddyMaundSetting => 'One maund';
-
-  @override
-  String get paddyMaundSettingHelp =>
-      'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.';
-
-  @override
-  String get paddyMaundSaved => 'Maund saved';
-
-  @override
-  String get paddyMaundInvalid => 'Type a number from 1 to 100';
 
   @override
   String get paddyWeighTitle => 'Weight and rate';
@@ -10188,218 +10088,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String paddyRateText(String rate) {
-    return '$rate / maund';
-  }
-
-  @override
   String get paddyAddWeight => 'Add the weight';
 
   @override
   String get paddyNothingLeft => 'Nothing is left of the weight after the cuts';
-
-  @override
-  String get paddyBuyTitle => 'Buy paddy';
-
-  @override
-  String get paddyAverageCost => 'Average cost per maund';
-
-  @override
-  String get paddyTrucks => 'Trucks';
-
-  @override
-  String get paddyNewTruck => 'Sell by truck';
-
-  @override
-  String get paddyTruck => 'Truck';
-
-  @override
-  String get paddyVariety => 'Variety';
-
-  @override
-  String get paddyChooseVariety => 'Choose variety';
-
-  @override
-  String paddyInStock(String weight) {
-    return 'In stock: $weight';
-  }
-
-  @override
-  String get paddyLoadedWeight => 'Loaded weight';
-
-  @override
-  String get paddyRate => 'Rate';
-
-  @override
-  String get paddyPerMaund => 'Per maund';
-
-  @override
-  String get paddyPerTon => 'Per ton';
-
-  @override
-  String paddyRateTonText(String rate) {
-    return '$rate / ton';
-  }
-
-  @override
-  String get paddyTruckNo => 'Truck number';
-
-  @override
-  String get paddyFare => 'Truck fare';
-
-  @override
-  String get paddyFareMine => 'I pay the fare';
-
-  @override
-  String get paddyFareMill => 'The mill pays the fare';
-
-  @override
-  String get paddyLabour => 'Labour cost';
-
-  @override
-  String get paddyCommissionRate => 'Commission per maund';
-
-  @override
-  String get paddyCommission => 'Broker commission';
-
-  @override
-  String get paddyReceivedNow => 'Received now';
-
-  @override
-  String get paddySaleAmount => 'Sale amount';
-
-  @override
-  String get paddyMillWeightTitle => 'Mill\'s weight';
-
-  @override
-  String get paddyMillWeighed => 'Mill weighed';
-
-  @override
-  String get paddyMillDeduct => 'Mill\'s cut';
-
-  @override
-  String get paddyMillPaysFor => 'Mill pays for';
-
-  @override
-  String get paddyShortWeight => 'Weight short';
-
-  @override
-  String get paddyEnterMillWeight => 'Enter the mill\'s weight';
-
-  @override
-  String get paddyClearMillWeight => 'Clear the mill\'s weight';
-
-  @override
-  String get paddyMillWeightHelp =>
-      'The mill pays for its weight less its cut. The memo\'s amount is set by it.';
-
-  @override
-  String get paddyMillNotYet =>
-      'The mill\'s weight is not in yet. The amount is by the loaded weight.';
-
-  @override
-  String get paddyMillWeightLine => 'Mill weight difference';
-
-  @override
-  String get paddyTruckProfit => 'Profit on this truck';
-
-  @override
-  String get paddyPaddyCost => 'Cost of the paddy';
-
-  @override
-  String get paddyTruckCosts => 'Truck\'s costs';
-
-  @override
-  String get paddyTruckSaved => 'Truck saved';
-
-  @override
-  String get paddyTruckUpdated => 'Truck updated';
-
-  @override
-  String get paddyNoTrucksYet => 'No trucks yet';
-
-  @override
-  String get paddyMemoCancelled => 'Memo cancelled';
-
-  @override
-  String get paddyTruckDetails => 'Truck details';
-
-  @override
-  String paddyTrucksCount(String count) {
-    return '$count trucks';
-  }
-
-  @override
-  String get paddyOpenMemo => 'Open the memo';
-
-  @override
-  String get paddyChooseMillFirst =>
-      'Choose the mill and the variety, then the weight and the rate';
-
-  @override
-  String get paddyFareNoted => 'Noted only: it does not come off the profit';
-
-  @override
-  String get paddyFareOff => 'Comes off this truck\'s profit';
-
-  @override
-  String get paddyRates => 'Today\'s rates';
-
-  @override
-  String get paddyBuyRate => 'Buying rate';
-
-  @override
-  String get paddySellRate => 'Selling rate';
-
-  @override
-  String get paddyRatesHelp =>
-      'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.';
-
-  @override
-  String get paddyRatesSaved => 'Rates saved';
-
-  @override
-  String paddyAvgCostShort(String amount) {
-    return 'Avg cost $amount';
-  }
-
-  @override
-  String get paddyDayBook => 'Paddy day book';
-
-  @override
-  String get paddyBought => 'Bought';
-
-  @override
-  String get paddySold => 'Sold';
-
-  @override
-  String paddyAvgRate(String rate) {
-    return 'avg $rate a maund';
-  }
-
-  @override
-  String get paddyMoneyNow => 'Money as it stands now';
-
-  @override
-  String get paddyOwedToFarmers => 'Owed to farmers';
-
-  @override
-  String get paddyMillsOwe => 'Mills owe';
-
-  @override
-  String get paddyDadonOut => 'Dadon with farmers';
-
-  @override
-  String get paddyMillsAdvance => 'Mills\' advance held';
-
-  @override
-  String get paddyByDay => 'Day by day';
-
-  @override
-  String get paddyNothingInRange => 'Nothing bought or sold in these days';
-
-  @override
-  String get paddyProfitByTruck => 'Profit by truck';
 
   @override
   String get duePaidQuestion => 'Did the money come?';
@@ -10435,16 +10127,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installmentSwitchHelp => 'The rest is paid a part at a time';
-
-  @override
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  ) {
-    return '$count installments × $each · $total in all ($extra more than cash)';
-  }
 
   @override
   String installmentCountRange(String max) {
@@ -10540,24 +10222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smsSaleWithDateNow =>
       'Tells them the total, what is left and the day they promised, now';
-
-  @override
-  String get paddyPayFarmer => 'Pay the farmer';
-
-  @override
-  String paddyOwedToFarmer(String amount) {
-    return '$amount will be owed to the farmer';
-  }
-
-  @override
-  String paddyAddFarmerForDue(String amount) {
-    return '$amount will be owed (choose a farmer to track it)';
-  }
-
-  @override
-  String paddyChangeBack(String amount) {
-    return '$amount back from the farmer';
-  }
 
   @override
   String installmentLast(String amount) {
@@ -10697,16 +10361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featPlan => 'What each plan has, and buying SMS';
 
   @override
-  String get featPaddyTrucks =>
-      'Trucks to the mill, the mill\'s weight and the profit';
-
-  @override
-  String get featPaddyRates => 'Today\'s buying and selling rates';
-
-  @override
-  String get featPaddyDayBook => 'Maunds bought and sold each day';
-
-  @override
   String profitPer100(String amount) {
     return '$amount taka in every 100';
   }
@@ -10716,4 +10370,576 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreFigures => 'More figures';
+
+  @override
+  String get priceFor => 'Price is for one';
+
+  @override
+  String equalsPerUnit(String price, String unit) {
+    return '= $price per $unit';
+  }
+
+  @override
+  String get installmentOver => 'Paid off in';
+
+  @override
+  String get installmentHowOften => 'An installment every';
+
+  @override
+  String monthsCount(String count) {
+    return '$count months';
+  }
+
+  @override
+  String get oneMonth => '1 month';
+
+  @override
+  String yearsCount(String count) {
+    return '$count years';
+  }
+
+  @override
+  String get oneYear => '1 year';
+
+  @override
+  String everyNDays(String days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String installmentEachN(String amount, String days) {
+    return '$amount every $days days';
+  }
+
+  @override
+  String installmentSum(String count, String each) {
+    return '$count installments × $each';
+  }
+
+  @override
+  String installmentLastDay(String date) {
+    return 'last one on $date';
+  }
+
+  @override
+  String installmentTotal(String total) {
+    return '$total in all';
+  }
+
+  @override
+  String installmentTotalMore(String total, String extra) {
+    return '$total in all, $extra more than cash';
+  }
+
+  @override
+  String get installmentSettingsTitle => 'Installment settings';
+
+  @override
+  String get installmentSettingsHint => 'How often, and over how long';
+
+  @override
+  String get installmentKindsHelp =>
+      'The ones that are on are offered when you sell on installments. Plans already running do not change.';
+
+  @override
+  String get installmentAddKind => 'Add your own';
+
+  @override
+  String get installmentAddKindHelp =>
+      'How many days apart? 10 or 15, for example.';
+
+  @override
+  String get installmentDaysLabel => 'Days between installments';
+
+  @override
+  String installmentDaysRange(String min, String max) {
+    return 'Between $min and $max days';
+  }
+
+  @override
+  String get installmentKindTaken => 'That one is already in the list';
+
+  @override
+  String get installmentKeepOne => 'Keep at least one on';
+
+  @override
+  String get installmentMonthsHelp =>
+      'Pick one of these when selling, and how many installments and how much each is worked out for you.';
+
+  @override
+  String get installmentReminderRow => 'SMS to remind them of an installment';
+
+  @override
+  String get installmentOther => 'Other';
+
+  @override
+  String get smsEventSaleInstallment => 'Sale on installments';
+
+  @override
+  String get smsPlaceholderPayDate => 'Pay date';
+
+  @override
+  String get smsPlaceholderCount => 'Installments left';
+
+  @override
+  String get smsPlaceholderEach => 'Installment amount';
+
+  @override
+  String get navPurchases => 'Purchases';
+
+  @override
+  String get payCustomer => 'Pay the customer';
+
+  @override
+  String owedToCustomer(String amount) {
+    return '$amount will be owed to the customer';
+  }
+
+  @override
+  String changeBackFromCustomer(String amount) {
+    return '$amount back from the customer';
+  }
+
+  @override
+  String get tapToChooseSupplier => 'Tap to choose a supplier';
+
+  @override
+  String get homeTilesTitle => 'Arrange Home\'s buttons';
+
+  @override
+  String get homeTilesHint => 'Which ones show, and in what order';
+
+  @override
+  String get homeTilesHelp =>
+      'Drag by the handle on the right to move one. Changes this phone only.';
+
+  @override
+  String get homeTilesReset => 'Reset';
+
+  @override
+  String get homeTilesMore => 'More you can add';
+
+  @override
+  String get homeTilesMove => 'Move';
+
+  @override
+  String get homeTilesKeepOne => 'Keep at least one button';
+
+  @override
+  String get billPartiesTitle => 'Whose list opens first';
+
+  @override
+  String get billPartiesHint =>
+      'Either can be picked while selling or buying, from the switch at the top. This is only where it starts.';
+
+  @override
+  String get billPartySale => 'On a new sale';
+
+  @override
+  String get billPartyPurchase => 'On a new purchase';
+
+  @override
+  String get findSettingOrFeature => 'Find a setting or a feature';
+
+  @override
+  String noSettingOrFeature(String query) {
+    return 'No setting or feature called \"$query\"';
+  }
+
+  @override
+  String get foundSetting => 'Setting';
+
+  @override
+  String get foundFeature => 'Feature';
+
+  @override
+  String get helpAppLock =>
+      'Opening the app needs a PIN or a fingerprint, so nobody else holding your phone can see the shop\'s accounts.';
+
+  @override
+  String get helpHideCost =>
+      'Cost prices and profit stay out of sight on this phone. Useful when a customer can see your screen. Other phones are not affected.';
+
+  @override
+  String get helpAppearance =>
+      'Choose whether the app is light or dark. \"System\" follows your phone. Dark is easier on the eyes at night.';
+
+  @override
+  String get helpLanguage =>
+      'Whether the app itself reads in Bangla or English, on this phone only. Memos and SMS have their own language settings.';
+
+  @override
+  String get helpInvoiceFormat =>
+      'The size a memo is printed or shared in from this phone: A4, A5 or a receipt roll. \"Ask every time\" lets you pick each time.';
+
+  @override
+  String get helpBeepOnScan =>
+      'Plays a short sound when a barcode or serial is read, so you know it worked without looking at the screen.';
+
+  @override
+  String get helpVibrateOnScan =>
+      'The phone buzzes when a barcode is read. Handy in a noisy shop.';
+
+  @override
+  String get helpAutoZoomOnScan =>
+      'The camera zooms in and out by itself to read a small or far barcode, so you need not move the phone.';
+
+  @override
+  String get helpVoiceInputSetting =>
+      'Shows a mic button in search and name boxes. Say it instead of typing it.';
+
+  @override
+  String get helpSyncCatalogNow =>
+      'Brings the latest list of products to this phone now. Press it when someone changed an item or a price and it does not show here yet.';
+
+  @override
+  String get helpUpdateCheck =>
+      'Looks for a newer version of the app and lets you get it here. Updating never removes your data.';
+
+  @override
+  String get helpHomeTilesTitle =>
+      'Choose which buttons Home shows and in what order. Put what you use most first. Changes this phone only.';
+
+  @override
+  String get helpBluetoothPrinter =>
+      'Pair a Bluetooth receipt printer once, and memos print with one tap after a sale.';
+
+  @override
+  String get helpPrinterAutoPrint =>
+      'A copy prints by itself as soon as a sale is saved. Turn it on if every customer gets a memo.';
+
+  @override
+  String get helpName =>
+      'Your name. Others in the shop see it on the memos and entries you make.';
+
+  @override
+  String get helpMobileNumber =>
+      'The number you sign in with. Changing it sends a code to the new number to check it.';
+
+  @override
+  String get helpPasswordLabel =>
+      'Lets you sign in with a password instead of waiting for a code. Never share it.';
+
+  @override
+  String get helpSignedInDevices =>
+      'Every phone and computer your account is open on. If you lose a phone or see one you do not know, sign it out here.';
+
+  @override
+  String get helpEmail =>
+      'An email address, for sending memos and statements and for getting in touch.';
+
+  @override
+  String get helpBillPartiesTitle =>
+      'Whose list opens first on a new sale or purchase: customers or suppliers. Put first the ones you deal with most. The switch at the top of the bill picks the other at any time.';
+
+  @override
+  String get helpPartyFieldFatherName =>
+      'A box for the father\'s name. It tells apart people who share a name.';
+
+  @override
+  String get helpPartyFieldNid =>
+      'The national ID number. Worth keeping before you sell on credit or installments. Only the owner sees the whole number.';
+
+  @override
+  String get helpPartyFieldNidPhoto =>
+      'Photos of both sides of the national ID. They are private; only the owner can open them.';
+
+  @override
+  String get helpPartyFieldGuarantor =>
+      'The person to turn to if the customer does not pay: their name and mobile. Useful for large dues and installments.';
+
+  @override
+  String get helpPartyFieldOtherPapers =>
+      'A place for agreements, cheque photos and other papers. They are private; only the owner can open them.';
+
+  @override
+  String get helpInstallmentHowOften =>
+      'How often a customer pays: daily, weekly, monthly or every so many days of your own. The ones that are on are offered when you sell.';
+
+  @override
+  String get helpInstallmentOver =>
+      'Over how many months the whole amount is paid. Pick one when selling and the app works out how many installments and how much each.';
+
+  @override
+  String get helpSerialNumberTracking =>
+      'Keeps each piece\'s own serial or IMEI, so you can find later which one went to whom and when. For phones, fridges, TVs and the like.';
+
+  @override
+  String get helpMrp =>
+      'A box for the price printed on the pack. When you sell below it, the customer sees what they save.';
+
+  @override
+  String get helpWholesalePrice =>
+      'Keeps a wholesale price beside the retail one, and from how many it applies. Turn it on if you sell cheaper in bulk.';
+
+  @override
+  String get helpTaxRate =>
+      'A box to note an item\'s VAT or tax rate. It is only a note; it is not added to the bill by itself.';
+
+  @override
+  String get helpDescription =>
+      'A box for a few words about an item: model, size, what it is made of. Leave it off to keep the form short.';
+
+  @override
+  String get helpCategory =>
+      'Groups items, such as rice, oil and soap. It makes a long list easier to search and shows what each group sells.';
+
+  @override
+  String get helpEnableWarranty =>
+      'The app remembers how long each thing you sold is covered, and follows it when it comes back for service. For electronics shops.';
+
+  @override
+  String get helpPrintWarrantyOnInvoice =>
+      'Prints how long the warranty is and when it ends under the item on the memo, so no separate card is needed.';
+
+  @override
+  String get helpMemoDesign =>
+      'Pick how your memo looks from the ready designs made for your kind of shop.';
+
+  @override
+  String get helpMemoInk =>
+      'The colour of the memo\'s lines and headings. Match it to your signboard or pad.';
+
+  @override
+  String get helpMemoLanguage =>
+      'Whether memos print in Bangla or English. The app\'s own language does not change.';
+
+  @override
+  String get helpInvoicePaper =>
+      'The paper a memo prints on: A4, A5 or a receipt roll. Pick what is in your printer, or the text is cut off or comes out small.';
+
+  @override
+  String get helpInvoiceDocumentName =>
+      'What the top of the memo is called, such as memo, bill or invoice.';
+
+  @override
+  String get helpMemoShowLogo =>
+      'Prints your logo at the top of the memo, so customers remember the shop.';
+
+  @override
+  String get helpShowContactIconsLabel =>
+      'Small marks beside your numbers (phone, WhatsApp, bKash), so a customer sees at a glance which is which.';
+
+  @override
+  String get helpShowCustomerPhoneLabel =>
+      'Prints the customer\'s mobile number under their name, so you can reach them from the memo.';
+
+  @override
+  String get helpShowCustomerAddressLabel =>
+      'Prints the customer\'s address on the memo. Useful when you deliver.';
+
+  @override
+  String get helpShowInvoiceBarcode =>
+      'Puts a barcode on the memo. Scan it when the customer comes back and that sale opens, ready for a return or exchange.';
+
+  @override
+  String get helpShowVerifyQrLabel =>
+      'Puts a QR on the memo. A customer scans it to see whether the memo is genuine, which stops forged ones.';
+
+  @override
+  String get helpShowAmountInWordsLabel =>
+      'Writes the total in words as well as figures, so nobody can alter the figure later.';
+
+  @override
+  String get helpShowPaidStamp =>
+      'A light \"Paid\" or \"Due\" stamp behind the memo, so it is clear at a glance whether it was paid.';
+
+  @override
+  String get helpShowSignatureLines =>
+      'Leaves room at the bottom for the seller and the buyer to sign. Good proof for credit and large sales.';
+
+  @override
+  String get helpShowTotalQuantityLabel =>
+      'Prints how many pieces went in all, which makes counting the goods easy.';
+
+  @override
+  String get helpInvoiceTermsLabel =>
+      'Your shop\'s rules, such as \"Exchange within 7 days\". Printed at the bottom of every memo.';
+
+  @override
+  String get helpInvoiceFooterLabel =>
+      'A short line at the very end of the memo, such as \"Thank you, come again\".';
+
+  @override
+  String get helpSmsEnabledLabel =>
+      'The main switch for texting customers. Off, the shop sends none, whatever the switches below say.';
+
+  @override
+  String get helpSmsDefaultLanguage =>
+      'The language customers are texted in. A Bangla SMS holds fewer letters, so a long one can cost two.';
+
+  @override
+  String get helpSmsEventDueReminder =>
+      'Lets you text someone who owes you, from their page, with one tap.';
+
+  @override
+  String get helpSmsEventSaleDue =>
+      'After a sale on credit or installments, tells the customer the total, what they paid and what is left, with the next installment\'s date if there is one.';
+
+  @override
+  String get helpSmsEventSalePaid =>
+      'Offers a receipt by SMS when a customer pays in full. Each one costs an SMS.';
+
+  @override
+  String get helpSmsEventDueToday =>
+      'Texts the customer by itself on the day they promised to pay. Once for each bill.';
+
+  @override
+  String get helpSmsEventPayment =>
+      'After you take money, offers to text the customer how much you received and what is left.';
+
+  @override
+  String get helpSmsEventInstallment =>
+      'Reminds the customer by itself the day before an installment, and again if they miss it, so you need not call.';
+
+  @override
+  String get helpNotificationsPushToggle =>
+      'Important news reaches this phone even when the app is closed. Off, it shows only under the bell in the app.';
+
+  @override
+  String get helpNotifKindPaymentReminder =>
+      'Reminds you whose payment or installment is due today.';
+
+  @override
+  String get helpNotifKindPaymentReceived =>
+      'Tells you when someone in the shop takes a payment, even if you are not there.';
+
+  @override
+  String get helpNotifKindLowStock =>
+      'Tells you when an item is running out, in time to order more.';
+
+  @override
+  String get helpNotifKindDailyReport =>
+      'A short summary of the day\'s sales and money, at the end of each day.';
+
+  @override
+  String get helpNotifKindWeeklyReport =>
+      'A short summary of the week\'s sales and money.';
+
+  @override
+  String get helpNotifKindMonthlyReport =>
+      'A short summary of the month\'s sales and money.';
+
+  @override
+  String get helpNotifKindWarranty =>
+      'News of things sent for service: what is back and what is still waiting.';
+
+  @override
+  String get helpLowStockDelayTitle =>
+      'Waits this many minutes after an item runs low before telling you, so stock you are just adding raises no alarm.';
+
+  @override
+  String get helpNotificationsQuietToggle =>
+      'Keeps the phone silent at night, or in the hours you set. News of a payment still comes.';
+
+  @override
+  String get helpModuleSerial =>
+      'Buy and sell phones, TVs and fridges one by one by IMEI or serial. Enter a number to see who has it and whether it is under warranty.';
+
+  @override
+  String get helpModuleWarranty =>
+      'When each warranty ends and where a returned item is now, in one place.';
+
+  @override
+  String get helpModuleMrp =>
+      'Keeps the price printed on the pack apart, so the discount shows. For pharmacies and groceries.';
+
+  @override
+  String get helpModuleVariants =>
+      'Counts each colour, size or model of a product apart, such as how many red shirts in M. For clothes and shoes.';
+
+  @override
+  String get helpModulePhotoSearch =>
+      'Forgot the name? Take a photo and the app finds the product. The product needs a picture first.';
+
+  @override
+  String get helpModuleDualUnit =>
+      'Buy and sell one product in two units, such as box and piece or maund and kilo. Buy a box, sell pieces, and the stock works itself out.';
+
+  @override
+  String get helpModuleShopLoan =>
+      'Keeps the loans you took for the shop from a bank, an NGO or a person, and reminds you when each instalment is due.';
+
+  @override
+  String get helpModuleSalary =>
+      'Staff salaries, advances and leave. At month end you see what each is owed.';
+
+  @override
+  String get helpModuleOnlineStore =>
+      'Shows your products online and takes orders from there. For a shop with its own website.';
+
+  @override
+  String get helpModuleApiKeys =>
+      'A key that lets your website or other software read the shop\'s data. Leave it off unless a developer asks for it.';
+
+  @override
+  String get helpModuleCustomRoles =>
+      'Decides what each staff member may see and do, such as who cannot see cost prices. For shops with more people.';
+
+  @override
+  String get helpModuleBatch =>
+      'Notes the batch number of each lot you buy and sells the oldest first. If a medicine is recalled you can find the batch.';
+
+  @override
+  String get helpModuleExpiry =>
+      'Keep expiry dates and Home warns you 90 days ahead; expired goods show red when you sell.';
+
+  @override
+  String get helpModuleGeneric =>
+      'Keeps a medicine\'s generic name. When one brand is out, it shows the others with the same generic.';
+
+  @override
+  String get helpModuleShelf =>
+      'Notes which shelf an item is on, such as A-3, so even a new helper finds it.';
+
+  @override
+  String get helpModuleLoose =>
+      'Sell rice, lentils and sugar by weight or by taka. Enter \"50 taka of sugar\" and the app works out the grams.';
+
+  @override
+  String get helpModuleQuickSale =>
+      'Puts your 3 best sellers on the sale page as buttons; one tap adds one to the bill. Hold one to keep it there.';
+
+  @override
+  String get helpModuleDailyPrice =>
+      'Sets today\'s sale prices on one page for goods whose price moves daily: rod, cement, paddy and rice.';
+
+  @override
+  String get helpModuleChallan =>
+      'Prints a delivery challan without prices, with the vehicle and driver, and keeps the lorry fare.';
+
+  @override
+  String get helpModuleSiteDue =>
+      'When one customer takes goods to several sites, shows what is due for each. For working with contractors.';
+
+  @override
+  String get helpModuleEmi =>
+      'Take part now and the rest in daily, weekly or monthly installments. The app tells you whose is due and who missed one.';
+
+  @override
+  String get helpModuleBarcodeLabel =>
+      'Prints labels with the name, price and barcode to stick on your goods. Scan them later to add to a bill.';
+
+  @override
+  String get whatIsThis => 'What is this?';
+
+  @override
+  String get contactsTitle => 'From the phone\'s contacts';
+
+  @override
+  String get contactsRefused =>
+      'The app may not see your contacts. Allow it in the phone\'s settings, or type the number.';
+
+  @override
+  String contactsNobody(String name) {
+    return 'Nobody called \"$name\" in your contacts. Everyone is below:';
+  }
+
+  @override
+  String get contactsEmpty => 'No contacts on this phone';
+
+  @override
+  String switchToUnit(String unit) {
+    return 'Switch to $unit';
+  }
 }

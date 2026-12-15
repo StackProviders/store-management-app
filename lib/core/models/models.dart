@@ -1,3 +1,4 @@
+import '../installment_terms.dart';
 import '../shop_types.dart';
 import '../utils/json.dart';
 import '../utils/money.dart';
@@ -836,16 +837,21 @@ class StoreContext {
     this.shopProfile,
     this.modules,
     this.partySettings,
+    this.billParties,
+    this.installmentSettings,
     this.paddyMaundKg,
   });
 
   final String id;
   final String name;
 
-  /// A paddy and rice shop (docs/SHOP_TYPES.md): farmers and mills, weights
-  /// in maunds and kilos, sales by the truck. Every paddy page and field
-  /// shows only while this is true.
+  /// A paddy and rice shop (docs/SHOP_TYPES.md): its products are priced by
+  /// the maund and counted in kilos, and it buys first ([buysFirst]).
   bool get isPaddy => shopProfile?.type == ShopTypeId.paddy;
+
+  /// Buying is this shop's everyday work: Purchases has the tab Sales has
+  /// elsewhere, and the big button buys (NEXT_TASKS ২৯).
+  bool get buysFirst => isPaddy && can('purchase', 'read');
 
   /// Kilos in this paddy shop's maund (API_CONTRACT 3.7); null in any other
   /// shop. Read it through [maundKg].
@@ -856,6 +862,21 @@ class StoreContext {
   /// (API_CONTRACT 3.4). Null from a server that predates them, where the
   /// party form and page show none.
   final PartySettings? partySettings;
+
+  /// Whose list a new sale and a new purchase open on (API_CONTRACT 3.8),
+  /// `customer` or `supplier`. Null from a server that predates it, which
+  /// still takes either kind of party on either bill.
+  final ({String sale, String purchase})? billParties;
+
+  /// Whose list a new sale opens on.
+  String get saleParty => billParties?.sale ?? 'customer';
+
+  /// Whose list a new purchase opens on. A godown has no customers.
+  String get purchaseParty => isGodown ? 'supplier' : billParties?.purchase ?? 'supplier';
+
+  /// The installments the till offers (API_CONTRACT 3.5). Null from a server
+  /// that predates them, which takes only daily, weekly and monthly.
+  final InstallmentSettings? installmentSettings;
 
   /// The kind of shop. Null until the owner picks one (a store from before
   /// types: API_CONTRACT 3.3), which Home asks once.
@@ -966,6 +987,10 @@ class StoreContext {
       shopProfile: ShopProfile.fromJson(json['shopProfile']),
       modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
       partySettings: json.objOrNull('partySettings') == null ? null : PartySettings.fromJson(json.obj('partySettings')),
+      billParties: json.objOrNull('billParties') == null
+          ? null
+          : (sale: json.obj('billParties').str('sale', 'customer'), purchase: json.obj('billParties').str('purchase', 'supplier')),
+      installmentSettings: json.objOrNull('installmentSettings') == null ? null : InstallmentSettings.fromJson(json.obj('installmentSettings')),
       paddyMaundKg: json.objOrNull('paddy') == null ? null : json.obj('paddy').qty('maundKg', 40),
     );
   }
@@ -1204,7 +1229,6 @@ class Item {
     this.genericName,
     this.shelf,
     this.emiAllowed = false,
-    this.buyRate,
     this.customFields,
     this.openingStock = 0,
     this.categories = const [],
@@ -1260,9 +1284,6 @@ class Item {
   /// Sold on installments too (NEXT_TASKS ১৮): the till offers them when the
   /// bill has one.
   final bool emiAllowed;
-  /// A paddy shop's buying rate for today, per maund (API_CONTRACT 3.7): what
-  /// a new purchase starts at. Null on every other item.
-  final Money? buyRate;
   final Json? customFields;
   final Qty openingStock;
   final List<Category> categories;
@@ -1418,7 +1439,6 @@ class Item {
       genericName: json.strOrNull('genericName'),
       shelf: json.strOrNull('shelf'),
       emiAllowed: json.boolean('emiAllowed'),
-      buyRate: json.moneyOrNull('buyRate'),
       customFields: json.objOrNull('customFields'),
       openingStock: json.qty('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
@@ -1461,7 +1481,6 @@ class Item {
         'genericName': genericName,
         'shelf': shelf,
         'emiAllowed': emiAllowed,
-        if (buyRate != null) 'buyRate': buyRate,
         'customFields': customFields,
         'variantFields': variantFields,
         'variants': variants.map((v) => v.toJson()).toList(),
@@ -1482,6 +1501,7 @@ class Party {
     this.updatedAt,
     this.extra = PartyExtra.empty,
     this.originStoreId,
+    this.bothWays = false,
   });
 
   final String id;
@@ -1506,6 +1526,14 @@ class Party {
   bool get isShared => originStoreId != null;
 
   bool get isCustomer => type == 'customer';
+
+  /// A customer the shop also buys from, or a supplier it also sells to
+  /// (API_CONTRACT 3.8). One [balance] holds both.
+  final bool bothWays;
+
+  /// The next money between them comes to the shop: the usual way for a
+  /// customer. With someone on both sides the balance says which.
+  bool get paysShop => bothWays && balance != 0 ? balance > 0 : isCustomer;
 
   /// What is outstanding the usual way round: what a customer owes the shop,
   /// or what the shop owes a supplier. Below zero it is an advance (the
@@ -1540,6 +1568,7 @@ class Party {
       updatedAt: json.date('updatedAt'),
       extra: json.objOrNull('extra') == null ? PartyExtra.empty : PartyExtra.fromJson(json.obj('extra')),
       originStoreId: json.strOrNull('originStoreId'),
+      bothWays: json.boolean('bothWays'),
     );
   }
 
@@ -1553,6 +1582,7 @@ class Party {
         'balance': balance,
         'contactInfo': {'phone': phone, 'email': email, 'address': address},
         'originStoreId': ?originStoreId,
+        if (bothWays) 'bothWays': true,
       };
 }
 
@@ -2748,6 +2778,7 @@ class SmsSettings {
   static String base(String kind) => switch (kind) {
         'sale_due' => 'saleDue',
         'sale_due_dated' => 'saleDueDated',
+        'sale_installment' => 'saleInstallment',
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
@@ -2757,11 +2788,11 @@ class SmsSettings {
 
   /// The switch a kind answers to.
   ///
-  /// A sale left unpaid has two wordings — with and without a promised
-  /// payment date — but it is one moment in the shop's day, so it has one
+  /// A sale left unpaid has three wordings (with or without a promised
+  /// payment date, or on installments) but it is one moment in the shop's day, so it has one
   /// switch (server: `eventKey` in `lib/zod-schema/sms-settings-schema.ts`).
   static String eventOf(String kind) => switch (kind) {
-        'sale_due' || 'sale_due_dated' => 'saleDue',
+        'sale_due' || 'sale_due_dated' || 'sale_installment' => 'saleDue',
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
@@ -2809,8 +2840,9 @@ class SmsSettings {
       placeholders: {for (final e in rawPlaceholders.entries) e.key: rawPlaceholders.strList(e.key)},
       kinds: [
         ...(kinds.isEmpty ? smsKinds : kinds),
-        // Left out of `kinds` for the apps that did not know it (API_CONTRACT §15).
-        if (rawPlaceholders.containsKey('installment_due') && !kinds.contains('installment_due')) 'installment_due',
+        // Left out of `kinds` for the apps that did not know them (API_CONTRACT §15).
+        for (final kind in const ['sale_installment', 'installment_due'])
+          if (rawPlaceholders.containsKey(kind) && !kinds.contains(kind)) kind,
       ],
       templateMaxLength: json.integer('templateMaxLength', 480),
     );

@@ -1522,14 +1522,6 @@
       }
     }
   },
-  "unitLabel": "Unit: {unit}",
-  "@unitLabel": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "typeIn": "Type",
   "lineTotal": "Line total {amount}",
   "@lineTotal": {
@@ -5059,7 +5051,7 @@
   "moduleLoose": "Loose goods",
   "moduleLooseDesc": "Sell by taka, or 250 g / 500 g / 1 kg in one tap.",
   "moduleQuickSale": "Quick sale",
-  "moduleQuickSaleDesc": "Buttons for the 12 best sellers on the sale page; long-press to pin.",
+  "moduleQuickSaleDesc": "Buttons for the 3 best sellers on the sale page; long-press to pin.",
   "moduleDailyPrice": "Today's price",
   "moduleDailyPriceDesc": "Set today's prices on one page, with yesterday's beside each and the history.",
   "tileExpiry": "Expiry",
@@ -5133,8 +5125,6 @@
   "firstInstallment": "First: {date}",
   "@firstInstallment": {"placeholders": {"date": {"type": "String"}}},
   "serviceChargeOptional": "Extra on installments (optional)",
-  "installmentPreview": "{months} installments × {monthly} · {total} in all",
-  "@installmentPreview": {"placeholders": {"months": {"type": "String"}, "monthly": {"type": "String"}, "total": {"type": "String"}}},
   "startInstallments": "Start installments",
   "installmentsStarted": "Installments started",
   "warnNoNid": "The customer has no NID number",
@@ -5155,9 +5145,6 @@
   "labelsA4": "A4 sheet",
   "labelsBluetooth": "Label printer",
   "smsReminder": "SMS",
-  "simpleMode": "Simple mode",
-  "simpleModeOnHint": "Only selling, dues, buying stock, expenses and today's figures show on this phone.",
-  "simpleModeOffHint": "Everything shows. Turn on to keep only the daily work.",
   "setupStepItems": "Add your products",
   "setupStepSale": "Make the first sale",
   "setupStepStaff": "Add a staff member",
@@ -5384,42 +5371,8 @@
   "paidFromAdvanceLabel": "Paid from the advance",
   "loginTagline": "Your whole shop in one place",
   "shopTypePaddy": "Paddy & rice",
-  "shopTypePaddyExamples": "Buy paddy from farmers, sell to mills",
-  "modulePaddyRice": "Rice too",
-  "modulePaddyRiceDesc": "Keep rice varieties beside the paddy. The ready-made list offers rice as well.",
-  "modulePaddyCommission": "Broker commission",
-  "modulePaddyCommissionDesc": "Note the broker's or arot's commission per maund on a truck. It comes off that truck's profit.",
-  "modulePaddyPercent": "Cut by percent",
-  "modulePaddyPercentDesc": "When buying, take a percentage off the weight as well as kilos per maund.",
-  "paddyFarmer": "Farmer",
-  "paddyFarmers": "Farmers",
-  "paddyMill": "Mill / party",
-  "paddyMills": "Mills / parties",
-  "paddyAddFarmer": "Add farmer",
-  "paddyAddMill": "Add mill / party",
-  "paddyChooseFarmer": "Choose farmer",
-  "paddyChooseMill": "Choose mill / party",
-  "paddyNoFarmersYet": "No farmers yet",
-  "paddyNoMillsYet": "No mills or parties yet",
-  "paddyFarmersCount": "{count} farmers",
-  "@paddyFarmersCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyMillsCount": "{count} mills / parties",
-  "@paddyMillsCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyMaund": "maund",
+  "shopTypePaddyExamples": "Buying and selling paddy and rice, by the maund and kilo",
   "paddyKg": "kg",
-  "paddyTon": "ton",
   "paddyMaundKg": "{maunds} maund {kg} kg",
   "@paddyMaundKg": {
     "placeholders": {
@@ -5447,10 +5400,6 @@
       }
     }
   },
-  "paddyMaundSetting": "One maund",
-  "paddyMaundSettingHelp": "How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.",
-  "paddyMaundSaved": "Maund saved",
-  "paddyMaundInvalid": "Type a number from 1 to 100",
   "paddyWeighTitle": "Weight and rate",
   "paddyGrossWeight": "Gross weight",
   "paddyBags": "Bags",
@@ -5493,114 +5442,8 @@
       }
     }
   },
-  "paddyRateText": "{rate} / maund",
-  "@paddyRateText": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
   "paddyAddWeight": "Add the weight",
   "paddyNothingLeft": "Nothing is left of the weight after the cuts",
-  "paddyBuyTitle": "Buy paddy",
-  "paddyAverageCost": "Average cost per maund",
-  "paddyTrucks": "Trucks",
-  "paddyNewTruck": "Sell by truck",
-  "paddyTruck": "Truck",
-  "paddyVariety": "Variety",
-  "paddyChooseVariety": "Choose variety",
-  "paddyInStock": "In stock: {weight}",
-  "@paddyInStock": {
-    "placeholders": {
-      "weight": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyLoadedWeight": "Loaded weight",
-  "paddyRate": "Rate",
-  "paddyPerMaund": "Per maund",
-  "paddyPerTon": "Per ton",
-  "paddyRateTonText": "{rate} / ton",
-  "@paddyRateTonText": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyTruckNo": "Truck number",
-  "paddyFare": "Truck fare",
-  "paddyFareMine": "I pay the fare",
-  "paddyFareMill": "The mill pays the fare",
-  "paddyLabour": "Labour cost",
-  "paddyCommissionRate": "Commission per maund",
-  "paddyCommission": "Broker commission",
-  "paddyReceivedNow": "Received now",
-  "paddySaleAmount": "Sale amount",
-  "paddyMillWeightTitle": "Mill's weight",
-  "paddyMillWeighed": "Mill weighed",
-  "paddyMillDeduct": "Mill's cut",
-  "paddyMillPaysFor": "Mill pays for",
-  "paddyShortWeight": "Weight short",
-  "paddyEnterMillWeight": "Enter the mill's weight",
-  "paddyClearMillWeight": "Clear the mill's weight",
-  "paddyMillWeightHelp": "The mill pays for its weight less its cut. The memo's amount is set by it.",
-  "paddyMillNotYet": "The mill's weight is not in yet. The amount is by the loaded weight.",
-  "paddyMillWeightLine": "Mill weight difference",
-  "paddyTruckProfit": "Profit on this truck",
-  "paddyPaddyCost": "Cost of the paddy",
-  "paddyTruckCosts": "Truck's costs",
-  "paddyTruckSaved": "Truck saved",
-  "paddyTruckUpdated": "Truck updated",
-  "paddyNoTrucksYet": "No trucks yet",
-  "paddyMemoCancelled": "Memo cancelled",
-  "paddyTruckDetails": "Truck details",
-  "paddyTrucksCount": "{count} trucks",
-  "@paddyTrucksCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyOpenMemo": "Open the memo",
-  "paddyChooseMillFirst": "Choose the mill and the variety, then the weight and the rate",
-  "paddyFareNoted": "Noted only: it does not come off the profit",
-  "paddyFareOff": "Comes off this truck's profit",
-  "paddyRates": "Today's rates",
-  "paddyBuyRate": "Buying rate",
-  "paddySellRate": "Selling rate",
-  "paddyRatesHelp": "Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.",
-  "paddyRatesSaved": "Rates saved",
-  "paddyAvgCostShort": "Avg cost {amount}",
-  "@paddyAvgCostShort": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyDayBook": "Paddy day book",
-  "paddyBought": "Bought",
-  "paddySold": "Sold",
-  "paddyAvgRate": "avg {rate} a maund",
-  "@paddyAvgRate": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      }
-    }
-  },
-  "paddyMoneyNow": "Money as it stands now",
-  "paddyOwedToFarmers": "Owed to farmers",
-  "paddyMillsOwe": "Mills owe",
-  "paddyDadonOut": "Dadon with farmers",
-  "paddyMillsAdvance": "Mills' advance held",
-  "paddyByDay": "Day by day",
-  "paddyNothingInRange": "Nothing bought or sold in these days",
-  "paddyProfitByTruck": "Profit by truck",
   "duePaidQuestion": "Did the money come?",
   "duePaidFull": "Got {amount}",
   "@duePaidFull": {
@@ -5617,8 +5460,6 @@
   "buySms": "Buy SMS",
   "installmentSwitch": "On installments",
   "installmentSwitchHelp": "The rest is paid a part at a time",
-  "installmentLineMore": "{count} installments × {each} · {total} in all ({extra} more than cash)",
-  "@installmentLineMore": {"placeholders": {"count": {"type": "String"}, "each": {"type": "String"}, "total": {"type": "String"}, "extra": {"type": "String"}}},
   "installmentCountRange": "Between 1 and {max} installments",
   "@installmentCountRange": {"placeholders": {"max": {"type": "String"}}},
   "itemEmiAllowed": "Can be sold on installments",
@@ -5652,25 +5493,6 @@
   "memoMadeWithTitle": "Line at the memo's foot",
   "lowStockNightly": "Once a day, at night",
   "smsSaleWithDateNow": "Tells them the total, what is left and the day they promised, now",
-  "paddyPayFarmer": "Pay the farmer",
-  "paddyOwedToFarmer": "{amount} will be owed to the farmer",
-  "@paddyOwedToFarmer": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "paddyAddFarmerForDue": "{amount} will be owed (choose a farmer to track it)",
-  "@paddyAddFarmerForDue": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "paddyChangeBack": "{amount} back from the farmer",
-  "@paddyChangeBack": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
   "installmentLast": "the last one {amount}",
   "@installmentLast": {
     "description": "After the line of an installment sale's terms, when the last installment is smaller than the others",
@@ -5779,9 +5601,6 @@
   "featPrinter": "Pair a Bluetooth printer, print by itself after a sale",
   "featMembers": "Let staff into the shop with their own number",
   "featPlan": "What each plan has, and buying SMS",
-  "featPaddyTrucks": "Trucks to the mill, the mill's weight and the profit",
-  "featPaddyRates": "Today's buying and selling rates",
-  "featPaddyDayBook": "Maunds bought and sold each day",
   "profitPer100": "{amount} taka in every 100",
   "@profitPer100": {
     "description": "Under Profit in Reports: how much of every 100 taka sold is profit",
@@ -5798,5 +5617,297 @@
   "moreFigures": "More figures",
   "@moreFigures": {
     "description": "Opens the rest of the figures in Reports"
+  },
+  "priceFor": "Price is for one",
+  "@priceFor": {
+    "description": "Beside a switch between the two units on the item form: which unit the prices typed are for"
+  },
+  "equalsPerUnit": "= {price} per {unit}",
+  "@equalsPerUnit": {
+    "description": "Under a price typed per one unit: what it comes to per the other",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentOver": "Paid off in",
+  "installmentHowOften": "An installment every",
+  "monthsCount": "{count} months",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMonth": "1 month",
+  "yearsCount": "{count} years",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "oneYear": "1 year",
+  "everyNDays": "Every {days} days",
+  "@everyNDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentEachN": "{amount} every {days} days",
+  "@installmentEachN": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentSum": "{count} installments × {each}",
+  "@installmentSum": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "each": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentLastDay": "last one on {date}",
+  "@installmentLastDay": {
+    "description": "After how often: \"Monthly · last one on 15 Jun 2027\"",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentTotal": "{total} in all",
+  "@installmentTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentTotalMore": "{total} in all, {extra} more than cash",
+  "@installmentTotalMore": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentSettingsTitle": "Installment settings",
+  "installmentSettingsHint": "How often, and over how long",
+  "installmentKindsHelp": "The ones that are on are offered when you sell on installments. Plans already running do not change.",
+  "installmentAddKind": "Add your own",
+  "installmentAddKindHelp": "How many days apart? 10 or 15, for example.",
+  "installmentDaysLabel": "Days between installments",
+  "installmentDaysRange": "Between {min} and {max} days",
+  "@installmentDaysRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "installmentKindTaken": "That one is already in the list",
+  "installmentKeepOne": "Keep at least one on",
+  "installmentMonthsHelp": "Pick one of these when selling, and how many installments and how much each is worked out for you.",
+  "installmentReminderRow": "SMS to remind them of an installment",
+  "installmentOther": "Other",
+  "@installmentOther": {
+    "description": "Among the times to pay in: type the number of installments instead"
+  },
+  "smsEventSaleInstallment": "Sale on installments",
+  "smsPlaceholderPayDate": "Pay date",
+  "smsPlaceholderCount": "Installments left",
+  "smsPlaceholderEach": "Installment amount",
+  "navPurchases": "Purchases",
+  "@navPurchases": {
+    "description": "The bottom tab, where a shop buys first"
+  },
+  "payCustomer": "Pay the customer",
+  "@payCustomer": {
+    "description": "Paying for goods bought from a customer"
+  },
+  "owedToCustomer": "{amount} will be owed to the customer",
+  "@owedToCustomer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBackFromCustomer": "{amount} back from the customer",
+  "@changeBackFromCustomer": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToChooseSupplier": "Tap to choose a supplier",
+  "homeTilesTitle": "Arrange Home's buttons",
+  "homeTilesHint": "Which ones show, and in what order",
+  "homeTilesHelp": "Drag by the handle on the right to move one. Changes this phone only.",
+  "homeTilesReset": "Reset",
+  "homeTilesMore": "More you can add",
+  "homeTilesMove": "Move",
+  "homeTilesKeepOne": "Keep at least one button",
+  "billPartiesTitle": "Whose list opens first",
+  "billPartiesHint": "Either can be picked while selling or buying, from the switch at the top. This is only where it starts.",
+  "billPartySale": "On a new sale",
+  "billPartyPurchase": "On a new purchase",
+  "findSettingOrFeature": "Find a setting or a feature",
+  "noSettingOrFeature": "No setting or feature called \"{query}\"",
+  "@noSettingOrFeature": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "foundSetting": "Setting",
+  "@foundSetting": {
+    "description": "Marks a search result that is a setting"
+  },
+  "foundFeature": "Feature",
+  "@foundFeature": {
+    "description": "Marks a search result that is a feature"
+  },
+  "helpAppLock": "Opening the app needs a PIN or a fingerprint, so nobody else holding your phone can see the shop's accounts.",
+  "helpHideCost": "Cost prices and profit stay out of sight on this phone. Useful when a customer can see your screen. Other phones are not affected.",
+  "helpAppearance": "Choose whether the app is light or dark. \"System\" follows your phone. Dark is easier on the eyes at night.",
+  "helpLanguage": "Whether the app itself reads in Bangla or English, on this phone only. Memos and SMS have their own language settings.",
+  "helpInvoiceFormat": "The size a memo is printed or shared in from this phone: A4, A5 or a receipt roll. \"Ask every time\" lets you pick each time.",
+  "helpBeepOnScan": "Plays a short sound when a barcode or serial is read, so you know it worked without looking at the screen.",
+  "helpVibrateOnScan": "The phone buzzes when a barcode is read. Handy in a noisy shop.",
+  "helpAutoZoomOnScan": "The camera zooms in and out by itself to read a small or far barcode, so you need not move the phone.",
+  "helpVoiceInputSetting": "Shows a mic button in search and name boxes. Say it instead of typing it.",
+  "helpSyncCatalogNow": "Brings the latest list of products to this phone now. Press it when someone changed an item or a price and it does not show here yet.",
+  "helpUpdateCheck": "Looks for a newer version of the app and lets you get it here. Updating never removes your data.",
+  "helpHomeTilesTitle": "Choose which buttons Home shows and in what order. Put what you use most first. Changes this phone only.",
+  "helpBluetoothPrinter": "Pair a Bluetooth receipt printer once, and memos print with one tap after a sale.",
+  "helpPrinterAutoPrint": "A copy prints by itself as soon as a sale is saved. Turn it on if every customer gets a memo.",
+  "helpName": "Your name. Others in the shop see it on the memos and entries you make.",
+  "helpMobileNumber": "The number you sign in with. Changing it sends a code to the new number to check it.",
+  "helpPasswordLabel": "Lets you sign in with a password instead of waiting for a code. Never share it.",
+  "helpSignedInDevices": "Every phone and computer your account is open on. If you lose a phone or see one you do not know, sign it out here.",
+  "helpEmail": "An email address, for sending memos and statements and for getting in touch.",
+  "helpBillPartiesTitle": "Whose list opens first on a new sale or purchase: customers or suppliers. Put first the ones you deal with most. The switch at the top of the bill picks the other at any time.",
+  "helpPartyFieldFatherName": "A box for the father's name. It tells apart people who share a name.",
+  "helpPartyFieldNid": "The national ID number. Worth keeping before you sell on credit or installments. Only the owner sees the whole number.",
+  "helpPartyFieldNidPhoto": "Photos of both sides of the national ID. They are private; only the owner can open them.",
+  "helpPartyFieldGuarantor": "The person to turn to if the customer does not pay: their name and mobile. Useful for large dues and installments.",
+  "helpPartyFieldOtherPapers": "A place for agreements, cheque photos and other papers. They are private; only the owner can open them.",
+  "helpInstallmentHowOften": "How often a customer pays: daily, weekly, monthly or every so many days of your own. The ones that are on are offered when you sell.",
+  "helpInstallmentOver": "Over how many months the whole amount is paid. Pick one when selling and the app works out how many installments and how much each.",
+  "helpSerialNumberTracking": "Keeps each piece's own serial or IMEI, so you can find later which one went to whom and when. For phones, fridges, TVs and the like.",
+  "helpMrp": "A box for the price printed on the pack. When you sell below it, the customer sees what they save.",
+  "helpWholesalePrice": "Keeps a wholesale price beside the retail one, and from how many it applies. Turn it on if you sell cheaper in bulk.",
+  "helpTaxRate": "A box to note an item's VAT or tax rate. It is only a note; it is not added to the bill by itself.",
+  "helpDescription": "A box for a few words about an item: model, size, what it is made of. Leave it off to keep the form short.",
+  "helpCategory": "Groups items, such as rice, oil and soap. It makes a long list easier to search and shows what each group sells.",
+  "helpEnableWarranty": "The app remembers how long each thing you sold is covered, and follows it when it comes back for service. For electronics shops.",
+  "helpPrintWarrantyOnInvoice": "Prints how long the warranty is and when it ends under the item on the memo, so no separate card is needed.",
+  "helpMemoDesign": "Pick how your memo looks from the ready designs made for your kind of shop.",
+  "helpMemoInk": "The colour of the memo's lines and headings. Match it to your signboard or pad.",
+  "helpMemoLanguage": "Whether memos print in Bangla or English. The app's own language does not change.",
+  "helpInvoicePaper": "The paper a memo prints on: A4, A5 or a receipt roll. Pick what is in your printer, or the text is cut off or comes out small.",
+  "helpInvoiceDocumentName": "What the top of the memo is called, such as memo, bill or invoice.",
+  "helpMemoShowLogo": "Prints your logo at the top of the memo, so customers remember the shop.",
+  "helpShowContactIconsLabel": "Small marks beside your numbers (phone, WhatsApp, bKash), so a customer sees at a glance which is which.",
+  "helpShowCustomerPhoneLabel": "Prints the customer's mobile number under their name, so you can reach them from the memo.",
+  "helpShowCustomerAddressLabel": "Prints the customer's address on the memo. Useful when you deliver.",
+  "helpShowInvoiceBarcode": "Puts a barcode on the memo. Scan it when the customer comes back and that sale opens, ready for a return or exchange.",
+  "helpShowVerifyQrLabel": "Puts a QR on the memo. A customer scans it to see whether the memo is genuine, which stops forged ones.",
+  "helpShowAmountInWordsLabel": "Writes the total in words as well as figures, so nobody can alter the figure later.",
+  "helpShowPaidStamp": "A light \"Paid\" or \"Due\" stamp behind the memo, so it is clear at a glance whether it was paid.",
+  "helpShowSignatureLines": "Leaves room at the bottom for the seller and the buyer to sign. Good proof for credit and large sales.",
+  "helpShowTotalQuantityLabel": "Prints how many pieces went in all, which makes counting the goods easy.",
+  "helpInvoiceTermsLabel": "Your shop's rules, such as \"Exchange within 7 days\". Printed at the bottom of every memo.",
+  "helpInvoiceFooterLabel": "A short line at the very end of the memo, such as \"Thank you, come again\".",
+  "helpSmsEnabledLabel": "The main switch for texting customers. Off, the shop sends none, whatever the switches below say.",
+  "helpSmsDefaultLanguage": "The language customers are texted in. A Bangla SMS holds fewer letters, so a long one can cost two.",
+  "helpSmsEventDueReminder": "Lets you text someone who owes you, from their page, with one tap.",
+  "helpSmsEventSaleDue": "After a sale on credit or installments, tells the customer the total, what they paid and what is left, with the next installment's date if there is one.",
+  "helpSmsEventSalePaid": "Offers a receipt by SMS when a customer pays in full. Each one costs an SMS.",
+  "helpSmsEventDueToday": "Texts the customer by itself on the day they promised to pay. Once for each bill.",
+  "helpSmsEventPayment": "After you take money, offers to text the customer how much you received and what is left.",
+  "helpSmsEventInstallment": "Reminds the customer by itself the day before an installment, and again if they miss it, so you need not call.",
+  "helpNotificationsPushToggle": "Important news reaches this phone even when the app is closed. Off, it shows only under the bell in the app.",
+  "helpNotifKindPaymentReminder": "Reminds you whose payment or installment is due today.",
+  "helpNotifKindPaymentReceived": "Tells you when someone in the shop takes a payment, even if you are not there.",
+  "helpNotifKindLowStock": "Tells you when an item is running out, in time to order more.",
+  "helpNotifKindDailyReport": "A short summary of the day's sales and money, at the end of each day.",
+  "helpNotifKindWeeklyReport": "A short summary of the week's sales and money.",
+  "helpNotifKindMonthlyReport": "A short summary of the month's sales and money.",
+  "helpNotifKindWarranty": "News of things sent for service: what is back and what is still waiting.",
+  "helpLowStockDelayTitle": "Waits this many minutes after an item runs low before telling you, so stock you are just adding raises no alarm.",
+  "helpNotificationsQuietToggle": "Keeps the phone silent at night, or in the hours you set. News of a payment still comes.",
+  "helpModuleSerial": "Buy and sell phones, TVs and fridges one by one by IMEI or serial. Enter a number to see who has it and whether it is under warranty.",
+  "helpModuleWarranty": "When each warranty ends and where a returned item is now, in one place.",
+  "helpModuleMrp": "Keeps the price printed on the pack apart, so the discount shows. For pharmacies and groceries.",
+  "helpModuleVariants": "Counts each colour, size or model of a product apart, such as how many red shirts in M. For clothes and shoes.",
+  "helpModulePhotoSearch": "Forgot the name? Take a photo and the app finds the product. The product needs a picture first.",
+  "helpModuleDualUnit": "Buy and sell one product in two units, such as box and piece or maund and kilo. Buy a box, sell pieces, and the stock works itself out.",
+  "helpModuleShopLoan": "Keeps the loans you took for the shop from a bank, an NGO or a person, and reminds you when each instalment is due.",
+  "helpModuleSalary": "Staff salaries, advances and leave. At month end you see what each is owed.",
+  "helpModuleOnlineStore": "Shows your products online and takes orders from there. For a shop with its own website.",
+  "helpModuleApiKeys": "A key that lets your website or other software read the shop's data. Leave it off unless a developer asks for it.",
+  "helpModuleCustomRoles": "Decides what each staff member may see and do, such as who cannot see cost prices. For shops with more people.",
+  "helpModuleBatch": "Notes the batch number of each lot you buy and sells the oldest first. If a medicine is recalled you can find the batch.",
+  "helpModuleExpiry": "Keep expiry dates and Home warns you 90 days ahead; expired goods show red when you sell.",
+  "helpModuleGeneric": "Keeps a medicine's generic name. When one brand is out, it shows the others with the same generic.",
+  "helpModuleShelf": "Notes which shelf an item is on, such as A-3, so even a new helper finds it.",
+  "helpModuleLoose": "Sell rice, lentils and sugar by weight or by taka. Enter \"50 taka of sugar\" and the app works out the grams.",
+  "helpModuleQuickSale": "Puts your 3 best sellers on the sale page as buttons; one tap adds one to the bill. Hold one to keep it there.",
+  "helpModuleDailyPrice": "Sets today's sale prices on one page for goods whose price moves daily: rod, cement, paddy and rice.",
+  "helpModuleChallan": "Prints a delivery challan without prices, with the vehicle and driver, and keeps the lorry fare.",
+  "helpModuleSiteDue": "When one customer takes goods to several sites, shows what is due for each. For working with contractors.",
+  "helpModuleEmi": "Take part now and the rest in daily, weekly or monthly installments. The app tells you whose is due and who missed one.",
+  "helpModuleBarcodeLabel": "Prints labels with the name, price and barcode to stick on your goods. Scan them later to add to a bill.",
+  "whatIsThis": "What is this?",
+  "@whatIsThis": {
+    "description": "The \"?\" beside a setting"
+  },
+  "contactsTitle": "From the phone's contacts",
+  "contactsRefused": "The app may not see your contacts. Allow it in the phone's settings, or type the number.",
+  "contactsNobody": "Nobody called \"{name}\" in your contacts. Everyone is below:",
+  "@contactsNobody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsEmpty": "No contacts on this phone",
+  "switchToUnit": "Switch to {unit}",
+  "@switchToUnit": {
+    "description": "Tooltip of the button that changes a bill line to its other unit",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

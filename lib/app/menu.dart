@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../features/billing/billing_screen.dart';
-import '../features/home/getting_started.dart' show simpleMenuRoutes, simpleModeProvider;
 import '../features/online_orders/online_order_screens.dart';
 import '../l10n/l10n.dart';
 import 'theme.dart';
@@ -72,8 +71,6 @@ const _orange = Color(0xFFEA580C);
 /// phones and tablets, and the desktop sidebar lists it up top.
 List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
   final store = ref.watch(storeProvider);
-  // Simple mode keeps buying, money, expenses and reports (plan step 6, ড৪).
-  final simple = ref.watch(simpleModeProvider);
   // Warranty's three pages exist only while the store gives warranties.
   final warranty = ref.watch(warrantyProvider);
   final pendingOrders = ref.watch(pendingOrdersProvider).value ?? 0;
@@ -83,7 +80,12 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
 
   final groups = [
     MenuGroup(l10n.groupBusiness, [
-      MenuEntry(l10n.purchases, AppIcons.purchase, s.info, '/purchases', resource: 'purchase'),
+      // Whichever of the two is not a tab (StoreContext.buysFirst); the
+      // desktop's menu lists Sales up top.
+      if ((store?.buysFirst ?? false) && !context.isExpanded)
+        MenuEntry(l10n.sales, AppIcons.salesTab, s.info, '/sales-list', resource: 'sales')
+      else
+        MenuEntry(l10n.purchases, AppIcons.purchase, s.info, '/purchases', resource: 'purchase'),
       // Money in and out are the two tabs of one page.
       MenuEntry(l10n.payments, AppIcons.payments, s.success, '/payments', resource: 'payment'),
       // Who pays an installment today, and who is late (NEXT_TASKS ১৮).
@@ -101,12 +103,6 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
       MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),
       MenuEntry(l10n.reports, AppIcons.chart, AppColors.teal, '/reports', resource: 'report'),
-      // A paddy shop's own pages (docs/SHOP_TYPES.md); no other shop has them.
-      if (store?.isPaddy ?? false) ...[
-        MenuEntry(l10n.paddyTrucks, AppIcons.transport, s.info, '/paddy/trucks', resource: 'sales'),
-        MenuEntry(l10n.paddyRates, AppIcons.priceTag, _orange, '/paddy/rates', resource: 'items'),
-        MenuEntry(l10n.paddyDayBook, AppIcons.grains, AppColors.teal, '/paddy/report', resource: 'report'),
-      ],
     ]),
     MenuGroup(l10n.groupToolsTeam, [
       MenuEntry(l10n.priceChecker, AppIcons.priceTag, _orange, '/price-checker', resource: 'items'),
@@ -157,7 +153,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
 
   return [
     for (final group in groups)
-      if (group.entries.where((e) => e.allowedFor(store) && (!simple || group.settings || simpleMenuRoutes.contains(e.route))).toList() case final visible when visible.isNotEmpty)
+      if (group.entries.where((e) => e.allowedFor(store)).toList() case final visible when visible.isNotEmpty)
         MenuGroup(group.label, visible, settings: group.settings),
   ];
 }

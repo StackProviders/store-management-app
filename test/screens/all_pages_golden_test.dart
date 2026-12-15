@@ -56,7 +56,6 @@ const _lists = {
   '/sales-returns/': '/returns/sales?limit=20',
   '/purchase-returns/': '/returns/purchase?limit=20',
   '/notifications/': '/notifications?limit=20',
-  '/paddy/trucks/': '/paddy/trucks?limit=20',
 };
 
 Finder _named(String widget) => find.byWidgetPredicate((found) => '${found.runtimeType}' == widget);

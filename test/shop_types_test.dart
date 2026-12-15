@@ -213,7 +213,7 @@ void main() {
     test('every module is in one group, and listed once', () {
       final ids = [for (final m in ShopCatalog.modules) m.id];
       expect(ids.toSet().length, ids.length);
-      expect(ids.length, 26);
+      expect(ids.length, 23);
     });
 
     testWidgets('More features: staff see what is on but cannot switch', (tester) async {

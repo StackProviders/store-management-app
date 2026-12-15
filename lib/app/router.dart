@@ -7,6 +7,7 @@ import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../core/utils/dates.dart';
 import '../core/widgets/readable_width.dart';
+import '../core/widgets/setting_finder.dart';
 import '../features/account/account_screens.dart';
 import '../features/admin/admin_billing_screens.dart';
 import '../features/admin/admin_screens.dart';
@@ -29,6 +30,7 @@ import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
 import '../features/home/getting_started.dart' show PresetItemsScreen;
 import '../features/home/home_screen.dart';
+import '../features/home/home_tiles_screen.dart';
 import '../features/items/item_detail_screen.dart';
 import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
@@ -41,8 +43,6 @@ import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
-import '../features/paddy/paddy_reports.dart';
-import '../features/paddy/paddy_trucks.dart';
 import '../features/parties/party_screens.dart';
 import '../features/parties/party_settings_screen.dart';
 import '../features/payments/payment_screens.dart';
@@ -51,6 +51,7 @@ import '../features/purchases/purchase_screens.dart';
 import '../features/reports/report_breakdown_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/returns/returns_screens.dart';
+import '../features/sales/installment_settings_screen.dart';
 import '../features/sales/installments.dart' show InstallmentsScreen;
 import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
@@ -159,7 +160,14 @@ ReportBreakdownScreen _breakdown(GoRouterState state) {
 GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const [], bool wide = false}) => GoRoute(
       path: path,
       parentNavigatorKey: rootNavigatorKey,
-      builder: (_, state) => wide ? build(state) : ReadableWidth(child: build(state)),
+      builder: (_, state) {
+        // `?at=` names a setting on the page, from the search in More.
+        final page = switch (state.uri.queryParameters['at']) {
+          final title? when title.isNotEmpty => SettingFinder(title: title, child: build(state)),
+          _ => build(state),
+        };
+        return wide ? page : ReadableWidth(child: page);
+      },
       routes: routes,
     );
 
@@ -286,6 +294,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
           StatefulShellBranch(routes: [GoRoute(path: '/more', builder: (_, _) => const MoreScreen())]),
+          // Purchases as a tab, in place of Sales, where the shop buys first
+          // (StoreContext.buysFirst); everywhere else they are the page below.
+          StatefulShellBranch(routes: [GoRoute(path: '/buying', builder: (_, _) => const PurchasesListScreen(tab: true))]),
         ],
       ),
       // Full-screen pages pushed over the tabs.
@@ -294,6 +305,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('new', (s) => PlanGate(feature: PlanFeature.returns, child: NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q']))),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
       ]),
+      // Sales as a page, where Purchases has their tab.
+      _page('/sales-list', (_) => const SalesListScreen(tab: false)),
       _page('/purchases', (_) => const PurchasesListScreen(), routes: [
         _page('new', (s) => PurchaseFormScreen(itemIds: s.uri.queryParameters['items']?.split(',') ?? const [])),
         _page(':id', (s) => PurchaseDetailScreen(id: s.pathParameters['id']!)),
@@ -393,13 +406,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
-      // A paddy shop's trucks to mills (docs/SHOP_TYPES.md).
-      _page('/paddy/trucks', (_) => const PaddyTrucksScreen(), routes: [
-        _page('new', (_) => const PaddyTruckFormScreen()),
-        _page(':id', (s) => PaddyTruckScreen(id: s.pathParameters['id']!)),
-      ]),
-      _page('/paddy/rates', (_) => const PaddyRatesScreen()),
-      _page('/paddy/report', (_) => const PaddyReportScreen()),
+      _page('/home-tiles', (_) => const HomeTilesScreen()),
+      _page('/installment-settings', (_) => const InstallmentSettingsScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.
       _page('/transfers', (_) => const TransfersScreen(), routes: [

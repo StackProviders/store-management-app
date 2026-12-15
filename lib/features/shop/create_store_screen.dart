@@ -14,7 +14,6 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/premium.dart';
 import '../../core/widgets/readable_width.dart';
 import '../../l10n/l10n.dart';
-import '../home/getting_started.dart' show simpleModeProvider;
 import 'shop_type_widgets.dart';
 
 /// Opening a shop in three steps (plan step 1): its name and phone, what kind
@@ -81,8 +80,6 @@ class _CreateStoreScreenState extends ConsumerState<CreateStoreScreen> {
         _storeId = created.id;
         final stores = [...ref.read(sessionProvider).stores, created];
         await ref.read(sessionProvider.notifier).setStores(stores, select: created.id);
-        // A shop opened on this phone starts in simple mode (plan step 6, ড৪).
-        await ref.read(simpleModeProvider.notifier).set(true);
       } else {
         // Back from the last step with another type: the store is there.
         await saveShopType(ref, type);
@@ -261,7 +258,7 @@ class _ReadyStep extends ConsumerWidget {
     if (store == null || profile == null) return const Center(child: CircularProgressIndicator());
     final type = profile.def;
     final on = [
-      for (final m in ShopCatalog.modulesFor(profile.type))
+      for (final m in ShopCatalog.modules)
         if (store.isOn(m.id)) m,
     ];
     return ListView(

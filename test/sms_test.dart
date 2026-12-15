@@ -256,8 +256,13 @@ void main() {
     });
 
     test('leaves a placeholder the server cannot fill visible, not blank', () {
-      final body = smsSampleBody('Pay {total} now', 'en', storeName: 'S', storePhone: '');
-      expect(body, 'Pay {total} now');
+      final body = smsSampleBody('Pay {nothing} now', 'en', storeName: 'S', storePhone: '');
+      expect(body, 'Pay {nothing} now');
+    });
+
+    test('a bill on installments reads whole in the example', () {
+      final body = smsSampleBody('বাকি {due}: {count} কিস্তি, {every} {each}। পরের কিস্তি {payDate}।', 'bn', storeName: 'S', storePhone: '', now: DateTime.utc(2026, 12, 1));
+      expect(body, 'বাকি ৳২,৫০০: ৫ কিস্তি, প্রতি মাসে ৳৫০০। পরের কিস্তি ০৪ ডিসেম্বর ২০২৬।');
     });
 
     test('inserts a placeholder at the cursor', () {
@@ -282,6 +287,26 @@ void main() {
       expect(find.text('To 01911-889900'), findsOneWidget);
       expect(find.text('1 SMS'), findsOneWidget);
       expect(find.text('Send SMS'), findsOneWidget);
+    });
+
+    testWidgets('comes in the shop\'s own message language, which is not asked here', (tester) async {
+      final asked = <Object?>[];
+      final base = await baseOverrides({
+        ...routes(),
+        '/sms/settings': (_) => _settings(defaultLanguage: 'bn'),
+        '/sms/parties/p3/preview': (o) {
+          asked.add(o.queryParameters['language']);
+          return _preview(body: 'আপনার বাকি ৳৫০০', language: 'bn');
+        },
+      });
+      await _pump(tester, SendSmsSheetBody(target: SmsTarget.dueReminder(partyId: 'p3', partyName: 'Dhaka Gadget House')), base);
+      expect(asked.last, 'bn');
+      expect(find.text('English'), findsNothing);
+      expect(find.text('বাংলা'), findsNothing);
+      // Bangla is always unicode: how long and how many, and no more.
+      expect(find.text('1 SMS'), findsOneWidget);
+      expect(find.text('Unicode'), findsNothing);
+      expect(find.textContaining('unicode', findRichText: true), findsNothing);
     });
 
     testWidgets('recounts as the sender edits, and warns at the second part', (tester) async {

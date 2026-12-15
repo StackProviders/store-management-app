@@ -475,14 +475,14 @@ class ItemTile extends StatelessWidget {
               const SizedBox(width: 3),
               Text(context.l10n.serialTag, style: context.text.bodySmall),
             ]),
-          if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatMoney(item.purchasePrice!)), style: context.text.bodySmall),
+          if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)), style: context.text.bodySmall),
         ],
       ),
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          MoneyText(item.salePrice, style: context.text.titleSmall, weight: FontWeight.w800),
+          ItemPrice(item, style: context.text.titleSmall, weight: FontWeight.w800),
           if (item.status != 'active') ...[const SizedBox(height: 4), StatusChip(item.status, dense: true)],
         ],
       ),

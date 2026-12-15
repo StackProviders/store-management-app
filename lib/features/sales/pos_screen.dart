@@ -101,6 +101,9 @@ class CartLine {
   Money get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
 
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
+
+  /// The unit the line's switch goes to: what the button says (the owner's word).
+  String? get otherUnitName => useSecondaryUnit ? item.unit?.shortName : item.secondaryUnit?.shortName;
   /// Rounded per line, the way the server works the invoice out.
   Money get total => roundMoney(quantity * unitPrice);
 
@@ -910,7 +913,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _pickCustomer() async {
-    final party = await pickParty(context, type: 'customer', title: partyWords(context.l10n, ref.read(storeProvider)).customer);
+    final party = await pickParty(context, type: ref.read(storeProvider)?.saleParty, either: true);
     if (party != null) {
       setState(() {
         _party = party;
@@ -1004,9 +1007,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// What this phone last sold on installments with in this shop: the next
   /// sale starts from the same extra.
+  InstallmentSettings get _installmentSettings => ref.read(storeProvider)?.installmentSettings ?? InstallmentSettings.defaults;
+
   InstallmentTerms get _lastTerms {
     final raw = _prefs.getString(_termsKey);
-    return raw == null ? const InstallmentTerms() : InstallmentTerms.fromJson(Json.from(jsonDecode(raw) as Map));
+    return InstallmentTerms.next(_installmentSettings, raw == null ? null : Json.from(jsonDecode(raw) as Map));
   }
 
   Future<void> _checkout() async {
@@ -1020,7 +1025,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final smsOffered = _party != null && await smsAvailable(ref, kind: 'sale_due', phone: _party!.phone);
     // What the customer's advance can pay (NEXT_TASKS ০খ). Online only: the
     // phone cannot know offline what is left of it.
-    final advance = !_isEdit && _party != null && _party!.inAdvance && ref.read(onlineProvider).value != false
+    final advance = !_isEdit && _party != null && _party!.isCustomer && _party!.inAdvance && ref.read(onlineProvider).value != false
         ? await usableAdvance(ref, _party!.id)
         : 0.0;
     if (!mounted) return;
@@ -1032,7 +1037,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       builder: (_) => CheckoutSheet(
         total: _total,
         advance: advance,
-        advanceHeld: _party?.inAdvance == true ? _party!.due.abs() : 0,
+        advanceHeld: _party?.isCustomer == true && _party!.inAdvance ? _party!.due.abs() : 0,
         // The advance pays first; the rest is what to take.
         initialReceived: _editReceived ?? roundMoney(_total - math.min(advance, _total)),
         initialMethod: _editMethod ?? 'cash',
@@ -1046,12 +1051,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         initialName: _walkInName.text.trim(),
         initialPhone: _party == null ? _walkInPhone.text.trim() : '',
         installment: onInstallments ? _lastTerms : null,
+        installmentSettings: _installmentSettings,
         onInstallmentLocked: store?.has(PlanFeature.loans) ?? true ? null : () => showPlanUpgradeSheet(context, feature: PlanFeature.loans),
       ),
     );
     if (result == null) return;
     if (result.installment case final terms?) {
-      unawaited(_prefs.setString(_termsKey, jsonEncode(terms.toJson(chargeLabel: ''))));
+      unawaited(_prefs.setString(_termsKey, jsonEncode({...terms.toJson(chargeLabel: ''), 'over': ?terms.over})));
     }
     // What was typed for the credit customer stays on the bill, as if it had
     // been typed in the customer card.
@@ -1493,6 +1499,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       name: _walkInName,
       phone: _walkInPhone,
       address: _walkInAddress,
+      hint: ref.watch(storeProvider)?.saleParty == 'supplier' ? context.l10n.tapToChooseSupplier : context.l10n.tapToChooseCustomer,
       onPick: _pickCustomer,
       onClear: () => setState(() {
         _party = null;
@@ -1809,11 +1816,12 @@ class PosDraft {
 }
 
 class _CustomerCard extends StatefulWidget {
-  const _CustomerCard({required this.party, required this.name, required this.phone, required this.address, required this.onPick, required this.onClear});
+  const _CustomerCard({required this.party, required this.name, required this.phone, required this.address, required this.hint, required this.onPick, required this.onClear});
   final Party? party;
   final TextEditingController name;
   final TextEditingController phone;
   final TextEditingController address;
+  final String hint;
   final VoidCallback onPick;
   final VoidCallback onClear;
 
@@ -1854,7 +1862,7 @@ class _CustomerCardState extends State<_CustomerCard> {
             ]),
             title: Text(party?.name ?? context.l10n.walkInCustomer, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: party == null
-                ? Text(context.l10n.tapToChooseCustomer)
+                ? Text(widget.hint)
                 : Row(children: [
                     if (party.phone != null) Flexible(child: Text(party.phone!, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     if (party.phone != null && (party.hasDue || party.inAdvance)) const Text(' · '),
@@ -2012,7 +2020,8 @@ class _LineCard extends ConsumerWidget {
                         ActionChip(
                           visualDensity: VisualDensity.compact,
                           avatar: const Icon(AppIcons.swap, size: 16),
-                          label: Text(line.unitName ?? ''),
+                          label: Text(line.otherUnitName ?? ''),
+                          tooltip: context.l10n.switchToUnit(line.otherUnitName ?? ''),
                           onPressed: onUnitToggle,
                         ),
                       if (overStock)
@@ -2293,7 +2302,7 @@ class _ItemSuggestions extends StatelessWidget {
                         children: [
                           Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                           Text(
-                            [formatMoney(item.salePrice), if (item.tracksStock) l10n.stockQuantity(stockAmount(item, item.currentStock))].join(' · '),
+                            [formatItemPrice(item, item.salePrice), if (item.tracksStock) l10n.stockQuantity(stockAmount(item, item.currentStock))].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.text.bodySmall,
@@ -2384,6 +2393,7 @@ class CheckoutSheet extends StatefulWidget {
     this.initialName = '',
     this.initialPhone = '',
     this.installment,
+    this.installmentSettings,
     this.onInstallmentLocked,
   });
   final Money total;
@@ -2423,6 +2433,7 @@ class CheckoutSheet extends StatefulWidget {
   /// (no saved customer, nothing on the bill sold that way, or a shop that
   /// does not do it).
   final InstallmentTerms? installment;
+  final InstallmentSettings? installmentSettings;
 
   /// Said instead of switching it on, when the shop's plan has none.
   final VoidCallback? onInstallmentLocked;
@@ -2450,6 +2461,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
 
   bool _installmentOn = false;
   late InstallmentTerms _terms = widget.installment ?? const InstallmentTerms();
+  late final _installmentSettings = widget.installmentSettings ?? InstallmentSettings.defaults;
 
   late final _creditName = TextEditingController(text: widget.initialName);
   late final _creditPhone = TextEditingController(text: widget.initialPhone);
@@ -2582,6 +2594,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                     if (widget.onInstallmentLocked case final locked?) return locked();
                     setState(() => _installmentOn = v);
                   },
+                  settings: _installmentSettings,
                   terms: _terms,
                   due: due,
                   onChanged: (v) => setState(() => _terms = v),

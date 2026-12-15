@@ -13,6 +13,7 @@ abstract final class AppIcons {
   static const IconData addItem = IconData(0xed4a, fontFamily: _regular); // plusSquare regular
   static const IconData addPhoto = IconData(0xec58, fontFamily: _regular); // cameraPlus regular
   static const IconData addStore = IconData(0xe470, fontFamily: _regular); // storefront regular
+  static const IconData addressBook = IconData(0xe6f8, fontFamily: _regular); // addressBook regular
   static const IconData arrowBack = IconData(0xe058, fontFamily: _bold); // arrowLeft bold
   static const IconData arrowDown = IconData(0xe03e, fontFamily: _bold); // arrowDown bold
   static const IconData arrowForward = IconData(0xe06c, fontFamily: _bold); // arrowRight bold

@@ -277,8 +277,8 @@ Future<Uint8List> buildPartyStatementPdf(
   ];
   final balanceLabel = !party.hasDue && !party.inAdvance
       ? l10n.balance
-      : party.hasDue
-          ? (party.isCustomer ? l10n.pdfBalanceDueToUs : l10n.pdfBalanceWeOwe)
+      : party.hasDue || party.bothWays
+          ? (party.paysShop ? l10n.pdfBalanceDueToUs : l10n.pdfBalanceWeOwe)
           : l10n.pdfAdvanceBalance;
   final now = DateTime.now();
 

@@ -12,7 +12,6 @@ import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
-import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
@@ -41,7 +40,11 @@ import 'purchase_payment_sheet.dart';
 // ── List ───────────────────────────────────────────────────────────────────
 
 class PurchasesListScreen extends ConsumerStatefulWidget {
-  const PurchasesListScreen({super.key});
+  const PurchasesListScreen({super.key, this.tab = false});
+
+  /// One of the shell's tabs, whose "+" adds a purchase, rather than a page
+  /// with its own.
+  final bool tab;
 
   @override
   ConsumerState<PurchasesListScreen> createState() => _PurchasesListScreenState();
@@ -82,7 +85,7 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
         title: Text(context.l10n.purchases),
         actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns'))],
       ),
-      floatingActionButton: (store?.can('purchase', 'create') ?? false)
+      floatingActionButton: !widget.tab && (store?.can('purchase', 'create') ?? false)
           ? FloatingActionButton.extended(
               heroTag: 'new-purchase',
               onPressed: () => context.push('/purchases/new'),
@@ -429,6 +432,9 @@ class _PurchaseLine {
 
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
+
+  /// The unit the line's switch goes to: what the button says (the owner's word).
+  String? get otherUnitName => useSecondaryUnit ? item.unit?.shortName : item.secondaryUnit?.shortName;
   /// Rounded per line, the way the server works the bill out.
   Money get total => paddy == null ? roundMoney(quantity * costPrice) : paddy!.weighed(maundKg).amount;
 
@@ -609,15 +615,6 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   /// over the first, so its line says what is left to do instead. Returns
   /// false when the shop backed out of choosing a combination.
   Future<bool> _add(Item item, {bool scanSerials = true}) async {
-    // A paddy shop buys by weight (docs/SHOP_TYPES.md): every other shop goes on as before.
-    final store = ref.read(storeProvider);
-    if (store != null && store.isPaddy && !item.serialNoTracking && !item.countsByOption) {
-      unawaited(HapticFeedback.selectionClick());
-      final line = _PurchaseLine(item: item, costPrice: 0, quantity: 0)..setWeigh(PaddyWeigh(ratePerMaund: item.buyRate ?? 0), store.maundKg);
-      setState(() => _lines.add(line));
-      await _weighLine(line);
-      return true;
-    }
     // An item counted by option is bought one combination per line: the
     // server has to know which units are arriving before any stock moves.
     String? variantId;
@@ -661,7 +658,9 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   }
 
   Future<void> _pickSupplier() async {
-    final party = await pickParty(context, type: 'supplier', title: partyWords(context.l10n, ref.read(storeProvider)).supplier);
+    final store = ref.read(storeProvider);
+    // A godown has no customers (plan step 5খ, ঝ১৩).
+    final party = await pickParty(context, type: store?.purchaseParty ?? 'supplier', title: context.l10n.supplier, either: !(store?.isGodown ?? false));
     if (party != null && mounted) setState(() => _supplier = party);
   }
 
@@ -726,7 +725,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       ));
   }
 
-  /// A paddy shop's line: its gross weight, cuts and rate, typed in a sheet.
+  /// A line weighed by the bag in version 3.3.0 ([PaddyWeigh]): its gross
+  /// weight, cuts and rate, typed in a sheet.
   Future<void> _weighLine(_PurchaseLine line) async {
     final result = await showPaddyWeighSheet(
       context,
@@ -881,7 +881,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       // What the shop has already paid this supplier ahead can pay the bill
       // (NEXT_TASKS ২৩). A new purchase only, as at the till; nothing when
       // it cannot be read.
-      final advance = !_isEdit && _supplier != null ? await usableAdvance(ref, _supplier!.id) : 0.0;
+      final advance = !_isEdit && _supplier != null && !_supplier!.isCustomer ? await usableAdvance(ref, _supplier!.id) : 0.0;
       if (!mounted) return;
       final payment = await showPurchasePayment(
         context,
@@ -891,7 +891,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         hasSupplier: _supplier != null,
         actionLabel: _isEdit ? context.l10n.save : context.l10n.receiveStock,
         advance: advance,
-        paddy: ref.read(storeProvider)?.isPaddy ?? false,
+        fromCustomer: _supplier?.isCustomer ?? false,
       );
       if (payment == null || !mounted) return;
       paid = payment.paid;
@@ -949,7 +949,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     final blocker = _blocker;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? l10n.editPurchase : (ref.watch(storeProvider)?.isPaddy ?? false) ? l10n.paddyBuyTitle : l10n.qaNewPurchase),
+        title: Text(_isEdit ? l10n.editPurchase : l10n.qaNewPurchase),
         actions: [
           if (!_isEdit) TextButton(onPressed: _lines.isEmpty ? null : () => _save(draft: true), child: Text(l10n.saveDraft)),
         ],
@@ -1049,7 +1049,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       child: Column(children: [
         ListTile(
           leading: AppAvatar(label: supplier?.name ?? l10n.supplier, icon: supplier == null ? AppIcons.purchase : null, size: 44),
-          title: Text(supplier?.name ?? partyWords(l10n, ref.watch(storeProvider)).chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(supplier?.name ?? (ref.watch(storeProvider)?.purchaseParty == 'customer' ? l10n.chooseCustomer : l10n.chooseSupplier), style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: supplier == null
               ? Text(l10n.purchaseSupplierHint)
               : supplier.phone == null
@@ -1260,7 +1260,8 @@ class _PurchaseLineCard extends StatelessWidget {
         ActionChip(
           visualDensity: VisualDensity.compact,
           avatar: const Icon(AppIcons.swap, size: 16),
-          label: Text(l10n.unitLabel(line.unitName ?? '')),
+          label: Text(line.otherUnitName ?? ''),
+          tooltip: l10n.switchToUnit(line.otherUnitName ?? ''),
           onPressed: onUnitToggle,
         ),
       if (line.needsSerials) ...[

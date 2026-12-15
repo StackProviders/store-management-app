@@ -2540,11 +2540,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String unitLabel(String unit) {
-    return 'একক: $unit';
-  }
-
-  @override
   String get typeIn => 'লিখুন';
 
   @override
@@ -7420,7 +7415,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'ঠিকানা, আগের হিসাব, ইমেইল, ছবি। কোনোটাই বাধ্যতামূলক নয়।';
 
   @override
-  String get partyFieldFatherName => 'বাবার নাম';
+  String get partyFieldFatherName => 'পিতার নাম';
 
   @override
   String get partyFieldNid => 'NID নম্বর';
@@ -7612,7 +7607,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fieldNamePartyHint => 'যেমন: দোকানের নাম, এলাকা';
 
   @override
-  String get searchPartyHint => 'নাম, মোবাইল, NID বা বাবার নাম';
+  String get searchPartyHint => 'নাম, মোবাইল, NID বা পিতার নাম';
 
   @override
   String partyEditFieldTitle(String name) {
@@ -8908,7 +8903,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moduleQuickSaleDesc =>
-      'বিক্রির পাতায় সবচেয়ে বেশি বিক্রি হওয়া ১২টি পণ্যের বোতাম; চেপে ধরে পিন করুন।';
+      'বিক্রির পাতায় সবচেয়ে বেশি বিক্রি হওয়া ৩টি পণ্যের বোতাম; চেপে ধরে পিন করুন।';
 
   @override
   String get moduleDailyPrice => 'আজকের দাম';
@@ -9124,11 +9119,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get serviceChargeOptional => 'কিস্তিতে বাড়তি (ইচ্ছামতো)';
 
   @override
-  String installmentPreview(String months, String monthly, String total) {
-    return '$months কিস্তি × $monthly · মোট $total';
-  }
-
-  @override
   String get startInstallments => 'কিস্তি শুরু করুন';
 
   @override
@@ -9183,17 +9173,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsReminder => 'SMS';
-
-  @override
-  String get simpleMode => 'সহজ মোড';
-
-  @override
-  String get simpleModeOnHint =>
-      'এই ফোনে শুধু বিক্রি, বাকি, মাল কেনা, খরচ আর আজকের হিসাব দেখাচ্ছে।';
-
-  @override
-  String get simpleModeOffHint =>
-      'সব দেখাচ্ছে। চালু করলে শুধু রোজকার কাজ থাকবে।';
 
   @override
   String get setupStepItems => 'পণ্য যোগ করুন';
@@ -9806,77 +9785,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get shopTypePaddy => 'ধান-চাল';
 
   @override
-  String get shopTypePaddyExamples => 'কৃষকের ধান কেনা, মিলে বিক্রি';
-
-  @override
-  String get modulePaddyRice => 'চালও কেনা-বেচা';
-
-  @override
-  String get modulePaddyRiceDesc =>
-      'ধানের সাথে চালের জাতও রাখুন। রেডিমেড তালিকায় চালও আসবে।';
-
-  @override
-  String get modulePaddyCommission => 'দালালি কমিশন';
-
-  @override
-  String get modulePaddyCommissionDesc =>
-      'ট্রাকে বিক্রির সময় মণ প্রতি দালাল বা আড়তের কমিশন লিখুন। ওই ট্রাকের লাভ থেকে বাদ যাবে।';
-
-  @override
-  String get modulePaddyPercent => 'শতাংশে কাটতি';
-
-  @override
-  String get modulePaddyPercentDesc =>
-      'কেনার সময় মণ প্রতি কেজির পাশাপাশি শতাংশ হিসেবেও ওজন বাদ দিন।';
-
-  @override
-  String get paddyFarmer => 'কৃষক';
-
-  @override
-  String get paddyFarmers => 'কৃষক';
-
-  @override
-  String get paddyMill => 'মিল/পার্টি';
-
-  @override
-  String get paddyMills => 'মিল/পার্টি';
-
-  @override
-  String get paddyAddFarmer => 'কৃষক যোগ করুন';
-
-  @override
-  String get paddyAddMill => 'মিল/পার্টি যোগ করুন';
-
-  @override
-  String get paddyChooseFarmer => 'কৃষক বেছে নিন';
-
-  @override
-  String get paddyChooseMill => 'মিল/পার্টি বেছে নিন';
-
-  @override
-  String get paddyNoFarmersYet => 'এখনো কোনো কৃষক নেই';
-
-  @override
-  String get paddyNoMillsYet => 'এখনো কোনো মিল/পার্টি নেই';
-
-  @override
-  String paddyFarmersCount(String count) {
-    return '$count জন কৃষক';
-  }
-
-  @override
-  String paddyMillsCount(String count) {
-    return '$countটি মিল/পার্টি';
-  }
-
-  @override
-  String get paddyMaund => 'মণ';
+  String get shopTypePaddyExamples => 'ধান-চাল কেনাবেচা, মণ আর কেজিতে';
 
   @override
   String get paddyKg => 'কেজি';
-
-  @override
-  String get paddyTon => 'টন';
 
   @override
   String paddyMaundKg(String maunds, String kg) {
@@ -9892,19 +9804,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String paddyKgOnly(String kg) {
     return '$kg কেজি';
   }
-
-  @override
-  String get paddyMaundSetting => 'এক মণ';
-
-  @override
-  String get paddyMaundSettingHelp =>
-      'আপনার এলাকায় এক মণে কত কেজি। দর মণ হিসেবে, স্টক কেজিতে থাকে।';
-
-  @override
-  String get paddyMaundSaved => 'মণের হিসাব সেভ হয়েছে';
-
-  @override
-  String get paddyMaundInvalid => '১ থেকে ১০০ এর মধ্যে লিখুন';
 
   @override
   String get paddyWeighTitle => 'ওজন ও দর';
@@ -9957,218 +9856,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String paddyRateText(String rate) {
-    return '$rate / মণ';
-  }
-
-  @override
   String get paddyAddWeight => 'ওজন লিখুন';
 
   @override
   String get paddyNothingLeft => 'বাদ দেওয়ার পর ওজন কিছু থাকছে না';
-
-  @override
-  String get paddyBuyTitle => 'ধান কেনা';
-
-  @override
-  String get paddyAverageCost => 'মণ প্রতি গড় কেনা দাম';
-
-  @override
-  String get paddyTrucks => 'ট্রাকের হিসাব';
-
-  @override
-  String get paddyNewTruck => 'ট্রাকে বিক্রি';
-
-  @override
-  String get paddyTruck => 'ট্রাক';
-
-  @override
-  String get paddyVariety => 'জাত';
-
-  @override
-  String get paddyChooseVariety => 'জাত বেছে নিন';
-
-  @override
-  String paddyInStock(String weight) {
-    return 'স্টকে আছে $weight';
-  }
-
-  @override
-  String get paddyLoadedWeight => 'ট্রাকের ওজন';
-
-  @override
-  String get paddyRate => 'দর';
-
-  @override
-  String get paddyPerMaund => 'মণ প্রতি';
-
-  @override
-  String get paddyPerTon => 'টন প্রতি';
-
-  @override
-  String paddyRateTonText(String rate) {
-    return '$rate / টন';
-  }
-
-  @override
-  String get paddyTruckNo => 'ট্রাক নম্বর';
-
-  @override
-  String get paddyFare => 'ট্রাক ভাড়া';
-
-  @override
-  String get paddyFareMine => 'ভাড়া আমার';
-
-  @override
-  String get paddyFareMill => 'ভাড়া মিলের';
-
-  @override
-  String get paddyLabour => 'লেবার খরচ';
-
-  @override
-  String get paddyCommissionRate => 'মণ প্রতি দালালি';
-
-  @override
-  String get paddyCommission => 'দালালি কমিশন';
-
-  @override
-  String get paddyReceivedNow => 'এখন পেলাম';
-
-  @override
-  String get paddySaleAmount => 'বিক্রির টাকা';
-
-  @override
-  String get paddyMillWeightTitle => 'মিলের ওজন';
-
-  @override
-  String get paddyMillWeighed => 'মিল ওজন করেছে';
-
-  @override
-  String get paddyMillDeduct => 'মিলের কাটতি';
-
-  @override
-  String get paddyMillPaysFor => 'মিল দাম দেবে';
-
-  @override
-  String get paddyShortWeight => 'ওজনে কম';
-
-  @override
-  String get paddyEnterMillWeight => 'মিলের ওজন লিখুন';
-
-  @override
-  String get paddyClearMillWeight => 'মিলের ওজন মুছুন';
-
-  @override
-  String get paddyMillWeightHelp =>
-      'মিলের ওজন থেকে কাটতি বাদ দিয়ে যা থাকে, মিল তার দাম দেবে। মেমোর টাকা সেই অনুযায়ী ঠিক হবে।';
-
-  @override
-  String get paddyMillNotYet =>
-      'মিলের ওজন এখনো লেখা হয়নি। টাকা ট্রাকের ওজন ধরে হিসাব করা।';
-
-  @override
-  String get paddyMillWeightLine => 'মিলের ওজনে পার্থক্য';
-
-  @override
-  String get paddyTruckProfit => 'এই ট্রাকে লাভ';
-
-  @override
-  String get paddyPaddyCost => 'ধানের কেনা দাম';
-
-  @override
-  String get paddyTruckCosts => 'ট্রাকের খরচ';
-
-  @override
-  String get paddyTruckSaved => 'ট্রাকের মেমো সেভ হয়েছে';
-
-  @override
-  String get paddyTruckUpdated => 'ট্রাকের হিসাব বদলেছে';
-
-  @override
-  String get paddyNoTrucksYet => 'এখনো কোনো ট্রাক যায়নি';
-
-  @override
-  String get paddyMemoCancelled => 'মেমো বাতিল';
-
-  @override
-  String get paddyTruckDetails => 'ট্রাকের তথ্য';
-
-  @override
-  String paddyTrucksCount(String count) {
-    return '$countটি ট্রাক';
-  }
-
-  @override
-  String get paddyOpenMemo => 'মেমো দেখুন';
-
-  @override
-  String get paddyChooseMillFirst =>
-      'মিল আর জাত বেছে নিন, তারপর ওজন আর দর লিখুন';
-
-  @override
-  String get paddyFareNoted => 'শুধু লেখা থাকবে, লাভ থেকে বাদ যাবে না';
-
-  @override
-  String get paddyFareOff => 'এই ট্রাকের লাভ থেকে বাদ যাবে';
-
-  @override
-  String get paddyRates => 'আজকের দর';
-
-  @override
-  String get paddyBuyRate => 'কেনার দর';
-
-  @override
-  String get paddySellRate => 'বিক্রির দর';
-
-  @override
-  String get paddyRatesHelp =>
-      'মণ প্রতি দর। কেনার দর নতুন কেনায় বসবে, বিক্রির দর নতুন ট্রাকে।';
-
-  @override
-  String get paddyRatesSaved => 'দর সেভ হয়েছে';
-
-  @override
-  String paddyAvgCostShort(String amount) {
-    return 'গড় কেনা $amount';
-  }
-
-  @override
-  String get paddyDayBook => 'ধান-চালের হিসাব';
-
-  @override
-  String get paddyBought => 'কেনা';
-
-  @override
-  String get paddySold => 'বিক্রি';
-
-  @override
-  String paddyAvgRate(String rate) {
-    return 'গড়ে মণ $rate';
-  }
-
-  @override
-  String get paddyMoneyNow => 'এখনকার দেনা-পাওনা';
-
-  @override
-  String get paddyOwedToFarmers => 'কৃষকের পাওনা';
-
-  @override
-  String get paddyMillsOwe => 'মিলের কাছে পাওনা';
-
-  @override
-  String get paddyDadonOut => 'কৃষকের কাছে দাদন';
-
-  @override
-  String get paddyMillsAdvance => 'মিলের অগ্রিম জমা';
-
-  @override
-  String get paddyByDay => 'দিন ধরে';
-
-  @override
-  String get paddyNothingInRange => 'এই সময়ে কোনো কেনা-বেচা নেই';
-
-  @override
-  String get paddyProfitByTruck => 'ট্রাক ধরে লাভ';
 
   @override
   String get duePaidQuestion => 'টাকা পেয়েছেন?';
@@ -10204,16 +9895,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get installmentSwitchHelp => 'বাকিটা ভাগ ভাগ করে দেবে';
-
-  @override
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  ) {
-    return '$count কিস্তি × $each · মোট $total (নগদের চেয়ে $extra বেশি)';
-  }
 
   @override
   String installmentCountRange(String max) {
@@ -10307,24 +9988,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateNow => 'মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে';
-
-  @override
-  String get paddyPayFarmer => 'কৃষককে টাকা দিন';
-
-  @override
-  String paddyOwedToFarmer(String amount) {
-    return 'কৃষকের $amount পাওনা থাকবে';
-  }
-
-  @override
-  String paddyAddFarmerForDue(String amount) {
-    return '$amount বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)';
-  }
-
-  @override
-  String paddyChangeBack(String amount) {
-    return 'কৃষক $amount ফেরত দেবেন';
-  }
 
   @override
   String installmentLast(String amount) {
@@ -10460,15 +10123,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featPlan => 'কোন প্ল্যানে কী আছে, SMS কেনা';
 
   @override
-  String get featPaddyTrucks => 'মিলে ট্রাক পাঠানো, মিলের ওজন আর লাভ';
-
-  @override
-  String get featPaddyRates => 'আজ কত দরে কিনবেন, কত দরে বেচবেন';
-
-  @override
-  String get featPaddyDayBook => 'দিনে কত মণ কেনা, কত মণ বেচা';
-
-  @override
   String profitPer100(String amount) {
     return '১০০ টাকায় $amount টাকা';
   }
@@ -10478,4 +10132,576 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moreFigures => 'আরও হিসাব';
+
+  @override
+  String get priceFor => 'দাম কোন এককের';
+
+  @override
+  String equalsPerUnit(String price, String unit) {
+    return '= প্রতি $unit $price';
+  }
+
+  @override
+  String get installmentOver => 'কতদিনে শোধ হবে';
+
+  @override
+  String get installmentHowOften => 'কতদিন পর পর কিস্তি';
+
+  @override
+  String monthsCount(String count) {
+    return '$count মাস';
+  }
+
+  @override
+  String get oneMonth => '১ মাস';
+
+  @override
+  String yearsCount(String count) {
+    return '$count বছর';
+  }
+
+  @override
+  String get oneYear => '১ বছর';
+
+  @override
+  String everyNDays(String days) {
+    return '$days দিন পর পর';
+  }
+
+  @override
+  String installmentEachN(String amount, String days) {
+    return '$days দিন পর পর $amount';
+  }
+
+  @override
+  String installmentSum(String count, String each) {
+    return '$count কিস্তি × $each';
+  }
+
+  @override
+  String installmentLastDay(String date) {
+    return 'শেষ কিস্তি $date';
+  }
+
+  @override
+  String installmentTotal(String total) {
+    return 'মোট $total';
+  }
+
+  @override
+  String installmentTotalMore(String total, String extra) {
+    return 'মোট $total, নগদের চেয়ে $extra বেশি';
+  }
+
+  @override
+  String get installmentSettingsTitle => 'কিস্তি সেটিংস';
+
+  @override
+  String get installmentSettingsHint => 'কতদিন পর পর কিস্তি, কতদিনে শোধ';
+
+  @override
+  String get installmentKindsHelp =>
+      'যেগুলো চালু, কিস্তিতে বিক্রির সময় সেগুলো থেকে বেছে নেবেন। চলতি কিস্তি বদলাবে না।';
+
+  @override
+  String get installmentAddKind => 'নিজের নিয়ম যোগ করুন';
+
+  @override
+  String get installmentAddKindHelp =>
+      'কতদিন পর পর কিস্তি নেবেন? যেমন ১০ বা ১৫ দিন।';
+
+  @override
+  String get installmentDaysLabel => 'কত দিন পর পর';
+
+  @override
+  String installmentDaysRange(String min, String max) {
+    return '$min থেকে $max দিনের মধ্যে দিন';
+  }
+
+  @override
+  String get installmentKindTaken => 'এটা তালিকায় আগে থেকেই আছে';
+
+  @override
+  String get installmentKeepOne => 'অন্তত একটা চালু রাখুন';
+
+  @override
+  String get installmentMonthsHelp =>
+      'বিক্রির সময় এই মেয়াদগুলো থেকে বেছে নিলেই কয় কিস্তি আর কত করে, নিজে হিসাব হয়ে যাবে।';
+
+  @override
+  String get installmentReminderRow => 'কিস্তি মনে করানোর SMS';
+
+  @override
+  String get installmentOther => 'অন্য';
+
+  @override
+  String get smsEventSaleInstallment => 'কিস্তিতে বিক্রি';
+
+  @override
+  String get smsPlaceholderPayDate => 'কবে দেবে';
+
+  @override
+  String get smsPlaceholderCount => 'কয় কিস্তি';
+
+  @override
+  String get smsPlaceholderEach => 'কিস্তির টাকা';
+
+  @override
+  String get navPurchases => 'কেনা';
+
+  @override
+  String get payCustomer => 'কাস্টমারকে পরিশোধ';
+
+  @override
+  String owedToCustomer(String amount) {
+    return 'কাস্টমারের $amount পাওনা থাকবে';
+  }
+
+  @override
+  String changeBackFromCustomer(String amount) {
+    return 'কাস্টমার $amount ফেরত দেবেন';
+  }
+
+  @override
+  String get tapToChooseSupplier => 'মহাজন বেছে নিতে ট্যাপ করুন';
+
+  @override
+  String get homeTilesTitle => 'হোমের বাটন সাজান';
+
+  @override
+  String get homeTilesHint => 'কোন বাটন থাকবে, কোনটা আগে';
+
+  @override
+  String get homeTilesHelp =>
+      'ডান পাশের দাগ ধরে উপরে-নিচে সরান। শুধু এই ফোনে বদলাবে।';
+
+  @override
+  String get homeTilesReset => 'আগের মতো';
+
+  @override
+  String get homeTilesMore => 'আরও যা রাখতে পারেন';
+
+  @override
+  String get homeTilesMove => 'সরান';
+
+  @override
+  String get homeTilesKeepOne => 'অন্তত একটা বাটন রাখুন';
+
+  @override
+  String get billPartiesTitle => 'কার তালিকা আগে দেখাবে';
+
+  @override
+  String get billPartiesHint =>
+      'বিক্রি বা কেনার সময় উপরের সুইচ থেকে যেকোনোটা বাছা যায়; এটা শুধু শুরুটা।';
+
+  @override
+  String get billPartySale => 'নতুন বিক্রিতে';
+
+  @override
+  String get billPartyPurchase => 'নতুন কেনায়';
+
+  @override
+  String get findSettingOrFeature => 'সেটিং বা ফিচার খুঁজুন';
+
+  @override
+  String noSettingOrFeature(String query) {
+    return '\"$query\" নামে কোনো সেটিং বা ফিচার নেই';
+  }
+
+  @override
+  String get foundSetting => 'সেটিং';
+
+  @override
+  String get foundFeature => 'ফিচার';
+
+  @override
+  String get helpAppLock =>
+      'অ্যাপ খুলতে পিন বা আঙুলের ছাপ লাগবে। ফোন অন্যের হাতে গেলেও দোকানের হিসাব কেউ দেখতে পারবে না।';
+
+  @override
+  String get helpHideCost =>
+      'এই ফোনে পণ্যের কেনা দাম আর লাভ দেখা যাবে না। কাস্টমারের সামনে ফোন খুলে দাম দেখানোর সময় কাজে লাগে। অন্য ফোনে কিছু বদলাবে না।';
+
+  @override
+  String get helpAppearance =>
+      'অ্যাপ সাদা না কালো রঙে দেখাবে তা এখানে বাছুন। \"সিস্টেম\" দিলে ফোনের সেটিং যেমন, অ্যাপও তেমন থাকবে। রাতে কালোটা চোখে আরাম দেয়।';
+
+  @override
+  String get helpLanguage =>
+      'অ্যাপের সব লেখা বাংলায় না ইংরেজিতে দেখাবে। শুধু এই ফোনে বদলায়; মেমো আর SMS-এর ভাষা আলাদা সেটিংয়ে।';
+
+  @override
+  String get helpInvoiceFormat =>
+      'এই ফোন থেকে মেমো ছাপলে বা পাঠালে কোন মাপে হবে: A4, A5, না রসিদের রোল। \"প্রতিবার জিজ্ঞেস\" রাখলে প্রতিবার বেছে নিতে পারবেন।';
+
+  @override
+  String get helpBeepOnScan =>
+      'বারকোড বা সিরিয়াল ঠিকমতো পড়া হলে একটা শব্দ হবে। স্ক্রিনের দিকে না তাকিয়েও বুঝবেন পণ্যটা উঠেছে।';
+
+  @override
+  String get helpVibrateOnScan =>
+      'বারকোড পড়া হলে ফোন একটু কাঁপবে। দোকানে শব্দ বেশি থাকলে কাজে লাগে।';
+
+  @override
+  String get helpAutoZoomOnScan =>
+      'ছোট বা দূরের বারকোড পড়তে ক্যামেরা নিজে থেকে কাছে-দূরে করবে। আপনাকে ফোন নাড়াতে হবে না।';
+
+  @override
+  String get helpVoiceInputSetting =>
+      'খোঁজা আর নাম লেখার ঘরে মাইকের বোতাম আসবে। টাইপ না করে মুখে বললেই লেখা হয়ে যাবে।';
+
+  @override
+  String get helpSyncCatalogNow =>
+      'সার্ভার থেকে সব পণ্যের নতুন তালিকা এখনই এই ফোনে নামাবে। অন্য কেউ পণ্য বা দাম বদলেছে কিন্তু এখানে দেখা যাচ্ছে না, তখন চাপুন।';
+
+  @override
+  String get helpUpdateCheck =>
+      'অ্যাপের নতুন ভার্সন এসেছে কিনা দেখবে, আর এলে এখান থেকেই নিতে পারবেন। আপডেটে আপনার কোনো তথ্য মোছে না।';
+
+  @override
+  String get helpHomeTilesTitle =>
+      'হোম পাতায় কোন বোতাম থাকবে আর কোনটা আগে, তা নিজের মতো সাজান। যেটা বেশি লাগে সেটা সামনে রাখুন। শুধু এই ফোনে বদলায়।';
+
+  @override
+  String get helpBluetoothPrinter =>
+      'ব্লুটুথ রসিদ প্রিন্টার এখানে একবার যুক্ত করলে বিক্রির পর এক চাপে মেমো ছাপা যাবে।';
+
+  @override
+  String get helpPrinterAutoPrint =>
+      'বিক্রি সেভ হলেই এক কপি মেমো নিজে থেকে ছাপা হবে, আলাদা করে চাপতে হবে না। প্রতি বিক্রিতে মেমো দিলে চালু রাখুন।';
+
+  @override
+  String get helpName =>
+      'আপনার নাম। আপনি যে মেমো বা হিসাব লেখেন, দোকানের অন্যরা সেখানে এই নাম দেখবে।';
+
+  @override
+  String get helpMobileNumber =>
+      'এই নম্বর দিয়ে অ্যাপে ঢোকা যায়। নম্বর বদলালে নতুন নম্বরে কোড পাঠিয়ে মিলিয়ে নেওয়া হবে।';
+
+  @override
+  String get helpPasswordLabel =>
+      'কোডের জন্য অপেক্ষা না করে পাসওয়ার্ড দিয়েও ঢোকা যায়। কাউকে বলবেন না।';
+
+  @override
+  String get helpSignedInDevices =>
+      'কোন কোন ফোন বা কম্পিউটারে আপনার অ্যাকাউন্ট খোলা আছে তার তালিকা। ফোন হারালে বা অচেনা কিছু দেখলে এখান থেকে বের করে দিন।';
+
+  @override
+  String get helpEmail =>
+      'ইমেইল ঠিকানা। মেমো বা হিসাব ইমেইলে পাঠাতে আর দরকারে যোগাযোগ করতে কাজে লাগে।';
+
+  @override
+  String get helpBillPartiesTitle =>
+      'নতুন বিক্রি বা কেনা লেখার সময় আগে কার তালিকা খুলবে: কাস্টমার না মহাজন। যার সাথে বেশি কাজ তাকে আগে রাখুন। বিলের উপরের সুইচ থেকে যেকোনো সময় অন্যটা বাছা যায়।';
+
+  @override
+  String get helpPartyFieldFatherName =>
+      'কাস্টমারের পিতার নাম লেখার ঘর। একই নামের কয়েকজন থাকলে কে কোনজন বোঝা যায়।';
+
+  @override
+  String get helpPartyFieldNid =>
+      'জাতীয় পরিচয়পত্রের নম্বর। বাকিতে বা কিস্তিতে দেওয়ার আগে রাখলে টাকা আদায়ে ভরসা থাকে। পুরো নম্বর শুধু মালিক দেখতে পান।';
+
+  @override
+  String get helpPartyFieldNidPhoto =>
+      'জাতীয় পরিচয়পত্রের দুই পাশের ছবি। ছবি গোপন থাকে, শুধু মালিক খুলতে পারেন।';
+
+  @override
+  String get helpPartyFieldGuarantor =>
+      'কাস্টমার টাকা না দিলে যার কাছে যাওয়া যাবে, তার নাম আর মোবাইল। বড় বাকি বা কিস্তিতে কাজে লাগে।';
+
+  @override
+  String get helpPartyFieldOtherPapers =>
+      'চুক্তিপত্র, চেকের ছবি বা অন্য কাগজ জমা রাখার জায়গা। গোপন থাকে, শুধু মালিক খুলতে পারেন।';
+
+  @override
+  String get helpInstallmentHowOften =>
+      'কাস্টমার কতদিন পর পর কিস্তি দেবে: প্রতিদিন, প্রতি সপ্তাহে, প্রতি মাসে, না নিজের ঠিক করা দিনে। যেগুলো চালু, বিক্রির সময় সেগুলোই দেখাবে।';
+
+  @override
+  String get helpInstallmentOver =>
+      'কত মাসে পুরো টাকা শোধ হবে। বিক্রির সময় একটা বাছলে কয় কিস্তি আর প্রতিবার কত, অ্যাপ নিজে হিসাব করে দেবে।';
+
+  @override
+  String get helpSerialNumberTracking =>
+      'প্রতিটা পণ্যের আলাদা সিরিয়াল বা IMEI নম্বর রাখবে। কোন ফোন কাকে, কবে বেচলেন পরে নম্বর দিয়ে খুঁজে পাবেন। মোবাইল, ফ্রিজ, টিভির দোকানে কাজে লাগে।';
+
+  @override
+  String get helpMrp =>
+      'প্যাকেটের গায়ে লেখা দাম রাখার ঘর। আপনি কম দামে বেচলে কাস্টমার বুঝবে কত ছাড় পেল।';
+
+  @override
+  String get helpWholesalePrice =>
+      'খুচরার পাশে পাইকারি দাম আর কতটা নিলে পাইকারি, তা রাখার ঘর। বেশি মাল নিলে কম দামে বেচলে চালু করুন।';
+
+  @override
+  String get helpTaxRate =>
+      'পণ্যের ভ্যাট বা ট্যাক্সের হার লিখে রাখার ঘর। এটা শুধু লেখা থাকে, বিলের দামে নিজে থেকে যোগ হয় না।';
+
+  @override
+  String get helpDescription =>
+      'পণ্য সম্পর্কে দু-এক কথা লেখার ঘর, যেমন মডেল, মাপ বা কী দিয়ে তৈরি। না লাগলে বন্ধ রাখুন, ফর্ম ছোট থাকবে।';
+
+  @override
+  String get helpCategory =>
+      'পণ্য ভাগে ভাগে রাখার ঘর, যেমন চাল, তেল, সাবান। পণ্য বেশি হলে খুঁজে পাওয়া আর কোন ভাগে কত বিক্রি দেখা সহজ হয়।';
+
+  @override
+  String get helpEnableWarranty =>
+      'কোন জিনিসে কতদিনের ওয়ারেন্টি দিলেন অ্যাপ মনে রাখবে, আর ফেরত এলে সার্ভিসের হিসাবও রাখা যাবে। ইলেকট্রনিকস দোকানে কাজে লাগে।';
+
+  @override
+  String get helpPrintWarrantyOnInvoice =>
+      'মেমোতে পণ্যের নিচে ওয়ারেন্টি কতদিন আর কবে শেষ, তা ছাপা হবে। কাস্টমারকে আলাদা কার্ড দিতে হয় না।';
+
+  @override
+  String get helpMemoDesign =>
+      'মেমো দেখতে কেমন হবে তা তৈরি করা কয়েকটা নকশা থেকে বাছুন। দোকানের ধরন অনুযায়ী নকশা দেখানো হয়।';
+
+  @override
+  String get helpMemoInk =>
+      'মেমোর দাগ আর শিরোনামের রং। দোকানের সাইনবোর্ড বা প্যাডের রঙের সাথে মিলিয়ে নিতে পারেন।';
+
+  @override
+  String get helpMemoLanguage =>
+      'মেমোর লেখা বাংলায় না ইংরেজিতে ছাপা হবে। অ্যাপের ভাষা এতে বদলায় না।';
+
+  @override
+  String get helpInvoicePaper =>
+      'মেমো কোন মাপের কাগজে ছাপা হবে: A4, A5 না রসিদের রোল। প্রিন্টারে যে কাগজ লাগানো সেটাই দিন, নাহলে লেখা কেটে যায় বা ছোট আসে।';
+
+  @override
+  String get helpInvoiceDocumentName =>
+      'মেমোর উপরে বড় করে কী লেখা থাকবে, যেমন মেমো, বিল বা ইনভয়েস।';
+
+  @override
+  String get helpMemoShowLogo =>
+      'মেমোর উপরে দোকানের লোগো ছাপা হবে। কাস্টমার দোকান মনে রাখে, মেমোও আসল মনে হয়।';
+
+  @override
+  String get helpShowContactIconsLabel =>
+      'দোকানের নম্বরের পাশে ফোন, WhatsApp, বিকাশের মতো ছোট চিহ্ন দেখাবে। কোন নম্বরে কী, কাস্টমার এক নজরে বুঝবে।';
+
+  @override
+  String get helpShowCustomerPhoneLabel =>
+      'মেমোতে কাস্টমারের নামের নিচে তার মোবাইল নম্বর ছাপা হবে। পরে মেমো দেখেই যোগাযোগ করা যায়।';
+
+  @override
+  String get helpShowCustomerAddressLabel =>
+      'মেমোতে কাস্টমারের ঠিকানা ছাপা হবে। মাল বাসায় বা দোকানে পৌঁছে দিলে কাজে লাগে।';
+
+  @override
+  String get helpShowInvoiceBarcode =>
+      'মেমোতে একটা বারকোড থাকবে। কাস্টমার পরে মেমো আনলে স্ক্যান করেই বিক্রিটা খুলে যাবে, ফেরত বা বদল সহজ হয়।';
+
+  @override
+  String get helpShowVerifyQrLabel =>
+      'মেমোতে একটা QR থাকবে। কাস্টমার ফোনে স্ক্যান করে দেখতে পাবে মেমোটা আসল কিনা। নকল মেমো ঠেকাতে কাজে লাগে।';
+
+  @override
+  String get helpShowAmountInWordsLabel =>
+      'মোট টাকা অঙ্কের সাথে কথায়ও লেখা থাকবে, যেমন \"এক হাজার দুইশ টাকা মাত্র\"। পরে কেউ অঙ্ক বদলাতে পারবে না।';
+
+  @override
+  String get helpShowPaidStamp =>
+      'মেমোর পেছনে হালকা করে \"পরিশোধ\" বা \"বাকি\" লেখা সিল থাকবে। এক নজরে বোঝা যায় টাকা পাওয়া গেছে কিনা।';
+
+  @override
+  String get helpShowSignatureLines =>
+      'মেমোর নিচে বিক্রেতা আর ক্রেতার সই করার জায়গা থাকবে। বাকি বা বড় বিক্রিতে প্রমাণ হিসেবে কাজে লাগে।';
+
+  @override
+  String get helpShowTotalQuantityLabel =>
+      'মেমোর নিচে মোট কয়টা মাল গেল তা লেখা থাকবে। মাল গুনে মিলিয়ে দেওয়া সহজ হয়।';
+
+  @override
+  String get helpInvoiceTermsLabel =>
+      'দোকানের নিয়ম, যেমন \"বিক্রীত মাল ৭ দিনের মধ্যে বদলানো যাবে\"। প্রতিটা মেমোর নিচে ছাপা হয়।';
+
+  @override
+  String get helpInvoiceFooterLabel =>
+      'মেমোর একদম শেষে ছোট একটা কথা, যেমন \"আবার আসবেন, ধন্যবাদ\"।';
+
+  @override
+  String get helpSmsEnabledLabel =>
+      'কাস্টমারকে SMS পাঠানোর মূল সুইচ। বন্ধ করলে দোকান থেকে কোনো SMS যাবে না, নিচের সুইচগুলো যাই থাকুক।';
+
+  @override
+  String get helpSmsDefaultLanguage =>
+      'কাস্টমার কোন ভাষায় SMS পাবে। বাংলায় একটা SMS-এ কম অক্ষর ধরে, তাই লম্বা হলে দুটো SMS-এর খরচ হয়।';
+
+  @override
+  String get helpSmsEventDueReminder =>
+      'যার কাছে টাকা পাবেন, তার পাতা থেকে এক চাপে বাকির কথা মনে করিয়ে SMS পাঠাতে পারবেন।';
+
+  @override
+  String get helpSmsEventSaleDue =>
+      'বাকিতে বা কিস্তিতে বিক্রির পর কাস্টমারকে জানাবে মোট কত, কত দিল, কত বাকি। কিস্তি হলে পরের কিস্তির তারিখও থাকে।';
+
+  @override
+  String get helpSmsEventSalePaid =>
+      'পুরো টাকা দিয়ে কিনলে কাস্টমারকে রসিদের মতো একটা SMS পাঠানোর সুযোগ দেবে। প্রতিবার একটা SMS খরচ হয়।';
+
+  @override
+  String get helpSmsEventDueToday =>
+      'কাস্টমার যেদিন টাকা দেবে বলেছিল, সেদিন নিজে থেকে মনে করিয়ে SMS যাবে। প্রতি বিলে একবারই যায়।';
+
+  @override
+  String get helpSmsEventPayment =>
+      'কাস্টমারের কাছ থেকে টাকা নেওয়ার পর \"কত পেলাম, কত বাকি\" লিখে SMS পাঠানোর সুযোগ দেবে।';
+
+  @override
+  String get helpSmsEventInstallment =>
+      'কিস্তির আগের দিন কাস্টমারকে নিজে থেকে মনে করিয়ে দেবে, আর না দিলে আবার জানাবে। আপনাকে ফোন করতে হয় না।';
+
+  @override
+  String get helpNotificationsPushToggle =>
+      'অ্যাপ বন্ধ থাকলেও জরুরি খবর এই ফোনে চলে আসবে, যেমন টাকা জমা বা স্টক শেষ। বন্ধ করলে শুধু অ্যাপের ঘণ্টায় দেখাবে।';
+
+  @override
+  String get helpNotifKindPaymentReminder =>
+      'আজ কার টাকা বা কিস্তি দেওয়ার কথা, তা সময়মতো মনে করিয়ে দেবে।';
+
+  @override
+  String get helpNotifKindPaymentReceived =>
+      'দোকানের কেউ টাকা জমা নিলে আপনাকে জানাবে। দোকানে না থেকেও খবর পাবেন।';
+
+  @override
+  String get helpNotifKindLowStock =>
+      'কোনো পণ্য ফুরিয়ে এলে জানাবে, যাতে সময়মতো মাল আনতে পারেন।';
+
+  @override
+  String get helpNotifKindDailyReport =>
+      'দিন শেষে সারাদিনের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindWeeklyReport =>
+      'সপ্তাহ শেষে পুরো সপ্তাহের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindMonthlyReport =>
+      'মাস শেষে পুরো মাসের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindWarranty =>
+      'সার্ভিসে দেওয়া জিনিস ফেরত এলো কিনা, কোনটা আটকে আছে, সেই খবর জানাবে।';
+
+  @override
+  String get helpLowStockDelayTitle =>
+      'স্টক কমে গেলে সাথে সাথে নয়, এত মিনিট পরে জানাবে। এর মধ্যে মাল ঢুকিয়ে ফেললে অযথা খবর আসবে না।';
+
+  @override
+  String get helpNotificationsQuietToggle =>
+      'রাতে বা যে সময় ঠিক করবেন, তখন ফোন বাজবে না। টাকা জমা হওয়ার খবর তবু আসবে।';
+
+  @override
+  String get helpModuleSerial =>
+      'মোবাইল, টিভি, ফ্রিজের মতো জিনিস একটা একটা করে IMEI বা সিরিয়াল নম্বর ধরে কেনা-বেচা যায়। কোনটা কাকে দিলেন, ওয়ারেন্টি আছে কিনা, নম্বর দিলেই বেরিয়ে আসে।';
+
+  @override
+  String get helpModuleWarranty =>
+      'কোন জিনিসের ওয়ারেন্টি কবে শেষ, আর ফেরত আসা জিনিস কোথায় আছে, সব এক জায়গায় থাকবে।';
+
+  @override
+  String get helpModuleMrp =>
+      'প্যাকেটের গায়ে লেখা দাম আলাদা রাখা যাবে, আর কত ছাড়ে বেচলেন দেখা যাবে। ফার্মেসি আর মুদি দোকানে কাজে লাগে।';
+
+  @override
+  String get helpModuleVariants =>
+      'একই পণ্যের রং, সাইজ বা মডেল আলাদা করে স্টক রাখা যাবে। যেমন লাল শার্ট M সাইজ কয়টা আছে। কাপড় আর জুতার দোকানে কাজে লাগে।';
+
+  @override
+  String get helpModulePhotoSearch =>
+      'নাম মনে না থাকলে পণ্যের ছবি তুলুন, অ্যাপ মিলিয়ে খুঁজে দেবে। আগে পণ্যে ছবি দেওয়া থাকতে হয়।';
+
+  @override
+  String get helpModuleDualUnit =>
+      'এক পণ্য দুই মাপে কেনা-বেচা যাবে, যেমন বক্স আর পিস, বা মণ আর কেজি। বক্সে কিনে পিসে বেচলে স্টক নিজে হিসাব হয়।';
+
+  @override
+  String get helpModuleShopLoan =>
+      'দোকানের জন্য ব্যাংক, এনজিও বা কারো কাছ থেকে নেওয়া ঋণের হিসাব। কোন কিস্তি কবে দিতে হবে মনে করিয়ে দেয়।';
+
+  @override
+  String get helpModuleSalary =>
+      'কর্মচারীর বেতন, অগ্রিম আর ছুটির হিসাব। মাস শেষে কাকে কত দিতে হবে দেখা যায়।';
+
+  @override
+  String get helpModuleOnlineStore =>
+      'আপনার পণ্য অনলাইনে দেখানো আর সেখান থেকে অর্ডার নেওয়া। নিজের ওয়েবসাইট থাকলে কাজে লাগে।';
+
+  @override
+  String get helpModuleApiKeys =>
+      'আপনার ওয়েবসাইট বা অন্য সফটওয়্যারকে দোকানের তথ্য পড়তে দেওয়ার চাবি। ডেভেলপার না চাইলে বন্ধ রাখুন।';
+
+  @override
+  String get helpModuleCustomRoles =>
+      'কর্মচারীদের কে কী দেখতে ও করতে পারবে তা আলাদা করে ঠিক করা যাবে, যেমন কে কেনা দাম দেখবে না। লোক বেশি হলে কাজে লাগে।';
+
+  @override
+  String get helpModuleBatch =>
+      'কেনার সময় প্রতি লটের ব্যাচ নম্বর রাখা যাবে, আর আগের মাল আগে বিক্রি হবে। ওষুধে সমস্যা হলে কোন ব্যাচ, বের করা যায়।';
+
+  @override
+  String get helpModuleExpiry =>
+      'মালের মেয়াদ লিখে রাখলে শেষ হওয়ার ৯০ দিন আগে হোমে জানাবে, আর মেয়াদ শেষ মাল বিক্রির সময় লাল দেখাবে।';
+
+  @override
+  String get helpModuleGeneric =>
+      'ওষুধের জেনেরিক নাম রাখা যাবে। একটা ব্র্যান্ড না থাকলে একই জেনেরিকের অন্য ব্র্যান্ড দেখিয়ে দেবে।';
+
+  @override
+  String get helpModuleShelf =>
+      'পণ্য কোন তাকে আছে লিখে রাখা যাবে, যেমন A-3। নতুন কর্মচারীও সহজে মাল খুঁজে পাবে।';
+
+  @override
+  String get helpModuleLoose =>
+      'চাল, ডাল, চিনির মতো খোলা মাল ওজনে বা টাকায় বেচা যাবে। \"৫০ টাকার চিনি\" লিখলে কত গ্রাম, অ্যাপ হিসাব করে।';
+
+  @override
+  String get helpModuleQuickSale =>
+      'বিক্রির পাতায় সবচেয়ে বেশি চলা ৩টা পণ্যের বোতাম থাকবে, এক চাপে বিলে উঠবে। চেপে ধরলে পছন্দের পণ্য সেখানে আটকে রাখা যায়।';
+
+  @override
+  String get helpModuleDailyPrice =>
+      'রোজ যেসব মালের দাম ওঠানামা করে, সেগুলোর আজকের বিক্রির দাম এক পাতায় বসানো যাবে। রড, সিমেন্ট, ধান-চালে কাজে লাগে।';
+
+  @override
+  String get helpModuleChallan =>
+      'মাল পাঠানোর সময় দাম ছাড়া চালান ছাপা যাবে, গাড়ি আর চালকের নামসহ। লরি ভাড়াও হিসাবে রাখা যায়।';
+
+  @override
+  String get helpModuleSiteDue =>
+      'এক কাস্টমারের কয়েকটা সাইটে মাল গেলে কোন সাইটে কত বাকি আলাদা দেখা যাবে। ঠিকাদারের সাথে কাজে লাগে।';
+
+  @override
+  String get helpModuleEmi =>
+      'কিছু টাকা এখন নিয়ে বাকিটা দৈনিক, সাপ্তাহিক বা মাসিক কিস্তিতে নেওয়া যাবে। কার কিস্তি আজ, কে দেয়নি, অ্যাপ জানিয়ে দেয়।';
+
+  @override
+  String get helpModuleBarcodeLabel =>
+      'পণ্যের নাম, দাম আর বারকোডসহ লেবেল ছেপে গায়ে লাগানো যাবে। পরে স্ক্যান করলেই বিলে উঠবে।';
+
+  @override
+  String get whatIsThis => 'এটা কী?';
+
+  @override
+  String get contactsTitle => 'ফোনের কন্টাক্ট থেকে নিন';
+
+  @override
+  String get contactsRefused =>
+      'কন্টাক্ট দেখার অনুমতি দেওয়া হয়নি। ফোনের সেটিংসে My Store-কে অনুমতি দিন, অথবা নম্বরটা লিখুন।';
+
+  @override
+  String contactsNobody(String name) {
+    return 'কন্টাক্টে \"$name\" নামে কেউ নেই। নিচে সবাই:';
+  }
+
+  @override
+  String get contactsEmpty => 'ফোনে কোনো কন্টাক্ট নেই';
+
+  @override
+  String switchToUnit(String unit) {
+    return '$unit হিসেবে দিন';
+  }
 }

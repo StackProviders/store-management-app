@@ -4400,12 +4400,6 @@ abstract class AppLocalizations {
   /// **'Cost / {unit}'**
   String costPer(String unit);
 
-  /// No description provided for @unitLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Unit: {unit}'**
-  String unitLabel(String unit);
-
   /// No description provided for @typeIn.
   ///
   /// In en, this message translates to:
@@ -15047,7 +15041,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleQuickSaleDesc.
   ///
   /// In en, this message translates to:
-  /// **'Buttons for the 12 best sellers on the sale page; long-press to pin.'**
+  /// **'Buttons for the 3 best sellers on the sale page; long-press to pin.'**
   String get moduleQuickSaleDesc;
 
   /// No description provided for @moduleDailyPrice.
@@ -15422,12 +15416,6 @@ abstract class AppLocalizations {
   /// **'Extra on installments (optional)'**
   String get serviceChargeOptional;
 
-  /// No description provided for @installmentPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'{months} installments × {monthly} · {total} in all'**
-  String installmentPreview(String months, String monthly, String total);
-
   /// No description provided for @startInstallments.
   ///
   /// In en, this message translates to:
@@ -15523,24 +15511,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SMS'**
   String get smsReminder;
-
-  /// No description provided for @simpleMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Simple mode'**
-  String get simpleMode;
-
-  /// No description provided for @simpleModeOnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.'**
-  String get simpleModeOnHint;
-
-  /// No description provided for @simpleModeOffHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything shows. Turn on to keep only the daily work.'**
-  String get simpleModeOffHint;
 
   /// No description provided for @setupStepItems.
   ///
@@ -16643,134 +16613,14 @@ abstract class AppLocalizations {
   /// No description provided for @shopTypePaddyExamples.
   ///
   /// In en, this message translates to:
-  /// **'Buy paddy from farmers, sell to mills'**
+  /// **'Buying and selling paddy and rice, by the maund and kilo'**
   String get shopTypePaddyExamples;
-
-  /// No description provided for @modulePaddyRice.
-  ///
-  /// In en, this message translates to:
-  /// **'Rice too'**
-  String get modulePaddyRice;
-
-  /// No description provided for @modulePaddyRiceDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep rice varieties beside the paddy. The ready-made list offers rice as well.'**
-  String get modulePaddyRiceDesc;
-
-  /// No description provided for @modulePaddyCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Broker commission'**
-  String get modulePaddyCommission;
-
-  /// No description provided for @modulePaddyCommissionDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.'**
-  String get modulePaddyCommissionDesc;
-
-  /// No description provided for @modulePaddyPercent.
-  ///
-  /// In en, this message translates to:
-  /// **'Cut by percent'**
-  String get modulePaddyPercent;
-
-  /// No description provided for @modulePaddyPercentDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'When buying, take a percentage off the weight as well as kilos per maund.'**
-  String get modulePaddyPercentDesc;
-
-  /// No description provided for @paddyFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Farmer'**
-  String get paddyFarmer;
-
-  /// No description provided for @paddyFarmers.
-  ///
-  /// In en, this message translates to:
-  /// **'Farmers'**
-  String get paddyFarmers;
-
-  /// No description provided for @paddyMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill / party'**
-  String get paddyMill;
-
-  /// No description provided for @paddyMills.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills / parties'**
-  String get paddyMills;
-
-  /// No description provided for @paddyAddFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add farmer'**
-  String get paddyAddFarmer;
-
-  /// No description provided for @paddyAddMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Add mill / party'**
-  String get paddyAddMill;
-
-  /// No description provided for @paddyChooseFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose farmer'**
-  String get paddyChooseFarmer;
-
-  /// No description provided for @paddyChooseMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose mill / party'**
-  String get paddyChooseMill;
-
-  /// No description provided for @paddyNoFarmersYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No farmers yet'**
-  String get paddyNoFarmersYet;
-
-  /// No description provided for @paddyNoMillsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No mills or parties yet'**
-  String get paddyNoMillsYet;
-
-  /// No description provided for @paddyFarmersCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} farmers'**
-  String paddyFarmersCount(String count);
-
-  /// No description provided for @paddyMillsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} mills / parties'**
-  String paddyMillsCount(String count);
-
-  /// No description provided for @paddyMaund.
-  ///
-  /// In en, this message translates to:
-  /// **'maund'**
-  String get paddyMaund;
 
   /// No description provided for @paddyKg.
   ///
   /// In en, this message translates to:
   /// **'kg'**
   String get paddyKg;
-
-  /// No description provided for @paddyTon.
-  ///
-  /// In en, this message translates to:
-  /// **'ton'**
-  String get paddyTon;
 
   /// No description provided for @paddyMaundKg.
   ///
@@ -16789,30 +16639,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kg} kg'**
   String paddyKgOnly(String kg);
-
-  /// No description provided for @paddyMaundSetting.
-  ///
-  /// In en, this message translates to:
-  /// **'One maund'**
-  String get paddyMaundSetting;
-
-  /// No description provided for @paddyMaundSettingHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.'**
-  String get paddyMaundSettingHelp;
-
-  /// No description provided for @paddyMaundSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Maund saved'**
-  String get paddyMaundSaved;
-
-  /// No description provided for @paddyMaundInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a number from 1 to 100'**
-  String get paddyMaundInvalid;
 
   /// No description provided for @paddyWeighTitle.
   ///
@@ -16898,12 +16724,6 @@ abstract class AppLocalizations {
   /// **'{count} bags'**
   String paddyBagsCount(String count);
 
-  /// No description provided for @paddyRateText.
-  ///
-  /// In en, this message translates to:
-  /// **'{rate} / maund'**
-  String paddyRateText(String rate);
-
   /// No description provided for @paddyAddWeight.
   ///
   /// In en, this message translates to:
@@ -16915,384 +16735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing is left of the weight after the cuts'**
   String get paddyNothingLeft;
-
-  /// No description provided for @paddyBuyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy paddy'**
-  String get paddyBuyTitle;
-
-  /// No description provided for @paddyAverageCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Average cost per maund'**
-  String get paddyAverageCost;
-
-  /// No description provided for @paddyTrucks.
-  ///
-  /// In en, this message translates to:
-  /// **'Trucks'**
-  String get paddyTrucks;
-
-  /// No description provided for @paddyNewTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Sell by truck'**
-  String get paddyNewTruck;
-
-  /// No description provided for @paddyTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck'**
-  String get paddyTruck;
-
-  /// No description provided for @paddyVariety.
-  ///
-  /// In en, this message translates to:
-  /// **'Variety'**
-  String get paddyVariety;
-
-  /// No description provided for @paddyChooseVariety.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose variety'**
-  String get paddyChooseVariety;
-
-  /// No description provided for @paddyInStock.
-  ///
-  /// In en, this message translates to:
-  /// **'In stock: {weight}'**
-  String paddyInStock(String weight);
-
-  /// No description provided for @paddyLoadedWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Loaded weight'**
-  String get paddyLoadedWeight;
-
-  /// No description provided for @paddyRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate'**
-  String get paddyRate;
-
-  /// No description provided for @paddyPerMaund.
-  ///
-  /// In en, this message translates to:
-  /// **'Per maund'**
-  String get paddyPerMaund;
-
-  /// No description provided for @paddyPerTon.
-  ///
-  /// In en, this message translates to:
-  /// **'Per ton'**
-  String get paddyPerTon;
-
-  /// No description provided for @paddyRateTonText.
-  ///
-  /// In en, this message translates to:
-  /// **'{rate} / ton'**
-  String paddyRateTonText(String rate);
-
-  /// No description provided for @paddyTruckNo.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck number'**
-  String get paddyTruckNo;
-
-  /// No description provided for @paddyFare.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck fare'**
-  String get paddyFare;
-
-  /// No description provided for @paddyFareMine.
-  ///
-  /// In en, this message translates to:
-  /// **'I pay the fare'**
-  String get paddyFareMine;
-
-  /// No description provided for @paddyFareMill.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill pays the fare'**
-  String get paddyFareMill;
-
-  /// No description provided for @paddyLabour.
-  ///
-  /// In en, this message translates to:
-  /// **'Labour cost'**
-  String get paddyLabour;
-
-  /// No description provided for @paddyCommissionRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission per maund'**
-  String get paddyCommissionRate;
-
-  /// No description provided for @paddyCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Broker commission'**
-  String get paddyCommission;
-
-  /// No description provided for @paddyReceivedNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Received now'**
-  String get paddyReceivedNow;
-
-  /// No description provided for @paddySaleAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Sale amount'**
-  String get paddySaleAmount;
-
-  /// No description provided for @paddyMillWeightTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill\'s weight'**
-  String get paddyMillWeightTitle;
-
-  /// No description provided for @paddyMillWeighed.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill weighed'**
-  String get paddyMillWeighed;
-
-  /// No description provided for @paddyMillDeduct.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill\'s cut'**
-  String get paddyMillDeduct;
-
-  /// No description provided for @paddyMillPaysFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill pays for'**
-  String get paddyMillPaysFor;
-
-  /// No description provided for @paddyShortWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight short'**
-  String get paddyShortWeight;
-
-  /// No description provided for @paddyEnterMillWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the mill\'s weight'**
-  String get paddyEnterMillWeight;
-
-  /// No description provided for @paddyClearMillWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear the mill\'s weight'**
-  String get paddyClearMillWeight;
-
-  /// No description provided for @paddyMillWeightHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill pays for its weight less its cut. The memo\'s amount is set by it.'**
-  String get paddyMillWeightHelp;
-
-  /// No description provided for @paddyMillNotYet.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill\'s weight is not in yet. The amount is by the loaded weight.'**
-  String get paddyMillNotYet;
-
-  /// No description provided for @paddyMillWeightLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill weight difference'**
-  String get paddyMillWeightLine;
-
-  /// No description provided for @paddyTruckProfit.
-  ///
-  /// In en, this message translates to:
-  /// **'Profit on this truck'**
-  String get paddyTruckProfit;
-
-  /// No description provided for @paddyPaddyCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost of the paddy'**
-  String get paddyPaddyCost;
-
-  /// No description provided for @paddyTruckCosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck\'s costs'**
-  String get paddyTruckCosts;
-
-  /// No description provided for @paddyTruckSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck saved'**
-  String get paddyTruckSaved;
-
-  /// No description provided for @paddyTruckUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck updated'**
-  String get paddyTruckUpdated;
-
-  /// No description provided for @paddyNoTrucksYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No trucks yet'**
-  String get paddyNoTrucksYet;
-
-  /// No description provided for @paddyMemoCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Memo cancelled'**
-  String get paddyMemoCancelled;
-
-  /// No description provided for @paddyTruckDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck details'**
-  String get paddyTruckDetails;
-
-  /// No description provided for @paddyTrucksCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} trucks'**
-  String paddyTrucksCount(String count);
-
-  /// No description provided for @paddyOpenMemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the memo'**
-  String get paddyOpenMemo;
-
-  /// No description provided for @paddyChooseMillFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the mill and the variety, then the weight and the rate'**
-  String get paddyChooseMillFirst;
-
-  /// No description provided for @paddyFareNoted.
-  ///
-  /// In en, this message translates to:
-  /// **'Noted only: it does not come off the profit'**
-  String get paddyFareNoted;
-
-  /// No description provided for @paddyFareOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Comes off this truck\'s profit'**
-  String get paddyFareOff;
-
-  /// No description provided for @paddyRates.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s rates'**
-  String get paddyRates;
-
-  /// No description provided for @paddyBuyRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Buying rate'**
-  String get paddyBuyRate;
-
-  /// No description provided for @paddySellRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Selling rate'**
-  String get paddySellRate;
-
-  /// No description provided for @paddyRatesHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.'**
-  String get paddyRatesHelp;
-
-  /// No description provided for @paddyRatesSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Rates saved'**
-  String get paddyRatesSaved;
-
-  /// No description provided for @paddyAvgCostShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg cost {amount}'**
-  String paddyAvgCostShort(String amount);
-
-  /// No description provided for @paddyDayBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Paddy day book'**
-  String get paddyDayBook;
-
-  /// No description provided for @paddyBought.
-  ///
-  /// In en, this message translates to:
-  /// **'Bought'**
-  String get paddyBought;
-
-  /// No description provided for @paddySold.
-  ///
-  /// In en, this message translates to:
-  /// **'Sold'**
-  String get paddySold;
-
-  /// No description provided for @paddyAvgRate.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {rate} a maund'**
-  String paddyAvgRate(String rate);
-
-  /// No description provided for @paddyMoneyNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Money as it stands now'**
-  String get paddyMoneyNow;
-
-  /// No description provided for @paddyOwedToFarmers.
-  ///
-  /// In en, this message translates to:
-  /// **'Owed to farmers'**
-  String get paddyOwedToFarmers;
-
-  /// No description provided for @paddyMillsOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills owe'**
-  String get paddyMillsOwe;
-
-  /// No description provided for @paddyDadonOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Dadon with farmers'**
-  String get paddyDadonOut;
-
-  /// No description provided for @paddyMillsAdvance.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills\' advance held'**
-  String get paddyMillsAdvance;
-
-  /// No description provided for @paddyByDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day by day'**
-  String get paddyByDay;
-
-  /// No description provided for @paddyNothingInRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing bought or sold in these days'**
-  String get paddyNothingInRange;
-
-  /// No description provided for @paddyProfitByTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Profit by truck'**
-  String get paddyProfitByTruck;
 
   /// No description provided for @duePaidQuestion.
   ///
@@ -17359,17 +16801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rest is paid a part at a time'**
   String get installmentSwitchHelp;
-
-  /// No description provided for @installmentLineMore.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} installments × {each} · {total} in all ({extra} more than cash)'**
-  String installmentLineMore(
-    String count,
-    String each,
-    String total,
-    String extra,
-  );
 
   /// No description provided for @installmentCountRange.
   ///
@@ -17526,30 +16957,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tells them the total, what is left and the day they promised, now'**
   String get smsSaleWithDateNow;
-
-  /// No description provided for @paddyPayFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay the farmer'**
-  String get paddyPayFarmer;
-
-  /// No description provided for @paddyOwedToFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} will be owed to the farmer'**
-  String paddyOwedToFarmer(String amount);
-
-  /// No description provided for @paddyAddFarmerForDue.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} will be owed (choose a farmer to track it)'**
-  String paddyAddFarmerForDue(String amount);
-
-  /// No description provided for @paddyChangeBack.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} back from the farmer'**
-  String paddyChangeBack(String amount);
 
   /// After the line of an installment sale's terms, when the last installment is smaller than the others
   ///
@@ -17797,24 +17204,6 @@ abstract class AppLocalizations {
   /// **'What each plan has, and buying SMS'**
   String get featPlan;
 
-  /// No description provided for @featPaddyTrucks.
-  ///
-  /// In en, this message translates to:
-  /// **'Trucks to the mill, the mill\'s weight and the profit'**
-  String get featPaddyTrucks;
-
-  /// No description provided for @featPaddyRates.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s buying and selling rates'**
-  String get featPaddyRates;
-
-  /// No description provided for @featPaddyDayBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Maunds bought and sold each day'**
-  String get featPaddyDayBook;
-
   /// Under Profit in Reports: how much of every 100 taka sold is profit
   ///
   /// In en, this message translates to:
@@ -17832,6 +17221,894 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More figures'**
   String get moreFigures;
+
+  /// Beside a switch between the two units on the item form: which unit the prices typed are for
+  ///
+  /// In en, this message translates to:
+  /// **'Price is for one'**
+  String get priceFor;
+
+  /// Under a price typed per one unit: what it comes to per the other
+  ///
+  /// In en, this message translates to:
+  /// **'= {price} per {unit}'**
+  String equalsPerUnit(String price, String unit);
+
+  /// No description provided for @installmentOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off in'**
+  String get installmentOver;
+
+  /// No description provided for @installmentHowOften.
+  ///
+  /// In en, this message translates to:
+  /// **'An installment every'**
+  String get installmentHowOften;
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String monthsCount(String count);
+
+  /// No description provided for @oneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get oneMonth;
+
+  /// No description provided for @yearsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} years'**
+  String yearsCount(String count);
+
+  /// No description provided for @oneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get oneYear;
+
+  /// No description provided for @everyNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days} days'**
+  String everyNDays(String days);
+
+  /// No description provided for @installmentEachN.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} every {days} days'**
+  String installmentEachN(String amount, String days);
+
+  /// No description provided for @installmentSum.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installments × {each}'**
+  String installmentSum(String count, String each);
+
+  /// After how often: "Monthly · last one on 15 Jun 2027"
+  ///
+  /// In en, this message translates to:
+  /// **'last one on {date}'**
+  String installmentLastDay(String date);
+
+  /// No description provided for @installmentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in all'**
+  String installmentTotal(String total);
+
+  /// No description provided for @installmentTotalMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} in all, {extra} more than cash'**
+  String installmentTotalMore(String total, String extra);
+
+  /// No description provided for @installmentSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment settings'**
+  String get installmentSettingsTitle;
+
+  /// No description provided for @installmentSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How often, and over how long'**
+  String get installmentSettingsHint;
+
+  /// No description provided for @installmentKindsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The ones that are on are offered when you sell on installments. Plans already running do not change.'**
+  String get installmentKindsHelp;
+
+  /// No description provided for @installmentAddKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own'**
+  String get installmentAddKind;
+
+  /// No description provided for @installmentAddKindHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How many days apart? 10 or 15, for example.'**
+  String get installmentAddKindHelp;
+
+  /// No description provided for @installmentDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days between installments'**
+  String get installmentDaysLabel;
+
+  /// No description provided for @installmentDaysRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max} days'**
+  String installmentDaysRange(String min, String max);
+
+  /// No description provided for @installmentKindTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That one is already in the list'**
+  String get installmentKindTaken;
+
+  /// No description provided for @installmentKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one on'**
+  String get installmentKeepOne;
+
+  /// No description provided for @installmentMonthsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of these when selling, and how many installments and how much each is worked out for you.'**
+  String get installmentMonthsHelp;
+
+  /// No description provided for @installmentReminderRow.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS to remind them of an installment'**
+  String get installmentReminderRow;
+
+  /// Among the times to pay in: type the number of installments instead
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get installmentOther;
+
+  /// No description provided for @smsEventSaleInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale on installments'**
+  String get smsEventSaleInstallment;
+
+  /// No description provided for @smsPlaceholderPayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay date'**
+  String get smsPlaceholderPayDate;
+
+  /// No description provided for @smsPlaceholderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments left'**
+  String get smsPlaceholderCount;
+
+  /// No description provided for @smsPlaceholderEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment amount'**
+  String get smsPlaceholderEach;
+
+  /// The bottom tab, where a shop buys first
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get navPurchases;
+
+  /// Paying for goods bought from a customer
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the customer'**
+  String get payCustomer;
+
+  /// No description provided for @owedToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed to the customer'**
+  String owedToCustomer(String amount);
+
+  /// No description provided for @changeBackFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back from the customer'**
+  String changeBackFromCustomer(String amount);
+
+  /// No description provided for @tapToChooseSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a supplier'**
+  String get tapToChooseSupplier;
+
+  /// No description provided for @homeTilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Home\'s buttons'**
+  String get homeTilesTitle;
+
+  /// No description provided for @homeTilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which ones show, and in what order'**
+  String get homeTilesHint;
+
+  /// No description provided for @homeTilesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag by the handle on the right to move one. Changes this phone only.'**
+  String get homeTilesHelp;
+
+  /// No description provided for @homeTilesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get homeTilesReset;
+
+  /// No description provided for @homeTilesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More you can add'**
+  String get homeTilesMore;
+
+  /// No description provided for @homeTilesMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get homeTilesMove;
+
+  /// No description provided for @homeTilesKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one button'**
+  String get homeTilesKeepOne;
+
+  /// No description provided for @billPartiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose list opens first'**
+  String get billPartiesTitle;
+
+  /// No description provided for @billPartiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Either can be picked while selling or buying, from the switch at the top. This is only where it starts.'**
+  String get billPartiesHint;
+
+  /// No description provided for @billPartySale.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new sale'**
+  String get billPartySale;
+
+  /// No description provided for @billPartyPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new purchase'**
+  String get billPartyPurchase;
+
+  /// No description provided for @findSettingOrFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a setting or a feature'**
+  String get findSettingOrFeature;
+
+  /// No description provided for @noSettingOrFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting or feature called \"{query}\"'**
+  String noSettingOrFeature(String query);
+
+  /// Marks a search result that is a setting
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get foundSetting;
+
+  /// Marks a search result that is a feature
+  ///
+  /// In en, this message translates to:
+  /// **'Feature'**
+  String get foundFeature;
+
+  /// No description provided for @helpAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the app needs a PIN or a fingerprint, so nobody else holding your phone can see the shop\'s accounts.'**
+  String get helpAppLock;
+
+  /// No description provided for @helpHideCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost prices and profit stay out of sight on this phone. Useful when a customer can see your screen. Other phones are not affected.'**
+  String get helpHideCost;
+
+  /// No description provided for @helpAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether the app is light or dark. \"System\" follows your phone. Dark is easier on the eyes at night.'**
+  String get helpAppearance;
+
+  /// No description provided for @helpLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the app itself reads in Bangla or English, on this phone only. Memos and SMS have their own language settings.'**
+  String get helpLanguage;
+
+  /// No description provided for @helpInvoiceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The size a memo is printed or shared in from this phone: A4, A5 or a receipt roll. \"Ask every time\" lets you pick each time.'**
+  String get helpInvoiceFormat;
+
+  /// No description provided for @helpBeepOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays a short sound when a barcode or serial is read, so you know it worked without looking at the screen.'**
+  String get helpBeepOnScan;
+
+  /// No description provided for @helpVibrateOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone buzzes when a barcode is read. Handy in a noisy shop.'**
+  String get helpVibrateOnScan;
+
+  /// No description provided for @helpAutoZoomOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera zooms in and out by itself to read a small or far barcode, so you need not move the phone.'**
+  String get helpAutoZoomOnScan;
+
+  /// No description provided for @helpVoiceInputSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a mic button in search and name boxes. Say it instead of typing it.'**
+  String get helpVoiceInputSetting;
+
+  /// No description provided for @helpSyncCatalogNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Brings the latest list of products to this phone now. Press it when someone changed an item or a price and it does not show here yet.'**
+  String get helpSyncCatalogNow;
+
+  /// No description provided for @helpUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks for a newer version of the app and lets you get it here. Updating never removes your data.'**
+  String get helpUpdateCheck;
+
+  /// No description provided for @helpHomeTilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which buttons Home shows and in what order. Put what you use most first. Changes this phone only.'**
+  String get helpHomeTilesTitle;
+
+  /// No description provided for @helpBluetoothPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a Bluetooth receipt printer once, and memos print with one tap after a sale.'**
+  String get helpBluetoothPrinter;
+
+  /// No description provided for @helpPrinterAutoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy prints by itself as soon as a sale is saved. Turn it on if every customer gets a memo.'**
+  String get helpPrinterAutoPrint;
+
+  /// No description provided for @helpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name. Others in the shop see it on the memos and entries you make.'**
+  String get helpName;
+
+  /// No description provided for @helpMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The number you sign in with. Changing it sends a code to the new number to check it.'**
+  String get helpMobileNumber;
+
+  /// No description provided for @helpPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you sign in with a password instead of waiting for a code. Never share it.'**
+  String get helpPasswordLabel;
+
+  /// No description provided for @helpSignedInDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phone and computer your account is open on. If you lose a phone or see one you do not know, sign it out here.'**
+  String get helpSignedInDevices;
+
+  /// No description provided for @helpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'An email address, for sending memos and statements and for getting in touch.'**
+  String get helpEmail;
+
+  /// No description provided for @helpBillPartiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose list opens first on a new sale or purchase: customers or suppliers. Put first the ones you deal with most. The switch at the top of the bill picks the other at any time.'**
+  String get helpBillPartiesTitle;
+
+  /// No description provided for @helpPartyFieldFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for the father\'s name. It tells apart people who share a name.'**
+  String get helpPartyFieldFatherName;
+
+  /// No description provided for @helpPartyFieldNid.
+  ///
+  /// In en, this message translates to:
+  /// **'The national ID number. Worth keeping before you sell on credit or installments. Only the owner sees the whole number.'**
+  String get helpPartyFieldNid;
+
+  /// No description provided for @helpPartyFieldNidPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of both sides of the national ID. They are private; only the owner can open them.'**
+  String get helpPartyFieldNidPhoto;
+
+  /// No description provided for @helpPartyFieldGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'The person to turn to if the customer does not pay: their name and mobile. Useful for large dues and installments.'**
+  String get helpPartyFieldGuarantor;
+
+  /// No description provided for @helpPartyFieldOtherPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'A place for agreements, cheque photos and other papers. They are private; only the owner can open them.'**
+  String get helpPartyFieldOtherPapers;
+
+  /// No description provided for @helpInstallmentHowOften.
+  ///
+  /// In en, this message translates to:
+  /// **'How often a customer pays: daily, weekly, monthly or every so many days of your own. The ones that are on are offered when you sell.'**
+  String get helpInstallmentHowOften;
+
+  /// No description provided for @helpInstallmentOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over how many months the whole amount is paid. Pick one when selling and the app works out how many installments and how much each.'**
+  String get helpInstallmentOver;
+
+  /// No description provided for @helpSerialNumberTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps each piece\'s own serial or IMEI, so you can find later which one went to whom and when. For phones, fridges, TVs and the like.'**
+  String get helpSerialNumberTracking;
+
+  /// No description provided for @helpMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for the price printed on the pack. When you sell below it, the customer sees what they save.'**
+  String get helpMrp;
+
+  /// No description provided for @helpWholesalePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a wholesale price beside the retail one, and from how many it applies. Turn it on if you sell cheaper in bulk.'**
+  String get helpWholesalePrice;
+
+  /// No description provided for @helpTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'A box to note an item\'s VAT or tax rate. It is only a note; it is not added to the bill by itself.'**
+  String get helpTaxRate;
+
+  /// No description provided for @helpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for a few words about an item: model, size, what it is made of. Leave it off to keep the form short.'**
+  String get helpDescription;
+
+  /// No description provided for @helpCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups items, such as rice, oil and soap. It makes a long list easier to search and shows what each group sells.'**
+  String get helpCategory;
+
+  /// No description provided for @helpEnableWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'The app remembers how long each thing you sold is covered, and follows it when it comes back for service. For electronics shops.'**
+  String get helpEnableWarranty;
+
+  /// No description provided for @helpPrintWarrantyOnInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints how long the warranty is and when it ends under the item on the memo, so no separate card is needed.'**
+  String get helpPrintWarrantyOnInvoice;
+
+  /// No description provided for @helpMemoDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how your memo looks from the ready designs made for your kind of shop.'**
+  String get helpMemoDesign;
+
+  /// No description provided for @helpMemoInk.
+  ///
+  /// In en, this message translates to:
+  /// **'The colour of the memo\'s lines and headings. Match it to your signboard or pad.'**
+  String get helpMemoInk;
+
+  /// No description provided for @helpMemoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether memos print in Bangla or English. The app\'s own language does not change.'**
+  String get helpMemoLanguage;
+
+  /// No description provided for @helpInvoicePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper a memo prints on: A4, A5 or a receipt roll. Pick what is in your printer, or the text is cut off or comes out small.'**
+  String get helpInvoicePaper;
+
+  /// No description provided for @helpInvoiceDocumentName.
+  ///
+  /// In en, this message translates to:
+  /// **'What the top of the memo is called, such as memo, bill or invoice.'**
+  String get helpInvoiceDocumentName;
+
+  /// No description provided for @helpMemoShowLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints your logo at the top of the memo, so customers remember the shop.'**
+  String get helpMemoShowLogo;
+
+  /// No description provided for @helpShowContactIconsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Small marks beside your numbers (phone, WhatsApp, bKash), so a customer sees at a glance which is which.'**
+  String get helpShowContactIconsLabel;
+
+  /// No description provided for @helpShowCustomerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints the customer\'s mobile number under their name, so you can reach them from the memo.'**
+  String get helpShowCustomerPhoneLabel;
+
+  /// No description provided for @helpShowCustomerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints the customer\'s address on the memo. Useful when you deliver.'**
+  String get helpShowCustomerAddressLabel;
+
+  /// No description provided for @helpShowInvoiceBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts a barcode on the memo. Scan it when the customer comes back and that sale opens, ready for a return or exchange.'**
+  String get helpShowInvoiceBarcode;
+
+  /// No description provided for @helpShowVerifyQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts a QR on the memo. A customer scans it to see whether the memo is genuine, which stops forged ones.'**
+  String get helpShowVerifyQrLabel;
+
+  /// No description provided for @helpShowAmountInWordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes the total in words as well as figures, so nobody can alter the figure later.'**
+  String get helpShowAmountInWordsLabel;
+
+  /// No description provided for @helpShowPaidStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'A light \"Paid\" or \"Due\" stamp behind the memo, so it is clear at a glance whether it was paid.'**
+  String get helpShowPaidStamp;
+
+  /// No description provided for @helpShowSignatureLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves room at the bottom for the seller and the buyer to sign. Good proof for credit and large sales.'**
+  String get helpShowSignatureLines;
+
+  /// No description provided for @helpShowTotalQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints how many pieces went in all, which makes counting the goods easy.'**
+  String get helpShowTotalQuantityLabel;
+
+  /// No description provided for @helpInvoiceTermsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop\'s rules, such as \"Exchange within 7 days\". Printed at the bottom of every memo.'**
+  String get helpInvoiceTermsLabel;
+
+  /// No description provided for @helpInvoiceFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A short line at the very end of the memo, such as \"Thank you, come again\".'**
+  String get helpInvoiceFooterLabel;
+
+  /// No description provided for @helpSmsEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The main switch for texting customers. Off, the shop sends none, whatever the switches below say.'**
+  String get helpSmsEnabledLabel;
+
+  /// No description provided for @helpSmsDefaultLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The language customers are texted in. A Bangla SMS holds fewer letters, so a long one can cost two.'**
+  String get helpSmsDefaultLanguage;
+
+  /// No description provided for @helpSmsEventDueReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you text someone who owes you, from their page, with one tap.'**
+  String get helpSmsEventDueReminder;
+
+  /// No description provided for @helpSmsEventSaleDue.
+  ///
+  /// In en, this message translates to:
+  /// **'After a sale on credit or installments, tells the customer the total, what they paid and what is left, with the next installment\'s date if there is one.'**
+  String get helpSmsEventSaleDue;
+
+  /// No description provided for @helpSmsEventSalePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers a receipt by SMS when a customer pays in full. Each one costs an SMS.'**
+  String get helpSmsEventSalePaid;
+
+  /// No description provided for @helpSmsEventDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts the customer by itself on the day they promised to pay. Once for each bill.'**
+  String get helpSmsEventDueToday;
+
+  /// No description provided for @helpSmsEventPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'After you take money, offers to text the customer how much you received and what is left.'**
+  String get helpSmsEventPayment;
+
+  /// No description provided for @helpSmsEventInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds the customer by itself the day before an installment, and again if they miss it, so you need not call.'**
+  String get helpSmsEventInstallment;
+
+  /// No description provided for @helpNotificationsPushToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Important news reaches this phone even when the app is closed. Off, it shows only under the bell in the app.'**
+  String get helpNotificationsPushToggle;
+
+  /// No description provided for @helpNotifKindPaymentReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you whose payment or installment is due today.'**
+  String get helpNotifKindPaymentReminder;
+
+  /// No description provided for @helpNotifKindPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when someone in the shop takes a payment, even if you are not there.'**
+  String get helpNotifKindPaymentReceived;
+
+  /// No description provided for @helpNotifKindLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when an item is running out, in time to order more.'**
+  String get helpNotifKindLowStock;
+
+  /// No description provided for @helpNotifKindDailyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the day\'s sales and money, at the end of each day.'**
+  String get helpNotifKindDailyReport;
+
+  /// No description provided for @helpNotifKindWeeklyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the week\'s sales and money.'**
+  String get helpNotifKindWeeklyReport;
+
+  /// No description provided for @helpNotifKindMonthlyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the month\'s sales and money.'**
+  String get helpNotifKindMonthlyReport;
+
+  /// No description provided for @helpNotifKindWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'News of things sent for service: what is back and what is still waiting.'**
+  String get helpNotifKindWarranty;
+
+  /// No description provided for @helpLowStockDelayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits this many minutes after an item runs low before telling you, so stock you are just adding raises no alarm.'**
+  String get helpLowStockDelayTitle;
+
+  /// No description provided for @helpNotificationsQuietToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the phone silent at night, or in the hours you set. News of a payment still comes.'**
+  String get helpNotificationsQuietToggle;
+
+  /// No description provided for @helpModuleSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell phones, TVs and fridges one by one by IMEI or serial. Enter a number to see who has it and whether it is under warranty.'**
+  String get helpModuleSerial;
+
+  /// No description provided for @helpModuleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'When each warranty ends and where a returned item is now, in one place.'**
+  String get helpModuleWarranty;
+
+  /// No description provided for @helpModuleMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the price printed on the pack apart, so the discount shows. For pharmacies and groceries.'**
+  String get helpModuleMrp;
+
+  /// No description provided for @helpModuleVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts each colour, size or model of a product apart, such as how many red shirts in M. For clothes and shoes.'**
+  String get helpModuleVariants;
+
+  /// No description provided for @helpModulePhotoSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the name? Take a photo and the app finds the product. The product needs a picture first.'**
+  String get helpModulePhotoSearch;
+
+  /// No description provided for @helpModuleDualUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell one product in two units, such as box and piece or maund and kilo. Buy a box, sell pieces, and the stock works itself out.'**
+  String get helpModuleDualUnit;
+
+  /// No description provided for @helpModuleShopLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the loans you took for the shop from a bank, an NGO or a person, and reminds you when each instalment is due.'**
+  String get helpModuleShopLoan;
+
+  /// No description provided for @helpModuleSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff salaries, advances and leave. At month end you see what each is owed.'**
+  String get helpModuleSalary;
+
+  /// No description provided for @helpModuleOnlineStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows your products online and takes orders from there. For a shop with its own website.'**
+  String get helpModuleOnlineStore;
+
+  /// No description provided for @helpModuleApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'A key that lets your website or other software read the shop\'s data. Leave it off unless a developer asks for it.'**
+  String get helpModuleApiKeys;
+
+  /// No description provided for @helpModuleCustomRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Decides what each staff member may see and do, such as who cannot see cost prices. For shops with more people.'**
+  String get helpModuleCustomRoles;
+
+  /// No description provided for @helpModuleBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes the batch number of each lot you buy and sells the oldest first. If a medicine is recalled you can find the batch.'**
+  String get helpModuleBatch;
+
+  /// No description provided for @helpModuleExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep expiry dates and Home warns you 90 days ahead; expired goods show red when you sell.'**
+  String get helpModuleExpiry;
+
+  /// No description provided for @helpModuleGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a medicine\'s generic name. When one brand is out, it shows the others with the same generic.'**
+  String get helpModuleGeneric;
+
+  /// No description provided for @helpModuleShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes which shelf an item is on, such as A-3, so even a new helper finds it.'**
+  String get helpModuleShelf;
+
+  /// No description provided for @helpModuleLoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell rice, lentils and sugar by weight or by taka. Enter \"50 taka of sugar\" and the app works out the grams.'**
+  String get helpModuleLoose;
+
+  /// No description provided for @helpModuleQuickSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your 3 best sellers on the sale page as buttons; one tap adds one to the bill. Hold one to keep it there.'**
+  String get helpModuleQuickSale;
+
+  /// No description provided for @helpModuleDailyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets today\'s sale prices on one page for goods whose price moves daily: rod, cement, paddy and rice.'**
+  String get helpModuleDailyPrice;
+
+  /// No description provided for @helpModuleChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints a delivery challan without prices, with the vehicle and driver, and keeps the lorry fare.'**
+  String get helpModuleChallan;
+
+  /// No description provided for @helpModuleSiteDue.
+  ///
+  /// In en, this message translates to:
+  /// **'When one customer takes goods to several sites, shows what is due for each. For working with contractors.'**
+  String get helpModuleSiteDue;
+
+  /// No description provided for @helpModuleEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Take part now and the rest in daily, weekly or monthly installments. The app tells you whose is due and who missed one.'**
+  String get helpModuleEmi;
+
+  /// No description provided for @helpModuleBarcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints labels with the name, price and barcode to stick on your goods. Scan them later to add to a bill.'**
+  String get helpModuleBarcodeLabel;
+
+  /// The "?" beside a setting
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get whatIsThis;
+
+  /// No description provided for @contactsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From the phone\'s contacts'**
+  String get contactsTitle;
+
+  /// No description provided for @contactsRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not see your contacts. Allow it in the phone\'s settings, or type the number.'**
+  String get contactsRefused;
+
+  /// No description provided for @contactsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody called \"{name}\" in your contacts. Everyone is below:'**
+  String contactsNobody(String name);
+
+  /// No description provided for @contactsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts on this phone'**
+  String get contactsEmpty;
+
+  /// Tooltip of the button that changes a bill line to its other unit
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {unit}'**
+  String switchToUnit(String unit);
 }
 
 class _AppLocalizationsDelegate

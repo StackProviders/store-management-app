@@ -36,7 +36,7 @@ Future<PurchasePaymentResult?> showPurchasePayment(
   required bool hasSupplier,
   required String actionLabel,
   Money advance = 0,
-  bool paddy = false,
+  bool fromCustomer = false,
 }) {
   return showModalBottomSheet<PurchasePaymentResult>(
     context: context,
@@ -48,7 +48,7 @@ Future<PurchasePaymentResult?> showPurchasePayment(
       hasSupplier: hasSupplier,
       actionLabel: actionLabel,
       advance: advance,
-      paddy: paddy,
+      fromCustomer: fromCustomer,
     ),
   );
 }
@@ -62,7 +62,7 @@ class PurchasePaymentSheet extends StatefulWidget {
     required this.hasSupplier,
     required this.actionLabel,
     this.advance = 0,
-    this.paddy = false,
+    this.fromCustomer = false,
   });
 
   final Money total;
@@ -79,8 +79,9 @@ class PurchasePaymentSheet extends StatefulWidget {
   /// supplier (`GET /parties/:id/advance`); 0 shows nothing.
   final Money advance;
 
-  /// A paddy shop pays farmers (docs/SHOP_TYPES.md): only the words change.
-  final bool paddy;
+  /// Bought from a customer rather than a supplier (NEXT_TASKS ৩২): only the
+  /// words change.
+  final bool fromCustomer;
 
   @override
   State<PurchasePaymentSheet> createState() => _PurchasePaymentSheetState();
@@ -119,7 +120,7 @@ class _PurchasePaymentSheetState extends State<PurchasePaymentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.paddy ? l10n.paddyPayFarmer : l10n.paySupplier, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text(widget.fromCustomer ? l10n.payCustomer : l10n.paySupplier, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: Insets.md),
             HeroCard(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md + 2),
@@ -166,19 +167,18 @@ class _PurchasePaymentSheetState extends State<PurchasePaymentSheet> {
                       key: const ValueKey('back'),
                       icon: AppIcons.coins,
                       color: context.status.success,
-                      text: widget.paddy ? l10n.paddyChangeBack(formatMoney(back)) : l10n.changeBackFromSupplier(formatMoney(back)),
+                      text: widget.fromCustomer ? l10n.changeBackFromCustomer(formatMoney(back)) : l10n.changeBackFromSupplier(formatMoney(back)),
                     )
                   : owed > 0
                       ? CheckoutNote(
                           key: ValueKey('owed$owed'),
                           icon: AppIcons.due,
                           color: paid > 0 ? context.status.warning : context.status.danger,
-                          text: switch ((widget.hasSupplier, widget.paddy)) {
-                            (true, false) => l10n.owedToSupplier(formatMoney(owed)),
-                            (true, true) => l10n.paddyOwedToFarmer(formatMoney(owed)),
-                            (false, false) => l10n.addSupplierToTrackDue(formatMoney(owed)),
-                            (false, true) => l10n.paddyAddFarmerForDue(formatMoney(owed)),
-                          },
+                          text: !widget.hasSupplier
+                              ? l10n.addSupplierToTrackDue(formatMoney(owed))
+                              : widget.fromCustomer
+                                  ? l10n.owedToCustomer(formatMoney(owed))
+                                  : l10n.owedToSupplier(formatMoney(owed)),
                         )
                       : const SizedBox.shrink(),
             ),

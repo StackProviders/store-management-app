@@ -12,6 +12,7 @@ import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/pdf/documents_pdf.dart';
+import '../../core/phone_contacts.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/digit_input.dart';
@@ -31,6 +32,7 @@ import '../sales/sale_modules.dart' show PartySitesCard;
 import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
+import 'contact_picker.dart';
 import 'customer_after_sales.dart';
 import 'party_directory.dart';
 import 'party_extra_form.dart';
@@ -128,7 +130,6 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     final l10n = context.l10n;
     final customers = _type == 'customer';
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
-    final words = partyWords(l10n, ref.watch(storeProvider));
     // Sent to one list from elsewhere (Home's "Customers owe").
     ref.listen(partiesTabTypeProvider, (_, type) {
       final index = _types.indexOf(type);
@@ -144,7 +145,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
           // the desktop has none, so the button lives up here.
           if (canCreate && context.isExpanded)
             HeaderAddButton(
-              label: customers ? words.addCustomer : words.addSupplier,
+              label: customers ? l10n.addCustomer : l10n.addSupplier,
               icon: AppIcons.personAdd,
               onPressed: () => context.push('/parties/new?type=$_type'),
             ),
@@ -159,7 +160,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
               child: PillTabBar(
                 controller: _tabs,
-                labels: [for (final type in _types) type == 'customer' ? words.customers : words.suppliers],
+                labels: [for (final type in _types) type == 'customer' ? l10n.customers : l10n.suppliers],
                 icons: [for (final type in _types) type == 'customer' ? AppIcons.people : AppIcons.store],
                 badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
               ),
@@ -211,7 +212,10 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
         FilterBar(children: [
           for (final f in PartyBalanceFilter.values)
             FilterPill(
-              label: counts[f] == null ? f.label(l10n, customers: customers) : '${f.label(l10n, customers: customers)} · ${formatNumber(counts[f]!)}',
+              label: [
+                f.label(l10n, customers: customers, bothWays: all?.any((p) => p.bothWays) ?? false),
+                if (counts[f] case final count?) formatNumber(count),
+              ].join(' · '),
               active: filter == f,
               chevron: false,
               onTap: () => setState(() => _filter[index] = f),
@@ -231,7 +235,6 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     final l10n = context.l10n;
     final type = _types[index];
     final customers = type == 'customer';
-    final words = partyWords(l10n, ref.watch(storeProvider));
     final filter = _filter[index];
     final search = _search[index];
     final all = directory.value;
@@ -261,7 +264,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
         EmptyState(
           icon: clear ? AppIcons.checkCircle : AppIcons.people,
           title: none
-              ? (customers ? words.noCustomersYet : words.noSuppliersYet)
+              ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet)
               : search.isNotEmpty
                   ? l10n.noMatch
                   : clear
@@ -271,7 +274,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               ? FilledButton.icon(
                   onPressed: () => context.push('/parties/new?type=$type'),
                   icon: const Icon(AppIcons.personAdd),
-                  label: Text(customers ? words.addCustomer : words.addSupplier),
+                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
                 )
               : null,
         ),
@@ -280,13 +283,16 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
 
     // What the money filters add up to, so "who owes me" also says how much.
     final money = filter == PartyBalanceFilter.due || filter == PartyBalanceFilter.advance;
+    final bothWays = all.any((p) => p.bothWays);
     final header = !money
         ? null
         : SummaryStrip(
             icon: filter == PartyBalanceFilter.advance ? AppIcons.wallet : (customers ? AppIcons.moneyIn : AppIcons.moneyOut),
-            label: filter == PartyBalanceFilter.advance ? l10n.partyTotalAdvance : (customers ? l10n.partyTotalToCollect : l10n.partyTotalToPay),
+            label: filter == PartyBalanceFilter.advance && !bothWays
+                ? l10n.partyTotalAdvance
+                : (customers == (filter == PartyBalanceFilter.due) ? l10n.partyTotalToCollect : l10n.partyTotalToPay),
             amount: roundMoney(shown.fold<double>(0, (sum, p) => sum + p.due.abs())),
-            caption: customers ? words.customersCount(shown.length) : words.suppliersCount(shown.length),
+            caption: customers ? l10n.partyCustomersCount(shown.length) : l10n.partySuppliersCount(shown.length),
           );
     final offset = header == null ? 0 : 1;
     return ListView.builder(
@@ -310,7 +316,7 @@ class PartyTile extends ConsumerWidget {
   const PartyTile({super.key, required this.party});
   final Party party;
 
-  String get _paymentRoute => '/payments/new?type=${party.isCustomer ? 'IN' : 'OUT'}&partyId=${party.id}';
+  String get _paymentRoute => '/payments/new?type=${party.paysShop ? 'IN' : 'OUT'}&partyId=${party.id}';
 
   Future<void> _actions(BuildContext context, WidgetRef ref, bool canPay, bool canEdit, bool canSms) async {
     final action = await pickOption<String>(
@@ -326,7 +332,7 @@ class PartyTile extends ConsumerWidget {
         'call' => context.l10n.callNumber(party.phone ?? ''),
         'whatsapp' => context.l10n.whatsapp,
         'sms' => context.l10n.smsSendButton,
-        'pay' => party.isCustomer ? context.l10n.collectPayment : context.l10n.makePayment,
+        'pay' => party.paysShop ? context.l10n.collectPayment : context.l10n.makePayment,
         _ => context.l10n.edit,
       },
       icon: (o) => switch (o) {
@@ -360,7 +366,7 @@ class PartyTile extends ConsumerWidget {
     // A reminder only makes sense for a customer who owes money, and only
     // once the store has SMS set up (the sheet itself explains a bad number).
     final canSms = canEdit &&
-        party.isCustomer &&
+        party.paysShop &&
         party.balance > 0 &&
         (ref.watch(smsSettingsProvider).value?.canSend('due_reminder') ?? false);
     final tile = _tile(context, () => _actions(context, ref, canPay, canEdit, canSms));
@@ -374,7 +380,7 @@ class PartyTile extends ConsumerWidget {
       secondaryBackground: _swipeBackground(
         context,
         AppIcons.payments,
-        party.isCustomer ? context.l10n.collect : context.l10n.pay,
+        party.paysShop ? context.l10n.collect : context.l10n.pay,
         Alignment.centerRight,
         context.colors.primary,
       ),
@@ -501,9 +507,9 @@ class PartyDetailScreen extends ConsumerWidget {
       bottomBar: party.hasValue && (store?.can('payment', 'create') ?? false)
           ? BottomActionBar(
               child: GradientButton(
-                onPressed: () => context.push('/payments/new?type=${party.value!.isCustomer ? 'IN' : 'OUT'}&partyId=${party.value!.id}'),
-                icon: party.value!.isCustomer ? AppIcons.moneyIn : AppIcons.moneyOut,
-                label: party.value!.isCustomer ? l10n.collectPayment : l10n.makePayment,
+                onPressed: () => context.push('/payments/new?type=${party.value!.paysShop ? 'IN' : 'OUT'}&partyId=${party.value!.id}'),
+                icon: party.value!.paysShop ? AppIcons.moneyIn : AppIcons.moneyOut,
+                label: party.value!.paysShop ? l10n.collectPayment : l10n.makePayment,
               ),
             )
           : null,
@@ -542,8 +548,8 @@ class PartyDetailScreen extends ConsumerWidget {
                       Text(
                         !p.hasDue && !p.inAdvance
                             ? l10n.allSettled
-                            : p.hasDue
-                                ? (p.isCustomer ? l10n.youWillCollect : l10n.youWillPay)
+                            : p.hasDue || p.bothWays
+                                ? (p.paysShop ? l10n.youWillCollect : l10n.youWillPay)
                                 : l10n.advanceBalance,
                         style: context.text.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.8), fontWeight: FontWeight.w600),
                       ),
@@ -561,7 +567,7 @@ class PartyDetailScreen extends ConsumerWidget {
                               label: l10n.whatsapp,
                               onTap: () => openWhatsApp(
                                 p.phone!,
-                                text: p.balance > 0 && p.isCustomer ? l10n.dueReminder(p.name, formatMoney(p.balance)) : null,
+                                text: p.balance > 0 && p.paysShop ? l10n.dueReminder(p.name, formatMoney(p.balance)) : null,
                               ),
                             ),
                           ),
@@ -586,11 +592,11 @@ class PartyDetailScreen extends ConsumerWidget {
               if (p.isCustomer) CustomerDueAcrossCard(partyId: p.id),
               PartyPapersSection(party: p, onChanged: () => ref.invalidate(partyDetailProvider(id))),
               PartyDueSmsCard(party: p),
-              if (p.isCustomer) InstallmentCards.ofParty(p.id),
-              if (p.isCustomer) CustomerAfterSalesSection(partyId: p.id),
+              if (p.isCustomer || p.bothWays) InstallmentCards.ofParty(p.id),
+              if (p.isCustomer || p.bothWays) CustomerAfterSalesSection(partyId: p.id),
               // A customer's building sites and their dues (plan step 5, ঠ৯).
               if (p.isCustomer) PartySitesCard(partyId: p.id),
-              if (!p.isCustomer && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
+              if ((!p.isCustomer || p.bothWays) && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               activity.when(
                 loading: () => const SkeletonBox(height: 120),
@@ -695,6 +701,9 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
+
+  /// One saved before the owner stopped asking is still shown.
+  bool _hadEmail = false;
   final _address = TextEditingController();
   final _balance = TextEditingController();
   // A godown has suppliers and no customers (plan step 5খ, ঝ১৩).
@@ -752,6 +761,7 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
       _name.text = p.name;
       _phone.text = p.phone ?? '';
       _email.text = p.email ?? '';
+      _hadEmail = _email.text.isNotEmpty;
       _address.text = p.address ?? '';
       _balance.text = moneyFieldText(p.balance);
       _type = p.type;
@@ -825,6 +835,17 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
     context.pop(result);
   }
 
+  /// The number of whoever is picked in the phone's contacts; their name too
+  /// when none was typed yet.
+  Future<void> _pickContact() async {
+    final contact = await pickPhoneContact(context, ref, name: _name.text);
+    if (contact == null || !mounted) return;
+    setState(() {
+      _phone.text = contact.phone;
+      if (_name.text.trim().isEmpty) _name.text = contact.name;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => guardPop(child: _buildForm(context));
 
@@ -843,8 +864,8 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
             if (!(store?.isGodown ?? false)) ...[
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: 'customer', label: Text(partyWords(l10n, store).customer)),
-                  ButtonSegment(value: 'supplier', label: Text(partyWords(l10n, store).supplier)),
+                  ButtonSegment(value: 'customer', label: Text(l10n.customer)),
+                  ButtonSegment(value: 'supplier', label: Text(l10n.supplier)),
                 ],
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -860,7 +881,15 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
               validator: (v) => requiredText(v, l10n.nameRequired),
             ),
             const SizedBox(height: Insets.md),
-            AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
+            AppTextField(
+              controller: _phone,
+              label: l10n.phone,
+              keyboardType: TextInputType.phone,
+              prefixIcon: AppIcons.call,
+              suffix: ref.watch(phoneContactsSupportedProvider)
+                  ? IconButton(tooltip: l10n.contactsTitle, icon: const Icon(AppIcons.addressBook), onPressed: _pickContact)
+                  : null,
+            ),
             const SizedBox(height: Insets.lg),
             _MoreDetailsToggle(
               open: _moreOpen,
@@ -905,16 +934,18 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
                     validator: (v) => (v ?? '').trim().isEmpty || parseDecimal(v!) != null ? null : l10n.enterAmount,
                   ),
                   const SizedBox(height: Insets.md),
-                  AppTextField(
-                    controller: _email,
-                    label: l10n.email,
-                    keyboardType: TextInputType.emailAddress,
-                    textCapitalization: TextCapitalization.none,
-                    prefixIcon: AppIcons.mail,
-                    validator: optionalEmail,
-                    errorText: _errors['contactInfo.email'],
-                  ),
-                  const SizedBox(height: Insets.md),
+                  if ((store?.partySettings?.asksEmail(_type) ?? true) || _hadEmail) ...[
+                    AppTextField(
+                      controller: _email,
+                      label: l10n.email,
+                      keyboardType: TextInputType.emailAddress,
+                      textCapitalization: TextCapitalization.none,
+                      prefixIcon: AppIcons.mail,
+                      validator: optionalEmail,
+                      errorText: _errors['contactInfo.email'],
+                    ),
+                    const SizedBox(height: Insets.md),
+                  ],
                   PhotoPickerField(urls: _image, purpose: 'parties', maxPhotos: 1, label: l10n.photo, onChanged: (v) => setState(() => _image = v)),
                   const SizedBox(height: Insets.md),
                   SwitchListTile(
