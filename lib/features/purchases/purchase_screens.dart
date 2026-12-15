@@ -432,6 +432,9 @@ class _PurchaseLine {
 
   bool get hasSecondary => item.hasSecondaryUnit;
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
+
+  /// The unit the line's switch goes to: what the button says (the owner's word).
+  String? get otherUnitName => useSecondaryUnit ? item.unit?.shortName : item.secondaryUnit?.shortName;
   /// Rounded per line, the way the server works the bill out.
   Money get total => paddy == null ? roundMoney(quantity * costPrice) : paddy!.weighed(maundKg).amount;
 
@@ -1257,7 +1260,8 @@ class _PurchaseLineCard extends StatelessWidget {
         ActionChip(
           visualDensity: VisualDensity.compact,
           avatar: const Icon(AppIcons.swap, size: 16),
-          label: Text(l10n.unitLabel(line.unitName ?? '')),
+          label: Text(line.otherUnitName ?? ''),
+          tooltip: l10n.switchToUnit(line.otherUnitName ?? ''),
           onPressed: onUnitToggle,
         ),
       if (line.needsSerials) ...[

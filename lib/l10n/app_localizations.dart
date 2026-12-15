@@ -4400,12 +4400,6 @@ abstract class AppLocalizations {
   /// **'Cost / {unit}'**
   String costPer(String unit);
 
-  /// No description provided for @unitLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Unit: {unit}'**
-  String unitLabel(String unit);
-
   /// No description provided for @typeIn.
   ///
   /// In en, this message translates to:
@@ -18109,6 +18103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No contacts on this phone'**
   String get contactsEmpty;
+
+  /// Tooltip of the button that changes a bill line to its other unit
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {unit}'**
+  String switchToUnit(String unit);
 }
 
 class _AppLocalizationsDelegate

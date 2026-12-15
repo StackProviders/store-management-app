@@ -2540,11 +2540,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String unitLabel(String unit) {
-    return 'একক: $unit';
-  }
-
-  @override
   String get typeIn => 'লিখুন';
 
   @override
@@ -10704,4 +10699,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get contactsEmpty => 'ফোনে কোনো কন্টাক্ট নেই';
+
+  @override
+  String switchToUnit(String unit) {
+    return '$unit হিসেবে দিন';
+  }
 }

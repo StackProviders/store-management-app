@@ -2628,11 +2628,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String unitLabel(String unit) {
-    return 'Unit: $unit';
-  }
-
-  @override
   String get typeIn => 'Type';
 
   @override
@@ -10942,4 +10937,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsEmpty => 'No contacts on this phone';
+
+  @override
+  String switchToUnit(String unit) {
+    return 'Switch to $unit';
+  }
 }

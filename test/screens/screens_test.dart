@@ -237,7 +237,7 @@ void main() {
         'purchase_08_switched_to_metre',
         (tester) async {
           await _fillOptions(tester);
-          await _tapOn(tester, find.text('Unit: coil'));
+          await _tapOn(tester, find.widgetWithText(ActionChip, 'm'));
         },
         dark: false,
         locale: const Locale('en'),

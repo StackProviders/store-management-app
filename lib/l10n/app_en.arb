@@ -1522,14 +1522,6 @@
       }
     }
   },
-  "unitLabel": "Unit: {unit}",
-  "@unitLabel": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "typeIn": "Type",
   "lineTotal": "Line total {amount}",
   "@lineTotal": {
@@ -5908,5 +5900,14 @@
       }
     }
   },
-  "contactsEmpty": "No contacts on this phone"
+  "contactsEmpty": "No contacts on this phone",
+  "switchToUnit": "Switch to {unit}",
+  "@switchToUnit": {
+    "description": "Tooltip of the button that changes a bill line to its other unit",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  }
 }

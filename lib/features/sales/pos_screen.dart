@@ -101,6 +101,9 @@ class CartLine {
   Money get secondaryPrice => item.secondaryUnitPrice ?? item.salePrice;
 
   String? get unitName => useSecondaryUnit ? item.secondaryUnit?.shortName : item.unit?.shortName;
+
+  /// The unit the line's switch goes to: what the button says (the owner's word).
+  String? get otherUnitName => useSecondaryUnit ? item.unit?.shortName : item.secondaryUnit?.shortName;
   /// Rounded per line, the way the server works the invoice out.
   Money get total => roundMoney(quantity * unitPrice);
 
@@ -2017,7 +2020,8 @@ class _LineCard extends ConsumerWidget {
                         ActionChip(
                           visualDensity: VisualDensity.compact,
                           avatar: const Icon(AppIcons.swap, size: 16),
-                          label: Text(line.unitName ?? ''),
+                          label: Text(line.otherUnitName ?? ''),
+                          tooltip: context.l10n.switchToUnit(line.otherUnitName ?? ''),
                           onPressed: onUnitToggle,
                         ),
                       if (overStock)

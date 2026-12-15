@@ -211,12 +211,12 @@ void main() {
     expect(find.text('৳2,400 / coil'), findsOneWidget);
 
     // A coil is 100 m: ৳2,400 a coil is ৳24 a metre, as the web form has it.
-    await _tap(tester, find.text('Unit: coil'));
+    await _tap(tester, find.widgetWithText(ActionChip, 'm'));
     expect(find.text('৳24 / m'), findsOneWidget);
-    await _tap(tester, find.text('Unit: m'));
+    await _tap(tester, find.widgetWithText(ActionChip, 'coil'));
     expect(find.text('৳2,400 / coil'), findsOneWidget);
 
-    await _tap(tester, find.text('Unit: coil'));
+    await _tap(tester, find.widgetWithText(ActionChip, 'm'));
     await _tap(tester, find.text('Save draft'));
     final line = (posted.single['items'] as List).single as Map;
     expect(line['unitPrice'], 24);
