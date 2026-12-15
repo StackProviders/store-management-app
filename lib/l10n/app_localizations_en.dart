@@ -10460,4 +10460,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smsSaleWithDateNow =>
       'Tells them the total, what is left and the day they promised, now';
+
+  @override
+  String get paddyPayFarmer => 'Pay the farmer';
+
+  @override
+  String paddyOwedToFarmer(String amount) {
+    return '$amount will be owed to the farmer';
+  }
+
+  @override
+  String paddyAddFarmerForDue(String amount) {
+    return '$amount will be owed (choose a farmer to track it)';
+  }
+
+  @override
+  String paddyChangeBack(String amount) {
+    return '$amount back from the farmer';
+  }
 }

@@ -17401,6 +17401,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tells them the total, what is left and the day they promised, now'**
   String get smsSaleWithDateNow;
+
+  /// No description provided for @paddyPayFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the farmer'**
+  String get paddyPayFarmer;
+
+  /// No description provided for @paddyOwedToFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed to the farmer'**
+  String paddyOwedToFarmer(String amount);
+
+  /// No description provided for @paddyAddFarmerForDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed (choose a farmer to track it)'**
+  String paddyAddFarmerForDue(String amount);
+
+  /// No description provided for @paddyChangeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back from the farmer'**
+  String paddyChangeBack(String amount);
 }
 
 class _AppLocalizationsDelegate

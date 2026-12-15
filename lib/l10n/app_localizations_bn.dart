@@ -10227,4 +10227,22 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateNow => 'মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে';
+
+  @override
+  String get paddyPayFarmer => 'কৃষককে টাকা দিন';
+
+  @override
+  String paddyOwedToFarmer(String amount) {
+    return 'কৃষকের $amount পাওনা থাকবে';
+  }
+
+  @override
+  String paddyAddFarmerForDue(String amount) {
+    return '$amount বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)';
+  }
+
+  @override
+  String paddyChangeBack(String amount) {
+    return 'কৃষক $amount ফেরত দেবেন';
+  }
 }

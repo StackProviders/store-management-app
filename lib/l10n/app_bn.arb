@@ -3014,5 +3014,9 @@
   "featureDailyReport": "দিনের রিপোর্ট নোটিফিকেশন",
   "memoMadeWithTitle": "মেমোর নিচের লাইন",
   "lowStockNightly": "দিনে একবার, রাতে",
-  "smsSaleWithDateNow": "মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে"
+  "smsSaleWithDateNow": "মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে",
+  "paddyPayFarmer": "কৃষককে টাকা দিন",
+  "paddyOwedToFarmer": "কৃষকের {amount} পাওনা থাকবে",
+  "paddyAddFarmerForDue": "{amount} বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)",
+  "paddyChangeBack": "কৃষক {amount} ফেরত দেবেন"
 }

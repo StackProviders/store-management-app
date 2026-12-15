@@ -342,7 +342,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                           ),
                       ],
                     ),
-                    trailing: MoneyText(line.total, style: context.text.bodyLarge),
+                    trailing: line.paddy != null ? null : MoneyText(line.total, style: context.text.bodyLarge),
                   ),
               ]),
             ),
@@ -891,6 +891,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         hasSupplier: _supplier != null,
         actionLabel: _isEdit ? context.l10n.save : context.l10n.receiveStock,
         advance: advance,
+        paddy: ref.read(storeProvider)?.isPaddy ?? false,
       );
       if (payment == null || !mounted) return;
       paid = payment.paid;

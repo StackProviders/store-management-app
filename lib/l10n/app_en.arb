@@ -5624,5 +5624,24 @@
   "featureDailyReport": "Daily report notification",
   "memoMadeWithTitle": "Line at the memo's foot",
   "lowStockNightly": "Once a day, at night",
-  "smsSaleWithDateNow": "Tells them the total, what is left and the day they promised, now"
+  "smsSaleWithDateNow": "Tells them the total, what is left and the day they promised, now",
+  "paddyPayFarmer": "Pay the farmer",
+  "paddyOwedToFarmer": "{amount} will be owed to the farmer",
+  "@paddyOwedToFarmer": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "paddyAddFarmerForDue": "{amount} will be owed (choose a farmer to track it)",
+  "@paddyAddFarmerForDue": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "paddyChangeBack": "{amount} back from the farmer",
+  "@paddyChangeBack": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  }
 }
