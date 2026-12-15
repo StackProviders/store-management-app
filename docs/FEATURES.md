@@ -127,8 +127,8 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | Web | Mobile | Capabilities |
 | --- | --- | --- |
 | `/purchase` (list, filters, summary) | **Purchases** (More) | ✅ Same filters and summary as sales |
-| `/purchase/create`, `/purchase/[id]/edit` | **New / edit purchase** | ✅ Supplier · ✅ items with cost price · ✅ serial entry with continuous scan (bulk receive) · ✅ reference no, invoice date, due date · ✅ paid amount → payment status · ✅ status |
-| Purchase detail / print | **Purchase detail** | ✅ Lines, totals · ✅ PDF share/print · ✅ start a return · ➕ a supplier's free warranty replacement is badged **Warranty replacement** in the list and on the detail, instead of reading as an ordinary ৳0 paid bill |
+| `/purchase/create`, `/purchase/[id]/edit` | **New / edit purchase** | ✅ Supplier · ✅ items with cost price · ✅ serial entry with continuous scan (bulk receive) · ✅ reference no, invoice date, due date · ✅ paid amount → payment status · ✅ status · ➕ **warranty goods on the same memo**: the supplier's owed replacements are one tap away, ticked in with their new serials at ৳0 (or what was charged) and saved with the bought goods; on an edit they sit apart and one taken off is owed again |
+| Purchase detail / print | **Purchase detail** | ✅ Lines, totals · ✅ PDF share/print · ✅ start a return · ➕ a supplier's free warranty replacement is badged **Warranty replacement** in the list and on the detail, instead of reading as an ordinary ৳0 paid bill, and so is each such line on a bill with bought goods (it opens the claim) |
 | `/purchase/returns`, `/purchase/returns/new` | **Purchase returns** | ✅ List, summary, new (from returnable purchase), detail, delete |
 | — | **Replacement returns** | ✅ Type switch refund / replacement with an expected-back date · ✅ *Awaiting replacement* filter · ✅ receive the supplier's replacement (zero-cost purchase → stock in) · ➕ the whole supplier loop in one page: **Warranty stock** (§6) |
 

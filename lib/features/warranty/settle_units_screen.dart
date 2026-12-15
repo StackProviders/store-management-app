@@ -28,8 +28,15 @@ import 'supplier_side.dart';
 ///
 /// The server does the rest in one write: new units into stock, the same unit
 /// back to its customer or the shelf, money off the account.
+///
+/// With [onBill] it is a page of the purchase being written instead (step 3):
+/// only replacements are ticked, and they go back to the form, which saves them
+/// with the goods bought on the same memo ([pickArrivedUnits]).
 class SettleUnitsScreen extends ConsumerStatefulWidget {
-  const SettleUnitsScreen({super.key, this.supplierId, this.unitId});
+  const SettleUnitsScreen({super.key, this.supplierId, this.unitId, this.onBill});
+
+  /// What the purchase already has; null when this is not for one.
+  final List<ArrivedUnit>? onBill;
 
   /// Whose units; null for a unit whose supplier nobody knows.
   final String? supplierId;
@@ -40,6 +47,53 @@ class SettleUnitsScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<SettleUnitsScreen> createState() => _SettleUnitsScreenState();
 }
+
+/// A faulty unit whose replacement came on the memo being written, as the
+/// purchase form shows it and sends it (`warrantyUnits`).
+class ArrivedUnit {
+  ArrivedUnit._(_Unit unit, _Answer answer)
+      : key = unit.key,
+        body = answer.arrivedJson(unit),
+        title = [answer.item?.name ?? unit.first.str('itemName'), answer.variant?.label].nonNulls.join(' · '),
+        quantity = unit.lines.fold<Qty>(0, (sum, line) => sum + answer.quantityOf(line)),
+        serials = [for (final line in unit.lines) if (answer.needsSerial(line)) ..._Answer.serialsIn(answer.serialOf(line))],
+        charge = unit.lines.fold<Money>(0, (sum, line) => roundMoney(sum + roundMoney(answer.quantityOf(line) * answer.chargeEach))),
+        _item = answer.item,
+        _variant = answer.variant,
+        _quantity = answer.quantity,
+        _chargeText = answer.charged ? answer.charge.text : null,
+        _serialTexts = {for (final field in answer.serials.entries) field.key: field.value.text};
+
+  /// [unitKeyOf] of the faulty unit.
+  final String key;
+  final Map<String, Object> body;
+
+  /// What came.
+  final String title;
+  final Qty quantity;
+  final List<String> serials;
+
+  /// What the supplier charged for it in all, usually nothing. Part of the bill.
+  final Money charge;
+
+  // What was typed, for opening the page again.
+  final Item? _item;
+  final ItemVariant? _variant;
+  final Qty? _quantity;
+  final String? _chargeText;
+  final Map<String, String> _serialTexts;
+}
+
+/// Tick the replacements [supplierId] sent with the memo being written.
+/// [chosen] is what it has already. Null when the shop backed out.
+Future<List<ArrivedUnit>?> pickArrivedUnits(
+  BuildContext context, {
+  required String supplierId,
+  required List<ArrivedUnit> chosen,
+}) =>
+    Navigator.of(context, rootNavigator: true).push<List<ArrivedUnit>>(
+      MaterialPageRoute(builder: (_) => SettleUnitsScreen(supplierId: supplierId, onBill: chosen)),
+    );
 
 /// What is settled in one piece: a claim's unit, or a return with all its lines.
 class _Unit {
@@ -58,6 +112,21 @@ class _Unit {
 
 /// What the shop wrote about one unit.
 class _Answer {
+  _Answer();
+
+  /// As it was when the page gave [unit] to the bill.
+  _Answer.of(ArrivedUnit unit)
+      : on = true,
+        item = unit._item,
+        variant = unit._variant,
+        quantity = unit._quantity,
+        charged = unit._chargeText != null {
+    charge.text = unit._chargeText ?? '';
+    for (final MapEntry(:key, :value) in unit._serialTexts.entries) {
+      serials[key] = TextEditingController(text: value);
+    }
+  }
+
   /// Its card, to scroll to when something on it is missing.
   final card = GlobalKey();
   bool on = false;
@@ -83,6 +152,9 @@ class _Answer {
 
   Qty quantityOf(Json line) => quantity ?? line.qty('quantity', 1);
 
+  /// What the supplier charged for each one.
+  Money get chargeEach => charged ? parseMoney(charge.text) : 0;
+
   bool needsSerial(Json line) => item?.serialNoTracking ?? line.boolean('serialTracked');
 
   static List<String> serialsIn(TextEditingController field) =>
@@ -99,22 +171,30 @@ class _Answer {
         _ => null,
       };
 
+  /// One of `units` in `POST /warranty/stock/settle`.
   Map<String, Object> toJson(_Unit unit) => {
         unit.byClaim ? 'claimId' : 'purchaseReturnId': unit.key,
         'outcome': outcome.name,
         if (outcome == SupplierOutcome.credited) 'amount': jsonNumber(parseMoney(amount.text)),
-        if (outcome == SupplierOutcome.replaced)
-          'items': [
-            for (final line in unit.lines)
-              {
-                'itemId': item?.id ?? line.str('itemId'),
-                'quantity': jsonQty(quantityOf(line)),
-                if (needsSerial(line)) 'serialNo': serialsIn(serialOf(line)).join(', '),
-                if (charged && parseMoney(charge.text) > 0) 'costPrice': jsonNumber(parseMoney(charge.text)),
-                'variantId': ?variant?.id,
-              },
-          ],
+        if (outcome == SupplierOutcome.replaced) 'items': _itemsJson(unit),
       };
+
+  /// One of `warrantyUnits` in `POST /purchases`.
+  Map<String, Object> arrivedJson(_Unit unit) => {
+        unit.byClaim ? 'claimId' : 'purchaseReturnId': unit.key,
+        'items': _itemsJson(unit),
+      };
+
+  List<Map<String, Object>> _itemsJson(_Unit unit) => [
+        for (final line in unit.lines)
+          {
+            'itemId': item?.id ?? line.str('itemId'),
+            'quantity': jsonQty(quantityOf(line)),
+            if (needsSerial(line)) 'serialNo': serialsIn(serialOf(line)).join(', '),
+            if (chargeEach > 0) 'costPrice': jsonNumber(chargeEach),
+            'variantId': ?variant?.id,
+          },
+      ];
 
   void dispose() {
     for (final field in [...serials.values, amount, charge]) {
@@ -137,11 +217,14 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
     super.dispose();
   }
 
-  _Answer _answerOf(_Unit unit) => _answers.putIfAbsent(
-        unit.key,
+  bool get _forBill => widget.onBill != null;
+
+  _Answer _answerOf(_Unit unit) => _answers.putIfAbsent(unit.key, () {
+        final chosen = widget.onBill?.where((arrived) => arrived.key == unit.key).firstOrNull;
+        if (chosen != null) return _Answer.of(chosen);
         // One unit at the supplier: that is the one this is about.
-        () => _Answer()..on = unit.key == widget.unitId,
-      );
+        return _Answer()..on = unit.key == widget.unitId;
+      });
 
   /// The units the page is about: this supplier's, or those of whoever has the
   /// one it was opened on.
@@ -203,6 +286,10 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
       }
       return;
     }
+    if (_forBill) {
+      Navigator.of(context).pop([for (final unit in ticked) ArrivedUnit._(unit, _answerOf(unit))]);
+      return;
+    }
     final memo = _memo.text.trim();
     final body = {
       'units': [for (final unit in ticked) _answerOf(unit).toJson(unit)],
@@ -232,12 +319,12 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
     final units = _unitsOf(rows.value ?? const []);
     final ticked = [for (final unit in units) if (_answerOf(unit).on) unit];
     final name = units.firstOrNull?.first.strOrNull('supplierName');
-    final goodsCame = ticked.any((unit) => _answerOf(unit).outcome == SupplierOutcome.replaced);
+    final goodsCame = !_forBill && ticked.any((unit) => _answerOf(unit).outcome == SupplierOutcome.replaced);
 
     return Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.whatCameBack),
+          Text(_forBill ? l10n.warrantyGoods : l10n.whatCameBack),
           if (name != null) Text(name, style: context.text.bodySmall),
         ]),
       ),
@@ -248,16 +335,21 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
               : SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 140),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(l10n.tickWhatCame, style: context.text.bodyMedium),
+                    Text(_forBill ? l10n.tickOnThisMemo : l10n.tickWhatCame, style: context.text.bodyMedium),
                     for (final unit in units) ...[
                       const SizedBox(height: Insets.md),
                       _UnitCard(
                         key: _answerOf(unit).card,
                         unit: unit,
                         answer: _answerOf(unit),
+                        forBill: _forBill,
                         onChanged: () => setState(() {}),
                         onPickModel: () => _pickModel(_answerOf(unit)),
                       ),
+                    ],
+                    if (_forBill) ...[
+                      const SizedBox(height: Insets.lg),
+                      Text(l10n.otherAnswersElsewhere, style: context.text.bodySmall),
                     ],
                     if (goodsCame) ...[
                       const SizedBox(height: Insets.lg),
@@ -279,9 +371,15 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
           ? null
           : BottomActionBar(
               child: FilledButton.icon(
-                onPressed: ticked.isEmpty ? null : () => _save(ticked),
+                // Nothing ticked takes off the bill what was on it.
+                onPressed: ticked.isEmpty && (widget.onBill ?? const []).isEmpty ? null : () => _save(ticked),
                 icon: const Icon(AppIcons.check),
-                label: Text(ticked.isEmpty ? l10n.writeDown : l10n.writeDownCount(formatNumber(ticked.length))),
+                label: Text(switch ((_forBill, ticked.length)) {
+                  (true, 0) => l10n.addToMemo,
+                  (true, final count) => l10n.addToMemoCount(formatNumber(count)),
+                  (false, 0) => l10n.writeDown,
+                  (false, final count) => l10n.writeDownCount(formatNumber(count)),
+                }),
               ),
             ),
     );
@@ -293,11 +391,15 @@ class _UnitCard extends StatelessWidget {
     super.key,
     required this.unit,
     required this.answer,
+    required this.forBill,
     required this.onChanged,
     required this.onPickModel,
   });
   final _Unit unit;
   final _Answer answer;
+
+  /// Only a replacement can be on a bill: nothing to choose.
+  final bool forBill;
 
   /// Something on [answer] changed.
   final VoidCallback onChanged;
@@ -344,16 +446,18 @@ class _UnitCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(Insets.lg),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(l10n.whatSupplierDid, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: Insets.sm),
-              ChoiceChips<SupplierOutcome>(
-                options: SupplierOutcome.values,
-                selected: answer.outcome,
-                label: (outcome) => outcome.label(l10n),
-                icon: (outcome) => outcome.icon,
-                onSelected: (outcome) => _set(() => answer.outcome = outcome),
-              ),
-              const SizedBox(height: Insets.md),
+              if (!forBill) ...[
+                Text(l10n.whatSupplierDid, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: Insets.sm),
+                ChoiceChips<SupplierOutcome>(
+                  options: SupplierOutcome.values,
+                  selected: answer.outcome,
+                  label: (outcome) => outcome.label(l10n),
+                  icon: (outcome) => outcome.icon,
+                  onSelected: (outcome) => _set(() => answer.outcome = outcome),
+                ),
+                const SizedBox(height: Insets.md),
+              ],
               ...switch (answer.outcome) {
                 SupplierOutcome.replaced => _replaced(context),
                 SupplierOutcome.credited => [
@@ -450,7 +554,7 @@ class _UnitCard extends StatelessWidget {
         MoneyField(
           controller: answer.charge,
           label: came > 1 || !unit.single ? l10n.chargedEach : l10n.supplierCharged,
-          helperText: l10n.supplierChargedHint,
+          helperText: forBill ? l10n.chargeOnMemoHint : l10n.supplierChargedHint,
           onChanged: (_) => _set(() {}),
         ),
         const SizedBox(height: Insets.md),

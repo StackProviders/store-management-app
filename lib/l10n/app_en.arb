@@ -6198,5 +6198,32 @@
   "ownUnitBack": "Repaired and back",
   "ownUnitBackHint": "The supplier repaired it. Give it back to the customer.",
   "supplierAnswer": "What the supplier did",
-  "takenOffAccount": "Taken off the account"
+  "takenOffAccount": "Taken off the account",
+  "warrantyGoods": "Warranty goods",
+  "warrantyGoodsOwed": "{count} warranty units owed to you",
+  "@warrantyGoodsOwed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyGoodsOwedHint": "Came with this memo? Tick them in.",
+  "tickOnThisMemo": "Tick the ones whose replacement came with this memo.",
+  "otherAnswersElsewhere": "Repaired, money taken off, or nothing given? Write that from Warranty, under At the supplier.",
+  "addToMemo": "Add to the memo",
+  "addToMemoCount": "Add to the memo ({count})",
+  "@addToMemoCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOnMemoHint": "It is added to this memo.",
+  "owedAgain": "The supplier owes it again.",
+  "warrantyGoodsTakenOff": "Another supplier, so the warranty goods were taken off.",
+  "takeWarrantyOffFirst": "Take the warranty goods off first, then change the supplier.",
+  "draftWithoutWarranty": "A draft does not keep warranty goods. Tick them again when you receive the stock.",
+  "warrantyOwedAfterDelete": "The supplier owes the warranty goods on it again."
 }

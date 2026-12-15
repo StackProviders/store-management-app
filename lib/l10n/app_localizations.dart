@@ -18889,6 +18889,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Taken off the account'**
   String get takenOffAccount;
+
+  /// No description provided for @warrantyGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty goods'**
+  String get warrantyGoods;
+
+  /// No description provided for @warrantyGoodsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} warranty units owed to you'**
+  String warrantyGoodsOwed(String count);
+
+  /// No description provided for @warrantyGoodsOwedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Came with this memo? Tick them in.'**
+  String get warrantyGoodsOwedHint;
+
+  /// No description provided for @tickOnThisMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the ones whose replacement came with this memo.'**
+  String get tickOnThisMemo;
+
+  /// No description provided for @otherAnswersElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaired, money taken off, or nothing given? Write that from Warranty, under At the supplier.'**
+  String get otherAnswersElsewhere;
+
+  /// No description provided for @addToMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the memo'**
+  String get addToMemo;
+
+  /// No description provided for @addToMemoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the memo ({count})'**
+  String addToMemoCount(String count);
+
+  /// No description provided for @chargeOnMemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is added to this memo.'**
+  String get chargeOnMemoHint;
+
+  /// No description provided for @owedAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier owes it again.'**
+  String get owedAgain;
+
+  /// No description provided for @warrantyGoodsTakenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Another supplier, so the warranty goods were taken off.'**
+  String get warrantyGoodsTakenOff;
+
+  /// No description provided for @takeWarrantyOffFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the warranty goods off first, then change the supplier.'**
+  String get takeWarrantyOffFirst;
+
+  /// No description provided for @draftWithoutWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft does not keep warranty goods. Tick them again when you receive the stock.'**
+  String get draftWithoutWarranty;
+
+  /// No description provided for @warrantyOwedAfterDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'The supplier owes the warranty goods on it again.'**
+  String get warrantyOwedAfterDelete;
 }
 
 class _AppLocalizationsDelegate

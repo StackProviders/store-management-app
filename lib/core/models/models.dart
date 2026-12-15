@@ -1985,7 +1985,17 @@ class PurchaseLine {
     this.image,
     this.serialNoTracking = false,
     this.paddy,
+    this.warrantyReturnId,
+    this.warrantyClaimId,
   });
+
+  /// The faulty unit this one came for: the return it went out on, and the
+  /// customer's claim behind it. Both null on goods bought.
+  final String? warrantyReturnId;
+  final String? warrantyClaimId;
+
+  /// A supplier's replacement, on the memo but not bought.
+  bool get isWarranty => warrantyReturnId != null || warrantyClaimId != null;
 
   /// A paddy shop's weighing of this line as the server worked it out
   /// (API_CONTRACT 3.7): gross weight, cuts, net weight, rate. Null on every
@@ -2033,6 +2043,8 @@ class PurchaseLine {
       image: json.strOrNull('image'),
       serialNoTracking: json.boolean('serialNoTracking'),
       paddy: json.objOrNull('paddy'),
+      warrantyReturnId: json.strOrNull('warrantyReturnId'),
+      warrantyClaimId: json.strOrNull('warrantyClaimId'),
     );
   }
 }

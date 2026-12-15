@@ -11385,4 +11385,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get takenOffAccount => 'Taken off the account';
+
+  @override
+  String get warrantyGoods => 'Warranty goods';
+
+  @override
+  String warrantyGoodsOwed(String count) {
+    return '$count warranty units owed to you';
+  }
+
+  @override
+  String get warrantyGoodsOwedHint => 'Came with this memo? Tick them in.';
+
+  @override
+  String get tickOnThisMemo =>
+      'Tick the ones whose replacement came with this memo.';
+
+  @override
+  String get otherAnswersElsewhere =>
+      'Repaired, money taken off, or nothing given? Write that from Warranty, under At the supplier.';
+
+  @override
+  String get addToMemo => 'Add to the memo';
+
+  @override
+  String addToMemoCount(String count) {
+    return 'Add to the memo ($count)';
+  }
+
+  @override
+  String get chargeOnMemoHint => 'It is added to this memo.';
+
+  @override
+  String get owedAgain => 'The supplier owes it again.';
+
+  @override
+  String get warrantyGoodsTakenOff =>
+      'Another supplier, so the warranty goods were taken off.';
+
+  @override
+  String get takeWarrantyOffFirst =>
+      'Take the warranty goods off first, then change the supplier.';
+
+  @override
+  String get draftWithoutWarranty =>
+      'A draft does not keep warranty goods. Tick them again when you receive the stock.';
+
+  @override
+  String get warrantyOwedAfterDelete =>
+      'The supplier owes the warranty goods on it again.';
 }

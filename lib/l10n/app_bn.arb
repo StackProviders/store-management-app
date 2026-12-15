@@ -3262,5 +3262,18 @@
   "ownUnitBack": "ঠিক হয়ে ফিরেছে",
   "ownUnitBackHint": "মহাজন মালটা ঠিক করে দিয়েছে। কাস্টমারকে দিয়ে দিন।",
   "supplierAnswer": "মহাজন যা করেছে",
-  "takenOffAccount": "হিসাব থেকে কাটা"
+  "takenOffAccount": "হিসাব থেকে কাটা",
+  "warrantyGoods": "ওয়ারেন্টির মাল",
+  "warrantyGoodsOwed": "ওয়ারেন্টির {count}টা মাল পাওনা",
+  "warrantyGoodsOwedHint": "এই মেমোর সাথে এসেছে? টিক দিয়ে তুলুন।",
+  "tickOnThisMemo": "এই মেমোর সাথে যেগুলোর বদলি এসেছে, সেগুলোতে টিক দিন।",
+  "otherAnswersElsewhere": "ঠিক করে দিলে, টাকা কাটলে বা কিছু না দিলে সেটা লিখবেন ওয়ারেন্টি পাতার \"মহাজনের কাছে\" থেকে।",
+  "addToMemo": "মেমোতে তুলুন",
+  "addToMemoCount": "মেমোতে তুলুন ({count}টা)",
+  "chargeOnMemoHint": "এই মেমোর টাকার সাথে যোগ হবে।",
+  "owedAgain": "মালটা আবার মহাজনের কাছে পাওনা থাকবে।",
+  "warrantyGoodsTakenOff": "মহাজন বদলেছে, তাই ওয়ারেন্টির মাল সরিয়ে দেওয়া হলো।",
+  "takeWarrantyOffFirst": "আগে ওয়ারেন্টির মাল সরান, তারপর মহাজন বদলান।",
+  "draftWithoutWarranty": "খসড়ায় ওয়ারেন্টির মাল থাকে না। মাল বুঝে নেওয়ার সময় আবার টিক দেবেন।",
+  "warrantyOwedAfterDelete": "এর ওয়ারেন্টির মাল আবার মহাজনের কাছে পাওনা দেখাবে।"
 }

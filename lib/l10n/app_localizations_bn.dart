@@ -11146,4 +11146,53 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get takenOffAccount => 'হিসাব থেকে কাটা';
+
+  @override
+  String get warrantyGoods => 'ওয়ারেন্টির মাল';
+
+  @override
+  String warrantyGoodsOwed(String count) {
+    return 'ওয়ারেন্টির $countটা মাল পাওনা';
+  }
+
+  @override
+  String get warrantyGoodsOwedHint => 'এই মেমোর সাথে এসেছে? টিক দিয়ে তুলুন।';
+
+  @override
+  String get tickOnThisMemo =>
+      'এই মেমোর সাথে যেগুলোর বদলি এসেছে, সেগুলোতে টিক দিন।';
+
+  @override
+  String get otherAnswersElsewhere =>
+      'ঠিক করে দিলে, টাকা কাটলে বা কিছু না দিলে সেটা লিখবেন ওয়ারেন্টি পাতার \"মহাজনের কাছে\" থেকে।';
+
+  @override
+  String get addToMemo => 'মেমোতে তুলুন';
+
+  @override
+  String addToMemoCount(String count) {
+    return 'মেমোতে তুলুন ($countটা)';
+  }
+
+  @override
+  String get chargeOnMemoHint => 'এই মেমোর টাকার সাথে যোগ হবে।';
+
+  @override
+  String get owedAgain => 'মালটা আবার মহাজনের কাছে পাওনা থাকবে।';
+
+  @override
+  String get warrantyGoodsTakenOff =>
+      'মহাজন বদলেছে, তাই ওয়ারেন্টির মাল সরিয়ে দেওয়া হলো।';
+
+  @override
+  String get takeWarrantyOffFirst =>
+      'আগে ওয়ারেন্টির মাল সরান, তারপর মহাজন বদলান।';
+
+  @override
+  String get draftWithoutWarranty =>
+      'খসড়ায় ওয়ারেন্টির মাল থাকে না। মাল বুঝে নেওয়ার সময় আবার টিক দেবেন।';
+
+  @override
+  String get warrantyOwedAfterDelete =>
+      'এর ওয়ারেন্টির মাল আবার মহাজনের কাছে পাওনা দেখাবে।';
 }
