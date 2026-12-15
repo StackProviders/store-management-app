@@ -1627,6 +1627,7 @@ class Sale {
     this.cancelRefund,
     this.cancelRefundMethod,
     this.cancelAdvance,
+    this.paidFromAdvance = 0,
   });
 
   final String id;
@@ -1693,6 +1694,10 @@ class Sale {
   final String? cancelRefundMethod;
   final Money? cancelAdvance;
 
+  /// How much of it the customer's advance paid (the memo's own page only;
+  /// 0 on a list row). A cancel gives that back to their advance.
+  final Money paidFromAdvance;
+
   DateTime? get date => invoiceDate ?? createdAt;
 
   /// Sold to a walk-in customer: booked to the store's shared "Cash Sale"
@@ -1753,6 +1758,7 @@ class Sale {
         cancelRefund: json.moneyOrNull('cancelRefund'),
         cancelRefundMethod: json.strOrNull('cancelRefundMethod'),
         cancelAdvance: json.moneyOrNull('cancelAdvance'),
+        paidFromAdvance: json.money('paidFromAdvance'),
       );
 }
 
@@ -1956,7 +1962,12 @@ class Purchase {
     this.notes,
     this.lines = const [],
     this.payments = const [],
+    this.paidFromAdvance = 0,
   });
+
+  /// How much of it the advance already given to the supplier paid (the
+  /// purchase's own page only). Deleting it gives that back to the advance.
+  final Money paidFromAdvance;
 
   final String id;
   final String? referenceNumber;
@@ -2022,6 +2033,7 @@ class Purchase {
         notes: json.strOrNull('notes'),
         lines: json.objList('items').map(PurchaseLine.fromJson).toList(),
         payments: json.objList('payments').map(InvoicePayment.fromJson).toList(),
+        paidFromAdvance: json.money('paidFromAdvance'),
       );
 }
 

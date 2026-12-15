@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +24,10 @@ import '../../l10n/l10n.dart';
 /// shop as the customer's advance. A walk-in customer has no account, so
 /// theirs is paid back and the sheet only says so.
 ///
+/// What the customer's own advance paid on the memo is not part of that
+/// question (NEXT_TASKS ২৩): no money was taken for it, so the server gives
+/// it back to their advance and the sheet says so.
+///
 /// True once the memo is cancelled.
 Future<bool> confirmAndCancelSale(
   BuildContext context,
@@ -29,13 +35,18 @@ Future<bool> confirmAndCancelSale(
   Sale sale, {
   List<String> consequences = const [],
 }) async {
+  // A list row does not say what the advance paid; the memo itself does.
+  final fromAdvance = sale.takenOnCancel > 0 && !sale.isWalkIn ? await _paidFromAdvance(ref, sale) : 0.0;
+  final taken = roundMoney(sale.takenOnCancel - fromAdvance);
+  if (!context.mounted) return false;
   final answer = await showModalBottomSheet<_CancelAnswer>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _CancelSaleSheet(
       invoice: sale.invoiceNumber,
       consequences: consequences,
-      taken: sale.takenOnCancel,
+      taken: taken,
+      fromAdvance: fromAdvance,
       walkIn: sale.isWalkIn,
     ),
   );
@@ -44,12 +55,25 @@ Future<bool> confirmAndCancelSale(
     context,
     () => ref.read(apiClientProvider).post('/sales/${sale.id}/cancel', body: {
       if (answer.reason.isNotEmpty) 'reason': answer.reason,
-      if (sale.takenOnCancel > 0) 'refunded': answer.refunded,
+      if (taken > 0) 'refunded': answer.refunded,
     }),
     success: context.l10n.saleCancelled,
   );
   if (done) ref.notifyChanged(['sales', 'items', 'parties', 'returns', 'payments', 'warranty']);
   return done;
+}
+
+/// How much of [sale] the customer's advance paid, read fresh. Nothing when
+/// it cannot be read: the server still gives it back, the sheet just asks
+/// about the whole amount.
+Future<Money> _paidFromAdvance(WidgetRef ref, Sale sale) async {
+  if (sale.paidFromAdvance > 0) return math.min(sale.paidFromAdvance, sale.takenOnCancel);
+  try {
+    final json = await ref.read(apiClientProvider).getJson('/sales/${sale.id}', cache: false);
+    return math.min(roundMoney((json['paidFromAdvance'] as num?)?.toDouble() ?? 0), sale.takenOnCancel);
+  } on Object {
+    return 0;
+  }
 }
 
 /// What the cancel sheet was told: the reason (empty when none), and whether
@@ -58,13 +82,22 @@ typedef _CancelAnswer = ({String reason, bool refunded});
 
 /// Pops a [_CancelAnswer] on confirm, nothing on keep.
 class _CancelSaleSheet extends StatefulWidget {
-  const _CancelSaleSheet({required this.invoice, required this.consequences, required this.taken, required this.walkIn});
+  const _CancelSaleSheet({
+    required this.invoice,
+    required this.consequences,
+    required this.taken,
+    required this.fromAdvance,
+    required this.walkIn,
+  });
 
   final String invoice;
   final List<String> consequences;
 
-  /// Money taken on the memo; 0 asks nothing about money.
+  /// Money taken on the memo itself; 0 asks nothing about money.
   final Money taken;
+
+  /// What the customer's advance paid on it: goes back there, said not asked.
+  final Money fromAdvance;
   final bool walkIn;
 
   @override
@@ -108,6 +141,10 @@ class _CancelSaleSheetState extends State<_CancelSaleSheet> {
                 [l10n.cancelSaleBody, ...widget.consequences].join('\n\n'),
                 style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
               ),
+              if (widget.fromAdvance > 0) ...[
+                const SizedBox(height: Insets.lg),
+                _MoneyNote(text: l10n.advanceGoesBack(formatMoney(widget.fromAdvance)), icon: AppIcons.wallet, good: true),
+              ],
               if (widget.taken > 0) ...[
                 const SizedBox(height: Insets.lg),
                 if (widget.walkIn)
@@ -169,19 +206,22 @@ class _CancelSaleSheetState extends State<_CancelSaleSheet> {
   }
 }
 
-/// What happens to a walk-in customer's money: said, not asked.
+/// What happens to money without a choice (a walk-in customer's is paid
+/// back, an advance goes back to the advance): said, not asked.
 class _MoneyNote extends StatelessWidget {
-  const _MoneyNote({required this.text});
+  const _MoneyNote({required this.text, this.icon, this.good = false});
   final String text;
+  final IconData? icon;
+  final bool good;
 
   @override
   Widget build(BuildContext context) {
-    final tone = context.status.warning;
+    final tone = good ? context.status.success : context.status.warning;
     return Container(
       padding: const EdgeInsets.all(Insets.md),
       decoration: BoxDecoration(color: tone.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(Radii.md)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(AppIcons.cash, color: tone, size: 22),
+        Icon(icon ?? AppIcons.cash, color: tone, size: 22),
         const SizedBox(width: Insets.md),
         Expanded(child: Text(text, style: context.text.bodyMedium)),
       ]),

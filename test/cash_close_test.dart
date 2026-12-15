@@ -167,6 +167,37 @@ void main() {
       expect(find.text('৳10,000 · bKash'), findsOneWidget);
     });
 
+    // ৳10,000 on the memo: ৳4,000 from what the customer had paid ahead (NEXT_TASKS ২৩).
+    testWidgets('what the advance paid goes back there: only the money taken on the memo is asked about', (tester) async {
+      Object? sent;
+      await _openSale(tester, _sale({'paidFromAdvance': 4000}), cancel: (body) {
+        sent = body;
+        return _sale({'status': 'cancelled', 'cancelRefund': 6000, 'cancelRefundMethod': 'cash', 'cancelAdvance': 4000});
+      });
+
+      expect(find.text('৳4,000 paid from the advance goes back to the advance.'), findsOneWidget);
+      expect(find.text('৳6,000 was taken on this memo. Did you pay it back?'), findsOneWidget);
+      await tester.tap(find.text('Yes, paid back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel memo'));
+      await tester.pumpAndSettle();
+      expect(sent, {'refunded': true});
+    });
+
+    testWidgets('a memo paid wholly from the advance asks nothing: it all goes back', (tester) async {
+      Object? sent;
+      await _openSale(tester, _sale({'paidFromAdvance': 10000}), cancel: (body) {
+        sent = body;
+        return _sale({'status': 'cancelled', 'cancelAdvance': 10000});
+      });
+
+      expect(find.text('৳10,000 paid from the advance goes back to the advance.'), findsOneWidget);
+      expect(find.textContaining('Did you pay it back?'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel memo'));
+      await tester.pumpAndSettle();
+      expect(sent, <String, dynamic>{});
+    });
+
     testWidgets('a memo with nothing taken asks nothing about money', (tester) async {
       Object? sent;
       await _openSale(tester, _sale({'receivedAmount': 0}), cancel: (body) {
