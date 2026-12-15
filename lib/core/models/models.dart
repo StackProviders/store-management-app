@@ -606,6 +606,7 @@ class InvoiceSettings {
     this.facebook = '',
     this.showContactIcons = true,
     this.showVerifyQr = false,
+    this.madeWith,
   });
 
   final InvoicePaper paper;
@@ -666,6 +667,11 @@ class InvoiceSettings {
   /// A QR that opens the public memo check page (the invoice's `checkUrl`).
   final bool showVerifyQr;
 
+  /// Our line at the memo's foot, as the server words it for the store's
+  /// plan; empty prints none. Null from a server before the plan split.
+  /// Only on the settings a memo prints with, never sent back.
+  final String? madeWith;
+
   static const defaults = InvoiceSettings();
 
   factory InvoiceSettings.fromJson(Json json) => InvoiceSettings(
@@ -707,6 +713,7 @@ class InvoiceSettings {
         facebook: json.str('facebook', ''),
         showContactIcons: json.boolean('showContactIcons', true),
         showVerifyQr: json.boolean('showVerifyQr', false),
+        madeWith: json['madeWith'] is String ? json['madeWith'] as String : null,
       );
 
   Json toJson() => {
@@ -774,6 +781,7 @@ class InvoiceSettings {
     String? facebook,
     bool? showContactIcons,
     bool? showVerifyQr,
+    String? madeWith,
   }) =>
       InvoiceSettings(
         paper: paper ?? this.paper,
@@ -802,6 +810,7 @@ class InvoiceSettings {
         facebook: facebook ?? this.facebook,
         showContactIcons: showContactIcons ?? this.showContactIcons,
         showVerifyQr: showVerifyQr ?? this.showVerifyQr,
+        madeWith: madeWith ?? this.madeWith,
       );
 }
 
@@ -962,7 +971,23 @@ class StoreContext {
 
   /// The store's plan includes [feature] (`PlanFeature`). The server refuses
   /// the write anyway; this lets the app offer the upgrade first.
-  bool has(String feature) => billing.has(feature);
+  bool has(String feature) =>
+      billing.has(feature) || (invoiceSettings.madeWith == null && PlanFeature.sinceSplit.contains(feature));
+
+  /// [saved] as this store's plan prints it: what `GET /stores/current` does
+  /// on the server, for the memo settings' preview of what is not saved yet.
+  InvoiceSettings printed(InvoiceSettings saved) {
+    const plain = InvoiceSettings.defaults;
+    final own = has(PlanFeature.memoDesign);
+    return saved.copyWith(
+      showLogo: saved.showLogo && has(PlanFeature.customBranding),
+      template: has(PlanFeature.memoTemplates) ? null : invoiceSettings.template,
+      accentColor: own ? null : plain.accentColor,
+      logoPosition: own ? null : plain.logoPosition,
+      language: own ? null : plain.language,
+      madeWith: invoiceSettings.madeWith,
+    );
+  }
 
   /// This member may see and change the store's plan and payments.
   bool get canManageBilling => can('organization', 'update');

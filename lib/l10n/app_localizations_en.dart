@@ -6417,7 +6417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureFullReports => 'Full report history';
 
   @override
-  String get featureCustomBranding => 'Your logo on invoices';
+  String get featureCustomBranding => 'Your logo on memos';
 
   @override
   String get featureAdvancedPricing => 'MRP, wholesale price and tax';
@@ -6450,10 +6450,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureCustomRoles => 'Custom roles';
 
   @override
-  String get featureDuePromises => 'Due reminders by SMS';
+  String get featureDuePromises => 'Told on the day a customer promised to pay';
 
   @override
-  String get featureReportDigests => 'Scheduled report summaries';
+  String get featureReportDigests => 'Weekly and monthly report notifications';
 
   @override
   String get featureOnlineStore => 'Online store';
@@ -10066,4 +10066,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buySms => 'Buy SMS';
+
+  @override
+  String get featureMemoTemplates => 'Choice of memo designs';
+
+  @override
+  String get featureMemoDesign => 'Your own memo style, without our line';
+
+  @override
+  String get featureDueAutoSms =>
+      'Automatic SMS to the customer on the promised day';
+
+  @override
+  String get featureLowStockSoon => 'Low-stock alerts within minutes';
+
+  @override
+  String get featureDailyReport => 'Daily report notification';
+
+  @override
+  String get memoMadeWithTitle => 'Line at the memo\'s foot';
+
+  @override
+  String get lowStockNightly => 'Once a day, at night';
+
+  @override
+  String get smsSaleWithDateNow =>
+      'Tells them the total, what is left and the day they promised, now';
 }

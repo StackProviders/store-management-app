@@ -14,6 +14,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart' show ifPlanAllows, planName, showPlanUpgradeSheet;
 
 /// What this member wants to be told about in this store
 /// (`GET/PUT /notifications/preferences`, API_CONTRACT §13).
@@ -92,6 +93,16 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
         _ => l10n.notifKindCustom,
       };
 
+  /// The plan feature a kind of notification needs and this store lacks.
+  String? _lockedFeature(String kind, StoreContext? store) {
+    final feature = switch (kind) {
+      'daily_report' => PlanFeature.dailyReport,
+      'weekly_report' || 'monthly_report' => PlanFeature.reportDigests,
+      _ => null,
+    };
+    return feature == null || (store?.has(feature) ?? true) ? null : feature;
+  }
+
   IconData _kindIcon(String kind) => switch (kind) {
         'payment_reminder' => AppIcons.due,
         'payment_received' => AppIcons.moneyIn,
@@ -111,6 +122,8 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     final async = ref.watch(notificationPrefsProvider);
     final push = ref.watch(pushProvider);
     final warranty = ref.watch(warrantyProvider);
+    final store = ref.watch(storeProvider);
+    final soon = store?.has(PlanFeature.lowStockSoon) ?? true;
 
     // Adopt the server's copy once; a background refresh must not discard
     // edits the user is in the middle of.
@@ -172,31 +185,49 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
                         // Claim news has no place in a store with warranty
                         // off; the choice stays saved for when it is back on.
                         if (kind != 'warranty' || warranty)
-                          SettingsSwitchRow(
-                            icon: _kindIcon(kind),
-                            iconColor: context.status.info,
-                            title: _kindLabel(l10n, kind),
-                            subtitle: view.storeAllows(kind) ? null : l10n.notificationsKindOffForStore,
-                            value: draft.wants(kind) && view.storeAllows(kind),
-                            onChanged: view.storeAllows(kind)
-                                ? (value) => setState(() {
-                                      _draft = draft.copyWith(kinds: {...draft.kinds, kind: value});
-                                    })
-                                : null,
-                          ),
+                          // A report the plan leaves out says which plan has it.
+                          if (_lockedFeature(kind, store) case final feature?)
+                            SettingsRow(
+                              icon: _kindIcon(kind),
+                              iconColor: context.palette.muted,
+                              title: _kindLabel(l10n, kind),
+                              subtitle: l10n.featureNeedsPlan(_kindLabel(l10n, kind), planName(l10n, PlanFeature.cheapestPlan(feature))),
+                              trailing: Icon(AppIcons.lock, size: 18, color: context.palette.subtle),
+                              onTap: () => unawaited(showPlanUpgradeSheet(context, feature: feature)),
+                            )
+                          else
+                            SettingsSwitchRow(
+                              icon: _kindIcon(kind),
+                              iconColor: context.status.info,
+                              title: _kindLabel(l10n, kind),
+                              subtitle: view.storeAllows(kind) ? null : l10n.notificationsKindOffForStore,
+                              value: draft.wants(kind) && view.storeAllows(kind),
+                              onChanged: view.storeAllows(kind)
+                                  ? (value) => setState(() {
+                                        _draft = draft.copyWith(kinds: {...draft.kinds, kind: value});
+                                      })
+                                  : null,
+                            ),
                     ],
                   ),
 
                   // The owner's wait before a low-stock alert (NEXT_TASKS ৯): a
                   // store setting, saved at once, apart from this member's own.
-                  if (view.storeAllows('low_stock') && (ref.watch(storeProvider)?.can('organization', 'update') ?? false))
+                  if (view.storeAllows('low_stock') && (store?.can('organization', 'update') ?? false))
                     SettingsSection(children: [
                       SettingsRow(
                         icon: AppIcons.clockCounter,
                         iconColor: context.status.warning,
                         title: l10n.lowStockDelayTitle,
-                        subtitle: l10n.minutesCount(view.lowStockDelayMinutes),
-                        onTap: () => unawaited(_pickLowStockDelay(view.lowStockDelayMinutes)),
+                        // Without the plan's quick alerts the shop is told once a day.
+                        subtitle: soon ? l10n.minutesCount(view.lowStockDelayMinutes) : l10n.lowStockNightly,
+                        trailing: soon ? null : Icon(AppIcons.lock, size: 18, color: context.palette.subtle),
+                        onTap: () => ifPlanAllows(
+                          context,
+                          ref,
+                          PlanFeature.lowStockSoon,
+                          () => unawaited(_pickLowStockDelay(view.lowStockDelayMinutes)),
+                        ),
                       ),
                     ]),
 

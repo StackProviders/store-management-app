@@ -271,7 +271,9 @@ class _SaleContext extends ConsumerWidget {
 /// (`POST /sales/:id/promise`), and the chase starts over for that date.
 Future<void> _newDate(BuildContext context, WidgetRef ref, Sale sale) async {
   // Texting them on the new day is offered only where a text can go.
-  final canText = sale.partyId != null && await smsAvailable(ref, kind: 'payment_due_today', phone: sale.customerPhone);
+  final canText = (ref.read(storeProvider)?.has(PlanFeature.dueAutoSms) ?? false) &&
+      sale.partyId != null &&
+      await smsAvailable(ref, kind: 'payment_due_today', phone: sale.customerPhone);
   if (!context.mounted) return;
   final answer = await showModalBottomSheet<({DateTime date, bool text})>(
     context: context,

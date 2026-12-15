@@ -1021,6 +1021,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         initialNotes: _editNotes ?? '',
         hasParty: _party != null,
         smsOffered: smsOffered,
+        textsOnDueDay: ref.read(storeProvider)?.has(PlanFeature.dueAutoSms) ?? true,
         initialDueDate: _editDueDate,
         needsName: _party == null,
         needsPhone: _party == null || normalizeBdMobile(_party!.phone ?? '') == null,
@@ -2337,6 +2338,7 @@ class CheckoutSheet extends StatefulWidget {
     required this.initialNotes,
     required this.hasParty,
     required this.smsOffered,
+    this.textsOnDueDay = true,
     this.initialDueDate,
     this.needsName = false,
     this.needsPhone = false,
@@ -2364,6 +2366,10 @@ class CheckoutSheet extends StatefulWidget {
   final bool needsPhone;
   final String initialName;
   final String initialPhone;
+
+  /// The store's plan also texts them on the promised day by itself
+  /// (NEXT_TASKS ১০, ১১); the switch says so.
+  final bool textsOnDueDay;
 
   /// Whether this store would text this customer about a sale left unpaid:
   /// the switch is only worth showing when the answer is yes.
@@ -2532,7 +2538,11 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   subtitle: Text(
                     // Sent now, at the counter; with a date, the server
                     // texts them again on that day (NEXT_TASKS ১০).
-                    _dueDateOn ? context.l10n.smsSaleWithDateHelp : context.l10n.smsSaleHelp,
+                    !_dueDateOn
+                        ? context.l10n.smsSaleHelp
+                        : widget.textsOnDueDay
+                            ? context.l10n.smsSaleWithDateHelp
+                            : context.l10n.smsSaleWithDateNow,
                     style: context.text.bodySmall,
                   ),
                   value: _sendSms,

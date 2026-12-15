@@ -10493,7 +10493,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureCustomBranding.
   ///
   /// In en, this message translates to:
-  /// **'Your logo on invoices'**
+  /// **'Your logo on memos'**
   String get featureCustomBranding;
 
   /// No description provided for @featureAdvancedPricing.
@@ -10559,13 +10559,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureDuePromises.
   ///
   /// In en, this message translates to:
-  /// **'Due reminders by SMS'**
+  /// **'Told on the day a customer promised to pay'**
   String get featureDuePromises;
 
   /// No description provided for @featureReportDigests.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled report summaries'**
+  /// **'Weekly and monthly report notifications'**
   String get featureReportDigests;
 
   /// No description provided for @featureOnlineStore.
@@ -16693,6 +16693,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy SMS'**
   String get buySms;
+
+  /// No description provided for @featureMemoTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice of memo designs'**
+  String get featureMemoTemplates;
+
+  /// No description provided for @featureMemoDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own memo style, without our line'**
+  String get featureMemoDesign;
+
+  /// No description provided for @featureDueAutoSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic SMS to the customer on the promised day'**
+  String get featureDueAutoSms;
+
+  /// No description provided for @featureLowStockSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alerts within minutes'**
+  String get featureLowStockSoon;
+
+  /// No description provided for @featureDailyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily report notification'**
+  String get featureDailyReport;
+
+  /// No description provided for @memoMadeWithTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line at the memo\'s foot'**
+  String get memoMadeWithTitle;
+
+  /// No description provided for @lowStockNightly.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, at night'**
+  String get lowStockNightly;
+
+  /// No description provided for @smsSaleWithDateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells them the total, what is left and the day they promised, now'**
+  String get smsSaleWithDateNow;
 }
 
 class _AppLocalizationsDelegate
