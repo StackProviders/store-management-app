@@ -461,6 +461,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (item.serialNoTracking && mounted) {
       await _editSerials(_lines.lastWhere((l) => l.item.id == item.id && l.variantId == variantId));
     }
+    // A service with no charge of its own (labour, a ride) is asked for it now.
+    if (item.isService && item.salePrice <= 0 && mounted) await _editLine(_lines.lastWhere((l) => l.item.id == item.id));
     return true;
   }
 
@@ -836,11 +838,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Warranty and custom fields belong to catalog items: an additional line
     // edits the same name, price and quantity it was added with.
     if (line.isAdditional) return _editAdditionalLine(line: line);
-    final price = TextEditingController(text: moneyInputText(line.unitPrice));
+    // Empty when there is no price yet, so typing 120 is not "0120".
+    final price = TextEditingController(text: line.unitPrice == 0 ? '' : moneyInputText(line.unitPrice));
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
     String? warranty = line.warrantyLabel;
-    final customControllers = {for (final f in _settings.customFields) f: TextEditingController(text: line.customFields[f.name] ?? '')};
+    final service = line.item.isService;
+    final customControllers = {for (final f in service ? const <CustomFieldSetting>[] : _settings.customFields) f: TextEditingController(text: line.customFields[f.name] ?? '')};
     final maxPrice = line.item.maxSalePrice;
     final showCost = ref.read(showCostProvider);
     final costHidden = ref.read(costHiddenProvider);
@@ -862,7 +866,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   const SizedBox(height: Insets.lg),
                   MoneyField(
                     controller: price,
-                    label: sheetContext.l10n.pricePer(line.unitName ?? sheetContext.l10n.unit),
+                    label: line.item.isService ? sheetContext.l10n.serviceCharge : sheetContext.l10n.pricePer(line.unitName ?? sheetContext.l10n.unit),
                     autofocus: true,
                     helperText: maxPrice > 0 ? sheetContext.l10n.maxPrice(formatMoney(maxPrice)) : null,
                     validator: (v) {
@@ -871,7 +875,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                       return null;
                     },
                   ),
-                  if (_settings.warrantyEnabled) ...[
+                  if (_settings.warrantyEnabled && !service) ...[
                     const SizedBox(height: Insets.md),
                     AppDropdownField<String>(
                       label: sheetContext.l10n.warranty,
@@ -1990,7 +1994,8 @@ class _LineCard extends ConsumerWidget {
                   Text(context.l10n.expiredWarning, style: context.text.bodySmall?.copyWith(color: context.status.danger, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
-                  '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
+                  // "৳300 / unit" says nothing of a repair.
+                  item.isService && line.unitName == null ? formatMoney(line.unitPrice) : '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall,
@@ -2061,7 +2066,7 @@ class _LineCard extends ConsumerWidget {
                   },
                 ),
               // Loose goods: by taka, or 250 g / 500 g / 1 kg (plan step 5, ঠ৫).
-              if (!item.serialNoTracking && (ref.watch(storeProvider)?.isOn('loose') ?? false))
+              if (!item.serialNoTracking && !item.isService && (ref.watch(storeProvider)?.isOn('loose') ?? false))
                 TextButton(
                   style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                   onPressed: () async {

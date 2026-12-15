@@ -1416,7 +1416,8 @@ class Item {
       minWholesaleQty: json.qty('minWholesaleQty'),
       mrp: json.money('mrp'),
       maxSalePrice: json.money('maxSalePrice'),
-      purchasePrice: json.moneyOrNull('purchasePrice'),
+      // Nothing is bought for a service: no cost, rather than "cost ৳0".
+      purchasePrice: json.str('type') == 'service' && json.money('purchasePrice') == 0 ? null : json.moneyOrNull('purchasePrice'),
       maxPurchasePrice: json.moneyOrNull('maxPurchasePrice'),
       currentStock: json.qty('currentStock'),
       minStockAlert: json.qty('minStockAlert'),

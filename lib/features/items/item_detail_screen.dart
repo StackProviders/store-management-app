@@ -56,7 +56,7 @@ class ItemDetailScreen extends ConsumerWidget {
       title: item.value?.name ?? l10n.item,
       actions: [
         // Barcode labels (plan step 5, ঠ১৩).
-        if (item.hasValue && labelsOn(store)) ...[
+        if (item.hasValue && !item.value!.isService && labelsOn(store)) ...[
           TonalIconButton(tooltip: l10n.printLabels, icon: AppIcons.barcode, onPressed: () => printItemLabels(context, ref, item.value!)),
           const SizedBox(width: Insets.sm),
         ],
@@ -124,6 +124,19 @@ class _ItemBody extends ConsumerWidget {
     final history = ref.watch(_itemHistoryProvider(item.id));
     final unit = item.unit?.shortName;
     final l10n = context.l10n;
+    // Empty for a service: its charge is already above.
+    final pricing = [
+      if (showCost && item.purchasePrice != null) KeyValueRow(l10n.purchasePrice, formatItemPrice(item, item.purchasePrice!)),
+      if (item.mrp > 0) KeyValueRow(l10n.mrp, formatItemPrice(item, item.mrp)),
+      if (item.wholesalePrice > 0) KeyValueRow(l10n.wholesale, l10n.wholesaleWithMin(formatItemPrice(item, item.wholesalePrice), item.minWholesaleQty)),
+      if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatItemPrice(item, item.maxSalePrice)),
+      if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
+      if (item.secondaryUnit != null && item.conversionRate != null)
+        KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
+      if (warranty && item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
+      for (final field in item.customFieldValues.entries)
+        if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
+    ];
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
@@ -147,7 +160,7 @@ class _ItemBody extends ConsumerWidget {
               Row(children: [
                 Expanded(
                   child: KpiCard(
-                    label: l10n.salePrice,
+                    label: item.isService ? l10n.serviceCharge : l10n.salePrice,
                     // The unit sits right under the price it belongs to, and
                     // the rate the shop actually cuts at goes below both.
                     value: _UnitFigure(formatMoney(item.salePrice), other: unit == null ? null : l10n.perUnit(unit)),
@@ -198,22 +211,10 @@ class _ItemBody extends ConsumerWidget {
               // Plan step 5: lots and expiry (ঠ১), the same generic (ঠ৩).
               if (item.tracksStock) ItemLotsCard(itemId: item.id),
               SameGenericCard(item: item),
-              const SizedBox(height: Insets.md),
-              SectionCard(
-                title: l10n.pricing,
-                child: Column(children: [
-                  if (showCost && item.purchasePrice != null) KeyValueRow(l10n.purchasePrice, formatItemPrice(item, item.purchasePrice!)),
-                  if (item.mrp > 0) KeyValueRow(l10n.mrp, formatItemPrice(item, item.mrp)),
-                  if (item.wholesalePrice > 0) KeyValueRow(l10n.wholesale, l10n.wholesaleWithMin(formatItemPrice(item, item.wholesalePrice), item.minWholesaleQty)),
-                  if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatItemPrice(item, item.maxSalePrice)),
-                  if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
-                  if (item.secondaryUnit != null && item.conversionRate != null)
-                    KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
-                  if (warranty && item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
-                  for (final field in item.customFieldValues.entries)
-                    if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
-                ]),
-              ),
+              if (pricing.isNotEmpty) ...[
+                const SizedBox(height: Insets.md),
+                SectionCard(title: l10n.pricing, child: Column(children: pricing)),
+              ],
               // Only with online orders on (More features); a published item keeps it, to take it off.
               if ((store?.can('items', 'update') ?? false) && ((store?.isOn('onlineStore') ?? false) || item.publishOnline)) ...[
                 const SizedBox(height: Insets.md),

@@ -168,9 +168,12 @@ String shopRoleLabel(String role, {required bool inBranch}) =>
 // ── "শাখাতেও যোগ করুন / বদলান" on the product form (ঞ১, ঞ৩, ঞ৪) ────────
 
 class BranchPushTick extends StatelessWidget {
-  const BranchPushTick({super.key, required this.value, required this.isEdit, required this.onChanged});
+  const BranchPushTick({super.key, required this.value, required this.isEdit, required this.onChanged, this.service = false});
   final bool value;
   final bool isEdit;
+
+  /// The help speaks of stock and buying prices, which a service has none of.
+  final bool service;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -182,7 +185,7 @@ class BranchPushTick extends StatelessWidget {
         onChanged: (v) => onChanged(v ?? false),
         secondary: const Icon(AppIcons.branches),
         title: Text(isEdit ? l10n.pushToBranchesEdit : l10n.pushToBranchesNew),
-        subtitle: Text(isEdit ? l10n.pushToBranchesEditHelp : l10n.pushToBranchesNewHelp),
+        subtitle: service ? null : Text(isEdit ? l10n.pushToBranchesEditHelp : l10n.pushToBranchesNewHelp),
       ),
     );
   }

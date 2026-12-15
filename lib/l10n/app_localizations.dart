@@ -18109,6 +18109,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch to {unit}'**
   String switchToUnit(String unit);
+
+  /// What a service (a repair, labour, a ride) costs the customer
+  ///
+  /// In en, this message translates to:
+  /// **'Service charge'**
+  String get serviceCharge;
+
+  /// No description provided for @serviceChargeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it when selling. Left empty, you type it then.'**
+  String get serviceChargeHelp;
+
+  /// No description provided for @serviceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as TV repair, labour, transport'**
+  String get serviceNameHint;
+
+  /// No description provided for @servicesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'From services in all'**
+  String get servicesTotal;
+
+  /// No description provided for @serviceTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} times'**
+  String serviceTimes(String count);
 }
 
 class _AppLocalizationsDelegate
