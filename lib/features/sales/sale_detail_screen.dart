@@ -324,10 +324,12 @@ class _ProfitRow extends StatelessWidget {
             Icon(AppIcons.warning, size: 14, color: tone),
             const SizedBox(width: 4),
           ],
-          Text(
-            onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
-            style: moneyStyle(context.text.titleMedium).copyWith(color: tone),
-            textAlign: TextAlign.right,
+          Flexible(
+            child: Text(
+              onCost == null ? formatMoney(profit) : '${formatMoney(profit)} · ${l10n.profitOnCost('$onCost%')}',
+              style: moneyStyle(context.text.titleMedium).copyWith(color: tone),
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
       ),
