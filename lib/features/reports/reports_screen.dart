@@ -276,25 +276,40 @@ class _ReportBody extends ConsumerWidget {
         LayoutBuilder(builder: (context, c) {
           // Four to a row on a computer screen (the owner's pick, 2026-12-15).
           final perRow = c.maxWidth >= Layout.split ? 4 : 2;
-          final w = (c.maxWidth - Insets.sm * (perRow - 1)) / perRow;
-          return Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
-            SizedBox(width: w, child: KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.money('revenue'))), caption: delta('revenue'))),
+          final cards = [
+            KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.money('revenue'))), caption: delta('revenue')),
             if (canProfit)
-              SizedBox(
-                width: w,
-                child: KpiCard(
-                  label: l10n.profit,
-                  tone: Tone.success,
-                  value: Text(formatMoneyCompact(summary.money('profit'))),
-                  caption: l10n.marginPercent(formatNumber(summary.dbl('margin'), digits: 1)),
-                ),
+              KpiCard(
+                label: l10n.profit,
+                tone: Tone.success,
+                value: Text(formatMoneyCompact(summary.money('profit'))),
+                caption: l10n.marginPercent(formatNumber(summary.dbl('margin'), digits: 1)),
               ),
-            SizedBox(width: w, child: KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders'))),
-            SizedBox(width: w, child: KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),),
-            SizedBox(width: w, child: KpiCard(label: l10n.itemsSold, value: Text(formatQuantity(summary.qty('itemsSold'))))),
-            SizedBox(width: w, child: KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.money('due'))))),
-            SizedBox(width: w, child: KpiCard(label: l10n.returnsLabel, tone: Tone.danger, value: Text(formatMoneyCompact(summary.money('returnsAmount'))), caption: l10n.returnsCount(summary.integer('returnsCount')))),
-            SizedBox(width: w, child: KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.money('netRevenue'))))),
+            KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders')),
+            KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),
+            KpiCard(label: l10n.itemsSold, value: Text(formatQuantity(summary.qty('itemsSold')))),
+            KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.money('due')))),
+            KpiCard(
+              label: l10n.returnsLabel,
+              tone: Tone.danger,
+              value: Text(formatMoneyCompact(summary.money('returnsAmount'))),
+              caption: l10n.returnsCount(summary.integer('returnsCount')),
+            ),
+            KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.money('netRevenue')))),
+          ];
+          // A row's cards are one height, though only some have a caption.
+          return Column(children: [
+            for (var i = 0; i < cards.length; i += perRow) ...[
+              if (i > 0) const SizedBox(height: Insets.sm),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (var j = i; j < i + perRow; j++) ...[
+                    if (j > i) const SizedBox(width: Insets.sm),
+                    Expanded(child: j < cards.length ? cards[j] : const SizedBox.shrink()),
+                  ],
+                ]),
+              ),
+            ],
           ]);
         }),
         if (trend.isNotEmpty) ...[

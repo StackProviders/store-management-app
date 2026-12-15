@@ -105,7 +105,7 @@ class SetupChecklistCard extends ConsumerWidget {
     final steps = [
       (done: progress.boolean('items'), label: l10n.setupStepItems, icon: AppIcons.addItem, route: '/items/presets'),
       (done: progress.boolean('sale'), label: l10n.setupStepSale, icon: AppIcons.pos, route: '/pos'),
-      (done: progress.boolean('staff'), label: l10n.setupStepStaff, icon: AppIcons.badge, route: '/store/members'),
+      (done: progress.boolean('staff'), label: l10n.setupStepStaff, icon: AppIcons.badge, route: '/members'),
       (done: printer, label: l10n.setupStepPrinter, icon: AppIcons.print, route: '/settings/printer'),
       (done: progress.boolean('creditSale'), label: l10n.setupStepCredit, icon: AppIcons.due, route: '/pos'),
     ];
