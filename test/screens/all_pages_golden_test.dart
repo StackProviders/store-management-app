@@ -28,8 +28,8 @@ import 'harness.dart';
 final _env = Platform.environment;
 
 /// The local server, whose answers are kept in [_kept] so both versions get
-/// the same ones.
-const _api = 'http://localhost:3000/api/mobile/v1';
+/// the same ones. `GOLDEN_API` is another local one, when port 3000 is busy.
+final _api = _env['GOLDEN_API'] ?? 'http://localhost:3000/api/mobile/v1';
 final _store = _env['GOLDEN_STORE'] ?? '';
 final _kept = File(_env['GOLDEN_ANSWERS'] ?? '');
 
