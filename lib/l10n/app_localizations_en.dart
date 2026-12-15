@@ -10960,4 +10960,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String serviceTimes(String count) {
     return '$count times';
   }
+
+  @override
+  String get addPurchaseItem => 'Add purchased item';
+
+  @override
+  String get serviceHistory => 'Sales of this service';
 }

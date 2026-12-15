@@ -10722,4 +10722,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String serviceTimes(String count) {
     return '$count বার';
   }
+
+  @override
+  String get addPurchaseItem => 'কেনা পণ্য যোগ করুন';
+
+  @override
+  String get serviceHistory => 'এই সার্ভিসের বিক্রি';
 }

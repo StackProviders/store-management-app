@@ -18139,6 +18139,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} times'**
   String serviceTimes(String count);
+
+  /// The button on a new purchase that opens the list of products
+  ///
+  /// In en, this message translates to:
+  /// **'Add purchased item'**
+  String get addPurchaseItem;
+
+  /// No description provided for @serviceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales of this service'**
+  String get serviceHistory;
 }
 
 class _AppLocalizationsDelegate

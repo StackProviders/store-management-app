@@ -12,6 +12,7 @@ import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/features/items/category_picker.dart';
+import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/l10n/app_localizations_en.dart';
 
@@ -54,7 +55,12 @@ void main() {
     final router = await pumpRoutedApp(tester, store: _shop(), size: size, routes: {
       ...base,
       '/items/old': (_) => {'data': demoCatalogItems.firstWhere((item) => item['id'] == 'old')},
-      '/items/old/transactions': (_) => {'data': <Object>[]},
+      '/items/old/transactions': (_) => {
+            'data': [
+              {'id': 'r1', 'type': 'sales-return', 'change': 1, 'amount': -40, 'referenceId': 'rt1', 'referenceNumber': 'INV-A-7', 'createdAt': '2026-12-16T10:00:00.000Z'},
+              {'id': 'h1', 'type': 'sale', 'change': -2, 'amount': 250, 'referenceId': 'sa3', 'referenceNumber': 'INV-A-7', 'partyName': 'Karim', 'createdAt': '2026-12-16T09:00:00.000Z'},
+            ],
+          },
       '/items': (o) => o.method == 'POST' ? keep(o, 'new') : base['/items']!(o),
       '/sales': (o) => o.method == 'POST' ? keep(o, 'sa9') : base['/sales']!(o),
       '/sales/summary': (_) => {'data': {...summary, 'serviceAmount': services}},
@@ -100,6 +106,49 @@ void main() {
     await open(tester, '/items/old');
     expect(find.text('৳10'), findsOneWidget);
     expect(find.textContaining('strip'), findsNothing);
+  });
+
+  testWidgets('its page lists its sales, and one opens the memo', (tester) async {
+    final router = await open(tester, '/items/old');
+    expect(find.text(en.serviceHistory), findsOneWidget);
+    expect(find.text('Sale · INV-A-7'), findsOneWidget);
+    expect(find.text('৳250'), findsOneWidget);
+    expect(find.textContaining('Karim · ${en.serviceTimes('2')}'), findsOneWidget);
+    expect(find.text('-৳40'), findsOneWidget);
+    await tester.tap(find.text('Sale · INV-A-7'));
+    await settleApp(tester);
+    expect(router.state.uri.path, '/sales/sa3');
+  });
+
+  test('a movement opens its bill, where there is one this role may see', () {
+    final shop = _shop();
+    Json row(String type, num change, [String? reason]) => {'type': type, 'change': change, 'referenceId': 'x', 'reason': ?reason};
+    expect(movementRoute(shop, row('sale', -1)), '/sales/x');
+    expect(movementRoute(shop, row('purchase', 5)), '/purchases/x');
+    expect(movementRoute(shop, row('cancel', 1)), '/sales/x');
+    expect(movementRoute(shop, row('cancel', -1)), '/purchases/x');
+    expect(movementRoute(shop, row('cancel', -1, 'Purchase deleted')), isNull);
+    expect(movementRoute(shop, row('adjust-in', 1)), isNull);
+    expect(movementRoute(shop, {'type': 'sale', 'change': -1}), isNull);
+    final seller = StoreContext.fromJson({'store': {'id': 's1', 'name': 'S'}, 'role': 'seller', 'permissions': {'sales': ['read']}});
+    expect(movementRoute(seller, row('purchase', 5)), isNull);
+  });
+
+  testWidgets('New sale and New purchase say how to add an item, with the same button', (tester) async {
+    await open(tester, '/pos');
+    final onSale = tester.getSize(find.widgetWithText(AddItemsButton, en.addItem));
+    expect(find.widgetWithText(OutlinedButton, en.addItem), findsOneWidget);
+    expect(tester.getSize(find.widgetWithText(OutlinedButton, en.addItem)).height, lessThanOrEqualTo(48));
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/purchases/new');
+    expect(tester.getSize(find.byType(AddItemsButton)).height, onSale.height);
+    await tester.tap(find.text(en.addPurchaseItem));
+    await settleApp(tester);
+    await tester.tap(find.text('Walton Fan').last);
+    await settleApp(tester);
+    expect(find.text(en.addPurchaseItem), findsNothing);
+    expect(find.text(en.addMoreItems), findsOneWidget);
   });
 
   testWidgets('in the list its name and charge are level with its picture', (tester) async {
