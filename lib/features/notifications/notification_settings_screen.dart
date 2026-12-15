@@ -187,6 +187,19 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
                     ],
                   ),
 
+                  // The owner's wait before a low-stock alert (NEXT_TASKS ৯): a
+                  // store setting, saved at once, apart from this member's own.
+                  if (view.storeAllows('low_stock') && (ref.watch(storeProvider)?.can('organization', 'update') ?? false))
+                    SettingsSection(children: [
+                      SettingsRow(
+                        icon: AppIcons.clockCounter,
+                        iconColor: context.status.warning,
+                        title: l10n.lowStockDelayTitle,
+                        subtitle: l10n.minutesCount(view.lowStockDelayMinutes),
+                        onTap: () => unawaited(_pickLowStockDelay(view.lowStockDelayMinutes)),
+                      ),
+                    ]),
+
                   SectionLabel(l10n.notificationsQuietSection),
                   SettingsSection(
                     children: [
@@ -233,6 +246,32 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
               ),
       ),
     );
+  }
+
+  Future<void> _pickLowStockDelay(int current) async {
+    final l10n = context.l10n;
+    final picked = await pickOption<int>(
+      context,
+      title: l10n.lowStockDelayTitle,
+      options: const [15, 20, 30],
+      label: l10n.minutesCount,
+      selected: current,
+    );
+    if (picked == null || picked == current || !mounted) return;
+    final api = ref.read(apiClientProvider);
+    final ok = await runTask(
+      context,
+      () async {
+        // The store's switches go back whole (PUT replaces them): read, change one, write.
+        final settings = Map<String, dynamic>.from(await api.getJson('/notifications/settings', cache: false))
+          ..remove('pushConfigured')
+          ..remove('schedulerConfigured')
+          ..['lowStockDelayMinutes'] = picked;
+        await api.put('/notifications/settings', body: settings);
+      },
+      success: l10n.settingsSaved,
+    );
+    if (ok) ref.invalidate(notificationPrefsProvider);
   }
 
   Future<void> _pickTime(String current, ValueChanged<String> onPicked) async {

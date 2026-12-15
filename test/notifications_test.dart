@@ -294,6 +294,13 @@ void main() {
       expect(prefs.quietHoursEnabled, isFalse);
     });
 
+    test("reads the owner's low-stock wait, 15 minutes when not set", () {
+      final data = (_prefs()['data']! as Map).cast<String, dynamic>();
+      expect(NotificationPrefsView.fromJson(data).lowStockDelayMinutes, 15);
+      final store = {...(data['store'] as Map).cast<String, dynamic>(), 'lowStockDelayMinutes': 30};
+      expect(NotificationPrefsView.fromJson({...data, 'store': store}).lowStockDelayMinutes, 30);
+    });
+
     test('a store with notifications off blocks every kind', () {
       final view = NotificationPrefsView.fromJson(
         (_prefs(storeEnabled: false)['data']! as Map).cast<String, dynamic>(),

@@ -5365,5 +5365,16 @@
   "memoLogoLeft": "Left",
   "memoLogoCenter": "Above the name",
   "memoLogoRight": "Right",
-  "memoLivePreviewHint": "A sample sale with your settings as they are now. Tap it to see it full size."
+  "memoLivePreviewHint": "A sample sale with your settings as they are now. Tap it to see it full size.",
+  "roleLowStockAlerts": "Low-stock alerts",
+  "roleLowStockAlertsHelp": "Told when an item falls to its reorder level. The owner always is.",
+  "lowStockDelayTitle": "Tell me about low stock after",
+  "buyShortItems": "Buy these items ({count})",
+  "@buyShortItems": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -2880,5 +2880,9 @@
   "memoLogoLeft": "বাঁয়ে",
   "memoLogoCenter": "নামের উপরে",
   "memoLogoRight": "ডানে",
-  "memoLivePreviewHint": "নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে। চাপ দিলে বড় করে দেখাবে।"
+  "memoLivePreviewHint": "নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে। চাপ দিলে বড় করে দেখাবে।",
+  "roleLowStockAlerts": "স্টক কমার নোটিফিকেশন",
+  "roleLowStockAlertsHelp": "কোনো পণ্যের স্টক সীমায় নামলে জানবে। মালিক সবসময় জানেন।",
+  "lowStockDelayTitle": "স্টক কমলে কতক্ষণ পরে জানাবে",
+  "buyShortItems": "ক্রয় করুন ({count}টি পণ্য)"
 }

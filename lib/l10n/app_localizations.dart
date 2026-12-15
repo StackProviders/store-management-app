@@ -16597,6 +16597,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A sample sale with your settings as they are now. Tap it to see it full size.'**
   String get memoLivePreviewHint;
+
+  /// No description provided for @roleLowStockAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alerts'**
+  String get roleLowStockAlerts;
+
+  /// No description provided for @roleLowStockAlertsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Told when an item falls to its reorder level. The owner always is.'**
+  String get roleLowStockAlertsHelp;
+
+  /// No description provided for @lowStockDelayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about low stock after'**
+  String get lowStockDelayTitle;
+
+  /// No description provided for @buyShortItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy these items ({count})'**
+  String buyShortItems(String count);
 }
 
 class _AppLocalizationsDelegate

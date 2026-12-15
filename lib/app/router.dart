@@ -291,7 +291,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
       ]),
       _page('/purchases', (_) => const PurchasesListScreen(), routes: [
-        _page('new', (_) => const PurchaseFormScreen()),
+        _page('new', (s) => PurchaseFormScreen(itemIds: s.uri.queryParameters['items']?.split(',') ?? const [])),
         _page(':id', (s) => PurchaseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => PurchaseFormScreen(editId: s.pathParameters['id'])),
       ]),

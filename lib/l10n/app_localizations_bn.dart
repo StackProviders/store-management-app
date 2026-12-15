@@ -9780,4 +9780,19 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get memoLivePreviewHint =>
       'নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে। চাপ দিলে বড় করে দেখাবে।';
+
+  @override
+  String get roleLowStockAlerts => 'স্টক কমার নোটিফিকেশন';
+
+  @override
+  String get roleLowStockAlertsHelp =>
+      'কোনো পণ্যের স্টক সীমায় নামলে জানবে। মালিক সবসময় জানেন।';
+
+  @override
+  String get lowStockDelayTitle => 'স্টক কমলে কতক্ষণ পরে জানাবে';
+
+  @override
+  String buyShortItems(String count) {
+    return 'ক্রয় করুন ($countটি পণ্য)';
+  }
 }

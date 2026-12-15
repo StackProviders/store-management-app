@@ -10011,4 +10011,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memoLivePreviewHint =>
       'A sample sale with your settings as they are now. Tap it to see it full size.';
+
+  @override
+  String get roleLowStockAlerts => 'Low-stock alerts';
+
+  @override
+  String get roleLowStockAlertsHelp =>
+      'Told when an item falls to its reorder level. The owner always is.';
+
+  @override
+  String get lowStockDelayTitle => 'Tell me about low stock after';
+
+  @override
+  String buyShortItems(String count) {
+    return 'Buy these items ($count)';
+  }
 }

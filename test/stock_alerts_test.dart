@@ -22,6 +22,8 @@ import 'package:store_management_app/features/home/home_screen.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/features/notifications/notification_detail_screen.dart';
+import 'package:store_management_app/features/purchases/purchase_payment_sheet.dart';
+import 'package:store_management_app/features/purchases/purchase_screens.dart';
 
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
@@ -179,6 +181,49 @@ void main() {
 
       await _tap(tester, find.descendant(of: find.byType(StockAlertRow), matching: find.text('Redmi Note 13 (8/256)')));
       expect(find.byType(ItemDetailScreen), findsOneWidget);
+    });
+
+    // NEXT_TASKS ৯: from the alert to the bill without looking each item up.
+    testWidgets('leads to a purchase with the listed items on it, quantities still to fill', (tester) async {
+      final router = await _pumpApp(tester);
+      unawaited(router.push(lowStockRoute));
+      await _settle(tester);
+
+      await _tap(tester, find.text('Buy these items (3)'));
+      expect(find.byType(PurchaseFormScreen), findsOneWidget);
+      for (final name in ['Redmi Note 13 (8/256)', 'Anker 33W Charger', 'Walton fan 16"']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      expect(find.text('Old 10W charger'), findsNothing);
+      // Nothing is received by accident: the bill says what it still needs.
+      await _tap(tester, find.text('Receive stock'));
+      expect(find.byType(PurchasePaymentSheet), findsNothing);
+      expect(find.byType(PurchaseFormScreen), findsOneWidget);
+
+      // Untouched, it closes without asking about unsaved changes.
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.byType(ItemsScreen), findsOneWidget);
+      expect(find.byType(PurchaseFormScreen), findsNothing);
+    });
+
+    testWidgets('offers no purchase to a member who may not buy', (tester) async {
+      final store = demoStore();
+      final noBuying = StoreContext(
+        id: store.id,
+        name: store.name,
+        role: 'seller',
+        memberId: store.memberId,
+        permissions: {...store.permissions}..remove('purchase'),
+        viewPurchasePrice: false,
+        manageAllSales: false,
+        itemSettings: store.itemSettings,
+      );
+      final router = await _pumpApp(tester, store: noBuying);
+      unawaited(router.push(lowStockRoute));
+      await _settle(tester);
+      expect(_listed(tester), hasLength(3));
+      expect(find.textContaining('Buy these items'), findsNothing);
     });
 
     testWidgets('about one item shows that item on the details page', (tester) async {
