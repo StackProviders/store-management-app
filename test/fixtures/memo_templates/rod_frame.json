@@ -1,15 +1,15 @@
 {
   "format": 1,
-  "key": "pharmacy_frame",
+  "key": "rod_frame",
   "name": {
-    "bn": "ফার্মেসি ফ্রেম",
-    "en": "Pharmacy frame"
+    "bn": "রড-সিমেন্ট মেমো প্যাড",
+    "en": "Rod & cement memo pad"
   },
   "description": {
-    "bn": "দুই দাগের ফ্রেম, মাঝখানে নাম, মোট= জমা= বাকী=",
-    "en": "A double frame, the name centred, total = paid = due"
+    "bn": "দুই দাগের ফ্রেমে ছাপা মেমো প্যাডের মতো, টাকা-পয়সার ঘর",
+    "en": "Like a printed memo pad in a double frame, with taka and paisa columns"
   },
-  "ink": "#00695C",
+  "ink": "#23395B",
   "frame": "double",
   "blocks": [
     {
@@ -25,7 +25,8 @@
     },
     {
       "type": "items",
-      "style": "grid"
+      "style": "grid",
+      "paisa": true
     },
     {
       "type": "summary",
