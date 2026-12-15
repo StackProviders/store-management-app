@@ -25,9 +25,14 @@ import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/print/bluetooth_printer.dart';
 import 'package:store_management_app/core/update/app_updater.dart';
+import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/admin/admin_billing_screens.dart';
 import 'package:store_management_app/features/admin/admin_screens.dart';
+import 'package:store_management_app/features/auth/otp_screen.dart';
+import 'package:store_management_app/features/auth/password_screens.dart';
+import 'package:store_management_app/features/auth/phone_prompts.dart';
+import 'package:store_management_app/features/auth/welcome_screen.dart';
 import 'package:store_management_app/features/billing/billing_screen.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
@@ -486,6 +491,53 @@ void main() {
       testWidgets(name, (tester) async {
         final (screen, overrides) = (await screens())[name]!;
         await expectNoOverflow(tester, name, screen, overrides: overrides, scale: 1.6, locale: const Locale('bn'));
+      });
+    }
+  });
+
+  // The sign-in pages share one layout (features/auth/auth_page.dart): the
+  // smallest phone at large Bangla text, the largest text, a desktop window
+  // (a phone-wide column in the middle), and a phone with the keyboard up.
+  group('sign in', () {
+    const pages = <String, Widget>{
+      'welcome': WelcomeScreen(),
+      'otp': OtpScreen(phone: '01712345678'),
+      'otp by email': OtpScreen(email: 'a-long-address.for-the-shop@example.com'),
+      'password': PasswordSignInScreen(phone: '01712345678'),
+      'reset password': ResetPasswordScreen(phone: '01712345678'),
+      'set password': SetPasswordScreen(),
+      'your name': YourNameScreen(),
+      'add phone': AddPhoneScreen(),
+    };
+    for (final MapEntry(key: name, value: screen) in pages.entries) {
+      testWidgets('$name, 320 wide in bangla at 1.6x', (tester) async {
+        await expectNoOverflow(tester, name, screen, overrides: await baseOverrides(routes()), size: const Size(320, 568), scale: 1.6, locale: const Locale('bn'));
+      });
+      testWidgets('$name at 2x', (tester) async {
+        await expectNoOverflow(tester, name, screen, overrides: await baseOverrides(routes()), scale: 2.0);
+      });
+      testWidgets('$name, desktop', (tester) async {
+        await expectNoOverflow(tester, name, screen, overrides: await baseOverrides(routes()), size: const Size(1280, 800));
+        final card = tester.getRect(find.byType(AppCard).first);
+        expect(card.width, lessThanOrEqualTo(440));
+        expect(card.center.dx, 640);
+      });
+    }
+
+    testWidgets('the mark sits in the middle, above the form', (tester) async {
+      await expectNoOverflow(tester, 'welcome', const WelcomeScreen(), overrides: await baseOverrides(routes()), locale: const Locale('bn'));
+      final mark = tester.getRect(find.byType(Image));
+      expect(mark.center.dx, 206);
+      expect(mark.bottom, lessThan(tester.getRect(find.byType(AppCard)).top));
+    });
+
+    for (final MapEntry(key: name, value: screen) in {'welcome': pages['welcome']!, 'password': pages['password']!}.entries) {
+      testWidgets('$name with the keyboard up: the button scrolls into reach', (tester) async {
+        tester.view.viewInsets = const FakeViewPadding(bottom: 280 * 2.5);
+        await expectNoOverflow(tester, name, screen, overrides: await baseOverrides(routes()), size: const Size(360, 640), scale: 1.3, locale: const Locale('bn'));
+        await tester.ensureVisible(find.byType(GradientButton));
+        await tester.pump();
+        expect(tester.getRect(find.byType(GradientButton)).bottom, lessThanOrEqualTo(640 - 280));
       });
     }
   });

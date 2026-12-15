@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import 'auth_page.dart';
 import 'phone_prompts.dart';
 
 const _codeLength = 6;
@@ -206,153 +207,135 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with WidgetsBindingObserv
     final digits = _code.text.padRight(_codeLength).split('');
     final active = _focus.hasFocus ? _code.text.length.clamp(0, _codeLength - 1) : -1;
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Insets.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FadeSlideIn(child: IconTile(widget.bySms ? AppIcons.sms : AppIcons.mailRead, size: 64, radius: 22)),
-              ),
-              const SizedBox(height: Insets.xl),
-              Text(widget.bySms ? l10n.checkYourSms : l10n.checkYourEmail, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: Insets.sm),
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: widget.bySms ? l10n.codeSentToNumber : l10n.codeSentTo),
-                  TextSpan(text: widget.bySms ? widget.phone : widget.email, style: const TextStyle(fontWeight: FontWeight.w700)),
-                ]),
-                style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: Insets.xxl),
-              // The six boxes are drawn under a transparent field that takes
-              // every touch: a tap always opens the keyboard and a long press
-              // offers Paste (paste and email/SMS autofill fill all six).
-              Stack(
-                children: [
-                  IgnorePointer(
-                    child: _ShakeOnError(
-                      error: _error,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          for (var i = 0; i < _codeLength; i++)
-                            Flexible(
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                curve: Curves.easeOut,
-                                width: 52,
-                                height: 62,
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: digits[i].trim().isNotEmpty ? context.colors.primaryContainer.withValues(alpha: 0.6) : context.palette.card,
-                                  borderRadius: BorderRadius.circular(Radii.md),
-                                  border: Border.all(
-                                    width: i == active ? 2 : 1,
-                                    color: _error != null
-                                        ? context.colors.error
-                                        : i == active
-                                            ? context.colors.primary
-                                            : context.palette.hairline,
-                                  ),
-                                  boxShadow: i == active && _error == null
-                                      ? [BoxShadow(color: context.colors.primary.withValues(alpha: 0.18), blurRadius: 12)]
-                                      : null,
-                                ),
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 150),
-                                  transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-                                  child: Text(
-                                    digits[i].trim(),
-                                    key: ValueKey('$i${digits[i]}'),
-                                    style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                              ),
+    return AuthPage(
+      title: widget.bySms ? l10n.checkYourSms : l10n.checkYourEmail,
+      body: Text.rich(TextSpan(children: [
+        TextSpan(text: widget.bySms ? l10n.codeSentToNumber : l10n.codeSentTo),
+        TextSpan(text: widget.bySms ? widget.phone : widget.email, style: TextStyle(fontWeight: FontWeight.w700, color: context.colors.onSurface)),
+      ])),
+      card: [
+        // The six boxes are drawn under a transparent field that takes
+        // every touch: a tap always opens the keyboard and a long press
+        // offers Paste (paste and email/SMS autofill fill all six).
+        Stack(
+          children: [
+            IgnorePointer(
+              child: _ShakeOnError(
+                error: _error,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < _codeLength; i++)
+                      Flexible(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOut,
+                          width: 52,
+                          height: 62,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: digits[i].trim().isNotEmpty ? context.colors.primaryContainer.withValues(alpha: 0.6) : context.palette.card,
+                            borderRadius: BorderRadius.circular(Radii.md),
+                            border: Border.all(
+                              width: i == active ? 2 : 1,
+                              color: _error != null
+                                  ? context.colors.error
+                                  : i == active
+                                      ? context.colors.primary
+                                      : context.palette.hairline,
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: TextSelectionTheme(
-                      // Text, caret and selection stay invisible; the boxes show the code.
-                      data: const TextSelectionThemeData(
-                        cursorColor: Colors.transparent,
-                        selectionColor: Colors.transparent,
-                        selectionHandleColor: Colors.transparent,
-                      ),
-                      child: TextField(
-                        key: const ValueKey('otp-field'),
-                        controller: _code,
-                        focusNode: _focus,
-                        autofocus: true,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: const [OtpInputFormatter()],
-                        showCursor: false,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        style: const TextStyle(color: Colors.transparent, fontSize: 1, height: 1),
-                        decoration: const InputDecoration(
-                          isCollapsed: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          counterText: '',
+                            boxShadow: i == active && _error == null
+                                ? [BoxShadow(color: context.colors.primary.withValues(alpha: 0.18), blurRadius: 12)]
+                                : null,
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 150),
+                            transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                            child: Text(
+                              digits[i].trim(),
+                              key: ValueKey('$i${digits[i]}'),
+                              style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
                         ),
-                        onTap: _showKeyboard,
-                        onChanged: _onChanged,
-                        onSubmitted: (_) => _verify(),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: Insets.md),
-                Text(_error!, style: TextStyle(color: context.colors.error)),
-              ],
-              const SizedBox(height: Insets.sm),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  key: const ValueKey('otp-paste'),
-                  onPressed: _verifying ? null : _paste,
-                  icon: const Icon(AppIcons.paste, size: 18),
-                  label: Text(l10n.pasteCode),
+                  ],
                 ),
               ),
-              const SizedBox(height: Insets.md),
-              GradientButton(
-                onPressed: _verifying ? null : _verify,
-                loading: _verifying,
-                icon: AppIcons.lockKey,
-                label: widget.deletingAccount
-                    ? l10n.verifyAndDelete
-                    : widget.addingPhone
-                        ? l10n.verifyAndSave
-                        : l10n.verifyAndSignIn,
+            ),
+            Positioned.fill(
+              child: TextSelectionTheme(
+                // Text, caret and selection stay invisible; the boxes show the code.
+                data: const TextSelectionThemeData(
+                  cursorColor: Colors.transparent,
+                  selectionColor: Colors.transparent,
+                  selectionHandleColor: Colors.transparent,
+                ),
+                child: TextField(
+                  key: const ValueKey('otp-field'),
+                  controller: _code,
+                  focusNode: _focus,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: const [OtpInputFormatter()],
+                  showCursor: false,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  style: const TextStyle(color: Colors.transparent, fontSize: 1, height: 1),
+                  decoration: const InputDecoration(
+                    isCollapsed: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    counterText: '',
+                  ),
+                  onTap: _showKeyboard,
+                  onChanged: _onChanged,
+                  onSubmitted: (_) => _verify(),
+                ),
               ),
-              const SizedBox(height: Insets.md),
-              TextButton(
-                onPressed: _resendIn > 0 ? null : _resend,
-                child: Text(_resendIn > 0 ? l10n.resendCodeIn(_resendIn) : l10n.resendCode),
-              ),
-            ],
+            ),
+          ],
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: Insets.md),
+          Text(_error!, style: TextStyle(color: context.colors.error)),
+        ],
+        const SizedBox(height: Insets.sm),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            key: const ValueKey('otp-paste'),
+            onPressed: _verifying ? null : _paste,
+            icon: const Icon(AppIcons.paste, size: 18),
+            label: Text(l10n.pasteCode),
           ),
         ),
-      ),
+        const SizedBox(height: Insets.sm),
+        GradientButton(
+          onPressed: _verifying ? null : _verify,
+          loading: _verifying,
+          icon: AppIcons.lockKey,
+          label: widget.deletingAccount
+              ? l10n.verifyAndDelete
+              : widget.addingPhone
+                  ? l10n.verifyAndSave
+                  : l10n.verifyAndSignIn,
+        ),
+      ],
+      below: [
+        TextButton(
+          onPressed: _resendIn > 0 ? null : _resend,
+          child: Text(_resendIn > 0 ? l10n.resendCodeIn(_resendIn) : l10n.resendCode),
+        ),
+      ],
     );
   }
 }

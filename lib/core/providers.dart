@@ -12,6 +12,7 @@ import 'network/api_client.dart';
 import 'network/api_exception.dart';
 import 'notifications/notification_service.dart';
 import 'utils/json.dart';
+import 'utils/money.dart';
 
 /// Overridden in main() with instances loaded before the first frame.
 final tokenStoreProvider = Provider<TokenStore>((ref) => throw UnimplementedError('tokenStoreProvider'));
@@ -517,6 +518,19 @@ class ChangeTracker extends Notifier<Map<String, int>> {
 }
 
 final changesProvider = NotifierProvider<ChangeTracker, Map<String, int>>(ChangeTracker.new);
+
+/// `GET /parties/:id/advance`, fresh: how much of a party's advance a new
+/// bill can be paid from: what a customer paid ahead, or what the shop paid a
+/// supplier ahead. Nothing when it cannot be read, so the bill is simply
+/// taken as before.
+Future<Money> usableAdvance(WidgetRef ref, String partyId) async {
+  try {
+    final json = await ref.read(apiClientProvider).getJson('/parties/$partyId/advance', cache: false);
+    return roundMoney((json['usable'] as num?)?.toDouble() ?? 0);
+  } on Object {
+    return 0;
+  }
+}
 
 extension ChangesRef on WidgetRef {
   /// A token that changes whenever any of [resources] changed; pass it to a

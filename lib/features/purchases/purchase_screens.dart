@@ -235,7 +235,11 @@ class PurchaseDetailScreen extends ConsumerWidget {
                     final ok = await confirmAction(
                       context,
                       title: context.l10n.deletePurchaseTitle,
-                      message: context.l10n.deletePurchaseBody,
+                      // What the advance paid on it is the shop's again.
+                      message: [
+                        context.l10n.deletePurchaseBody,
+                        if ((purchase.value?.paidFromAdvance ?? 0) > 0) context.l10n.advanceGoesBack(formatMoney(purchase.value!.paidFromAdvance)),
+                      ].join('\n\n'),
                       confirmLabel: context.l10n.delete,
                       destructive: true,
                     );
@@ -339,6 +343,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                 if (p.discount > 0) KeyValueRow(context.l10n.discount, '- ${formatMoney(p.discount)}'),
                 KeyValueRow(context.l10n.total, formatMoney(p.total), emphasize: true),
                 KeyValueRow(context.l10n.statusPaid, formatMoney(p.paidAmount)),
+                if (p.paidFromAdvance > 0) KeyValueRow(context.l10n.paidFromAdvanceLabel, formatMoney(p.paidFromAdvance)),
                 // Kept since the server started saving it; older bills have none.
                 if (p.paymentMethod != null && p.paidAtPurchase > 0) KeyValueRow(context.l10n.method, paymentMethodLabel(p.paymentMethod)),
                 if (p.due > 0) KeyValueRow(context.l10n.payable, formatMoney(p.due)),
@@ -814,7 +819,13 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     // paid in full unless the shop says otherwise. A draft pays nothing yet.
     var paid = _editPaid ?? 0;
     var method = _editMethod;
+    Money fromAdvance = 0;
     if (!draft) {
+      // What the shop has already paid this supplier ahead can pay the bill
+      // (NEXT_TASKS ২৩). A new purchase only, as at the till; nothing when
+      // it cannot be read.
+      final advance = !_isEdit && _supplier != null ? await usableAdvance(ref, _supplier!.id) : 0.0;
+      if (!mounted) return;
       final payment = await showPurchasePayment(
         context,
         total: _total,
@@ -822,10 +833,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         initialMethod: _editMethod ?? 'cash',
         hasSupplier: _supplier != null,
         actionLabel: _isEdit ? context.l10n.save : context.l10n.receiveStock,
+        advance: advance,
       );
       if (payment == null || !mounted) return;
       paid = payment.paid;
       method = payment.method;
+      fromAdvance = payment.fromAdvance;
     }
     final body = {
       if (_reference.text.trim().isNotEmpty) 'invoiceNumber': _reference.text.trim(),
@@ -847,6 +860,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       ],
       'discount': jsonNumber(_discount),
       'paidAmount': jsonNumber(paid),
+      if (fromAdvance > 0) 'useAdvance': jsonNumber(fromAdvance),
       'paymentMethod': ?method,
       if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
       'status': draft ? 'draft' : 'received',

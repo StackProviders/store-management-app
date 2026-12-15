@@ -9504,7 +9504,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String errNotEnoughAdvance(String amount) {
-    return 'কাস্টমারের অগ্রিম থেকে এখন সর্বোচ্চ $amount কাটা যাবে। আবার চেষ্টা করুন।';
+    return 'অগ্রিম থেকে এখন সর্বোচ্চ $amount কাটা যাবে। আবার চেষ্টা করুন।';
   }
 
   @override
@@ -9795,6 +9795,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'ক্রয় করুন ($countটি পণ্য)';
   }
+
+  @override
+  String advanceGoesBack(String amount) {
+    return 'অগ্রিম থেকে কাটা $amount আবার অগ্রিমে ফেরত যাবে।';
+  }
+
+  @override
+  String get paidFromAdvanceLabel => 'অগ্রিম থেকে কাটা';
+
+  @override
+  String get loginTagline => 'আপনার দোকানের সব হিসাব এক জায়গায়';
 
   @override
   String get shopTypePaddy => 'ধান-চাল';

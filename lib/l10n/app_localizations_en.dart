@@ -9734,7 +9734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errNotEnoughAdvance(String amount) {
-    return 'Only $amount of the customer\'s advance can be used now. Try again.';
+    return 'Only $amount of the advance can be used now. Try again.';
   }
 
   @override
@@ -10026,6 +10026,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'Buy these items ($count)';
   }
+
+  @override
+  String advanceGoesBack(String amount) {
+    return '$amount paid from the advance goes back to the advance.';
+  }
+
+  @override
+  String get paidFromAdvanceLabel => 'Paid from the advance';
+
+  @override
+  String get loginTagline => 'Your whole shop in one place';
 
   @override
   String get shopTypePaddy => 'Paddy & rice';

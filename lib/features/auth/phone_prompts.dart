@@ -11,6 +11,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import 'auth_page.dart';
 
 // Login by mobile number (plan step 3, API_CONTRACT 2): the number field, the
 // name asked once, and the number asked once of an account without one.
@@ -99,49 +100,31 @@ class _YourNameScreenState extends ConsumerState<YourNameScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Insets.xl),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Align(alignment: Alignment.centerLeft, child: FadeSlideIn(child: IconTile(AppIcons.badge, size: 64, radius: 22))),
-                    const SizedBox(height: Insets.xl),
-                    Text(l10n.yourNameTitle, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: Insets.sm),
-                    Text(l10n.yourNameHelp, style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant)),
-                    const SizedBox(height: Insets.xl),
-                    AppTextField(
-                      key: const ValueKey('name-field'),
-                      controller: _name,
-                      label: l10n.yourName,
-                      prefixIcon: AppIcons.badge,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.done,
-                      inputFormatters: [LengthLimitingTextInputFormatter(100)],
-                      validator: (value) => requiredText(value, l10n.enterYourName),
-                    ),
-                    const SizedBox(height: Insets.lg),
-                    GradientButton(
-                      onPressed: _saving ? null : _save,
-                      loading: _saving,
-                      icon: AppIcons.arrowForward,
-                      label: l10n.save,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+    return AuthPage(
+      appBar: false,
+      form: _form,
+      title: l10n.yourNameTitle,
+      body: Text(l10n.yourNameHelp),
+      card: [
+        AppTextField(
+          key: const ValueKey('name-field'),
+          controller: _name,
+          label: l10n.yourName,
+          prefixIcon: AppIcons.badge,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [LengthLimitingTextInputFormatter(100)],
+          validator: (value) => requiredText(value, l10n.enterYourName),
         ),
-      ),
+        const SizedBox(height: Insets.lg),
+        GradientButton(
+          onPressed: _saving ? null : _save,
+          loading: _saving,
+          icon: AppIcons.arrowForward,
+          label: l10n.save,
+        ),
+      ],
     );
   }
 }
@@ -200,51 +183,29 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final current = ref.watch(sessionProvider).user?.localPhone;
-    return Scaffold(
-      appBar: _prompted ? null : AppBar(),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Insets.xl),
-              child: Form(
-                key: _form,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Align(alignment: Alignment.centerLeft, child: FadeSlideIn(child: IconTile(AppIcons.phone, size: 64, radius: 22))),
-                    const SizedBox(height: Insets.xl),
-                    Text(
-                      current == null ? l10n.addMobileTitle : l10n.changeMobileTitle,
-                      style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: Insets.sm),
-                    Text(l10n.addMobileHelp, style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant)),
-                    const SizedBox(height: Insets.xl),
-                    PhoneNumberField(controller: _phone, autofocus: true),
-                    const SizedBox(height: Insets.lg),
-                    GradientButton(
-                      onPressed: _sending ? null : _send,
-                      loading: _sending,
-                      icon: AppIcons.sms,
-                      label: l10n.sendSmsCode,
-                    ),
-                    if (_prompted) ...[
-                      const SizedBox(height: Insets.sm),
-                      TextButton(
-                        key: const ValueKey('phone-later'),
-                        onPressed: _sending ? null : _later,
-                        child: Text(l10n.later),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
+    return AuthPage(
+      appBar: !_prompted,
+      form: _form,
+      title: current == null ? l10n.addMobileTitle : l10n.changeMobileTitle,
+      body: Text(l10n.addMobileHelp),
+      card: [
+        PhoneNumberField(controller: _phone, autofocus: true),
+        const SizedBox(height: Insets.lg),
+        GradientButton(
+          onPressed: _sending ? null : _send,
+          loading: _sending,
+          icon: AppIcons.sms,
+          label: l10n.sendSmsCode,
         ),
-      ),
+      ],
+      below: [
+        if (_prompted)
+          TextButton(
+            key: const ValueKey('phone-later'),
+            onPressed: _sending ? null : _later,
+            child: Text(l10n.later),
+          ),
+      ],
     );
   }
 }

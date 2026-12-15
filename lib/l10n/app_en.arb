@@ -5274,7 +5274,7 @@
       "left": {"type": "String"}
     }
   },
-  "errNotEnoughAdvance": "Only {amount} of the customer's advance can be used now. Try again.",
+  "errNotEnoughAdvance": "Only {amount} of the advance can be used now. Try again.",
   "@errNotEnoughAdvance": {
     "placeholders": {
       "amount": {"type": "String"}
@@ -5377,6 +5377,14 @@
       }
     }
   },
+  "advanceGoesBack": "{amount} paid from the advance goes back to the advance.",
+  "@advanceGoesBack": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "paidFromAdvanceLabel": "Paid from the advance",
+  "loginTagline": "Your whole shop in one place",
   "shopTypePaddy": "Paddy & rice",
   "shopTypePaddyExamples": "Buy paddy from farmers, sell to mills",
   "modulePaddyRice": "Rice too",
