@@ -6262,10 +6262,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureCustomRoles => 'কাস্টম রোল';
 
   @override
-  String get featureDuePromises => 'SMS-এ বাকির রিমাইন্ডার';
+  String get featureDuePromises => 'বাকির তারিখে দোকানকে জানানো';
 
   @override
-  String get featureReportDigests => 'নির্ধারিত রিপোর্ট সারাংশ';
+  String get featureReportDigests => 'সপ্তাহ ও মাসের রিপোর্ট নোটিফিকেশন';
 
   @override
   String get featureOnlineStore => 'অনলাইন দোকান';
@@ -9835,4 +9835,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get buySms => 'SMS কিনুন';
+
+  @override
+  String get featureMemoTemplates => 'মেমোর ডিজাইন বাছাই';
+
+  @override
+  String get featureMemoDesign => 'নিজের মতো মেমো সাজানো, আমাদের লাইন ছাড়া';
+
+  @override
+  String get featureDueAutoSms => 'বাকির তারিখে কাস্টমারকে নিজে থেকে SMS';
+
+  @override
+  String get featureLowStockSoon => 'স্টক কমলে কয়েক মিনিটেই খবর';
+
+  @override
+  String get featureDailyReport => 'দিনের রিপোর্ট নোটিফিকেশন';
+
+  @override
+  String get memoMadeWithTitle => 'মেমোর নিচের লাইন';
+
+  @override
+  String get lowStockNightly => 'দিনে একবার, রাতে';
+
+  @override
+  String get smsSaleWithDateNow => 'মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে';
 }
