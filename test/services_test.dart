@@ -1,0 +1,168 @@
+// Services (NEXT_TASKS ৪১): a repair, labour, a ride. The form asks only what
+// a service has, the till sells one like a product at a charge that can be
+// changed, and Home and Reports say what they brought in.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/utils/json.dart';
+import 'package:store_management_app/features/items/category_picker.dart';
+import 'package:store_management_app/l10n/app_localizations_en.dart';
+
+import 'screens/fixtures.dart';
+import 'screens/harness.dart';
+
+StoreContext _shop() => StoreContext.fromJson({
+      'store': {'id': 's1', 'name': 'Rahim Electronics'},
+      'role': 'owner',
+      'permissions': {
+        for (final r in ['sales', 'items', 'report', 'parties', 'purchase', 'payment']) r: ['create', 'read', 'update'],
+      },
+      'criteria': {'viewPurchasePrice': true},
+      'shopProfile': {'type': 'electronics'},
+      'modules': ['warranty', 'loose'],
+      'itemSettings': {'category': true, 'taxRate': true, 'mrpPrice': true, 'wholesalePrice': true, 'warranty': {'enabled': true}},
+    });
+
+void main() {
+  final en = AppLocalizationsEn();
+  late List<Json> posted;
+
+  Future<GoRouter> open(WidgetTester tester, String route, {Size size = const Size(412, 1400), num services = 0}) async {
+    posted = [];
+    demoCatalogItems = [
+      {'id': 'fan', 'name': 'Walton Fan', 'type': 'product', 'status': 'active', 'salePrice': 2500, 'purchasePrice': 2000, 'stockManagement': true, 'currentStock': 9},
+      {'id': 'tv', 'name': 'টিভি মেরামত', 'type': 'service', 'status': 'active', 'salePrice': 300, 'purchasePrice': 0},
+      {'id': 'ride', 'name': 'Transport', 'type': 'service', 'status': 'active', 'salePrice': 0},
+    ];
+    addTearDown(() => demoCatalogItems = const []);
+    final base = routes();
+    Object keep(RequestOptions o, String id) {
+      posted.add(Json.from(jsonDecode(jsonEncode(o.data)) as Map));
+      return (201, {'data': {'id': id, 'invoiceNumber': 'INV-A-1', ...posted.last}});
+    }
+
+    final summary = salesSummary()['data']! as Map;
+    final report = salesReport()['data']! as Map;
+    final router = await pumpRoutedApp(tester, store: _shop(), size: size, routes: {
+      ...base,
+      '/items': (o) => o.method == 'POST' ? keep(o, 'new') : base['/items']!(o),
+      '/sales': (o) => o.method == 'POST' ? keep(o, 'sa9') : base['/sales']!(o),
+      '/sales/summary': (_) => {'data': {...summary, 'serviceAmount': services}},
+      '/reports/sales': (_) => {
+            'data': {
+              ...report,
+              'summary': {...report['summary'] as Map, 'services': services},
+              'products': [
+                {'itemId': 'fan', 'name': 'Walton Fan', 'isService': false, 'quantity': 1, 'orders': 1, 'revenue': 2500},
+                if (services > 0) {'itemId': 'tv', 'name': 'টিভি মেরামত', 'isService': true, 'quantity': 2, 'orders': 2, 'revenue': services},
+              ],
+            },
+          },
+    });
+    unawaited(router.push(route));
+    await settleApp(tester);
+    return router;
+  }
+
+  testWidgets('a service asks its name, charge, category and tax, and nothing else', (tester) async {
+    await open(tester, '/items/new');
+    await tester.tap(find.text('Service'));
+    await settleApp(tester);
+    for (final gone in [en.unitField, en.itemCodeBarcode, en.purchasePrice, en.mrp, en.wholesalePrice, en.openingStock, en.photo, en.warranty, en.itemMoreInfo]) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    for (final kept in [en.serviceCharge, en.taxRate]) {
+      expect(find.text(kept), findsWidgets, reason: kept);
+    }
+    expect(find.byType(CategoryPickerField), findsOneWidget);
+    final boxes = find.byType(TextField);
+    await tester.enterText(boxes.at(0), 'Fridge repair');
+    await tester.enterText(boxes.at(1), '800');
+    await tester.tap(find.widgetWithText(FilledButton, en.save));
+    await settleApp(tester);
+    expect(posted.single, allOf(containsPair('type', 'service'), containsPair('name', 'Fridge repair'), containsPair('salePrice', 800)));
+    for (final key in ['unitId', 'purchasePrice', 'mrp', 'images', 'itemCode', 'openingStock', 'customFields']) {
+      expect(posted.single.containsKey(key), isFalse, reason: key);
+    }
+  });
+
+  testWidgets('a product still asks all it did', (tester) async {
+    await open(tester, '/items/new');
+    expect(find.text(en.salePrice), findsOneWidget);
+    expect(find.text(en.openingStock), findsOneWidget);
+    expect(find.text(en.serviceCharge), findsNothing);
+  });
+
+  Future<void> add(WidgetTester tester, String typed, String name) async {
+    await tester.tap(find.text(en.searchOrAddItem));
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).last, typed);
+    await settleApp(tester);
+    // "Service" where a product says what it cost (the owner, 2026-12-16).
+    expect(find.text('Service'), findsOneWidget);
+    expect(find.textContaining('Cost'), findsNothing);
+    await tester.tap(find.text(name).last);
+    await settleApp(tester);
+  }
+
+  testWidgets('the till finds it by name, with its charge, which can be lowered', (tester) async {
+    await open(tester, '/pos');
+    await add(tester, 'টিভি', 'টিভি মেরামত');
+    // The charge alone: "৳300 / unit" says nothing of a repair.
+    expect(find.text('৳300'), findsWidgets);
+    expect(find.textContaining('৳300 /'), findsNothing);
+    // "By taka" would make ৳250 a 0.83 of a repair.
+    expect(find.text(en.byTakaShort), findsNothing);
+    await tester.tap(find.text('টিভি মেরামত'));
+    await settleApp(tester);
+    expect(find.text(en.serviceCharge), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '250');
+    await tester.tap(find.text(en.apply).last);
+    await settleApp(tester);
+    expect(find.text('৳250'), findsWidgets);
+  });
+
+  testWidgets('one with no charge of its own asks for it as it is added', (tester) async {
+    await open(tester, '/pos');
+    await add(tester, 'Transport', 'Transport');
+    expect(find.text(en.serviceCharge), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '120');
+    await tester.tap(find.text(en.apply).last);
+    await settleApp(tester);
+    expect(find.text('৳120'), findsWidgets);
+  });
+
+  for (final (name, size) in [('a phone', const Size(360, 1400)), ('a computer', const Size(1366, 900))]) {
+    testWidgets('Home says it small beside the cash and the credit, on $name', (tester) async {
+      final router = await open(tester, '/home', size: size, services: 500);
+      router.go('/home');
+      await settleApp(tester);
+      expect(find.text('Service ৳500'), findsOneWidget);
+    });
+  }
+
+  testWidgets('Home says nothing of services when there were none', (tester) async {
+    final router = await open(tester, '/home');
+    router.go('/home');
+    await settleApp(tester);
+    expect(find.textContaining('Service ৳'), findsNothing);
+  });
+
+  testWidgets('Reports has them apart from the goods, only when some were sold', (tester) async {
+    await open(tester, '/reports', size: const Size(412, 3000), services: 550);
+    expect(find.text(en.servicesTotal), findsOneWidget);
+    expect(find.text('টিভি মেরামত'), findsOneWidget);
+    expect(find.text(en.serviceTimes('2')), findsOneWidget);
+    expect(find.text('Walton Fan'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/reports', size: const Size(412, 3000));
+    expect(find.text(en.servicesTotal), findsNothing);
+    expect(find.text('Walton Fan'), findsOneWidget);
+  });
+}

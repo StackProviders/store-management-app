@@ -7403,7 +7403,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get itemMoreInfoHint =>
-      'ছবি, বারকোড, কেনা দাম, একক, ধরন ইত্যাদি। কোনোটাই বাধ্যতামূলক নয়।';
+      'ছবি, বারকোড, কেনা দাম, একক ইত্যাদি। কোনোটাই বাধ্যতামূলক নয়।';
 
   @override
   String partyMoreInfoHint(String fields) {
@@ -10703,5 +10703,23 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String switchToUnit(String unit) {
     return '$unit হিসেবে দিন';
+  }
+
+  @override
+  String get serviceCharge => 'সার্ভিস চার্জ';
+
+  @override
+  String get serviceChargeHelp =>
+      'বিক্রির সময় কম-বেশি করা যাবে। ফাঁকা রাখলে তখন লিখবেন।';
+
+  @override
+  String get serviceNameHint => 'যেমন: টিভি মেরামত, লেবার, যাতায়াত ভাড়া';
+
+  @override
+  String get servicesTotal => 'সার্ভিস থেকে মোট';
+
+  @override
+  String serviceTimes(String count) {
+    return '$count বার';
   }
 }

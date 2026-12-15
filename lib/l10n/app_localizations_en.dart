@@ -10942,4 +10942,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String switchToUnit(String unit) {
     return 'Switch to $unit';
   }
+
+  @override
+  String get serviceCharge => 'Service charge';
+
+  @override
+  String get serviceChargeHelp =>
+      'You can change it when selling. Left empty, you type it then.';
+
+  @override
+  String get serviceNameHint => 'Such as TV repair, labour, transport';
+
+  @override
+  String get servicesTotal => 'From services in all';
+
+  @override
+  String serviceTimes(String count) {
+    return '$count times';
+  }
 }

@@ -375,8 +375,9 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                           title: Text(item.nameWithShelf, maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
                             if (item.itemCode != null) item.itemCode!,
+                            if (item.isService) context.l10n.service,
                             if (item.tracksStock) context.l10n.stockQuantity(stockAmount(item, item.currentStock)),
-                            if (showCost && item.purchasePrice != null) context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)),
+                            if (showCost && !item.isService && item.purchasePrice != null) context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)),
                           ].join(' · ')),
                           trailing: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,

@@ -201,6 +201,7 @@ abstract final class AppIcons {
   static const IconData warranty = IconData(0xe40c, fontFamily: _regular); // shieldCheck regular
   static const IconData whatsapp = IconData(0xe5d0, fontFamily: _regular); // whatsappLogo regular
   static const IconData wifiOff = IconData(0xe4f2, fontFamily: _regular); // wifiSlash regular
+  static const IconData wrench = IconData(0xe5d4, fontFamily: _regular); // wrench regular
   static const IconData xCircle = IconData(0xe4f8, fontFamily: _fill); // xCircle fill
   static const IconData zoomIn = IconData(0xe310, fontFamily: _regular); // magnifyingGlassPlus regular
   static const IconData zoomOut = IconData(0xe30e, fontFamily: _regular); // magnifyingGlassMinus regular

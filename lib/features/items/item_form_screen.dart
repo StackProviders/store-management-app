@@ -417,6 +417,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     }
 
     final isProduct = _type == 'product';
+    // Only what its form shows; whatever an older service has besides stays.
+    if (!isProduct) {
+      return {
+        'name': _name.text.trim(),
+        'type': _type,
+        'status': _status,
+        'salePrice': jsonNumber(_salePrice),
+        if (settings.taxRate) 'taxRate': (parseWholeNumber(_tax.text) ?? 0).clamp(0, 100),
+        'categoryIds': _categoryIds.toList(),
+        'stockManagement': false,
+        if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
+      };
+    }
     // An item counted by option takes its stock from its combinations, so the
     // opening-stock box is replaced by the share-out in the editor.
     final byOption = isProduct && _stockManagement && _variants.on;
@@ -450,6 +463,38 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         'serialNumbers': byOption ? _variants.serialPayload(_serials) : _serials,
       ...?variantPayload,
     };
+  }
+
+  /// All a service asks (NEXT_TASKS ৪১): a repair, labour, a ride. Nothing is
+  /// kept in stock or bought for it, so it has no unit, picture, code or cost.
+  List<Widget> _serviceFields(ItemSettings settings) {
+    final l10n = context.l10n;
+    const gap = SizedBox(height: Insets.md);
+    return [
+      gap,
+      MoneyField(controller: _sale, label: l10n.serviceCharge, helperText: l10n.serviceChargeHelp),
+      if (settings.category) ...[
+        gap,
+        CategoryPickerField(
+          selected: _categoryIds,
+          onChanged: (ids) => setState(() {
+            _categoryIds
+              ..clear()
+              ..addAll(ids);
+          }),
+        ),
+      ],
+      if (settings.taxRate) ...[gap, IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
+      if (settings.description) ...[gap, AppTextField(controller: _description, label: l10n.description, maxLines: 2)],
+      if (_isEdit) ...[
+        SectionLabel(l10n.visibility, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+        ChoiceChips<String>(options: const ['active', 'draft', 'inactive'], selected: _status, label: statusLabel, onSelected: (v) => setState(() => _status = v)),
+      ],
+      if (mayPushToBranches(ref.watch(storeProvider))) ...[
+        gap,
+        BranchPushTick(value: _toBranches, isEdit: _isEdit, service: true, onChanged: (v) => setState(() => _toBranches = v)),
+      ],
+    ];
   }
 
   /// The only two keys `_save` can point at on screen. A 422 about anything
@@ -557,7 +602,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     ref.notifyChanged(['items']);
     await ref.read(catalogProvider.notifier).sync();
     if (!mounted) return;
-    showSuccess(context, _isEdit ? context.l10n.itemUpdated : context.l10n.itemCreated);
+    showSuccess(context, _type == 'service' ? context.l10n.saved : _isEdit ? context.l10n.itemUpdated : context.l10n.itemCreated);
     if (_isEdit) {
       context.pop();
     } else if (widget.returnCreated) {
@@ -686,92 +731,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
           children: [
-            AppTextField(
-              controller: _name,
-              label: l10n.name,
-              isRequired: true,
-              autofocus: !_isEdit,
-              errorText: _fieldErrors['name'],
-              textCapitalization: TextCapitalization.words,
-              validator: (v) => requiredText(v, l10n.itemNameRequired),
-              // Say the name instead of typing it (hidden when voice is off).
-              suffix: VoiceSearchButton(onText: (text) => _name.text = text),
-            ),
-            // A medicine's generic name and shelf (plan step 5, ঠ৩, ঠ৪).
-            if ((ref.watch(storeProvider)?.isOn('generic') ?? false) || (ref.watch(storeProvider)?.isOn('shelf') ?? false)) ...[
-              const SizedBox(height: Insets.md),
-              Row(children: [
-                if (ref.watch(storeProvider)?.isOn('generic') ?? false) Expanded(flex: 2, child: AppTextField(controller: _generic, label: l10n.genericName)),
-                if ((ref.watch(storeProvider)?.isOn('generic') ?? false) && (ref.watch(storeProvider)?.isOn('shelf') ?? false)) const SizedBox(width: Insets.sm),
-                if (ref.watch(storeProvider)?.isOn('shelf') ?? false) Expanded(child: AppTextField(controller: _shelf, label: l10n.shelf)),
-              ]),
-            ],
-            const SizedBox(height: Insets.md),
-            // One child of the list: the switch comes and goes while the
-            // conversion below is typed, and must not move the field it is
-            // typed in (the keyboard would jump to another).
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              MoneyField(
-                controller: _sale,
-                label: l10n.salePrice,
-                isRequired: true,
-                perUnit: perUnit,
-                helperText: otherPrice(_sale),
-                onChanged: canSwitchUnit ? (_) => setState(() {}) : null,
-                validator: (v) => requiredText(v),
-              ),
-              // For this price and the ones under More details.
-              if (canSwitchUnit) ...[
-                const SizedBox(height: Insets.sm),
-                Row(children: [
-                  Expanded(child: Text(l10n.priceFor, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
-                  StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _priceInPrimary, onChanged: _switchPriceUnit),
-                ]),
-              ],
-            ]),
-            // A new product's opening stock and its unit; serials and
-            // variants count stock themselves, under More details.
-            if (!_isEdit && isProduct && _stockManagement && !_serialTracking && !_variants.on) ...[
-              const SizedBox(height: Insets.md),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  flex: 3,
-                  child: QtyField(controller: _opening, label: l10n.openingStock, suffixText: typedUnit, helperText: openingCounted, onChanged: (_) => setState(() {})),
-                ),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  flex: 2,
-                  child: AppDropdownField<String?>(
-                    label: l10n.unitField,
-                    value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
-                    items: [
-                      DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
-                      for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
-                    ],
-                    onChanged: (v) => setState(() => _unitId = v),
-                  ),
-                ),
-              ]),
-              if (_wantsSecondUnit || _secondaryUnitId != null) ...[
-                const SizedBox(height: Insets.md),
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: _secondUnitField(catalog.units)),
-                  const SizedBox(width: Insets.sm),
-                  Expanded(
-                    child: _secondaryUnitId != null
-                        ? _conversionField(catalog.units)
-                        : _unitId == null
-                            ? Text(l10n.pickUnitFirst, style: context.text.bodySmall)
-                            : const SizedBox.shrink(),
-                  ),
-                ]),
-              ] else
-                _secondUnitButton(),
-            ],
-            const SizedBox(height: Insets.lg),
-            _MoreToggle(open: _showMore, onTap: () => setState(() => _showMore = !_showMore)),
-            if (_showMore) ...[
-            const SizedBox(height: Insets.lg),
+            // First, because a service asks for so much less.
             if (!_isEdit) ...[
               SegmentedButton<String>(
                 segments: [
@@ -783,228 +743,317 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               ),
               const SizedBox(height: Insets.md),
             ],
-            PhotoPickerField(urls: _images, purpose: 'items', onChanged: (v) => setState(() => _images = v)),
-            const SizedBox(height: Insets.lg),
-            Focus(
-              onFocusChange: (focused) {
-                if (!focused) _checkCode();
-              },
-              child: AppTextField(
-                controller: _code,
-                label: l10n.itemCodeBarcode,
-                textCapitalization: TextCapitalization.none,
-                errorText: _codeError,
-                suffix: IconButton(
-                  tooltip: l10n.scanBarcode,
-                  icon: const Icon(AppIcons.scan),
-                  onPressed: () async {
-                    final code = await scanOnce(context, title: l10n.scanBarcode);
-                    if (code != null) {
-                      _code.text = code;
-                      await _checkCode();
-                    }
-                  },
-                ),
-              ),
+            AppTextField(
+              controller: _name,
+              label: l10n.name,
+              hint: isProduct ? null : l10n.serviceNameHint,
+              isRequired: true,
+              autofocus: !_isEdit,
+              errorText: _fieldErrors['name'],
+              textCapitalization: TextCapitalization.words,
+              validator: (v) => requiredText(v, l10n.itemNameRequired),
+              // Say the name instead of typing it (hidden when voice is off).
+              suffix: VoiceSearchButton(onText: (text) => _name.text = text),
             ),
-            SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            if (showCost) MoneyField(controller: _purchase, label: l10n.purchasePrice, perUnit: perUnit, helperText: otherPrice(_purchase), onChanged: (_) => setState(() {})),
-            if (settings.mrpPrice) ...[
-              const SizedBox(height: Insets.md),
-              MoneyField(controller: _mrp, label: l10n.mrp, perUnit: perUnit, helperText: otherPrice(_mrp), onChanged: (_) => setState(() {})),
-            ],
-            if (settings.wholesalePrice) ...[
-              const SizedBox(height: Insets.md),
-              Row(children: [
-                Expanded(
-                  child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice, perUnit: perUnit, helperText: otherPrice(_wholesale), onChanged: (_) => setState(() {})),
-                ),
-                const SizedBox(width: Insets.sm),
-                Expanded(child: QtyField(controller: _minWholesale, label: l10n.minQty)),
-              ]),
-            ],
-            if (settings.taxRate) ...[const SizedBox(height: Insets.md), IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
-            SectionLabel(l10n.units, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: AppDropdownField<String?>(
-                  label: l10n.unitField,
-                  value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
-                  items: [
-                    DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
-                    for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text('${u.fullName} (${u.shortName})')),
-                  ],
-                  onChanged: (v) => setState(() => _unitId = v),
-                ),
-              ),
-              // A second unit where the shop counts in two (More features),
-              // the item already has one, or it was asked for.
-              if (secondUnit) ...[
-                const SizedBox(width: Insets.sm),
-                Expanded(child: _secondUnitField(catalog.units)),
-              ],
-            ]),
-            if (!secondUnit) _secondUnitButton(),
-            if (_secondaryUnitId != null) ...[
-              const SizedBox(height: Insets.md),
-              _conversionField(catalog.units),
-            ],
-            TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(AppIcons.add), label: Text(l10n.manageUnits)),
-            if (settings.category)
-              CategoryPickerField(
-                selected: _categoryIds,
-                onChanged: (ids) => setState(() {
-                  _categoryIds
-                    ..clear()
-                    ..addAll(ids);
-                }),
-              ),
-            if (isProduct) ...[
-              SectionLabel(l10n.stock, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-              Card(
-                child: Column(children: [
-                  SwitchListTile(
-                    title: Text(l10n.trackStock),
-                    value: _stockManagement,
-                    onChanged: (v) => setState(() => _stockManagement = v),
-                  ),
-                  if (settings.serialNoTracking)
-                    SwitchListTile(
-                      title: Text(l10n.trackSerialNumbers),
-                      subtitle: Text(l10n.trackSerialHelp),
-                      value: _serialTracking,
-                      onChanged: (v) => setState(() => _serialTracking = v),
-                    ),
-                  // Sold on installments too (NEXT_TASKS ১৮).
-                  if (ref.watch(storeProvider)?.isOn('emi') ?? false)
-                    SwitchListTile(
-                      title: Text(l10n.itemEmiAllowed),
-                      subtitle: Text(l10n.itemEmiAllowedHelp),
-                      value: _emiAllowed,
-                      onChanged: (v) => setState(() => _emiAllowed = v),
-                    ),
-                ]),
-              ),
-              const SizedBox(height: Insets.md),
-              if (_stockManagement && canSwitchUnit) ...[
+            if (!isProduct) ..._serviceFields(settings) else ...[
+              // A medicine's generic name and shelf (plan step 5, ঠ৩, ঠ৪).
+              if ((ref.watch(storeProvider)?.isOn('generic') ?? false) || (ref.watch(storeProvider)?.isOn('shelf') ?? false)) ...[
+                const SizedBox(height: Insets.md),
                 Row(children: [
-                  Expanded(child: Text(l10n.enterStockIn, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
-                  StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _stockInPrimary, onChanged: _switchStockUnit),
+                  if (ref.watch(storeProvider)?.isOn('generic') ?? false) Expanded(flex: 2, child: AppTextField(controller: _generic, label: l10n.genericName)),
+                  if ((ref.watch(storeProvider)?.isOn('generic') ?? false) && (ref.watch(storeProvider)?.isOn('shelf') ?? false)) const SizedBox(width: Insets.sm),
+                  if (ref.watch(storeProvider)?.isOn('shelf') ?? false) Expanded(child: AppTextField(controller: _shelf, label: l10n.shelf)),
                 ]),
-                const SizedBox(height: Insets.sm),
               ],
-              // A new item's opening stock is typed above, beside its name
-              // and price.
-              if (_stockManagement && !_serialTracking && !_variants.on && _isEdit) ...[
+              const SizedBox(height: Insets.md),
+              // One child of the list: the switch comes and goes while the
+              // conversion below is typed, and must not move the field it is
+              // typed in (the keyboard would jump to another).
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                MoneyField(
+                  controller: _sale,
+                  label: l10n.salePrice,
+                  isRequired: true,
+                  perUnit: perUnit,
+                  helperText: otherPrice(_sale),
+                  onChanged: canSwitchUnit ? (_) => setState(() {}) : null,
+                  validator: (v) => requiredText(v),
+                ),
+                // For this price and the ones under More details.
+                if (canSwitchUnit) ...[
+                  const SizedBox(height: Insets.sm),
+                  Row(children: [
+                    Expanded(child: Text(l10n.priceFor, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+                    StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _priceInPrimary, onChanged: _switchPriceUnit),
+                  ]),
+                ],
+              ]),
+              // A new product's opening stock and its unit; serials and
+              // variants count stock themselves, under More details.
+              if (!_isEdit && isProduct && _stockManagement && !_serialTracking && !_variants.on) ...[
+                const SizedBox(height: Insets.md),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
-                    child: QtyField(
-                      controller: _opening,
-                      label: l10n.openingStock,
-                      suffixText: typedUnit,
-                      helperText: openingCounted ?? (_isEdit ? l10n.openingStockHelp : null),
-                      onChanged: (_) => setState(() {}),
-                    ),
+                    flex: 3,
+                    child: QtyField(controller: _opening, label: l10n.openingStock, suffixText: typedUnit, helperText: openingCounted, onChanged: (_) => setState(() {})),
                   ),
                   const SizedBox(width: Insets.sm),
                   Expanded(
-                    child: QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
+                    flex: 2,
+                    child: AppDropdownField<String?>(
+                      label: l10n.unitField,
+                      value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
+                      items: [
+                        DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                        for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
+                      ],
+                      onChanged: (v) => setState(() => _unitId = v),
+                    ),
                   ),
                 ]),
-                // The "= 1,500 gm" took the help's place under the box.
-                if (_isEdit && openingCounted != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Insets.xs),
-                    child: Text(l10n.openingStockHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                if (_wantsSecondUnit || _secondaryUnitId != null) ...[
+                  const SizedBox(height: Insets.md),
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(child: _secondUnitField(catalog.units)),
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: _secondaryUnitId != null
+                          ? _conversionField(catalog.units)
+                          : _unitId == null
+                              ? Text(l10n.pickUnitFirst, style: context.text.bodySmall)
+                              : const SizedBox.shrink(),
+                    ),
+                  ]),
+                ] else
+                  _secondUnitButton(),
+              ],
+              const SizedBox(height: Insets.lg),
+              _MoreToggle(open: _showMore, onTap: () => setState(() => _showMore = !_showMore)),
+              if (_showMore) ...[
+              const SizedBox(height: Insets.lg),
+              PhotoPickerField(urls: _images, purpose: 'items', onChanged: (v) => setState(() => _images = v)),
+              const SizedBox(height: Insets.lg),
+              Focus(
+                onFocusChange: (focused) {
+                  if (!focused) _checkCode();
+                },
+                child: AppTextField(
+                  controller: _code,
+                  label: l10n.itemCodeBarcode,
+                  textCapitalization: TextCapitalization.none,
+                  errorText: _codeError,
+                  suffix: IconButton(
+                    tooltip: l10n.scanBarcode,
+                    icon: const Icon(AppIcons.scan),
+                    onPressed: () async {
+                      final code = await scanOnce(context, title: l10n.scanBarcode);
+                      if (code != null) {
+                        _code.text = code;
+                        await _checkCode();
+                      }
+                    },
                   ),
-              ] else if (_stockManagement)
-                QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
-              if (_stockManagement && (variants || _variants.on)) ...[
-                const SizedBox(height: Insets.md),
-                VariantStockEditor(
-                  draft: _variants,
-                  optionFields: settings.customFields.where((f) => f.isOption).toList(),
-                  serialTracking: _serialTracking,
-                  serials: _serials,
-                  stockOnHand: _isEdit ? _stockOnHand : _counted(_opening),
-                  stockUnit: stockUnit,
-                  onChanged: () => setState(() {}),
-                  locked: !(ref.watch(storeProvider)?.has(PlanFeature.variants) ?? true),
                 ),
-              ],
-              if (_serialTracking) ...[
+              ),
+              SectionLabel(l10n.pricing, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              if (showCost) MoneyField(controller: _purchase, label: l10n.purchasePrice, perUnit: perUnit, helperText: otherPrice(_purchase), onChanged: (_) => setState(() {})),
+              if (settings.mrpPrice) ...[
                 const SizedBox(height: Insets.md),
-                SectionCard(
-                  title: l10n.serialsInStockCount(_serials.length),
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    IconButton(tooltip: l10n.typeIn, onPressed: _addSerialManually, icon: const Icon(AppIcons.keyboard)),
-                    IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(AppIcons.scan)),
-                  ]),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (_serials.isEmpty)
-                      Text(l10n.scanOrTypeSerials)
-                    else
-                      // A chip each pushed the form apart once a batch ran to
-                      // dozens; the list opens where it has room to be read.
-                      SerialSummaryRow(count: _serials.length, onTap: _manageSerials),
-                    if (_soldSerials.isNotEmpty) ...[
-                      const SizedBox(height: Insets.sm),
-                      Text(l10n.soldSerialsKept(_soldSerials.length), style: context.text.bodySmall),
+                MoneyField(controller: _mrp, label: l10n.mrp, perUnit: perUnit, helperText: otherPrice(_mrp), onChanged: (_) => setState(() {})),
+              ],
+              if (settings.wholesalePrice) ...[
+                const SizedBox(height: Insets.md),
+                Row(children: [
+                  Expanded(
+                    child: MoneyField(controller: _wholesale, label: l10n.wholesalePrice, perUnit: perUnit, helperText: otherPrice(_wholesale), onChanged: (_) => setState(() {})),
+                  ),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: QtyField(controller: _minWholesale, label: l10n.minQty)),
+                ]),
+              ],
+              if (settings.taxRate) ...[const SizedBox(height: Insets.md), IntField(controller: _tax, label: l10n.taxRate, suffixText: '%')],
+              SectionLabel(l10n.units, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: AppDropdownField<String?>(
+                    label: l10n.unitField,
+                    value: catalog.units.any((u) => u.id == _unitId) ? _unitId : null,
+                    items: [
+                      DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                      for (final u in catalog.units) DropdownMenuItem<String?>(value: u.id, child: Text('${u.fullName} (${u.shortName})')),
                     ],
+                    onChanged: (v) => setState(() => _unitId = v),
+                  ),
+                ),
+                // A second unit where the shop counts in two (More features),
+                // the item already has one, or it was asked for.
+                if (secondUnit) ...[
+                  const SizedBox(width: Insets.sm),
+                  Expanded(child: _secondUnitField(catalog.units)),
+                ],
+              ]),
+              if (!secondUnit) _secondUnitButton(),
+              if (_secondaryUnitId != null) ...[
+                const SizedBox(height: Insets.md),
+                _conversionField(catalog.units),
+              ],
+              TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(AppIcons.add), label: Text(l10n.manageUnits)),
+              if (settings.category)
+                CategoryPickerField(
+                  selected: _categoryIds,
+                  onChanged: (ids) => setState(() {
+                    _categoryIds
+                      ..clear()
+                      ..addAll(ids);
+                  }),
+                ),
+              if (isProduct) ...[
+                SectionLabel(l10n.stock, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+                Card(
+                  child: Column(children: [
+                    SwitchListTile(
+                      title: Text(l10n.trackStock),
+                      value: _stockManagement,
+                      onChanged: (v) => setState(() => _stockManagement = v),
+                    ),
+                    if (settings.serialNoTracking)
+                      SwitchListTile(
+                        title: Text(l10n.trackSerialNumbers),
+                        subtitle: Text(l10n.trackSerialHelp),
+                        value: _serialTracking,
+                        onChanged: (v) => setState(() => _serialTracking = v),
+                      ),
+                    // Sold on installments too (NEXT_TASKS ১৮).
+                    if (ref.watch(storeProvider)?.isOn('emi') ?? false)
+                      SwitchListTile(
+                        title: Text(l10n.itemEmiAllowed),
+                        subtitle: Text(l10n.itemEmiAllowedHelp),
+                        value: _emiAllowed,
+                        onChanged: (v) => setState(() => _emiAllowed = v),
+                      ),
                   ]),
                 ),
-              ],
-            ],
-            if (settings.warrantyEnabled && isProduct) ...[
-              SectionLabel(l10n.warranty, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-              AppDropdownField<String?>(
-                label: l10n.defaultWarranty,
-                value: _warranty?.label,
-                items: [
-                  DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
-                  for (final w in {...settings.warrantyOptions.map((w) => w.label), if (_warranty != null) _warranty!.label})
-                    DropdownMenuItem<String?>(value: w, child: Text(w)),
-                ],
-                onChanged: (v) => setState(() {
-                  _warranty = v == null
-                      ? null
-                      : settings.warrantyOptions.where((w) => w.label == v).firstOrNull ?? _warranty;
-                }),
-              ),
-            ],
-            if (settings.customFields.isNotEmpty) ...[
-              SectionLabel(l10n.customFields, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-              for (final field in settings.customFields) ...[
-                CustomFieldInput(field: field, controller: _customController(field.name)),
                 const SizedBox(height: Insets.md),
+                if (_stockManagement && canSwitchUnit) ...[
+                  Row(children: [
+                    Expanded(child: Text(l10n.enterStockIn, style: context.text.bodyMedium?.copyWith(color: context.palette.muted))),
+                    StockUnitSwitch(primaryUnit: primaryUnit, secondaryUnit: stockUnit, primarySelected: _stockInPrimary, onChanged: _switchStockUnit),
+                  ]),
+                  const SizedBox(height: Insets.sm),
+                ],
+                // A new item's opening stock is typed above, beside its name
+                // and price.
+                if (_stockManagement && !_serialTracking && !_variants.on && _isEdit) ...[
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: QtyField(
+                        controller: _opening,
+                        label: l10n.openingStock,
+                        suffixText: typedUnit,
+                        helperText: openingCounted ?? (_isEdit ? l10n.openingStockHelp : null),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
+                    ),
+                  ]),
+                  // The "= 1,500 gm" took the help's place under the box.
+                  if (_isEdit && openingCounted != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Insets.xs),
+                      child: Text(l10n.openingStockHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                    ),
+                ] else if (_stockManagement)
+                  QtyField(controller: _minAlert, label: l10n.lowStockAlertAt, suffixText: typedUnit, helperText: counted(_minAlert), onChanged: (_) => setState(() {})),
+                if (_stockManagement && (variants || _variants.on)) ...[
+                  const SizedBox(height: Insets.md),
+                  VariantStockEditor(
+                    draft: _variants,
+                    optionFields: settings.customFields.where((f) => f.isOption).toList(),
+                    serialTracking: _serialTracking,
+                    serials: _serials,
+                    stockOnHand: _isEdit ? _stockOnHand : _counted(_opening),
+                    stockUnit: stockUnit,
+                    onChanged: () => setState(() {}),
+                    locked: !(ref.watch(storeProvider)?.has(PlanFeature.variants) ?? true),
+                  ),
+                ],
+                if (_serialTracking) ...[
+                  const SizedBox(height: Insets.md),
+                  SectionCard(
+                    title: l10n.serialsInStockCount(_serials.length),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(tooltip: l10n.typeIn, onPressed: _addSerialManually, icon: const Icon(AppIcons.keyboard)),
+                      IconButton.filledTonal(tooltip: l10n.scan, onPressed: _scanSerials, icon: const Icon(AppIcons.scan)),
+                    ]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      if (_serials.isEmpty)
+                        Text(l10n.scanOrTypeSerials)
+                      else
+                        // A chip each pushed the form apart once a batch ran to
+                        // dozens; the list opens where it has room to be read.
+                        SerialSummaryRow(count: _serials.length, onTap: _manageSerials),
+                      if (_soldSerials.isNotEmpty) ...[
+                        const SizedBox(height: Insets.sm),
+                        Text(l10n.soldSerialsKept(_soldSerials.length), style: context.text.bodySmall),
+                      ],
+                    ]),
+                  ),
+                ],
               ],
-            ],
-            if (settings.description) ...[
-              SectionLabel(l10n.description, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-              AppTextField(controller: _description, label: l10n.description, maxLines: 4),
-            ],
-            SectionLabel(l10n.visibility, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
-            ChoiceChips<String>(options: const ['active', 'draft', 'inactive'], selected: _status, label: statusLabel, onSelected: (v) => setState(() => _status = v)),
-            if (onlineStore || _publishOnline) ...[
-            const SizedBox(height: Insets.sm),
-            Card(
-              child: SwitchListTile(
-                title: Text(l10n.showInOnlineStore),
-                value: _publishOnline,
-                onChanged: (v) => setState(() => _publishOnline = v),
-              ),
-            ),
-            ],
-            if (mayPushToBranches(ref.watch(storeProvider))) ...[
+              if (settings.warrantyEnabled && isProduct) ...[
+                SectionLabel(l10n.warranty, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+                AppDropdownField<String?>(
+                  label: l10n.defaultWarranty,
+                  value: _warranty?.label,
+                  items: [
+                    DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+                    for (final w in {...settings.warrantyOptions.map((w) => w.label), if (_warranty != null) _warranty!.label})
+                      DropdownMenuItem<String?>(value: w, child: Text(w)),
+                  ],
+                  onChanged: (v) => setState(() {
+                    _warranty = v == null
+                        ? null
+                        : settings.warrantyOptions.where((w) => w.label == v).firstOrNull ?? _warranty;
+                  }),
+                ),
+              ],
+              if (settings.customFields.isNotEmpty) ...[
+                SectionLabel(l10n.customFields, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+                for (final field in settings.customFields) ...[
+                  CustomFieldInput(field: field, controller: _customController(field.name)),
+                  const SizedBox(height: Insets.md),
+                ],
+              ],
+              if (settings.description) ...[
+                SectionLabel(l10n.description, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+                AppTextField(controller: _description, label: l10n.description, maxLines: 4),
+              ],
+              SectionLabel(l10n.visibility, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+              ChoiceChips<String>(options: const ['active', 'draft', 'inactive'], selected: _status, label: statusLabel, onSelected: (v) => setState(() => _status = v)),
+              if (onlineStore || _publishOnline) ...[
               const SizedBox(height: Insets.sm),
-              BranchPushTick(value: _toBranches, isEdit: _isEdit, onChanged: (v) => setState(() => _toBranches = v)),
-            ],
+              Card(
+                child: SwitchListTile(
+                  title: Text(l10n.showInOnlineStore),
+                  value: _publishOnline,
+                  onChanged: (v) => setState(() => _publishOnline = v),
+                ),
+              ),
+              ],
+              if (mayPushToBranches(ref.watch(storeProvider))) ...[
+                const SizedBox(height: Insets.sm),
+                BranchPushTick(value: _toBranches, isEdit: _isEdit, onChanged: (v) => setState(() => _toBranches = v)),
+              ],
+              ],
             ],
           ],
         ),
       ),
       bottomNavigationBar: BottomActionBar(
-        child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.saveChanges : l10n.createItem)),
+        child: FilledButton(onPressed: _save, child: Text(_isEdit ? l10n.saveChanges : isProduct ? l10n.createItem : l10n.save)),
       ),
     );
   }

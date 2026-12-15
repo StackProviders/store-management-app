@@ -5909,5 +5909,20 @@
         "type": "String"
       }
     }
+  },
+  "serviceCharge": "Service charge",
+  "@serviceCharge": {
+    "description": "What a service (a repair, labour, a ride) costs the customer"
+  },
+  "serviceChargeHelp": "You can change it when selling. Left empty, you type it then.",
+  "serviceNameHint": "Such as TV repair, labour, transport",
+  "servicesTotal": "From services in all",
+  "serviceTimes": "{count} times",
+  "@serviceTimes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -119,6 +119,9 @@ class _ShopHome extends ConsumerWidget {
               icon: AppIcons.due,
               label: '${mine ? l10n.homeMyOnCredit : l10n.homeOnCredit} ${formatMoney(summary.money('balance'))}',
             ),
+            // Part of the sales above: repairs, labour and the like.
+            if (summary.money('serviceAmount') > 0)
+              _HeroPill(icon: AppIcons.wrench, label: '${l10n.service} ${formatMoney(summary.money('serviceAmount'))}'),
             // Today's sales are net of returns; say how much came back so a
             // refunded sale doesn't just vanish from the figure.
             if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatMoney(summary.money('returnsAmount')))),

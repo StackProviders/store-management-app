@@ -95,6 +95,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       'Tax,${esc(summary.money('tax'))}',
       'Amount Due,${esc(summary.money('due'))}',
       'Returns,${esc(summary.money('returnsAmount'))}',
+      if (summary.money('services') > 0) 'Services,${esc(summary.money('services'))}',
       '',
       ['Product', 'Quantity', 'Orders', 'Revenue', if (canProfit) ...['Cost', 'Profit', 'Margin %'], 'Due (apportioned)'].map(esc).join(','),
       for (final p in report.objList('products'))
@@ -267,6 +268,8 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
     final costHidden = report.boolean('canViewProfit') && ref.watch(costHiddenProvider);
     final canProfit = report.boolean('canViewProfit') && !costHidden;
     final trend = report.objList('trend');
+    final services = report.objList('products').where((p) => p.boolean('isService')).toList();
+    final goods = report.objList('products').where((p) => !p.boolean('isService')).toList();
     final l10n = context.l10n;
     String delta(String key) => l10n.vsPrevious(formatPercent(deltas.dbl(key)));
     return ListView(
@@ -416,7 +419,27 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
               : _SeeAll(onTap: () => _openBreakdown(context, query, BreakdownTab.categories)),
         ),
         _Breakdown(title: l10n.byPaymentMethod, slices: report.objList('paymentMethods'), label: paymentMethodLabel),
-        if (report.objList('products').isNotEmpty) ...[
+        // What repairs, labour and the like brought in, apart from the goods.
+        if (services.isNotEmpty) ...[
+          SectionLabel(l10n.services, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
+          Card(
+            child: Column(children: [
+              ListTile(
+                leading: IconTile(AppIcons.wrench, color: context.colors.primary, size: 36),
+                title: Text(l10n.servicesTotal, style: context.text.titleSmall),
+                trailing: MoneyText(summary.money('services'), style: context.text.titleMedium, weight: FontWeight.w800),
+              ),
+              for (final p in services.take(15))
+                ListTile(
+                  dense: true,
+                  title: Text(p.str('name'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(l10n.serviceTimes(formatQuantity(p.qty('quantity')))),
+                  trailing: MoneyText(p.money('revenue'), style: context.text.bodyMedium),
+                ),
+            ]),
+          ),
+        ],
+        if (goods.isNotEmpty) ...[
           SectionLabel(
             l10n.topProducts,
             padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm),
@@ -424,7 +447,7 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
           ),
           Card(
             child: Column(children: [
-              for (final p in report.objList('products').take(15))
+              for (final p in goods.take(15))
                 ListTile(
                   dense: true,
                   title: Text(p.str('name'), maxLines: 1, overflow: TextOverflow.ellipsis),
