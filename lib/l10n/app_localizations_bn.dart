@@ -8908,7 +8908,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moduleQuickSaleDesc =>
-      'বিক্রির পাতায় সবচেয়ে বেশি বিক্রি হওয়া ১২টি পণ্যের বোতাম; চেপে ধরে পিন করুন।';
+      'বিক্রির পাতায় সবচেয়ে বেশি বিক্রি হওয়া ৩টি পণ্যের বোতাম; চেপে ধরে পিন করুন।';
 
   @override
   String get moduleDailyPrice => 'আজকের দাম';
@@ -10318,4 +10318,375 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get foundFeature => 'ফিচার';
+
+  @override
+  String get helpAppLock =>
+      'অ্যাপ খুলতে পিন বা আঙুলের ছাপ লাগবে। ফোন অন্যের হাতে গেলেও দোকানের হিসাব কেউ দেখতে পারবে না।';
+
+  @override
+  String get helpHideCost =>
+      'এই ফোনে পণ্যের কেনা দাম আর লাভ দেখা যাবে না। কাস্টমারের সামনে ফোন খুলে দাম দেখানোর সময় কাজে লাগে। অন্য ফোনে কিছু বদলাবে না।';
+
+  @override
+  String get helpAppearance =>
+      'অ্যাপ সাদা না কালো রঙে দেখাবে তা এখানে বাছুন। \"সিস্টেম\" দিলে ফোনের সেটিং যেমন, অ্যাপও তেমন থাকবে। রাতে কালোটা চোখে আরাম দেয়।';
+
+  @override
+  String get helpLanguage =>
+      'অ্যাপের সব লেখা বাংলায় না ইংরেজিতে দেখাবে। শুধু এই ফোনে বদলায়; মেমো আর SMS-এর ভাষা আলাদা সেটিংয়ে।';
+
+  @override
+  String get helpInvoiceFormat =>
+      'এই ফোন থেকে মেমো ছাপলে বা পাঠালে কোন মাপে হবে: A4, A5, না রসিদের রোল। \"প্রতিবার জিজ্ঞেস\" রাখলে প্রতিবার বেছে নিতে পারবেন।';
+
+  @override
+  String get helpBeepOnScan =>
+      'বারকোড বা সিরিয়াল ঠিকমতো পড়া হলে একটা শব্দ হবে। স্ক্রিনের দিকে না তাকিয়েও বুঝবেন পণ্যটা উঠেছে।';
+
+  @override
+  String get helpVibrateOnScan =>
+      'বারকোড পড়া হলে ফোন একটু কাঁপবে। দোকানে শব্দ বেশি থাকলে কাজে লাগে।';
+
+  @override
+  String get helpAutoZoomOnScan =>
+      'ছোট বা দূরের বারকোড পড়তে ক্যামেরা নিজে থেকে কাছে-দূরে করবে। আপনাকে ফোন নাড়াতে হবে না।';
+
+  @override
+  String get helpVoiceInputSetting =>
+      'খোঁজা আর নাম লেখার ঘরে মাইকের বোতাম আসবে। টাইপ না করে মুখে বললেই লেখা হয়ে যাবে।';
+
+  @override
+  String get helpSyncCatalogNow =>
+      'সার্ভার থেকে সব পণ্যের নতুন তালিকা এখনই এই ফোনে নামাবে। অন্য কেউ পণ্য বা দাম বদলেছে কিন্তু এখানে দেখা যাচ্ছে না, তখন চাপুন।';
+
+  @override
+  String get helpUpdateCheck =>
+      'অ্যাপের নতুন ভার্সন এসেছে কিনা দেখবে, আর এলে এখান থেকেই নিতে পারবেন। আপডেটে আপনার কোনো তথ্য মোছে না।';
+
+  @override
+  String get helpHomeTilesTitle =>
+      'হোম পাতায় কোন বোতাম থাকবে আর কোনটা আগে, তা নিজের মতো সাজান। যেটা বেশি লাগে সেটা সামনে রাখুন। শুধু এই ফোনে বদলায়।';
+
+  @override
+  String get helpBluetoothPrinter =>
+      'ব্লুটুথ রসিদ প্রিন্টার এখানে একবার যুক্ত করলে বিক্রির পর এক চাপে মেমো ছাপা যাবে।';
+
+  @override
+  String get helpPrinterAutoPrint =>
+      'বিক্রি সেভ হলেই এক কপি মেমো নিজে থেকে ছাপা হবে, আলাদা করে চাপতে হবে না। প্রতি বিক্রিতে মেমো দিলে চালু রাখুন।';
+
+  @override
+  String get helpName =>
+      'আপনার নাম। আপনি যে মেমো বা হিসাব লেখেন, দোকানের অন্যরা সেখানে এই নাম দেখবে।';
+
+  @override
+  String get helpMobileNumber =>
+      'এই নম্বর দিয়ে অ্যাপে ঢোকা যায়। নম্বর বদলালে নতুন নম্বরে কোড পাঠিয়ে মিলিয়ে নেওয়া হবে।';
+
+  @override
+  String get helpPasswordLabel =>
+      'কোডের জন্য অপেক্ষা না করে পাসওয়ার্ড দিয়েও ঢোকা যায়। কাউকে বলবেন না।';
+
+  @override
+  String get helpSignedInDevices =>
+      'কোন কোন ফোন বা কম্পিউটারে আপনার অ্যাকাউন্ট খোলা আছে তার তালিকা। ফোন হারালে বা অচেনা কিছু দেখলে এখান থেকে বের করে দিন।';
+
+  @override
+  String get helpEmail =>
+      'ইমেইল ঠিকানা। মেমো বা হিসাব ইমেইলে পাঠাতে আর দরকারে যোগাযোগ করতে কাজে লাগে।';
+
+  @override
+  String get helpBillPartiesTitle =>
+      'নতুন বিক্রি বা কেনা লেখার সময় আগে কার তালিকা খুলবে: কাস্টমার না মহাজন। যার সাথে বেশি কাজ তাকে আগে রাখুন। বিলের উপরের সুইচ থেকে যেকোনো সময় অন্যটা বাছা যায়।';
+
+  @override
+  String get helpPartyFieldFatherName =>
+      'কাস্টমারের পিতার নাম লেখার ঘর। একই নামের কয়েকজন থাকলে কে কোনজন বোঝা যায়।';
+
+  @override
+  String get helpPartyFieldNid =>
+      'জাতীয় পরিচয়পত্রের নম্বর। বাকিতে বা কিস্তিতে দেওয়ার আগে রাখলে টাকা আদায়ে ভরসা থাকে। পুরো নম্বর শুধু মালিক দেখতে পান।';
+
+  @override
+  String get helpPartyFieldNidPhoto =>
+      'জাতীয় পরিচয়পত্রের দুই পাশের ছবি। ছবি গোপন থাকে, শুধু মালিক খুলতে পারেন।';
+
+  @override
+  String get helpPartyFieldGuarantor =>
+      'কাস্টমার টাকা না দিলে যার কাছে যাওয়া যাবে, তার নাম আর মোবাইল। বড় বাকি বা কিস্তিতে কাজে লাগে।';
+
+  @override
+  String get helpPartyFieldOtherPapers =>
+      'চুক্তিপত্র, চেকের ছবি বা অন্য কাগজ জমা রাখার জায়গা। গোপন থাকে, শুধু মালিক খুলতে পারেন।';
+
+  @override
+  String get helpInstallmentHowOften =>
+      'কাস্টমার কতদিন পর পর কিস্তি দেবে: প্রতিদিন, প্রতি সপ্তাহে, প্রতি মাসে, না নিজের ঠিক করা দিনে। যেগুলো চালু, বিক্রির সময় সেগুলোই দেখাবে।';
+
+  @override
+  String get helpInstallmentOver =>
+      'কত মাসে পুরো টাকা শোধ হবে। বিক্রির সময় একটা বাছলে কয় কিস্তি আর প্রতিবার কত, অ্যাপ নিজে হিসাব করে দেবে।';
+
+  @override
+  String get helpSerialNumberTracking =>
+      'প্রতিটা পণ্যের আলাদা সিরিয়াল বা IMEI নম্বর রাখবে। কোন ফোন কাকে, কবে বেচলেন পরে নম্বর দিয়ে খুঁজে পাবেন। মোবাইল, ফ্রিজ, টিভির দোকানে কাজে লাগে।';
+
+  @override
+  String get helpMrp =>
+      'প্যাকেটের গায়ে লেখা দাম রাখার ঘর। আপনি কম দামে বেচলে কাস্টমার বুঝবে কত ছাড় পেল।';
+
+  @override
+  String get helpWholesalePrice =>
+      'খুচরার পাশে পাইকারি দাম আর কতটা নিলে পাইকারি, তা রাখার ঘর। বেশি মাল নিলে কম দামে বেচলে চালু করুন।';
+
+  @override
+  String get helpTaxRate =>
+      'পণ্যের ভ্যাট বা ট্যাক্সের হার লিখে রাখার ঘর। এটা শুধু লেখা থাকে, বিলের দামে নিজে থেকে যোগ হয় না।';
+
+  @override
+  String get helpDescription =>
+      'পণ্য সম্পর্কে দু-এক কথা লেখার ঘর, যেমন মডেল, মাপ বা কী দিয়ে তৈরি। না লাগলে বন্ধ রাখুন, ফর্ম ছোট থাকবে।';
+
+  @override
+  String get helpCategory =>
+      'পণ্য ভাগে ভাগে রাখার ঘর, যেমন চাল, তেল, সাবান। পণ্য বেশি হলে খুঁজে পাওয়া আর কোন ভাগে কত বিক্রি দেখা সহজ হয়।';
+
+  @override
+  String get helpEnableWarranty =>
+      'কোন জিনিসে কতদিনের ওয়ারেন্টি দিলেন অ্যাপ মনে রাখবে, আর ফেরত এলে সার্ভিসের হিসাবও রাখা যাবে। ইলেকট্রনিকস দোকানে কাজে লাগে।';
+
+  @override
+  String get helpPrintWarrantyOnInvoice =>
+      'মেমোতে পণ্যের নিচে ওয়ারেন্টি কতদিন আর কবে শেষ, তা ছাপা হবে। কাস্টমারকে আলাদা কার্ড দিতে হয় না।';
+
+  @override
+  String get helpMemoDesign =>
+      'মেমো দেখতে কেমন হবে তা তৈরি করা কয়েকটা নকশা থেকে বাছুন। দোকানের ধরন অনুযায়ী নকশা দেখানো হয়।';
+
+  @override
+  String get helpMemoInk =>
+      'মেমোর দাগ আর শিরোনামের রং। দোকানের সাইনবোর্ড বা প্যাডের রঙের সাথে মিলিয়ে নিতে পারেন।';
+
+  @override
+  String get helpMemoLanguage =>
+      'মেমোর লেখা বাংলায় না ইংরেজিতে ছাপা হবে। অ্যাপের ভাষা এতে বদলায় না।';
+
+  @override
+  String get helpInvoicePaper =>
+      'মেমো কোন মাপের কাগজে ছাপা হবে: A4, A5 না রসিদের রোল। প্রিন্টারে যে কাগজ লাগানো সেটাই দিন, নাহলে লেখা কেটে যায় বা ছোট আসে।';
+
+  @override
+  String get helpInvoiceDocumentName =>
+      'মেমোর উপরে বড় করে কী লেখা থাকবে, যেমন মেমো, বিল বা ইনভয়েস।';
+
+  @override
+  String get helpMemoShowLogo =>
+      'মেমোর উপরে দোকানের লোগো ছাপা হবে। কাস্টমার দোকান মনে রাখে, মেমোও আসল মনে হয়।';
+
+  @override
+  String get helpShowContactIconsLabel =>
+      'দোকানের নম্বরের পাশে ফোন, WhatsApp, বিকাশের মতো ছোট চিহ্ন দেখাবে। কোন নম্বরে কী, কাস্টমার এক নজরে বুঝবে।';
+
+  @override
+  String get helpShowCustomerPhoneLabel =>
+      'মেমোতে কাস্টমারের নামের নিচে তার মোবাইল নম্বর ছাপা হবে। পরে মেমো দেখেই যোগাযোগ করা যায়।';
+
+  @override
+  String get helpShowCustomerAddressLabel =>
+      'মেমোতে কাস্টমারের ঠিকানা ছাপা হবে। মাল বাসায় বা দোকানে পৌঁছে দিলে কাজে লাগে।';
+
+  @override
+  String get helpShowInvoiceBarcode =>
+      'মেমোতে একটা বারকোড থাকবে। কাস্টমার পরে মেমো আনলে স্ক্যান করেই বিক্রিটা খুলে যাবে, ফেরত বা বদল সহজ হয়।';
+
+  @override
+  String get helpShowVerifyQrLabel =>
+      'মেমোতে একটা QR থাকবে। কাস্টমার ফোনে স্ক্যান করে দেখতে পাবে মেমোটা আসল কিনা। নকল মেমো ঠেকাতে কাজে লাগে।';
+
+  @override
+  String get helpShowAmountInWordsLabel =>
+      'মোট টাকা অঙ্কের সাথে কথায়ও লেখা থাকবে, যেমন \"এক হাজার দুইশ টাকা মাত্র\"। পরে কেউ অঙ্ক বদলাতে পারবে না।';
+
+  @override
+  String get helpShowPaidStamp =>
+      'মেমোর পেছনে হালকা করে \"পরিশোধ\" বা \"বাকি\" লেখা সিল থাকবে। এক নজরে বোঝা যায় টাকা পাওয়া গেছে কিনা।';
+
+  @override
+  String get helpShowSignatureLines =>
+      'মেমোর নিচে বিক্রেতা আর ক্রেতার সই করার জায়গা থাকবে। বাকি বা বড় বিক্রিতে প্রমাণ হিসেবে কাজে লাগে।';
+
+  @override
+  String get helpShowTotalQuantityLabel =>
+      'মেমোর নিচে মোট কয়টা মাল গেল তা লেখা থাকবে। মাল গুনে মিলিয়ে দেওয়া সহজ হয়।';
+
+  @override
+  String get helpInvoiceTermsLabel =>
+      'দোকানের নিয়ম, যেমন \"বিক্রীত মাল ৭ দিনের মধ্যে বদলানো যাবে\"। প্রতিটা মেমোর নিচে ছাপা হয়।';
+
+  @override
+  String get helpInvoiceFooterLabel =>
+      'মেমোর একদম শেষে ছোট একটা কথা, যেমন \"আবার আসবেন, ধন্যবাদ\"।';
+
+  @override
+  String get helpSmsEnabledLabel =>
+      'কাস্টমারকে SMS পাঠানোর মূল সুইচ। বন্ধ করলে দোকান থেকে কোনো SMS যাবে না, নিচের সুইচগুলো যাই থাকুক।';
+
+  @override
+  String get helpSmsDefaultLanguage =>
+      'কাস্টমার কোন ভাষায় SMS পাবে। বাংলায় একটা SMS-এ কম অক্ষর ধরে, তাই লম্বা হলে দুটো SMS-এর খরচ হয়।';
+
+  @override
+  String get helpSmsEventDueReminder =>
+      'যার কাছে টাকা পাবেন, তার পাতা থেকে এক চাপে বাকির কথা মনে করিয়ে SMS পাঠাতে পারবেন।';
+
+  @override
+  String get helpSmsEventSaleDue =>
+      'বাকিতে বা কিস্তিতে বিক্রির পর কাস্টমারকে জানাবে মোট কত, কত দিল, কত বাকি। কিস্তি হলে পরের কিস্তির তারিখও থাকে।';
+
+  @override
+  String get helpSmsEventSalePaid =>
+      'পুরো টাকা দিয়ে কিনলে কাস্টমারকে রসিদের মতো একটা SMS পাঠানোর সুযোগ দেবে। প্রতিবার একটা SMS খরচ হয়।';
+
+  @override
+  String get helpSmsEventDueToday =>
+      'কাস্টমার যেদিন টাকা দেবে বলেছিল, সেদিন নিজে থেকে মনে করিয়ে SMS যাবে। প্রতি বিলে একবারই যায়।';
+
+  @override
+  String get helpSmsEventPayment =>
+      'কাস্টমারের কাছ থেকে টাকা নেওয়ার পর \"কত পেলাম, কত বাকি\" লিখে SMS পাঠানোর সুযোগ দেবে।';
+
+  @override
+  String get helpSmsEventInstallment =>
+      'কিস্তির আগের দিন কাস্টমারকে নিজে থেকে মনে করিয়ে দেবে, আর না দিলে আবার জানাবে। আপনাকে ফোন করতে হয় না।';
+
+  @override
+  String get helpNotificationsPushToggle =>
+      'অ্যাপ বন্ধ থাকলেও জরুরি খবর এই ফোনে চলে আসবে, যেমন টাকা জমা বা স্টক শেষ। বন্ধ করলে শুধু অ্যাপের ঘণ্টায় দেখাবে।';
+
+  @override
+  String get helpNotifKindPaymentReminder =>
+      'আজ কার টাকা বা কিস্তি দেওয়ার কথা, তা সময়মতো মনে করিয়ে দেবে।';
+
+  @override
+  String get helpNotifKindPaymentReceived =>
+      'দোকানের কেউ টাকা জমা নিলে আপনাকে জানাবে। দোকানে না থেকেও খবর পাবেন।';
+
+  @override
+  String get helpNotifKindLowStock =>
+      'কোনো পণ্য ফুরিয়ে এলে জানাবে, যাতে সময়মতো মাল আনতে পারেন।';
+
+  @override
+  String get helpNotifKindDailyReport =>
+      'দিন শেষে সারাদিনের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindWeeklyReport =>
+      'সপ্তাহ শেষে পুরো সপ্তাহের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindMonthlyReport =>
+      'মাস শেষে পুরো মাসের বিক্রি আর হিসাব ছোট করে জানাবে।';
+
+  @override
+  String get helpNotifKindWarranty =>
+      'সার্ভিসে দেওয়া জিনিস ফেরত এলো কিনা, কোনটা আটকে আছে, সেই খবর জানাবে।';
+
+  @override
+  String get helpLowStockDelayTitle =>
+      'স্টক কমে গেলে সাথে সাথে নয়, এত মিনিট পরে জানাবে। এর মধ্যে মাল ঢুকিয়ে ফেললে অযথা খবর আসবে না।';
+
+  @override
+  String get helpNotificationsQuietToggle =>
+      'রাতে বা যে সময় ঠিক করবেন, তখন ফোন বাজবে না। টাকা জমা হওয়ার খবর তবু আসবে।';
+
+  @override
+  String get helpModuleSerial =>
+      'মোবাইল, টিভি, ফ্রিজের মতো জিনিস একটা একটা করে IMEI বা সিরিয়াল নম্বর ধরে কেনা-বেচা যায়। কোনটা কাকে দিলেন, ওয়ারেন্টি আছে কিনা, নম্বর দিলেই বেরিয়ে আসে।';
+
+  @override
+  String get helpModuleWarranty =>
+      'কোন জিনিসের ওয়ারেন্টি কবে শেষ, আর ফেরত আসা জিনিস কোথায় আছে, সব এক জায়গায় থাকবে।';
+
+  @override
+  String get helpModuleMrp =>
+      'প্যাকেটের গায়ে লেখা দাম আলাদা রাখা যাবে, আর কত ছাড়ে বেচলেন দেখা যাবে। ফার্মেসি আর মুদি দোকানে কাজে লাগে।';
+
+  @override
+  String get helpModuleVariants =>
+      'একই পণ্যের রং, সাইজ বা মডেল আলাদা করে স্টক রাখা যাবে। যেমন লাল শার্ট M সাইজ কয়টা আছে। কাপড় আর জুতার দোকানে কাজে লাগে।';
+
+  @override
+  String get helpModulePhotoSearch =>
+      'নাম মনে না থাকলে পণ্যের ছবি তুলুন, অ্যাপ মিলিয়ে খুঁজে দেবে। আগে পণ্যে ছবি দেওয়া থাকতে হয়।';
+
+  @override
+  String get helpModuleDualUnit =>
+      'এক পণ্য দুই মাপে কেনা-বেচা যাবে, যেমন বক্স আর পিস, বা মণ আর কেজি। বক্সে কিনে পিসে বেচলে স্টক নিজে হিসাব হয়।';
+
+  @override
+  String get helpModuleShopLoan =>
+      'দোকানের জন্য ব্যাংক, এনজিও বা কারো কাছ থেকে নেওয়া ঋণের হিসাব। কোন কিস্তি কবে দিতে হবে মনে করিয়ে দেয়।';
+
+  @override
+  String get helpModuleSalary =>
+      'কর্মচারীর বেতন, অগ্রিম আর ছুটির হিসাব। মাস শেষে কাকে কত দিতে হবে দেখা যায়।';
+
+  @override
+  String get helpModuleOnlineStore =>
+      'আপনার পণ্য অনলাইনে দেখানো আর সেখান থেকে অর্ডার নেওয়া। নিজের ওয়েবসাইট থাকলে কাজে লাগে।';
+
+  @override
+  String get helpModuleApiKeys =>
+      'আপনার ওয়েবসাইট বা অন্য সফটওয়্যারকে দোকানের তথ্য পড়তে দেওয়ার চাবি। ডেভেলপার না চাইলে বন্ধ রাখুন।';
+
+  @override
+  String get helpModuleCustomRoles =>
+      'কর্মচারীদের কে কী দেখতে ও করতে পারবে তা আলাদা করে ঠিক করা যাবে, যেমন কে কেনা দাম দেখবে না। লোক বেশি হলে কাজে লাগে।';
+
+  @override
+  String get helpModuleBatch =>
+      'কেনার সময় প্রতি লটের ব্যাচ নম্বর রাখা যাবে, আর আগের মাল আগে বিক্রি হবে। ওষুধে সমস্যা হলে কোন ব্যাচ, বের করা যায়।';
+
+  @override
+  String get helpModuleExpiry =>
+      'মালের মেয়াদ লিখে রাখলে শেষ হওয়ার ৯০ দিন আগে হোমে জানাবে, আর মেয়াদ শেষ মাল বিক্রির সময় লাল দেখাবে।';
+
+  @override
+  String get helpModuleGeneric =>
+      'ওষুধের জেনেরিক নাম রাখা যাবে। একটা ব্র্যান্ড না থাকলে একই জেনেরিকের অন্য ব্র্যান্ড দেখিয়ে দেবে।';
+
+  @override
+  String get helpModuleShelf =>
+      'পণ্য কোন তাকে আছে লিখে রাখা যাবে, যেমন A-3। নতুন কর্মচারীও সহজে মাল খুঁজে পাবে।';
+
+  @override
+  String get helpModuleLoose =>
+      'চাল, ডাল, চিনির মতো খোলা মাল ওজনে বা টাকায় বেচা যাবে। \"৫০ টাকার চিনি\" লিখলে কত গ্রাম, অ্যাপ হিসাব করে।';
+
+  @override
+  String get helpModuleQuickSale =>
+      'বিক্রির পাতায় সবচেয়ে বেশি চলা ৩টা পণ্যের বোতাম থাকবে, এক চাপে বিলে উঠবে। চেপে ধরলে পছন্দের পণ্য সেখানে আটকে রাখা যায়।';
+
+  @override
+  String get helpModuleDailyPrice =>
+      'রোজ যেসব মালের দাম ওঠানামা করে, সেগুলোর আজকের বিক্রির দাম এক পাতায় বসানো যাবে। রড, সিমেন্ট, ধান-চালে কাজে লাগে।';
+
+  @override
+  String get helpModuleChallan =>
+      'মাল পাঠানোর সময় দাম ছাড়া চালান ছাপা যাবে, গাড়ি আর চালকের নামসহ। লরি ভাড়াও হিসাবে রাখা যায়।';
+
+  @override
+  String get helpModuleSiteDue =>
+      'এক কাস্টমারের কয়েকটা সাইটে মাল গেলে কোন সাইটে কত বাকি আলাদা দেখা যাবে। ঠিকাদারের সাথে কাজে লাগে।';
+
+  @override
+  String get helpModuleEmi =>
+      'কিছু টাকা এখন নিয়ে বাকিটা দৈনিক, সাপ্তাহিক বা মাসিক কিস্তিতে নেওয়া যাবে। কার কিস্তি আজ, কে দেয়নি, অ্যাপ জানিয়ে দেয়।';
+
+  @override
+  String get helpModuleBarcodeLabel =>
+      'পণ্যের নাম, দাম আর বারকোডসহ লেবেল ছেপে গায়ে লাগানো যাবে। পরে স্ক্যান করলেই বিলে উঠবে।';
+
+  @override
+  String get whatIsThis => 'এটা কী?';
 }

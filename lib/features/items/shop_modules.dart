@@ -304,24 +304,37 @@ class QuickSaleGrid extends ConsumerWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     final catalog = ref.watch(catalogProvider);
     final canPin = ref.watch(storeProvider)?.can('organization', 'update') ?? false;
+    final tiles = [
+      for (final row in rows.take(3))
+        if (catalog.byId(row.str('itemId')) case final item?)
+          _QuickSaleTile(
+            item: item,
+            pinned: row.boolean('pinned'),
+            onTap: () => onPick(item),
+            onLongPress: canPin ? () => _togglePin(context, ref, rows, row) : null,
+          ),
+    ];
+    if (tiles.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: Insets.sm),
-      child: Wrap(
-        spacing: Insets.sm,
-        runSpacing: Insets.sm,
-        children: [
-          for (final row in rows)
-            if (catalog.byId(row.str('itemId')) case final item?)
-              GestureDetector(
-                onLongPress: canPin ? () => _togglePin(context, ref, rows, row) : null,
-                child: ActionChip(
-                  avatar: row.boolean('pinned') ? const Icon(AppIcons.pin, size: 16) : null,
-                  label: Text('${item.name} · ${formatItemPrice(item, item.salePrice)}'),
-                  onPressed: () => onPick(item),
-                ),
+      // Three beside each other; one under the other once the text is too
+      // large for a name to read in a third of the width.
+      child: context.textScale > 1.3
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final (i, tile) in tiles.indexed) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : Insets.sm), child: tile)],
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: Insets.sm),
+                    Expanded(child: i < tiles.length ? tiles[i] : const SizedBox.shrink()),
+                  ],
+                ],
               ),
-        ],
-      ),
+            ),
     );
   }
 
@@ -334,6 +347,40 @@ class QuickSaleGrid extends ConsumerWidget {
     await runWithProgress(context, () => ref.read(apiClientProvider).put('/modules/quick-sale', body: {'pins': pins}));
     ref.invalidate(quickSaleProvider);
   }
+}
+
+class _QuickSaleTile extends StatelessWidget {
+  const _QuickSaleTile({required this.item, required this.pinned, required this.onTap, required this.onLongPress});
+  final Item item;
+  final bool pinned;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        padding: const EdgeInsets.all(Insets.sm + 2),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.text.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              if (pinned) Icon(AppIcons.pin, size: 14, color: context.colors.primary),
+            ]),
+            const SizedBox(height: 2),
+            Text(
+              formatItemPrice(item, item.salePrice),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.labelMedium?.copyWith(color: context.palette.muted),
+            ),
+          ],
+        ),
+      );
 }
 
 // ── Today's price (ঠ৭) ────────────────────────────────────────────────────

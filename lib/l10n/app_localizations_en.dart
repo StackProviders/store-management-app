@@ -9132,7 +9132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleQuickSaleDesc =>
-      'Buttons for the 12 best sellers on the sale page; long-press to pin.';
+      'Buttons for the 3 best sellers on the sale page; long-press to pin.';
 
   @override
   String get moduleDailyPrice => 'Today\'s price';
@@ -10556,4 +10556,375 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foundFeature => 'Feature';
+
+  @override
+  String get helpAppLock =>
+      'Opening the app needs a PIN or a fingerprint, so nobody else holding your phone can see the shop\'s accounts.';
+
+  @override
+  String get helpHideCost =>
+      'Cost prices and profit stay out of sight on this phone. Useful when a customer can see your screen. Other phones are not affected.';
+
+  @override
+  String get helpAppearance =>
+      'Choose whether the app is light or dark. \"System\" follows your phone. Dark is easier on the eyes at night.';
+
+  @override
+  String get helpLanguage =>
+      'Whether the app itself reads in Bangla or English, on this phone only. Memos and SMS have their own language settings.';
+
+  @override
+  String get helpInvoiceFormat =>
+      'The size a memo is printed or shared in from this phone: A4, A5 or a receipt roll. \"Ask every time\" lets you pick each time.';
+
+  @override
+  String get helpBeepOnScan =>
+      'Plays a short sound when a barcode or serial is read, so you know it worked without looking at the screen.';
+
+  @override
+  String get helpVibrateOnScan =>
+      'The phone buzzes when a barcode is read. Handy in a noisy shop.';
+
+  @override
+  String get helpAutoZoomOnScan =>
+      'The camera zooms in and out by itself to read a small or far barcode, so you need not move the phone.';
+
+  @override
+  String get helpVoiceInputSetting =>
+      'Shows a mic button in search and name boxes. Say it instead of typing it.';
+
+  @override
+  String get helpSyncCatalogNow =>
+      'Brings the latest list of products to this phone now. Press it when someone changed an item or a price and it does not show here yet.';
+
+  @override
+  String get helpUpdateCheck =>
+      'Looks for a newer version of the app and lets you get it here. Updating never removes your data.';
+
+  @override
+  String get helpHomeTilesTitle =>
+      'Choose which buttons Home shows and in what order. Put what you use most first. Changes this phone only.';
+
+  @override
+  String get helpBluetoothPrinter =>
+      'Pair a Bluetooth receipt printer once, and memos print with one tap after a sale.';
+
+  @override
+  String get helpPrinterAutoPrint =>
+      'A copy prints by itself as soon as a sale is saved. Turn it on if every customer gets a memo.';
+
+  @override
+  String get helpName =>
+      'Your name. Others in the shop see it on the memos and entries you make.';
+
+  @override
+  String get helpMobileNumber =>
+      'The number you sign in with. Changing it sends a code to the new number to check it.';
+
+  @override
+  String get helpPasswordLabel =>
+      'Lets you sign in with a password instead of waiting for a code. Never share it.';
+
+  @override
+  String get helpSignedInDevices =>
+      'Every phone and computer your account is open on. If you lose a phone or see one you do not know, sign it out here.';
+
+  @override
+  String get helpEmail =>
+      'An email address, for sending memos and statements and for getting in touch.';
+
+  @override
+  String get helpBillPartiesTitle =>
+      'Whose list opens first on a new sale or purchase: customers or suppliers. Put first the ones you deal with most. The switch at the top of the bill picks the other at any time.';
+
+  @override
+  String get helpPartyFieldFatherName =>
+      'A box for the father\'s name. It tells apart people who share a name.';
+
+  @override
+  String get helpPartyFieldNid =>
+      'The national ID number. Worth keeping before you sell on credit or installments. Only the owner sees the whole number.';
+
+  @override
+  String get helpPartyFieldNidPhoto =>
+      'Photos of both sides of the national ID. They are private; only the owner can open them.';
+
+  @override
+  String get helpPartyFieldGuarantor =>
+      'The person to turn to if the customer does not pay: their name and mobile. Useful for large dues and installments.';
+
+  @override
+  String get helpPartyFieldOtherPapers =>
+      'A place for agreements, cheque photos and other papers. They are private; only the owner can open them.';
+
+  @override
+  String get helpInstallmentHowOften =>
+      'How often a customer pays: daily, weekly, monthly or every so many days of your own. The ones that are on are offered when you sell.';
+
+  @override
+  String get helpInstallmentOver =>
+      'Over how many months the whole amount is paid. Pick one when selling and the app works out how many installments and how much each.';
+
+  @override
+  String get helpSerialNumberTracking =>
+      'Keeps each piece\'s own serial or IMEI, so you can find later which one went to whom and when. For phones, fridges, TVs and the like.';
+
+  @override
+  String get helpMrp =>
+      'A box for the price printed on the pack. When you sell below it, the customer sees what they save.';
+
+  @override
+  String get helpWholesalePrice =>
+      'Keeps a wholesale price beside the retail one, and from how many it applies. Turn it on if you sell cheaper in bulk.';
+
+  @override
+  String get helpTaxRate =>
+      'A box to note an item\'s VAT or tax rate. It is only a note; it is not added to the bill by itself.';
+
+  @override
+  String get helpDescription =>
+      'A box for a few words about an item: model, size, what it is made of. Leave it off to keep the form short.';
+
+  @override
+  String get helpCategory =>
+      'Groups items, such as rice, oil and soap. It makes a long list easier to search and shows what each group sells.';
+
+  @override
+  String get helpEnableWarranty =>
+      'The app remembers how long each thing you sold is covered, and follows it when it comes back for service. For electronics shops.';
+
+  @override
+  String get helpPrintWarrantyOnInvoice =>
+      'Prints how long the warranty is and when it ends under the item on the memo, so no separate card is needed.';
+
+  @override
+  String get helpMemoDesign =>
+      'Pick how your memo looks from the ready designs made for your kind of shop.';
+
+  @override
+  String get helpMemoInk =>
+      'The colour of the memo\'s lines and headings. Match it to your signboard or pad.';
+
+  @override
+  String get helpMemoLanguage =>
+      'Whether memos print in Bangla or English. The app\'s own language does not change.';
+
+  @override
+  String get helpInvoicePaper =>
+      'The paper a memo prints on: A4, A5 or a receipt roll. Pick what is in your printer, or the text is cut off or comes out small.';
+
+  @override
+  String get helpInvoiceDocumentName =>
+      'What the top of the memo is called, such as memo, bill or invoice.';
+
+  @override
+  String get helpMemoShowLogo =>
+      'Prints your logo at the top of the memo, so customers remember the shop.';
+
+  @override
+  String get helpShowContactIconsLabel =>
+      'Small marks beside your numbers (phone, WhatsApp, bKash), so a customer sees at a glance which is which.';
+
+  @override
+  String get helpShowCustomerPhoneLabel =>
+      'Prints the customer\'s mobile number under their name, so you can reach them from the memo.';
+
+  @override
+  String get helpShowCustomerAddressLabel =>
+      'Prints the customer\'s address on the memo. Useful when you deliver.';
+
+  @override
+  String get helpShowInvoiceBarcode =>
+      'Puts a barcode on the memo. Scan it when the customer comes back and that sale opens, ready for a return or exchange.';
+
+  @override
+  String get helpShowVerifyQrLabel =>
+      'Puts a QR on the memo. A customer scans it to see whether the memo is genuine, which stops forged ones.';
+
+  @override
+  String get helpShowAmountInWordsLabel =>
+      'Writes the total in words as well as figures, so nobody can alter the figure later.';
+
+  @override
+  String get helpShowPaidStamp =>
+      'A light \"Paid\" or \"Due\" stamp behind the memo, so it is clear at a glance whether it was paid.';
+
+  @override
+  String get helpShowSignatureLines =>
+      'Leaves room at the bottom for the seller and the buyer to sign. Good proof for credit and large sales.';
+
+  @override
+  String get helpShowTotalQuantityLabel =>
+      'Prints how many pieces went in all, which makes counting the goods easy.';
+
+  @override
+  String get helpInvoiceTermsLabel =>
+      'Your shop\'s rules, such as \"Exchange within 7 days\". Printed at the bottom of every memo.';
+
+  @override
+  String get helpInvoiceFooterLabel =>
+      'A short line at the very end of the memo, such as \"Thank you, come again\".';
+
+  @override
+  String get helpSmsEnabledLabel =>
+      'The main switch for texting customers. Off, the shop sends none, whatever the switches below say.';
+
+  @override
+  String get helpSmsDefaultLanguage =>
+      'The language customers are texted in. A Bangla SMS holds fewer letters, so a long one can cost two.';
+
+  @override
+  String get helpSmsEventDueReminder =>
+      'Lets you text someone who owes you, from their page, with one tap.';
+
+  @override
+  String get helpSmsEventSaleDue =>
+      'After a sale on credit or installments, tells the customer the total, what they paid and what is left, with the next installment\'s date if there is one.';
+
+  @override
+  String get helpSmsEventSalePaid =>
+      'Offers a receipt by SMS when a customer pays in full. Each one costs an SMS.';
+
+  @override
+  String get helpSmsEventDueToday =>
+      'Texts the customer by itself on the day they promised to pay. Once for each bill.';
+
+  @override
+  String get helpSmsEventPayment =>
+      'After you take money, offers to text the customer how much you received and what is left.';
+
+  @override
+  String get helpSmsEventInstallment =>
+      'Reminds the customer by itself the day before an installment, and again if they miss it, so you need not call.';
+
+  @override
+  String get helpNotificationsPushToggle =>
+      'Important news reaches this phone even when the app is closed. Off, it shows only under the bell in the app.';
+
+  @override
+  String get helpNotifKindPaymentReminder =>
+      'Reminds you whose payment or installment is due today.';
+
+  @override
+  String get helpNotifKindPaymentReceived =>
+      'Tells you when someone in the shop takes a payment, even if you are not there.';
+
+  @override
+  String get helpNotifKindLowStock =>
+      'Tells you when an item is running out, in time to order more.';
+
+  @override
+  String get helpNotifKindDailyReport =>
+      'A short summary of the day\'s sales and money, at the end of each day.';
+
+  @override
+  String get helpNotifKindWeeklyReport =>
+      'A short summary of the week\'s sales and money.';
+
+  @override
+  String get helpNotifKindMonthlyReport =>
+      'A short summary of the month\'s sales and money.';
+
+  @override
+  String get helpNotifKindWarranty =>
+      'News of things sent for service: what is back and what is still waiting.';
+
+  @override
+  String get helpLowStockDelayTitle =>
+      'Waits this many minutes after an item runs low before telling you, so stock you are just adding raises no alarm.';
+
+  @override
+  String get helpNotificationsQuietToggle =>
+      'Keeps the phone silent at night, or in the hours you set. News of a payment still comes.';
+
+  @override
+  String get helpModuleSerial =>
+      'Buy and sell phones, TVs and fridges one by one by IMEI or serial. Enter a number to see who has it and whether it is under warranty.';
+
+  @override
+  String get helpModuleWarranty =>
+      'When each warranty ends and where a returned item is now, in one place.';
+
+  @override
+  String get helpModuleMrp =>
+      'Keeps the price printed on the pack apart, so the discount shows. For pharmacies and groceries.';
+
+  @override
+  String get helpModuleVariants =>
+      'Counts each colour, size or model of a product apart, such as how many red shirts in M. For clothes and shoes.';
+
+  @override
+  String get helpModulePhotoSearch =>
+      'Forgot the name? Take a photo and the app finds the product. The product needs a picture first.';
+
+  @override
+  String get helpModuleDualUnit =>
+      'Buy and sell one product in two units, such as box and piece or maund and kilo. Buy a box, sell pieces, and the stock works itself out.';
+
+  @override
+  String get helpModuleShopLoan =>
+      'Keeps the loans you took for the shop from a bank, an NGO or a person, and reminds you when each instalment is due.';
+
+  @override
+  String get helpModuleSalary =>
+      'Staff salaries, advances and leave. At month end you see what each is owed.';
+
+  @override
+  String get helpModuleOnlineStore =>
+      'Shows your products online and takes orders from there. For a shop with its own website.';
+
+  @override
+  String get helpModuleApiKeys =>
+      'A key that lets your website or other software read the shop\'s data. Leave it off unless a developer asks for it.';
+
+  @override
+  String get helpModuleCustomRoles =>
+      'Decides what each staff member may see and do, such as who cannot see cost prices. For shops with more people.';
+
+  @override
+  String get helpModuleBatch =>
+      'Notes the batch number of each lot you buy and sells the oldest first. If a medicine is recalled you can find the batch.';
+
+  @override
+  String get helpModuleExpiry =>
+      'Keep expiry dates and Home warns you 90 days ahead; expired goods show red when you sell.';
+
+  @override
+  String get helpModuleGeneric =>
+      'Keeps a medicine\'s generic name. When one brand is out, it shows the others with the same generic.';
+
+  @override
+  String get helpModuleShelf =>
+      'Notes which shelf an item is on, such as A-3, so even a new helper finds it.';
+
+  @override
+  String get helpModuleLoose =>
+      'Sell rice, lentils and sugar by weight or by taka. Enter \"50 taka of sugar\" and the app works out the grams.';
+
+  @override
+  String get helpModuleQuickSale =>
+      'Puts your 3 best sellers on the sale page as buttons; one tap adds one to the bill. Hold one to keep it there.';
+
+  @override
+  String get helpModuleDailyPrice =>
+      'Sets today\'s sale prices on one page for goods whose price moves daily: rod, cement, paddy and rice.';
+
+  @override
+  String get helpModuleChallan =>
+      'Prints a delivery challan without prices, with the vehicle and driver, and keeps the lorry fare.';
+
+  @override
+  String get helpModuleSiteDue =>
+      'When one customer takes goods to several sites, shows what is due for each. For working with contractors.';
+
+  @override
+  String get helpModuleEmi =>
+      'Take part now and the rest in daily, weekly or monthly installments. The app tells you whose is due and who missed one.';
+
+  @override
+  String get helpModuleBarcodeLabel =>
+      'Prints labels with the name, price and barcode to stick on your goods. Scan them later to add to a bill.';
+
+  @override
+  String get whatIsThis => 'What is this?';
 }

@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../models/models.dart' show Item;
 import '../network/api_exception.dart';
+import '../setting_help.dart';
 import '../utils/money.dart';
 import '../utils/stock.dart' show priceUnit;
 import 'premium.dart';
@@ -870,7 +871,7 @@ class SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title != null) SectionLabel(title!, trailing: trailing, padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
+          if (title != null) SectionLabel(title!, trailing: trailing ?? (settingHelp(context.l10n, title!) == null ? null : SettingHelpButton(title!)), padding: const EdgeInsets.fromLTRB(Insets.xs, 0, Insets.xs, Insets.sm)),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: Insets.xs),
             child: Column(
@@ -896,6 +897,50 @@ class SettingsSection extends StatelessWidget {
     );
   }
 }
+
+/// A setting's name with the "?" that says what it is ([settingHelp]); the
+/// name alone for anything it has no words for.
+class SettingTitle extends StatelessWidget {
+  const SettingTitle(this.name, {super.key, this.style});
+  final String name;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => settingHelp(context.l10n, name) == null
+      ? Text(name, style: style)
+      : Row(children: [Flexible(child: Text(name, style: style)), SettingHelpButton(name)]);
+}
+
+/// The "?" beside a setting's [name].
+class SettingHelpButton extends StatelessWidget {
+  const SettingHelpButton(this.name, {super.key});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: '$name: ${context.l10n.whatIsThis}',
+        excludeSemantics: true,
+        child: InkResponse(
+          onTap: () => showSettingHelp(context, name),
+          radius: 20,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
+            child: Icon(AppIcons.help, size: 17, color: context.palette.subtle),
+          ),
+        ),
+      );
+}
+
+/// Says what the setting called [name] is and when it is of use.
+Future<void> showSettingHelp(BuildContext context, String name) => showAppSheet<void>(
+      context,
+      title: name,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xl),
+        child: Text(settingHelp(context.l10n, name) ?? '', style: context.text.bodyLarge?.copyWith(height: 1.5)),
+      ),
+    );
 
 bool _hasLeadingTile(Widget child) => child is SettingsRow || child is SettingsSwitchRow;
 
@@ -931,8 +976,9 @@ class SettingsRow extends StatelessWidget {
       leading: icon == null
           ? const SizedBox(width: 36)
           : IconTile(icon!, color: tone, size: 36),
-      title: Text(title, style: destructive ? TextStyle(color: tone, fontWeight: FontWeight.w700) : null),
+      title: SettingTitle(title, style: destructive ? TextStyle(color: tone, fontWeight: FontWeight.w700) : null),
       subtitle: subtitle == null ? null : Text(subtitle!),
+      onLongPress: settingHelp(context.l10n, title) == null ? null : () => showSettingHelp(context, title),
       trailing: trailing ?? (onTap == null ? null : Icon(AppIcons.chevronRight, size: 16, color: context.palette.subtle)),
     );
   }

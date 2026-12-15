@@ -339,16 +339,16 @@ class _ItemSettingsScreenState extends ConsumerState<ItemSettingsScreen> {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           SectionLabel(context.l10n.itemFormFields),
-          SwitchListTile(title: Text(context.l10n.serialNumberTracking), secondary: lockIcon(PlanFeature.serials), value: current.serialNoTracking, onChanged: gated(PlanFeature.serials, (v) => update(current.copyWith(serialNoTracking: v)))),
-          SwitchListTile(title: Text(context.l10n.mrp), secondary: lockIcon(PlanFeature.advancedPricing), value: current.mrpPrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(mrpPrice: v)))),
-          SwitchListTile(title: Text(context.l10n.wholesalePrice), secondary: lockIcon(PlanFeature.advancedPricing), value: current.wholesalePrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(wholesalePrice: v)))),
-          SwitchListTile(title: Text(context.l10n.taxRate), secondary: lockIcon(PlanFeature.advancedPricing), value: current.taxRate, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(taxRate: v)))),
-          SwitchListTile(title: Text(context.l10n.description), value: current.description, onChanged: (v) => update(current.copyWith(description: v))),
-          SwitchListTile(title: Text(context.l10n.category), value: current.category, onChanged: (v) => update(current.copyWith(category: v))),
+          SwitchListTile(title: SettingTitle(context.l10n.serialNumberTracking), secondary: lockIcon(PlanFeature.serials), value: current.serialNoTracking, onChanged: gated(PlanFeature.serials, (v) => update(current.copyWith(serialNoTracking: v)))),
+          SwitchListTile(title: SettingTitle(context.l10n.mrp), secondary: lockIcon(PlanFeature.advancedPricing), value: current.mrpPrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(mrpPrice: v)))),
+          SwitchListTile(title: SettingTitle(context.l10n.wholesalePrice), secondary: lockIcon(PlanFeature.advancedPricing), value: current.wholesalePrice, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(wholesalePrice: v)))),
+          SwitchListTile(title: SettingTitle(context.l10n.taxRate), secondary: lockIcon(PlanFeature.advancedPricing), value: current.taxRate, onChanged: gated(PlanFeature.advancedPricing, (v) => update(current.copyWith(taxRate: v)))),
+          SwitchListTile(title: SettingTitle(context.l10n.description), value: current.description, onChanged: (v) => update(current.copyWith(description: v))),
+          SwitchListTile(title: SettingTitle(context.l10n.category), value: current.category, onChanged: (v) => update(current.copyWith(category: v))),
           SectionLabel(context.l10n.warranty),
-          SwitchListTile(title: Text(context.l10n.enableWarranty), secondary: lockIcon(PlanFeature.warranty), value: current.warrantyEnabled, onChanged: gated(PlanFeature.warranty, (v) => update(current.copyWith(warrantyEnabled: v)))),
+          SwitchListTile(title: SettingTitle(context.l10n.enableWarranty), secondary: lockIcon(PlanFeature.warranty), value: current.warrantyEnabled, onChanged: gated(PlanFeature.warranty, (v) => update(current.copyWith(warrantyEnabled: v)))),
           if (current.warrantyEnabled) ...[
-            SwitchListTile(title: Text(context.l10n.printWarrantyOnInvoice), value: current.warrantyPrintInInvoice, onChanged: (v) => update(current.copyWith(warrantyPrintInInvoice: v))),
+            SwitchListTile(title: SettingTitle(context.l10n.printWarrantyOnInvoice), value: current.warrantyPrintInInvoice, onChanged: (v) => update(current.copyWith(warrantyPrintInInvoice: v))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
               child: Wrap(spacing: 6, runSpacing: 6, children: [

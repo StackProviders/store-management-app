@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../core/models/models.dart';
 import '../core/party_labels.dart';
+import '../core/setting_help.dart';
 import '../core/shop_types.dart';
+import '../core/utils/search_text.dart';
 import '../features/notifications/notification_settings_screen.dart' show notificationKindLabel;
 import '../features/sales/installment_settings_screen.dart';
 import '../l10n/l10n.dart';
@@ -21,7 +23,7 @@ List<AppFeature> appSettings(AppLocalizations l10n, StoreContext store, {bool bl
 
   List<AppFeature> on(String page, String route, IconData icon, List<(String, String)> settings) => [
         for (final (title, words) in settings)
-          AppFeature(title, '', icon, FeatureGroup.shop, Uri(path: route, queryParameters: {'at': title}).toString(), words: words, page: page),
+          AppFeature(title, settingHelp(l10n, title) ?? '', icon, FeatureGroup.shop, Uri(path: route, queryParameters: {'at': title}).toString(), words: words, page: page),
       ];
 
   return [
@@ -130,14 +132,20 @@ List<AppFeature> appSettings(AppLocalizations l10n, StoreContext store, {bool bl
   ];
 }
 
-/// What More's search shows for [query]: features and single settings, the
-/// ones named so before the ones that only mention it. A feature that is off
-/// is there as its switch.
+/// What More's search shows for [query]: features and single settings. First
+/// what is called that, letter for letter, by name or by another name people
+/// use; then what only sounds like it ("sms" and "সমস্যা") or mentions it. A
+/// feature that is off is there as its switch.
 List<AppFeature> searchApp(AppLocalizations l10n, StoreContext store, String query, {bool bluetooth = true}) {
   final found = [
     for (final entry in [...appFeatures(l10n, store).where((f) => !f.off), ...appSettings(l10n, store, bluetooth: bluetooth)])
       if (entry.matches(query)) entry,
   ];
-  bool named(AppFeature entry) => AppFeature(entry.title, '', entry.icon, entry.group, '').matches(query);
+  final typed = searchWords(normalizeSearch(query));
+  bool named(AppFeature entry) {
+    final names = normalizeSearch('${entry.title} ${entry.words}');
+    return typed.every(names.contains);
+  }
+
   return [...found.where(named), ...found.where((entry) => !named(entry))];
 }

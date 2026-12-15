@@ -105,7 +105,7 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
               if (settings.emailOf != null)
                 SwitchListTile(
                   secondary: Icon(AppIcons.mail, color: settings.asksEmail(_type) ? null : context.palette.subtle),
-                  title: Text(l10n.email),
+                  title: SettingTitle(l10n.email),
                   value: settings.asksEmail(_type),
                   onChanged: (on) => setState(() => _edited = settings.withEmail(_type, on)),
                 ),
@@ -152,7 +152,7 @@ class _FieldTile extends StatelessWidget {
       if (field.on && field.canPrint && field.printOnMemo) l10n.printedOnInvoice,
     ];
     return ListTile(
-      title: Text(partyFieldLabel(l10n, field)),
+      title: SettingTitle(partyFieldLabel(l10n, field)),
       subtitle: notes.isEmpty ? null : Text(notes.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
       leading: Icon(field.holdsFiles ? AppIcons.document : (field.key == PartyField.nidNumber ? AppIcons.badge : AppIcons.edit), color: field.on ? null : context.palette.subtle),
       trailing: Switch(value: field.on, onChanged: onToggle),

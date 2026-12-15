@@ -15047,7 +15047,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleQuickSaleDesc.
   ///
   /// In en, this message translates to:
-  /// **'Buttons for the 12 best sellers on the sale page; long-press to pin.'**
+  /// **'Buttons for the 3 best sellers on the sale page; long-press to pin.'**
   String get moduleQuickSaleDesc;
 
   /// No description provided for @moduleDailyPrice.
@@ -17527,6 +17527,564 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feature'**
   String get foundFeature;
+
+  /// No description provided for @helpAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the app needs a PIN or a fingerprint, so nobody else holding your phone can see the shop\'s accounts.'**
+  String get helpAppLock;
+
+  /// No description provided for @helpHideCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost prices and profit stay out of sight on this phone. Useful when a customer can see your screen. Other phones are not affected.'**
+  String get helpHideCost;
+
+  /// No description provided for @helpAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether the app is light or dark. \"System\" follows your phone. Dark is easier on the eyes at night.'**
+  String get helpAppearance;
+
+  /// No description provided for @helpLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the app itself reads in Bangla or English, on this phone only. Memos and SMS have their own language settings.'**
+  String get helpLanguage;
+
+  /// No description provided for @helpInvoiceFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The size a memo is printed or shared in from this phone: A4, A5 or a receipt roll. \"Ask every time\" lets you pick each time.'**
+  String get helpInvoiceFormat;
+
+  /// No description provided for @helpBeepOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays a short sound when a barcode or serial is read, so you know it worked without looking at the screen.'**
+  String get helpBeepOnScan;
+
+  /// No description provided for @helpVibrateOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone buzzes when a barcode is read. Handy in a noisy shop.'**
+  String get helpVibrateOnScan;
+
+  /// No description provided for @helpAutoZoomOnScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera zooms in and out by itself to read a small or far barcode, so you need not move the phone.'**
+  String get helpAutoZoomOnScan;
+
+  /// No description provided for @helpVoiceInputSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a mic button in search and name boxes. Say it instead of typing it.'**
+  String get helpVoiceInputSetting;
+
+  /// No description provided for @helpSyncCatalogNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Brings the latest list of products to this phone now. Press it when someone changed an item or a price and it does not show here yet.'**
+  String get helpSyncCatalogNow;
+
+  /// No description provided for @helpUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks for a newer version of the app and lets you get it here. Updating never removes your data.'**
+  String get helpUpdateCheck;
+
+  /// No description provided for @helpHomeTilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which buttons Home shows and in what order. Put what you use most first. Changes this phone only.'**
+  String get helpHomeTilesTitle;
+
+  /// No description provided for @helpBluetoothPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a Bluetooth receipt printer once, and memos print with one tap after a sale.'**
+  String get helpBluetoothPrinter;
+
+  /// No description provided for @helpPrinterAutoPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy prints by itself as soon as a sale is saved. Turn it on if every customer gets a memo.'**
+  String get helpPrinterAutoPrint;
+
+  /// No description provided for @helpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name. Others in the shop see it on the memos and entries you make.'**
+  String get helpName;
+
+  /// No description provided for @helpMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The number you sign in with. Changing it sends a code to the new number to check it.'**
+  String get helpMobileNumber;
+
+  /// No description provided for @helpPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you sign in with a password instead of waiting for a code. Never share it.'**
+  String get helpPasswordLabel;
+
+  /// No description provided for @helpSignedInDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Every phone and computer your account is open on. If you lose a phone or see one you do not know, sign it out here.'**
+  String get helpSignedInDevices;
+
+  /// No description provided for @helpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'An email address, for sending memos and statements and for getting in touch.'**
+  String get helpEmail;
+
+  /// No description provided for @helpBillPartiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose list opens first on a new sale or purchase: customers or suppliers. Put first the ones you deal with most. The switch at the top of the bill picks the other at any time.'**
+  String get helpBillPartiesTitle;
+
+  /// No description provided for @helpPartyFieldFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for the father\'s name. It tells apart people who share a name.'**
+  String get helpPartyFieldFatherName;
+
+  /// No description provided for @helpPartyFieldNid.
+  ///
+  /// In en, this message translates to:
+  /// **'The national ID number. Worth keeping before you sell on credit or installments. Only the owner sees the whole number.'**
+  String get helpPartyFieldNid;
+
+  /// No description provided for @helpPartyFieldNidPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of both sides of the national ID. They are private; only the owner can open them.'**
+  String get helpPartyFieldNidPhoto;
+
+  /// No description provided for @helpPartyFieldGuarantor.
+  ///
+  /// In en, this message translates to:
+  /// **'The person to turn to if the customer does not pay: their name and mobile. Useful for large dues and installments.'**
+  String get helpPartyFieldGuarantor;
+
+  /// No description provided for @helpPartyFieldOtherPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'A place for agreements, cheque photos and other papers. They are private; only the owner can open them.'**
+  String get helpPartyFieldOtherPapers;
+
+  /// No description provided for @helpInstallmentHowOften.
+  ///
+  /// In en, this message translates to:
+  /// **'How often a customer pays: daily, weekly, monthly or every so many days of your own. The ones that are on are offered when you sell.'**
+  String get helpInstallmentHowOften;
+
+  /// No description provided for @helpInstallmentOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over how many months the whole amount is paid. Pick one when selling and the app works out how many installments and how much each.'**
+  String get helpInstallmentOver;
+
+  /// No description provided for @helpSerialNumberTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps each piece\'s own serial or IMEI, so you can find later which one went to whom and when. For phones, fridges, TVs and the like.'**
+  String get helpSerialNumberTracking;
+
+  /// No description provided for @helpMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for the price printed on the pack. When you sell below it, the customer sees what they save.'**
+  String get helpMrp;
+
+  /// No description provided for @helpWholesalePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a wholesale price beside the retail one, and from how many it applies. Turn it on if you sell cheaper in bulk.'**
+  String get helpWholesalePrice;
+
+  /// No description provided for @helpTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'A box to note an item\'s VAT or tax rate. It is only a note; it is not added to the bill by itself.'**
+  String get helpTaxRate;
+
+  /// No description provided for @helpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A box for a few words about an item: model, size, what it is made of. Leave it off to keep the form short.'**
+  String get helpDescription;
+
+  /// No description provided for @helpCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups items, such as rice, oil and soap. It makes a long list easier to search and shows what each group sells.'**
+  String get helpCategory;
+
+  /// No description provided for @helpEnableWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'The app remembers how long each thing you sold is covered, and follows it when it comes back for service. For electronics shops.'**
+  String get helpEnableWarranty;
+
+  /// No description provided for @helpPrintWarrantyOnInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints how long the warranty is and when it ends under the item on the memo, so no separate card is needed.'**
+  String get helpPrintWarrantyOnInvoice;
+
+  /// No description provided for @helpMemoDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick how your memo looks from the ready designs made for your kind of shop.'**
+  String get helpMemoDesign;
+
+  /// No description provided for @helpMemoInk.
+  ///
+  /// In en, this message translates to:
+  /// **'The colour of the memo\'s lines and headings. Match it to your signboard or pad.'**
+  String get helpMemoInk;
+
+  /// No description provided for @helpMemoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether memos print in Bangla or English. The app\'s own language does not change.'**
+  String get helpMemoLanguage;
+
+  /// No description provided for @helpInvoicePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper a memo prints on: A4, A5 or a receipt roll. Pick what is in your printer, or the text is cut off or comes out small.'**
+  String get helpInvoicePaper;
+
+  /// No description provided for @helpInvoiceDocumentName.
+  ///
+  /// In en, this message translates to:
+  /// **'What the top of the memo is called, such as memo, bill or invoice.'**
+  String get helpInvoiceDocumentName;
+
+  /// No description provided for @helpMemoShowLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints your logo at the top of the memo, so customers remember the shop.'**
+  String get helpMemoShowLogo;
+
+  /// No description provided for @helpShowContactIconsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Small marks beside your numbers (phone, WhatsApp, bKash), so a customer sees at a glance which is which.'**
+  String get helpShowContactIconsLabel;
+
+  /// No description provided for @helpShowCustomerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints the customer\'s mobile number under their name, so you can reach them from the memo.'**
+  String get helpShowCustomerPhoneLabel;
+
+  /// No description provided for @helpShowCustomerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints the customer\'s address on the memo. Useful when you deliver.'**
+  String get helpShowCustomerAddressLabel;
+
+  /// No description provided for @helpShowInvoiceBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts a barcode on the memo. Scan it when the customer comes back and that sale opens, ready for a return or exchange.'**
+  String get helpShowInvoiceBarcode;
+
+  /// No description provided for @helpShowVerifyQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts a QR on the memo. A customer scans it to see whether the memo is genuine, which stops forged ones.'**
+  String get helpShowVerifyQrLabel;
+
+  /// No description provided for @helpShowAmountInWordsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes the total in words as well as figures, so nobody can alter the figure later.'**
+  String get helpShowAmountInWordsLabel;
+
+  /// No description provided for @helpShowPaidStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'A light \"Paid\" or \"Due\" stamp behind the memo, so it is clear at a glance whether it was paid.'**
+  String get helpShowPaidStamp;
+
+  /// No description provided for @helpShowSignatureLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves room at the bottom for the seller and the buyer to sign. Good proof for credit and large sales.'**
+  String get helpShowSignatureLines;
+
+  /// No description provided for @helpShowTotalQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints how many pieces went in all, which makes counting the goods easy.'**
+  String get helpShowTotalQuantityLabel;
+
+  /// No description provided for @helpInvoiceTermsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop\'s rules, such as \"Exchange within 7 days\". Printed at the bottom of every memo.'**
+  String get helpInvoiceTermsLabel;
+
+  /// No description provided for @helpInvoiceFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A short line at the very end of the memo, such as \"Thank you, come again\".'**
+  String get helpInvoiceFooterLabel;
+
+  /// No description provided for @helpSmsEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The main switch for texting customers. Off, the shop sends none, whatever the switches below say.'**
+  String get helpSmsEnabledLabel;
+
+  /// No description provided for @helpSmsDefaultLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The language customers are texted in. A Bangla SMS holds fewer letters, so a long one can cost two.'**
+  String get helpSmsDefaultLanguage;
+
+  /// No description provided for @helpSmsEventDueReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you text someone who owes you, from their page, with one tap.'**
+  String get helpSmsEventDueReminder;
+
+  /// No description provided for @helpSmsEventSaleDue.
+  ///
+  /// In en, this message translates to:
+  /// **'After a sale on credit or installments, tells the customer the total, what they paid and what is left, with the next installment\'s date if there is one.'**
+  String get helpSmsEventSaleDue;
+
+  /// No description provided for @helpSmsEventSalePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers a receipt by SMS when a customer pays in full. Each one costs an SMS.'**
+  String get helpSmsEventSalePaid;
+
+  /// No description provided for @helpSmsEventDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts the customer by itself on the day they promised to pay. Once for each bill.'**
+  String get helpSmsEventDueToday;
+
+  /// No description provided for @helpSmsEventPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'After you take money, offers to text the customer how much you received and what is left.'**
+  String get helpSmsEventPayment;
+
+  /// No description provided for @helpSmsEventInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds the customer by itself the day before an installment, and again if they miss it, so you need not call.'**
+  String get helpSmsEventInstallment;
+
+  /// No description provided for @helpNotificationsPushToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Important news reaches this phone even when the app is closed. Off, it shows only under the bell in the app.'**
+  String get helpNotificationsPushToggle;
+
+  /// No description provided for @helpNotifKindPaymentReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you whose payment or installment is due today.'**
+  String get helpNotifKindPaymentReminder;
+
+  /// No description provided for @helpNotifKindPaymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when someone in the shop takes a payment, even if you are not there.'**
+  String get helpNotifKindPaymentReceived;
+
+  /// No description provided for @helpNotifKindLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when an item is running out, in time to order more.'**
+  String get helpNotifKindLowStock;
+
+  /// No description provided for @helpNotifKindDailyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the day\'s sales and money, at the end of each day.'**
+  String get helpNotifKindDailyReport;
+
+  /// No description provided for @helpNotifKindWeeklyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the week\'s sales and money.'**
+  String get helpNotifKindWeeklyReport;
+
+  /// No description provided for @helpNotifKindMonthlyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'A short summary of the month\'s sales and money.'**
+  String get helpNotifKindMonthlyReport;
+
+  /// No description provided for @helpNotifKindWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'News of things sent for service: what is back and what is still waiting.'**
+  String get helpNotifKindWarranty;
+
+  /// No description provided for @helpLowStockDelayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits this many minutes after an item runs low before telling you, so stock you are just adding raises no alarm.'**
+  String get helpLowStockDelayTitle;
+
+  /// No description provided for @helpNotificationsQuietToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the phone silent at night, or in the hours you set. News of a payment still comes.'**
+  String get helpNotificationsQuietToggle;
+
+  /// No description provided for @helpModuleSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell phones, TVs and fridges one by one by IMEI or serial. Enter a number to see who has it and whether it is under warranty.'**
+  String get helpModuleSerial;
+
+  /// No description provided for @helpModuleWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'When each warranty ends and where a returned item is now, in one place.'**
+  String get helpModuleWarranty;
+
+  /// No description provided for @helpModuleMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the price printed on the pack apart, so the discount shows. For pharmacies and groceries.'**
+  String get helpModuleMrp;
+
+  /// No description provided for @helpModuleVariants.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts each colour, size or model of a product apart, such as how many red shirts in M. For clothes and shoes.'**
+  String get helpModuleVariants;
+
+  /// No description provided for @helpModulePhotoSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot the name? Take a photo and the app finds the product. The product needs a picture first.'**
+  String get helpModulePhotoSearch;
+
+  /// No description provided for @helpModuleDualUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and sell one product in two units, such as box and piece or maund and kilo. Buy a box, sell pieces, and the stock works itself out.'**
+  String get helpModuleDualUnit;
+
+  /// No description provided for @helpModuleShopLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the loans you took for the shop from a bank, an NGO or a person, and reminds you when each instalment is due.'**
+  String get helpModuleShopLoan;
+
+  /// No description provided for @helpModuleSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff salaries, advances and leave. At month end you see what each is owed.'**
+  String get helpModuleSalary;
+
+  /// No description provided for @helpModuleOnlineStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows your products online and takes orders from there. For a shop with its own website.'**
+  String get helpModuleOnlineStore;
+
+  /// No description provided for @helpModuleApiKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'A key that lets your website or other software read the shop\'s data. Leave it off unless a developer asks for it.'**
+  String get helpModuleApiKeys;
+
+  /// No description provided for @helpModuleCustomRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Decides what each staff member may see and do, such as who cannot see cost prices. For shops with more people.'**
+  String get helpModuleCustomRoles;
+
+  /// No description provided for @helpModuleBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes the batch number of each lot you buy and sells the oldest first. If a medicine is recalled you can find the batch.'**
+  String get helpModuleBatch;
+
+  /// No description provided for @helpModuleExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep expiry dates and Home warns you 90 days ahead; expired goods show red when you sell.'**
+  String get helpModuleExpiry;
+
+  /// No description provided for @helpModuleGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a medicine\'s generic name. When one brand is out, it shows the others with the same generic.'**
+  String get helpModuleGeneric;
+
+  /// No description provided for @helpModuleShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes which shelf an item is on, such as A-3, so even a new helper finds it.'**
+  String get helpModuleShelf;
+
+  /// No description provided for @helpModuleLoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell rice, lentils and sugar by weight or by taka. Enter \"50 taka of sugar\" and the app works out the grams.'**
+  String get helpModuleLoose;
+
+  /// No description provided for @helpModuleQuickSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your 3 best sellers on the sale page as buttons; one tap adds one to the bill. Hold one to keep it there.'**
+  String get helpModuleQuickSale;
+
+  /// No description provided for @helpModuleDailyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets today\'s sale prices on one page for goods whose price moves daily: rod, cement, paddy and rice.'**
+  String get helpModuleDailyPrice;
+
+  /// No description provided for @helpModuleChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints a delivery challan without prices, with the vehicle and driver, and keeps the lorry fare.'**
+  String get helpModuleChallan;
+
+  /// No description provided for @helpModuleSiteDue.
+  ///
+  /// In en, this message translates to:
+  /// **'When one customer takes goods to several sites, shows what is due for each. For working with contractors.'**
+  String get helpModuleSiteDue;
+
+  /// No description provided for @helpModuleEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Take part now and the rest in daily, weekly or monthly installments. The app tells you whose is due and who missed one.'**
+  String get helpModuleEmi;
+
+  /// No description provided for @helpModuleBarcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints labels with the name, price and barcode to stick on your goods. Scan them later to add to a bill.'**
+  String get helpModuleBarcodeLabel;
+
+  /// The "?" beside a setting
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get whatIsThis;
 }
 
 class _AppLocalizationsDelegate

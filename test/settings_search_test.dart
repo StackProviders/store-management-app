@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/settings_index.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/setting_help.dart';
 import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/core/widgets/setting_finder.dart';
 import 'package:store_management_app/l10n/app_localizations_bn.dart';
@@ -95,6 +96,15 @@ void main() {
       expect(titles, contains('${en.language} (setting)'));
     });
 
+    test('every setting says what it is, in both languages', () {
+      for (final l10n in [en, bn]) {
+        for (final setting in appSettings(l10n, _shop())) {
+          expect(settingHelp(l10n, setting.title), isNotEmpty, reason: '${setting.page}: ${setting.title}');
+        }
+      }
+      expect(settingHelp(bn, bn.appLock), isNot(settingHelp(en, en.appLock)));
+    });
+
     test('each setting once on its page', () {
       final seen = <String>{};
       for (final setting in appSettings(en, _shop())) {
@@ -121,6 +131,17 @@ void main() {
     final before = tester.widget<SettingsSwitchRow>(row).value;
     await tester.tap(row);
     await settleApp(tester);
+    expect(tester.widget<SettingsSwitchRow>(row).value, !before);
+    // The "?" says what it is; so does holding the row, which switches nothing.
+    await tester.tap(find.descendant(of: row, matching: find.byType(SettingHelpButton)));
+    await settleApp(tester);
+    expect(find.text(en.helpBeepOnScan), findsOneWidget);
+    await tester.tapAt(const Offset(200, 10));
+    await settleApp(tester);
+    expect(find.text(en.helpBeepOnScan), findsNothing);
+    await tester.longPress(find.text(en.beepOnScan));
+    await settleApp(tester);
+    expect(find.text(en.helpBeepOnScan), findsOneWidget);
     expect(tester.widget<SettingsSwitchRow>(row).value, !before);
     await tester.pump(const Duration(seconds: 10));
   });

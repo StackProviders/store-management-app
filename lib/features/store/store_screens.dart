@@ -628,7 +628,7 @@ class _BillParties extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.lg),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(l10n.billPartiesTitle, style: context.text.titleSmall),
+        SettingTitle(l10n.billPartiesTitle, style: context.text.titleSmall),
         Text(l10n.billPartiesHint, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
         choice(l10n.billPartySale, store.saleParty, (side) => save(sale: side)),
         choice(l10n.billPartyPurchase, store.purchaseParty, (side) => save(purchase: side)),
