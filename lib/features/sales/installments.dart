@@ -284,7 +284,7 @@ String _eachTime(AppLocalizations l10n, Json plan) {
   return switch (installmentDays(plan.str('frequency'))) {
     1 => l10n.installmentEachDay(amount),
     7 => l10n.installmentEachWeek(amount),
-    final days? => l10n.installmentEachN(formatNumber(days), amount),
+    final days? => l10n.installmentEachN(amount, formatNumber(days)),
     null => l10n.installmentEachMonth(amount),
   };
 }

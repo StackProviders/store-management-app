@@ -486,6 +486,11 @@ void main() {
       expect(find.text('Took ৳1,834'), findsOneWidget);
     });
 
+    testWidgets('says how often and how much for a kind of the shop\'s own', (tester) async {
+      await openAt(tester, '/sales/sa3', [{..._plan('a', frequency: 'every-15'), 'rows': _rows(6)}]);
+      expect(find.textContaining('৳1,834 every 15 days'), findsOneWidget);
+    });
+
     testWidgets('is on the customer page for each of their memos, finished ones too', (tester) async {
       final asked = await openAt(tester, '/parties/p3', [
         {..._plan('a'), 'rows': _rows(6)},

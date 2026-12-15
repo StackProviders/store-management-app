@@ -245,13 +245,10 @@ void ifPlanAllows(BuildContext context, WidgetRef ref, String feature, VoidCallb
 /// a period about to end or in its grace days, a plan that has lapsed.
 /// Nothing at all while the plan is simply running.
 ///
-/// A trial with more than [trialLastDays] left is in no hurry: [PlanBanner]
-/// leaves it out and [PlanBanner.later] says it in one quiet line, further
-/// down the page.
+/// A trial with more than [trialLastDays] left is in no hurry, and says so in
+/// one quiet line in the same place: the owner wants it seen on opening the app.
 class PlanBanner extends ConsumerWidget {
-  const PlanBanner({super.key}) : later = false;
-  const PlanBanner.later({super.key}) : later = true;
-  final bool later;
+  const PlanBanner({super.key});
 
   static const trialLastDays = 7;
 
@@ -264,9 +261,7 @@ class PlanBanner extends ConsumerWidget {
     final l10n = context.l10n;
     final days = billing.daysLeft;
     final daysText = formatNumber(days ?? 0);
-    final inNoHurry = billing.isTrial && !billing.isLapsed && !billing.isPastDue && (days ?? 0) > trialLastDays;
-    if (inNoHurry != later) return const SizedBox.shrink();
-    if (later) {
+    if (billing.isTrial && !billing.isLapsed && !billing.isPastDue && (days ?? 0) > trialLastDays) {
       return Padding(
         padding: const EdgeInsets.only(top: Insets.sm),
         child: TextButton.icon(

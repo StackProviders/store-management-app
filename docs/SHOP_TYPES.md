@@ -58,8 +58,8 @@ Whoever uses the phone can pick others and put them in their own order
 on the phone for each shop, and "আগের মতো" goes back to these.
 Under the tiles the day's work, each card as short as it can be (NEXT_TASKS ২১):
 the drawer, what is expiring or running out, the new shop's steps still to do,
-one line for all branches. Then the latest memos. A trial is one quiet line at
-the bottom until its last week, when it moves to the top. Charts and the
+one line for all branches. Then the latest memos. A trial is one quiet line
+right under today's sales, and a card in its last week. Charts and the
 month's figures are in Reports (হিসাব).
 
 More features lists the modules by the work they are for (`ModuleGroup`), with

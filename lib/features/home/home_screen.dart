@@ -193,7 +193,8 @@ class _ShopHome extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
         sliver: SliverList.list(
           children: [
-            // A trial in its last week, a plan in its grace days: for the owner.
+            // How long the trial or the plan has left: for the owner, right under
+            // today's sales.
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
@@ -223,7 +224,6 @@ class _ShopHome extends ConsumerWidget {
               ...cards,
               ...memos,
             ],
-            const PlanBanner.later(),
           ],
         ),
       ),

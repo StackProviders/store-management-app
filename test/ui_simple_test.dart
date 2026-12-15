@@ -70,6 +70,8 @@ void main() {
       const body = 'Choose a plan to keep everything after the trial';
       await pumpRoutedApp(tester, routes: progress(), store: _shop(billing: _trial(20)));
       expect(find.textContaining('trial: '), findsOneWidget);
+      // Right under today's sales, where it is seen on opening the app.
+      expect(tester.getTopLeft(find.textContaining('trial: ')).dy, lessThan(tester.getTopLeft(find.byType(TileGrid).first).dy));
       expect(find.text(body), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
