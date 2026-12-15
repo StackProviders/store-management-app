@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../features/paddy/paddy_math.dart';
 import '../../l10n/l10n.dart';
 import '../models/models.dart';
 import '../party_labels.dart';
@@ -204,17 +205,28 @@ class _InvoiceView {
 
   factory _InvoiceView.from(Json invoice, {required InvoiceSettings settings}) {
     final l10n = currentL10n;
+    // A paddy shop's weighed purchase line (docs/SHOP_TYPES.md) prints as
+    // maunds at the maund rate, with its weights under the name. No other
+    // line carries `paddy`, and every other line prints as before.
+    List<String> weights(Json line) => switch (line.objOrNull('paddy')) {
+          final paddy? => paddyMemoLines(l10n, paddy),
+          null => const [],
+        };
     final lines = [
       for (final line in invoice.objList('items'))
         _Line(
           line.str('name'),
-          [formatQuantity(line.qty('quantity')), ?line.strOrNull('unit')].join(' '),
-          line.money('unitPrice'),
+          switch (line.objOrNull('paddy')) {
+            final paddy? => formatMaunds(l10n, paddy.qty('netKg'), paddy.qty('maundKg', 40)),
+            null => [formatQuantity(line.qty('quantity')), ?line.strOrNull('unit')].join(' '),
+          },
+          line.objOrNull('paddy')?.money('ratePerMaund') ?? line.money('unitPrice'),
           line.money('total'),
           [
             if (line.strOrNull('serialNo') != null) '${l10n.pdfSerialNo}: ${line.str('serialNo')}',
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
               if ('$value'.trim().isNotEmpty) '${key == 'Warranty' ? l10n.warranty : key}: $value',
+            ...weights(line),
           ],
           serials: [
             for (final serial in (line.strOrNull('serialNo') ?? '').split(RegExp(r'[,\n]')))
@@ -225,6 +237,7 @@ class _InvoiceView {
           extras: [
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
               if (key != 'Warranty' && '$value'.trim().isNotEmpty) '$key: $value',
+            ...weights(line),
           ],
         ),
     ];
@@ -472,6 +485,10 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
         kit.text(note, size: tiny, align: pw.TextAlign.center),
       ],
       if (!v.isPurchase) ...[pw.SizedBox(height: 4), kit.text(l10n.pdfThanksShopping, size: base, align: pw.TextAlign.center)],
+      if (v.settings.madeWith case final line? when line.isNotEmpty) ...[
+        pw.SizedBox(height: 6),
+        kit.text(line, size: tiny - 0.5, align: pw.TextAlign.center),
+      ],
     ]),
   );
 }

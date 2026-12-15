@@ -39,6 +39,8 @@ String featureName(AppLocalizations l10n, String feature) => switch (feature) {
       PlanFeature.returns => l10n.featureReturns,
       PlanFeature.fullReports => l10n.featureFullReports,
       PlanFeature.customBranding => l10n.featureCustomBranding,
+      PlanFeature.memoTemplates => l10n.featureMemoTemplates,
+      PlanFeature.memoDesign => l10n.featureMemoDesign,
       PlanFeature.advancedPricing => l10n.featureAdvancedPricing,
       PlanFeature.sms => l10n.featureSms,
       PlanFeature.serials => l10n.featureSerials,
@@ -50,6 +52,9 @@ String featureName(AppLocalizations l10n, String feature) => switch (feature) {
       PlanFeature.staff => l10n.featureStaff,
       PlanFeature.customRoles => l10n.featureCustomRoles,
       PlanFeature.duePromises => l10n.featureDuePromises,
+      PlanFeature.dueAutoSms => l10n.featureDueAutoSms,
+      PlanFeature.lowStockSoon => l10n.featureLowStockSoon,
+      PlanFeature.dailyReport => l10n.featureDailyReport,
       PlanFeature.reportDigests => l10n.featureReportDigests,
       PlanFeature.onlineStore => l10n.featureOnlineStore,
       PlanFeature.apiKeys => l10n.featureApiKeys,
@@ -270,7 +275,8 @@ class PlanBanner extends ConsumerWidget {
     if (content == null) return const SizedBox.shrink();
     final color = toneColor(context, content.$3);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+      // As wide as Home's other cards (the list has the side padding).
+      padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.sm),
       child: AppCard(
         color: color.withValues(alpha: context.isDark ? 0.16 : 0.08),
         onTap: () => context.push('/billing'),

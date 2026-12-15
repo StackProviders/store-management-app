@@ -16,6 +16,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/paged_list.dart' show SearchField;
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show mayPushToBranches;
+import '../paddy/paddy_reports.dart' show PaddyRatesScreen;
 
 /// Plan step 5: the shop-type modules' pages (answers ঠ১–ঠ৭).
 
@@ -376,6 +377,9 @@ class _DailyPriceScreenState extends ConsumerState<DailyPriceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // A paddy shop's day has two rates per variety, a buying and a selling
+    // one (docs/SHOP_TYPES.md): its own page. Every other shop's is below.
+    if (ref.watch(storeProvider)?.isPaddy ?? false) return const PaddyRatesScreen();
     final l10n = context.l10n;
     final value = ref.watch(dailyPricesProvider);
     final rows = value.value ?? const <Json>[];

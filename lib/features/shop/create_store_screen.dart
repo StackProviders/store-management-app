@@ -261,7 +261,7 @@ class _ReadyStep extends ConsumerWidget {
     if (store == null || profile == null) return const Center(child: CircularProgressIndicator());
     final type = profile.def;
     final on = [
-      for (final m in ShopCatalog.modules)
+      for (final m in ShopCatalog.modulesFor(profile.type))
         if (store.isOn(m.id)) m,
     ];
     return ListView(

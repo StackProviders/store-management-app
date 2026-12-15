@@ -241,6 +241,12 @@ List<pw.Widget> _memoBody(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, _T
     out.addAll(widgets);
     previous = block.type;
   }
+  // The plan's own line, the last and smallest thing on the memo.
+  if (v.settings.madeWith case final line? when line.isNotEmpty) {
+    out
+      ..add(pw.SizedBox(height: t.gap))
+      ..add(kit.text(line, size: t.micro, color: t.muted, align: pw.TextAlign.center));
+  }
   return out;
 }
 

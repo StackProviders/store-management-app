@@ -2562,21 +2562,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get receiveStock => 'স্টক গ্রহণ';
 
   @override
-  String get paySupplier => 'সরবরাহকারীকে পরিশোধ';
+  String get paySupplier => 'মহাজনকে পরিশোধ';
 
   @override
   String owedToSupplier(String amount) {
-    return '$amount সরবরাহকারীর পাওনা থাকবে';
+    return 'মহাজনের $amount পাওনা থাকবে';
   }
 
   @override
   String addSupplierToTrackDue(String amount) {
-    return '$amount বাকি থাকবে (হিসাব রাখতে সরবরাহকারী যোগ করুন)';
+    return '$amount বাকি থাকবে (হিসাব রাখতে মহাজন যোগ করুন)';
   }
 
   @override
   String changeBackFromSupplier(String amount) {
-    return 'সরবরাহকারী $amount ফেরত দেবেন';
+    return 'মহাজন $amount ফেরত দেবেন';
   }
 
   @override
@@ -6262,10 +6262,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureCustomRoles => 'কাস্টম রোল';
 
   @override
-  String get featureDuePromises => 'SMS-এ বাকির রিমাইন্ডার';
+  String get featureDuePromises => 'বাকির তারিখে দোকানকে জানানো';
 
   @override
-  String get featureReportDigests => 'নির্ধারিত রিপোর্ট সারাংশ';
+  String get featureReportDigests => 'সপ্তাহ ও মাসের রিপোর্ট নোটিফিকেশন';
 
   @override
   String get featureOnlineStore => 'অনলাইন দোকান';
@@ -9808,6 +9808,374 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loginTagline => 'আপনার দোকানের সব হিসাব এক জায়গায়';
 
   @override
+  String get shopTypePaddy => 'ধান-চাল';
+
+  @override
+  String get shopTypePaddyExamples => 'কৃষকের ধান কেনা, মিলে বিক্রি';
+
+  @override
+  String get modulePaddyRice => 'চালও কেনা-বেচা';
+
+  @override
+  String get modulePaddyRiceDesc =>
+      'ধানের সাথে চালের জাতও রাখুন। রেডিমেড তালিকায় চালও আসবে।';
+
+  @override
+  String get modulePaddyCommission => 'দালালি কমিশন';
+
+  @override
+  String get modulePaddyCommissionDesc =>
+      'ট্রাকে বিক্রির সময় মণ প্রতি দালাল বা আড়তের কমিশন লিখুন। ওই ট্রাকের লাভ থেকে বাদ যাবে।';
+
+  @override
+  String get modulePaddyPercent => 'শতাংশে কাটতি';
+
+  @override
+  String get modulePaddyPercentDesc =>
+      'কেনার সময় মণ প্রতি কেজির পাশাপাশি শতাংশ হিসেবেও ওজন বাদ দিন।';
+
+  @override
+  String get paddyFarmer => 'কৃষক';
+
+  @override
+  String get paddyFarmers => 'কৃষক';
+
+  @override
+  String get paddyMill => 'মিল/পার্টি';
+
+  @override
+  String get paddyMills => 'মিল/পার্টি';
+
+  @override
+  String get paddyAddFarmer => 'কৃষক যোগ করুন';
+
+  @override
+  String get paddyAddMill => 'মিল/পার্টি যোগ করুন';
+
+  @override
+  String get paddyChooseFarmer => 'কৃষক বেছে নিন';
+
+  @override
+  String get paddyChooseMill => 'মিল/পার্টি বেছে নিন';
+
+  @override
+  String get paddyNoFarmersYet => 'এখনো কোনো কৃষক নেই';
+
+  @override
+  String get paddyNoMillsYet => 'এখনো কোনো মিল/পার্টি নেই';
+
+  @override
+  String paddyFarmersCount(String count) {
+    return '$count জন কৃষক';
+  }
+
+  @override
+  String paddyMillsCount(String count) {
+    return '$countটি মিল/পার্টি';
+  }
+
+  @override
+  String get paddyMaund => 'মণ';
+
+  @override
+  String get paddyKg => 'কেজি';
+
+  @override
+  String get paddyTon => 'টন';
+
+  @override
+  String paddyMaundKg(String maunds, String kg) {
+    return '$maunds মণ $kg কেজি';
+  }
+
+  @override
+  String paddyMaundsOnly(String maunds) {
+    return '$maunds মণ';
+  }
+
+  @override
+  String paddyKgOnly(String kg) {
+    return '$kg কেজি';
+  }
+
+  @override
+  String get paddyMaundSetting => 'এক মণ';
+
+  @override
+  String get paddyMaundSettingHelp =>
+      'আপনার এলাকায় এক মণে কত কেজি। দর মণ হিসেবে, স্টক কেজিতে থাকে।';
+
+  @override
+  String get paddyMaundSaved => 'মণের হিসাব সেভ হয়েছে';
+
+  @override
+  String get paddyMaundInvalid => '১ থেকে ১০০ এর মধ্যে লিখুন';
+
+  @override
+  String get paddyWeighTitle => 'ওজন ও দর';
+
+  @override
+  String get paddyGrossWeight => 'মোট ওজন';
+
+  @override
+  String get paddyBags => 'বস্তা';
+
+  @override
+  String get paddyBagDeduct => 'বস্তা প্রতি বাদ';
+
+  @override
+  String get paddyMaundDeduct => 'মণ প্রতি বাদ (ধলতা)';
+
+  @override
+  String get paddyPercentDeduct => 'শতাংশে বাদ';
+
+  @override
+  String get paddyRatePerMaund => 'মণ প্রতি দর';
+
+  @override
+  String get paddyDeduction => 'বাদ';
+
+  @override
+  String get paddyNetWeight => 'আসল ওজন';
+
+  @override
+  String get paddyAmount => 'টাকা';
+
+  @override
+  String paddyDeductBags(String kg) {
+    return 'বস্তা $kg';
+  }
+
+  @override
+  String paddyDeductMaund(String kg) {
+    return 'ধলতা $kg';
+  }
+
+  @override
+  String paddyDeductPercent(String kg) {
+    return 'শতাংশ $kg';
+  }
+
+  @override
+  String paddyBagsCount(String count) {
+    return '$count বস্তা';
+  }
+
+  @override
+  String paddyRateText(String rate) {
+    return '$rate / মণ';
+  }
+
+  @override
+  String get paddyAddWeight => 'ওজন লিখুন';
+
+  @override
+  String get paddyNothingLeft => 'বাদ দেওয়ার পর ওজন কিছু থাকছে না';
+
+  @override
+  String get paddyBuyTitle => 'ধান কেনা';
+
+  @override
+  String get paddyAverageCost => 'মণ প্রতি গড় কেনা দাম';
+
+  @override
+  String get paddyTrucks => 'ট্রাকের হিসাব';
+
+  @override
+  String get paddyNewTruck => 'ট্রাকে বিক্রি';
+
+  @override
+  String get paddyTruck => 'ট্রাক';
+
+  @override
+  String get paddyVariety => 'জাত';
+
+  @override
+  String get paddyChooseVariety => 'জাত বেছে নিন';
+
+  @override
+  String paddyInStock(String weight) {
+    return 'স্টকে আছে $weight';
+  }
+
+  @override
+  String get paddyLoadedWeight => 'ট্রাকের ওজন';
+
+  @override
+  String get paddyRate => 'দর';
+
+  @override
+  String get paddyPerMaund => 'মণ প্রতি';
+
+  @override
+  String get paddyPerTon => 'টন প্রতি';
+
+  @override
+  String paddyRateTonText(String rate) {
+    return '$rate / টন';
+  }
+
+  @override
+  String get paddyTruckNo => 'ট্রাক নম্বর';
+
+  @override
+  String get paddyFare => 'ট্রাক ভাড়া';
+
+  @override
+  String get paddyFareMine => 'ভাড়া আমার';
+
+  @override
+  String get paddyFareMill => 'ভাড়া মিলের';
+
+  @override
+  String get paddyLabour => 'লেবার খরচ';
+
+  @override
+  String get paddyCommissionRate => 'মণ প্রতি দালালি';
+
+  @override
+  String get paddyCommission => 'দালালি কমিশন';
+
+  @override
+  String get paddyReceivedNow => 'এখন পেলাম';
+
+  @override
+  String get paddySaleAmount => 'বিক্রির টাকা';
+
+  @override
+  String get paddyMillWeightTitle => 'মিলের ওজন';
+
+  @override
+  String get paddyMillWeighed => 'মিল ওজন করেছে';
+
+  @override
+  String get paddyMillDeduct => 'মিলের কাটতি';
+
+  @override
+  String get paddyMillPaysFor => 'মিল দাম দেবে';
+
+  @override
+  String get paddyShortWeight => 'ওজনে কম';
+
+  @override
+  String get paddyEnterMillWeight => 'মিলের ওজন লিখুন';
+
+  @override
+  String get paddyClearMillWeight => 'মিলের ওজন মুছুন';
+
+  @override
+  String get paddyMillWeightHelp =>
+      'মিলের ওজন থেকে কাটতি বাদ দিয়ে যা থাকে, মিল তার দাম দেবে। মেমোর টাকা সেই অনুযায়ী ঠিক হবে।';
+
+  @override
+  String get paddyMillNotYet =>
+      'মিলের ওজন এখনো লেখা হয়নি। টাকা ট্রাকের ওজন ধরে হিসাব করা।';
+
+  @override
+  String get paddyMillWeightLine => 'মিলের ওজনে পার্থক্য';
+
+  @override
+  String get paddyTruckProfit => 'এই ট্রাকে লাভ';
+
+  @override
+  String get paddyPaddyCost => 'ধানের কেনা দাম';
+
+  @override
+  String get paddyTruckCosts => 'ট্রাকের খরচ';
+
+  @override
+  String get paddyTruckSaved => 'ট্রাকের মেমো সেভ হয়েছে';
+
+  @override
+  String get paddyTruckUpdated => 'ট্রাকের হিসাব বদলেছে';
+
+  @override
+  String get paddyNoTrucksYet => 'এখনো কোনো ট্রাক যায়নি';
+
+  @override
+  String get paddyMemoCancelled => 'মেমো বাতিল';
+
+  @override
+  String get paddyTruckDetails => 'ট্রাকের তথ্য';
+
+  @override
+  String paddyTrucksCount(String count) {
+    return '$countটি ট্রাক';
+  }
+
+  @override
+  String get paddyOpenMemo => 'মেমো দেখুন';
+
+  @override
+  String get paddyChooseMillFirst =>
+      'মিল আর জাত বেছে নিন, তারপর ওজন আর দর লিখুন';
+
+  @override
+  String get paddyFareNoted => 'শুধু লেখা থাকবে, লাভ থেকে বাদ যাবে না';
+
+  @override
+  String get paddyFareOff => 'এই ট্রাকের লাভ থেকে বাদ যাবে';
+
+  @override
+  String get paddyRates => 'আজকের দর';
+
+  @override
+  String get paddyBuyRate => 'কেনার দর';
+
+  @override
+  String get paddySellRate => 'বিক্রির দর';
+
+  @override
+  String get paddyRatesHelp =>
+      'মণ প্রতি দর। কেনার দর নতুন কেনায় বসবে, বিক্রির দর নতুন ট্রাকে।';
+
+  @override
+  String get paddyRatesSaved => 'দর সেভ হয়েছে';
+
+  @override
+  String paddyAvgCostShort(String amount) {
+    return 'গড় কেনা $amount';
+  }
+
+  @override
+  String get paddyDayBook => 'ধান-চালের হিসাব';
+
+  @override
+  String get paddyBought => 'কেনা';
+
+  @override
+  String get paddySold => 'বিক্রি';
+
+  @override
+  String paddyAvgRate(String rate) {
+    return 'গড়ে মণ $rate';
+  }
+
+  @override
+  String get paddyMoneyNow => 'এখনকার দেনা-পাওনা';
+
+  @override
+  String get paddyOwedToFarmers => 'কৃষকের পাওনা';
+
+  @override
+  String get paddyMillsOwe => 'মিলের কাছে পাওনা';
+
+  @override
+  String get paddyDadonOut => 'কৃষকের কাছে দাদন';
+
+  @override
+  String get paddyMillsAdvance => 'মিলের অগ্রিম জমা';
+
+  @override
+  String get paddyByDay => 'দিন ধরে';
+
+  @override
+  String get paddyNothingInRange => 'এই সময়ে কোনো কেনা-বেচা নেই';
+
+  @override
+  String get paddyProfitByTruck => 'ট্রাক ধরে লাভ';
+
+  @override
   String get duePaidQuestion => 'টাকা পেয়েছেন?';
 
   @override
@@ -9920,4 +10288,46 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get smsEventInstallmentHelp =>
       'কিস্তির আগের দিন নিজে থেকেই যায়, না দিলে আবার যায়';
+
+  @override
+  String get featureMemoTemplates => 'মেমোর ডিজাইন বাছাই';
+
+  @override
+  String get featureMemoDesign => 'নিজের মতো মেমো সাজানো, আমাদের লাইন ছাড়া';
+
+  @override
+  String get featureDueAutoSms => 'বাকির তারিখে কাস্টমারকে নিজে থেকে SMS';
+
+  @override
+  String get featureLowStockSoon => 'স্টক কমলে কয়েক মিনিটেই খবর';
+
+  @override
+  String get featureDailyReport => 'দিনের রিপোর্ট নোটিফিকেশন';
+
+  @override
+  String get memoMadeWithTitle => 'মেমোর নিচের লাইন';
+
+  @override
+  String get lowStockNightly => 'দিনে একবার, রাতে';
+
+  @override
+  String get smsSaleWithDateNow => 'মোট, বাকি আর দেওয়ার দিন এখনই জানিয়ে দেবে';
+
+  @override
+  String get paddyPayFarmer => 'কৃষককে টাকা দিন';
+
+  @override
+  String paddyOwedToFarmer(String amount) {
+    return 'কৃষকের $amount পাওনা থাকবে';
+  }
+
+  @override
+  String paddyAddFarmerForDue(String amount) {
+    return '$amount বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)';
+  }
+
+  @override
+  String paddyChangeBack(String amount) {
+    return 'কৃষক $amount ফেরত দেবেন';
+  }
 }

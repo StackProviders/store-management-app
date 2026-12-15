@@ -131,8 +131,23 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     if (_isEdit || _isCopy) {
       _load();
     } else {
+      _startAsVariety();
       WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
     }
+  }
+
+  /// A new product in a paddy shop starts as a variety: priced by the maund
+  /// and counted in kg (docs/SHOP_TYPES.md). Any other shop starts blank.
+  void _startAsVariety() {
+    final store = ref.read(storeProvider);
+    if (store == null || !store.isPaddy) return;
+    final units = ref.read(catalogProvider).units;
+    final maund = units.where((u) => u.shortName == 'মণ').firstOrNull;
+    final kg = units.where((u) => u.shortName == 'কেজি').firstOrNull;
+    if (maund == null || kg == null) return;
+    _unitId = maund.id;
+    _secondaryUnitId = kg.id;
+    _conversion.text = quantityInputText(store.maundKg);
   }
 
   @override

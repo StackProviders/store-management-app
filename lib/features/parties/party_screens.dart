@@ -128,6 +128,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     final l10n = context.l10n;
     final customers = _type == 'customer';
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
+    final words = partyWords(l10n, ref.watch(storeProvider));
     // Sent to one list from elsewhere (Home's "Customers owe").
     ref.listen(partiesTabTypeProvider, (_, type) {
       final index = _types.indexOf(type);
@@ -143,7 +144,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
           // the desktop has none, so the button lives up here.
           if (canCreate && context.isExpanded)
             HeaderAddButton(
-              label: customers ? l10n.addCustomer : l10n.addSupplier,
+              label: customers ? words.addCustomer : words.addSupplier,
               icon: AppIcons.personAdd,
               onPressed: () => context.push('/parties/new?type=$_type'),
             ),
@@ -158,7 +159,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
               child: PillTabBar(
                 controller: _tabs,
-                labels: [for (final type in _types) type == 'customer' ? l10n.customers : l10n.suppliers],
+                labels: [for (final type in _types) type == 'customer' ? words.customers : words.suppliers],
                 icons: [for (final type in _types) type == 'customer' ? AppIcons.people : AppIcons.store],
                 badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
               ),
@@ -230,6 +231,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     final l10n = context.l10n;
     final type = _types[index];
     final customers = type == 'customer';
+    final words = partyWords(l10n, ref.watch(storeProvider));
     final filter = _filter[index];
     final search = _search[index];
     final all = directory.value;
@@ -259,7 +261,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
         EmptyState(
           icon: clear ? AppIcons.checkCircle : AppIcons.people,
           title: none
-              ? (customers ? l10n.noCustomersYet : l10n.noSuppliersYet)
+              ? (customers ? words.noCustomersYet : words.noSuppliersYet)
               : search.isNotEmpty
                   ? l10n.noMatch
                   : clear
@@ -269,7 +271,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               ? FilledButton.icon(
                   onPressed: () => context.push('/parties/new?type=$type'),
                   icon: const Icon(AppIcons.personAdd),
-                  label: Text(customers ? l10n.addCustomer : l10n.addSupplier),
+                  label: Text(customers ? words.addCustomer : words.addSupplier),
                 )
               : null,
         ),
@@ -284,7 +286,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
             icon: filter == PartyBalanceFilter.advance ? AppIcons.wallet : (customers ? AppIcons.moneyIn : AppIcons.moneyOut),
             label: filter == PartyBalanceFilter.advance ? l10n.partyTotalAdvance : (customers ? l10n.partyTotalToCollect : l10n.partyTotalToPay),
             amount: roundMoney(shown.fold<double>(0, (sum, p) => sum + p.due.abs())),
-            caption: customers ? l10n.partyCustomersCount(shown.length) : l10n.partySuppliersCount(shown.length),
+            caption: customers ? words.customersCount(shown.length) : words.suppliersCount(shown.length),
           );
     final offset = header == null ? 0 : 1;
     return ListView.builder(
@@ -841,8 +843,8 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
             if (!(store?.isGodown ?? false)) ...[
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: 'customer', label: Text(l10n.customer)),
-                  ButtonSegment(value: 'supplier', label: Text(l10n.supplier)),
+                  ButtonSegment(value: 'customer', label: Text(partyWords(l10n, store).customer)),
+                  ButtonSegment(value: 'supplier', label: Text(partyWords(l10n, store).supplier)),
                 ],
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),

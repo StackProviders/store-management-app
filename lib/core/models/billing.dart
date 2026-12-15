@@ -10,7 +10,15 @@ import '../utils/json.dart';
 abstract final class PlanFeature {
   static const returns = 'returns';
   static const fullReports = 'fullReports';
+
+  /// The shop's logo on its memos.
   static const customBranding = 'customBranding';
+
+  /// Picking a memo design; without it the shop type's default prints.
+  static const memoTemplates = 'memoTemplates';
+
+  /// A memo's ink, logo place and language, and no "Made with" line.
+  static const memoDesign = 'memoDesign';
   static const advancedPricing = 'advancedPricing';
   static const sms = 'sms';
   static const serials = 'serials';
@@ -21,7 +29,18 @@ abstract final class PlanFeature {
   static const loans = 'loans';
   static const staff = 'staff';
   static const customRoles = 'customRoles';
+
+  /// The shop is told on the day a customer promised to pay.
   static const duePromises = 'duePromises';
+
+  /// … and the customer is texted by itself, then the shop asked.
+  static const dueAutoSms = 'dueAutoSms';
+
+  /// Low stock told within minutes; without it, once a day at night.
+  static const lowStockSoon = 'lowStockSoon';
+  static const dailyReport = 'dailyReport';
+
+  /// The weekly and monthly reports too.
   static const reportDigests = 'reportDigests';
   static const onlineStore = 'onlineStore';
   static const apiKeys = 'apiKeys';
@@ -30,8 +49,15 @@ abstract final class PlanFeature {
     returns,
     fullReports,
     customBranding,
+    memoTemplates,
     advancedPricing,
     sms,
+    duePromises,
+    lowStockSoon,
+    dailyReport,
+    memoDesign,
+    dueAutoSms,
+    reportDigests,
     serials,
     variants,
     customFields,
@@ -40,16 +66,18 @@ abstract final class PlanFeature {
     loans,
     staff,
     customRoles,
-    duePromises,
-    reportDigests,
     onlineStore,
     apiKeys,
   ];
 
+  /// Named by servers from the plan split on (NEXT_TASKS ১১). An older one
+  /// locks none of these, so neither does the app (`StoreContext.has`).
+  static const sinceSplit = {memoTemplates, memoDesign, dueAutoSms, lowStockSoon, dailyReport};
+
   /// The cheapest plan that has [feature], for "needs Business" copy when the
   /// server's 402 didn't say. Mirrors `cheapestPlanWith` on the server.
   static String cheapestPlan(String feature) => switch (feature) {
-        returns || fullReports || customBranding || advancedPricing || sms => 'basic',
+        returns || fullReports || customBranding || memoTemplates || advancedPricing || sms || duePromises || lowStockSoon || dailyReport => 'basic',
         onlineStore || apiKeys => 'pro',
         _ => 'business',
       };

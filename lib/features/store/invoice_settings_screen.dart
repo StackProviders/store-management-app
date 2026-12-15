@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart' show ifPlanAllows, planName;
 import 'memo_templates.dart';
 
 /// `GET /invoice-settings` — how this store's invoices print. The web reads
@@ -188,8 +191,11 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   Map<String, Object?> _sample(BuildContext context, InvoiceSettings settings, StoreContext? store) =>
       sampleInvoice(memoL10n(context, settings), storeName: store?.name ?? 'My Store', logo: _logo.firstOrNull, qr: settings.showVerifyQr);
 
+  /// [saved] as the store's plan prints it.
+  InvoiceSettings _printed(InvoiceSettings saved, StoreContext? store) => store?.printed(saved) ?? saved;
+
   Future<void> _pickTemplate(List<MemoTemplateChoice> choices, StoreContext? store) async {
-    final settings = _current;
+    final settings = _printed(_current, store);
     final picked = await Navigator.of(context).push<MemoTemplateChoice>(
       MaterialPageRoute(
         builder: (_) =>
@@ -200,7 +206,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   }
 
   void _preview(List<MemoTemplateChoice> choices, StoreContext? store) {
-    final settings = _current;
+    final settings = _printed(_current, store);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MemoPreviewScreen(
@@ -369,9 +375,18 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
     if (_draft == null && async.hasValue) _adopt(async.value!, store?.logo);
     final draft = _draft;
     final choices = _choices(choicesAsync, store);
+    // What the plan leaves out shows as it prints, with a lock; what was
+    // chosen before stays saved for an upgrade (NEXT_TASKS ১১).
+    final prints = draft == null ? null : _printed(draft, store);
+    bool locked(String feature) => !(store?.has(feature) ?? true);
+    Widget? lock(String feature) => locked(feature) ? Icon(AppIcons.lock, size: 18, color: context.palette.subtle) : null;
+    VoidCallback? unlessLocked(String feature, VoidCallback action) =>
+        !canEdit ? null : () => ifPlanAllows(context, ref, feature, action);
+    final ownsLogo = !locked(PlanFeature.customBranding);
+    final ownsDesign = !locked(PlanFeature.memoDesign);
     MemoTemplateChoice? chosen;
     for (final choice in choices) {
-      if (choice.key == draft?.template) chosen = choice;
+      if (choice.key == prints?.template) chosen = choice;
     }
 
     return guardPop(
@@ -404,34 +419,44 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                           SettingsRow(
                             icon: AppIcons.document,
                             title: l10n.memoDesign,
-                            subtitle: chosen?.name(bangla) ?? draft.template,
-                            onTap: canEdit ? () => _pickTemplate(choices, store) : null,
+                            subtitle: chosen?.name(bangla) ?? prints!.template,
+                            trailing: lock(PlanFeature.memoTemplates),
+                            onTap: unlessLocked(PlanFeature.memoTemplates, () => unawaited(_pickTemplate(choices, store))),
                           ),
                           SettingsRow(
                             icon: AppIcons.edit,
-                            iconColor: draft.accentColor.isEmpty ? context.palette.muted : _color(draft.accentColor),
+                            iconColor: prints!.accentColor.isEmpty ? context.palette.muted : _color(prints.accentColor),
                             title: l10n.memoInk,
-                            subtitle: draft.accentColor.isEmpty ? l10n.memoInkTemplate : draft.accentColor,
-                            onTap: canEdit ? _pickInk : null,
+                            subtitle: prints.accentColor.isEmpty ? l10n.memoInkTemplate : prints.accentColor,
+                            trailing: lock(PlanFeature.memoDesign),
+                            onTap: unlessLocked(PlanFeature.memoDesign, () => unawaited(_pickInk())),
                           ),
                           SettingsRow(
                             icon: AppIcons.language,
                             iconColor: context.status.violet,
                             title: l10n.memoLanguage,
-                            subtitle: _languageLabel(l10n, draft.language),
-                            onTap: !canEdit
-                                ? null
-                                : () async {
-                                    final picked = await pickOption<MemoLanguage>(
-                                      context,
-                                      title: l10n.memoLanguage,
-                                      options: MemoLanguage.values,
-                                      label: (language) => _languageLabel(l10n, language),
-                                      selected: draft.language,
-                                    );
-                                    if (picked != null) _edit(_current.copyWith(language: picked));
-                                  },
+                            subtitle: _languageLabel(l10n, prints.language),
+                            trailing: lock(PlanFeature.memoDesign),
+                            onTap: unlessLocked(PlanFeature.memoDesign, () async {
+                              final picked = await pickOption<MemoLanguage>(
+                                context,
+                                title: l10n.memoLanguage,
+                                options: MemoLanguage.values,
+                                label: (language) => _languageLabel(l10n, language),
+                                selected: draft.language,
+                              );
+                              if (picked != null) _edit(_current.copyWith(language: picked));
+                            }),
                           ),
+                          if (prints.madeWith case final line? when line.isNotEmpty)
+                            SettingsRow(
+                              icon: AppIcons.note,
+                              iconColor: context.palette.muted,
+                              title: l10n.memoMadeWithTitle,
+                              subtitle: line,
+                              trailing: lock(PlanFeature.memoDesign),
+                              onTap: unlessLocked(PlanFeature.memoDesign, () {}),
+                            ),
                         ],
                       ),
                       if (choicesAsync.hasError)
@@ -497,10 +522,13 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.memoShowLogo),
-                          value: draft.showLogo,
-                          onChanged: canEdit ? (on) => _edit(_current.copyWith(showLogo: on)) : null,
+                          secondary: lock(PlanFeature.customBranding),
+                          value: prints.showLogo,
+                          onChanged: !canEdit
+                              ? null
+                              : (on) => ifPlanAllows(context, ref, PlanFeature.customBranding, () => _edit(_current.copyWith(showLogo: on))),
                         ),
-                        if (draft.showLogo) ...[
+                        if (prints.showLogo && ownsLogo) ...[
                           Text(l10n.memoLogoPosition, style: context.text.labelLarge),
                           const SizedBox(height: Insets.sm),
                           SegmentedButton<MemoLogoPosition>(
@@ -509,9 +537,24 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                               ButtonSegment(value: MemoLogoPosition.center, label: Text(l10n.memoLogoCenter)),
                               ButtonSegment(value: MemoLogoPosition.right, label: Text(l10n.memoLogoRight)),
                             ],
-                            selected: {draft.logoPosition},
-                            onSelectionChanged: canEdit ? (picked) => _edit(_current.copyWith(logoPosition: picked.first)) : null,
+                            selected: {prints.logoPosition},
+                            onSelectionChanged: !canEdit
+                                ? null
+                                : (picked) => ifPlanAllows(
+                                      context,
+                                      ref,
+                                      PlanFeature.memoDesign,
+                                      () => _edit(_current.copyWith(logoPosition: picked.first)),
+                                    ),
                           ),
+                          if (!ownsDesign)
+                            Padding(
+                              padding: const EdgeInsets.only(top: Insets.xs),
+                              child: Text(
+                                l10n.featureNeedsPlan(l10n.memoLogoPosition, planName(l10n, PlanFeature.cheapestPlan(PlanFeature.memoDesign))),
+                                style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+                              ),
+                            ),
                         ],
                       ]),
                       _card(context, l10n.memoHeaderSection, [
@@ -628,8 +671,8 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
 
   /// The memo as these settings print it, redrawn as they change.
   Widget _livePreview(BuildContext context, InvoiceSettings draft, List<MemoTemplateChoice> choices, StoreContext? store) {
-    final settings = _current;
-    final template = _templateOf(draft.template, choices, store);
+    final settings = _printed(_current, store);
+    final template = _templateOf(settings.template, choices, store);
     return ColoredBox(
       color: context.palette.field,
       child: Column(

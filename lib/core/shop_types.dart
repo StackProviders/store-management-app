@@ -13,8 +13,8 @@ import 'models/billing.dart';
 // the app has pages for yet. Everything here was approved by the product
 // owner; do not add a type, module or home tile without their yes.
 
-/// The six kinds of shop. The enum name is the server's id.
-enum ShopTypeId { electronics, grocery, pharmacy, construction, clothing, other }
+/// The seven kinds of shop. The enum name is the server's id.
+enum ShopTypeId { electronics, grocery, pharmacy, construction, clothing, paddy, other }
 
 /// One kind of shop, as the setup cards and More features show it.
 @immutable
@@ -35,6 +35,7 @@ class ShopTypeDef {
         ShopTypeId.pharmacy => l10n.shopTypePharmacy,
         ShopTypeId.construction => l10n.shopTypeConstruction,
         ShopTypeId.clothing => l10n.shopTypeClothing,
+        ShopTypeId.paddy => l10n.shopTypePaddy,
         ShopTypeId.other => l10n.shopTypeOther,
       };
 
@@ -45,6 +46,7 @@ class ShopTypeDef {
         ShopTypeId.pharmacy => l10n.shopTypePharmacyExamples,
         ShopTypeId.construction => l10n.shopTypeConstructionExamples,
         ShopTypeId.clothing => l10n.shopTypeClothingExamples,
+        ShopTypeId.paddy => l10n.shopTypePaddyExamples,
         ShopTypeId.other => l10n.shopTypeOtherExamples,
       };
 }
@@ -53,10 +55,14 @@ class ShopTypeDef {
 /// (the ones approved for later steps); the app lists only these.
 @immutable
 class ModuleDef {
-  const ModuleDef(this.id, this.icon, {this.planFeature, this.group = ModuleGroup.shop});
+  const ModuleDef(this.id, this.icon, {this.planFeature, this.group = ModuleGroup.shop, this.onlyFor});
 
   final String id;
   final IconData icon;
+
+  /// The one kind of shop this module is for: no other shop is offered it.
+  /// Null for a module any shop may switch on.
+  final ShopTypeId? onlyFor;
 
   /// The plan feature it needs, when the plan decides it (API_CONTRACT §17).
   final String? planFeature;
@@ -86,6 +92,9 @@ class ModuleDef {
         'siteDue' => l10n.moduleSiteDue,
         'emi' => l10n.moduleEmi,
         'barcodeLabel' => l10n.moduleBarcodeLabel,
+        'paddyRice' => l10n.modulePaddyRice,
+        'paddyCommission' => l10n.modulePaddyCommission,
+        'paddyPercent' => l10n.modulePaddyPercent,
         _ => id,
       };
 
@@ -113,6 +122,9 @@ class ModuleDef {
         'siteDue' => l10n.moduleSiteDueDesc,
         'emi' => l10n.moduleEmiDesc,
         'barcodeLabel' => l10n.moduleBarcodeLabelDesc,
+        'paddyRice' => l10n.modulePaddyRiceDesc,
+        'paddyCommission' => l10n.modulePaddyCommissionDesc,
+        'paddyPercent' => l10n.modulePaddyPercentDesc,
         _ => '',
       };
 }
@@ -128,6 +140,8 @@ abstract final class ShopCatalog {
     ShopTypeDef(ShopTypeId.pharmacy, AppIcons.pill, Color(0xFF0F7C82), homeTiles: ['expiry', 'generic']),
     ShopTypeDef(ShopTypeId.construction, AppIcons.bricks, Color(0xFF7A5A3A), homeTiles: ['dailyPrice', 'challan']),
     ShopTypeDef(ShopTypeId.clothing, AppIcons.shirt, Color(0xFF8E3B78), homeTiles: ['variants', 'returns']),
+    // Paddy and rice trading (NEXT_TASKS ১৭): sells by the truck, at the day's rate.
+    ShopTypeDef(ShopTypeId.paddy, AppIcons.grains, Color(0xFF8A6D1B), homeTiles: ['paddyTruck', 'dailyPrice']),
     ShopTypeDef(ShopTypeId.other, AppIcons.store, Color(0xFFB07A00), homeTiles: ['expense', 'report']),
   ];
 
@@ -158,7 +172,14 @@ abstract final class ShopCatalog {
     ModuleDef('siteDue', AppIcons.place),
     ModuleDef('emi', AppIcons.calendar),
     ModuleDef('barcodeLabel', AppIcons.barcode),
+    // The paddy shop's extras (NEXT_TASKS ১৭): off until its owner switches one on.
+    ModuleDef('paddyRice', AppIcons.grains, onlyFor: ShopTypeId.paddy),
+    ModuleDef('paddyCommission', AppIcons.cash, onlyFor: ShopTypeId.paddy),
+    ModuleDef('paddyPercent', AppIcons.scales, onlyFor: ShopTypeId.paddy),
   ];
+
+  /// The modules a shop of [type] is offered, in More features' order.
+  static List<ModuleDef> modulesFor(ShopTypeId? type) => [for (final m in modules) if (m.onlyFor == null || m.onlyFor == type) m];
 
   static ShopTypeDef type(ShopTypeId id) => types.firstWhere((t) => t.id == id);
 
