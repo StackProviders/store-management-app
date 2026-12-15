@@ -63,6 +63,7 @@ void main() {
     return router;
   }
 
+  Finder other(String label) => find.descendant(of: find.byType(InfoPill), matching: find.text(label));
   Finder side(String label) => find.descendant(of: find.byType(PillSegments<String>), matching: find.text(label));
 
   testWidgets('a purchase opens on suppliers, and one tap shows the customers', (tester) async {
@@ -72,15 +73,17 @@ void main() {
     expect(asked.last, 'supplier');
     expect(find.text('Green Mill'), findsOneWidget);
 
-    await tester.tap(side('Customer'));
+    await tester.tap(other('Customer'));
     await settleApp(tester);
     expect(asked.last, 'customer');
+    // The title says whose list it is now, and the button offers the other.
+    expect(other('Supplier'), findsOneWidget);
     expect(find.text('Green Mill'), findsNothing);
     await tester.tap(find.text('Karim'));
     await settleApp(tester);
     // On the bill, as any supplier would be.
     expect(find.text('Karim'), findsOneWidget);
-    expect(find.byType(PillSegments<String>), findsNothing);
+    expect(other('Supplier'), findsNothing);
   });
 
   testWidgets('a paddy shop, set the other way round, buys from customers first', (tester) async {
@@ -95,7 +98,7 @@ void main() {
     await tester.tap(find.text('Tap to choose a customer'));
     await settleApp(tester);
     expect(asked.last, 'customer');
-    await tester.tap(side('Supplier'));
+    await tester.tap(other('Supplier'));
     await settleApp(tester);
     expect(find.text('Green Mill'), findsOneWidget);
   });

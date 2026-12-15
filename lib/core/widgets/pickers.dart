@@ -22,8 +22,8 @@ import 'scanner.dart';
 
 /// Search parties on the server; optional "add new" that returns the created party.
 ///
-/// With [either] a switch at the top goes between customers and suppliers,
-/// starting on [type]: a shop buys from its customers too, and sells to its
+/// With [either] a small button beside the title goes between customers and
+/// suppliers, starting on [type]: a shop buys from its customers too, and sells to its
 /// suppliers (NEXT_TASKS ৩২).
 Future<Party?> pickParty(BuildContext context, {String? type, String? title, bool either = false}) {
   return showModalBottomSheet<Party>(
@@ -52,23 +52,32 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
   Widget build(BuildContext context) {
     final api = ref.read(apiClientProvider);
     final canCreate = ref.watch(storeProvider)?.can('parties', 'create') ?? false;
+    final supplier = _type == 'supplier';
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
           child: Row(
             children: [
-              Expanded(
-                child: widget.either
-                    ? PillSegments<String>(
-                        expand: true,
-                        segments: [('customer', context.l10n.customer), ('supplier', context.l10n.supplier)],
-                        selected: _type ?? 'customer',
-                        onChanged: (type) => setState(() => _type = type),
-                      )
-                    : Text(widget.title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              // Whose list this is, and beside it, small, the way to the other.
+              Flexible(
+                child: Text(
+                  !widget.either ? widget.title : (supplier ? context.l10n.supplier : context.l10n.customer),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
-              if (widget.either) const SizedBox(width: Insets.sm),
+              if (widget.either) ...[
+                const SizedBox(width: Insets.sm),
+                InfoPill(
+                  icon: AppIcons.swap,
+                  label: supplier ? context.l10n.customer : context.l10n.supplier,
+                  color: context.colors.primary,
+                  onTap: () => setState(() => _type = supplier ? 'customer' : 'supplier'),
+                ),
+              ],
+              const Spacer(),
               if (canCreate)
                 TextButton.icon(
                   onPressed: () async {
