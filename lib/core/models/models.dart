@@ -1166,6 +1166,7 @@ class Item {
     this.description,
     this.genericName,
     this.shelf,
+    this.emiAllowed = false,
     this.customFields,
     this.openingStock = 0,
     this.categories = const [],
@@ -1217,6 +1218,10 @@ class Item {
 
   /// Where it sits, "A-3" (ঠ৪): shown beside the name.
   final String? shelf;
+
+  /// Sold on installments too (NEXT_TASKS ১৮): the till offers them when the
+  /// bill has one.
+  final bool emiAllowed;
   final Json? customFields;
   final Qty openingStock;
   final List<Category> categories;
@@ -1371,6 +1376,7 @@ class Item {
       description: json.strOrNull('description'),
       genericName: json.strOrNull('genericName'),
       shelf: json.strOrNull('shelf'),
+      emiAllowed: json.boolean('emiAllowed'),
       customFields: json.objOrNull('customFields'),
       openingStock: json.qty('openingStock'),
       categories: json.objList('categories').map(Category.fromJson).toList(),
@@ -1412,6 +1418,7 @@ class Item {
         'description': description,
         'genericName': genericName,
         'shelf': shelf,
+        'emiAllowed': emiAllowed,
         'customFields': customFields,
         'variantFields': variantFields,
         'variants': variants.map((v) => v.toJson()).toList(),

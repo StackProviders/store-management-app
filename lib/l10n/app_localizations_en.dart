@@ -9260,7 +9260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleEmiDesc =>
-      'Sell on monthly installments: down payment, months, service charge, late ones first.';
+      'Sell on daily, weekly or monthly installments: down payment, extra price, reminders, late ones first.';
 
   @override
   String get moduleBarcodeLabel => 'Barcode labels';
@@ -9337,7 +9337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downPayment => 'Down payment';
 
   @override
-  String get installmentMonths => 'Months';
+  String get installmentMonths => 'How many installments';
 
   @override
   String firstInstallment(String date) {
@@ -9345,11 +9345,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get serviceChargeOptional => 'Service charge (optional)';
+  String get serviceChargeOptional => 'Extra on installments (optional)';
 
   @override
   String installmentPreview(String months, String monthly, String total) {
-    return '$months × $monthly (total $total)';
+    return '$months installments × $monthly = $total';
   }
 
   @override
@@ -10066,4 +10066,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buySms => 'Buy SMS';
+
+  @override
+  String get installmentSwitch => 'On installments';
+
+  @override
+  String get installmentSwitchHelp => 'The rest is paid a part at a time';
+
+  @override
+  String installmentLineMore(
+    String count,
+    String each,
+    String total,
+    String extra,
+  ) {
+    return '$count installments × $each = $total ($extra more than cash)';
+  }
+
+  @override
+  String installmentCountRange(String max) {
+    return 'Between 1 and $max installments';
+  }
+
+  @override
+  String get itemEmiAllowed => 'Can be sold on installments';
+
+  @override
+  String get itemEmiAllowedHelp => 'Installments are offered when you sell it';
 }

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/core/installment_terms.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/invoice_pdf.dart' show InvoiceFormat;
 import 'package:store_management_app/features/items/barcode_labels.dart';

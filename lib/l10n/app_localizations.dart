@@ -15263,7 +15263,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleEmiDesc.
   ///
   /// In en, this message translates to:
-  /// **'Sell on monthly installments: down payment, months, service charge, late ones first.'**
+  /// **'Sell on daily, weekly or monthly installments: down payment, extra price, reminders, late ones first.'**
   String get moduleEmiDesc;
 
   /// No description provided for @moduleBarcodeLabel.
@@ -15407,7 +15407,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentMonths.
   ///
   /// In en, this message translates to:
-  /// **'Months'**
+  /// **'How many installments'**
   String get installmentMonths;
 
   /// No description provided for @firstInstallment.
@@ -15419,13 +15419,13 @@ abstract class AppLocalizations {
   /// No description provided for @serviceChargeOptional.
   ///
   /// In en, this message translates to:
-  /// **'Service charge (optional)'**
+  /// **'Extra on installments (optional)'**
   String get serviceChargeOptional;
 
   /// No description provided for @installmentPreview.
   ///
   /// In en, this message translates to:
-  /// **'{months} × {monthly} (total {total})'**
+  /// **'{months} installments × {monthly} = {total}'**
   String installmentPreview(String months, String monthly, String total);
 
   /// No description provided for @startInstallments.
@@ -16693,6 +16693,47 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy SMS'**
   String get buySms;
+
+  /// No description provided for @installmentSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'On installments'**
+  String get installmentSwitch;
+
+  /// No description provided for @installmentSwitchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest is paid a part at a time'**
+  String get installmentSwitchHelp;
+
+  /// No description provided for @installmentLineMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installments × {each} = {total} ({extra} more than cash)'**
+  String installmentLineMore(
+    String count,
+    String each,
+    String total,
+    String extra,
+  );
+
+  /// No description provided for @installmentCountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 1 and {max} installments'**
+  String installmentCountRange(String max);
+
+  /// No description provided for @itemEmiAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be sold on installments'**
+  String get itemEmiAllowed;
+
+  /// No description provided for @itemEmiAllowedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments are offered when you sell it'**
+  String get itemEmiAllowedHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -9036,7 +9036,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get moduleEmiDesc =>
-      'মাসিক কিস্তিতে বিক্রি: ডাউন পেমেন্ট, মাস, সার্ভিস চার্জ, বাকি পড়াগুলো আগে।';
+      'দৈনিক, সাপ্তাহিক বা মাসিক কিস্তিতে বিক্রি: ডাউন পেমেন্ট, বাড়তি দাম, মনে করানো, বাকি পড়াগুলো আগে।';
 
   @override
   String get moduleBarcodeLabel => 'বারকোড লেবেল';
@@ -9113,7 +9113,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get downPayment => 'ডাউন পেমেন্ট';
 
   @override
-  String get installmentMonths => 'কত মাস';
+  String get installmentMonths => 'কয় কিস্তি';
 
   @override
   String firstInstallment(String date) {
@@ -9121,11 +9121,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get serviceChargeOptional => 'সার্ভিস চার্জ (ইচ্ছামতো)';
+  String get serviceChargeOptional => 'কিস্তিতে বাড়তি (ইচ্ছামতো)';
 
   @override
   String installmentPreview(String months, String monthly, String total) {
-    return '$months মাস × $monthly (মোট $total)';
+    return '$months কিস্তি × $monthly = $total';
   }
 
   @override
@@ -9835,4 +9835,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get buySms => 'SMS কিনুন';
+
+  @override
+  String get installmentSwitch => 'কিস্তিতে';
+
+  @override
+  String get installmentSwitchHelp => 'বাকিটা ভাগ ভাগ করে দেবে';
+
+  @override
+  String installmentLineMore(
+    String count,
+    String each,
+    String total,
+    String extra,
+  ) {
+    return '$count কিস্তি × $each = $total (নগদের চেয়ে $extra বেশি)';
+  }
+
+  @override
+  String installmentCountRange(String max) {
+    return '১ থেকে $max-এর মধ্যে দিন';
+  }
+
+  @override
+  String get itemEmiAllowed => 'কিস্তিতে বেচা যায়';
+
+  @override
+  String get itemEmiAllowedHelp => 'বিক্রির সময় কিস্তির সুইচ আসবে';
 }
