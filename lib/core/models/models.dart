@@ -827,10 +827,21 @@ class StoreContext {
     this.shopProfile,
     this.modules,
     this.partySettings,
+    this.paddyMaundKg,
   });
 
   final String id;
   final String name;
+
+  /// A paddy and rice shop (docs/SHOP_TYPES.md): farmers and mills, weights
+  /// in maunds and kilos, sales by the truck. Every paddy page and field
+  /// shows only while this is true.
+  bool get isPaddy => shopProfile?.type == ShopTypeId.paddy;
+
+  /// Kilos in this paddy shop's maund (API_CONTRACT 3.7); null in any other
+  /// shop. Read it through [maundKg].
+  final double? paddyMaundKg;
+  double get maundKg => paddyMaundKg ?? 40;
 
   /// The fields customers and suppliers carry beyond name and phone
   /// (API_CONTRACT 3.4). Null from a server that predates them, where the
@@ -946,6 +957,7 @@ class StoreContext {
       shopProfile: ShopProfile.fromJson(json['shopProfile']),
       modules: json['modules'] is List ? {for (final m in json['modules'] as List) m.toString()} : null,
       partySettings: json.objOrNull('partySettings') == null ? null : PartySettings.fromJson(json.obj('partySettings')),
+      paddyMaundKg: json.objOrNull('paddy') == null ? null : json.obj('paddy').qty('maundKg', 40),
     );
   }
 

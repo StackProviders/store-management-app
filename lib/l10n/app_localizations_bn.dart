@@ -9795,4 +9795,108 @@ class AppLocalizationsBn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'ক্রয় করুন ($countটি পণ্য)';
   }
+
+  @override
+  String get shopTypePaddy => 'ধান-চাল';
+
+  @override
+  String get shopTypePaddyExamples => 'কৃষকের ধান কেনা, মিলে বিক্রি';
+
+  @override
+  String get modulePaddyRice => 'চালও কেনা-বেচা';
+
+  @override
+  String get modulePaddyRiceDesc =>
+      'ধানের সাথে চালের জাতও রাখুন। রেডিমেড তালিকায় চালও আসবে।';
+
+  @override
+  String get modulePaddyCommission => 'দালালি কমিশন';
+
+  @override
+  String get modulePaddyCommissionDesc =>
+      'ট্রাকে বিক্রির সময় মণ প্রতি দালাল বা আড়তের কমিশন লিখুন। ওই ট্রাকের লাভ থেকে বাদ যাবে।';
+
+  @override
+  String get modulePaddyPercent => 'শতাংশে কাটতি';
+
+  @override
+  String get modulePaddyPercentDesc =>
+      'কেনার সময় মণ প্রতি কেজির পাশাপাশি শতাংশ হিসেবেও ওজন বাদ দিন।';
+
+  @override
+  String get paddyFarmer => 'কৃষক';
+
+  @override
+  String get paddyFarmers => 'কৃষক';
+
+  @override
+  String get paddyMill => 'মিল/পার্টি';
+
+  @override
+  String get paddyMills => 'মিল/পার্টি';
+
+  @override
+  String get paddyAddFarmer => 'কৃষক যোগ করুন';
+
+  @override
+  String get paddyAddMill => 'মিল/পার্টি যোগ করুন';
+
+  @override
+  String get paddyChooseFarmer => 'কৃষক বেছে নিন';
+
+  @override
+  String get paddyChooseMill => 'মিল/পার্টি বেছে নিন';
+
+  @override
+  String get paddyNoFarmersYet => 'এখনো কোনো কৃষক নেই';
+
+  @override
+  String get paddyNoMillsYet => 'এখনো কোনো মিল/পার্টি নেই';
+
+  @override
+  String paddyFarmersCount(String count) {
+    return '$count জন কৃষক';
+  }
+
+  @override
+  String paddyMillsCount(String count) {
+    return '$countটি মিল/পার্টি';
+  }
+
+  @override
+  String get paddyMaund => 'মণ';
+
+  @override
+  String get paddyKg => 'কেজি';
+
+  @override
+  String get paddyTon => 'টন';
+
+  @override
+  String paddyMaundKg(String maunds, String kg) {
+    return '$maunds মণ $kg কেজি';
+  }
+
+  @override
+  String paddyMaundsOnly(String maunds) {
+    return '$maunds মণ';
+  }
+
+  @override
+  String paddyKgOnly(String kg) {
+    return '$kg কেজি';
+  }
+
+  @override
+  String get paddyMaundSetting => 'এক মণ';
+
+  @override
+  String get paddyMaundSettingHelp =>
+      'আপনার এলাকায় এক মণে কত কেজি। দর মণ হিসেবে, স্টক কেজিতে থাকে।';
+
+  @override
+  String get paddyMaundSaved => 'মণের হিসাব সেভ হয়েছে';
+
+  @override
+  String get paddyMaundInvalid => '১ থেকে ১০০ এর মধ্যে লিখুন';
 }

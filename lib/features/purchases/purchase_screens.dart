@@ -12,6 +12,7 @@ import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/party_labels.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
@@ -612,7 +613,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   }
 
   Future<void> _pickSupplier() async {
-    final party = await pickParty(context, type: 'supplier', title: context.l10n.supplier);
+    final party = await pickParty(context, type: 'supplier', title: partyWords(context.l10n, ref.read(storeProvider)).supplier);
     if (party != null && mounted) setState(() => _supplier = party);
   }
 
@@ -972,7 +973,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       child: Column(children: [
         ListTile(
           leading: AppAvatar(label: supplier?.name ?? l10n.supplier, icon: supplier == null ? AppIcons.purchase : null, size: 44),
-          title: Text(supplier?.name ?? l10n.chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(supplier?.name ?? partyWords(l10n, ref.watch(storeProvider)).chooseSupplier, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: supplier == null
               ? Text(l10n.purchaseSupplierHint)
               : supplier.phone == null

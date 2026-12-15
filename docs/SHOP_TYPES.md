@@ -6,8 +6,9 @@ the plan page (StockDesk rounds 1–3, and My Store answers খ৫, খ৬, খ�
 
 ## The rule
 
-A store is one of six kinds of shop: electronics & mobile, grocery, pharmacy,
-rod & cement, clothes & shoes, other. Each kind comes with a preset of
+A store is one of seven kinds of shop: electronics & mobile, grocery, pharmacy,
+rod & cement, clothes & shoes, paddy & rice (its own section below), other.
+Each kind comes with a preset of
 **modules** (feature blocks). The owner switches any module on or off in
 **More → আরও ফিচার**.
 
@@ -24,7 +25,7 @@ a page can be used.
 | Colour/size (`variants`) | electronics, clothing | variant stock in the item form |
 | Photo search (`photoSearch`) | electronics, clothing | camera buttons (Items, POS, pickers, price checker) |
 | MRP (`mrp`), Wholesale (`wholesale`) | pharmacy, grocery / grocery, rod & cement | item form prices |
-| Two units (`dualUnit`) | pharmacy, grocery, rod & cement | second unit in the item form |
+| Two units (`dualUnit`) | pharmacy, grocery, rod & cement, paddy & rice | second unit in the item form |
 | Shop loans (`shopLoan`), Salary & leave (`salary`) | nobody | More menu |
 | Online orders, API keys, Detailed permissions | nobody ("for bigger shops") | More menu, store settings, roles |
 
@@ -58,3 +59,30 @@ Then the latest memos. Charts and the month's figures are in Reports (হিস�
 
 The app offers মালিক (owner) and কর্মচারী (seller). Manager and viewer, and the
 Roles & permissions page, appear once "Detailed permissions" is on.
+
+## The paddy and rice shop ("ধান-চাল", NEXT_TASKS ১৭)
+
+The seventh type, for a trader who buys paddy from farmers and sells it to
+mills by the truck. It is an add-on: every page, field and word below shows
+only while `StoreContext.isPaddy` (the type is `paddy`), and the other six
+types are exactly as they were. The server decides every weight and amount
+(`../store-management/lib/paddy.ts`, API_CONTRACT 3.7); the app's
+`lib/features/paddy/paddy_math.dart` is the same sums as a preview.
+
+- **Words.** The people it buys from are কৃষক (farmers; suppliers and
+  purchases underneath) and the people it sells to are মিল/পার্টি (mills;
+  customers and sales underneath): `partyWords()` in
+  `lib/core/party_labels.dart`. Nothing else about a party changes.
+- **Units.** Stock is kept in kg and prices are said per maund. A variety is
+  a product with two units, মণ over কেজি; the shop's maund is 40 kg until its
+  owner changes it in More features (`StoreContext.maundKg`). A weight reads
+  the way traders say it: 65 kg is "১ মণ ২৫ কেজি" (`formatMaunds`).
+- **On from the start:** two units and today's price. **Off:** serial/IMEI,
+  warranty, colour/size, photo search, MRP, barcode labels, installments,
+  like any module the type's preset leaves out.
+- **Its own switches**, off until the owner turns one on, and offered to no
+  other type (`ModuleDef.onlyFor`): চালও কেনা-বেচা (`paddyRice`: the
+  ready-made list offers rice too), দালালি কমিশন (`paddyCommission`),
+  শতাংশে কাটতি (`paddyPercent`).
+- **Items.** The ready-made list is the paddy varieties (মিনিকেট, ব্রি-২৮,
+  ব্রি-২৯, স্বর্ণা, …). A new product starts as মণ over কেজি.

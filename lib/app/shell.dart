@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/models/models.dart';
+import '../core/party_labels.dart';
 import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
@@ -208,8 +209,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       _homeBranch || _salesBranch when can('sales') => (label: l10n.qaNewSale, onPressed: () => open('/pos')),
       // A godown keeps suppliers only (plan step 5খ, ঝ১৩).
       _partiesBranch when can('parties') => switch ((store?.isGodown ?? false) ? 'supplier' : ref.watch(partiesTabTypeProvider)) {
-          'supplier' => (label: l10n.addSupplier, onPressed: () => open('/parties/new?type=supplier')),
-          _ => (label: l10n.addCustomer, onPressed: () => open('/parties/new?type=customer')),
+          'supplier' => (label: partyWords(l10n, store).addSupplier, onPressed: () => open('/parties/new?type=supplier')),
+          _ => (label: partyWords(l10n, store).addCustomer, onPressed: () => open('/parties/new?type=customer')),
         },
       _itemsBranch when can('items') => (label: l10n.qaAddItem, onPressed: () => open('/items/new')),
       _ => null,

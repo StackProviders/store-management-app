@@ -16621,6 +16621,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy these items ({count})'**
   String buyShortItems(String count);
+
+  /// No description provided for @shopTypePaddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddy & rice'**
+  String get shopTypePaddy;
+
+  /// No description provided for @shopTypePaddyExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy paddy from farmers, sell to mills'**
+  String get shopTypePaddyExamples;
+
+  /// No description provided for @modulePaddyRice.
+  ///
+  /// In en, this message translates to:
+  /// **'Rice too'**
+  String get modulePaddyRice;
+
+  /// No description provided for @modulePaddyRiceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep rice varieties beside the paddy. The ready-made list offers rice as well.'**
+  String get modulePaddyRiceDesc;
+
+  /// No description provided for @modulePaddyCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Broker commission'**
+  String get modulePaddyCommission;
+
+  /// No description provided for @modulePaddyCommissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.'**
+  String get modulePaddyCommissionDesc;
+
+  /// No description provided for @modulePaddyPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut by percent'**
+  String get modulePaddyPercent;
+
+  /// No description provided for @modulePaddyPercentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When buying, take a percentage off the weight as well as kilos per maund.'**
+  String get modulePaddyPercentDesc;
+
+  /// No description provided for @paddyFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get paddyFarmer;
+
+  /// No description provided for @paddyFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers'**
+  String get paddyFarmers;
+
+  /// No description provided for @paddyMill.
+  ///
+  /// In en, this message translates to:
+  /// **'Mill / party'**
+  String get paddyMill;
+
+  /// No description provided for @paddyMills.
+  ///
+  /// In en, this message translates to:
+  /// **'Mills / parties'**
+  String get paddyMills;
+
+  /// No description provided for @paddyAddFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add farmer'**
+  String get paddyAddFarmer;
+
+  /// No description provided for @paddyAddMill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add mill / party'**
+  String get paddyAddMill;
+
+  /// No description provided for @paddyChooseFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose farmer'**
+  String get paddyChooseFarmer;
+
+  /// No description provided for @paddyChooseMill.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose mill / party'**
+  String get paddyChooseMill;
+
+  /// No description provided for @paddyNoFarmersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmers yet'**
+  String get paddyNoFarmersYet;
+
+  /// No description provided for @paddyNoMillsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No mills or parties yet'**
+  String get paddyNoMillsYet;
+
+  /// No description provided for @paddyFarmersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} farmers'**
+  String paddyFarmersCount(String count);
+
+  /// No description provided for @paddyMillsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mills / parties'**
+  String paddyMillsCount(String count);
+
+  /// No description provided for @paddyMaund.
+  ///
+  /// In en, this message translates to:
+  /// **'maund'**
+  String get paddyMaund;
+
+  /// No description provided for @paddyKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get paddyKg;
+
+  /// No description provided for @paddyTon.
+  ///
+  /// In en, this message translates to:
+  /// **'ton'**
+  String get paddyTon;
+
+  /// No description provided for @paddyMaundKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{maunds} maund {kg} kg'**
+  String paddyMaundKg(String maunds, String kg);
+
+  /// No description provided for @paddyMaundsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{maunds} maund'**
+  String paddyMaundsOnly(String maunds);
+
+  /// No description provided for @paddyKgOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String paddyKgOnly(String kg);
+
+  /// No description provided for @paddyMaundSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'One maund'**
+  String get paddyMaundSetting;
+
+  /// No description provided for @paddyMaundSettingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.'**
+  String get paddyMaundSettingHelp;
+
+  /// No description provided for @paddyMaundSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Maund saved'**
+  String get paddyMaundSaved;
+
+  /// No description provided for @paddyMaundInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a number from 1 to 100'**
+  String get paddyMaundInvalid;
 }
 
 class _AppLocalizationsDelegate

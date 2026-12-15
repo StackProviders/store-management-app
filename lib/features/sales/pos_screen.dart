@@ -907,7 +907,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _pickCustomer() async {
-    final party = await pickParty(context, type: 'customer', title: context.l10n.customer);
+    final party = await pickParty(context, type: 'customer', title: partyWords(context.l10n, ref.read(storeProvider)).customer);
     if (party != null) {
       setState(() {
         _party = party;

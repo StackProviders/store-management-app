@@ -10026,4 +10026,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'Buy these items ($count)';
   }
+
+  @override
+  String get shopTypePaddy => 'Paddy & rice';
+
+  @override
+  String get shopTypePaddyExamples => 'Buy paddy from farmers, sell to mills';
+
+  @override
+  String get modulePaddyRice => 'Rice too';
+
+  @override
+  String get modulePaddyRiceDesc =>
+      'Keep rice varieties beside the paddy. The ready-made list offers rice as well.';
+
+  @override
+  String get modulePaddyCommission => 'Broker commission';
+
+  @override
+  String get modulePaddyCommissionDesc =>
+      'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.';
+
+  @override
+  String get modulePaddyPercent => 'Cut by percent';
+
+  @override
+  String get modulePaddyPercentDesc =>
+      'When buying, take a percentage off the weight as well as kilos per maund.';
+
+  @override
+  String get paddyFarmer => 'Farmer';
+
+  @override
+  String get paddyFarmers => 'Farmers';
+
+  @override
+  String get paddyMill => 'Mill / party';
+
+  @override
+  String get paddyMills => 'Mills / parties';
+
+  @override
+  String get paddyAddFarmer => 'Add farmer';
+
+  @override
+  String get paddyAddMill => 'Add mill / party';
+
+  @override
+  String get paddyChooseFarmer => 'Choose farmer';
+
+  @override
+  String get paddyChooseMill => 'Choose mill / party';
+
+  @override
+  String get paddyNoFarmersYet => 'No farmers yet';
+
+  @override
+  String get paddyNoMillsYet => 'No mills or parties yet';
+
+  @override
+  String paddyFarmersCount(String count) {
+    return '$count farmers';
+  }
+
+  @override
+  String paddyMillsCount(String count) {
+    return '$count mills / parties';
+  }
+
+  @override
+  String get paddyMaund => 'maund';
+
+  @override
+  String get paddyKg => 'kg';
+
+  @override
+  String get paddyTon => 'ton';
+
+  @override
+  String paddyMaundKg(String maunds, String kg) {
+    return '$maunds maund $kg kg';
+  }
+
+  @override
+  String paddyMaundsOnly(String maunds) {
+    return '$maunds maund';
+  }
+
+  @override
+  String paddyKgOnly(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String get paddyMaundSetting => 'One maund';
+
+  @override
+  String get paddyMaundSettingHelp =>
+      'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.';
+
+  @override
+  String get paddyMaundSaved => 'Maund saved';
+
+  @override
+  String get paddyMaundInvalid => 'Type a number from 1 to 100';
 }
