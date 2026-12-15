@@ -5274,7 +5274,7 @@
       "left": {"type": "String"}
     }
   },
-  "errNotEnoughAdvance": "Only {amount} of the customer's advance can be used now. Try again.",
+  "errNotEnoughAdvance": "Only {amount} of the advance can be used now. Try again.",
   "@errNotEnoughAdvance": {
     "placeholders": {
       "amount": {"type": "String"}
@@ -5376,5 +5376,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "advanceGoesBack": "{amount} paid from the advance goes back to the advance.",
+  "@advanceGoesBack": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "paidFromAdvanceLabel": "Paid from the advance"
 }

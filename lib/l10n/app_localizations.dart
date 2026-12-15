@@ -16091,7 +16091,7 @@ abstract class AppLocalizations {
   /// No description provided for @errNotEnoughAdvance.
   ///
   /// In en, this message translates to:
-  /// **'Only {amount} of the customer\'s advance can be used now. Try again.'**
+  /// **'Only {amount} of the advance can be used now. Try again.'**
   String errNotEnoughAdvance(String amount);
 
   /// No description provided for @goodNoon.
@@ -16621,6 +16621,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy these items ({count})'**
   String buyShortItems(String count);
+
+  /// No description provided for @advanceGoesBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid from the advance goes back to the advance.'**
+  String advanceGoesBack(String amount);
+
+  /// No description provided for @paidFromAdvanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from the advance'**
+  String get paidFromAdvanceLabel;
 }
 
 class _AppLocalizationsDelegate

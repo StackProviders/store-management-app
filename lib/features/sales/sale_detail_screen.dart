@@ -523,6 +523,7 @@ class _SaleBody extends ConsumerWidget {
                   ),
                 ),
             KeyValueRow(l10n.method, paymentMethodLabel(sale.paymentMethod)),
+            if (sale.paidFromAdvance > 0 && !sale.isCancelled) KeyValueRow(l10n.paidFromAdvanceLabel, formatMoney(sale.paidFromAdvance)),
             // What became of the money taken when it was cancelled (4গ).
             if (sale.isCancelled && (sale.cancelRefund ?? 0) > 0)
               KeyValueRow(l10n.cancelPaidBack, '${formatMoney(sale.cancelRefund!)} · ${paymentMethodLabel(sale.cancelRefundMethod)}'),

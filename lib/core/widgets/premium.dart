@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../app/theme.dart';
+import '../../l10n/l10n.dart';
 import '../utils/money.dart';
 
 /// Building blocks of the app's look (docs/UI_UX.md §2): tactile press
@@ -1132,4 +1133,38 @@ class CheckoutNote extends StatelessWidget {
           Expanded(child: Text(text, style: context.text.labelLarge?.copyWith(color: color))),
         ]),
       );
+}
+
+/// "Pay this bill from the advance" (NEXT_TASKS ০খ): what the customer paid
+/// ahead, and once switched on, what comes off it and what stays.
+class AdvanceCard extends StatelessWidget {
+  const AdvanceCard({super.key, required this.held, required this.used, required this.on, required this.onChanged});
+  final Money held;
+  final Money used;
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tone = context.status.success;
+    return Material(
+      color: tone.withValues(alpha: 0.08),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.md),
+        side: BorderSide(color: tone.withValues(alpha: 0.35)),
+      ),
+      child: SwitchListTile.adaptive(
+        value: on,
+        onChanged: onChanged,
+        secondary: Icon(AppIcons.wallet, color: tone),
+        title: Text(l10n.payFromAdvance, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        subtitle: Text(
+          on ? l10n.fromAdvanceHelp(formatMoney(used), formatMoney(roundMoney(held - used))) : l10n.advanceAvailable(formatMoney(held)),
+          style: context.text.bodySmall,
+        ),
+      ),
+    );
+  }
 }
