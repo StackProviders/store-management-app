@@ -441,43 +441,40 @@ class ItemTile extends StatelessWidget {
         : item.isLowStock
             ? context.status.warning
             : context.status.success;
+    // None for most services: their name and charge are all there is.
+    final facts = [
+      if (item.tracksStock)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
+          const SizedBox(width: 5),
+          // A long unit name (or large text) shortens rather than
+          // spilling out of the row (docs/UI_UX.md §7).
+          Flexible(
+            child: Text(
+              item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock(stockAmount(item, item.currentStock)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ]),
+      if (showAlertLevel && item.tracksStock && item.minStockAlert > 0)
+        Text(context.l10n.alertAt(stockAmount(item, item.minStockAlert)), style: context.text.bodySmall),
+      if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
+      // One serial per unit: says at a glance why this row answers the
+      // Tracking filter, and that its stock moves serial by serial.
+      if (item.serialNoTracking)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(AppIcons.qrCode, size: 13, color: context.palette.muted),
+          const SizedBox(width: 3),
+          Text(context.l10n.serialTag, style: context.text.bodySmall),
+        ]),
+      if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)), style: context.text.bodySmall),
+    ];
     final row = AppListRow(
       leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 50),
       title: HighlightText(item.name, query: highlight, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Wrap(
-        spacing: Insets.sm,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (item.tracksStock)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 7, height: 7, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
-              const SizedBox(width: 5),
-              // A long unit name (or large text) shortens rather than
-              // spilling out of the row (docs/UI_UX.md §7).
-              Flexible(
-                child: Text(
-                  item.isOutOfStock ? statusLabel('out') : context.l10n.quantityInStock(stockAmount(item, item.currentStock)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? stockColor : null, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ]),
-          if (showAlertLevel && item.tracksStock && item.minStockAlert > 0)
-            Text(context.l10n.alertAt(stockAmount(item, item.minStockAlert)), style: context.text.bodySmall),
-          if (item.itemCode != null) HighlightText(item.itemCode!, query: highlight, style: context.text.bodySmall),
-          // One serial per unit: says at a glance why this row answers the
-          // Tracking filter, and that its stock moves serial by serial.
-          if (item.serialNoTracking)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(AppIcons.qrCode, size: 13, color: context.palette.muted),
-              const SizedBox(width: 3),
-              Text(context.l10n.serialTag, style: context.text.bodySmall),
-            ]),
-          if (showCost && item.purchasePrice != null) Text(context.l10n.costAmount(formatItemPrice(item, item.purchasePrice!)), style: context.text.bodySmall),
-        ],
-      ),
+      subtitle: facts.isEmpty ? null : Wrap(spacing: Insets.sm, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: facts),
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,

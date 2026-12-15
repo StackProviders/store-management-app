@@ -1405,6 +1405,10 @@ class Item {
   factory Item.fromJson(Json json) {
     final unitJson = json.objOrNull('unit');
     final secondaryJson = json.objOrNull('secondaryUnit');
+    // A service is counted in no unit ("৳10 per strip" of a repair) and
+    // nothing is bought for it. The server still has what an old one was
+    // given; the app does not show or send it.
+    final service = json.str('type') == 'service';
     return Item(
       id: json.str('id'),
       name: json.str('name'),
@@ -1416,19 +1420,19 @@ class Item {
       minWholesaleQty: json.qty('minWholesaleQty'),
       mrp: json.money('mrp'),
       maxSalePrice: json.money('maxSalePrice'),
-      // Nothing is bought for a service: no cost, rather than "cost ৳0".
-      purchasePrice: json.str('type') == 'service' && json.money('purchasePrice') == 0 ? null : json.moneyOrNull('purchasePrice'),
+      // No cost, rather than "cost ৳0".
+      purchasePrice: service && json.money('purchasePrice') == 0 ? null : json.moneyOrNull('purchasePrice'),
       maxPurchasePrice: json.moneyOrNull('maxPurchasePrice'),
       currentStock: json.qty('currentStock'),
       minStockAlert: json.qty('minStockAlert'),
       stockManagement: json.boolean('stockManagement', true),
       serialNoTracking: json.boolean('serialNoTracking'),
       taxRate: json.integer('taxRate'),
-      unitId: json.strOrNull('unitId'),
-      secondaryUnitId: json.strOrNull('secondaryUnitId'),
-      unit: unitJson == null ? null : Unit.fromJson(unitJson),
-      secondaryUnit: secondaryJson == null ? null : Unit.fromJson(secondaryJson),
-      conversionRate: json.qtyOrNull('conversionRate'),
+      unitId: service ? null : json.strOrNull('unitId'),
+      secondaryUnitId: service ? null : json.strOrNull('secondaryUnitId'),
+      unit: service || unitJson == null ? null : Unit.fromJson(unitJson),
+      secondaryUnit: service || secondaryJson == null ? null : Unit.fromJson(secondaryJson),
+      conversionRate: service ? null : json.qtyOrNull('conversionRate'),
       categoryIds: json.strList('categoryIds'),
       image: json.strOrNull('image'),
       publishOnline: json.boolean('publishOnline'),

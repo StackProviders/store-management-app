@@ -10,7 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/json.dart';
+import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/features/items/category_picker.dart';
+import 'package:store_management_app/features/items/items_screen.dart';
 import 'package:store_management_app/l10n/app_localizations_en.dart';
 
 import 'screens/fixtures.dart';
@@ -37,6 +39,7 @@ void main() {
     demoCatalogItems = [
       {'id': 'fan', 'name': 'Walton Fan', 'type': 'product', 'status': 'active', 'salePrice': 2500, 'purchasePrice': 2000, 'stockManagement': true, 'currentStock': 9},
       {'id': 'tv', 'name': 'টিভি মেরামত', 'type': 'service', 'status': 'active', 'salePrice': 300, 'purchasePrice': 0},
+      {'id': 'old', 'name': 'Old service', 'type': 'service', 'status': 'active', 'salePrice': 10, 'unitId': 'u1', 'unit': {'id': 'u1', 'fullName': 'Strip', 'shortName': 'strip'}},
       {'id': 'ride', 'name': 'Transport', 'type': 'service', 'status': 'active', 'salePrice': 0},
     ];
     addTearDown(() => demoCatalogItems = const []);
@@ -50,6 +53,8 @@ void main() {
     final report = salesReport()['data']! as Map;
     final router = await pumpRoutedApp(tester, store: _shop(), size: size, routes: {
       ...base,
+      '/items/old': (_) => {'data': demoCatalogItems.firstWhere((item) => item['id'] == 'old')},
+      '/items/old/transactions': (_) => {'data': <Object>[]},
       '/items': (o) => o.method == 'POST' ? keep(o, 'new') : base['/items']!(o),
       '/sales': (o) => o.method == 'POST' ? keep(o, 'sa9') : base['/sales']!(o),
       '/sales/summary': (_) => {'data': {...summary, 'serviceAmount': services}},
@@ -89,6 +94,23 @@ void main() {
     for (final key in ['unitId', 'purchasePrice', 'mrp', 'images', 'itemCode', 'openingStock', 'customFields']) {
       expect(posted.single.containsKey(key), isFalse, reason: key);
     }
+  });
+
+  testWidgets('a unit an older service was given is not shown', (tester) async {
+    await open(tester, '/items/old');
+    expect(find.text('৳10'), findsOneWidget);
+    expect(find.textContaining('strip'), findsNothing);
+  });
+
+  testWidgets('in the list its name and charge are level with its picture', (tester) async {
+    await open(tester, '/items?type=service');
+    await tester.tap(find.textContaining('Services').first);
+    await settleApp(tester);
+    final row = find.ancestor(of: find.text('Transport'), matching: find.byType(ItemTile));
+    double middle(Finder f) => tester.getCenter(f).dy;
+    final picture = middle(find.descendant(of: row, matching: find.byType(AppAvatar)));
+    expect(middle(find.text('Transport')), moreOrLessEquals(picture, epsilon: 1.5));
+    expect(middle(find.descendant(of: row, matching: find.byType(ItemPrice))), moreOrLessEquals(picture, epsilon: 1.5));
   });
 
   testWidgets('a product still asks all it did', (tester) async {
