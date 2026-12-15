@@ -25,7 +25,7 @@ final _out = Platform.environment['PDF_OUT'];
 /// builtin), copied: the app gets them from the store context.
 MemoTemplate _template(String key) =>
     MemoTemplate.tryParse(jsonDecode(File('test/fixtures/memo_templates/$key.json').readAsStringSync()))!;
-const _templateKeys = ['memo_pad', 'warranty', 'showroom', 'rod_pad', 'rod_bill', 'boutique', 'fashion_pad', 'compact'];
+const _templateKeys = ['memo_pad', 'warranty', 'showroom', 'rod_pad', 'rod_bill', 'boutique', 'fashion_pad', 'compact', 'grocery_pad'];
 
 int _pages(Uint8List pdf) => RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(pdf)).length;
 
