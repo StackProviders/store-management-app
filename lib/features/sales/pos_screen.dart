@@ -927,6 +927,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     DateTime? dueDate,
     String? creditPhone,
     Money fromAdvance = 0,
+    bool textOnDueDay = false,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty)
@@ -962,6 +963,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         // UTC on the wire, chosen in the store's timezone. Always sent on an
         // edit, so clearing the promise clears it on the server too.
         if (dueDate != null || _isEdit) 'dueDate': dueDate?.toUtc().toIso8601String(),
+        // "Text the customer" with a date: they are texted again on that day,
+        // by the server itself (NEXT_TASKS ১০).
+        if (dueDate != null && textOnDueDay) 'notifyCustomerOnDue': true,
         'status': status,
       };
 
@@ -1017,6 +1021,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         initialNotes: _editNotes ?? '',
         hasParty: _party != null,
         smsOffered: smsOffered,
+        textsOnDueDay: ref.read(storeProvider)?.has(PlanFeature.dueAutoSms) ?? true,
         initialDueDate: _editDueDate,
         needsName: _party == null,
         needsPhone: _party == null || normalizeBdMobile(_party!.phone ?? '') == null,
@@ -1042,6 +1047,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         dueDate: result.dueDate,
         creditPhone: _party != null ? result.creditPhone : null,
         fromAdvance: result.fromAdvance,
+        textOnDueDay: result.sendSms,
       ),
       sendSms: result.sendSms,
     );
@@ -2332,6 +2338,7 @@ class CheckoutSheet extends StatefulWidget {
     required this.initialNotes,
     required this.hasParty,
     required this.smsOffered,
+    this.textsOnDueDay = true,
     this.initialDueDate,
     this.needsName = false,
     this.needsPhone = false,
@@ -2359,6 +2366,10 @@ class CheckoutSheet extends StatefulWidget {
   final bool needsPhone;
   final String initialName;
   final String initialPhone;
+
+  /// The store's plan also texts them on the promised day by itself
+  /// (NEXT_TASKS ১০, ১১); the switch says so.
+  final bool textsOnDueDay;
 
   /// Whether this store would text this customer about a sale left unpaid:
   /// the switch is only worth showing when the answer is yes.
@@ -2525,9 +2536,13 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
                   title: Text(context.l10n.smsTellCustomer, style: context.text.titleSmall),
                   subtitle: Text(
-                    // Sent now, at the counter. The promised day has its own
-                    // Send button on that day's notification.
-                    _dueDateOn ? context.l10n.smsSaleWithDateHelp : context.l10n.smsSaleHelp,
+                    // Sent now, at the counter; with a date, the server
+                    // texts them again on that day (NEXT_TASKS ১০).
+                    !_dueDateOn
+                        ? context.l10n.smsSaleHelp
+                        : widget.textsOnDueDay
+                            ? context.l10n.smsSaleWithDateHelp
+                            : context.l10n.smsSaleWithDateNow,
                     style: context.text.bodySmall,
                   ),
                   value: _sendSms,

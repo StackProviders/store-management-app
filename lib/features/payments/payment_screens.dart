@@ -402,13 +402,17 @@ class InvoicePaymentHistory extends StatelessWidget {
 // ── Form ───────────────────────────────────────────────────────────────────
 
 class PaymentFormScreen extends ConsumerStatefulWidget {
-  const PaymentFormScreen({super.key, this.type = 'IN', this.partyId, this.editId, this.focusSaleId});
+  const PaymentFormScreen({super.key, this.type = 'IN', this.partyId, this.editId, this.focusSaleId, this.partOfSale = false});
   final String type;
   final String? partyId;
   final String? editId;
 
   /// A sale (IN) or purchase (OUT) to start with selected, paying its due.
   final String? focusSaleId;
+
+  /// The customer paid only part of [focusSaleId]: it starts selected with
+  /// the amount left to type, instead of its whole due (NEXT_TASKS ১০).
+  final bool partOfSale;
 
   @override
   ConsumerState<PaymentFormScreen> createState() => _PaymentFormScreenState();
@@ -541,8 +545,9 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
         }
         final focus = invoices.where((i) => i.str('id') == widget.focusSaleId).firstOrNull;
         if (!_isEdit && focus != null && _amount.text.isEmpty) {
-          _allocations[focus.str('id')] = focus.money('due');
-          _amount.text = moneyInputText(focus.money('due'));
+          // Part of it: the bill is picked and whatever is typed lands on it.
+          _allocations[focus.str('id')] = widget.partOfSale ? 0 : focus.money('due');
+          if (!widget.partOfSale) _amount.text = moneyInputText(focus.money('due'));
         }
       });
     } catch (_) {
@@ -768,7 +773,7 @@ class _PaymentFormScreenState extends ConsumerState<PaymentFormScreen> with Unsa
           MoneyField(
             controller: _amount,
             label: l10n.amount,
-            autofocus: widget.partyId != null && widget.focusSaleId == null,
+            autofocus: widget.partyId != null && (widget.focusSaleId == null || widget.partOfSale),
             onChanged: _onAmountChanged,
           ),
           if (_party != null && _party!.hasDue && !_isEdit)

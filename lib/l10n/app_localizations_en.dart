@@ -5929,7 +5929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'Tells them the total, what is left and the day they promised — now';
+      'Tells them the total, what is left and the day they promised now, and texts them again on that day';
 
   @override
   String get smsPaymentHelp =>
@@ -6417,7 +6417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureFullReports => 'Full report history';
 
   @override
-  String get featureCustomBranding => 'Your logo on invoices';
+  String get featureCustomBranding => 'Your logo on memos';
 
   @override
   String get featureAdvancedPricing => 'MRP, wholesale price and tax';
@@ -6450,10 +6450,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureCustomRoles => 'Custom roles';
 
   @override
-  String get featureDuePromises => 'Due reminders by SMS';
+  String get featureDuePromises => 'Told on the day a customer promised to pay';
 
   @override
-  String get featureReportDigests => 'Scheduled report summaries';
+  String get featureReportDigests => 'Weekly and monthly report notifications';
 
   @override
   String get featureOnlineStore => 'Online store';
@@ -10405,4 +10405,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paddyProfitByTruck => 'Profit by truck';
+
+  @override
+  String get duePaidQuestion => 'Did the money come?';
+
+  @override
+  String duePaidFull(String amount) {
+    return 'Got $amount';
+  }
+
+  @override
+  String get duePaidPart => 'Got part of it';
+
+  @override
+  String get dueNewDate => 'No, a new date';
+
+  @override
+  String get dueNewDateTitle => 'New payment date';
+
+  @override
+  String get dueNewDateSaved => 'New date saved';
+
+  @override
+  String get dueNewDateSms => 'Text the customer on that day';
+
+  @override
+  String get dueNewDatePast => 'Pick a time that is still to come';
+
+  @override
+  String get buySms => 'Buy SMS';
+
+  @override
+  String get featureMemoTemplates => 'Choice of memo designs';
+
+  @override
+  String get featureMemoDesign => 'Your own memo style, without our line';
+
+  @override
+  String get featureDueAutoSms =>
+      'Automatic SMS to the customer on the promised day';
+
+  @override
+  String get featureLowStockSoon => 'Low-stock alerts within minutes';
+
+  @override
+  String get featureDailyReport => 'Daily report notification';
+
+  @override
+  String get memoMadeWithTitle => 'Line at the memo\'s foot';
+
+  @override
+  String get lowStockNightly => 'Once a day, at night';
+
+  @override
+  String get smsSaleWithDateNow =>
+      'Tells them the total, what is left and the day they promised, now';
 }

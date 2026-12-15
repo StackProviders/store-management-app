@@ -3466,7 +3466,7 @@
   },
   "salePromisedToPay": "Customer promised to pay",
   "smsSaleHelp": "Tells them the total, what they paid, and what is left",
-  "smsSaleWithDateHelp": "Tells them the total, what is left and the day they promised — now",
+  "smsSaleWithDateHelp": "Tells them the total, what is left and the day they promised now, and texts them again on that day",
   "smsPaymentHelp": "Tells them what you took and what is still owed",
   "smsEventSaleDueDated": "With a payment date",
   "notificationTitle": "Notification",
@@ -3726,7 +3726,7 @@
   "planUnlimited": "Unlimited",
   "featureReturns": "Sales and purchase returns",
   "featureFullReports": "Full report history",
-  "featureCustomBranding": "Your logo on invoices",
+  "featureCustomBranding": "Your logo on memos",
   "featureAdvancedPricing": "MRP, wholesale price and tax",
   "featureSms": "SMS to customers",
   "featureSerials": "Serial number tracking",
@@ -3737,8 +3737,8 @@
   "featureLoans": "Loans",
   "featureStaff": "Staff and attendance",
   "featureCustomRoles": "Custom roles",
-  "featureDuePromises": "Due reminders by SMS",
-  "featureReportDigests": "Scheduled report summaries",
+  "featureDuePromises": "Told on the day a customer promised to pay",
+  "featureReportDigests": "Weekly and monthly report notifications",
   "featureOnlineStore": "Online store",
   "featureApiKeys": "API keys",
   "featureNeedsPlan": "{feature} needs the {plan} plan",
@@ -5602,5 +5602,27 @@
   "paddyMillsAdvance": "Mills' advance held",
   "paddyByDay": "Day by day",
   "paddyNothingInRange": "Nothing bought or sold in these days",
-  "paddyProfitByTruck": "Profit by truck"
+  "paddyProfitByTruck": "Profit by truck",
+  "duePaidQuestion": "Did the money come?",
+  "duePaidFull": "Got {amount}",
+  "@duePaidFull": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "duePaidPart": "Got part of it",
+  "dueNewDate": "No, a new date",
+  "dueNewDateTitle": "New payment date",
+  "dueNewDateSaved": "New date saved",
+  "dueNewDateSms": "Text the customer on that day",
+  "dueNewDatePast": "Pick a time that is still to come",
+  "buySms": "Buy SMS",
+  "featureMemoTemplates": "Choice of memo designs",
+  "featureMemoDesign": "Your own memo style, without our line",
+  "featureDueAutoSms": "Automatic SMS to the customer on the promised day",
+  "featureLowStockSoon": "Low-stock alerts within minutes",
+  "featureDailyReport": "Daily report notification",
+  "memoMadeWithTitle": "Line at the memo's foot",
+  "lowStockNightly": "Once a day, at night",
+  "smsSaleWithDateNow": "Tells them the total, what is left and the day they promised, now"
 }

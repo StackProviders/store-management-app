@@ -8,8 +8,11 @@ import '../../core/models/models.dart';
 import '../../core/notifications/deep_links.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/feedback.dart';
+import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../items/item_sort.dart';
 import '../items/stock_filter.dart';
@@ -57,7 +60,12 @@ class NotificationDetailScreen extends ConsumerWidget {
                 _Header(notification: notification),
                 const SizedBox(height: Insets.md),
                 // What it is about, when that is a sale this store can read.
-                _SaleContext(link: notification.link, offerSms: notification.offersDueSms),
+                _SaleContext(
+                  link: notification.link,
+                  offerSms: notification.offersDueSms,
+                  ask: notification.asksAboutPayment,
+                  buySms: notification.offersBuySms,
+                ),
                 // Or the items a stock alert counted.
                 _StockContext(link: notification.link),
                 const SizedBox(height: Insets.md),
@@ -123,12 +131,19 @@ class _Header extends StatelessWidget {
 /// The sale a notice points at: the customer, what is still owed, and what
 /// they promised — with the three things someone would do next.
 class _SaleContext extends ConsumerWidget {
-  const _SaleContext({required this.link, this.offerSms = false});
+  const _SaleContext({required this.link, this.offerSms = false, this.ask = false, this.buySms = false});
   final String? link;
 
-  /// A promised payment's day: the customer is texted from here, by a tap,
-  /// never on their own (plan answer ঘ১০).
+  /// A promised payment's day, when the customer's text did not go by
+  /// itself: it can be sent from here, by a tap.
   final bool offerSms;
+
+  /// The shop is asked whether the money came: got it, got part, or a new
+  /// date (NEXT_TASKS ১০).
+  final bool ask;
+
+  /// The text did not go because the month's SMS are used up.
+  final bool buySms;
 
   /// The sale id in a web link like `/sales/<id>`, if that is what this is.
   String? get _saleId {
@@ -142,6 +157,7 @@ class _SaleContext extends ConsumerWidget {
     final saleId = _saleId;
     if (saleId == null) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final store = ref.watch(storeProvider);
 
     return ref.watch(saleDetailProvider(saleId)).when(
           loading: () => const SkeletonBox(height: 150),
@@ -203,7 +219,14 @@ class _SaleContext extends ConsumerWidget {
                         icon: const Icon(AppIcons.sms, size: 18),
                         label: Text(l10n.sendDueSms),
                       ),
-                    if (sale.due > 0 && !sale.isCancelled && sale.partyId != null && (ref.watch(storeProvider)?.can('payment', 'create') ?? false))
+                    if (buySms)
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/billing'),
+                        icon: const Icon(AppIcons.sms, size: 18),
+                        label: Text(l10n.buySms),
+                      ),
+                    // Asked whether the money came, the answers below replace this.
+                    if (!ask && sale.due > 0 && !sale.isCancelled && sale.partyId != null && (store?.can('payment', 'create') ?? false))
                       FilledButton.icon(
                         onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}'),
                         icon: const Icon(AppIcons.moneyIn, size: 18),
@@ -211,10 +234,121 @@ class _SaleContext extends ConsumerWidget {
                       ),
                   ],
                 ),
+                if (ask && sale.due > 0 && !sale.isCancelled) ...[
+                  const Divider(height: Insets.xl),
+                  Text(l10n.duePaidQuestion, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: Insets.sm),
+                  if (sale.partyId != null && (store?.can('payment', 'create') ?? false)) ...[
+                    // The bill's whole due, ready to save.
+                    FilledButton.icon(
+                      onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}'),
+                      icon: const Icon(AppIcons.check, size: 18),
+                      label: Text(l10n.duePaidFull(formatMoney(sale.due))),
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push('/payments/new?type=IN&partyId=${sale.partyId}&saleId=${sale.id}&part=1'),
+                      icon: const Icon(AppIcons.moneyIn, size: 18),
+                      label: Text(l10n.duePaidPart),
+                    ),
+                    const SizedBox(height: Insets.sm),
+                  ],
+                  if (store?.can('sales', 'update') ?? false)
+                    OutlinedButton.icon(
+                      onPressed: () => _newDate(context, ref, sale),
+                      icon: const Icon(AppIcons.event, size: 18),
+                      label: Text(l10n.dueNewDate),
+                    ),
+                ],
               ],
             ),
           ),
         );
+  }
+}
+
+/// "A new date": the customer asked for more time. Saved on the memo
+/// (`POST /sales/:id/promise`), and the chase starts over for that date.
+Future<void> _newDate(BuildContext context, WidgetRef ref, Sale sale) async {
+  // Texting them on the new day is offered only where a text can go.
+  final canText = (ref.read(storeProvider)?.has(PlanFeature.dueAutoSms) ?? false) &&
+      sale.partyId != null &&
+      await smsAvailable(ref, kind: 'payment_due_today', phone: sale.customerPhone);
+  if (!context.mounted) return;
+  final answer = await showModalBottomSheet<({DateTime date, bool text})>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _NewDateSheet(customer: sale.partyName, canText: canText),
+  );
+  if (answer == null || !context.mounted) return;
+  final done = await runTask(
+    context,
+    () => ref.read(apiClientProvider).post('/sales/${sale.id}/promise', body: {
+      'dueDate': answer.date.toUtc().toIso8601String(),
+      if (canText) 'notifyCustomerOnDue': answer.text,
+    }),
+    success: context.l10n.dueNewDateSaved,
+  );
+  if (!done) return;
+  ref.invalidate(saleDetailProvider(sale.id));
+  ref.notifyChanged(['sales']);
+}
+
+class _NewDateSheet extends StatefulWidget {
+  const _NewDateSheet({required this.customer, required this.canText});
+  final String customer;
+  final bool canText;
+
+  @override
+  State<_NewDateSheet> createState() => _NewDateSheetState();
+}
+
+class _NewDateSheetState extends State<_NewDateSheet> {
+  // The next midday in the shop's own timezone: never a moment already gone.
+  DateTime _date = nextStoreNoon();
+  late bool _text = widget.canText;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final past = !_date.isAfter(DateTime.now());
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(context).bottom + Insets.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.dueNewDateTitle, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: Insets.xs),
+          Text(widget.customer, style: context.text.bodyMedium?.copyWith(color: context.palette.muted)),
+          const SizedBox(height: Insets.lg),
+          DateTimeField(
+            label: l10n.salePromisedToPay,
+            value: _date,
+            firstDate: DateTime.now(),
+            onChanged: (value) => setState(() => _date = value),
+          ),
+          if (past) ...[
+            const SizedBox(height: Insets.sm),
+            Text(l10n.dueNewDatePast, style: context.text.bodySmall?.copyWith(color: context.colors.error)),
+          ],
+          if (widget.canText)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
+              title: Text(l10n.dueNewDateSms, style: context.text.titleSmall),
+              value: _text,
+              onChanged: (value) => setState(() => _text = value),
+            ),
+          const SizedBox(height: Insets.lg),
+          GradientButton(
+            onPressed: past ? null : () => Navigator.pop(context, (date: _date, text: _text)),
+            icon: AppIcons.check,
+            label: l10n.save,
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -485,6 +485,10 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
         kit.text(note, size: tiny, align: pw.TextAlign.center),
       ],
       if (!v.isPurchase) ...[pw.SizedBox(height: 4), kit.text(l10n.pdfThanksShopping, size: base, align: pw.TextAlign.center)],
+      if (v.settings.madeWith case final line? when line.isNotEmpty) ...[
+        pw.SizedBox(height: 6),
+        kit.text(line, size: tiny - 0.5, align: pw.TextAlign.center),
+      ],
     ]),
   );
 }

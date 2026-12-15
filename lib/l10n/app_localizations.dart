@@ -9659,7 +9659,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsSaleWithDateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tells them the total, what is left and the day they promised — now'**
+  /// **'Tells them the total, what is left and the day they promised now, and texts them again on that day'**
   String get smsSaleWithDateHelp;
 
   /// No description provided for @smsPaymentHelp.
@@ -10493,7 +10493,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureCustomBranding.
   ///
   /// In en, this message translates to:
-  /// **'Your logo on invoices'**
+  /// **'Your logo on memos'**
   String get featureCustomBranding;
 
   /// No description provided for @featureAdvancedPricing.
@@ -10559,13 +10559,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureDuePromises.
   ///
   /// In en, this message translates to:
-  /// **'Due reminders by SMS'**
+  /// **'Told on the day a customer promised to pay'**
   String get featureDuePromises;
 
   /// No description provided for @featureReportDigests.
   ///
   /// In en, this message translates to:
-  /// **'Scheduled report summaries'**
+  /// **'Weekly and monthly report notifications'**
   String get featureReportDigests;
 
   /// No description provided for @featureOnlineStore.
@@ -17299,6 +17299,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profit by truck'**
   String get paddyProfitByTruck;
+
+  /// No description provided for @duePaidQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the money come?'**
+  String get duePaidQuestion;
+
+  /// No description provided for @duePaidFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Got {amount}'**
+  String duePaidFull(String amount);
+
+  /// No description provided for @duePaidPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Got part of it'**
+  String get duePaidPart;
+
+  /// No description provided for @dueNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No, a new date'**
+  String get dueNewDate;
+
+  /// No description provided for @dueNewDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment date'**
+  String get dueNewDateTitle;
+
+  /// No description provided for @dueNewDateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'New date saved'**
+  String get dueNewDateSaved;
+
+  /// No description provided for @dueNewDateSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Text the customer on that day'**
+  String get dueNewDateSms;
+
+  /// No description provided for @dueNewDatePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time that is still to come'**
+  String get dueNewDatePast;
+
+  /// No description provided for @buySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy SMS'**
+  String get buySms;
+
+  /// No description provided for @featureMemoTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice of memo designs'**
+  String get featureMemoTemplates;
+
+  /// No description provided for @featureMemoDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own memo style, without our line'**
+  String get featureMemoDesign;
+
+  /// No description provided for @featureDueAutoSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic SMS to the customer on the promised day'**
+  String get featureDueAutoSms;
+
+  /// No description provided for @featureLowStockSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alerts within minutes'**
+  String get featureLowStockSoon;
+
+  /// No description provided for @featureDailyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily report notification'**
+  String get featureDailyReport;
+
+  /// No description provided for @memoMadeWithTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Line at the memo\'s foot'**
+  String get memoMadeWithTitle;
+
+  /// No description provided for @lowStockNightly.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, at night'**
+  String get lowStockNightly;
+
+  /// No description provided for @smsSaleWithDateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells them the total, what is left and the day they promised, now'**
+  String get smsSaleWithDateNow;
 }
 
 class _AppLocalizationsDelegate

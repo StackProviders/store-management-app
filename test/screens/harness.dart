@@ -119,6 +119,7 @@ StoreContext demoStore({
   bool canAddItems = true,
   /// Where the store sits in a group of branches (plan step 5).
   StoreBranchInfo? branch,
+  InvoiceSettings invoiceSettings = InvoiceSettings.defaults,
 }) {
   final actual = role ?? (owner ? 'owner' : 'seller');
   final privileged = actual == 'owner' || actual == 'manager';
@@ -149,6 +150,7 @@ StoreContext demoStore({
     }),
     billing: billing,
     branch: branch,
+    invoiceSettings: invoiceSettings,
   );
 }
 
