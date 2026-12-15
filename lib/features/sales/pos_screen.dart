@@ -838,7 +838,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // Warranty and custom fields belong to catalog items: an additional line
     // edits the same name, price and quantity it was added with.
     if (line.isAdditional) return _editAdditionalLine(line: line);
-    final price = TextEditingController(text: moneyInputText(line.unitPrice));
+    // Empty when there is no price yet, so typing 120 is not "0120".
+    final price = TextEditingController(text: line.unitPrice == 0 ? '' : moneyInputText(line.unitPrice));
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
     String? warranty = line.warrantyLabel;

@@ -131,6 +131,7 @@ void main() {
     await open(tester, '/pos');
     await add(tester, 'Transport', 'Transport');
     expect(find.text(en.serviceCharge), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller?.text, isEmpty);
     await tester.enterText(find.byType(TextField).last, '120');
     await tester.tap(find.text(en.apply).last);
     await settleApp(tester);
