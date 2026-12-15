@@ -131,6 +131,9 @@ void main() {
       expect((next(null).frequency, next(null).over, next(null).count), ('every-15', 3, 6));
       // As last time, months and all.
       expect((next({'frequency': 'weekly', 'months': 52, 'over': 12}).over, next({'frequency': 'weekly', 'months': 52, 'over': 12}).count), (12, 52));
+      // Kept by a phone from before the months: 13 weekly ones were three.
+      expect((next({'frequency': 'weekly', 'months': 13}).over, next({'frequency': 'weekly', 'months': 13}).count), (3, 13));
+      expect(next({'frequency': 'weekly', 'months': 10}).over, isNull);
       // Monthly was switched off since: start over, with the same extra.
       final off = next({'frequency': 'monthly', 'months': 6, 'serviceCharge': 10});
       expect((off.frequency, off.count, off.extra), ('every-15', 6, 10.0));

@@ -93,7 +93,8 @@ class _InstallmentSettingsScreenState extends ConsumerState<InstallmentSettingsS
           SettingsSection(
             title: l10n.installmentOver,
             children: [
-              Padding(
+              Container(
+                width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
                 child: Wrap(
                   spacing: Insets.sm,

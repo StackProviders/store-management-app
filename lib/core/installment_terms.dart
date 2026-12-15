@@ -76,7 +76,9 @@ class InstallmentTerms {
     if (last == null) return InstallmentTerms.starting(settings);
     final terms = InstallmentTerms.fromJson(last);
     if (!settings.offered.contains(terms.frequency)) return InstallmentTerms.starting(settings).copyWith(extra: terms.extra, percent: terms.percent);
-    return terms.over == null || settings.months.contains(terms.over) ? terms : terms.copyWith(count: terms.count);
+    // A phone from before 3.4 kept no months: six monthly ones were six months.
+    final over = terms.over ?? settings.months.where((m) => installmentsIn(m, terms.frequency) == terms.count).firstOrNull;
+    return settings.months.contains(over) ? terms.within(over!) : terms.copyWith(count: terms.count);
   }
 
   /// The terms of an earlier sale, for the next one: all but its first day.

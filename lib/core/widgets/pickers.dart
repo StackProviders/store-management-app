@@ -60,24 +60,27 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
           child: Row(
             children: [
               // Whose list this is, and beside it, small, the way to the other.
-              Flexible(
-                child: Text(
-                  !widget.either ? widget.title : (supplier ? context.l10n.supplier : context.l10n.customer),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
+              Expanded(
+                child: Row(children: [
+                  Flexible(
+                    child: Text(
+                      !widget.either ? widget.title : (supplier ? context.l10n.supplier : context.l10n.customer),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if (widget.either) ...[
+                    const SizedBox(width: Insets.sm),
+                    InfoPill(
+                      icon: AppIcons.swap,
+                      label: supplier ? context.l10n.customer : context.l10n.supplier,
+                      color: context.colors.primary,
+                      onTap: () => setState(() => _type = supplier ? 'customer' : 'supplier'),
+                    ),
+                  ],
+                ]),
               ),
-              if (widget.either) ...[
-                const SizedBox(width: Insets.sm),
-                InfoPill(
-                  icon: AppIcons.swap,
-                  label: supplier ? context.l10n.customer : context.l10n.supplier,
-                  color: context.colors.primary,
-                  onTap: () => setState(() => _type = supplier ? 'customer' : 'supplier'),
-                ),
-              ],
-              const Spacer(),
               if (canCreate)
                 TextButton.icon(
                   onPressed: () async {
