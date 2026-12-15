@@ -18151,6 +18151,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sales of this service'**
   String get serviceHistory;
+
+  /// No description provided for @serviceChargeNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the charge, or 0 if it is free'**
+  String get serviceChargeNeeded;
+
+  /// No description provided for @typeServiceCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the charge'**
+  String get typeServiceCharge;
 }
 
 class _AppLocalizationsDelegate

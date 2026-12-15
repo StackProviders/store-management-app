@@ -3139,5 +3139,7 @@
   "servicesTotal": "সার্ভিস থেকে মোট",
   "serviceTimes": "{count} বার",
   "addPurchaseItem": "কেনা পণ্য যোগ করুন",
-  "serviceHistory": "এই সার্ভিসের বিক্রি"
+  "serviceHistory": "এই সার্ভিসের বিক্রি",
+  "serviceChargeNeeded": "চার্জ লিখুন; ফ্রি হলে ০ লিখুন",
+  "typeServiceCharge": "চার্জ লিখুন"
 }

@@ -56,7 +56,7 @@ import 'unsent_screens.dart' show localInvoice, shareOrPrintUnsent;
 /// One cart line. Quantity is in the chosen unit; serial-tracked items carry
 /// one serial per unit.
 class CartLine {
-  CartLine({required this.item, this.quantity = 1, required this.unitPrice, this.useSecondaryUnit = false, List<String>? serials, this.warrantyLabel, this.warrantyDays, Map<String, String>? customFields, this.variantId})
+  CartLine({required this.item, this.quantity = 1, required this.unitPrice, this.useSecondaryUnit = false, List<String>? serials, this.warrantyLabel, this.warrantyDays, Map<String, String>? customFields, this.variantId, this.free = false})
       : serials = serials ?? [],
         customFields = customFields ?? {};
 
@@ -67,6 +67,9 @@ class CartLine {
   Money unitPrice;
   bool useSecondaryUnit;
   final List<String> serials;
+
+  /// The seller typed ৳0 for this service: given free, not forgotten.
+  bool free;
 
   /// The combination this line sells, for an item counted by option. One line
   /// sells one combination, so a bill with Green and Black has two lines
@@ -85,6 +88,10 @@ class CartLine {
   /// so nothing on the till treats it as something to count.
   static Item additionalItem(String name, Money price) =>
       Item(id: '', name: name, salePrice: price, stockManagement: false);
+
+  /// A service whose charge nobody has typed yet. Money is not taken until it
+  /// is (the owner's rule, NEXT_TASKS ৪৩).
+  bool get needsCharge => item.isService && unitPrice == 0 && !free;
 
   /// The combination picked, while the catalog still has it.
   ItemVariant? get variant => item.variantById(variantId);
@@ -307,9 +314,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 unitPrice: line.unitPrice,
                 useSecondaryUnit: line.useSecondaryUnit,
                 serials: line.serials,
+                variantId: line.variantId,
                 warrantyLabel: line.warrantyLabel,
                 warrantyDays: line.warrantyDays,
                 customFields: line.customFields,
+                free: line.free,
               );
       }));
       _party = draft.party;
@@ -360,6 +369,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           warrantyLabel: line.warrantyLabel,
           warrantyDays: line.warrantyDays,
           customFields: Map.of(line.customFields),
+          // Already taken at ৳0; a draft is still to be asked.
+          free: sale.status == 'completed',
         ));
       }
       if (sale.partyId != null && sale.partyName != 'Cash Sale') {
@@ -402,6 +413,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     return item.salePrice;
   }
 
+  /// The retail or wholesale price [line]'s new quantity earns. A price typed
+  /// on the bill is neither, and stays.
+  void _reprice(CartLine line) {
+    final item = line.item;
+    final fromCatalog = line.unitPrice == item.salePrice || (item.wholesalePrice > 0 && line.unitPrice == item.wholesalePrice);
+    if (!line.useSecondaryUnit && fromCatalog) line.unitPrice = _priceFor(item, line.quantity);
+  }
+
   void _addItem(Item item, {String? serial, Qty quantity = 1, String? variantId}) {
     HapticFeedback.selectionClick();
     setState(() {
@@ -417,7 +436,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         } else {
           existing.quantity = roundQty(existing.quantity + quantity);
         }
-        if (!existing.useSecondaryUnit) existing.unitPrice = _priceFor(item, existing.quantity);
+        _reprice(existing);
         return;
       }
       _lines.add(_lineFor(item, quantity: serial == null ? quantity : 1, serial: serial, variantId: variantId));
@@ -462,7 +481,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       await _editSerials(_lines.lastWhere((l) => l.item.id == item.id && l.variantId == variantId));
     }
     // A service with no charge of its own (labour, a ride) is asked for it now.
-    if (item.isService && item.salePrice <= 0 && mounted) await _editLine(_lines.lastWhere((l) => l.item.id == item.id));
+    final unpriced = _lines.where((l) => l.item.id == item.id && l.needsCharge).firstOrNull;
+    if (unpriced != null && mounted) await _editLine(unpriced);
     return true;
   }
 
@@ -839,7 +859,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // edits the same name, price and quantity it was added with.
     if (line.isAdditional) return _editAdditionalLine(line: line);
     // Empty when there is no price yet, so typing 120 is not "0120".
-    final price = TextEditingController(text: line.unitPrice == 0 ? '' : moneyInputText(line.unitPrice));
+    final price = TextEditingController(text: line.unitPrice == 0 && !line.free ? '' : moneyInputText(line.unitPrice));
     final form = GlobalKey<FormState>();
     final warrantyOptions = _settings.warrantyOptions;
     String? warranty = line.warrantyLabel;
@@ -870,6 +890,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     autofocus: true,
                     helperText: maxPrice > 0 ? sheetContext.l10n.maxPrice(formatMoney(maxPrice)) : null,
                     validator: (v) {
+                      if (service && (v ?? '').trim().isEmpty) return sheetContext.l10n.serviceChargeNeeded;
                       final value = parseMoney(v ?? '');
                       if (maxPrice > 0 && value > maxPrice && !line.useSecondaryUnit) return sheetContext.l10n.priceAboveMax(formatMoney(maxPrice));
                       return null;
@@ -907,6 +928,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (saved != true) return;
     setState(() {
       line.unitPrice = parseMoney(price.text);
+      line.free = service && line.unitPrice == 0;
       final option = warrantyOptions.where((w) => w.label == warranty).firstOrNull;
       line.warrantyLabel = option == null || option.days == 0 ? null : option.label;
       line.warrantyDays = option == null || option.days == 0 ? null : option.days;
@@ -1023,6 +1045,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (problem != null) {
       showInfo(context, problem);
       return;
+    }
+    for (final line in _lines.where((line) => line.needsCharge).toList()) {
+      await _editLine(line);
+      if (!mounted || line.needsCharge) return;
     }
     // Asked before the sheet opens, so the switch is there from the first
     // frame rather than appearing under the cashier's thumb.
@@ -1706,9 +1732,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               child: _LineCard(
                 line: line,
                 onVariant: () => _editVariant(line),
-                onChanged: () => setState(() {
-                  if (!line.useSecondaryUnit) line.unitPrice = _priceFor(line.item, line.quantity);
-                }),
+                onChanged: () => setState(() => _reprice(line)),
                 onUnitToggle: () => setState(() {
                   line.useSecondaryUnit = !line.useSecondaryUnit;
                   line.unitPrice = line.useSecondaryUnit ? line.secondaryPrice : _priceFor(line.item, line.quantity);
@@ -1787,6 +1811,7 @@ class PosDraft {
               'warrantyLabel': line.warrantyLabel,
               'warrantyDays': line.warrantyDays,
               'customFields': line.customFields,
+              if (line.free) 'free': true,
             },
         ],
       };
@@ -1814,6 +1839,7 @@ class PosDraft {
             warrantyLabel: line.strOrNull('warrantyLabel'),
             warrantyDays: line.intOrNull('warrantyDays'),
             customFields: {for (final e in line.obj('customFields').entries) e.key: e.value?.toString() ?? ''},
+            free: line.boolean('free'),
           ),
       ],
     );
@@ -1940,11 +1966,15 @@ class _LineCard extends ConsumerWidget {
                   Text(context.l10n.expiredWarning, style: context.text.bodySmall?.copyWith(color: context.status.danger, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
-                  // "৳300 / unit" says nothing of a repair.
-                  item.isService && line.unitName == null ? formatMoney(line.unitPrice) : '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
+                  line.needsCharge
+                      ? context.l10n.typeServiceCharge
+                      // "৳300 / unit" says nothing of a repair.
+                      : item.isService
+                          ? formatMoney(line.unitPrice)
+                          : '${formatMoney(line.unitPrice)} / ${line.unitName ?? context.l10n.unit}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.bodySmall,
+                  style: line.needsCharge ? context.text.bodySmall?.copyWith(color: context.status.warning, fontWeight: FontWeight.w700) : context.text.bodySmall,
                 ),
                 if (line.isAdditional || warranty || line.hasSecondary || overStock || item.countsByOption) ...[
                   const SizedBox(height: Insets.sm),

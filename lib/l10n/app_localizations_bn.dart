@@ -10728,4 +10728,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get serviceHistory => 'এই সার্ভিসের বিক্রি';
+
+  @override
+  String get serviceChargeNeeded => 'চার্জ লিখুন; ফ্রি হলে ০ লিখুন';
+
+  @override
+  String get typeServiceCharge => 'চার্জ লিখুন';
 }
