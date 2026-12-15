@@ -2806,6 +2806,7 @@ class SmsSettings {
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
         'installment_due' => 'installmentDue',
+        'warranty_ready' => 'warrantyReady',
         _ => 'dueReminder',
       };
 
@@ -2820,6 +2821,7 @@ class SmsSettings {
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
         'installment_due' => 'installmentDue',
+        'warranty_ready' => 'warrantyReady',
         _ => 'dueReminder',
       };
 
@@ -2864,7 +2866,7 @@ class SmsSettings {
       kinds: [
         ...(kinds.isEmpty ? smsKinds : kinds),
         // Left out of `kinds` for the apps that did not know them (API_CONTRACT §15).
-        for (final kind in const ['sale_installment', 'installment_due'])
+        for (final kind in const ['sale_installment', 'installment_due', 'warranty_ready'])
           if (rawPlaceholders.containsKey(kind) && !kinds.contains(kind)) kind,
       ],
       templateMaxLength: json.integer('templateMaxLength', 480),

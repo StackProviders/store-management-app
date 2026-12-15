@@ -18967,6 +18967,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The supplier owes the warranty goods on it again.'**
   String get warrantyOwedAfterDelete;
+
+  /// No description provided for @helpSmsEventWarrantyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts a customer who is waiting, by itself, once their warranty item can be collected. It goes once, in the daytime, about an hour after the goods come in.'**
+  String get helpSmsEventWarrantyReady;
+
+  /// No description provided for @smsEventWarrantyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty item is ready'**
+  String get smsEventWarrantyReady;
+
+  /// No description provided for @smsEventWarrantyReadyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes by itself, in the daytime, about an hour after a waiting customer\'s item comes in. Each one costs an SMS.'**
+  String get smsEventWarrantyReadyHelp;
+
+  /// No description provided for @smsPlaceholderItem.
+  ///
+  /// In en, this message translates to:
+  /// **'The item that is ready'**
+  String get smsPlaceholderItem;
+
+  /// No description provided for @smsPlaceholderClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'The warranty claim number'**
+  String get smsPlaceholderClaim;
+
+  /// No description provided for @customerTextedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer was texted on {date}.'**
+  String customerTextedOn(String date);
 }
 
 class _AppLocalizationsDelegate

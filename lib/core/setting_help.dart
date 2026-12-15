@@ -69,6 +69,7 @@ Map<String, String> _help(AppLocalizations l10n) => {
       l10n.smsEventDueToday: l10n.helpSmsEventDueToday,
       l10n.smsEventPayment: l10n.helpSmsEventPayment,
       l10n.smsEventInstallment: l10n.helpSmsEventInstallment,
+      l10n.smsEventWarrantyReady: l10n.helpSmsEventWarrantyReady,
       l10n.notificationsPushToggle: l10n.helpNotificationsPushToggle,
       l10n.notifKindPaymentReminder: l10n.helpNotifKindPaymentReminder,
       l10n.notifKindPaymentReceived: l10n.helpNotifKindPaymentReceived,

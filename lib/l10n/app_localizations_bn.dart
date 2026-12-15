@@ -11195,4 +11195,26 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get warrantyOwedAfterDelete =>
       'এর ওয়ারেন্টির মাল আবার মহাজনের কাছে পাওনা দেখাবে।';
+
+  @override
+  String get helpSmsEventWarrantyReady =>
+      'কাস্টমার যে ওয়ারেন্টির মালের অপেক্ষায় আছে, সেটা এলে নিজে থেকেই SMS যাবে। দিনের বেলায়, ঘণ্টাখানেকের মধ্যে, একবারই যায়।';
+
+  @override
+  String get smsEventWarrantyReady => 'ওয়ারেন্টির মাল তৈরি';
+
+  @override
+  String get smsEventWarrantyReadyHelp =>
+      'অপেক্ষায় থাকা কাস্টমারের মাল এলে ঘণ্টাখানেকের মধ্যে নিজে থেকেই যায়, দিনের বেলায়। প্রতিটিতে এসএমএস খরচ হবে।';
+
+  @override
+  String get smsPlaceholderItem => 'যে মাল তৈরি';
+
+  @override
+  String get smsPlaceholderClaim => 'ওয়ারেন্টি ক্লেইম নম্বর';
+
+  @override
+  String customerTextedOn(String date) {
+    return 'কাস্টমারকে $date এসএমএস গেছে।';
+  }
 }

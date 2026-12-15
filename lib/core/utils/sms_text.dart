@@ -267,6 +267,8 @@ String smsSampleBody(
     'count': language == 'bn' ? '৫' : '5',
     'each': smsMoney(500, language),
     'every': language == 'bn' ? 'প্রতি মাসে' : 'every month',
+    'item': 'Tenda N301',
+    'claim': 'WC-1005',
     'storePhone': storePhone,
   };
   return template

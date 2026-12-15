@@ -42,6 +42,8 @@ Map<String, Object?> _claim({
   bool canSendToSupplier = false,
   bool canSettleSupplier = false,
   String? readyUnit,
+  DateTime? readyAt,
+  DateTime? readySmsAt,
   String supplierState = 'none',
 }) => {
       'id': id,
@@ -51,6 +53,8 @@ Map<String, Object?> _claim({
       'canSendToSupplier': canSendToSupplier,
       'canSettleSupplier': canSettleSupplier,
       'readyUnit': readyUnit,
+      'readyAt': readyAt?.toIso8601String(),
+      'readySmsAt': readySmsAt?.toIso8601String(),
       'supplierState': supplierState,
       'resolution': resolution,
       'purchaseReturnId': purchaseReturnId,
@@ -356,6 +360,19 @@ void main() {
       expect(posted['path'], '/warranty/claims/wc1/fulfill');
       expect(posted['body'], containsPair('replacementSerialNo', 'SN-NEW-2'));
       expect(posted['key'], isNotNull);
+    });
+
+    testWidgets('says the customer was texted, unless that was about an earlier time it was ready', (tester) async {
+      for (final (texted, shown) in [(_ago(1), findsOneWidget), (_ago(5), findsNothing), (null, findsNothing)]) {
+        final overrides = await baseOverrides({
+          ...routes(),
+          '/warranty/claims/wc1': (_) => {'data': _claim(status: 'ready_for_handover', readyAt: _ago(2), readySmsAt: texted)},
+        });
+        await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+        expect(find.textContaining('Stock arrived'), findsOneWidget);
+        expect(find.textContaining('The customer was texted on'), shown);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('a unit the supplier repaired goes back through the repair, not from stock', (tester) async {

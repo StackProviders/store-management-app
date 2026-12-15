@@ -383,6 +383,10 @@ class _ClaimDetail extends ConsumerWidget {
     final replacement = claim.objOrNull('replacement');
     final events = claim.objList('events');
     final promised = claim.date('promisedDate');
+    final ready = claim.date('readyAt');
+    final texted = claim.date('readySmsAt');
+    // A text from before it was ready this time is old news.
+    final told = ready != null && texted != null && !texted.isBefore(ready);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 140),
@@ -391,7 +395,10 @@ class _ClaimDetail extends ConsumerWidget {
           _Banner(
             icon: AppIcons.checkCircle,
             tone: Tone.success,
-            text: claim.str('readyUnit') == 'own' ? context.l10n.ownUnitBackHint : context.l10n.stockArrivedHandOver,
+            text: [
+              claim.str('readyUnit') == 'own' ? context.l10n.ownUnitBackHint : context.l10n.stockArrivedHandOver,
+              if (told) context.l10n.customerTextedOn(formatDate(texted)),
+            ].join('\n'),
           ),
         if (status == 'awaiting_stock' && promised != null)
           _Banner(

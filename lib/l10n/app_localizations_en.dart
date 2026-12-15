@@ -11434,4 +11434,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warrantyOwedAfterDelete =>
       'The supplier owes the warranty goods on it again.';
+
+  @override
+  String get helpSmsEventWarrantyReady =>
+      'Texts a customer who is waiting, by itself, once their warranty item can be collected. It goes once, in the daytime, about an hour after the goods come in.';
+
+  @override
+  String get smsEventWarrantyReady => 'Warranty item is ready';
+
+  @override
+  String get smsEventWarrantyReadyHelp =>
+      'Goes by itself, in the daytime, about an hour after a waiting customer\'s item comes in. Each one costs an SMS.';
+
+  @override
+  String get smsPlaceholderItem => 'The item that is ready';
+
+  @override
+  String get smsPlaceholderClaim => 'The warranty claim number';
+
+  @override
+  String customerTextedOn(String date) {
+    return 'The customer was texted on $date.';
+  }
 }

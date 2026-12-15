@@ -672,6 +672,66 @@ void main() {
     });
   });
 
+  // NEXT_TASKS ৪৪, step 4. It goes by itself, so all the app has is the switch
+  // and the wording.
+  group('a warranty item that is ready', () {
+    Map<String, Object> settings({bool on = false}) {
+      final data = _settings(events: {'warrantyReady': on})['data']! as Map;
+      return {
+        'data': {
+          ...data,
+          'templates': {
+            ...data['templates'] as Map,
+            'warrantyReadyEn': '{store}: your {item} is ready ({claim}).',
+            'warrantyReadyBn': '{store}: আপনার {item} তৈরি আছে।',
+          },
+          // In `placeholders` only, for the apps that do not know it.
+          'placeholders': {
+            ...data['placeholders'] as Map,
+            'warranty_ready': ['store', 'name', 'item', 'claim', 'date', 'storePhone'],
+          },
+        },
+      };
+    }
+
+    testWidgets('is off until switched on, and is saved with the rest', (tester) async {
+      final saved = <Map<String, dynamic>>[];
+      final base = await baseOverrides({
+        ...routes(),
+        '/sms/settings': (options) {
+          if (options.method == 'PUT') saved.add(Map<String, dynamic>.from(options.data as Map));
+          return settings(on: options.method == 'PUT');
+        },
+      });
+      await _pump(tester, const SmsSettingsScreen(), base);
+      expect(find.text('Warranty item is ready'), findsOneWidget);
+      final toggle = find.byType(Switch).last;
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Edit the wording').last);
+      await _settle(tester);
+      expect(find.textContaining('your Tenda N301 is ready (WC-1005).'), findsOneWidget);
+      expect(find.text('{claim}'), findsWidgets);
+      await tester.tap(find.text('Save settings'));
+      await _settle(tester);
+      expect((saved.single['events'] as Map)['warrantyReady'], isTrue);
+    });
+
+    testWidgets('is not there for a shop without warranty, or a server without the message', (tester) async {
+      final without = await baseOverrides({...routes(), '/sms/settings': (_) => settings()}, store: demoStore(warranty: false));
+      await _pump(tester, const SmsSettingsScreen(), without);
+      expect(find.text('Due reminder'), findsOneWidget);
+      expect(find.text('Warranty item is ready'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      final old = await baseOverrides({...routes(), '/sms/settings': (_) => _settings()});
+      await _pump(tester, const SmsSettingsScreen(), old);
+      expect(find.text('Due reminder'), findsOneWidget);
+      expect(find.text('Warranty item is ready'), findsNothing);
+    });
+  });
+
   group('telling a customer about a bill', () {
     testWidgets('states the total, what was paid and what is left', (tester) async {
       final base = await baseOverrides({

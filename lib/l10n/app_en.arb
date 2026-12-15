@@ -6225,5 +6225,18 @@
   "warrantyGoodsTakenOff": "Another supplier, so the warranty goods were taken off.",
   "takeWarrantyOffFirst": "Take the warranty goods off first, then change the supplier.",
   "draftWithoutWarranty": "A draft does not keep warranty goods. Tick them again when you receive the stock.",
-  "warrantyOwedAfterDelete": "The supplier owes the warranty goods on it again."
+  "warrantyOwedAfterDelete": "The supplier owes the warranty goods on it again.",
+  "helpSmsEventWarrantyReady": "Texts a customer who is waiting, by itself, once their warranty item can be collected. It goes once, in the daytime, about an hour after the goods come in.",
+  "smsEventWarrantyReady": "Warranty item is ready",
+  "smsEventWarrantyReadyHelp": "Goes by itself, in the daytime, about an hour after a waiting customer's item comes in. Each one costs an SMS.",
+  "smsPlaceholderItem": "The item that is ready",
+  "smsPlaceholderClaim": "The warranty claim number",
+  "customerTextedOn": "The customer was texted on {date}.",
+  "@customerTextedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
