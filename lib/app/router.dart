@@ -316,6 +316,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             type: s.uri.queryParameters['type'] ?? 'IN',
             partyId: s.uri.queryParameters['partyId'],
             focusSaleId: s.uri.queryParameters['saleId'],
+            partOfSale: s.uri.queryParameters['part'] == '1',
           ),
         ),
         _page(':id', (s) => PaymentDetailScreen(id: s.pathParameters['id']!)),

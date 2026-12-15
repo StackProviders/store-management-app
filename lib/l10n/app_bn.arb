@@ -1724,7 +1724,7 @@
   "salePromisedOn": "{when}-এ দেওয়ার কথা",
   "salePromisedToPay": "কাস্টমার দিতে চেয়েছেন",
   "smsSaleHelp": "মোট, জমা আর বাকি কত — জানিয়ে দেবে",
-  "smsSaleWithDateHelp": "মোট, বাকি আর দেওয়ার দিন — এখনই জানিয়ে দেবে",
+  "smsSaleWithDateHelp": "মোট, বাকি আর দেওয়ার দিন এখনই জানাবে; সেই দিনেও নিজে থেকে SMS যাবে",
   "smsPaymentHelp": "কত নিলেন আর কত বাকি — জানিয়ে দেবে",
   "smsEventSaleDueDated": "পেমেন্টের তারিখ সহ",
   "notificationTitle": "নোটিফিকেশন",
@@ -2887,5 +2887,14 @@
   "buyShortItems": "ক্রয় করুন ({count}টি পণ্য)",
   "advanceGoesBack": "অগ্রিম থেকে কাটা {amount} আবার অগ্রিমে ফেরত যাবে।",
   "paidFromAdvanceLabel": "অগ্রিম থেকে কাটা",
-  "loginTagline": "আপনার দোকানের সব হিসাব এক জায়গায়"
+  "loginTagline": "আপনার দোকানের সব হিসাব এক জায়গায়",
+  "duePaidQuestion": "টাকা পেয়েছেন?",
+  "duePaidFull": "পেয়েছি {amount}",
+  "duePaidPart": "আংশিক পেয়েছি",
+  "dueNewDate": "না, নতুন তারিখ",
+  "dueNewDateTitle": "নতুন পেমেন্ট তারিখ",
+  "dueNewDateSaved": "নতুন তারিখ সেভ হয়েছে",
+  "dueNewDateSms": "সেই দিন কাস্টমারকে SMS যাবে",
+  "dueNewDatePast": "সামনের একটা সময় দিন",
+  "buySms": "SMS কিনুন"
 }

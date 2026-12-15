@@ -927,6 +927,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     DateTime? dueDate,
     String? creditPhone,
     Money fromAdvance = 0,
+    bool textOnDueDay = false,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty)
@@ -962,6 +963,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         // UTC on the wire, chosen in the store's timezone. Always sent on an
         // edit, so clearing the promise clears it on the server too.
         if (dueDate != null || _isEdit) 'dueDate': dueDate?.toUtc().toIso8601String(),
+        // "Text the customer" with a date: they are texted again on that day,
+        // by the server itself (NEXT_TASKS ১০).
+        if (dueDate != null && textOnDueDay) 'notifyCustomerOnDue': true,
         'status': status,
       };
 
@@ -1042,6 +1046,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         dueDate: result.dueDate,
         creditPhone: _party != null ? result.creditPhone : null,
         fromAdvance: result.fromAdvance,
+        textOnDueDay: result.sendSms,
       ),
       sendSms: result.sendSms,
     );
@@ -2525,8 +2530,8 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   secondary: IconTile(AppIcons.sms, size: 36, color: context.colors.primary),
                   title: Text(context.l10n.smsTellCustomer, style: context.text.titleSmall),
                   subtitle: Text(
-                    // Sent now, at the counter. The promised day has its own
-                    // Send button on that day's notification.
+                    // Sent now, at the counter; with a date, the server
+                    // texts them again on that day (NEXT_TASKS ১০).
                     _dueDateOn ? context.l10n.smsSaleWithDateHelp : context.l10n.smsSaleHelp,
                     style: context.text.bodySmall,
                   ),
