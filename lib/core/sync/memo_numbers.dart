@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
 import '../utils/json.dart';
+import '../utils/memo_number.dart';
 
 /// Memo numbers this phone keeps in hand (plan step 4খ).
 ///
@@ -35,7 +36,9 @@ class MemoNumbers {
     try {
       final raw = _ref.read(preferencesProvider).getString(key);
       if (raw == null) return [];
-      return [for (final number in jsonDecode(raw) as List) '$number'];
+      // Numbers taken before NEXT_TASKS ১৫ (ক-১২৫) go out in today's style
+      // (INV-A-125): the same book and serial, so still this phone's alone.
+      return [for (final number in jsonDecode(raw) as List) modernMemoNumber('$number')];
     } catch (_) {
       return [];
     }
@@ -69,8 +72,9 @@ class MemoNumbers {
     final key = _key;
     if (key == null || number.isEmpty) return;
     final numbers = _read(key);
-    if (numbers.contains(number)) return;
-    _save(key, [number, ...numbers]);
+    final back = modernMemoNumber(number);
+    if (numbers.contains(back)) return;
+    _save(key, [back, ...numbers]);
   }
 
   /// Asks for the next run when few are left. Quiet: offline, or a member who
