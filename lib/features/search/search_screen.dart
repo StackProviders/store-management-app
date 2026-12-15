@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/features.dart';
 import '../../app/theme.dart';
 import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
@@ -12,6 +13,7 @@ import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
+import '../../core/utils/search_text.dart' show matchesText;
 import '../../core/widgets/common.dart';
 import '../../core/widgets/highlight_text.dart';
 import '../../core/widgets/paged_list.dart' show ListRowCard;
@@ -169,6 +171,25 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     await _submitted(code);
   }
 
+  /// The app's own pages and features that match, those by name first.
+  List<AppFeature> _features() {
+    final store = ref.read(storeProvider);
+    if (store == null || _query.length < 2) return const [];
+    final found = [for (final feature in appFeatures(context.l10n, store)) if (feature.matches(_query)) feature];
+    bool named(AppFeature feature) => matchesText(_query, feature.title);
+    return [...found.where(named), ...found.where((feature) => !named(feature))].take(_preview).toList();
+  }
+
+  Widget _featureRow(AppFeature feature) => ListRowCard(
+        child: AppListRow(
+          leading: IconTile(feature.icon, size: 44),
+          title: HighlightText(feature.title, query: _query, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(feature.line, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: feature.off ? Text(context.l10n.featureOff, style: context.text.bodySmall) : null,
+          onTap: () => openFeature(context, ref, feature),
+        ),
+      );
+
   List<Item> _items(CatalogState catalog) {
     final cached = _itemMatches;
     if (cached != null && cached.$1 == _query && identical(cached.$2, catalog.items)) return cached.$3;
@@ -266,7 +287,16 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
         ),
       ),
       body: _query.isEmpty
-          ? EmptyState(icon: AppIcons.manageSearch, title: l10n.searchEverything, message: l10n.searchEverythingHelp)
+          ? EmptyState(
+              icon: AppIcons.manageSearch,
+              title: l10n.searchEverything,
+              message: l10n.searchEverythingHelp,
+              action: OutlinedButton.icon(
+                onPressed: () => context.push('/what-you-can-do'),
+                icon: const Icon(AppIcons.idea),
+                label: Text(l10n.whatYouCanDo),
+              ),
+            )
           : kind == SearchKind.all
               ? _overview(context, kinds, items, overview, settled: settled, loading: loading)
               : _single(context, kind, items, overview, loading: loading),
@@ -277,6 +307,12 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   Widget _overview(BuildContext context, List<SearchKind> kinds, List<Item> items, RemoteSearch? overview, {required bool settled, required bool loading}) {
     final l10n = context.l10n;
     final sections = <Widget>[];
+    // Pages and features first: they are few, and nothing else leads to them.
+    if (_features() case final features when features.isNotEmpty) {
+      sections
+        ..add(SectionLabel(l10n.searchPages, padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs)))
+        ..addAll([for (final feature in features) _featureRow(feature)]);
+    }
     void section(SearchKind kind, int total, List<Widget> rows) {
       if (rows.isEmpty) return;
       sections

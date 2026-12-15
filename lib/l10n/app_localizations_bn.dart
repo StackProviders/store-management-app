@@ -829,14 +829,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get legendExpenses => 'খরচ';
 
   @override
-  String get searchHint => 'পণ্য, কাস্টমার, মেমো, সিরিয়াল…';
+  String get searchHint => 'পণ্য, কাস্টমার, মেমো, ফিচার…';
 
   @override
   String get searchEverything => 'সবকিছু খুঁজুন';
 
   @override
   String get searchEverythingHelp =>
-      'নাম বা বারকোড দিয়ে পণ্য, কাস্টমার ও মহাজন, এবং মেমো, কাস্টমার, পণ্য বা সিরিয়াল নম্বর দিয়ে বিক্রি খুঁজুন।';
+      'নাম বা বারকোড দিয়ে পণ্য; কাস্টমার ও মহাজন; মেমো নম্বর, পণ্য বা সিরিয়াল দিয়ে বিক্রি। \"কিস্তি\" বা \"মেমো সেটিংস\" লিখলে সেই পাতাও খুলবে।';
 
   @override
   String nothingMatches(String query) {
@@ -1110,7 +1110,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get collectPayment => 'টাকা গ্রহণ';
 
   @override
-  String get amountReceived => 'গৃহীত টাকা';
+  String get amountReceived => 'কত টাকা পেলেন';
 
   @override
   String get exact => 'ঠিক যত';
@@ -1278,7 +1278,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get totalSales => 'মোট বিক্রি';
 
   @override
-  String get received => 'গৃহীত';
+  String get received => 'পেয়েছি';
 
   @override
   String get due => 'বাকি';
@@ -1921,16 +1921,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get payments => 'পেমেন্ট';
 
   @override
-  String get paidOut => 'প্রদত্ত';
+  String get paidOut => 'দিয়েছি';
 
   @override
   String get noPaymentsYet => 'এখনো কোনো পেমেন্ট নেই';
 
   @override
-  String get totalReceived => 'মোট গৃহীত';
+  String get totalReceived => 'মোট পেয়েছি';
 
   @override
-  String get totalPaid => 'মোট প্রদত্ত';
+  String get totalPaid => 'মোট দিয়েছি';
 
   @override
   String paymentsCount(int count) {
@@ -1955,12 +1955,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String receivedFrom(String name) {
-    return '$name-এর কাছ থেকে গৃহীত';
+    return '$name-এর কাছ থেকে পেয়েছি';
   }
 
   @override
   String paidTo(String name) {
-    return '$name-কে প্রদত্ত';
+    return '$name-কে দিয়েছি';
   }
 
   @override
@@ -1985,7 +1985,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get enterAmount => 'টাকার পরিমাণ লিখুন';
 
   @override
-  String get paymentReceived => 'টাকা গৃহীত হয়েছে';
+  String get paymentReceived => 'টাকা পাওয়া গেছে';
 
   @override
   String get paymentRecorded => 'পেমেন্ট সেভ হয়েছে';
@@ -2853,7 +2853,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get revenue => 'আয়';
+  String get revenue => 'বিক্রি';
 
   @override
   String marginPercent(String percent) {
@@ -2861,10 +2861,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get orders => 'অর্ডার';
+  String get orders => 'মেমো';
 
   @override
-  String get avgOrder => 'গড় অর্ডার';
+  String get avgOrder => 'গড় মেমো';
 
   @override
   String get itemsSold => 'বিক্রিত পণ্য';
@@ -2879,10 +2879,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get netRevenue => 'নিট আয়';
+  String get netRevenue => 'ফেরত বাদে বিক্রি';
 
   @override
-  String get trend => 'প্রবণতা';
+  String get trend => 'সময় ধরে বিক্রি';
 
   @override
   String get detailedReport => 'বিস্তারিত রিপোর্ট';
@@ -2933,8 +2933,8 @@ class AppLocalizationsBn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি অর্ডার',
-      one: '১টি অর্ডার',
+      other: '$countটি মেমো',
+      one: '১টি মেমো',
     );
     return '$_temp0';
   }
@@ -2975,7 +2975,7 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ordersString = ordersNumberFormat.format(orders);
 
-    return '$quantityStringটি বিক্রি · $ordersStringটি অর্ডার';
+    return '$quantityStringটি বিক্রি · $ordersStringটি মেমো';
   }
 
   @override
@@ -2984,7 +2984,7 @@ class AppLocalizationsBn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countStringটি অর্ডার';
+    return '$countStringটি মেমো';
   }
 
   @override
@@ -9196,11 +9196,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'সব দেখাচ্ছে। চালু করলে শুধু রোজকার কাজ থাকবে।';
 
   @override
-  String setupChecklistTitle(String done, String total) {
-    return 'শুরু করুন: $totalটির $doneটি হয়েছে';
-  }
-
-  @override
   String get setupStepItems => 'পণ্য যোগ করুন';
 
   @override
@@ -10341,4 +10336,146 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pickUnitFirst => 'আগে উপরে প্রথম একক বাছুন';
+
+  @override
+  String setupStepsLeft(String count) {
+    return 'আর $countটা ধাপ বাকি';
+  }
+
+  @override
+  String setupStepsDone(String done, String total) {
+    return '$totalটির $doneটি';
+  }
+
+  @override
+  String get moduleGroupItems => 'পণ্য ও স্টক';
+
+  @override
+  String get moduleGroupMoney => 'টাকা ও খরচ';
+
+  @override
+  String get moduleGroupTeam => 'টিম ও বড় দোকান';
+
+  @override
+  String get findFeature => 'ফিচার খুঁজুন: কিস্তি, মেয়াদ…';
+
+  @override
+  String noFeatureMatches(String query) {
+    return '\"$query\" নামে কোনো ফিচার নেই';
+  }
+
+  @override
+  String get whatYouCanDo => 'কী কী করা যায়';
+
+  @override
+  String get whatYouCanDoHint => 'প্রতিটা ফিচার এক লাইনে, এক চাপে খুলুন';
+
+  @override
+  String get searchPages => 'পাতা ও ফিচার';
+
+  @override
+  String get openFeature => 'খুলুন';
+
+  @override
+  String get turnOnFeature => 'চালু করুন';
+
+  @override
+  String get featureOff => 'বন্ধ আছে';
+
+  @override
+  String get featNewSale => 'মেমো বানান, টাকা নিন, ছাপুন বা পাঠান';
+
+  @override
+  String get featMemos => 'সব মেমো: দেখা, ছাপা, ঠিক করা, বাতিল';
+
+  @override
+  String get featSalesReturns => 'কাস্টমার মাল ফেরত দিলে স্টক আর টাকা ঠিক হয়';
+
+  @override
+  String get featPriceChecker => 'বারকোড স্ক্যান করে দাম দেখুন';
+
+  @override
+  String get featNewItem => 'নাম আর দাম দিলেই হয়; একক, ছবি, বারকোড পরে';
+
+  @override
+  String get featPresets =>
+      'আপনার ধরনের দোকানের পণ্য টিক দিয়ে একসাথে যোগ করুন';
+
+  @override
+  String get featStock => 'কোন পণ্য কত আছে';
+
+  @override
+  String get featRestockTitle => 'কমে আসা পণ্য';
+
+  @override
+  String get featRestock => 'যা শেষ হয়ে আসছে, এখান থেকেই কিনুন';
+
+  @override
+  String get featPurchase => 'মাল কিনলে স্টক বাড়ে, বাকি মহাজনের খাতায় ওঠে';
+
+  @override
+  String get featPurchaseReturns => 'মহাজনকে মাল ফেরত দিলে';
+
+  @override
+  String get featTransfers => 'এক শাখা থেকে আরেক শাখায় মাল';
+
+  @override
+  String get featCategories => 'পণ্য ভাগ করে সাজান';
+
+  @override
+  String get featUnits => 'পিস, বক্স, কেজি: নিজের একক বানান';
+
+  @override
+  String get featPayments => 'কাস্টমারের টাকা নেওয়া, মহাজনকে দেওয়া';
+
+  @override
+  String get featExpenses => 'ভাড়া, বিল, চা-নাস্তা: কোথায় কত গেল';
+
+  @override
+  String get featCashClose => 'দিন শেষে ড্রয়ারের টাকা গুনে মেলান';
+
+  @override
+  String get featReports => 'কত বিক্রি, কত লাভ, কী বেশি চলে';
+
+  @override
+  String get featAllShops => 'সব শাখার হিসাব এক পাতায়';
+
+  @override
+  String get featKhata => 'কে কত দেবে, কাকে কত দেবেন';
+
+  @override
+  String get featSms => 'বিক্রি, বাকি আর তারিখের কথা কাস্টমারকে SMS-এ';
+
+  @override
+  String get featMemoSettings => 'মেমোর নকশা, লোগো, ভাষা আর কাগজের মাপ';
+
+  @override
+  String get featPrinter =>
+      'ব্লুটুথ প্রিন্টার জোড়া, বিক্রির পর নিজে থেকে ছাপা';
+
+  @override
+  String get featMembers => 'কর্মচারীকে তার নিজের নম্বরে দোকানে ঢুকতে দিন';
+
+  @override
+  String get featPlan => 'কোন প্ল্যানে কী আছে, SMS কেনা';
+
+  @override
+  String get featPaddyTrucks => 'মিলে ট্রাক পাঠানো, মিলের ওজন আর লাভ';
+
+  @override
+  String get featPaddyRates => 'আজ কত দরে কিনবেন, কত দরে বেচবেন';
+
+  @override
+  String get featPaddyDayBook => 'দিনে কত মণ কেনা, কত মণ বেচা';
+
+  @override
+  String profitPer100(String amount) {
+    return '১০০ টাকায় $amount টাকা';
+  }
+
+  @override
+  String get stillToCollect => 'এখনো পাবেন';
+
+  @override
+  String get moreFigures => 'আরও হিসাব';
 }

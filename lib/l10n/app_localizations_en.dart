@@ -848,14 +848,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendExpenses => 'Expenses';
 
   @override
-  String get searchHint => 'Items, customers, invoices, serials…';
+  String get searchHint => 'Items, customers, memos, features…';
 
   @override
   String get searchEverything => 'Search everything';
 
   @override
   String get searchEverythingHelp =>
-      'Find items by name or barcode, customers and suppliers, and sales by invoice, customer, item or serial number.';
+      'Find items by name or barcode, customers and suppliers, and sales by memo, customer, item or serial number. Type \"installments\" or \"memo settings\" to open that page.';
 
   @override
   String nothingMatches(String query) {
@@ -2947,7 +2947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get revenue => 'Revenue';
+  String get revenue => 'Sales';
 
   @override
   String marginPercent(String percent) {
@@ -2955,10 +2955,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orders => 'Orders';
+  String get orders => 'Memos';
 
   @override
-  String get avgOrder => 'Avg order';
+  String get avgOrder => 'Average memo';
 
   @override
   String get itemsSold => 'Items sold';
@@ -2979,10 +2979,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get netRevenue => 'Net revenue';
+  String get netRevenue => 'Sales after returns';
 
   @override
-  String get trend => 'Trend';
+  String get trend => 'Sales over time';
 
   @override
   String get detailedReport => 'Detailed report';
@@ -3037,8 +3037,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString orders',
-      one: '1 order',
+      other: '$countString memos',
+      one: '1 memo',
     );
     return '$_temp0';
   }
@@ -3083,7 +3083,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ordersString = ordersNumberFormat.format(orders);
 
-    return '$quantityString sold · $ordersString orders';
+    return '$quantityString sold · $ordersString memos';
   }
 
   @override
@@ -3095,8 +3095,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString orders',
-      one: '1 order',
+      other: '$countString memos',
+      one: '1 memo',
     );
     return '$_temp0';
   }
@@ -9420,11 +9420,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything shows. Turn on to keep only the daily work.';
 
   @override
-  String setupChecklistTitle(String done, String total) {
-    return 'Get started: $done of $total done';
-  }
-
-  @override
   String get setupStepItems => 'Add your products';
 
   @override
@@ -10574,4 +10569,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickUnitFirst => 'Pick the first unit above';
+
+  @override
+  String setupStepsLeft(String count) {
+    return '$count steps to go';
+  }
+
+  @override
+  String setupStepsDone(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get moduleGroupItems => 'Items and stock';
+
+  @override
+  String get moduleGroupMoney => 'Money and expenses';
+
+  @override
+  String get moduleGroupTeam => 'Team and bigger shops';
+
+  @override
+  String get findFeature => 'Find a feature: installments, expiry…';
+
+  @override
+  String noFeatureMatches(String query) {
+    return 'No feature matches \"$query\"';
+  }
+
+  @override
+  String get whatYouCanDo => 'What you can do';
+
+  @override
+  String get whatYouCanDoHint => 'Every feature in one line, one tap to open';
+
+  @override
+  String get searchPages => 'Pages and features';
+
+  @override
+  String get openFeature => 'Open';
+
+  @override
+  String get turnOnFeature => 'Turn on';
+
+  @override
+  String get featureOff => 'Off';
+
+  @override
+  String get featNewSale => 'Make a memo, take the money, print or send it';
+
+  @override
+  String get featMemos => 'Every memo: see, print, fix or cancel it';
+
+  @override
+  String get featSalesReturns =>
+      'A customer brings goods back: stock and money are put right';
+
+  @override
+  String get featPriceChecker => 'Scan a barcode to see its price';
+
+  @override
+  String get featNewItem =>
+      'A name and a price will do; unit, photo and barcode can wait';
+
+  @override
+  String get featPresets =>
+      'Tick the goods your kind of shop sells and add them together';
+
+  @override
+  String get featStock => 'How much of each item you have';
+
+  @override
+  String get featRestockTitle => 'Running low';
+
+  @override
+  String get featRestock => 'What is running out, and buying it from here';
+
+  @override
+  String get featPurchase =>
+      'Buying adds to stock; what you owe goes to the supplier';
+
+  @override
+  String get featPurchaseReturns => 'Goods you send back to a supplier';
+
+  @override
+  String get featTransfers => 'Goods from one branch to another';
+
+  @override
+  String get featCategories => 'Sort your items into groups';
+
+  @override
+  String get featUnits => 'Piece, box, kilo: make your own units';
+
+  @override
+  String get featPayments => 'Take money from customers, pay suppliers';
+
+  @override
+  String get featExpenses => 'Rent, bills, tea: where the money went';
+
+  @override
+  String get featCashClose => 'Count the drawer at the end of the day';
+
+  @override
+  String get featReports => 'How much you sold and made, and what sells most';
+
+  @override
+  String get featAllShops => 'Every branch on one page';
+
+  @override
+  String get featKhata => 'Who owes you, and whom you owe';
+
+  @override
+  String get featSms => 'Tell customers about sales, dues and dates by SMS';
+
+  @override
+  String get featMemoSettings =>
+      'The memo\'s design, logo, language and paper size';
+
+  @override
+  String get featPrinter =>
+      'Pair a Bluetooth printer, print by itself after a sale';
+
+  @override
+  String get featMembers => 'Let staff into the shop with their own number';
+
+  @override
+  String get featPlan => 'What each plan has, and buying SMS';
+
+  @override
+  String get featPaddyTrucks =>
+      'Trucks to the mill, the mill\'s weight and the profit';
+
+  @override
+  String get featPaddyRates => 'Today\'s buying and selling rates';
+
+  @override
+  String get featPaddyDayBook => 'Maunds bought and sold each day';
+
+  @override
+  String profitPer100(String amount) {
+    return '$amount taka in every 100';
+  }
+
+  @override
+  String get stillToCollect => 'Still to collect';
+
+  @override
+  String get moreFigures => 'More figures';
 }

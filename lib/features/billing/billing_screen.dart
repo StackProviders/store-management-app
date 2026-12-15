@@ -244,8 +244,16 @@ void ifPlanAllows(BuildContext context, WidgetRef ref, String feature, VoidCallb
 /// The plan's state on Home, for whoever manages it: a trial counting down,
 /// a period about to end or in its grace days, a plan that has lapsed.
 /// Nothing at all while the plan is simply running.
+///
+/// A trial with more than [trialLastDays] left is in no hurry: [PlanBanner]
+/// leaves it out and [PlanBanner.later] says it in one quiet line, further
+/// down the page.
 class PlanBanner extends ConsumerWidget {
-  const PlanBanner({super.key});
+  const PlanBanner({super.key}) : later = false;
+  const PlanBanner.later({super.key}) : later = true;
+  final bool later;
+
+  static const trialLastDays = 7;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,6 +264,21 @@ class PlanBanner extends ConsumerWidget {
     final l10n = context.l10n;
     final days = billing.daysLeft;
     final daysText = formatNumber(days ?? 0);
+    final inNoHurry = billing.isTrial && !billing.isLapsed && !billing.isPastDue && (days ?? 0) > trialLastDays;
+    if (inNoHurry != later) return const SizedBox.shrink();
+    if (later) {
+      return Padding(
+        padding: const EdgeInsets.only(top: Insets.sm),
+        child: TextButton.icon(
+          onPressed: () => context.push('/billing'),
+          icon: Icon(AppIcons.sparkle, size: 16, color: context.palette.muted),
+          label: Text(
+            l10n.trialDaysLeft(planName(l10n, billing.plan), daysText),
+            style: context.text.bodySmall?.copyWith(color: context.palette.muted),
+          ),
+        ),
+      );
+    }
 
     final (String title, String body, Tone tone)? content = switch (billing) {
       _ when billing.isLapsed && billing.plan != 'free' => (l10n.planEndedTitle, l10n.planEndedBody, Tone.danger),

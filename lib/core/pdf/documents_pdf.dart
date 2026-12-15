@@ -213,7 +213,7 @@ Future<Uint8List> buildTestPrintPdf({required String storeName, required String 
         pw.SizedBox(height: 4),
         kit.text('${l10n.printer}: $printerName', size: base),
         kit.text('${l10n.printerPaper}: ${narrow ? l10n.paper58 : l10n.paper80}', size: base),
-        kit.text(formatDateTime(DateTime.now()), size: base),
+        kit.text(formatPrintDateTime(DateTime.now()), size: base),
         pw.SizedBox(height: 6),
         pw.Container(height: 3, color: PdfColors.black),
       ]),
@@ -347,7 +347,7 @@ Future<Uint8List> buildPartyStatementPdf(
           for (var i = 0; i < rows.length; i++) row(i, rows[i]),
         ],
         pw.SizedBox(height: 14),
-        kit.text(l10n.pdfStatementNote(formatDateTime(now)), size: 8, color: PdfInk.muted),
+        kit.text(l10n.pdfStatementNote(formatPrintDateTime(now)), size: 8, color: PdfInk.muted),
       ],
     )),
   );

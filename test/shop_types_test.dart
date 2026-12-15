@@ -189,15 +189,31 @@ void main() {
       }
     });
 
-    testWidgets('More features: on, can be switched on, for bigger shops', (tester) async {
+    testWidgets('More features: by the work each is for, and found by typing', (tester) async {
       await _pump(tester, const MoreFeaturesScreen(), _shop(type: ShopTypeId.grocery, modules: {'mrp', 'wholesale', 'dualUnit'}));
       expect(find.text('Grocery'), findsOneWidget);
       expect(find.text('Change'), findsOneWidget);
-      expect(find.text('SWITCHED ON'), findsOneWidget);
-      expect(find.text('CAN BE SWITCHED ON'), findsOneWidget);
-      // The plan step 5 modules make the list longer than the screen.
-      await tester.scrollUntilVisible(find.text('FOR BIGGER SHOPS'), 400, scrollable: find.byType(Scrollable).first);
-      expect(find.text('FOR BIGGER SHOPS'), findsOneWidget);
+      expect(find.text('SALES'), findsOneWidget);
+      expect(find.text('ITEMS AND STOCK'), findsOneWidget);
+      // The list is longer than the screen.
+      await tester.scrollUntilVisible(find.text('TEAM AND BIGGER SHOPS'), 400, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Change'), -400, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'expiry');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(Switch), findsOneWidget);
+      expect(find.text('SALES'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'xyzzy');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('No feature matches "xyzzy"'), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    test('every module is in one group, and listed once', () {
+      final ids = [for (final m in ShopCatalog.modules) m.id];
+      expect(ids.toSet().length, ids.length);
+      expect(ids.length, 26);
     });
 
     testWidgets('More features: staff see what is on but cannot switch', (tester) async {

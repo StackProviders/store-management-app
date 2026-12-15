@@ -36,6 +36,7 @@ import '../features/items/serial_numbers_screen.dart';
 import '../features/items/shop_modules.dart' show DailyPriceScreen, ExpiringScreen;
 import '../features/more/feedback_screen.dart';
 import '../features/more/more_screen.dart';
+import '../features/more/what_you_can_do_screen.dart';
 import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
@@ -406,7 +407,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id', (s) => TransferDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/receive', (s) => ReceiveTransferScreen(id: s.pathParameters['id']!)),
       ]),
-      _page('/more-features', (_) => const MoreFeaturesScreen()),
+      _page('/more-features', (s) => MoreFeaturesScreen(find: s.uri.queryParameters['find'] ?? '')),
+      _page('/what-you-can-do', (_) => const WhatYouCanDoScreen()),
       _page('/roles/:role', (s) => PlanGate(feature: PlanFeature.customRoles, child: RoleEditorScreen(role: s.pathParameters['role']!))),
       _page('/api-keys', (_) => const PlanGate(feature: PlanFeature.apiKeys, child: ApiKeysScreen())),
       _page('/billing', (_) => const BillingScreen()),

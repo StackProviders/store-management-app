@@ -11,6 +11,7 @@ import 'package:store_management_app/core/pdf/documents_pdf.dart';
 import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/utils/version.dart';
+import 'package:store_management_app/core/widgets/filters.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/form_guard.dart';
 import 'package:store_management_app/core/widgets/hardware_scanner.dart';
@@ -308,11 +309,14 @@ void main() {
       await tester.pumpAndSettle();
 
       if (pickRangeFirst) {
-        // Touch the period controls, as someone browsing would.
-        await tester.tap(find.text('All time').first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Last 30 days').first);
-        await tester.pumpAndSettle();
+        // Touch the period, as someone browsing would: one control, the chip
+        // (NEXT_TASKS ২১).
+        for (final (from, to) in [('Last 30 days', 'All time'), ('All time', 'Last 30 days')]) {
+          await tester.tap(find.widgetWithText(DateRangeChip, from));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(to).last);
+          await tester.pumpAndSettle();
+        }
       }
       asked.clear();
 

@@ -1601,7 +1601,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Items, customers, invoices, serials…'**
+  /// **'Items, customers, memos, features…'**
   String get searchHint;
 
   /// No description provided for @searchEverything.
@@ -1613,7 +1613,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchEverythingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Find items by name or barcode, customers and suppliers, and sales by invoice, customer, item or serial number.'**
+  /// **'Find items by name or barcode, customers and suppliers, and sales by memo, customer, item or serial number. Type \"installments\" or \"memo settings\" to open that page.'**
   String get searchEverythingHelp;
 
   /// No description provided for @nothingMatches.
@@ -4961,7 +4961,7 @@ abstract class AppLocalizations {
   /// No description provided for @revenue.
   ///
   /// In en, this message translates to:
-  /// **'Revenue'**
+  /// **'Sales'**
   String get revenue;
 
   /// No description provided for @marginPercent.
@@ -4973,13 +4973,13 @@ abstract class AppLocalizations {
   /// No description provided for @orders.
   ///
   /// In en, this message translates to:
-  /// **'Orders'**
+  /// **'Memos'**
   String get orders;
 
   /// No description provided for @avgOrder.
   ///
   /// In en, this message translates to:
-  /// **'Avg order'**
+  /// **'Average memo'**
   String get avgOrder;
 
   /// No description provided for @itemsSold.
@@ -4997,13 +4997,13 @@ abstract class AppLocalizations {
   /// No description provided for @netRevenue.
   ///
   /// In en, this message translates to:
-  /// **'Net revenue'**
+  /// **'Sales after returns'**
   String get netRevenue;
 
   /// No description provided for @trend.
   ///
   /// In en, this message translates to:
-  /// **'Trend'**
+  /// **'Sales over time'**
   String get trend;
 
   /// No description provided for @detailedReport.
@@ -5093,7 +5093,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  /// **'{count, plural, =1{1 memo} other{{count} memos}}'**
   String orderCount(int count);
 
   /// No description provided for @rowsShown.
@@ -5135,13 +5135,13 @@ abstract class AppLocalizations {
   /// No description provided for @productStats.
   ///
   /// In en, this message translates to:
-  /// **'{quantity} sold · {orders} orders'**
+  /// **'{quantity} sold · {orders} memos'**
   String productStats(num quantity, int orders);
 
   /// No description provided for @ordersCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  /// **'{count, plural, =1{1 memo} other{{count} memos}}'**
   String ordersCount(int count);
 
   /// No description provided for @roleOwner.
@@ -15542,12 +15542,6 @@ abstract class AppLocalizations {
   /// **'Everything shows. Turn on to keep only the daily work.'**
   String get simpleModeOffHint;
 
-  /// No description provided for @setupChecklistTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Get started: {done} of {total} done'**
-  String setupChecklistTitle(String done, String total);
-
   /// No description provided for @setupStepItems.
   ///
   /// In en, this message translates to:
@@ -17574,6 +17568,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick the first unit above'**
   String get pickUnitFirst;
+
+  /// Home's checklist of a new shop: how many of its first steps are left
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps to go'**
+  String setupStepsLeft(String count);
+
+  /// Beside setupStepsLeft: how many of the steps are done
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String setupStepsDone(String done, String total);
+
+  /// Heading in More features and What you can do
+  ///
+  /// In en, this message translates to:
+  /// **'Items and stock'**
+  String get moduleGroupItems;
+
+  /// Heading in More features and What you can do
+  ///
+  /// In en, this message translates to:
+  /// **'Money and expenses'**
+  String get moduleGroupMoney;
+
+  /// Heading in More features
+  ///
+  /// In en, this message translates to:
+  /// **'Team and bigger shops'**
+  String get moduleGroupTeam;
+
+  /// Hint of the search box in More features and What you can do
+  ///
+  /// In en, this message translates to:
+  /// **'Find a feature: installments, expiry…'**
+  String get findFeature;
+
+  /// Nothing found in More features or What you can do
+  ///
+  /// In en, this message translates to:
+  /// **'No feature matches \"{query}\"'**
+  String noFeatureMatches(String query);
+
+  /// A page that lists every feature in one line, and its row in More
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do'**
+  String get whatYouCanDo;
+
+  /// Under whatYouCanDo in More
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature in one line, one tap to open'**
+  String get whatYouCanDoHint;
+
+  /// Heading in the search results for pages of the app that match
+  ///
+  /// In en, this message translates to:
+  /// **'Pages and features'**
+  String get searchPages;
+
+  /// Button on a feature of the What you can do page
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openFeature;
+
+  /// Button on a feature that is switched off: goes to its switch
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOnFeature;
+
+  /// Beside a feature that is switched off, in the search results
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get featureOff;
+
+  /// No description provided for @featNewSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a memo, take the money, print or send it'**
+  String get featNewSale;
+
+  /// No description provided for @featMemos.
+  ///
+  /// In en, this message translates to:
+  /// **'Every memo: see, print, fix or cancel it'**
+  String get featMemos;
+
+  /// No description provided for @featSalesReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'A customer brings goods back: stock and money are put right'**
+  String get featSalesReturns;
+
+  /// No description provided for @featPriceChecker.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode to see its price'**
+  String get featPriceChecker;
+
+  /// No description provided for @featNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'A name and a price will do; unit, photo and barcode can wait'**
+  String get featNewItem;
+
+  /// No description provided for @featPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the goods your kind of shop sells and add them together'**
+  String get featPresets;
+
+  /// No description provided for @featStock.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of each item you have'**
+  String get featStock;
+
+  /// No description provided for @featRestockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get featRestockTitle;
+
+  /// No description provided for @featRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'What is running out, and buying it from here'**
+  String get featRestock;
+
+  /// No description provided for @featPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying adds to stock; what you owe goes to the supplier'**
+  String get featPurchase;
+
+  /// No description provided for @featPurchaseReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods you send back to a supplier'**
+  String get featPurchaseReturns;
+
+  /// No description provided for @featTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods from one branch to another'**
+  String get featTransfers;
+
+  /// No description provided for @featCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort your items into groups'**
+  String get featCategories;
+
+  /// No description provided for @featUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece, box, kilo: make your own units'**
+  String get featUnits;
+
+  /// No description provided for @featPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Take money from customers, pay suppliers'**
+  String get featPayments;
+
+  /// No description provided for @featExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, bills, tea: where the money went'**
+  String get featExpenses;
+
+  /// No description provided for @featCashClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the drawer at the end of the day'**
+  String get featCashClose;
+
+  /// No description provided for @featReports.
+  ///
+  /// In en, this message translates to:
+  /// **'How much you sold and made, and what sells most'**
+  String get featReports;
+
+  /// No description provided for @featAllShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Every branch on one page'**
+  String get featAllShops;
+
+  /// No description provided for @featKhata.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes you, and whom you owe'**
+  String get featKhata;
+
+  /// No description provided for @featSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell customers about sales, dues and dates by SMS'**
+  String get featSms;
+
+  /// No description provided for @featMemoSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'The memo\'s design, logo, language and paper size'**
+  String get featMemoSettings;
+
+  /// No description provided for @featPrinter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a Bluetooth printer, print by itself after a sale'**
+  String get featPrinter;
+
+  /// No description provided for @featMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Let staff into the shop with their own number'**
+  String get featMembers;
+
+  /// No description provided for @featPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'What each plan has, and buying SMS'**
+  String get featPlan;
+
+  /// No description provided for @featPaddyTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Trucks to the mill, the mill\'s weight and the profit'**
+  String get featPaddyTrucks;
+
+  /// No description provided for @featPaddyRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s buying and selling rates'**
+  String get featPaddyRates;
+
+  /// No description provided for @featPaddyDayBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Maunds bought and sold each day'**
+  String get featPaddyDayBook;
+
+  /// Under Profit in Reports: how much of every 100 taka sold is profit
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} taka in every 100'**
+  String profitPer100(String amount);
+
+  /// Under Due in Reports
+  ///
+  /// In en, this message translates to:
+  /// **'Still to collect'**
+  String get stillToCollect;
+
+  /// Opens the rest of the figures in Reports
+  ///
+  /// In en, this message translates to:
+  /// **'More figures'**
+  String get moreFigures;
 }
 
 class _AppLocalizationsDelegate

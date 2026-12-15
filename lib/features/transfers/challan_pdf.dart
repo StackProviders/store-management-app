@@ -71,7 +71,7 @@ Future<Uint8List> buildTransferChallanPdf(Transfer transfer) async {
           ),
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
             kit.text(transfer.number, size: 14, bold: true),
-            if (transfer.createdAt != null) kit.text(formatDateTime(transfer.createdAt!), size: 9.5, color: PdfInk.muted),
+            if (transfer.createdAt != null) kit.text(formatPrintDateTime(transfer.createdAt!), size: 9.5, color: PdfInk.muted),
           ]),
         ]),
         pw.SizedBox(height: 10),

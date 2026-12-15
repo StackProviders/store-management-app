@@ -243,13 +243,23 @@ class _SeeAll extends StatelessWidget {
       );
 }
 
-class _ReportBody extends ConsumerWidget {
+class _ReportBody extends ConsumerStatefulWidget {
   const _ReportBody({required this.report, required this.query});
   final Json report;
   final String query;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ReportBody> createState() => _ReportBodyState();
+}
+
+class _ReportBodyState extends ConsumerState<_ReportBody> {
+  /// The figures past the four an owner asks for every day.
+  bool _more = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final report = widget.report;
+    final query = widget.query;
     final summary = report.obj('summary');
     final deltas = report.obj('deltas');
     // The owner hid cost on this device (plan step 4ঙ): no profit anywhere,
@@ -258,7 +268,7 @@ class _ReportBody extends ConsumerWidget {
     final canProfit = report.boolean('canViewProfit') && !costHidden;
     final trend = report.objList('trend');
     final l10n = context.l10n;
-    String delta(String key) => deltas.containsKey(key) ? l10n.vsPrevious(formatPercent(deltas.dbl(key))) : '';
+    String delta(String key) => l10n.vsPrevious(formatPercent(deltas.dbl(key)));
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
       children: [
@@ -276,26 +286,32 @@ class _ReportBody extends ConsumerWidget {
         LayoutBuilder(builder: (context, c) {
           // Four to a row on a computer screen (the owner's pick, 2026-12-15).
           final perRow = c.maxWidth >= Layout.split ? 4 : 2;
+          // Four figures, in the words a shop uses (NEXT_TASKS ২১).
           final cards = [
-            KpiCard(label: l10n.revenue, value: Text(formatMoneyCompact(summary.money('revenue'))), caption: delta('revenue')),
+            KpiCard(
+              label: l10n.revenue,
+              value: Text(formatMoneyCompact(summary.money('revenue'))),
+              caption: l10n.orderCount(summary.integer('orders')),
+            ),
             if (canProfit)
               KpiCard(
                 label: l10n.profit,
                 tone: Tone.success,
                 value: Text(formatMoneyCompact(summary.money('profit'))),
-                caption: l10n.marginPercent(formatNumber(summary.dbl('margin'), digits: 1)),
+                caption: l10n.profitPer100(formatNumber(summary.dbl('margin'), digits: 1)),
               ),
-            KpiCard(label: l10n.orders, value: Text(formatNumber(summary.integer('orders'))), caption: delta('orders')),
-            KpiCard(label: l10n.avgOrder, value: Text(formatMoney(summary.dbl('avgOrderValue')))),
-            KpiCard(label: l10n.itemsSold, value: Text(formatQuantity(summary.qty('itemsSold')))),
-            KpiCard(label: l10n.due, tone: Tone.warning, value: Text(formatMoneyCompact(summary.money('due')))),
+            KpiCard(
+              label: l10n.due,
+              tone: Tone.warning,
+              value: Text(formatMoneyCompact(summary.money('due'))),
+              caption: l10n.stillToCollect,
+            ),
             KpiCard(
               label: l10n.returnsLabel,
               tone: Tone.danger,
               value: Text(formatMoneyCompact(summary.money('returnsAmount'))),
               caption: l10n.returnsCount(summary.integer('returnsCount')),
             ),
-            KpiCard(label: l10n.netRevenue, value: Text(formatMoneyCompact(summary.money('netRevenue')))),
           ];
           // A row's cards are one height, though only some have a caption.
           return Column(children: [
@@ -312,6 +328,28 @@ class _ReportBody extends ConsumerWidget {
             ],
           ]);
         }),
+        const SizedBox(height: Insets.sm),
+        AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.xs),
+          child: Column(children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.moreFigures, style: context.text.titleSmall),
+              subtitle: _more ? null : Text([l10n.avgOrder, l10n.itemsSold, l10n.netRevenue].join(', ')),
+              trailing: Icon(_more ? AppIcons.expandLess : AppIcons.expandMore),
+              onTap: () => setState(() => _more = !_more),
+            ),
+            if (_more) ...[
+              KeyValueRow(l10n.netRevenue, formatMoney(summary.money('netRevenue'))),
+              KeyValueRow(l10n.avgOrder, formatMoney(summary.dbl('avgOrderValue'))),
+              KeyValueRow(l10n.itemsSold, formatQuantity(summary.qty('itemsSold'))),
+              // Against the period just before this one.
+              for (final (label, key) in [(l10n.revenue, 'revenue'), (l10n.orders, 'orders')])
+                if (deltas.containsKey(key)) KeyValueRow(label, delta(key)),
+              const SizedBox(height: Insets.sm),
+            ],
+          ]),
+        ),
         if (trend.isNotEmpty) ...[
           SectionLabel(l10n.trend, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
           Card(

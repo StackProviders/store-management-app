@@ -116,7 +116,7 @@ void main() {
 
   test('English plurals and numbers are untouched', () {
     setCurrentL10n(lookupAppLocalizations(const Locale('en')));
-    expect(currentL10n.orderCount(41), '41 orders');
+    expect(currentL10n.orderCount(41), '41 memos');
     expect(currentL10n.pickSerialsFor(3, 'LED 18W'), contains('LED 18W'));
   });
 

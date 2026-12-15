@@ -5,8 +5,10 @@ import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/shop_types.dart';
+import '../../core/utils/search_text.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
+import '../../core/widgets/paged_list.dart' show SearchField;
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
 import '../paddy/paddy_settings.dart';
@@ -16,11 +18,21 @@ import 'shop_type_widgets.dart';
 /// (API_CONTRACT 3.3). What the shop's type needs is on from the start; the
 /// rest waits here, so the app shows a shopkeeper only what their shop uses.
 /// Only the owner switches; everyone else sees what is on.
-class MoreFeaturesScreen extends ConsumerWidget {
-  const MoreFeaturesScreen({super.key});
+class MoreFeaturesScreen extends ConsumerStatefulWidget {
+  const MoreFeaturesScreen({super.key, this.find = ''});
+
+  /// What the search starts with: a link to one feature's switch.
+  final String find;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MoreFeaturesScreen> createState() => _MoreFeaturesScreenState();
+}
+
+class _MoreFeaturesScreenState extends ConsumerState<MoreFeaturesScreen> {
+  late String _find = widget.find;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final store = ref.watch(storeProvider);
     if (store == null) return Scaffold(appBar: AppBar(title: Text(l10n.moreFeatures)), body: const SkeletonList());
@@ -35,17 +47,10 @@ class MoreFeaturesScreen extends ConsumerWidget {
       );
     }
 
-    final offered = ShopCatalog.modulesFor(profile.type);
-    final shop = [for (final m in offered) if (m.group == ModuleGroup.shop) m];
-    final on = [for (final m in shop) if (store.isOn(m.id)) m];
-    final off = [for (final m in shop) if (!store.isOn(m.id)) m];
-    final advanced = [for (final m in offered) if (m.group == ModuleGroup.advanced) m];
-
-    Widget section(String title, List<ModuleDef> modules, {double top = Insets.xl}) => SettingsSection(
-          title: title,
-          padding: EdgeInsets.only(top: top),
-          children: [for (final m in modules) _ModuleRow(module: m, store: store, canChange: canChange)],
-        );
+    final shown = [
+      for (final m in ShopCatalog.modulesFor(profile.type))
+        if (matchesText(_find, '${m.name(l10n)} ${m.description(l10n)}')) m,
+    ];
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.moreFeatures)),
@@ -62,9 +67,16 @@ class MoreFeaturesScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(top: Insets.md),
               child: Text(l10n.modulesOwnerOnly, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
             ),
-          if (on.isNotEmpty) section(l10n.modulesOn, on),
-          if (off.isNotEmpty) section(l10n.modulesOff, off),
-          section(l10n.modulesAdvanced, advanced),
+          const SizedBox(height: Insets.lg),
+          SearchField(hint: l10n.findFeature, initial: widget.find, onChanged: (v) => setState(() => _find = v)),
+          for (final group in ModuleGroup.values)
+            if (shown.where((m) => m.group == group).toList() case final modules when modules.isNotEmpty)
+              SettingsSection(
+                title: group.label(l10n),
+                padding: const EdgeInsets.only(top: Insets.xl),
+                children: [for (final m in modules) _ModuleRow(module: m, store: store, canChange: canChange)],
+              ),
+          if (shown.isEmpty) EmptyState(icon: AppIcons.searchOff, title: l10n.noFeatureMatches(_find.trim())),
         ],
       ),
     );

@@ -438,7 +438,7 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       kit.text(v.title, size: base, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
       pw.SizedBox(height: 6),
       kit.text('${l10n.pdfInvoiceNo}: ${v.reference}', size: base, bold: true, align: pw.TextAlign.center),
-      kit.text(formatDateTime(v.date), size: base, align: pw.TextAlign.center),
+      kit.text(formatPrintDateTime(v.date), size: base, align: pw.TextAlign.center),
       // A Code 128 of a useful length does not fit 58 mm legibly.
       if (v.hasBarcode && !narrow)
         pw.Padding(
