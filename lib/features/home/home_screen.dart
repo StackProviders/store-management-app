@@ -299,7 +299,8 @@ class _GodownHome extends ConsumerWidget {
 }
 
 /// The shop's tiles: three every shop has, the type's two, then "আরও"
-/// ([HomeTile.forStore]). Big, three to a row, each one tap from its page.
+/// ([HomeTile.forStore]). Big, three to a row, each one tap from its page;
+/// four to a row with a sixth tile, so they stay two rows.
 class _ShopTiles extends ConsumerWidget {
   const _ShopTiles({required this.store});
   final StoreContext store;
@@ -316,7 +317,7 @@ class _ShopTiles extends ConsumerWidget {
 
     final labels = [for (final tile in tiles) tile.label(l10n), l10n.tileMore];
     return TileGrid(
-      phoneColumns: 3,
+      phoneColumns: tiles.length > 5 ? 4 : 3,
       labels: labels,
       tiles: [
         for (final tile in tiles)

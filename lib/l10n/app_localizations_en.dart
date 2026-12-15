@@ -9372,7 +9372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String installmentProgress(String paid, String months, String monthly) {
-    return '$paid/$months paid · $monthly a month';
+    return '$paid/$months paid · $monthly';
   }
 
   @override
@@ -10093,4 +10093,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemEmiAllowedHelp => 'Installments are offered when you sell it';
+
+  @override
+  String get installmentsLate => 'Late';
+
+  @override
+  String get noInstallmentsToday => 'No installments today';
+
+  @override
+  String get noInstallmentsLate => 'Nobody is late';
+
+  @override
+  String takeAmount(String amount) {
+    return 'Took $amount';
+  }
+
+  @override
+  String get takeOther => 'Other amount';
+
+  @override
+  String installmentEachDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String installmentEachWeek(String amount) {
+    return '$amount a week';
+  }
+
+  @override
+  String installmentEachMonth(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get installmentCard => 'Installment card';
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String installmentPartPaid(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String get installmentPaidOff => 'Paid off';
+
+  @override
+  String get installmentClosed => 'Closed';
+
+  @override
+  String get smsEventInstallment => 'Installment reminder';
+
+  @override
+  String get smsEventInstallmentHelp =>
+      'Goes by itself the day before an installment, and again if it is missed';
 }

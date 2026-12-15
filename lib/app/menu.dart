@@ -86,6 +86,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       MenuEntry(l10n.purchases, AppIcons.purchase, s.info, '/purchases', resource: 'purchase'),
       // Money in and out are the two tabs of one page.
       MenuEntry(l10n.payments, AppIcons.payments, s.success, '/payments', resource: 'payment'),
+      // Who pays an installment today, and who is late (NEXT_TASKS ১৮).
+      MenuEntry(l10n.installments, AppIcons.calendar, s.violet, '/installments', resource: 'sales', module: 'emi'),
       MenuEntry(l10n.expenses, AppIcons.expense, s.warning, '/expenses', resource: 'expenses'),
       // Everyone who sells counts their own drawer (plan step 4গ).
       MenuEntry(l10n.cashClose, AppIcons.coins, s.success, '/cash-close', resource: 'sales', action: 'create'),

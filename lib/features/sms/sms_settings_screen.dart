@@ -100,6 +100,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'salePaid' => l10n.smsEventSalePaid,
         'dueToday' => l10n.smsEventDueToday,
         'paymentReceived' => l10n.smsEventPayment,
+        'installmentDue' => l10n.smsEventInstallment,
         _ => l10n.smsEventDueReminder,
       };
 
@@ -110,6 +111,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'sale_due' => l10n.smsEventSaleDue,
         'sale_paid' => l10n.smsEventSalePaid,
         'payment_received' => l10n.smsEventPayment,
+        'installment_due' => l10n.smsEventInstallment,
         _ => l10n.smsEventDueReminder,
       };
 
@@ -118,6 +120,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'salePaid' => l10n.smsEventSalePaidHelp,
         'dueToday' => l10n.smsEventDueTodayHelp,
         'paymentReceived' => l10n.smsEventPaymentHelp,
+        'installmentDue' => l10n.smsEventInstallmentHelp,
         _ => l10n.smsEventDueReminderHelp,
       };
 
@@ -126,6 +129,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'salePaid' => AppIcons.checkCircle,
         'dueToday' => AppIcons.event,
         'paymentReceived' => AppIcons.moneyIn,
+        'installmentDue' => AppIcons.calendar,
         _ => AppIcons.due,
       };
 
@@ -233,8 +237,9 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
                   // One card per moment in the shop's day. A sale left
                   // unpaid has two wordings under one switch — with and
                   // without a promised payment date — so the card holds both.
+                  // Installments' only where the shop sells on them.
                   for (final (event, kinds) in draft.eventGroups)
-                    SmsEventCard(
+                    if (event != 'installmentDue' || (store?.isOn('emi') ?? false)) SmsEventCard(
                       kind: event,
                       title: _eventLabel(l10n, event),
                       help: _eventHelp(l10n, event),

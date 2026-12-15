@@ -104,7 +104,9 @@ class HomeTile {
     return null;
   }
 
-  /// Home's tiles for this store and role, at most five ("আরও" comes after).
+  /// Home's tiles for this store and role, at most five ("আরও" comes after),
+  /// and installments as a sixth where the shop sells on them: the type's own
+  /// two keep their places (NEXT_TASKS ১৮).
   /// [simple]: only dues, buying stock, expenses and today's report (plan step 6, ড৪).
   static List<HomeTile> forStore(StoreContext store, {bool simple = false}) {
     if (simple) return [for (final id in simpleHomeTiles) if (byId(id) case final tile? when tile.allowedFor(store)) tile];
@@ -116,6 +118,7 @@ class HomeTile {
       if (tile == null || !tile.allowedFor(store) || tiles.contains(tile)) continue;
       tiles.add(tile);
     }
+    if (byId('emi') case final tile? when store.modules != null && tile.allowedFor(store)) tiles.add(tile);
     return tiles;
   }
 }

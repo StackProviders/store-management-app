@@ -9148,7 +9148,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String installmentProgress(String paid, String months, String monthly) {
-    return '$monthsটির $paidটি দেওয়া · মাসে $monthly';
+    return '$monthsটির $paidটি দেওয়া · $monthly';
   }
 
   @override
@@ -9862,4 +9862,62 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get itemEmiAllowedHelp => 'বিক্রির সময় কিস্তির সুইচ আসবে';
+
+  @override
+  String get installmentsLate => 'বাকি পড়া';
+
+  @override
+  String get noInstallmentsToday => 'আজ কোনো কিস্তি নেই';
+
+  @override
+  String get noInstallmentsLate => 'কারো কিস্তি বাকি পড়েনি';
+
+  @override
+  String takeAmount(String amount) {
+    return '$amount নিলাম';
+  }
+
+  @override
+  String get takeOther => 'অন্য অঙ্ক';
+
+  @override
+  String installmentEachDay(String amount) {
+    return 'দিনে $amount';
+  }
+
+  @override
+  String installmentEachWeek(String amount) {
+    return 'সপ্তাহে $amount';
+  }
+
+  @override
+  String installmentEachMonth(String amount) {
+    return 'মাসে $amount';
+  }
+
+  @override
+  String get installmentCard => 'কিস্তির কার্ড';
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'দিয়েছে $date';
+  }
+
+  @override
+  String installmentPartPaid(String amount) {
+    return '$amount দিয়েছে';
+  }
+
+  @override
+  String get installmentPaidOff => 'সব শোধ';
+
+  @override
+  String get installmentClosed => 'বন্ধ';
+
+  @override
+  String get smsEventInstallment => 'কিস্তি মনে করানো';
+
+  @override
+  String get smsEventInstallmentHelp =>
+      'কিস্তির আগের দিন নিজে থেকেই যায়, না দিলে আবার যায়';
 }

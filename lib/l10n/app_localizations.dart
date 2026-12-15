@@ -15467,7 +15467,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentProgress.
   ///
   /// In en, this message translates to:
-  /// **'{paid}/{months} paid · {monthly} a month'**
+  /// **'{paid}/{months} paid · {monthly}'**
   String installmentProgress(String paid, String months, String monthly);
 
   /// No description provided for @lateAmount.
@@ -16734,6 +16734,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installments are offered when you sell it'**
   String get itemEmiAllowedHelp;
+
+  /// No description provided for @installmentsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get installmentsLate;
+
+  /// No description provided for @noInstallmentsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No installments today'**
+  String get noInstallmentsToday;
+
+  /// No description provided for @noInstallmentsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is late'**
+  String get noInstallmentsLate;
+
+  /// No description provided for @takeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {amount}'**
+  String takeAmount(String amount);
+
+  /// No description provided for @takeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get takeOther;
+
+  /// No description provided for @installmentEachDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day'**
+  String installmentEachDay(String amount);
+
+  /// No description provided for @installmentEachWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a week'**
+  String installmentEachWeek(String amount);
+
+  /// No description provided for @installmentEachMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String installmentEachMonth(String amount);
+
+  /// No description provided for @installmentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment card'**
+  String get installmentCard;
+
+  /// No description provided for @installmentPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String installmentPaidOn(String date);
+
+  /// No description provided for @installmentPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String installmentPartPaid(String amount);
+
+  /// No description provided for @installmentPaidOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get installmentPaidOff;
+
+  /// No description provided for @installmentClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get installmentClosed;
+
+  /// No description provided for @smsEventInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment reminder'**
+  String get smsEventInstallment;
+
+  /// No description provided for @smsEventInstallmentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes by itself the day before an installment, and again if it is missed'**
+  String get smsEventInstallmentHelp;
 }
 
 class _AppLocalizationsDelegate

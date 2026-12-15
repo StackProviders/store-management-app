@@ -145,6 +145,15 @@ void main() {
       expect(_tiles(seller), ['khata', 'stock', 'serial', 'warranty', 'memo']);
     });
 
+    test('installments come sixth where the shop sells on them, and displace nothing (NEXT_TASKS ১৮)', () {
+      expect(
+        _tiles(_shop(type: ShopTypeId.electronics, modules: {'serial', 'warranty', 'emi'})),
+        ['purchase', 'khata', 'stock', 'serial', 'warranty', 'emi'],
+      );
+      // A server from before modules says nothing about them.
+      expect(_tiles(_shop()), isNot(contains('emi')));
+    });
+
     test('never more than five (আরও comes after them)', () {
       for (final type in ShopTypeId.values) {
         expect(HomeTile.forStore(_shop(type: type, modules: {'serial', 'warranty'})).length, lessThanOrEqualTo(5));

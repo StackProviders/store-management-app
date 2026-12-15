@@ -20,7 +20,7 @@ import '../../l10n/l10n.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
-import 'installments.dart' show startInstallments;
+import 'installments.dart' show InstallmentCards, startInstallments;
 import 'sale_modules.dart' show deliveryChallan, isChargeLine;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
@@ -536,6 +536,7 @@ class _SaleBody extends ConsumerWidget {
             if (showProfit && sale.profit != null && !sale.isCancelled) _ProfitRow(sale: sale, profit: sale.profit!),
           ]),
         ),
+        if (sale.partyId != null && !sale.isDraft) InstallmentCards.ofSale(sale.id),
         if (!sale.isDraft) ...[
           const SizedBox(height: Insets.md),
           InvoicePaymentHistory(

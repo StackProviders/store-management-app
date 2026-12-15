@@ -1,5 +1,6 @@
 // Selling on installments (কিস্তি; NEXT_TASKS ১৮): the switch on a product,
-// the terms at the till and what they send.
+// the terms at the till and what they send, the list with its one-tap
+// collecting, and the card of who paid when.
 import 'dart:async';
 import 'dart:convert';
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/core/installment_terms.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/notifications/deep_links.dart';
 import 'package:store_management_app/core/sync/outbox.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
@@ -20,14 +22,14 @@ import 'screens/harness.dart';
 typedef Routes = Map<String, Object Function(RequestOptions)>;
 
 /// A shop with installments on or off, on a plan that has them or not.
-StoreContext _shop({bool emi = true, StoreBilling billing = StoreBilling.unrestricted}) {
+StoreContext _shop({bool emi = true, StoreBilling billing = StoreBilling.unrestricted, Map<String, List<String>>? permissions}) {
   final store = demoStore();
   return StoreContext(
     id: store.id,
     name: store.name,
     role: store.role,
     memberId: store.memberId,
-    permissions: store.permissions,
+    permissions: permissions ?? store.permissions,
     viewPurchasePrice: true,
     manageAllSales: true,
     itemSettings: store.itemSettings,
@@ -54,6 +56,36 @@ Map<String, Object> _cart({bool emiAllowed = true, bool customer = true}) => {
         ],
       }),
     };
+
+/// A plan as the server lists it: ৳11,000 in six of ৳1,834, one paid.
+Json _plan(String id, {double paid = 1834, double late = 0, double dueToday = 0, String frequency = 'monthly', String status = 'active'}) => {
+      'id': id,
+      'saleId': 'sa-$id',
+      'invoiceNumber': 'INV-$id',
+      'partyId': 'p3',
+      'partyName': 'Customer $id',
+      'frequency': frequency,
+      'monthly': 1834,
+      'months': 6,
+      'financed': 11000,
+      'paid': paid,
+      'status': status,
+      'late': late,
+      'left': 11000 - paid,
+      'paidCount': paid ~/ 1834,
+      'next': '2027-01-15T06:00:00.000Z',
+      'nextAmount': status == 'active' ? 1834 : 0,
+      'dueToday': dueToday,
+      'isLate': late > 0,
+    };
+
+/// The plan's card: one paid, one late with a part of it paid, the rest to come.
+List<Json> _rows(int count) => [
+      {'no': 1, 'date': '2026-10-15T06:00:00.000Z', 'amount': 1834, 'paid': 1834, 'paidOn': '2026-10-14T06:00:00.000Z', 'state': 'paid'},
+      {'no': 2, 'date': '2026-11-15T06:00:00.000Z', 'amount': 1834, 'paid': 500, 'paidOn': null, 'state': 'late'},
+      for (var i = 3; i <= count; i++)
+        {'no': i, 'date': DateTime.utc(2026, 9 + i, 15, 6).toIso8601String(), 'amount': 1834, 'paid': 0, 'paidOn': null, 'state': 'upcoming'},
+    ];
 
 /// The box named [label].
 Finder _field(String label) => find.descendant(
@@ -245,6 +277,215 @@ void main() {
       await tapText(tester, 'On installments');
       expect(find.textContaining('installments ×'), findsNothing);
       expect(find.textContaining('Business'), findsWidgets);
+    });
+  });
+
+  group('the list', () {
+    late List<Json> plans;
+    late List<(String path, Object? body, Object? key)> taken;
+
+    /// The shop's list; taking an installment answers as [answer] says.
+    Routes listRoutes({Object Function(RequestOptions)? answer}) => {
+          ...routes(),
+          '/modules/installments': (o) => {
+                'data': {'count': plans.length, 'plans': plans},
+              },
+          '/modules/installments/*': (o) {
+            taken.add((o.path, o.data, o.headers['Idempotency-Key']));
+            return answer?.call(o) ?? {'data': {'plan': plans.first}};
+          },
+        };
+
+    setUp(() {
+      taken = [];
+      plans = [
+        _plan('late', late: 1834),
+        _plan('today', dueToday: 1834, frequency: 'weekly'),
+        _plan('later', frequency: 'daily'),
+      ];
+    });
+
+    testWidgets('opens from More, on today; late and all are one tap away', (tester) async {
+      final router = await pumpRoutedApp(tester, store: _shop(), routes: listRoutes());
+      router.go('/more');
+      await settleApp(tester);
+      await tester.tap(find.text('Installments'));
+      await settleApp(tester);
+
+      expect(find.text('Customer today'), findsOneWidget);
+      expect(find.text('Customer late'), findsNothing);
+      expect(find.textContaining('৳1,834 a week'), findsOneWidget);
+
+      await tester.tap(find.text('Late'));
+      await settleApp(tester);
+      expect(find.text('Customer late'), findsOneWidget);
+      expect(find.text('Customer today'), findsNothing);
+      expect(find.text('৳1,834 late'), findsOneWidget);
+
+      await tester.tap(find.text('All'));
+      await settleApp(tester);
+      for (final id in ['late', 'today', 'later']) {
+        expect(find.text('Customer $id'), findsOneWidget);
+      }
+    });
+
+    testWidgets('one tap takes the installment in cash', (tester) async {
+      final router = await pumpRoutedApp(tester, store: _shop(), routes: listRoutes());
+      unawaited(router.push('/installments'));
+      await settleApp(tester);
+      await tester.tap(find.text('Took ৳1,834'));
+      await settleApp(tester);
+      expect(taken.single.$1, endsWith('/modules/installments/today/pay'));
+      expect(taken.single.$2, {'amount': 1834, 'paymentMethod': 'cash'});
+    });
+
+    testWidgets('tapped again after a lost answer it is the same one; the next installment is not', (tester) async {
+      var fail = true;
+      final router = await pumpRoutedApp(
+        tester,
+        store: _shop(),
+        routes: listRoutes(answer: (o) {
+          if (fail) throw DioException(requestOptions: o, type: DioExceptionType.receiveTimeout);
+          plans = [_plan('today', paid: 3668, dueToday: 1834)];
+          return {'data': {'plan': plans.first}};
+        }),
+      );
+      unawaited(router.push('/installments'));
+      await settleApp(tester);
+      await tester.tap(find.text('Took ৳1,834'));
+      await settleApp(tester);
+      fail = false;
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.text('Took ৳1,834'));
+        await settleApp(tester);
+      }
+      final keys = [for (final call in taken) call.$3];
+      expect(keys, hasLength(3));
+      expect(keys[1], keys[0]);
+      expect(keys[2], isNot(keys[1]));
+    });
+
+    testWidgets('another amount, another way: behind the second button', (tester) async {
+      final router = await pumpRoutedApp(tester, store: _shop(), routes: listRoutes());
+      unawaited(router.push('/installments'));
+      await settleApp(tester);
+      await tester.tap(find.text('Other amount'));
+      await settleApp(tester);
+      await tester.enterText(_field('Amount'), '500');
+      await tester.tap(find.text('bKash'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await settleApp(tester);
+      expect(taken.single.$2, {'amount': 500, 'paymentMethod': 'bkash'});
+    });
+
+    testWidgets('who may not take money sees the list without the buttons', (tester) async {
+      final viewer = _shop(permissions: const {'sales': ['read']});
+      final router = await pumpRoutedApp(tester, store: viewer, routes: listRoutes());
+      unawaited(router.push('/installments'));
+      await settleApp(tester);
+      expect(find.text('Customer today'), findsOneWidget);
+      expect(find.textContaining('Took'), findsNothing);
+    });
+
+    test('the morning and evening notices open it', () {
+      expect(appRouteForWebLink('/installments'), '/installments');
+    });
+  });
+
+  group('the card', () {
+    Future<List<String>> openAt(WidgetTester tester, String route, List<Json> plans, {StoreContext? store}) async {
+      final asked = <String>[];
+      final router = await pumpRoutedApp(
+        tester,
+        store: store ?? _shop(),
+        size: const Size(412, 3000),
+        routes: {
+          ...routes(),
+          '/sales/sa3': (_) => saleDetail(),
+          '/parties/p3': (_) => partyDetail(),
+          '/parties/p3/transactions': (_) => partyActivity(),
+          '/modules/installments': (o) {
+            asked.add(o.uri.query);
+            return {'data': {'count': plans.length, 'plans': plans}};
+          },
+        },
+      );
+      unawaited(router.push(route));
+      await settleApp(tester);
+      return asked;
+    }
+
+    testWidgets('is on the memo: who paid what, on which day, and what is late', (tester) async {
+      final asked = await openAt(tester, '/sales/sa3', [{..._plan('a', late: 1334), 'rows': _rows(6)}]);
+      expect(asked.single, startsWith('saleId='));
+      expect(find.text('Installment card'), findsOneWidget);
+      expect(find.text('Paid 14 Oct'), findsOneWidget);
+      expect(find.text('Late · ৳500 paid'), findsOneWidget);
+      expect(find.text('Took ৳1,834'), findsOneWidget);
+    });
+
+    testWidgets('is on the customer page for each of their memos, finished ones too', (tester) async {
+      final asked = await openAt(tester, '/parties/p3', [
+        {..._plan('a'), 'rows': _rows(6)},
+        {..._plan('b', paid: 11000, status: 'done'), 'rows': _rows(2)},
+        {..._plan('c', late: 1334, status: 'cancelled'), 'rows': _rows(2)},
+      ]);
+      expect(asked.single, 'partyId=p3');
+      expect(find.text('Installment card'), findsNWidgets(3));
+      expect(find.text('INV-b'), findsOneWidget);
+      expect(find.text('Paid off'), findsOneWidget);
+      expect(find.text('Closed'), findsOneWidget);
+      expect(find.text('Took ৳1,834'), findsOneWidget);
+    });
+
+    testWidgets('a long daily one opens on where it stands', (tester) async {
+      await openAt(tester, '/sales/sa3', [{..._plan('a', frequency: 'daily'), 'months': 30, 'rows': _rows(30)}]);
+      expect(find.text('Paid 14 Oct'), findsOneWidget);
+      expect(find.text('30'), findsNothing);
+      await tester.tap(find.text('See all'));
+      await settleApp(tester);
+      expect(find.text('30'), findsOneWidget);
+    });
+
+    testWidgets('a shop that does not sell that way asks for nothing and sees nothing', (tester) async {
+      final asked = await openAt(tester, '/sales/sa3', [{..._plan('a'), 'rows': _rows(6)}], store: _shop(emi: false));
+      expect(asked, isEmpty);
+      expect(find.text('Installment card'), findsNothing);
+    });
+  });
+
+  group('the SMS about it', () {
+    Json settings({bool known = true}) => {
+          'enabled': true,
+          'configured': true,
+          'events': {'dueReminder': true, if (known) 'installmentDue': false},
+          'templates': {if (known) 'installmentDueBn': 'কিস্তি {due}'},
+          'kinds': SmsSettings.smsKinds,
+          'placeholders': {
+            'due_reminder': ['due'],
+            if (known) 'installment_due': ['due', 'payDate'],
+          },
+        };
+
+    test('has its own switch and words, once the server has it', () {
+      final sms = SmsSettings.fromJson(settings());
+      expect(sms.kinds.last, 'installment_due');
+      expect(sms.eventGroups.last.$1, 'installmentDue');
+      expect(sms.eventOn('installment_due'), isFalse);
+      expect(sms.template('installment_due', 'bn'), 'কিস্তি {due}');
+      expect(sms.withEvent('installment_due', true).toJson()['events'], containsPair('installmentDue', true));
+      expect(SmsSettings.fromJson(settings(known: false)).kinds, SmsSettings.smsKinds);
+    });
+
+    testWidgets('is in SMS settings only where the shop sells on installments', (tester) async {
+      for (final emi in [true, false]) {
+        final router = await pumpRoutedApp(tester, store: _shop(emi: emi), size: const Size(412, 4000), routes: {...routes(), '/sms/settings': (_) => {'data': settings()}});
+        unawaited(router.push('/sms-settings'));
+        await settleApp(tester);
+        expect(find.text('Installment reminder'), emi ? findsOneWidget : findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 

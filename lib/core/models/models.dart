@@ -2701,6 +2701,7 @@ class SmsSettings {
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
+        'installment_due' => 'installmentDue',
         _ => 'dueReminder',
       };
 
@@ -2714,6 +2715,7 @@ class SmsSettings {
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
+        'installment_due' => 'installmentDue',
         _ => 'dueReminder',
       };
 
@@ -2755,7 +2757,11 @@ class SmsSettings {
       templates: {for (final e in rawTemplates.entries) e.key: e.value?.toString() ?? ''},
       configured: json.boolean('configured'),
       placeholders: {for (final e in rawPlaceholders.entries) e.key: rawPlaceholders.strList(e.key)},
-      kinds: kinds.isEmpty ? smsKinds : kinds,
+      kinds: [
+        ...(kinds.isEmpty ? smsKinds : kinds),
+        // Left out of `kinds` for the apps that did not know it (API_CONTRACT §15).
+        if (rawPlaceholders.containsKey('installment_due') && !kinds.contains('installment_due')) 'installment_due',
+      ],
       templateMaxLength: json.integer('templateMaxLength', 480),
     );
   }
