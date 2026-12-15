@@ -3466,7 +3466,7 @@
   },
   "salePromisedToPay": "Customer promised to pay",
   "smsSaleHelp": "Tells them the total, what they paid, and what is left",
-  "smsSaleWithDateHelp": "Tells them the total, what is left and the day they promised — now",
+  "smsSaleWithDateHelp": "Tells them the total, what is left and the day they promised now, and texts them again on that day",
   "smsPaymentHelp": "Tells them what you took and what is still owed",
   "smsEventSaleDueDated": "With a payment date",
   "notificationTitle": "Notification",
@@ -5384,5 +5384,19 @@
     }
   },
   "paidFromAdvanceLabel": "Paid from the advance",
-  "loginTagline": "Your whole shop in one place"
+  "loginTagline": "Your whole shop in one place",
+  "duePaidQuestion": "Did the money come?",
+  "duePaidFull": "Got {amount}",
+  "@duePaidFull": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "duePaidPart": "Got part of it",
+  "dueNewDate": "No, a new date",
+  "dueNewDateTitle": "New payment date",
+  "dueNewDateSaved": "New date saved",
+  "dueNewDateSms": "Text the customer on that day",
+  "dueNewDatePast": "Pick a time that is still to come",
+  "buySms": "Buy SMS"
 }

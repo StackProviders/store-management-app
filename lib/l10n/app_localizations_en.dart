@@ -5929,7 +5929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'Tells them the total, what is left and the day they promised — now';
+      'Tells them the total, what is left and the day they promised now, and texts them again on that day';
 
   @override
   String get smsPaymentHelp =>
@@ -10037,4 +10037,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginTagline => 'Your whole shop in one place';
+
+  @override
+  String get duePaidQuestion => 'Did the money come?';
+
+  @override
+  String duePaidFull(String amount) {
+    return 'Got $amount';
+  }
+
+  @override
+  String get duePaidPart => 'Got part of it';
+
+  @override
+  String get dueNewDate => 'No, a new date';
+
+  @override
+  String get dueNewDateTitle => 'New payment date';
+
+  @override
+  String get dueNewDateSaved => 'New date saved';
+
+  @override
+  String get dueNewDateSms => 'Text the customer on that day';
+
+  @override
+  String get dueNewDatePast => 'Pick a time that is still to come';
+
+  @override
+  String get buySms => 'Buy SMS';
 }

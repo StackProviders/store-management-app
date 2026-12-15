@@ -5757,7 +5757,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get smsSaleWithDateHelp =>
-      'মোট, বাকি আর দেওয়ার দিন — এখনই জানিয়ে দেবে';
+      'মোট, বাকি আর দেওয়ার দিন এখনই জানাবে; সেই দিনেও নিজে থেকে SMS যাবে';
 
   @override
   String get smsPaymentHelp => 'কত নিলেন আর কত বাকি — জানিয়ে দেবে';
@@ -9806,4 +9806,33 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loginTagline => 'আপনার দোকানের সব হিসাব এক জায়গায়';
+
+  @override
+  String get duePaidQuestion => 'টাকা পেয়েছেন?';
+
+  @override
+  String duePaidFull(String amount) {
+    return 'পেয়েছি $amount';
+  }
+
+  @override
+  String get duePaidPart => 'আংশিক পেয়েছি';
+
+  @override
+  String get dueNewDate => 'না, নতুন তারিখ';
+
+  @override
+  String get dueNewDateTitle => 'নতুন পেমেন্ট তারিখ';
+
+  @override
+  String get dueNewDateSaved => 'নতুন তারিখ সেভ হয়েছে';
+
+  @override
+  String get dueNewDateSms => 'সেই দিন কাস্টমারকে SMS যাবে';
+
+  @override
+  String get dueNewDatePast => 'সামনের একটা সময় দিন';
+
+  @override
+  String get buySms => 'SMS কিনুন';
 }

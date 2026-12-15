@@ -2537,6 +2537,14 @@ class AppNotification {
   /// the notice offers "Send SMS" (plan answer ঘ১০).
   bool get offersDueSms => kind == 'payment_reminder' && data['canText'] == 'true';
 
+  /// A promised payment that came due, or the later "did they pay?": the
+  /// notice offers its three answers — got it, got part, a new date
+  /// (NEXT_TASKS ১০).
+  bool get asksAboutPayment => kind == 'payment_reminder' && data['ask'] == 'true';
+
+  /// The customer's text did not go because the month's SMS are used up.
+  bool get offersBuySms => kind == 'payment_reminder' && data['buySms'] == 'true';
+
   factory AppNotification.fromJson(Json json) => AppNotification(
         id: json.str('id'),
         title: json.str('title'),

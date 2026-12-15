@@ -9659,7 +9659,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsSaleWithDateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Tells them the total, what is left and the day they promised — now'**
+  /// **'Tells them the total, what is left and the day they promised now, and texts them again on that day'**
   String get smsSaleWithDateHelp;
 
   /// No description provided for @smsPaymentHelp.
@@ -16639,6 +16639,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your whole shop in one place'**
   String get loginTagline;
+
+  /// No description provided for @duePaidQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the money come?'**
+  String get duePaidQuestion;
+
+  /// No description provided for @duePaidFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Got {amount}'**
+  String duePaidFull(String amount);
+
+  /// No description provided for @duePaidPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Got part of it'**
+  String get duePaidPart;
+
+  /// No description provided for @dueNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No, a new date'**
+  String get dueNewDate;
+
+  /// No description provided for @dueNewDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment date'**
+  String get dueNewDateTitle;
+
+  /// No description provided for @dueNewDateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'New date saved'**
+  String get dueNewDateSaved;
+
+  /// No description provided for @dueNewDateSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Text the customer on that day'**
+  String get dueNewDateSms;
+
+  /// No description provided for @dueNewDatePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time that is still to come'**
+  String get dueNewDatePast;
+
+  /// No description provided for @buySms.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy SMS'**
+  String get buySms;
 }
 
 class _AppLocalizationsDelegate
