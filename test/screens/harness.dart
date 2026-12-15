@@ -196,6 +196,8 @@ Future<List<Object>> baseOverrides(
   /// Whether the phone has a network. Fixed here: tests have no
   /// connectivity plugin to ask.
   bool online = true,
+  /// What answers the app, when not [routes].
+  HttpClientAdapter? server,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
@@ -203,7 +205,7 @@ Future<List<Object>> baseOverrides(
     tokens: TokenStore(),
     device: device,
     cache: HttpCache(directory: () async => throw const FileSystemException('memory only')),
-    adapter: FakeServer(routes),
+    adapter: server ?? FakeServer(routes),
   );
   return [
     preferencesProvider.overrideWithValue(preferences),
@@ -277,11 +279,14 @@ Future<void> shootApp(
   required List<Object> overrides,
   Size size = phoneSize,
   bool dark = false,
+  Locale locale = const Locale('en'),
+  /// Pixels per point, when not the device's own.
+  double? ratio,
   Future<void> Function(WidgetTester tester)? interact,
 }) async {
-  _sizeView(tester, size);
-  setMoneyLanguage('en');
-  setDateLanguage('en');
+  _sizeView(tester, size, ratio: ratio);
+  setMoneyLanguage(locale.languageCode);
+  setDateLanguage(locale.languageCode);
   final key = GlobalKey();
   late GoRouter router;
   await tester.pumpWidget(
@@ -296,7 +301,7 @@ Future<void> shootApp(
             theme: buildTheme(Brightness.light),
             darkTheme: buildTheme(Brightness.dark),
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-            locale: const Locale('en'),
+            locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
@@ -317,14 +322,14 @@ Future<void> shootApp(
 
 /// Phones at 2.5x with a status bar and gesture inset; a desktop window at
 /// 1x with neither.
-void _sizeView(WidgetTester tester, Size size) {
+void _sizeView(WidgetTester tester, Size size, {double? ratio}) {
   final desktop = size.width >= 1024;
-  final ratio = desktop ? 1.0 : 2.5;
+  ratio ??= desktop ? 1.0 : 2.5;
   tester.view.physicalSize = size * ratio;
   tester.view.devicePixelRatio = ratio;
   if (!desktop) {
-    tester.view.padding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
-    tester.view.viewPadding = const FakeViewPadding(top: 40 * 2.5, bottom: 20 * 2.5);
+    tester.view.padding = FakeViewPadding(top: 40 * ratio, bottom: 20 * ratio);
+    tester.view.viewPadding = FakeViewPadding(top: 40 * ratio, bottom: 20 * ratio);
   }
   addTearDown(tester.view.reset);
 }

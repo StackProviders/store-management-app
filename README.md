@@ -149,6 +149,7 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
 | Analyze | `flutter analyze` |
 | Tests | `flutter test` |
 | Screen screenshots (design review) | `flutter test --tags screenshots --run-skipped --update-goldens` → `test/screens/goldens/*.png` (fake API, real fonts) |
+| Every page against the last release, light and dark, English and Bangla (before each release) | `GOLDEN_STORE=… GOLDEN_TOKEN=… tool/golden_check.sh v3.2.0` (needs the local server) |
 | Layout safety net (runs with `flutter test`) | `flutter test test/screens/layout_test.dart` — every main screen at 1.0–2.0× text and 320–412 dp wide, en and bn; fails on any overflow |
 | App icons | `python tool/make_icons.py .` (needs Pillow and numpy) |
 | Integration tests | `flutter test integration_test` |

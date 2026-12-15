@@ -4,6 +4,11 @@ tags:
   screenshots:
     skip: "Design screenshots; run with --tags screenshots --run-skipped --update-goldens"
 
+  # Every page against the last release (test/screens/all_pages_golden_test.dart).
+  # Needs the local server: run it with tool/golden_check.sh
+  goldens:
+    skip: "Every page against a release; run tool/golden_check.sh"
+
   # Dart-side performance numbers (test/visual_search_bench_test.dart). Host
   # numbers only: regenerate with
   #   flutter test --tags benchmarks --run-skipped test/visual_search_bench_test.dart

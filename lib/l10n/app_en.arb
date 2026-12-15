@@ -5677,5 +5677,13 @@
   "@installmentLast": {
     "description": "After the line of an installment sale's terms, when the last installment is smaller than the others",
     "placeholders": { "amount": { "type": "String" } }
+  },
+  "addSecondUnit": "Secondary unit (1 box = 12 pcs)",
+  "@addSecondUnit": {
+    "description": "Button on the item form that shows the second unit's box; the example says what it is for"
+  },
+  "pickUnitFirst": "Pick the first unit above",
+  "@pickUnitFirst": {
+    "description": "Beside the second unit's box on the item form while no first unit is picked"
   }
 }

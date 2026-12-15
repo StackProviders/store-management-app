@@ -25,6 +25,7 @@ import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/voice_search.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show BranchPushTick, confirmBranchPrices, mayPushToBranches;
+import '../shop/shop_type_widgets.dart' show saveModule;
 import 'category_picker.dart';
 import 'variant_stock_editor.dart';
 
@@ -84,6 +85,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   late bool _showMore = _isEdit || _isCopy;
   String? _unitId;
   String? _secondaryUnitId;
+
+  /// Asked for with its button, which is there when the box is not.
+  bool _wantsSecondUnit = false;
   final _categoryIds = <String>{};
   List<String> _images = [];
   final _serials = <String>[];
@@ -533,6 +537,47 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   @override
   Widget build(BuildContext context) => guardPop(child: _buildForm(context));
 
+  /// Shows the second unit's box. Where the shop has "Two units" off (More
+  /// features), that goes on too when this person may change it, so the next
+  /// item has the box from the start.
+  Future<void> _addSecondUnit() async {
+    setState(() => _wantsSecondUnit = true);
+    final store = ref.read(storeProvider);
+    if (store == null || store.isOn('dualUnit') || !store.can('organization', 'update')) return;
+    await runTask(context, () => saveModule(ref, 'dualUnit', true), success: context.l10n.moduleOnSaved(context.l10n.moduleDualUnit));
+  }
+
+  Widget _secondUnitButton() => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(onPressed: _addSecondUnit, icon: const Icon(AppIcons.add), label: Text(context.l10n.addSecondUnit)),
+      );
+
+  Widget _secondUnitField(List<Unit> units) => AppDropdownField<String?>(
+        label: context.l10n.secondaryUnit,
+        value: units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
+        items: [
+          DropdownMenuItem<String?>(value: null, child: Text(context.l10n.none)),
+          for (final u in units.where((u) => u.id != _unitId)) DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
+        ],
+        onChanged: _unitId == null
+            ? null
+            : (v) => setState(() {
+                  if (v == null) _beforeDroppingSecondaryUnit();
+                  _secondaryUnitId = v;
+                }),
+      );
+
+  /// "How many pcs in 1 box?"
+  Widget _conversionField(List<Unit> units) => QtyField(
+        controller: _conversion,
+        // The "= 1,500 gm" under the stock boxes follows the rate.
+        onChanged: (_) => setState(() {}),
+        label: context.l10n.conversionQuestion(
+          units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? context.l10n.unit,
+          units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? '',
+        ),
+      );
+
   Widget _buildForm(BuildContext context) {
     final store = ref.watch(storeProvider);
     final settings = store?.itemSettings ?? const ItemSettings();
@@ -540,7 +585,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
     // Modules the shop has on (More features); an item that already uses one
     // keeps showing it.
     final variants = store?.isOn('variants') ?? true;
-    final dualUnit = store?.isOn('dualUnit') ?? true;
+    final secondUnit = (store?.isOn('dualUnit') ?? true) || _wantsSecondUnit || _secondaryUnitId != null;
     final onlineStore = store?.isOn('onlineStore') ?? true;
     final catalog = ref.watch(catalogProvider);
     final isProduct = _type == 'product';
@@ -614,6 +659,21 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   ),
                 ),
               ]),
+              if (_wantsSecondUnit || _secondaryUnitId != null) ...[
+                const SizedBox(height: Insets.md),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(child: _secondUnitField(catalog.units)),
+                  const SizedBox(width: Insets.sm),
+                  Expanded(
+                    child: _secondaryUnitId != null
+                        ? _conversionField(catalog.units)
+                        : _unitId == null
+                            ? Text(l10n.pickUnitFirst, style: context.text.bodySmall)
+                            : const SizedBox.shrink(),
+                  ),
+                ]),
+              ] else
+                _secondUnitButton(),
             ],
             const SizedBox(height: Insets.lg),
             _MoreToggle(open: _showMore, onTap: () => setState(() => _showMore = !_showMore)),
@@ -679,37 +739,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                   onChanged: (v) => setState(() => _unitId = v),
                 ),
               ),
-              // A second unit only where the shop counts in two (More
-              // features), or the item already has one.
-              if (dualUnit || _secondaryUnitId != null) ...[
-              const SizedBox(width: Insets.sm),
-              Expanded(
-                child: AppDropdownField<String?>(
-                  label: l10n.secondaryUnit,
-                  value: catalog.units.any((u) => u.id == _secondaryUnitId) ? _secondaryUnitId : null,
-                  items: [
-                    DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
-                    for (final u in catalog.units.where((u) => u.id != _unitId))
-                      DropdownMenuItem<String?>(value: u.id, child: Text(u.shortName)),
-                  ],
-                  onChanged: _unitId == null
-                      ? null
-                      : (v) => setState(() {
-                            if (v == null) _beforeDroppingSecondaryUnit();
-                            _secondaryUnitId = v;
-                          }),
-                ),
-              ),
+              // A second unit where the shop counts in two (More features),
+              // the item already has one, or it was asked for.
+              if (secondUnit) ...[
+                const SizedBox(width: Insets.sm),
+                Expanded(child: _secondUnitField(catalog.units)),
               ],
             ]),
+            if (!secondUnit) _secondUnitButton(),
             if (_secondaryUnitId != null) ...[
               const SizedBox(height: Insets.md),
-              QtyField(
-                controller: _conversion,
-                // The "= 1,500 gm" under the stock boxes follows the rate.
-                onChanged: (_) => setState(() {}),
-                label: l10n.conversionQuestion(catalog.units.where((u) => u.id == _unitId).firstOrNull?.shortName ?? l10n.unit, catalog.units.where((u) => u.id == _secondaryUnitId).firstOrNull?.shortName ?? ''),
-              ),
+              _conversionField(catalog.units),
             ],
             TextButton.icon(onPressed: () => context.push('/units'), icon: const Icon(AppIcons.add), label: Text(l10n.manageUnits)),
             if (settings.category)

@@ -1,0 +1,2 @@
+# Run by bash, which stops at a CRLF.
+*.sh text eol=lf

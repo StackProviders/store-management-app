@@ -61,7 +61,7 @@ Map<String, Object Function(RequestOptions)> _routes(List<Map<String, Object?>> 
       },
     };
 
-Future<void> _pumpEdit(WidgetTester tester, List<Object> overrides) async {
+Future<void> _pumpEdit(WidgetTester tester, List<Object> overrides, {ItemFormScreen form = const ItemFormScreen(editId: 'i3')}) async {
   tester.view.physicalSize = const Size(412, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -72,7 +72,7 @@ Future<void> _pumpEdit(WidgetTester tester, List<Object> overrides) async {
         path: '/',
         builder: (context, _) => Scaffold(body: TextButton(onPressed: () => context.push('/edit'), child: const Text('open'))),
       ),
-      GoRoute(path: '/edit', builder: (_, _) => const ItemFormScreen(editId: 'i3')),
+      GoRoute(path: '/edit', builder: (_, _) => form),
     ],
   );
   addTearDown(router.dispose);
@@ -154,5 +154,121 @@ void main() {
     // 1.5005 kg cannot be typed to a thousandth, so the exact grams show.
     expect(_text(fieldWithLabel('Opening stock')), '1500.5');
     expect(find.textContaining(RegExp(r'^= ')), findsNothing);
+  });
+
+  group('a second unit, in a shop with Two units off', () {
+    /// The rice kept in kg only, in an electronics shop.
+    Future<List<Object?>> open(WidgetTester tester, {String? role, Set<String> modules = const {}}) async {
+      final switched = <Object?>[];
+      final base = demoStore(role: role);
+      await _pumpEdit(
+        tester,
+        await baseOverrides(
+          {
+            ..._routes([]),
+            '/items/i3': (_) {
+              final detail = Map<String, Object?>.from((_routes([])['/items/i3']!(RequestOptions()) as Map)['data'] as Map);
+              return {'data': detail..['secondaryUnitId'] = null..['secondaryUnit'] = null..['conversionRate'] = null};
+            },
+            '/stores/current/shop-profile': (options) {
+              switched.add(options.data);
+              return {'data': <String, Object>{}};
+            },
+            '/stores/current': (_) => {
+                  'data': {
+                    'store': {'id': 's1', 'name': 'Shakib Electronics'},
+                    'member': {'id': 'm1', 'role': 'owner'},
+                    'permissions': ownerPermissions(),
+                    'modules': ['dualUnit'],
+                  },
+                },
+          },
+          store: StoreContext(
+            id: base.id,
+            name: base.name,
+            role: base.role,
+            memberId: base.memberId,
+            permissions: {...base.permissions, 'items': ['read', 'create', 'update']},
+            viewPurchasePrice: true,
+            manageAllSales: true,
+            itemSettings: base.itemSettings,
+            modules: modules,
+          ),
+        ),
+      );
+      return switched;
+    }
+
+    final add = find.text('Secondary unit (1 box = 12 pcs)');
+    final box = find.widgetWithText(AppDropdownField<String?>, 'Secondary unit');
+
+    testWidgets('is one tap away on the form, and stays on for the shop', (tester) async {
+      final switched = await open(tester);
+      await tester.enterText(fieldWithLabel('Name'), 'Copper wire');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(switched.single, {'module': {'id': 'dualUnit', 'on': true}});
+      expect(add, findsNothing);
+      expect(box, findsOneWidget);
+      // What was typed is still there.
+      expect(_text(fieldWithLabel('Name')), 'Copper wire');
+    });
+
+    testWidgets('is there for someone who may not change the shop, for this item', (tester) async {
+      final switched = await open(tester, role: 'seller');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(switched, isEmpty);
+      expect(box, findsOneWidget);
+    });
+
+    testWidgets('needs no button where the shop has it on', (tester) async {
+      await open(tester, modules: {'dualUnit'});
+      expect(add, findsNothing);
+      expect(box, findsOneWidget);
+    });
+  });
+
+  testWidgets('a new item takes both units right under its opening stock', (tester) async {
+    final saved = <Map<String, Object?>>[];
+    await _pumpEdit(
+      tester,
+      await baseOverrides({
+        ...routes(),
+        '/items': (options) {
+          if (options.method == 'POST') saved.add((options.data as Map).cast<String, Object?>());
+          return {'data': {'id': 'i9'}};
+        },
+      }),
+      form: const ItemFormScreen(),
+    );
+    Future<void> pick(String label, String unit) async {
+      await tester.tap(find.widgetWithText(AppDropdownField<String?>, label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(unit).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(fieldWithLabel('Name'), 'Rice');
+    await tester.enterText(fieldWithLabel('Sale price'), '70');
+    // More details stays closed all along.
+    await tester.tap(find.text('Secondary unit (1 box = 12 pcs)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick the first unit above'), findsOneWidget);
+    await pick('Unit', 'kg');
+    await pick('Secondary unit', 'gm');
+    await tester.enterText(fieldWithLabel('1 kg = how many gm?'), '1000');
+    await tester.enterText(fieldWithLabel('Opening stock'), '2');
+    await tester.pumpAndSettle();
+    expect(find.text('= 2,000 gm'), findsOneWidget);
+
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    expect(saved.single, containsPair('unitId', 'u3'));
+    expect(saved.single, containsPair('secondaryUnitId', 'u4'));
+    expect(saved.single, containsPair('conversionRate', 1000));
+    expect(saved.single, containsPair('openingStock', 2000));
   });
 }
