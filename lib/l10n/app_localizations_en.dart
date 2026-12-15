@@ -9404,17 +9404,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smsReminder => 'SMS';
 
   @override
-  String get simpleMode => 'Simple mode';
-
-  @override
-  String get simpleModeOnHint =>
-      'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.';
-
-  @override
-  String get simpleModeOffHint =>
-      'Everything shows. Turn on to keep only the daily work.';
-
-  @override
   String get setupStepItems => 'Add your products';
 
   @override
@@ -10032,77 +10021,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopTypePaddy => 'Paddy & rice';
 
   @override
-  String get shopTypePaddyExamples => 'Buy paddy from farmers, sell to mills';
-
-  @override
-  String get modulePaddyRice => 'Rice too';
-
-  @override
-  String get modulePaddyRiceDesc =>
-      'Keep rice varieties beside the paddy. The ready-made list offers rice as well.';
-
-  @override
-  String get modulePaddyCommission => 'Broker commission';
-
-  @override
-  String get modulePaddyCommissionDesc =>
-      'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.';
-
-  @override
-  String get modulePaddyPercent => 'Cut by percent';
-
-  @override
-  String get modulePaddyPercentDesc =>
-      'When buying, take a percentage off the weight as well as kilos per maund.';
-
-  @override
-  String get paddyFarmer => 'Farmer';
-
-  @override
-  String get paddyFarmers => 'Farmers';
-
-  @override
-  String get paddyMill => 'Mill / party';
-
-  @override
-  String get paddyMills => 'Mills / parties';
-
-  @override
-  String get paddyAddFarmer => 'Add farmer';
-
-  @override
-  String get paddyAddMill => 'Add mill / party';
-
-  @override
-  String get paddyChooseFarmer => 'Choose farmer';
-
-  @override
-  String get paddyChooseMill => 'Choose mill / party';
-
-  @override
-  String get paddyNoFarmersYet => 'No farmers yet';
-
-  @override
-  String get paddyNoMillsYet => 'No mills or parties yet';
-
-  @override
-  String paddyFarmersCount(String count) {
-    return '$count farmers';
-  }
-
-  @override
-  String paddyMillsCount(String count) {
-    return '$count mills / parties';
-  }
-
-  @override
-  String get paddyMaund => 'maund';
+  String get shopTypePaddyExamples =>
+      'Buying and selling paddy and rice, by the maund and kilo';
 
   @override
   String get paddyKg => 'kg';
-
-  @override
-  String get paddyTon => 'ton';
 
   @override
   String paddyMaundKg(String maunds, String kg) {
@@ -10118,19 +10041,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String paddyKgOnly(String kg) {
     return '$kg kg';
   }
-
-  @override
-  String get paddyMaundSetting => 'One maund';
-
-  @override
-  String get paddyMaundSettingHelp =>
-      'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.';
-
-  @override
-  String get paddyMaundSaved => 'Maund saved';
-
-  @override
-  String get paddyMaundInvalid => 'Type a number from 1 to 100';
 
   @override
   String get paddyWeighTitle => 'Weight and rate';
@@ -10183,197 +10093,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String paddyRateText(String rate) {
-    return '$rate / maund';
-  }
-
-  @override
   String get paddyAddWeight => 'Add the weight';
 
   @override
   String get paddyNothingLeft => 'Nothing is left of the weight after the cuts';
-
-  @override
-  String get paddyBuyTitle => 'Buy paddy';
-
-  @override
-  String get paddyAverageCost => 'Average cost per maund';
-
-  @override
-  String get paddyTrucks => 'Trucks';
-
-  @override
-  String get paddyNewTruck => 'Sell by truck';
-
-  @override
-  String get paddyTruck => 'Truck';
-
-  @override
-  String get paddyVariety => 'Variety';
-
-  @override
-  String get paddyChooseVariety => 'Choose variety';
-
-  @override
-  String paddyInStock(String weight) {
-    return 'In stock: $weight';
-  }
-
-  @override
-  String get paddyLoadedWeight => 'Loaded weight';
-
-  @override
-  String get paddyRate => 'Rate';
-
-  @override
-  String get paddyPerMaund => 'Per maund';
-
-  @override
-  String get paddyPerTon => 'Per ton';
-
-  @override
-  String paddyRateTonText(String rate) {
-    return '$rate / ton';
-  }
-
-  @override
-  String get paddyTruckNo => 'Truck number';
-
-  @override
-  String get paddyFare => 'Truck fare';
-
-  @override
-  String get paddyFareMine => 'I pay the fare';
-
-  @override
-  String get paddyFareMill => 'The mill pays the fare';
-
-  @override
-  String get paddyLabour => 'Labour cost';
-
-  @override
-  String get paddyCommissionRate => 'Commission per maund';
-
-  @override
-  String get paddyCommission => 'Broker commission';
-
-  @override
-  String get paddyReceivedNow => 'Received now';
-
-  @override
-  String get paddySaleAmount => 'Sale amount';
-
-  @override
-  String get paddyMillWeightTitle => 'Mill\'s weight';
-
-  @override
-  String get paddyMillWeighed => 'Mill weighed';
-
-  @override
-  String get paddyMillDeduct => 'Mill\'s cut';
-
-  @override
-  String get paddyMillPaysFor => 'Mill pays for';
-
-  @override
-  String get paddyShortWeight => 'Weight short';
-
-  @override
-  String get paddyEnterMillWeight => 'Enter the mill\'s weight';
-
-  @override
-  String get paddyClearMillWeight => 'Clear the mill\'s weight';
-
-  @override
-  String get paddyMillWeightHelp =>
-      'The mill pays for its weight less its cut. The memo\'s amount is set by it.';
-
-  @override
-  String get paddyMillNotYet =>
-      'The mill\'s weight is not in yet. The amount is by the loaded weight.';
-
-  @override
-  String get paddyMillWeightLine => 'Mill weight difference';
-
-  @override
-  String get paddyTruckProfit => 'Profit on this truck';
-
-  @override
-  String get paddyPaddyCost => 'Cost of the paddy';
-
-  @override
-  String get paddyTruckCosts => 'Truck\'s costs';
-
-  @override
-  String get paddyTruckSaved => 'Truck saved';
-
-  @override
-  String get paddyTruckUpdated => 'Truck updated';
-
-  @override
-  String get paddyNoTrucksYet => 'No trucks yet';
-
-  @override
-  String get paddyMemoCancelled => 'Memo cancelled';
-
-  @override
-  String get paddyTruckDetails => 'Truck details';
-
-  @override
-  String paddyTrucksCount(String count) {
-    return '$count trucks';
-  }
-
-  @override
-  String get paddyOpenMemo => 'Open the memo';
-
-  @override
-  String get paddyChooseMillFirst =>
-      'Choose the mill and the variety, then the weight and the rate';
-
-  @override
-  String get paddyFareNoted => 'Noted only: it does not come off the profit';
-
-  @override
-  String get paddyFareOff => 'Comes off this truck\'s profit';
-
-  @override
-  String get paddyDayBook => 'Paddy day book';
-
-  @override
-  String get paddyBought => 'Bought';
-
-  @override
-  String get paddySold => 'Sold';
-
-  @override
-  String paddyAvgRate(String rate) {
-    return 'avg $rate a maund';
-  }
-
-  @override
-  String get paddyMoneyNow => 'Money as it stands now';
-
-  @override
-  String get paddyOwedToFarmers => 'Owed to farmers';
-
-  @override
-  String get paddyMillsOwe => 'Mills owe';
-
-  @override
-  String get paddyDadonOut => 'Dadon with farmers';
-
-  @override
-  String get paddyMillsAdvance => 'Mills\' advance held';
-
-  @override
-  String get paddyByDay => 'Day by day';
-
-  @override
-  String get paddyNothingInRange => 'Nothing bought or sold in these days';
-
-  @override
-  String get paddyProfitByTruck => 'Profit by truck';
 
   @override
   String get duePaidQuestion => 'Did the money come?';
@@ -10504,24 +10227,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smsSaleWithDateNow =>
       'Tells them the total, what is left and the day they promised, now';
-
-  @override
-  String get paddyPayFarmer => 'Pay the farmer';
-
-  @override
-  String paddyOwedToFarmer(String amount) {
-    return '$amount will be owed to the farmer';
-  }
-
-  @override
-  String paddyAddFarmerForDue(String amount) {
-    return '$amount will be owed (choose a farmer to track it)';
-  }
-
-  @override
-  String paddyChangeBack(String amount) {
-    return '$amount back from the farmer';
-  }
 
   @override
   String installmentLast(String amount) {
@@ -10661,13 +10366,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featPlan => 'What each plan has, and buying SMS';
 
   @override
-  String get featPaddyTrucks =>
-      'Trucks to the mill, the mill\'s weight and the profit';
-
-  @override
-  String get featPaddyDayBook => 'Maunds bought and sold each day';
-
-  @override
   String profitPer100(String amount) {
     return '$amount taka in every 100';
   }
@@ -10790,4 +10488,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsPlaceholderEach => 'Installment amount';
+
+  @override
+  String get navPurchases => 'Purchases';
+
+  @override
+  String get payCustomer => 'Pay the customer';
+
+  @override
+  String owedToCustomer(String amount) {
+    return '$amount will be owed to the customer';
+  }
+
+  @override
+  String changeBackFromCustomer(String amount) {
+    return '$amount back from the customer';
+  }
+
+  @override
+  String get tapToChooseSupplier => 'Tap to choose a supplier';
+
+  @override
+  String get homeTilesTitle => 'Arrange Home\'s buttons';
+
+  @override
+  String get homeTilesHint => 'Which ones show, and in what order';
+
+  @override
+  String get homeTilesHelp =>
+      'Drag by the handle on the right to move one. Changes this phone only.';
+
+  @override
+  String get homeTilesReset => 'Reset';
+
+  @override
+  String get homeTilesMore => 'More you can add';
+
+  @override
+  String get homeTilesMove => 'Move';
+
+  @override
+  String get homeTilesKeepOne => 'Keep at least one button';
+
+  @override
+  String get billPartiesTitle => 'Whose list opens first';
+
+  @override
+  String get billPartiesHint =>
+      'Either can be picked while selling or buying, from the switch at the top. This is only where it starts.';
+
+  @override
+  String get billPartySale => 'On a new sale';
+
+  @override
+  String get billPartyPurchase => 'On a new purchase';
 }

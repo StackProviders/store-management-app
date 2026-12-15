@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/models/models.dart';
-import '../core/party_labels.dart';
 import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
@@ -27,19 +26,23 @@ class _Tab {
   final String? resource;
 }
 
-/// The shell's branches, in router order: Home, Items, Sales, Parties, More.
+/// The shell's branches, in router order: Home, Items, Sales, Parties, More,
+/// and Purchases, which takes Sales' place in a shop that buys first.
 final _tabs = [
   _Tab((l) => l.navHome, AppIcons.homeTab, AppIcons.homeTabActive),
   _Tab((l) => l.navItems, AppIcons.itemsTab, AppIcons.itemsTabActive, resource: 'items'),
   _Tab((l) => l.navSales, AppIcons.salesTab, AppIcons.salesTabActive, resource: 'sales'),
   _Tab((l) => l.navParties, AppIcons.partiesTab, AppIcons.partiesTabActive, resource: 'parties'),
   _Tab((l) => l.navMore, AppIcons.moreTab, AppIcons.moreTabActive),
+  _Tab((l) => l.navPurchases, AppIcons.purchase, AppIcons.purchase, resource: 'purchase'),
 ];
 
 const _homeBranch = 0;
 const _itemsBranch = 1;
 const _salesBranch = 2;
 const _partiesBranch = 3;
+const _moreBranch = 4;
+const _purchasesBranch = 5;
 
 /// The "+" button's height, folded or not.
 const _fabSize = 52.0;
@@ -198,7 +201,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   /// The one thing people add on the tab in front (docs/UI_UX.md §3): a sale
-  /// on Home and Sales, a customer or supplier on Parties (whichever list is
+  /// on Home and Sales (a purchase where the shop buys first), a customer or supplier on Parties (whichever list is
   /// showing), an item on Items. Where the role may not add that, it gets the
   /// create sheet with whatever it may add; on More, nothing.
   _FabAction? _fabAction(StoreContext? store) {
@@ -206,17 +209,19 @@ class _AppShellState extends ConsumerState<AppShell> {
     bool can(String resource) => store?.can(resource, 'create') ?? false;
     void open(String route) => context.push(route);
     final own = switch (shell.currentIndex) {
+      _homeBranch when (store?.buysFirst ?? false) && can('purchase') => (label: l10n.qaNewPurchase, onPressed: () => open('/purchases/new')),
+      _purchasesBranch when can('purchase') => (label: l10n.qaNewPurchase, onPressed: () => open('/purchases/new')),
       _homeBranch || _salesBranch when can('sales') => (label: l10n.qaNewSale, onPressed: () => open('/pos')),
       // A godown keeps suppliers only (plan step 5খ, ঝ১৩).
       _partiesBranch when can('parties') => switch ((store?.isGodown ?? false) ? 'supplier' : ref.watch(partiesTabTypeProvider)) {
-          'supplier' => (label: partyWords(l10n, store).addSupplier, onPressed: () => open('/parties/new?type=supplier')),
-          _ => (label: partyWords(l10n, store).addCustomer, onPressed: () => open('/parties/new?type=customer')),
+          'supplier' => (label: l10n.addSupplier, onPressed: () => open('/parties/new?type=supplier')),
+          _ => (label: l10n.addCustomer, onPressed: () => open('/parties/new?type=customer')),
         },
       _itemsBranch when can('items') => (label: l10n.qaAddItem, onPressed: () => open('/items/new')),
       _ => null,
     };
     if (own != null) return own;
-    final onMore = shell.currentIndex == _tabs.length - 1;
+    final onMore = shell.currentIndex == _moreBranch;
     if (onMore || QuickAction.available(store).isEmpty) return null;
     return (label: l10n.create, onPressed: () => showQuickCreate(context, ref));
   }
@@ -237,7 +242,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final store = ref.watch(storeProvider);
     final l10n = context.l10n;
     final visible = [
-      for (var i = 0; i < _tabs.length; i++)
+      for (final i in [_homeBranch, _itemsBranch, (store?.buysFirst ?? false) ? _purchasesBranch : _salesBranch, _partiesBranch, _moreBranch])
         if (_tabs[i].resource == null || store == null || store.can(_tabs[i].resource!, 'read')) i,
     ];
     final selected = visible.indexOf(shell.currentIndex).clamp(0, visible.length - 1);

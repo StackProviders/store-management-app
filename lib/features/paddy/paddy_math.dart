@@ -4,12 +4,11 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
 
-// The paddy and rice shop's weights and money (docs/SHOP_TYPES.md, NEXT_TASKS
-// ১৭), as the server works them out (../store-management/lib/paddy.ts). What
-// the app computes here is a preview: the server weighs every purchase and
-// truck again and its figures are the ones kept.
-
-const double tonKg = 1000;
+// Purchases weighed by the bag, as version 3.3.0 took them in a paddy and
+// rice shop (docs/SHOP_TYPES.md). New ones are bought like anything else
+// (NEXT_TASKS ২৯); this reads, prints and edits the ones already written. The
+// server weighs them again (../store-management/lib/paddy.ts) and its figures
+// are the ones kept.
 
 /// A weight the way traders say it: 65 kg is 1 maund 25 kg.
 ({int maunds, Qty kg}) maundParts(Qty kg, double maundKg) {
@@ -32,8 +31,8 @@ String formatMaunds(AppLocalizations l10n, Qty kg, double maundKg) {
   return l10n.paddyMaundKg(formatNumber(parts.maunds), formatQuantity(parts.kg));
 }
 
-/// What [kg] comes to at [rate] a maund, or a ton when [perTon].
-Money amountFor(Qty kg, Money rate, double maundKg, {bool perTon = false}) => roundMoney(kg * rate / (perTon ? tonKg : maundKg));
+/// What [kg] comes to at [rate] a maund.
+Money amountFor(Qty kg, Money rate, double maundKg) => roundMoney(kg * rate / maundKg);
 
 /// What a farmer's paddy weighed and what is taken off it.
 class PaddyWeigh {
@@ -129,14 +128,6 @@ class PaddyWeighed {
         amount: json.money('amount'),
       );
 }
-
-/// What a truck's costs come to for the shop: the fare only when the shop pays it.
-Money truckCosts({required Money fare, required bool fareByShop, required Money labour, Money commission = 0}) =>
-    roundMoney((fareByShop ? fare : 0) + labour + commission);
-
-/// A truck's profit: what the mill pays, less what the paddy cost, less the shop's costs on it.
-Money truckProfit({required Money amount, required Money cost, required Money fare, required bool fareByShop, required Money labour, Money commission = 0}) =>
-    roundMoney(amount - cost - truckCosts(fare: fare, fareByShop: fareByShop, labour: labour, commission: commission));
 
 /// "বস্তা ৫০ · ধলতা ৫০": what the deducted kilos are made of.
 String paddyDeductionParts(AppLocalizations l10n, PaddyWeighed w) => [

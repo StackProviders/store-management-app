@@ -16,56 +16,7 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/paged_list.dart' show SearchField;
 import '../../l10n/l10n.dart';
 
-/// Plan step 6: getting a new shop going (answers ড১, ড২, ড৪).
-
-// ── Simple and full mode (ড৪) ─────────────────────────────────────────────
-
-/// Per device. Simple shows only selling, dues, buying stock, expenses and
-/// today's figures; everything else is hidden. A shop opened on this phone
-/// starts simple; a phone that never chose stays full.
-class SimpleModeController extends Notifier<bool> {
-  static const _key = 'pref.simpleMode';
-
-  @override
-  bool build() => ref.read(preferencesProvider).getBool(_key) ?? false;
-
-  Future<void> set(bool on) async {
-    state = on;
-    await ref.read(preferencesProvider).setBool(_key, on);
-  }
-}
-
-final simpleModeProvider = NotifierProvider<SimpleModeController, bool>(SimpleModeController.new);
-
-/// The Home tiles simple mode keeps; selling is the big button.
-const simpleHomeTiles = ['khata', 'purchase', 'expense', 'report'];
-
-/// The More pages simple mode keeps, besides the settings.
-const simpleMenuRoutes = {'/purchases', '/payments', '/expenses', '/reports'};
-
-/// The switch, in More.
-class SimpleModeCard extends ConsumerWidget {
-  const SimpleModeCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final simple = ref.watch(simpleModeProvider);
-    return Padding(
-      padding: const EdgeInsets.only(top: Insets.xl),
-      child: AppCard(
-        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-        child: SwitchListTile(
-          secondary: const Icon(AppIcons.toggle),
-          title: Text(l10n.simpleMode, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(simple ? l10n.simpleModeOnHint : l10n.simpleModeOffHint),
-          value: simple,
-          onChanged: (on) => ref.read(simpleModeProvider.notifier).set(on),
-        ),
-      ),
-    );
-  }
-}
+/// Plan step 6: getting a new shop going (answers ড১, ড২).
 
 // ── The Home checklist (ড২) ───────────────────────────────────────────────
 

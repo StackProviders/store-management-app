@@ -167,7 +167,7 @@ void main() {
             expect(router.configuration.findMatch(Uri.parse(feature.route)).isError, isFalse, reason: feature.route);
             expect(feature.line, isNotEmpty, reason: feature.title);
           }
-          expect(features.where((f) => f.off).length, modules.isEmpty ? ShopCatalog.modulesFor(type).length : 0);
+          expect(features.where((f) => f.off).length, modules.isEmpty ? ShopCatalog.modules.length : 0);
         }
       }
     });

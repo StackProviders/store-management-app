@@ -88,7 +88,7 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
           child: PillTabBar(
             controller: _tabs,
-            labels: [partyWords(l10n, ref.watch(storeProvider)).customers, partyWords(l10n, ref.watch(storeProvider)).suppliers],
+            labels: [l10n.customers, l10n.suppliers],
             icons: const [AppIcons.people, AppIcons.store],
           ),
         ),
@@ -102,6 +102,13 @@ class _PartySettingsScreenState extends ConsumerState<PartySettingsScreen> with 
               ),
               SectionLabel(l10n.partyBuiltInFields),
               for (final field in builtIn) tile(field),
+              if (settings.emailOf != null)
+                SwitchListTile(
+                  secondary: Icon(AppIcons.mail, color: settings.asksEmail(_type) ? null : context.palette.subtle),
+                  title: Text(l10n.email),
+                  value: settings.asksEmail(_type),
+                  onChanged: (on) => setState(() => _edited = settings.withEmail(_type, on)),
+                ),
               SectionLabel(
                 l10n.partyCustomFieldsCount(custom.length),
                 trailing: custom.length >= PartyField.maxCustom

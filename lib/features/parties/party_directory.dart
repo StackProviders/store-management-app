@@ -83,10 +83,12 @@ enum PartyBalanceFilter {
         settled => !party.hasDue && !party.inAdvance,
       };
 
-  String label(AppLocalizations l10n, {required bool customers}) => switch (this) {
+  /// Where the shop also buys from customers (or sells to suppliers), what is
+  /// below zero is not only money paid ahead: [bothWays] names who is to pay.
+  String label(AppLocalizations l10n, {required bool customers, bool bothWays = false}) => switch (this) {
         all => l10n.all,
         due => customers ? l10n.partyFilterToCollect : l10n.partyFilterToPay,
-        advance => l10n.partyFilterAdvance,
+        advance => !bothWays ? l10n.partyFilterAdvance : (customers ? l10n.partyFilterToPay : l10n.partyFilterToCollect),
         settled => l10n.settled,
       };
 }

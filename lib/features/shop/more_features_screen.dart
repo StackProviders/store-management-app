@@ -11,7 +11,6 @@ import '../../core/widgets/feedback.dart';
 import '../../core/widgets/paged_list.dart' show SearchField;
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart';
-import '../paddy/paddy_settings.dart';
 import 'shop_type_widgets.dart';
 
 /// "আরও ফিচার": the kind of shop, and every module with its switch
@@ -48,7 +47,7 @@ class _MoreFeaturesScreenState extends ConsumerState<MoreFeaturesScreen> {
     }
 
     final shown = [
-      for (final m in ShopCatalog.modulesFor(profile.type))
+      for (final m in ShopCatalog.modules)
         if (matchesText(_find, '${m.name(l10n)} ${m.description(l10n)}')) m,
     ];
 
@@ -58,10 +57,6 @@ class _MoreFeaturesScreenState extends ConsumerState<MoreFeaturesScreen> {
         padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
         children: [
           _TypeCard(store: store, profile: profile, canChange: canChange),
-          if (store.isPaddy) ...[
-            const SizedBox(height: Insets.md),
-            PaddyMaundRow(store: store, canChange: canChange),
-          ],
           if (!canChange)
             Padding(
               padding: const EdgeInsets.only(top: Insets.md),

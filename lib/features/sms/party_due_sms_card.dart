@@ -25,7 +25,7 @@ class PartyDueSmsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(storeProvider);
-    if (!party.isCustomer || party.balance <= 0 || !(store?.can('parties', 'update') ?? false)) {
+    if (!party.paysShop || party.balance <= 0 || !(store?.can('parties', 'update') ?? false)) {
       return const SizedBox.shrink();
     }
     final settings = ref.watch(smsSettingsProvider);

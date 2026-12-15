@@ -14,6 +14,10 @@ import '../utils/money.dart';
 ///
 /// [inline] puts it on one line for a subtitle ("↙ ৳180 পাবেন"); otherwise
 /// the amount sits over the word, right-aligned, for a list row's trailing.
+/// Someone the shop both sells to and buys from ([Party.bothWays]) is never
+/// "in advance": what is below zero may be goods taken on credit, so it says
+/// who is to pay.
+///
 /// A settled party shows "হিসাব মিটেছে" only when [showSettled].
 class PartyBalance extends StatelessWidget {
   const PartyBalance(this.party, {super.key, this.inline = false, this.showSettled = false});
@@ -31,7 +35,7 @@ class PartyBalance extends StatelessWidget {
     }
     final toShop = party.balance > 0;
     final color = toShop ? context.status.danger : context.status.success;
-    final label = party.hasDue ? (party.isCustomer ? l10n.toCollect : l10n.toPay) : l10n.advance;
+    final label = party.hasDue || party.bothWays ? (party.paysShop ? l10n.toCollect : l10n.toPay) : l10n.advance;
     final amount = Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(toShop ? AppIcons.moneyIn : AppIcons.moneyOut, size: inline ? 13 : 14, color: color),
       const SizedBox(width: 3),

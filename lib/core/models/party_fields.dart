@@ -117,15 +117,25 @@ class PartyFieldSetting {
 
 /// The store's two lists: one for customers, one for suppliers.
 class PartySettings {
-  const PartySettings({required this.customer, required this.supplier});
+  const PartySettings({required this.customer, required this.supplier, this.emailOf = const {}});
 
   final List<PartyFieldSetting> customer;
   final List<PartyFieldSetting> supplier;
 
+  /// The kinds of party whose form asks for an email address: none, until the
+  /// owner switches it on (NEXT_TASKS ৩৩). Null from a server without the
+  /// switch, where every form asks as it did.
+  final Set<String>? emailOf;
+
+  bool asksEmail(String type) => emailOf?.contains(type) ?? true;
+
+  PartySettings withEmail(String type, bool on) =>
+      PartySettings(customer: customer, supplier: supplier, emailOf: {...?emailOf?.where((t) => t != type), if (on) type});
+
   List<PartyFieldSetting> forType(String type) => type == 'supplier' ? supplier : customer;
 
   PartySettings withType(String type, List<PartyFieldSetting> fields) =>
-      type == 'supplier' ? PartySettings(customer: customer, supplier: fields) : PartySettings(customer: fields, supplier: supplier);
+      PartySettings(customer: type == 'supplier' ? customer : fields, supplier: type == 'supplier' ? fields : supplier, emailOf: emailOf);
 
   /// What a new store starts with, the server's default too.
   static final defaults = PartySettings(
@@ -136,11 +146,16 @@ class PartySettings {
   factory PartySettings.fromJson(Json json) => PartySettings(
         customer: json.objList('customer').map(PartyFieldSetting.fromJson).toList(),
         supplier: json.objList('supplier').map(PartyFieldSetting.fromJson).toList(),
+        emailOf: switch (json.objOrNull('email')) {
+          final email? => {for (final type in const ['customer', 'supplier']) if (email.boolean(type)) type},
+          null => null,
+        },
       );
 
   Json toJson() => {
         'customer': [for (final f in customer) f.toJson()],
         'supplier': [for (final f in supplier) f.toJson()],
+        if (emailOf case final types?) 'email': {for (final type in const ['customer', 'supplier']) type: types.contains(type)},
       };
 }
 

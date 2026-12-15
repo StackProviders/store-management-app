@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/models/models.dart';
+import '../core/providers.dart';
 import '../core/shop_types.dart';
 import '../core/utils/search_text.dart';
 import '../l10n/l10n.dart';
@@ -71,9 +72,6 @@ const _modulePages = <String, (String route, String resource, String action, Str
   'serial': ('/pos?scan=1', 'sales', 'create', 'serial imei barcode সিরিয়াল'),
   'barcodeLabel': ('/items', 'items', 'read', 'barcode label sticker বারকোড লেবেল'),
   'photoSearch': ('/items', 'items', 'read', 'photo image camera search ছবি ক্যামেরা'),
-  'paddyRice': ('/paddy/trucks', 'sales', 'read', 'rice chal চাল'),
-  'paddyPercent': ('/purchases/new', 'purchase', 'create', 'percent deduction কাটতি'),
-  'paddyCommission': ('/paddy/trucks', 'sales', 'read', 'commission কমিশন'),
   'shopLoan': ('/loans', 'expenses', 'update', 'loan rin ঋণ লোন'),
   'salary': ('/staff', 'staff', 'read', 'salary beton staff বেতন হাজিরা'),
   'customRoles': ('/roles', 'roles', 'read', 'role permission অনুমতি'),
@@ -104,10 +102,6 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
       AppFeature(l10n.purchaseReturns, l10n.featPurchaseReturns, AppIcons.returnIn, FeatureGroup.items, '/purchase-returns', words: 'return supplier'),
     ],
     if (store.inGroup && store.can('items', 'read')) AppFeature(l10n.transfers, l10n.featTransfers, AppIcons.transport, FeatureGroup.items, '/transfers', words: 'transfer branch শাখা'),
-    if (store.isPaddy) ...[
-      if (store.can('sales', 'read')) AppFeature(l10n.paddyTrucks, l10n.featPaddyTrucks, AppIcons.transport, FeatureGroup.items, '/paddy/trucks', words: 'truck mill মিল'),
-      if (store.can('report', 'read')) AppFeature(l10n.paddyDayBook, l10n.featPaddyDayBook, AppIcons.grains, FeatureGroup.items, '/paddy/report', words: 'day book হিসাব'),
-    ],
     if (store.can('categories', 'read')) AppFeature(l10n.categories, l10n.featCategories, AppIcons.category, FeatureGroup.items, '/categories', words: 'category'),
     if (store.can('units', 'read')) AppFeature(l10n.units, l10n.featUnits, AppIcons.units, FeatureGroup.items, '/units', words: 'unit box piece kg'),
     if (store.can('payment', 'read')) AppFeature(l10n.payments, l10n.featPayments, AppIcons.payments, FeatureGroup.money, '/payments', words: 'payment taka joma টাকা জমা আদায়'),
@@ -131,7 +125,7 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
     if (store.billingAvailable && owner) AppFeature(l10n.planAndBilling, l10n.featPlan, AppIcons.sparkle, FeatureGroup.shop, '/billing', words: 'plan billing price প্যাকেজ দাম'),
     AppFeature(l10n.account, l10n.accountHint, AppIcons.person, FeatureGroup.shop, '/account', words: 'profile password পাসওয়ার্ড'),
     AppFeature(l10n.feedback, l10n.feedbackHint, AppIcons.feedback, FeatureGroup.shop, '/feedback', words: 'help problem support সাহায্য'),
-    for (final module in ShopCatalog.modulesFor(store.shopProfile?.type))
+    for (final module in ShopCatalog.modules)
       if (_modulePages[module.id] case (final route, final resource, final action, final words)? when store.can(resource, action))
         if (store.isOn(module.id))
           _moduleFeature(l10n, module, route, words)
@@ -156,8 +150,23 @@ AppFeature _moduleFeature(AppLocalizations l10n, ModuleDef module, String route,
     );
 
 /// Opens [feature]: a tab of the shell is switched to, a page pushed.
-void openFeature(BuildContext context, WidgetRef ref, AppFeature feature) {
-  if (feature.route == '/parties') ref.read(partiesTabTypeProvider.notifier).set('customer');
-  const tabs = {'/sales', '/items', '/parties'};
-  tabs.contains(feature.route) ? context.go(feature.route) : context.push(feature.route);
+void openFeature(BuildContext context, WidgetRef ref, AppFeature feature) => openPage(context, ref, feature.route);
+
+/// Opens [route], switching to it where it is one of the shell's tabs and
+/// pushing it as a page where it is not. A shop that buys first has Purchases
+/// for a tab and Sales as a page; the desktop's menu holds both.
+void openPage(BuildContext context, WidgetRef ref, String route) {
+  // The dues book is the Parties tab on its Customers list: who owes.
+  if (route == '/parties') ref.read(partiesTabTypeProvider.notifier).set('customer');
+  final buysFirst = (ref.read(storeProvider)?.buysFirst ?? false) && !context.isExpanded;
+  switch (route) {
+    case '/purchases' when buysFirst:
+      context.go('/buying');
+    case '/sales' when buysFirst:
+      context.push('/sales-list');
+    case '/sales' || '/items' || '/parties':
+      context.go(route);
+    default:
+      context.push(route);
+  }
 }

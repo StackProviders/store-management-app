@@ -910,7 +910,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _pickCustomer() async {
-    final party = await pickParty(context, type: 'customer', title: partyWords(context.l10n, ref.read(storeProvider)).customer);
+    final party = await pickParty(context, type: ref.read(storeProvider)?.saleParty, either: true);
     if (party != null) {
       setState(() {
         _party = party;
@@ -1022,7 +1022,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final smsOffered = _party != null && await smsAvailable(ref, kind: 'sale_due', phone: _party!.phone);
     // What the customer's advance can pay (NEXT_TASKS ০খ). Online only: the
     // phone cannot know offline what is left of it.
-    final advance = !_isEdit && _party != null && _party!.inAdvance && ref.read(onlineProvider).value != false
+    final advance = !_isEdit && _party != null && _party!.isCustomer && _party!.inAdvance && ref.read(onlineProvider).value != false
         ? await usableAdvance(ref, _party!.id)
         : 0.0;
     if (!mounted) return;
@@ -1034,7 +1034,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       builder: (_) => CheckoutSheet(
         total: _total,
         advance: advance,
-        advanceHeld: _party?.inAdvance == true ? _party!.due.abs() : 0,
+        advanceHeld: _party?.isCustomer == true && _party!.inAdvance ? _party!.due.abs() : 0,
         // The advance pays first; the rest is what to take.
         initialReceived: _editReceived ?? roundMoney(_total - math.min(advance, _total)),
         initialMethod: _editMethod ?? 'cash',
@@ -1496,6 +1496,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       name: _walkInName,
       phone: _walkInPhone,
       address: _walkInAddress,
+      hint: ref.watch(storeProvider)?.saleParty == 'supplier' ? context.l10n.tapToChooseSupplier : context.l10n.tapToChooseCustomer,
       onPick: _pickCustomer,
       onClear: () => setState(() {
         _party = null;
@@ -1812,11 +1813,12 @@ class PosDraft {
 }
 
 class _CustomerCard extends StatefulWidget {
-  const _CustomerCard({required this.party, required this.name, required this.phone, required this.address, required this.onPick, required this.onClear});
+  const _CustomerCard({required this.party, required this.name, required this.phone, required this.address, required this.hint, required this.onPick, required this.onClear});
   final Party? party;
   final TextEditingController name;
   final TextEditingController phone;
   final TextEditingController address;
+  final String hint;
   final VoidCallback onPick;
   final VoidCallback onClear;
 
@@ -1857,7 +1859,7 @@ class _CustomerCardState extends State<_CustomerCard> {
             ]),
             title: Text(party?.name ?? context.l10n.walkInCustomer, style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: party == null
-                ? Text(context.l10n.tapToChooseCustomer)
+                ? Text(widget.hint)
                 : Row(children: [
                     if (party.phone != null) Flexible(child: Text(party.phone!, maxLines: 1, overflow: TextOverflow.ellipsis)),
                     if (party.phone != null && (party.hasDue || party.inAdvance)) const Text(' · '),

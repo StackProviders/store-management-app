@@ -55,14 +55,11 @@ class ShopTypeDef {
 /// (the ones approved for later steps); the app lists only these.
 @immutable
 class ModuleDef {
-  const ModuleDef(this.id, this.icon, this.group, {this.planFeature, this.onlyFor});
+  const ModuleDef(this.id, this.icon, this.group, {this.planFeature});
 
   final String id;
   final IconData icon;
 
-  /// The one kind of shop this module is for: no other shop is offered it.
-  /// Null for a module any shop may switch on.
-  final ShopTypeId? onlyFor;
 
   /// The plan feature it needs, when the plan decides it (API_CONTRACT §17).
   final String? planFeature;
@@ -92,9 +89,6 @@ class ModuleDef {
         'siteDue' => l10n.moduleSiteDue,
         'emi' => l10n.moduleEmi,
         'barcodeLabel' => l10n.moduleBarcodeLabel,
-        'paddyRice' => l10n.modulePaddyRice,
-        'paddyCommission' => l10n.modulePaddyCommission,
-        'paddyPercent' => l10n.modulePaddyPercent,
         _ => id,
       };
 
@@ -122,9 +116,6 @@ class ModuleDef {
         'siteDue' => l10n.moduleSiteDueDesc,
         'emi' => l10n.moduleEmiDesc,
         'barcodeLabel' => l10n.moduleBarcodeLabelDesc,
-        'paddyRice' => l10n.modulePaddyRiceDesc,
-        'paddyCommission' => l10n.modulePaddyCommissionDesc,
-        'paddyPercent' => l10n.modulePaddyPercentDesc,
         _ => '',
       };
 }
@@ -151,8 +142,9 @@ abstract final class ShopCatalog {
     ShopTypeDef(ShopTypeId.pharmacy, AppIcons.pill, Color(0xFF0F7C82), homeTiles: ['expiry', 'generic']),
     ShopTypeDef(ShopTypeId.construction, AppIcons.bricks, Color(0xFF7A5A3A), homeTiles: ['dailyPrice', 'challan']),
     ShopTypeDef(ShopTypeId.clothing, AppIcons.shirt, Color(0xFF8E3B78), homeTiles: ['variants', 'returns']),
-    // Paddy and rice trading (NEXT_TASKS ১৭): sells by the truck, at the day's rate.
-    ShopTypeDef(ShopTypeId.paddy, AppIcons.grains, Color(0xFF8A6D1B), homeTiles: ['paddyTruck', 'dailyPrice']),
+    // Paddy and rice trading: buys from the people around it and sells on, so
+    // buying comes first (StoreContext.buysFirst).
+    ShopTypeDef(ShopTypeId.paddy, AppIcons.grains, Color(0xFF8A6D1B), homeTiles: ['dailyPrice', 'expense']),
     ShopTypeDef(ShopTypeId.other, AppIcons.store, Color(0xFFB07A00), homeTiles: ['expense', 'report']),
   ];
 
@@ -178,18 +170,11 @@ abstract final class ShopCatalog {
     ModuleDef('serial', AppIcons.barcode, ModuleGroup.items, planFeature: PlanFeature.serials),
     ModuleDef('barcodeLabel', AppIcons.barcode, ModuleGroup.items),
     ModuleDef('photoSearch', AppIcons.photoSearch, ModuleGroup.items, planFeature: PlanFeature.visualSearch),
-    // The paddy shop's extras (NEXT_TASKS ১৭): off until its owner switches one on.
-    ModuleDef('paddyRice', AppIcons.grains, ModuleGroup.items, onlyFor: ShopTypeId.paddy),
-    ModuleDef('paddyPercent', AppIcons.scales, ModuleGroup.items, onlyFor: ShopTypeId.paddy),
-    ModuleDef('paddyCommission', AppIcons.cash, ModuleGroup.money, onlyFor: ShopTypeId.paddy),
     ModuleDef('shopLoan', AppIcons.bank, ModuleGroup.money, planFeature: PlanFeature.loans),
     ModuleDef('salary', AppIcons.badge, ModuleGroup.team, planFeature: PlanFeature.staff),
     ModuleDef('customRoles', AppIcons.shield, ModuleGroup.team, planFeature: PlanFeature.customRoles),
     ModuleDef('apiKeys', AppIcons.key, ModuleGroup.team, planFeature: PlanFeature.apiKeys),
   ];
-
-  /// The modules a shop of [type] is offered, in More features' order.
-  static List<ModuleDef> modulesFor(ShopTypeId? type) => [for (final m in modules) if (m.onlyFor == null || m.onlyFor == type) m];
 
   static ShopTypeDef type(ShopTypeId id) => types.firstWhere((t) => t.id == id);
 

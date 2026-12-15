@@ -1,7 +1,6 @@
-// Buying from a farmer in a paddy shop (NEXT_TASKS ১৭): the purchase form
-// takes a weighing for each line, shows gross, deducted and net weight with
-// the amount, and sends the weighing for the server to work out. Every other
-// shop's purchase form is as it was.
+// Purchases weighed by the bag in version 3.3.0 (docs/SHOP_TYPES.md): they
+// open, print and are edited as they were. New ones are bought like anything
+// else, in a paddy shop too (NEXT_TASKS ২৯).
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,9 +30,9 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// The new-purchase form in [store], with one item picked and every saved
-/// body collected in [posted].
-Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted, StoreContext store) async {
+/// The new-purchase form in [store] with one item picked, or the form of a
+/// purchase [weighed] in 3.3.0; every saved body is collected in [posted].
+Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted, StoreContext store, {bool weighed = false}) async {
   tester.view.physicalSize = const Size(412, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -41,7 +40,7 @@ Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted, S
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, _) => Scaffold(body: TextButton(onPressed: () => context.push('/new'), child: const Text('open')))),
-      GoRoute(path: '/new', builder: (_, _) => const PurchaseFormScreen()),
+      GoRoute(path: '/new', builder: (_, _) => PurchaseFormScreen(editId: weighed ? 'pu1' : null)),
     ],
   );
   addTearDown(router.dispose);
@@ -53,6 +52,20 @@ Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted, S
         return {'data': {'id': 'pu1'}};
       }
       return {'data': <Object>[], 'meta': {'total': 0}};
+    },
+    '/purchases/pu1': (RequestOptions options) {
+      if (options.method != 'GET') posted.add((options.data as Map).cast<String, Object?>());
+      return {
+        'data': {
+          'id': 'pu1', 'partyId': 'p9', 'partyName': 'রহিম', 'total': 70931.25, 'paidAmount': 0, 'status': 'received', 'paymentStatus': 'unpaid',
+          'items': [
+            {
+              'id': 'l1', 'itemId': items().first['id'], 'itemName': items().first['name'], 'quantity': 1950, 'costPrice': 36.38, 'total': 70931.25,
+              'paddy': {'grossKg': 2050, 'bags': 50, 'bagDeductKg': 1, 'maundDeductKg': 1, 'bagDeduct': 50, 'maundDeduct': 50, 'netKg': 1950, 'ratePerMaund': 1455, 'maundKg': 40, 'amount': 70931.25},
+            },
+          ],
+        },
+      };
     },
   }, store: store);
   await tester.pumpWidget(ProviderScope(
@@ -70,6 +83,7 @@ Future<void> _pumpForm(WidgetTester tester, List<Map<String, Object?>> posted, S
   ));
   await tester.pumpAndSettle();
   await _tap(tester, find.text('open'));
+  if (weighed) return;
   await _tap(tester, find.text('Search or add item'));
   await tester.enterText(find.descendant(of: find.byType(ItemPickerPanel), matching: find.byType(TextField)), 'Type-C');
   await tester.pumpAndSettle();
@@ -87,73 +101,28 @@ void main() {
   setUp(() => demoCatalogItems = items());
   tearDown(() => demoCatalogItems = const []);
 
-  group('a paddy shop', () {
-    testWidgets('weighs the line and sends the weighing', (tester) async {
-      final posted = <Map<String, Object?>>[];
-      await _pumpForm(tester, posted, paddyTestShop());
-      expect(find.text('Buy paddy'), findsOneWidget);
-
-      // The weighing opens by itself: 50 bags weighing 2,050 kg, 1 kg off a
-      // bag and 1 kg off a maund, ৳1,455 a maund.
-      expect(find.text('Weight and rate'), findsOneWidget);
-      expect(find.byKey(const Key('paddy-percent')), findsNothing);
-      await _type(tester, 'paddy-gross', '2050');
-      await _type(tester, 'paddy-bags', '50');
-      await _type(tester, 'paddy-bag-deduct', '1');
-      await _type(tester, 'paddy-maund-deduct', '1');
-      await _type(tester, 'paddy-rate', '1455');
-      // Gross, deducted, net and the amount, one under the other.
-      expect(find.text('2,050 kg · 50 bags'), findsOneWidget);
-      expect(find.text('- 100 kg (bags 50 · dholta 50)'), findsOneWidget);
-      expect(find.text('1,950 kg · 48 maund 30 kg'), findsOneWidget);
-      expect(find.text('৳70,931.25'), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('paddy-weigh-done')));
-
-      // The bill holds the weighed line and comes to its amount.
-      expect(find.byType(PaddyPurchaseLineCard), findsOneWidget);
-      expect(find.text('1,950 kg · 48 maund 30 kg'), findsOneWidget);
-      await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
-      await _tap(tester, _inPayment(find.text('Receive stock')));
-
-      final line = (posted.single['items'] as List).single as Map;
-      expect(line['paddy'], {'grossKg': 2050, 'bags': 50, 'bagDeductKg': 1, 'maundDeductKg': 1, 'ratePerMaund': 1455});
-      expect(line['quantity'], 1950);
-      expect(posted.single['paidAmount'], 70931.25);
-    });
-
-    testWidgets('will not take a line with nothing left after the cuts', (tester) async {
-      final posted = <Map<String, Object?>>[];
-      await _pumpForm(tester, posted, paddyTestShop());
-      await _type(tester, 'paddy-gross', '40');
-      await _type(tester, 'paddy-bags', '50');
-      await _type(tester, 'paddy-bag-deduct', '1');
-      await _tap(tester, find.byKey(const Key('paddy-weigh-done')));
-      expect(find.text('Nothing is left of the weight after the cuts'), findsOneWidget);
-      expect(find.text('Weight and rate'), findsOneWidget);
-    });
-
-    testWidgets('takes a percentage cut once the shop switched it on', (tester) async {
-      final posted = <Map<String, Object?>>[];
-      await _pumpForm(tester, posted, paddyTestShop(modules: {'dualUnit', 'dailyPrice', 'paddyPercent'}));
-      await _type(tester, 'paddy-gross', '1000');
-      await _type(tester, 'paddy-percent', '2');
-      await _type(tester, 'paddy-rate', '1200');
-      expect(find.text('- 20 kg (percent 20)'), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('paddy-weigh-done')));
-      await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
-      await _tap(tester, _inPayment(find.text('Receive stock')));
-      final line = (posted.single['items'] as List).single as Map;
-      expect(line['paddy'], {'grossKg': 1000, 'deductPercent': 2, 'ratePerMaund': 1200});
-    });
+  testWidgets('one already weighed is edited by its weight, and sent back with it', (tester) async {
+    final posted = <Map<String, Object?>>[];
+    await _pumpForm(tester, posted, paddyTestShop(), weighed: true);
+    expect(find.byType(PaddyPurchaseLineCard), findsOneWidget);
+    await _tap(tester, find.byType(PaddyPurchaseLineCard));
+    expect(find.text('Weight and rate'), findsOneWidget);
+    expect(find.text('- 100 kg (bags 50 · dholta 50)'), findsWidgets);
+    await _type(tester, 'paddy-rate', '1400');
+    expect(find.text('৳68,250'), findsWidgets);
+    await _tap(tester, find.byKey(const Key('paddy-weigh-done')));
+    await _tap(tester, find.widgetWithText(GradientButton, 'Save'));
+    await _tap(tester, _inPayment(find.text('Save')));
+    final line = (posted.single['items'] as List).single as Map;
+    expect(line['paddy'], {'grossKg': 2050, 'bags': 50, 'bagDeductKg': 1, 'maundDeductKg': 1, 'ratePerMaund': 1400});
   });
 
-  group('every other shop', () {
-    for (final type in [ShopTypeId.grocery, ShopTypeId.construction, null]) {
+  group('a new purchase', () {
+    for (final type in [ShopTypeId.paddy, ShopTypeId.grocery, null]) {
       testWidgets('${type?.name ?? 'a shop with no type'}: no weighing, and none is sent', (tester) async {
         final posted = <Map<String, Object?>>[];
         await _pumpForm(tester, posted, paddyTestShop(type: type, modules: {'dualUnit'}));
         expect(find.text('Weight and rate'), findsNothing);
-        expect(find.text('Buy paddy'), findsNothing);
         expect(find.byType(PaddyPurchaseLineCard), findsNothing);
         await _tap(tester, find.widgetWithText(GradientButton, 'Receive stock'));
         await _tap(tester, _inPayment(find.text('Receive stock')));

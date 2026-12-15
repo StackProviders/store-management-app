@@ -201,12 +201,13 @@ class LabelFit {
 /// so they line up across a row. A count (pending online orders) sits on the
 /// icon's corner.
 class MenuTile extends StatelessWidget {
-  const MenuTile({super.key, required this.icon, required this.color, required this.label, required this.onTap, this.badge = 0});
+  const MenuTile({super.key, required this.icon, required this.color, required this.label, required this.onTap, this.onLongPress, this.badge = 0});
 
   final IconData icon;
   final Color color;
   final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final int badge;
 
   /// The card's padding either side of the name.
@@ -223,6 +224,7 @@ class MenuTile extends StatelessWidget {
       button: true,
       child: Pressable(
         onTap: onTap,
+        onLongPress: onLongPress,
         haptic: true,
         scale: 0.96,
         child: AppCard(

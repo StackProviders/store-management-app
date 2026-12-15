@@ -233,6 +233,7 @@ class _StoreSettingsScreenState extends ConsumerState<StoreSettingsScreen> {
                   subtitle: l10n.partySettingsHint,
                   onTap: () => open('/party-settings'),
                 ),
+                if (store.billParties != null && !store.isGodown) _BillParties(store: store),
               ],
             ),
           SettingsSection(
@@ -589,6 +590,49 @@ class ApiKeysScreen extends ConsumerWidget {
           FilledButton(onPressed: () => Navigator.pop(dialogContext), child: Text(dialogContext.l10n.done)),
         ],
       ),
+    );
+  }
+}
+
+/// Whose list a new sale and a new purchase open on (NEXT_TASKS ৩২). Either
+/// can be switched on the bill itself; this is only where it starts.
+class _BillParties extends ConsumerWidget {
+  const _BillParties({required this.store});
+  final StoreContext store;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    Future<void> save({String? sale, String? purchase}) => runTask(context, () async {
+          await ref.read(apiClientProvider).put(
+            '/stores/current/bill-parties',
+            body: {'sale': sale ?? store.saleParty, 'purchase': purchase ?? store.purchaseParty},
+          );
+          await ref.read(storeContextProvider.notifier).reload();
+        }, success: l10n.settingsSaved);
+
+    Widget choice(String label, String selected, ValueChanged<String> onChanged) => Padding(
+          padding: const EdgeInsets.only(top: Insets.md),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(label, style: context.text.bodyMedium),
+            const SizedBox(height: Insets.xs),
+            PillSegments<String>(
+              expand: true,
+              segments: [('customer', l10n.customer), ('supplier', l10n.supplier)],
+              selected: selected,
+              onChanged: onChanged,
+            ),
+          ]),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.lg),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(l10n.billPartiesTitle, style: context.text.titleSmall),
+        Text(l10n.billPartiesHint, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+        choice(l10n.billPartySale, store.saleParty, (side) => save(sale: side)),
+        choice(l10n.billPartyPurchase, store.purchaseParty, (side) => save(purchase: side)),
+      ]),
     );
   }
 }

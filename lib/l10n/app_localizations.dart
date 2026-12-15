@@ -15518,24 +15518,6 @@ abstract class AppLocalizations {
   /// **'SMS'**
   String get smsReminder;
 
-  /// No description provided for @simpleMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Simple mode'**
-  String get simpleMode;
-
-  /// No description provided for @simpleModeOnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Only selling, dues, buying stock, expenses and today\'s figures show on this phone.'**
-  String get simpleModeOnHint;
-
-  /// No description provided for @simpleModeOffHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything shows. Turn on to keep only the daily work.'**
-  String get simpleModeOffHint;
-
   /// No description provided for @setupStepItems.
   ///
   /// In en, this message translates to:
@@ -16637,134 +16619,14 @@ abstract class AppLocalizations {
   /// No description provided for @shopTypePaddyExamples.
   ///
   /// In en, this message translates to:
-  /// **'Buy paddy from farmers, sell to mills'**
+  /// **'Buying and selling paddy and rice, by the maund and kilo'**
   String get shopTypePaddyExamples;
-
-  /// No description provided for @modulePaddyRice.
-  ///
-  /// In en, this message translates to:
-  /// **'Rice too'**
-  String get modulePaddyRice;
-
-  /// No description provided for @modulePaddyRiceDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep rice varieties beside the paddy. The ready-made list offers rice as well.'**
-  String get modulePaddyRiceDesc;
-
-  /// No description provided for @modulePaddyCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Broker commission'**
-  String get modulePaddyCommission;
-
-  /// No description provided for @modulePaddyCommissionDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Note the broker\'s or arot\'s commission per maund on a truck. It comes off that truck\'s profit.'**
-  String get modulePaddyCommissionDesc;
-
-  /// No description provided for @modulePaddyPercent.
-  ///
-  /// In en, this message translates to:
-  /// **'Cut by percent'**
-  String get modulePaddyPercent;
-
-  /// No description provided for @modulePaddyPercentDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'When buying, take a percentage off the weight as well as kilos per maund.'**
-  String get modulePaddyPercentDesc;
-
-  /// No description provided for @paddyFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Farmer'**
-  String get paddyFarmer;
-
-  /// No description provided for @paddyFarmers.
-  ///
-  /// In en, this message translates to:
-  /// **'Farmers'**
-  String get paddyFarmers;
-
-  /// No description provided for @paddyMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill / party'**
-  String get paddyMill;
-
-  /// No description provided for @paddyMills.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills / parties'**
-  String get paddyMills;
-
-  /// No description provided for @paddyAddFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add farmer'**
-  String get paddyAddFarmer;
-
-  /// No description provided for @paddyAddMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Add mill / party'**
-  String get paddyAddMill;
-
-  /// No description provided for @paddyChooseFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose farmer'**
-  String get paddyChooseFarmer;
-
-  /// No description provided for @paddyChooseMill.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose mill / party'**
-  String get paddyChooseMill;
-
-  /// No description provided for @paddyNoFarmersYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No farmers yet'**
-  String get paddyNoFarmersYet;
-
-  /// No description provided for @paddyNoMillsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No mills or parties yet'**
-  String get paddyNoMillsYet;
-
-  /// No description provided for @paddyFarmersCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} farmers'**
-  String paddyFarmersCount(String count);
-
-  /// No description provided for @paddyMillsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} mills / parties'**
-  String paddyMillsCount(String count);
-
-  /// No description provided for @paddyMaund.
-  ///
-  /// In en, this message translates to:
-  /// **'maund'**
-  String get paddyMaund;
 
   /// No description provided for @paddyKg.
   ///
   /// In en, this message translates to:
   /// **'kg'**
   String get paddyKg;
-
-  /// No description provided for @paddyTon.
-  ///
-  /// In en, this message translates to:
-  /// **'ton'**
-  String get paddyTon;
 
   /// No description provided for @paddyMaundKg.
   ///
@@ -16783,30 +16645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kg} kg'**
   String paddyKgOnly(String kg);
-
-  /// No description provided for @paddyMaundSetting.
-  ///
-  /// In en, this message translates to:
-  /// **'One maund'**
-  String get paddyMaundSetting;
-
-  /// No description provided for @paddyMaundSettingHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'How many kilos one maund is in your area. Prices are per maund; stock is kept in kilos.'**
-  String get paddyMaundSettingHelp;
-
-  /// No description provided for @paddyMaundSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Maund saved'**
-  String get paddyMaundSaved;
-
-  /// No description provided for @paddyMaundInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Type a number from 1 to 100'**
-  String get paddyMaundInvalid;
 
   /// No description provided for @paddyWeighTitle.
   ///
@@ -16892,12 +16730,6 @@ abstract class AppLocalizations {
   /// **'{count} bags'**
   String paddyBagsCount(String count);
 
-  /// No description provided for @paddyRateText.
-  ///
-  /// In en, this message translates to:
-  /// **'{rate} / maund'**
-  String paddyRateText(String rate);
-
   /// No description provided for @paddyAddWeight.
   ///
   /// In en, this message translates to:
@@ -16909,348 +16741,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing is left of the weight after the cuts'**
   String get paddyNothingLeft;
-
-  /// No description provided for @paddyBuyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy paddy'**
-  String get paddyBuyTitle;
-
-  /// No description provided for @paddyAverageCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Average cost per maund'**
-  String get paddyAverageCost;
-
-  /// No description provided for @paddyTrucks.
-  ///
-  /// In en, this message translates to:
-  /// **'Trucks'**
-  String get paddyTrucks;
-
-  /// No description provided for @paddyNewTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Sell by truck'**
-  String get paddyNewTruck;
-
-  /// No description provided for @paddyTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck'**
-  String get paddyTruck;
-
-  /// No description provided for @paddyVariety.
-  ///
-  /// In en, this message translates to:
-  /// **'Variety'**
-  String get paddyVariety;
-
-  /// No description provided for @paddyChooseVariety.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose variety'**
-  String get paddyChooseVariety;
-
-  /// No description provided for @paddyInStock.
-  ///
-  /// In en, this message translates to:
-  /// **'In stock: {weight}'**
-  String paddyInStock(String weight);
-
-  /// No description provided for @paddyLoadedWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Loaded weight'**
-  String get paddyLoadedWeight;
-
-  /// No description provided for @paddyRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate'**
-  String get paddyRate;
-
-  /// No description provided for @paddyPerMaund.
-  ///
-  /// In en, this message translates to:
-  /// **'Per maund'**
-  String get paddyPerMaund;
-
-  /// No description provided for @paddyPerTon.
-  ///
-  /// In en, this message translates to:
-  /// **'Per ton'**
-  String get paddyPerTon;
-
-  /// No description provided for @paddyRateTonText.
-  ///
-  /// In en, this message translates to:
-  /// **'{rate} / ton'**
-  String paddyRateTonText(String rate);
-
-  /// No description provided for @paddyTruckNo.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck number'**
-  String get paddyTruckNo;
-
-  /// No description provided for @paddyFare.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck fare'**
-  String get paddyFare;
-
-  /// No description provided for @paddyFareMine.
-  ///
-  /// In en, this message translates to:
-  /// **'I pay the fare'**
-  String get paddyFareMine;
-
-  /// No description provided for @paddyFareMill.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill pays the fare'**
-  String get paddyFareMill;
-
-  /// No description provided for @paddyLabour.
-  ///
-  /// In en, this message translates to:
-  /// **'Labour cost'**
-  String get paddyLabour;
-
-  /// No description provided for @paddyCommissionRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission per maund'**
-  String get paddyCommissionRate;
-
-  /// No description provided for @paddyCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Broker commission'**
-  String get paddyCommission;
-
-  /// No description provided for @paddyReceivedNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Received now'**
-  String get paddyReceivedNow;
-
-  /// No description provided for @paddySaleAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Sale amount'**
-  String get paddySaleAmount;
-
-  /// No description provided for @paddyMillWeightTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill\'s weight'**
-  String get paddyMillWeightTitle;
-
-  /// No description provided for @paddyMillWeighed.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill weighed'**
-  String get paddyMillWeighed;
-
-  /// No description provided for @paddyMillDeduct.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill\'s cut'**
-  String get paddyMillDeduct;
-
-  /// No description provided for @paddyMillPaysFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill pays for'**
-  String get paddyMillPaysFor;
-
-  /// No description provided for @paddyShortWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight short'**
-  String get paddyShortWeight;
-
-  /// No description provided for @paddyEnterMillWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the mill\'s weight'**
-  String get paddyEnterMillWeight;
-
-  /// No description provided for @paddyClearMillWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear the mill\'s weight'**
-  String get paddyClearMillWeight;
-
-  /// No description provided for @paddyMillWeightHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill pays for its weight less its cut. The memo\'s amount is set by it.'**
-  String get paddyMillWeightHelp;
-
-  /// No description provided for @paddyMillNotYet.
-  ///
-  /// In en, this message translates to:
-  /// **'The mill\'s weight is not in yet. The amount is by the loaded weight.'**
-  String get paddyMillNotYet;
-
-  /// No description provided for @paddyMillWeightLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Mill weight difference'**
-  String get paddyMillWeightLine;
-
-  /// No description provided for @paddyTruckProfit.
-  ///
-  /// In en, this message translates to:
-  /// **'Profit on this truck'**
-  String get paddyTruckProfit;
-
-  /// No description provided for @paddyPaddyCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost of the paddy'**
-  String get paddyPaddyCost;
-
-  /// No description provided for @paddyTruckCosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck\'s costs'**
-  String get paddyTruckCosts;
-
-  /// No description provided for @paddyTruckSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck saved'**
-  String get paddyTruckSaved;
-
-  /// No description provided for @paddyTruckUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck updated'**
-  String get paddyTruckUpdated;
-
-  /// No description provided for @paddyNoTrucksYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No trucks yet'**
-  String get paddyNoTrucksYet;
-
-  /// No description provided for @paddyMemoCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Memo cancelled'**
-  String get paddyMemoCancelled;
-
-  /// No description provided for @paddyTruckDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Truck details'**
-  String get paddyTruckDetails;
-
-  /// No description provided for @paddyTrucksCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} trucks'**
-  String paddyTrucksCount(String count);
-
-  /// No description provided for @paddyOpenMemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the memo'**
-  String get paddyOpenMemo;
-
-  /// No description provided for @paddyChooseMillFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the mill and the variety, then the weight and the rate'**
-  String get paddyChooseMillFirst;
-
-  /// No description provided for @paddyFareNoted.
-  ///
-  /// In en, this message translates to:
-  /// **'Noted only: it does not come off the profit'**
-  String get paddyFareNoted;
-
-  /// No description provided for @paddyFareOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Comes off this truck\'s profit'**
-  String get paddyFareOff;
-
-  /// No description provided for @paddyDayBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Paddy day book'**
-  String get paddyDayBook;
-
-  /// No description provided for @paddyBought.
-  ///
-  /// In en, this message translates to:
-  /// **'Bought'**
-  String get paddyBought;
-
-  /// No description provided for @paddySold.
-  ///
-  /// In en, this message translates to:
-  /// **'Sold'**
-  String get paddySold;
-
-  /// No description provided for @paddyAvgRate.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {rate} a maund'**
-  String paddyAvgRate(String rate);
-
-  /// No description provided for @paddyMoneyNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Money as it stands now'**
-  String get paddyMoneyNow;
-
-  /// No description provided for @paddyOwedToFarmers.
-  ///
-  /// In en, this message translates to:
-  /// **'Owed to farmers'**
-  String get paddyOwedToFarmers;
-
-  /// No description provided for @paddyMillsOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills owe'**
-  String get paddyMillsOwe;
-
-  /// No description provided for @paddyDadonOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Dadon with farmers'**
-  String get paddyDadonOut;
-
-  /// No description provided for @paddyMillsAdvance.
-  ///
-  /// In en, this message translates to:
-  /// **'Mills\' advance held'**
-  String get paddyMillsAdvance;
-
-  /// No description provided for @paddyByDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day by day'**
-  String get paddyByDay;
-
-  /// No description provided for @paddyNothingInRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing bought or sold in these days'**
-  String get paddyNothingInRange;
-
-  /// No description provided for @paddyProfitByTruck.
-  ///
-  /// In en, this message translates to:
-  /// **'Profit by truck'**
-  String get paddyProfitByTruck;
 
   /// No description provided for @duePaidQuestion.
   ///
@@ -17473,30 +16963,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tells them the total, what is left and the day they promised, now'**
   String get smsSaleWithDateNow;
-
-  /// No description provided for @paddyPayFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay the farmer'**
-  String get paddyPayFarmer;
-
-  /// No description provided for @paddyOwedToFarmer.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} will be owed to the farmer'**
-  String paddyOwedToFarmer(String amount);
-
-  /// No description provided for @paddyAddFarmerForDue.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} will be owed (choose a farmer to track it)'**
-  String paddyAddFarmerForDue(String amount);
-
-  /// No description provided for @paddyChangeBack.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} back from the farmer'**
-  String paddyChangeBack(String amount);
 
   /// After the line of an installment sale's terms, when the last installment is smaller than the others
   ///
@@ -17744,18 +17210,6 @@ abstract class AppLocalizations {
   /// **'What each plan has, and buying SMS'**
   String get featPlan;
 
-  /// No description provided for @featPaddyTrucks.
-  ///
-  /// In en, this message translates to:
-  /// **'Trucks to the mill, the mill\'s weight and the profit'**
-  String get featPaddyTrucks;
-
-  /// No description provided for @featPaddyDayBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Maunds bought and sold each day'**
-  String get featPaddyDayBook;
-
   /// Under Profit in Reports: how much of every 100 taka sold is profit
   ///
   /// In en, this message translates to:
@@ -17953,6 +17407,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Installment amount'**
   String get smsPlaceholderEach;
+
+  /// The bottom tab, where a shop buys first
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get navPurchases;
+
+  /// Paying for goods bought from a customer
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the customer'**
+  String get payCustomer;
+
+  /// No description provided for @owedToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be owed to the customer'**
+  String owedToCustomer(String amount);
+
+  /// No description provided for @changeBackFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} back from the customer'**
+  String changeBackFromCustomer(String amount);
+
+  /// No description provided for @tapToChooseSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a supplier'**
+  String get tapToChooseSupplier;
+
+  /// No description provided for @homeTilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Home\'s buttons'**
+  String get homeTilesTitle;
+
+  /// No description provided for @homeTilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which ones show, and in what order'**
+  String get homeTilesHint;
+
+  /// No description provided for @homeTilesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag by the handle on the right to move one. Changes this phone only.'**
+  String get homeTilesHelp;
+
+  /// No description provided for @homeTilesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get homeTilesReset;
+
+  /// No description provided for @homeTilesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More you can add'**
+  String get homeTilesMore;
+
+  /// No description provided for @homeTilesMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get homeTilesMove;
+
+  /// No description provided for @homeTilesKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one button'**
+  String get homeTilesKeepOne;
+
+  /// No description provided for @billPartiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose list opens first'**
+  String get billPartiesTitle;
+
+  /// No description provided for @billPartiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Either can be picked while selling or buying, from the switch at the top. This is only where it starts.'**
+  String get billPartiesHint;
+
+  /// No description provided for @billPartySale.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new sale'**
+  String get billPartySale;
+
+  /// No description provided for @billPartyPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new purchase'**
+  String get billPartyPurchase;
 }
 
 class _AppLocalizationsDelegate

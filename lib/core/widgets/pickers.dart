@@ -21,19 +21,24 @@ import 'party_balance.dart';
 import 'scanner.dart';
 
 /// Search parties on the server; optional "add new" that returns the created party.
-Future<Party?> pickParty(BuildContext context, {String? type, String? title}) {
+///
+/// With [either] a switch at the top goes between customers and suppliers,
+/// starting on [type]: a shop buys from its customers too, and sells to its
+/// suppliers (NEXT_TASKS ৩২).
+Future<Party?> pickParty(BuildContext context, {String? type, String? title, bool either = false}) {
   return showModalBottomSheet<Party>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => FractionallySizedBox(heightFactor: 0.9, child: _PartyPicker(type: type, title: title ?? context.l10n.selectParty)),
+    builder: (_) => FractionallySizedBox(heightFactor: 0.9, child: _PartyPicker(type: type, title: title ?? context.l10n.selectParty, either: either)),
   );
 }
 
 class _PartyPicker extends ConsumerStatefulWidget {
-  const _PartyPicker({this.type, required this.title});
+  const _PartyPicker({this.type, required this.title, required this.either});
   final String? type;
   final String title;
+  final bool either;
 
   @override
   ConsumerState<_PartyPicker> createState() => _PartyPickerState();
@@ -41,6 +46,7 @@ class _PartyPicker extends ConsumerStatefulWidget {
 
 class _PartyPickerState extends ConsumerState<_PartyPicker> {
   String _search = '';
+  late String? _type = widget.type;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +58,21 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
           padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
           child: Row(
             children: [
-              Expanded(child: Text(widget.title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
+              Expanded(
+                child: widget.either
+                    ? PillSegments<String>(
+                        expand: true,
+                        segments: [('customer', context.l10n.customer), ('supplier', context.l10n.supplier)],
+                        selected: _type ?? 'customer',
+                        onChanged: (type) => setState(() => _type = type),
+                      )
+                    : Text(widget.title, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              if (widget.either) const SizedBox(width: Insets.sm),
               if (canCreate)
                 TextButton.icon(
                   onPressed: () async {
-                    final created = await context.push<Party>('/parties/new${widget.type == null ? '' : '?type=${widget.type}'}');
+                    final created = await context.push<Party>('/parties/new${_type == null ? '' : '?type=$_type'}');
                     if (created != null && context.mounted) Navigator.pop(context, created);
                   },
                   icon: const Icon(AppIcons.personAdd),
@@ -72,12 +88,12 @@ class _PartyPickerState extends ConsumerState<_PartyPicker> {
         const SizedBox(height: Insets.sm),
         Expanded(
           child: PagedListView<Party>(
-            reloadKey: _search,
+            reloadKey: '$_type $_search',
             fetch: (offset, limit) => api.getPage('/parties', Party.fromJson, query: {
               'offset': offset,
               'limit': limit,
               'search': _search,
-              'type': widget.type,
+              'type': _type,
             }),
             empty: EmptyState(icon: AppIcons.personSearch, title: context.l10n.noPartiesFound),
             itemBuilder: (context, party, _) => ListTile(

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/features.dart';
 import '../../app/shell.dart';
 import '../../app/theme.dart';
 import '../../core/catalog.dart';
@@ -28,7 +29,7 @@ import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import '../transfers/transfer_cards.dart';
 import '../transfers/transfer_models.dart' show transferSummaryProvider;
-import 'getting_started.dart' show SetupChecklistCard, simpleModeProvider;
+import 'getting_started.dart' show SetupChecklistCard;
 import 'home_tiles.dart';
 
 /// Today on one page, for the person looking: the whole shop for the owner,
@@ -55,7 +56,7 @@ const _desktopHomeWidth = 760.0;
 
 /// Home in two columns on a computer screen (the owner's pick, 2026-12-15):
 /// the day's work on the left, the shop's other cards on the right, rather
-/// than one narrow column with empty sides. Simple mode keeps one.
+/// than one narrow column with empty sides.
 const _desktopHomeWideWidth = 1240.0;
 bool _homeTwoColumns(BuildContext context) => context.isExpanded && MediaQuery.sizeOf(context).width >= 1280;
 
@@ -87,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
                 // A godown sells nothing: its own Home (plan step 5খ, ঝ১৪).
                 : store.isGodown
                     ? _GodownHome(store: store)
-                    : _SimpleHome(store: store),
+                    : _ShopHome(store: store),
           ),
         ),
       ),
@@ -95,8 +96,8 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _SimpleHome extends ConsumerWidget {
-  const _SimpleHome({required this.store});
+class _ShopHome extends ConsumerWidget {
+  const _ShopHome({required this.store});
   final StoreContext store;
 
   @override
@@ -106,7 +107,6 @@ class _SimpleHome extends ConsumerWidget {
     final l10n = context.l10n;
     // Staff see their own day (decision of round 3): "You took", not "Cash in".
     final mine = !store.can('report', 'read');
-    final simple = ref.watch(simpleModeProvider);
     final sold = summary?.money('netSalesAmount', summary.money('totalSalesAmount'));
     final chips = summary == null
         ? _pendingChips(l10n)
@@ -124,32 +124,29 @@ class _SimpleHome extends ConsumerWidget {
             if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatMoney(summary.money('returnsAmount')))),
           ];
 
-    // Under the tiles, the day's work first (NEXT_TASKS ২১). Simple mode keeps
-    // selling, dues, buying, expenses and today (plan step 6, ড৪).
+    // Under the tiles, the day's work first (NEXT_TASKS ২১).
     final cards = [
-      if (!simple) ...[
-        // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
-        const IncomingGoodsBar(),
-        // Count the drawer (plan step 4গ).
-        const CashCloseHomeCard(),
-        // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
-        const ExpiringCard(),
-        const _WarrantyServiceCard(),
-        if (store.can('items', 'read')) const _StockShortcuts(),
-      ],
+      // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
+      const IncomingGoodsBar(),
+      // Count the drawer (plan step 4গ).
+      const CashCloseHomeCard(),
+      // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
+      const ExpiringCard(),
+      const _WarrantyServiceCard(),
+      if (store.can('items', 'read')) const _StockShortcuts(),
       // A new shop's first steps (plan step 6, ড২).
       SetupChecklistCard(store: store),
       // Every shop of the group, today: the main store's owner (plan step 5ক).
-      if (!simple) const AllShopsHomeCard(),
+      const AllShopsHomeCard(),
     ];
-    final columns = !simple && _homeTwoColumns(context);
+    final columns = _homeTwoColumns(context);
     final memos = [
       if (today.hasError && today.value == null)
         Padding(
           padding: const EdgeInsets.only(top: Insets.lg),
           child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(homeTodayProvider)),
         ),
-      SectionHeader(l10n.homeLastMemos, actionLabel: l10n.seeAll, onAction: () => context.go('/sales')),
+      SectionHeader(l10n.homeLastMemos, actionLabel: l10n.seeAll, onAction: () => openPage(context, ref, '/sales')),
       ...today.maybeWhen(
         orElse: () => [
           AppCard(
@@ -299,9 +296,9 @@ class _GodownHome extends ConsumerWidget {
   }
 }
 
-/// The shop's tiles: three every shop has, the type's two, then "আরও"
-/// ([HomeTile.forStore]). Big, three to a row, each one tap from its page;
-/// four to a row with a sixth tile, so they stay two rows.
+/// The shop's tiles ([HomeTile.forStore]), or the ones picked on this phone,
+/// then "আরও". Big, three to a row, each one tap from its page; four to a row
+/// from a sixth tile on. Holding one opens the page that arranges them.
 class _ShopTiles extends ConsumerWidget {
   const _ShopTiles({required this.store});
   final StoreContext store;
@@ -309,20 +306,14 @@ class _ShopTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final tiles = HomeTile.forStore(store, simple: ref.watch(simpleModeProvider));
-    void open(HomeTile tile) {
-      // The dues book is the Parties tab on its Customers list: who owes.
-      if (tile.id == 'khata') ref.read(partiesTabTypeProvider.notifier).set('customer');
-      tile.tab ? context.go(tile.route) : context.push(tile.route);
-    }
-
+    final tiles = HomeTile.forStore(store, chosen: ref.watch(homeTilesProvider));
     final labels = [for (final tile in tiles) tile.label(l10n), l10n.tileMore];
     return TileGrid(
       phoneColumns: tiles.length > 5 ? 4 : 3,
       labels: labels,
       tiles: [
         for (final tile in tiles)
-          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label(l10n), onTap: () => open(tile)),
+          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label(l10n), onTap: () => openPage(context, ref, tile.route), onLongPress: () => context.push('/home-tiles')),
         MenuTile(icon: AppIcons.moreGrid, color: context.colors.onSurfaceVariant, label: l10n.tileMore, onTap: () => context.go('/more')),
       ],
     );
