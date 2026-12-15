@@ -17503,6 +17503,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On a new purchase'**
   String get billPartyPurchase;
+
+  /// No description provided for @findSettingOrFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a setting or a feature'**
+  String get findSettingOrFeature;
+
+  /// No description provided for @noSettingOrFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting or feature called \"{query}\"'**
+  String noSettingOrFeature(String query);
+
+  /// Marks a search result that is a setting
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get foundSetting;
+
+  /// Marks a search result that is a feature
+  ///
+  /// In en, this message translates to:
+  /// **'Feature'**
+  String get foundFeature;
 }
 
 class _AppLocalizationsDelegate

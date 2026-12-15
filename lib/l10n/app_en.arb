@@ -5784,5 +5784,22 @@
   "billPartiesTitle": "Whose list opens first",
   "billPartiesHint": "Either can be picked while selling or buying, from the switch at the top. This is only where it starts.",
   "billPartySale": "On a new sale",
-  "billPartyPurchase": "On a new purchase"
+  "billPartyPurchase": "On a new purchase",
+  "findSettingOrFeature": "Find a setting or a feature",
+  "noSettingOrFeature": "No setting or feature called \"{query}\"",
+  "@noSettingOrFeature": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "foundSetting": "Setting",
+  "@foundSetting": {
+    "description": "Marks a search result that is a setting"
+  },
+  "foundFeature": "Feature",
+  "@foundFeature": {
+    "description": "Marks a search result that is a feature"
+  }
 }

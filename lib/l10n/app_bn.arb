@@ -3031,5 +3031,9 @@
   "billPartiesTitle": "কার তালিকা আগে দেখাবে",
   "billPartiesHint": "বিক্রি বা কেনার সময় উপরের সুইচ থেকে যেকোনোটা বাছা যায়; এটা শুধু শুরুটা।",
   "billPartySale": "নতুন বিক্রিতে",
-  "billPartyPurchase": "নতুন কেনায়"
+  "billPartyPurchase": "নতুন কেনায়",
+  "findSettingOrFeature": "সেটিং বা ফিচার খুঁজুন",
+  "noSettingOrFeature": "\"{query}\" নামে কোনো সেটিং বা ফিচার নেই",
+  "foundSetting": "সেটিং",
+  "foundFeature": "ফিচার"
 }

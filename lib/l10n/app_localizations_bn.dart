@@ -10304,4 +10304,18 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get billPartyPurchase => 'নতুন কেনায়';
+
+  @override
+  String get findSettingOrFeature => 'সেটিং বা ফিচার খুঁজুন';
+
+  @override
+  String noSettingOrFeature(String query) {
+    return '\"$query\" নামে কোনো সেটিং বা ফিচার নেই';
+  }
+
+  @override
+  String get foundSetting => 'সেটিং';
+
+  @override
+  String get foundFeature => 'ফিচার';
 }

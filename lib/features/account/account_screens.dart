@@ -528,6 +528,13 @@ class AppSettingsScreen extends ConsumerWidget {
                   if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice);
                 },
               ),
+              SettingsRow(
+                icon: AppIcons.homeTab,
+                iconColor: context.colors.primary,
+                title: l10n.homeTilesTitle,
+                subtitle: l10n.homeTilesHint,
+                onTap: () => context.push('/home-tiles'),
+              ),
             ],
           ),
           SettingsSection(

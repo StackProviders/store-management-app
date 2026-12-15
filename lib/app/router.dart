@@ -7,6 +7,7 @@ import '../core/models/models.dart';
 import '../core/providers.dart';
 import '../core/utils/dates.dart';
 import '../core/widgets/readable_width.dart';
+import '../core/widgets/setting_finder.dart';
 import '../features/account/account_screens.dart';
 import '../features/admin/admin_billing_screens.dart';
 import '../features/admin/admin_screens.dart';
@@ -159,7 +160,14 @@ ReportBreakdownScreen _breakdown(GoRouterState state) {
 GoRoute _page(String path, Widget Function(GoRouterState state) build, {List<RouteBase> routes = const [], bool wide = false}) => GoRoute(
       path: path,
       parentNavigatorKey: rootNavigatorKey,
-      builder: (_, state) => wide ? build(state) : ReadableWidth(child: build(state)),
+      builder: (_, state) {
+        // `?at=` names a setting on the page, from the search in More.
+        final page = switch (state.uri.queryParameters['at']) {
+          final title? when title.isNotEmpty => SettingFinder(title: title, child: build(state)),
+          _ => build(state),
+        };
+        return wide ? page : ReadableWidth(child: page);
+      },
       routes: routes,
     );
 

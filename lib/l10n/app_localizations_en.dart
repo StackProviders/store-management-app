@@ -10542,4 +10542,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billPartyPurchase => 'On a new purchase';
+
+  @override
+  String get findSettingOrFeature => 'Find a setting or a feature';
+
+  @override
+  String noSettingOrFeature(String query) {
+    return 'No setting or feature called \"$query\"';
+  }
+
+  @override
+  String get foundSetting => 'Setting';
+
+  @override
+  String get foundFeature => 'Feature';
 }

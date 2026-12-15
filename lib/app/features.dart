@@ -15,7 +15,7 @@ import 'theme.dart';
 /// A shop's modules ([ShopCatalog]) are in it with the pages every shop has,
 /// so a new module needs only its page in [_modulePages].
 class AppFeature {
-  const AppFeature(this.title, this.line, this.icon, this.group, this.route, {this.words = '', this.off = false});
+  const AppFeature(this.title, this.line, this.icon, this.group, this.route, {this.words = '', this.off = false, this.page});
 
   final String title;
 
@@ -31,7 +31,13 @@ class AppFeature {
   /// Switched off in More features: [route] is then its switch.
   final bool off;
 
-  bool matches(String query) => matchesText(query, '$title $line $words');
+  /// For a setting (`lib/app/settings_index.dart`), the page it is on; null
+  /// for a feature.
+  final String? page;
+
+  bool get isSetting => page != null;
+
+  bool matches(String query) => matchesText(query, '$title $line ${page ?? ''} $words');
 }
 
 enum FeatureGroup {

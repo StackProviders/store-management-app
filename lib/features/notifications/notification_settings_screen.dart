@@ -78,21 +78,6 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     ref.invalidate(notificationPrefsProvider);
   }
 
-  String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
-        'payment_reminder' => l10n.notifKindPaymentReminder,
-        'payment_received' => l10n.notifKindPaymentReceived,
-        'order_status' => l10n.notifKindOrderStatus,
-        'low_stock' => l10n.notifKindLowStock,
-        'subscription_expiry' => l10n.notifKindSubscription,
-        'daily_report' => l10n.notifKindDailyReport,
-        'weekly_report' => l10n.notifKindWeeklyReport,
-        'monthly_report' => l10n.notifKindMonthlyReport,
-        'warranty' => l10n.notifKindWarranty,
-        'broadcast' => l10n.notifKindBroadcast,
-        'system' => l10n.notifKindSystem,
-        _ => l10n.notifKindCustom,
-      };
-
   /// The plan feature a kind of notification needs and this store lacks.
   String? _lockedFeature(String kind, StoreContext? store) {
     final feature = switch (kind) {
@@ -190,8 +175,8 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
                             SettingsRow(
                               icon: _kindIcon(kind),
                               iconColor: context.palette.muted,
-                              title: _kindLabel(l10n, kind),
-                              subtitle: l10n.featureNeedsPlan(_kindLabel(l10n, kind), planName(l10n, PlanFeature.cheapestPlan(feature))),
+                              title: notificationKindLabel(l10n, kind),
+                              subtitle: l10n.featureNeedsPlan(notificationKindLabel(l10n, kind), planName(l10n, PlanFeature.cheapestPlan(feature))),
                               trailing: Icon(AppIcons.lock, size: 18, color: context.palette.subtle),
                               onTap: () => unawaited(showPlanUpgradeSheet(context, feature: feature)),
                             )
@@ -199,7 +184,7 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
                             SettingsSwitchRow(
                               icon: _kindIcon(kind),
                               iconColor: context.status.info,
-                              title: _kindLabel(l10n, kind),
+                              title: notificationKindLabel(l10n, kind),
                               subtitle: view.storeAllows(kind) ? null : l10n.notificationsKindOffForStore,
                               value: draft.wants(kind) && view.storeAllows(kind),
                               onChanged: view.storeAllows(kind)
@@ -437,3 +422,19 @@ class _NoticeCard extends StatelessWidget {
     );
   }
 }
+
+/// What a kind of notification is called, here and in the settings search.
+String notificationKindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+      'payment_reminder' => l10n.notifKindPaymentReminder,
+      'payment_received' => l10n.notifKindPaymentReceived,
+      'order_status' => l10n.notifKindOrderStatus,
+      'low_stock' => l10n.notifKindLowStock,
+      'subscription_expiry' => l10n.notifKindSubscription,
+      'daily_report' => l10n.notifKindDailyReport,
+      'weekly_report' => l10n.notifKindWeeklyReport,
+      'monthly_report' => l10n.notifKindMonthlyReport,
+      'warranty' => l10n.notifKindWarranty,
+      'broadcast' => l10n.notifKindBroadcast,
+      'system' => l10n.notifKindSystem,
+      _ => l10n.notifKindCustom,
+    };
