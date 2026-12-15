@@ -5570,5 +5570,37 @@
   "paddyOpenMemo": "Open the memo",
   "paddyChooseMillFirst": "Choose the mill and the variety, then the weight and the rate",
   "paddyFareNoted": "Noted only: it does not come off the profit",
-  "paddyFareOff": "Comes off this truck's profit"
+  "paddyFareOff": "Comes off this truck's profit",
+  "paddyRates": "Today's rates",
+  "paddyBuyRate": "Buying rate",
+  "paddySellRate": "Selling rate",
+  "paddyRatesHelp": "Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.",
+  "paddyRatesSaved": "Rates saved",
+  "paddyAvgCostShort": "Avg cost {amount}",
+  "@paddyAvgCostShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyDayBook": "Paddy day book",
+  "paddyBought": "Bought",
+  "paddySold": "Sold",
+  "paddyAvgRate": "avg {rate} a maund",
+  "@paddyAvgRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "paddyMoneyNow": "Money as it stands now",
+  "paddyOwedToFarmers": "Owed to farmers",
+  "paddyMillsOwe": "Mills owe",
+  "paddyDadonOut": "Dadon with farmers",
+  "paddyMillsAdvance": "Mills' advance held",
+  "paddyByDay": "Day by day",
+  "paddyNothingInRange": "Nothing bought or sold in these days",
+  "paddyProfitByTruck": "Profit by truck"
 }

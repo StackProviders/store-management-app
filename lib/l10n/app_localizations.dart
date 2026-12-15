@@ -17191,6 +17191,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comes off this truck\'s profit'**
   String get paddyFareOff;
+
+  /// No description provided for @paddyRates.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s rates'**
+  String get paddyRates;
+
+  /// No description provided for @paddyBuyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying rate'**
+  String get paddyBuyRate;
+
+  /// No description provided for @paddySellRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling rate'**
+  String get paddySellRate;
+
+  /// No description provided for @paddyRatesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.'**
+  String get paddyRatesHelp;
+
+  /// No description provided for @paddyRatesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates saved'**
+  String get paddyRatesSaved;
+
+  /// No description provided for @paddyAvgCostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg cost {amount}'**
+  String paddyAvgCostShort(String amount);
+
+  /// No description provided for @paddyDayBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Paddy day book'**
+  String get paddyDayBook;
+
+  /// No description provided for @paddyBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get paddyBought;
+
+  /// No description provided for @paddySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get paddySold;
+
+  /// No description provided for @paddyAvgRate.
+  ///
+  /// In en, this message translates to:
+  /// **'avg {rate} a maund'**
+  String paddyAvgRate(String rate);
+
+  /// No description provided for @paddyMoneyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Money as it stands now'**
+  String get paddyMoneyNow;
+
+  /// No description provided for @paddyOwedToFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to farmers'**
+  String get paddyOwedToFarmers;
+
+  /// No description provided for @paddyMillsOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Mills owe'**
+  String get paddyMillsOwe;
+
+  /// No description provided for @paddyDadonOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Dadon with farmers'**
+  String get paddyDadonOut;
+
+  /// No description provided for @paddyMillsAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Mills\' advance held'**
+  String get paddyMillsAdvance;
+
+  /// No description provided for @paddyByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get paddyByDay;
+
+  /// No description provided for @paddyNothingInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing bought or sold in these days'**
+  String get paddyNothingInRange;
+
+  /// No description provided for @paddyProfitByTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit by truck'**
+  String get paddyProfitByTruck;
 }
 
 class _AppLocalizationsDelegate

@@ -10346,4 +10346,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paddyFareOff => 'Comes off this truck\'s profit';
+
+  @override
+  String get paddyRates => 'Today\'s rates';
+
+  @override
+  String get paddyBuyRate => 'Buying rate';
+
+  @override
+  String get paddySellRate => 'Selling rate';
+
+  @override
+  String get paddyRatesHelp =>
+      'Rates per maund. The buying rate starts a new purchase, the selling rate a new truck.';
+
+  @override
+  String get paddyRatesSaved => 'Rates saved';
+
+  @override
+  String paddyAvgCostShort(String amount) {
+    return 'Avg cost $amount';
+  }
+
+  @override
+  String get paddyDayBook => 'Paddy day book';
+
+  @override
+  String get paddyBought => 'Bought';
+
+  @override
+  String get paddySold => 'Sold';
+
+  @override
+  String paddyAvgRate(String rate) {
+    return 'avg $rate a maund';
+  }
+
+  @override
+  String get paddyMoneyNow => 'Money as it stands now';
+
+  @override
+  String get paddyOwedToFarmers => 'Owed to farmers';
+
+  @override
+  String get paddyMillsOwe => 'Mills owe';
+
+  @override
+  String get paddyDadonOut => 'Dadon with farmers';
+
+  @override
+  String get paddyMillsAdvance => 'Mills\' advance held';
+
+  @override
+  String get paddyByDay => 'Day by day';
+
+  @override
+  String get paddyNothingInRange => 'Nothing bought or sold in these days';
+
+  @override
+  String get paddyProfitByTruck => 'Profit by truck';
 }

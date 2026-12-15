@@ -10115,4 +10115,63 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get paddyFareOff => 'এই ট্রাকের লাভ থেকে বাদ যাবে';
+
+  @override
+  String get paddyRates => 'আজকের দর';
+
+  @override
+  String get paddyBuyRate => 'কেনার দর';
+
+  @override
+  String get paddySellRate => 'বিক্রির দর';
+
+  @override
+  String get paddyRatesHelp =>
+      'মণ প্রতি দর। কেনার দর নতুন কেনায় বসবে, বিক্রির দর নতুন ট্রাকে।';
+
+  @override
+  String get paddyRatesSaved => 'দর সেভ হয়েছে';
+
+  @override
+  String paddyAvgCostShort(String amount) {
+    return 'গড় কেনা $amount';
+  }
+
+  @override
+  String get paddyDayBook => 'ধান-চালের হিসাব';
+
+  @override
+  String get paddyBought => 'কেনা';
+
+  @override
+  String get paddySold => 'বিক্রি';
+
+  @override
+  String paddyAvgRate(String rate) {
+    return 'গড়ে মণ $rate';
+  }
+
+  @override
+  String get paddyMoneyNow => 'এখনকার দেনা-পাওনা';
+
+  @override
+  String get paddyOwedToFarmers => 'কৃষকের পাওনা';
+
+  @override
+  String get paddyMillsOwe => 'মিলের কাছে পাওনা';
+
+  @override
+  String get paddyDadonOut => 'কৃষকের কাছে দাদন';
+
+  @override
+  String get paddyMillsAdvance => 'মিলের অগ্রিম জমা';
+
+  @override
+  String get paddyByDay => 'দিন ধরে';
+
+  @override
+  String get paddyNothingInRange => 'এই সময়ে কোনো কেনা-বেচা নেই';
+
+  @override
+  String get paddyProfitByTruck => 'ট্রাক ধরে লাভ';
 }

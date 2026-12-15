@@ -40,6 +40,7 @@ import '../features/notifications/notification_detail_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/online_orders/online_order_screens.dart';
+import '../features/paddy/paddy_reports.dart';
 import '../features/paddy/paddy_trucks.dart';
 import '../features/parties/party_screens.dart';
 import '../features/parties/party_settings_screen.dart';
@@ -394,6 +395,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page('new', (_) => const PaddyTruckFormScreen()),
         _page(':id', (s) => PaddyTruckScreen(id: s.pathParameters['id']!)),
       ]),
+      _page('/paddy/rates', (_) => const PaddyRatesScreen()),
+      _page('/paddy/report', (_) => const PaddyReportScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.
       _page('/transfers', (_) => const TransfersScreen(), routes: [

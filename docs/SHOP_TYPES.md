@@ -106,3 +106,15 @@ types are exactly as they were. The server decides every weight and amount
   amount, and prints the challan. A truck's memo is changed on the truck's
   page: the memo page offers no Edit for it. Cost and profit follow
   `showCostProvider`.
+- **Today's rates** (আজকের দর, `paddy_reports.dart`): the today's-price tile
+  and More open a page with two rates per maund for each variety, the buying
+  rate (what a new purchase line starts at, `Item.buyRate`) and the selling
+  rate (the sale price, what a new truck starts at). A variety's purchase
+  price is its average cost; no rate moves it. Every other shop's today's
+  price is the one-price page it was.
+- **The day book** (ধান-চালের হিসাব, More): maunds bought and sold each day
+  with the average rate, what is owed to farmers, what mills owe, the dadon
+  farmers hold, and a way to the trucks for profit by truck.
+- **An app from before this type** (below 3.3.0) is told a paddy shop is an
+  ordinary one by the server, so it never asks its owner to pick a type and
+  cannot change the type; it buys and sells there as in any shop.
