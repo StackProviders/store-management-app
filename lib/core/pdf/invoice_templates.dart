@@ -976,7 +976,8 @@ class _Blocks {
       if (v.tax > 0) row(l10n.tax, formatMoney(v.tax)),
       row(l10n.pdfGrandTotal, formatMoney(v.total), strong: true),
       row(v.paidLabel, formatMoney(v.paid)),
-      row(l10n.due, formatMoney(v.due)),
+      // Paid in full: no "due = ৳0" line (the owner, 2026-12-15).
+      if (v.due > 0) row(l10n.due, formatMoney(v.due)),
     ]);
   }
 

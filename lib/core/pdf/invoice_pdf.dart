@@ -86,6 +86,12 @@ Future<Uint8List> buildInvoicePdf(
       );
     });
 
+/// Loads the logos a memo prints beside the store's numbers (WhatsApp,
+/// Facebook, bKash, Nagad), once. Widget tests call it in setUpAll, on the
+/// real clock, as they do [PdfKit.load]: started inside one test's fake
+/// clock, a later test would wait on it forever.
+Future<void> loadMemoAssets() => _MemoAssets.load();
+
 /// How many pages a sheet memo takes on [format]: a memo that overflows A5
 /// prints on A4 when the printer has it (NEXT_TASKS §৬, auto size).
 Future<int> invoicePageCount(Json invoice, {required InvoiceFormat format, required InvoiceSettings settings, MemoTemplate? template}) async {
