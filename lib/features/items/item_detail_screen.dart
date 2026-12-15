@@ -280,33 +280,18 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 SectionCard(title: l10n.description, child: Text(item.description!)),
               ],
-              if (item.tracksStock) ...[
+              // A service moves no stock; its history is the memos it was sold on.
+              if (item.tracksStock || (item.isService && (store?.can('sales', 'read') ?? false))) ...[
                 const SizedBox(height: Insets.md),
                 SectionCard(
-                  title: l10n.stockHistory,
+                  title: item.isService ? l10n.serviceHistory : l10n.stockHistory,
                   child: history.when(
                     loading: () => const SkeletonBox(height: 60),
                     error: (e, _) => ErrorView(error: e, compact: true),
                     data: (rows) => rows.isEmpty
-                        ? Text(l10n.noMovementsYet)
+                        ? Text(item.isService ? l10n.noSalesYet : l10n.noMovementsYet)
                         : Column(children: [
-                            for (final row in rows)
-                              ListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                leading: Icon(
-                                  row.qty('change') >= 0 ? AppIcons.moneyIn : AppIcons.moneyOut,
-                                  color: row.qty('change') >= 0 ? context.status.success : context.status.danger,
-                                ),
-                                title: Text('${movementLabel(l10n, row.str('type'))}${row.strOrNull('referenceNumber') == null ? '' : ' · ${row.str('referenceNumber')}'}'),
-                                subtitle: Text([formatDateTime(row.date('createdAt')), if (row.strOrNull('partyName') != null) row.str('partyName')].join(' · ')),
-                                trailing: Text(
-                                  '${row.qty('change') > 0 ? '+' : ''}${stockAmount(item, row.qty('change'))}',
-                                  style: moneyStyle(context.text.bodyLarge).copyWith(
-                                    color: row.qty('change') >= 0 ? context.status.success : context.status.danger,
-                                  ),
-                                ),
-                              ),
+                            for (final row in rows) _MovementRow(item: item, row: row),
                           ]),
                   ),
                 ),
@@ -557,9 +542,71 @@ class _ImageCarouselState extends State<_ImageCarousel> {
   }
 }
 
+/// One line of an item's history; tapping it opens the bill behind it.
+class _MovementRow extends ConsumerWidget {
+  const _MovementRow({required this.item, required this.row});
+  final Item item;
+  final Json row;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final change = row.qty('change');
+    final number = row.strOrNull('referenceNumber');
+    final route = movementRoute(ref.watch(storeProvider), row);
+    // What a service brought in, or a product's count: either way green is
+    // what came to the shop.
+    final gained = item.isService ? row.money('amount') >= 0 : change >= 0;
+    final color = gained ? context.status.success : context.status.danger;
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(gained ? AppIcons.moneyIn : AppIcons.moneyOut, color: color),
+      title: Text('${movementLabel(l10n, row.str('type'))}${number == null ? '' : ' · $number'}'),
+      subtitle: Text([
+        formatDateTime(row.date('createdAt')),
+        ?row.strOrNull('partyName'),
+        if (item.isService && change.abs() != 1) l10n.serviceTimes(formatQuantity(change.abs())),
+      ].join(' · ')),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(
+          item.isService ? formatMoney(row.money('amount')) : '${change > 0 ? '+' : ''}${stockAmount(item, change)}',
+          style: moneyStyle(context.text.bodyLarge).copyWith(color: color),
+        ),
+        if (route != null) Icon(AppIcons.chevronRight, size: 18, color: context.palette.subtle),
+      ]),
+      onTap: route == null ? null : () => context.push(route),
+    );
+  }
+}
+
+/// The bill a movement came from, or null when there is none to open: a stock
+/// correction, a bill since deleted, or one this role may not see.
+String? movementRoute(StoreContext? store, Json row) {
+  final id = row.strOrNull('referenceId');
+  if (id == null || store == null || row.str('reason').endsWith('deleted')) return null;
+  final cameIn = row.qty('change') > 0;
+  final (String resource, String path) = switch (row.str('type')) {
+    // "return": the old lines of a memo that was corrected.
+    'sale' || 'return' => ('sales', '/sales'),
+    'sales-return' => ('sales', '/sales-returns'),
+    'purchase' => ('purchase', '/purchases'),
+    'purchase-return' => ('purchase', '/purchase-returns'),
+    // A cancelled sale puts the goods back, a cancelled purchase takes them out.
+    'cancel' => cameIn ? ('sales', '/sales') : ('purchase', '/purchases'),
+    _ => ('', ''),
+  };
+  return path.isNotEmpty && store.can(resource, 'read') ? '$path/$id' : null;
+}
+
 /// A stock movement's kind, as the history lists it. Goods moved between
 /// shops (plan step 5খ) say so; the rest read as the server names them.
 String movementLabel(AppLocalizations l10n, String type) => switch (type) {
+      'sale' => l10n.sale,
+      'purchase' => l10n.purchase,
+      'sales-return' => l10n.salesReturns,
+      'purchase-return' => l10n.purchaseReturns,
+      'cancel' => l10n.statusCancelled,
       'transfer-out' => l10n.movementTransferOut,
       'transfer-in' => l10n.movementTransferIn,
       'transfer-back' => l10n.movementTransferBack,

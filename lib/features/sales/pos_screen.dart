@@ -1676,7 +1676,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   /// The cart's lines (swipe to remove) and, once there are any, the totals.
-  /// [addTile]: the phone's "+ Add more items" under the lines; on desktop the
+  /// [addTile]: the phone's "+ Add item" button; on desktop the
   /// catalog is already open beside the bill.
   List<Widget> _cart(BuildContext context, {bool addTile = false}) => [
       if (_lines.isEmpty)
@@ -1686,6 +1686,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             icon: AppIcons.cart,
             title: context.l10n.cartEmpty,
             message: ref.watch(itemScanProvider) ? context.l10n.cartEmptyHelp : context.l10n.cartEmptyHelpNoScan,
+            action: addTile ? AddItemsButton(label: context.l10n.addItem, icon: AppIcons.add, onPressed: _pickItem) : null,
           ),
         )
       else
@@ -1717,10 +1718,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               ),
             ),
           ),
-      if (addTile)
+      if (addTile && _lines.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(bottom: Insets.sm),
-          child: _AddItemsTile(label: _lines.isEmpty ? context.l10n.addItem : context.l10n.addMoreItems, onTap: _pickItem),
+          padding: const EdgeInsets.fromLTRB(0, Insets.xs, 0, Insets.md),
+          child: AddItemsButton(label: context.l10n.addMoreItems, icon: AppIcons.add, onPressed: _pickItem),
         ),
       if (_lines.isNotEmpty)
         AppCard(
@@ -1900,61 +1901,6 @@ class _CustomerCardState extends State<_CustomerCard> {
       ),
     );
   }
-}
-
-/// "+ Add more items" under the cart: the search row above reads as a filter,
-/// so this says outright where items come from.
-class _AddItemsTile extends StatelessWidget {
-  const _AddItemsTile({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.colors.primary;
-    return Material(
-      color: color.withValues(alpha: context.isDark ? 0.08 : 0.05),
-      borderRadius: BorderRadius.circular(Radii.lg),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.lg),
-        child: CustomPaint(
-          painter: _DashedBorder(color: color, radius: Radii.lg),
-          child: SizedBox(
-            height: 56,
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(AppIcons.add, size: 20, color: color),
-              const SizedBox(width: Insets.sm),
-              Text(label, style: context.text.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder({required this.color, required this.radius});
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final outline = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.75), Radius.circular(radius)));
-    for (final metric in outline.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 10) {
-        canvas.drawPath(metric.extractPath(d, d + 6), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) => old.color != color || old.radius != radius;
 }
 
 class _LineCard extends ConsumerWidget {

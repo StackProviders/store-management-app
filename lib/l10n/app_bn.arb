@@ -3137,5 +3137,7 @@
   "serviceChargeHelp": "বিক্রির সময় কম-বেশি করা যাবে। ফাঁকা রাখলে তখন লিখবেন।",
   "serviceNameHint": "যেমন: টিভি মেরামত, লেবার, যাতায়াত ভাড়া",
   "servicesTotal": "সার্ভিস থেকে মোট",
-  "serviceTimes": "{count} বার"
+  "serviceTimes": "{count} বার",
+  "addPurchaseItem": "কেনা পণ্য যোগ করুন",
+  "serviceHistory": "এই সার্ভিসের বিক্রি"
 }

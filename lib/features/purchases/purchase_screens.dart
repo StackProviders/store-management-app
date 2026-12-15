@@ -968,6 +968,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                 icon: AppIcons.purchase,
                 title: l10n.purchaseEmpty,
                 message: ref.watch(itemScanProvider) ? l10n.purchaseEmptyHelp : l10n.purchaseEmptyHelpNoScan,
+                action: AddItemsButton(label: l10n.addPurchaseItem, icon: AppIcons.addItem, onPressed: _pickItem),
               ),
             )
           else ...[
@@ -999,6 +1000,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                 ),
               ),
             const SizedBox(height: Insets.xs),
+            AddItemsButton(label: l10n.addMoreItems, icon: AppIcons.addItem, onPressed: _pickItem),
+            const SizedBox(height: Insets.md),
             _extras(context),
           ],
         ],

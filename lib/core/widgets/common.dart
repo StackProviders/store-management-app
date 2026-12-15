@@ -1040,6 +1040,38 @@ class HeaderAddButton extends StatelessWidget {
       );
 }
 
+/// "+ Add item" on a bill, New sale's and New purchase's alike: the search
+/// row above reads as a filter, so this says outright where items come from.
+class AddItemsButton extends StatelessWidget {
+  const AddItemsButton({super.key, required this.label, required this.icon, required this.onPressed});
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.colors.primary;
+    return Center(
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 18),
+        label: Text(label),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
+          foregroundColor: primary,
+          backgroundColor: primary.withValues(alpha: context.isDark ? 0.12 : 0.07),
+        ).copyWith(
+          // A soft green line; full strength when the keyboard is on it.
+          side: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.focused) ? BorderSide(color: primary, width: 2) : BorderSide(color: primary.withValues(alpha: 0.4), width: 1.2),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Full-width primary action pinned above the keyboard/bottom inset.
 class BottomActionBar extends StatefulWidget {
   const BottomActionBar({super.key, required this.child, this.top});
