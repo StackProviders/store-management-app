@@ -5929,5 +5929,7 @@
   "@addPurchaseItem": {
     "description": "The button on a new purchase that opens the list of products"
   },
-  "serviceHistory": "Sales of this service"
+  "serviceHistory": "Sales of this service",
+  "serviceChargeNeeded": "Type the charge, or 0 if it is free",
+  "typeServiceCharge": "Type the charge"
 }

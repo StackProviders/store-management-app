@@ -8,12 +8,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:store_management_app/app/icons.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/widgets/common.dart';
 import 'package:store_management_app/features/items/category_picker.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/items_screen.dart';
+import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/l10n/app_localizations_en.dart';
 
 import 'screens/fixtures.dart';
@@ -35,12 +37,20 @@ void main() {
   final en = AppLocalizationsEn();
   late List<Json> posted;
 
-  Future<GoRouter> open(WidgetTester tester, String route, {Size size = const Size(412, 1400), num services = 0}) async {
+  Future<GoRouter> open(WidgetTester tester, String route, {Size size = const Size(412, 1400), num services = 0, Map<String, Object> prefs = const {}}) async {
     posted = [];
     demoCatalogItems = [
       {'id': 'fan', 'name': 'Walton Fan', 'type': 'product', 'status': 'active', 'salePrice': 2500, 'purchasePrice': 2000, 'stockManagement': true, 'currentStock': 9},
       {'id': 'tv', 'name': 'টিভি মেরামত', 'type': 'service', 'status': 'active', 'salePrice': 300, 'purchasePrice': 0},
       {'id': 'old', 'name': 'Old service', 'type': 'service', 'status': 'active', 'salePrice': 10, 'unitId': 'u1', 'unit': {'id': 'u1', 'fullName': 'Strip', 'shortName': 'strip'}},
+      {
+        'id': 'shirt', 'name': 'Shirt', 'type': 'product', 'status': 'active', 'salePrice': 900, 'stockManagement': true, 'currentStock': 5,
+        'variantFields': ['Color'],
+        'variants': [
+          {'id': 'red', 'options': {'Color': 'Red'}, 'label': 'Red', 'stock': 3},
+          {'id': 'blue', 'options': {'Color': 'Blue'}, 'label': 'Blue', 'stock': 2},
+        ],
+      },
       {'id': 'ride', 'name': 'Transport', 'type': 'service', 'status': 'active', 'salePrice': 0},
     ];
     addTearDown(() => demoCatalogItems = const []);
@@ -52,7 +62,7 @@ void main() {
 
     final summary = salesSummary()['data']! as Map;
     final report = salesReport()['data']! as Map;
-    final router = await pumpRoutedApp(tester, store: _shop(), size: size, routes: {
+    final router = await pumpRoutedApp(tester, store: _shop(), size: size, prefs: prefs, routes: {
       ...base,
       '/items/old': (_) => {'data': demoCatalogItems.firstWhere((item) => item['id'] == 'old')},
       '/items/old/transactions': (_) => {
@@ -207,6 +217,77 @@ void main() {
     await tester.tap(find.text(en.apply).last);
     await settleApp(tester);
     expect(find.text('৳120'), findsWidgets);
+  });
+
+  testWidgets('money is not taken until the charge is typed; 0 means free', (tester) async {
+    await open(tester, '/pos');
+    await add(tester, 'Transport', 'Transport');
+    // Backed out of the box: the line says what is missing.
+    Navigator.of(tester.element(find.text(en.apply))).pop();
+    await settleApp(tester);
+    expect(find.text(en.typeServiceCharge), findsOneWidget);
+
+    Future<void> collect() async {
+      await tester.tap(find.text(en.collect));
+      await settleApp(tester);
+    }
+
+    await collect();
+    expect(find.text(en.serviceCharge), findsOneWidget);
+    // Nothing typed is not an answer.
+    await tester.tap(find.text(en.apply));
+    await settleApp(tester);
+    expect(find.text(en.serviceChargeNeeded), findsOneWidget);
+    expect(find.byType(CheckoutSheet), findsNothing);
+    Navigator.of(tester.element(find.text(en.apply))).pop();
+    await settleApp(tester);
+    expect(find.byType(CheckoutSheet), findsNothing);
+
+    await collect();
+    await tester.enterText(find.byType(TextField).last, '0');
+    await tester.tap(find.text(en.apply));
+    await settleApp(tester);
+    expect(find.byType(CheckoutSheet), findsOneWidget);
+    Navigator.of(tester.element(find.byType(CheckoutSheet))).pop();
+    await settleApp(tester);
+    expect(find.text(en.typeServiceCharge), findsNothing);
+
+    // Given free once, it is not asked again.
+    await collect();
+    expect(find.byType(CheckoutSheet), findsOneWidget);
+  });
+
+  testWidgets('a charge or price typed on the bill stays when the quantity changes', (tester) async {
+    await open(tester, '/pos');
+    await add(tester, 'টিভি', 'টিভি মেরামত');
+    await tester.tap(find.text('টিভি মেরামত'));
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).last, '250');
+    await tester.tap(find.text(en.apply).last);
+    await settleApp(tester);
+    await tester.tap(find.descendant(of: find.ancestor(of: find.text('টিভি মেরামত'), matching: find.byType(Dismissible)), matching: find.byIcon(AppIcons.add)));
+    await settleApp(tester);
+    expect(find.text('৳250'), findsWidgets);
+    expect(find.text('৳500'), findsWidgets);
+    expect(find.text('৳600'), findsNothing);
+  });
+
+  testWidgets('a bill left half done comes back with the colour picked and a service still free', (tester) async {
+    await open(tester, '/pos', prefs: {
+      'draft.pos.s1': jsonEncode({
+        'v': 1,
+        'lines': [
+          {'item': {'id': 'shirt', 'name': 'Shirt'}, 'quantity': 1, 'unitPrice': 900, 'variantId': 'red'},
+          {'item': {'id': 'ride', 'name': 'Transport', 'type': 'service'}, 'quantity': 1, 'unitPrice': 0, 'free': true},
+        ],
+      }),
+    });
+    expect(find.text('Shirt'), findsWidgets);
+    expect(find.text('Red'), findsWidgets);
+    expect(find.text(en.typeServiceCharge), findsNothing);
+    await tester.tap(find.text(en.collect));
+    await settleApp(tester);
+    expect(find.byType(CheckoutSheet), findsOneWidget);
   });
 
   for (final (name, size) in [('a phone', const Size(360, 1400)), ('a computer', const Size(1366, 900))]) {

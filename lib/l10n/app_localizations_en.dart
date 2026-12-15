@@ -10966,4 +10966,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceHistory => 'Sales of this service';
+
+  @override
+  String get serviceChargeNeeded => 'Type the charge, or 0 if it is free';
+
+  @override
+  String get typeServiceCharge => 'Type the charge';
 }
