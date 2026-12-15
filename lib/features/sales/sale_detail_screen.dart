@@ -21,7 +21,8 @@ import '../paddy/paddy_trucks.dart' show paddyTruckOfSaleProvider;
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
-import 'sale_modules.dart' show deliveryChallan, isChargeLine, startInstallments;
+import 'installments.dart' show InstallmentCards, startInstallments;
+import 'sale_modules.dart' show deliveryChallan, isChargeLine;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
@@ -207,6 +208,7 @@ class SaleDetailScreen extends ConsumerWidget {
                   PopupMenuItem(value: 'delivery', child: MenuRow(icon: AppIcons.transport, label: l10n.deliveryChallan)),
                 if ((store?.isOn('emi') ?? false) &&
                     (store?.can('sales', 'update') ?? false) &&
+                    editable &&
                     sale.value!.partyId != null &&
                     sale.value!.due > 0 &&
                     !sale.value!.isDraft &&
@@ -544,6 +546,7 @@ class _SaleBody extends ConsumerWidget {
             if (showProfit && sale.profit != null && !sale.isCancelled) _ProfitRow(sale: sale, profit: sale.profit!),
           ]),
         ),
+        if (sale.partyId != null && !sale.isDraft) InstallmentCards.ofSale(sale.id),
         if (!sale.isDraft) ...[
           const SizedBox(height: Insets.md),
           InvoicePaymentHistory(

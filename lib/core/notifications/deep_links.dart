@@ -68,6 +68,8 @@ String? appRouteForWebLink(String? link) {
   if (path.startsWith('/warranty/claims')) return '/warranty/claims';
   if (path.startsWith('/notifications')) return '/notifications';
   if (path.startsWith('/transfers')) return '/transfers';
+  // Today's installments, morning and evening (NEXT_TASKS ১৮); the app's own page.
+  if (path.startsWith('/installments')) return '/installments';
   if (path.startsWith('/reports')) {
     // The only route that keeps its query: a report notification names the
     // days it counted, and the screen must open on those days or it shows a

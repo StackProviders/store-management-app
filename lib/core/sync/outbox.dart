@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_gate.dart' show onlineProvider;
 import '../catalog.dart';
+import '../installment_terms.dart';
 import '../network/api_client.dart';
 import '../network/api_exception.dart';
 import '../providers.dart';
@@ -120,12 +121,24 @@ class OutboxEntry {
 
   String? get customerPhone => body.strOrNull('customerPhone');
 
-  /// What the memo comes to, worked out the way the server does.
-  Money get subtotal => isSale
-      ? roundMoney(body.objList('items').fold<double>(0, (sum, line) => sum + roundMoney(line.qty('quantity') * line.money('unitPrice'))))
-      : body.money('amount');
+  static Money _sum(List<Json> lines) =>
+      roundMoney(lines.fold<double>(0, (sum, line) => sum + roundMoney(line.qty('quantity') * line.money('unitPrice'))));
 
-  Money get discount => isSale ? math.min(body.money('discount'), subtotal) : 0;
+  /// The memo's lines as it will have them: what selling on installments
+  /// adds is one of its own (NEXT_TASKS ১৮), put on by the server.
+  List<Json> get lines {
+    final items = body.objList('items');
+    final extra = installmentExtra(body, roundMoney(math.max(0, _sum(items) - discount)));
+    return [
+      ...items,
+      if (extra > 0) {'itemName': body.obj('installment').str('chargeLabel'), 'quantity': 1, 'unitPrice': extra},
+    ];
+  }
+
+  /// What the memo comes to, worked out the way the server does.
+  Money get subtotal => isSale ? _sum(lines) : body.money('amount');
+
+  Money get discount => isSale ? math.min(body.money('discount'), _sum(body.objList('items'))) : 0;
   Money get total => isSale ? roundMoney(math.max(0, subtotal - discount)) : body.money('amount');
   Money get received => isSale ? math.min(body.money('receivedAmount'), total) : body.money('amount');
   Money get due => roundMoney(math.max(0, total - received));

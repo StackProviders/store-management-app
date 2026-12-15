@@ -68,6 +68,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
   // Plan step 5 (ঠ৩, ঠ৪).
   final _generic = TextEditingController();
   final _shelf = TextEditingController();
+  bool _emiAllowed = false;
   final _conversion = TextEditingController();
   final _customControllers = <String, TextEditingController>{};
 
@@ -186,6 +187,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       _description.text = item.description ?? '';
       _generic.text = item.genericName ?? '';
       _shelf.text = item.shelf ?? '';
+      _emiAllowed = item.emiAllowed;
       _conversion.text = item.conversionRate == null ? '' : quantityInputText(item.conversionRate!);
       _stockManagement = item.stockManagement;
       _serialTracking = item.serialNoTracking;
@@ -367,6 +369,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
       if (settings.description) 'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
       if (ref.read(storeProvider)?.isOn('generic') ?? false) 'genericName': _generic.text.trim().isEmpty ? null : _generic.text.trim(),
       if (ref.read(storeProvider)?.isOn('shelf') ?? false) 'shelf': _shelf.text.trim().isEmpty ? null : _shelf.text.trim(),
+      if (ref.read(storeProvider)?.isOn('emi') ?? false) 'emiAllowed': _emiAllowed,
       'customFields': customFields,
       'serialNoTracking': isProduct && _serialTracking,
       'publishOnline': _publishOnline,
@@ -733,6 +736,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
                       subtitle: Text(l10n.trackSerialHelp),
                       value: _serialTracking,
                       onChanged: (v) => setState(() => _serialTracking = v),
+                    ),
+                  // Sold on installments too (NEXT_TASKS ১৮).
+                  if (ref.watch(storeProvider)?.isOn('emi') ?? false)
+                    SwitchListTile(
+                      title: Text(l10n.itemEmiAllowed),
+                      subtitle: Text(l10n.itemEmiAllowedHelp),
+                      value: _emiAllowed,
+                      onChanged: (v) => setState(() => _emiAllowed = v),
                     ),
                 ]),
               ),

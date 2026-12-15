@@ -9260,7 +9260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleEmiDesc =>
-      'Sell on monthly installments: down payment, months, service charge, late ones first.';
+      'Sell on daily, weekly or monthly installments: down payment, extra price, reminders, late ones first.';
 
   @override
   String get moduleBarcodeLabel => 'Barcode labels';
@@ -9337,7 +9337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downPayment => 'Down payment';
 
   @override
-  String get installmentMonths => 'Months';
+  String get installmentMonths => 'How many installments';
 
   @override
   String firstInstallment(String date) {
@@ -9345,11 +9345,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get serviceChargeOptional => 'Service charge (optional)';
+  String get serviceChargeOptional => 'Extra on installments (optional)';
 
   @override
   String installmentPreview(String months, String monthly, String total) {
-    return '$months × $monthly (total $total)';
+    return '$months installments × $monthly · $total in all';
   }
 
   @override
@@ -9372,7 +9372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String installmentProgress(String paid, String months, String monthly) {
-    return '$paid/$months paid · $monthly a month';
+    return '$paid/$months paid · $monthly';
   }
 
   @override
@@ -10436,6 +10436,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buySms => 'Buy SMS';
 
   @override
+  String get installmentSwitch => 'On installments';
+
+  @override
+  String get installmentSwitchHelp => 'The rest is paid a part at a time';
+
+  @override
+  String installmentLineMore(
+    String count,
+    String each,
+    String total,
+    String extra,
+  ) {
+    return '$count installments × $each · $total in all ($extra more than cash)';
+  }
+
+  @override
+  String installmentCountRange(String max) {
+    return 'Between 1 and $max installments';
+  }
+
+  @override
+  String get itemEmiAllowed => 'Can be sold on installments';
+
+  @override
+  String get itemEmiAllowedHelp => 'Installments are offered when you sell it';
+
+  @override
+  String get installmentsLate => 'Late';
+
+  @override
+  String get noInstallmentsToday => 'No installments today';
+
+  @override
+  String get noInstallmentsLate => 'Nobody is late';
+
+  @override
+  String takeAmount(String amount) {
+    return 'Took $amount';
+  }
+
+  @override
+  String get takeOther => 'Other amount';
+
+  @override
+  String installmentEachDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String installmentEachWeek(String amount) {
+    return '$amount a week';
+  }
+
+  @override
+  String installmentEachMonth(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get installmentCard => 'Installment card';
+
+  @override
+  String installmentPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String installmentPartPaid(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String get installmentPaidOff => 'Paid off';
+
+  @override
+  String get installmentClosed => 'Closed';
+
+  @override
+  String get smsEventInstallment => 'Installment reminder';
+
+  @override
+  String get smsEventInstallmentHelp =>
+      'Goes by itself the day before an installment, and again if it is missed';
+
+  @override
   String get featureMemoTemplates => 'Choice of memo designs';
 
   @override
@@ -10477,5 +10562,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String paddyChangeBack(String amount) {
     return '$amount back from the farmer';
+  }
+
+  @override
+  String installmentLast(String amount) {
+    return 'the last one $amount';
   }
 }

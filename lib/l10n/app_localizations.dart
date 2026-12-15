@@ -15263,7 +15263,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleEmiDesc.
   ///
   /// In en, this message translates to:
-  /// **'Sell on monthly installments: down payment, months, service charge, late ones first.'**
+  /// **'Sell on daily, weekly or monthly installments: down payment, extra price, reminders, late ones first.'**
   String get moduleEmiDesc;
 
   /// No description provided for @moduleBarcodeLabel.
@@ -15407,7 +15407,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentMonths.
   ///
   /// In en, this message translates to:
-  /// **'Months'**
+  /// **'How many installments'**
   String get installmentMonths;
 
   /// No description provided for @firstInstallment.
@@ -15419,13 +15419,13 @@ abstract class AppLocalizations {
   /// No description provided for @serviceChargeOptional.
   ///
   /// In en, this message translates to:
-  /// **'Service charge (optional)'**
+  /// **'Extra on installments (optional)'**
   String get serviceChargeOptional;
 
   /// No description provided for @installmentPreview.
   ///
   /// In en, this message translates to:
-  /// **'{months} × {monthly} (total {total})'**
+  /// **'{months} installments × {monthly} · {total} in all'**
   String installmentPreview(String months, String monthly, String total);
 
   /// No description provided for @startInstallments.
@@ -15467,7 +15467,7 @@ abstract class AppLocalizations {
   /// No description provided for @installmentProgress.
   ///
   /// In en, this message translates to:
-  /// **'{paid}/{months} paid · {monthly} a month'**
+  /// **'{paid}/{months} paid · {monthly}'**
   String installmentProgress(String paid, String months, String monthly);
 
   /// No description provided for @lateAmount.
@@ -17354,6 +17354,137 @@ abstract class AppLocalizations {
   /// **'Buy SMS'**
   String get buySms;
 
+  /// No description provided for @installmentSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'On installments'**
+  String get installmentSwitch;
+
+  /// No description provided for @installmentSwitchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest is paid a part at a time'**
+  String get installmentSwitchHelp;
+
+  /// No description provided for @installmentLineMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installments × {each} · {total} in all ({extra} more than cash)'**
+  String installmentLineMore(
+    String count,
+    String each,
+    String total,
+    String extra,
+  );
+
+  /// No description provided for @installmentCountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 1 and {max} installments'**
+  String installmentCountRange(String max);
+
+  /// No description provided for @itemEmiAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be sold on installments'**
+  String get itemEmiAllowed;
+
+  /// No description provided for @itemEmiAllowedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments are offered when you sell it'**
+  String get itemEmiAllowedHelp;
+
+  /// No description provided for @installmentsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get installmentsLate;
+
+  /// No description provided for @noInstallmentsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No installments today'**
+  String get noInstallmentsToday;
+
+  /// No description provided for @noInstallmentsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is late'**
+  String get noInstallmentsLate;
+
+  /// No description provided for @takeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {amount}'**
+  String takeAmount(String amount);
+
+  /// No description provided for @takeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get takeOther;
+
+  /// No description provided for @installmentEachDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day'**
+  String installmentEachDay(String amount);
+
+  /// No description provided for @installmentEachWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a week'**
+  String installmentEachWeek(String amount);
+
+  /// No description provided for @installmentEachMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String installmentEachMonth(String amount);
+
+  /// No description provided for @installmentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment card'**
+  String get installmentCard;
+
+  /// No description provided for @installmentPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String installmentPaidOn(String date);
+
+  /// No description provided for @installmentPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String installmentPartPaid(String amount);
+
+  /// No description provided for @installmentPaidOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get installmentPaidOff;
+
+  /// No description provided for @installmentClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get installmentClosed;
+
+  /// No description provided for @smsEventInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Installment reminder'**
+  String get smsEventInstallment;
+
+  /// No description provided for @smsEventInstallmentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes by itself the day before an installment, and again if it is missed'**
+  String get smsEventInstallmentHelp;
+
   /// No description provided for @featureMemoTemplates.
   ///
   /// In en, this message translates to:
@@ -17425,6 +17556,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} back from the farmer'**
   String paddyChangeBack(String amount);
+
+  /// After the line of an installment sale's terms, when the last installment is smaller than the others
+  ///
+  /// In en, this message translates to:
+  /// **'the last one {amount}'**
+  String installmentLast(String amount);
 }
 
 class _AppLocalizationsDelegate

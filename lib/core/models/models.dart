@@ -1203,6 +1203,7 @@ class Item {
     this.description,
     this.genericName,
     this.shelf,
+    this.emiAllowed = false,
     this.buyRate,
     this.customFields,
     this.openingStock = 0,
@@ -1256,6 +1257,9 @@ class Item {
   /// Where it sits, "A-3" (ঠ৪): shown beside the name.
   final String? shelf;
 
+  /// Sold on installments too (NEXT_TASKS ১৮): the till offers them when the
+  /// bill has one.
+  final bool emiAllowed;
   /// A paddy shop's buying rate for today, per maund (API_CONTRACT 3.7): what
   /// a new purchase starts at. Null on every other item.
   final Money? buyRate;
@@ -1413,6 +1417,7 @@ class Item {
       description: json.strOrNull('description'),
       genericName: json.strOrNull('genericName'),
       shelf: json.strOrNull('shelf'),
+      emiAllowed: json.boolean('emiAllowed'),
       buyRate: json.moneyOrNull('buyRate'),
       customFields: json.objOrNull('customFields'),
       openingStock: json.qty('openingStock'),
@@ -1455,6 +1460,7 @@ class Item {
         'description': description,
         'genericName': genericName,
         'shelf': shelf,
+        'emiAllowed': emiAllowed,
         if (buyRate != null) 'buyRate': buyRate,
         'customFields': customFields,
         'variantFields': variantFields,
@@ -2745,6 +2751,7 @@ class SmsSettings {
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
+        'installment_due' => 'installmentDue',
         _ => 'dueReminder',
       };
 
@@ -2758,6 +2765,7 @@ class SmsSettings {
         'sale_paid' => 'salePaid',
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
+        'installment_due' => 'installmentDue',
         _ => 'dueReminder',
       };
 
@@ -2799,7 +2807,11 @@ class SmsSettings {
       templates: {for (final e in rawTemplates.entries) e.key: e.value?.toString() ?? ''},
       configured: json.boolean('configured'),
       placeholders: {for (final e in rawPlaceholders.entries) e.key: rawPlaceholders.strList(e.key)},
-      kinds: kinds.isEmpty ? smsKinds : kinds,
+      kinds: [
+        ...(kinds.isEmpty ? smsKinds : kinds),
+        // Left out of `kinds` for the apps that did not know it (API_CONTRACT §15).
+        if (rawPlaceholders.containsKey('installment_due') && !kinds.contains('installment_due')) 'installment_due',
+      ],
       templateMaxLength: json.integer('templateMaxLength', 480),
     );
   }

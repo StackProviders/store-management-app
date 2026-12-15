@@ -12,6 +12,7 @@ import '../../app/theme.dart';
 import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/app_prefs.dart';
 import '../../core/catalog.dart';
+import '../../core/installment_terms.dart';
 import '../../core/item_variants.dart';
 import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
@@ -41,11 +42,13 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../core/widgets/voice_search.dart';
 import '../../l10n/l10n.dart';
+import '../billing/billing_screen.dart' show showPlanUpgradeSheet;
 import '../items/serial_picker.dart';
 import '../items/shop_modules.dart' show QuickSaleGrid, askLooseQuantity, expiredItemIdsProvider;
 import '../printer/printer_screens.dart' show AutoPrintStatus;
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
+import 'installments.dart' show InstallmentSection;
 import 'sale_detail_screen.dart';
 import 'sale_modules.dart' show SitePicker, sitesOn;
 import 'unsent_screens.dart' show localInvoice, shareOrPrintUnsent;
@@ -928,6 +931,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     String? creditPhone,
     Money fromAdvance = 0,
     bool textOnDueDay = false,
+    InstallmentTerms? installment,
   }) =>
       {
         if (_invoiceNumber.isNotEmpty)
@@ -966,6 +970,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         // "Text the customer" with a date: they are texted again on that day,
         // by the server itself (NEXT_TASKS ১০).
         if (dueDate != null && textOnDueDay) 'notifyCustomerOnDue': true,
+        // The rest on installments (NEXT_TASKS ১৮), in the same call, so a
+        // memo made offline carries it too.
+        if (installment != null) 'installment': installment.toJson(chargeLabel: context.l10n.serviceChargeLine),
         'status': status,
       };
 
@@ -993,6 +1000,15 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     await _submit(_payload(status: 'draft', received: 0, method: 'cash', dueDate: _editDueDate));
   }
 
+  String get _termsKey => 'cache.installment.${ref.read(activeStoreIdProvider)}';
+
+  /// What this phone last sold on installments with in this shop: the next
+  /// sale starts from the same extra.
+  InstallmentTerms get _lastTerms {
+    final raw = _prefs.getString(_termsKey);
+    return raw == null ? const InstallmentTerms() : InstallmentTerms.fromJson(Json.from(jsonDecode(raw) as Map));
+  }
+
   Future<void> _checkout() async {
     final problem = _validateCart();
     if (problem != null) {
@@ -1008,6 +1024,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         ? await usableAdvance(ref, _party!.id)
         : 0.0;
     if (!mounted) return;
+    final store = ref.read(storeProvider);
+    final onInstallments = !_isEdit && _party != null && (store?.isOn('emi') ?? false) && _lines.any((line) => line.item.emiAllowed);
     final result = await showModalBottomSheet<CheckoutResult>(
       context: context,
       isScrollControlled: true,
@@ -1027,9 +1045,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         needsPhone: _party == null || normalizeBdMobile(_party!.phone ?? '') == null,
         initialName: _walkInName.text.trim(),
         initialPhone: _party == null ? _walkInPhone.text.trim() : '',
+        installment: onInstallments ? _lastTerms : null,
+        onInstallmentLocked: store?.has(PlanFeature.loans) ?? true ? null : () => showPlanUpgradeSheet(context, feature: PlanFeature.loans),
       ),
     );
     if (result == null) return;
+    if (result.installment case final terms?) {
+      unawaited(_prefs.setString(_termsKey, jsonEncode(terms.toJson(chargeLabel: ''))));
+    }
     // What was typed for the credit customer stays on the bill, as if it had
     // been typed in the customer card.
     if (_party == null) {
@@ -1048,6 +1071,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         creditPhone: _party != null ? result.creditPhone : null,
         fromAdvance: result.fromAdvance,
         textOnDueDay: result.sendSms,
+        installment: result.installment,
       ),
       sendSms: result.sendSms,
     );
@@ -1103,7 +1127,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       context.pop();
       return;
     }
-    final total = _total;
+    // With what selling on installments put on the memo.
+    final total = roundMoney(_total + installmentExtra(body, _total));
     // Who to text about it, read before the cart is cleared. A walk-in with
     // no saved customer has nobody to text.
     final customer = _party;
@@ -2291,6 +2316,7 @@ class CheckoutResult {
     this.creditName,
     this.creditPhone,
     this.fromAdvance = 0,
+    this.installment,
   });
   final Money received;
 
@@ -2313,6 +2339,9 @@ class CheckoutResult {
   /// for anyone without one. Null when nothing had to be asked.
   final String? creditName;
   final String? creditPhone;
+
+  /// What is left goes on installments on these terms (NEXT_TASKS ১৮).
+  final InstallmentTerms? installment;
 }
 
 /// The amounts a customer is likely to hand over for [bill]: the bill
@@ -2344,6 +2373,8 @@ class CheckoutSheet extends StatefulWidget {
     this.needsPhone = false,
     this.initialName = '',
     this.initialPhone = '',
+    this.installment,
+    this.onInstallmentLocked,
   });
   final Money total;
 
@@ -2378,6 +2409,14 @@ class CheckoutSheet extends StatefulWidget {
   /// A promise already on the bill, when editing one.
   final DateTime? initialDueDate;
 
+  /// The terms "On installments" starts from; null when it is not offered
+  /// (no saved customer, nothing on the bill sold that way, or a shop that
+  /// does not do it).
+  final InstallmentTerms? installment;
+
+  /// Said instead of switching it on, when the shop's plan has none.
+  final VoidCallback? onInstallmentLocked;
+
   @override
   State<CheckoutSheet> createState() => CheckoutSheetState();
 }
@@ -2398,6 +2437,9 @@ class CheckoutSheetState extends State<CheckoutSheet> {
 
   /// Telling the customer is opt-in, every time: an SMS costs the shop money.
   bool _sendSms = false;
+
+  bool _installmentOn = false;
+  late InstallmentTerms _terms = widget.installment ?? const InstallmentTerms();
 
   late final _creditName = TextEditingController(text: widget.initialName);
   late final _creditPhone = TextEditingController(text: widget.initialPhone);
@@ -2523,12 +2565,25 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   ),
               ],
               const SizedBox(height: Insets.sm),
-              DueDateSection(
-                on: _dueDateOn,
-                value: _dueDate,
-                onToggle: (v) => setState(() => _dueDateOn = v),
-                onChanged: (v) => setState(() => _dueDate = v),
-              ),
+              if (widget.installment != null)
+                InstallmentSection(
+                  on: _installmentOn,
+                  onToggle: (v) {
+                    if (widget.onInstallmentLocked case final locked?) return locked();
+                    setState(() => _installmentOn = v);
+                  },
+                  terms: _terms,
+                  due: due,
+                  onChanged: (v) => setState(() => _terms = v),
+                ),
+              // Installments have their own dates.
+              if (!_installmentOn)
+                DueDateSection(
+                  on: _dueDateOn,
+                  value: _dueDate,
+                  onToggle: (v) => setState(() => _dueDateOn = v),
+                  onChanged: (v) => setState(() => _dueDate = v),
+                ),
               if (widget.smsOffered)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -2538,7 +2593,7 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   subtitle: Text(
                     // Sent now, at the counter; with a date, the server
                     // texts them again on that day (NEXT_TASKS ১০).
-                    !_dueDateOn
+                    !_dueDateOn || _installmentOn
                         ? context.l10n.smsSaleHelp
                         : widget.textsOnDueDay
                             ? context.l10n.smsSaleWithDateHelp
@@ -2582,6 +2637,9 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                   setState(() => _showCreditErrors = true);
                   return;
                 }
+                final installment = due > 0 && _installmentOn ? _terms : null;
+                // The section says what is wrong with them.
+                if (installment != null && !installment.valid) return;
                 Navigator.pop(
                   context,
                   CheckoutResult(
@@ -2591,10 +2649,11 @@ class CheckoutSheetState extends State<CheckoutSheet> {
                     notes: _notes.text,
                     imageUrl: _photos.isEmpty ? null : _photos.first,
                     // A promise only means something while something is owed.
-                    dueDate: due > 0 && _dueDateOn ? _dueDate : null,
+                    dueDate: due > 0 && _dueDateOn && installment == null ? _dueDate : null,
                     sendSms: due > 0 && widget.smsOffered && _sendSms,
                     creditName: asks && widget.needsName ? _creditName.text.trim() : null,
                     creditPhone: asks && widget.needsPhone ? normalizeBdMobile(_creditPhone.text) : null,
+                    installment: installment,
                   ),
                 );
               },

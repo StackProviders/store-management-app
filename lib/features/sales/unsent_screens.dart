@@ -53,7 +53,7 @@ Json localInvoice(OutboxEntry entry, {StoreContext? store}) {
     'customerPhone': ?entry.customerPhone,
     'billingAddress': ?body.strOrNull('billingAddress'),
     'items': [
-      for (final line in body.objList('items'))
+      for (final line in entry.lines)
         {
           'name': line.str('itemName'),
           'quantity': line.qty('quantity'),
@@ -461,7 +461,7 @@ class _MemoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final lines = entry.body.objList('items');
+    final lines = entry.lines;
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
