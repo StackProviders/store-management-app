@@ -10034,4 +10034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paidFromAdvanceLabel => 'Paid from the advance';
+
+  @override
+  String get loginTagline => 'Your whole shop in one place';
 }

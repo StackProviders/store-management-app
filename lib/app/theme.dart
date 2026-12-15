@@ -254,7 +254,7 @@ SystemUiOverlayStyle systemOverlayFor(Brightness brightness) {
 }
 
 /// White system-bar icons, for the pages that put the brand gradient behind
-/// them (Home's header, the lock and welcome screens, the scanner).
+/// them (Home's header, the lock screen, the scanner).
 const heroOverlay = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   statusBarBrightness: Brightness.dark,

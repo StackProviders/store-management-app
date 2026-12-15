@@ -9803,4 +9803,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get paidFromAdvanceLabel => 'অগ্রিম থেকে কাটা';
+
+  @override
+  String get loginTagline => 'আপনার দোকানের সব হিসাব এক জায়গায়';
 }

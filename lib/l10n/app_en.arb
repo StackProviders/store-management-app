@@ -5383,5 +5383,6 @@
       "amount": {"type": "String"}
     }
   },
-  "paidFromAdvanceLabel": "Paid from the advance"
+  "paidFromAdvanceLabel": "Paid from the advance",
+  "loginTagline": "Your whole shop in one place"
 }

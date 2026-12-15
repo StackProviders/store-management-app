@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -15,6 +14,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import 'auth_page.dart';
 import 'phone_prompts.dart';
 
 /// The app isn't registered with Google for this signing key: no Android
@@ -164,153 +164,72 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final top = MediaQuery.paddingOf(context).top;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Gradient at the top (white status-bar icons), the sign-in panel at
-      // the bottom (icons that read on the canvas).
-      value: heroOverlay.copyWith(
-        systemNavigationBarIconBrightness: context.isDark ? Brightness.light : Brightness.dark,
-      ),
-      child: Scaffold(
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Brand hero.
-              HeroCard(
-                radius: 0,
-                padding: EdgeInsets.fromLTRB(Insets.xl, top + Insets.xxl, Insets.xl, 64),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FadeSlideIn(
-                          child: Image.asset('assets/branding/logo.png', width: 76, height: 76, semanticLabel: l10n.appTitle),
-                        ),
-                        const SizedBox(height: Insets.xl),
-                        FadeSlideIn(
-                          index: 1,
-                          child: Text(
-                            l10n.welcomeTitle,
-                            style: context.text.headlineLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.15),
-                          ),
-                        ),
-                        const SizedBox(height: Insets.sm),
-                        FadeSlideIn(
-                          index: 2,
-                          child: Text(l10n.welcomeSubtitle, style: context.text.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.82))),
-                        ),
-                        const SizedBox(height: Insets.xl),
-                        FadeSlideIn(
-                          index: 3,
-                          child: Wrap(
-                            spacing: Insets.sm,
-                            runSpacing: Insets.sm,
-                            children: [
-                              for (final (icon, label) in [
-                                (AppIcons.lightningFilled, l10n.featureFastPos),
-                                (AppIcons.cloudOff, l10n.featureOffline),
-                                (AppIcons.sync, l10n.featureLive),
-                              ])
-                                InfoPill(icon: icon, label: label, color: Colors.white, background: Colors.white.withValues(alpha: 0.15)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              // Sign-in panel overlapping the hero.
-              Transform.translate(
-                offset: const Offset(0, -32),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: context.palette.canvas,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.xl, Insets.xl),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
-                      child: Form(
-                        key: _form,
-                        child: FadeSlideIn(
-                          index: 4,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (_byEmail)
-                                AppTextField(
-                                  controller: _email,
-                                  label: l10n.email,
-                                  hint: 'you@example.com',
-                                  prefixIcon: AppIcons.mail,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.done,
-                                  textCapitalization: TextCapitalization.none,
-                                  validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
-                                )
-                              else
-                                PhoneNumberField(controller: _phone),
-                              const SizedBox(height: Insets.lg),
-                              GradientButton(
-                                onPressed: _sending ? null : _sendCode,
-                                loading: _sending,
-                                // An account with a password gets the password page, not an SMS.
-                                icon: AppIcons.arrowForward,
-                                label: l10n.loginNext,
-                              ),
-                              if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[
-                                const SizedBox(height: Insets.lg),
-                                Row(children: [
-                                  const Expanded(child: Divider()),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: Insets.md),
-                                    child: Text(l10n.or, style: context.text.bodySmall),
-                                  ),
-                                  const Expanded(child: Divider()),
-                                ]),
-                                const SizedBox(height: Insets.lg),
-                                OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: context.palette.card),
-                                  onPressed: _google ? null : _signInWithGoogle,
-                                  icon: _google
-                                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                      : const Icon(AppIcons.google, size: 22),
-                                  label: Text(l10n.continueWithGoogle),
-                                ),
-                              ],
-                              const SizedBox(height: Insets.lg),
-                              // For accounts made with an email before plan
-                              // step 3: kept, but out of the way.
-                              Center(
-                                child: TextButton(
-                                  key: const ValueKey('sign-in-other-way'),
-                                  onPressed: _sending ? null : () => setState(() => _byEmail = !_byEmail),
-                                  child: Text(_byEmail ? l10n.signInWithMobile : l10n.signInWithEmail),
-                                ),
-                              ),
-                              const SizedBox(height: Insets.sm),
-                              Text(
-                                l10n.termsNote,
-                                textAlign: TextAlign.center,
-                                style: context.text.bodySmall?.copyWith(color: context.palette.subtle),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    return AuthPage(
+      welcome: true,
+      appBar: false,
+      form: _form,
+      title: l10n.appTitle,
+      body: Text(l10n.loginTagline),
+      card: [
+        if (_byEmail)
+          AppTextField(
+            controller: _email,
+            label: l10n.email,
+            hint: 'you@example.com',
+            prefixIcon: AppIcons.mail,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.none,
+            validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
+          )
+        else
+          PhoneNumberField(controller: _phone),
+        const SizedBox(height: Insets.lg),
+        GradientButton(
+          onPressed: _sending ? null : _sendCode,
+          loading: _sending,
+          // An account with a password gets the password page, not an SMS.
+          icon: AppIcons.arrowForward,
+          label: l10n.loginNext,
+        ),
+        if (Env.googleSignInEnabled && DeviceCaps.googleSignIn) ...[
+          const SizedBox(height: Insets.lg),
+          Row(children: [
+            const Expanded(child: Divider()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.md),
+              child: Text(l10n.or, style: context.text.bodySmall),
+            ),
+            const Expanded(child: Divider()),
+          ]),
+          const SizedBox(height: Insets.lg),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+            onPressed: _google ? null : _signInWithGoogle,
+            icon: _google
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(AppIcons.google, size: 22),
+            label: Text(l10n.continueWithGoogle),
+          ),
+        ],
+      ],
+      below: [
+        // For accounts made with an email before plan step 3: kept, but out
+        // of the way.
+        Center(
+          child: TextButton(
+            key: const ValueKey('sign-in-other-way'),
+            onPressed: _sending ? null : () => setState(() => _byEmail = !_byEmail),
+            child: Text(_byEmail ? l10n.signInWithMobile : l10n.signInWithEmail),
           ),
         ),
-      ),
+        const SizedBox(height: Insets.sm),
+        Text(
+          l10n.termsNote,
+          textAlign: TextAlign.center,
+          style: context.text.bodySmall?.copyWith(color: context.palette.subtle),
+        ),
+      ],
     );
   }
 }

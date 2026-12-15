@@ -16633,6 +16633,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid from the advance'**
   String get paidFromAdvanceLabel;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole shop in one place'**
+  String get loginTagline;
 }
 
 class _AppLocalizationsDelegate
