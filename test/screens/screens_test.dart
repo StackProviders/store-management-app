@@ -20,6 +20,8 @@ import 'package:store_management_app/features/account/account_screens.dart';
 import 'package:store_management_app/features/auth/blocked_screen.dart';
 import 'package:store_management_app/features/auth/lock_screen.dart';
 import 'package:store_management_app/features/auth/otp_screen.dart';
+import 'package:store_management_app/features/auth/password_screens.dart';
+import 'package:store_management_app/features/auth/phone_prompts.dart';
 import 'package:store_management_app/features/auth/store_picker_screen.dart';
 import 'package:store_management_app/features/auth/welcome_screen.dart';
 import 'package:store_management_app/features/home/home_screen.dart';
@@ -409,6 +411,70 @@ void main() {
 
   testWidgets('welcome', (tester) async {
     await shoot(tester, 'welcome', const WelcomeScreen(), overrides: await baseOverrides(routes()));
+  });
+
+  // The sign-in pages share one look (features/auth/auth_page.dart): the mark
+  // in the middle, the form on a card. In Bangla, light and dark, then the
+  // first page at the sizes that hurt.
+  //   flutter test --tags screenshots --run-skipped --update-goldens test/screens/screens_test.dart --plain-name "sign in"
+  group('sign in', () {
+    const bn = Locale('bn');
+    // Soft shadows as a phone draws them (a test paints them as hard slabs),
+    // put back before the test ends, which checks it.
+    Future<void> soft(WidgetTester tester, String name, Widget screen, {bool dark = false, Locale locale = bn, Size size = phoneSize, double textScale = 1.0, Future<void> Function(WidgetTester)? interact}) async {
+      debugDisableShadows = false;
+      try {
+        await shoot(tester, name, screen, overrides: await baseOverrides(routes()), dark: dark, locale: locale, size: size, textScale: textScale, interact: interact);
+      } finally {
+        debugDisableShadows = true;
+      }
+    }
+
+    for (final (name, screen) in const <(String, Widget)>[
+      ('welcome', WelcomeScreen()),
+      ('otp', OtpScreen(phone: '01712345678')),
+      ('password', PasswordSignInScreen(phone: '01712345678')),
+      ('reset_password', ResetPasswordScreen(phone: '01712345678')),
+      ('set_password', SetPasswordScreen()),
+      ('your_name', YourNameScreen()),
+      ('add_phone', AddPhoneScreen()),
+    ]) {
+      for (final dark in [false, true]) {
+        testWidgets('$name${dark ? ' dark' : ''}', (tester) async {
+          await soft(tester, 'auth_$name${dark ? '_dark' : ''}', screen, dark: dark, interact: (tester) async {
+            if (name == 'otp') await tester.enterText(find.byKey(const ValueKey('otp-field')), '482');
+          });
+        });
+      }
+    }
+    testWidgets('welcome english', (tester) async {
+      await soft(tester, 'auth_welcome_en', const WelcomeScreen(), locale: const Locale('en'));
+    });
+    testWidgets('welcome by email', (tester) async {
+      await soft(tester, 'auth_welcome_email', const WelcomeScreen(), interact: (tester) async {
+        await tester.tap(find.byKey(const ValueKey('sign-in-other-way')));
+      });
+    });
+    testWidgets('welcome with a wrong number', (tester) async {
+      await soft(tester, 'auth_welcome_error', const WelcomeScreen(), interact: (tester) async {
+        await tester.enterText(find.byKey(const ValueKey('phone-field')), '0171');
+        await tester.tap(find.byType(GradientButton));
+      });
+    });
+    testWidgets('welcome narrow (320) at 1.6x', (tester) async {
+      await soft(tester, 'auth_welcome_320_large', const WelcomeScreen(), size: const Size(320, 568), textScale: 1.6);
+    });
+    testWidgets('otp narrow (320) at 1.6x', (tester) async {
+      await soft(tester, 'auth_otp_320_large', const OtpScreen(phone: '01712345678'), size: const Size(320, 568), textScale: 1.6);
+    });
+    testWidgets('welcome tablet', (tester) async {
+      await soft(tester, 'auth_welcome_tablet', const WelcomeScreen(), size: const Size(800, 1000));
+    });
+    for (final dark in [false, true]) {
+      testWidgets('welcome desktop${dark ? ' dark' : ''}', (tester) async {
+        await soft(tester, 'auth_welcome_desktop${dark ? '_dark' : ''}', const WelcomeScreen(), dark: dark, size: desktopSize);
+      });
+    }
   });
 
   // The whole app, navigation included: the phone's five tabs with the "+"

@@ -9795,4 +9795,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'ক্রয় করুন ($countটি পণ্য)';
   }
+
+  @override
+  String get loginTagline => 'আপনার দোকানের সব হিসাব এক জায়গায়';
 }

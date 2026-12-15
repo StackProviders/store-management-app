@@ -2884,5 +2884,6 @@
   "roleLowStockAlerts": "স্টক কমার নোটিফিকেশন",
   "roleLowStockAlertsHelp": "কোনো পণ্যের স্টক সীমায় নামলে জানবে। মালিক সবসময় জানেন।",
   "lowStockDelayTitle": "স্টক কমলে কতক্ষণ পরে জানাবে",
-  "buyShortItems": "ক্রয় করুন ({count}টি পণ্য)"
+  "buyShortItems": "ক্রয় করুন ({count}টি পণ্য)",
+  "loginTagline": "আপনার দোকানের সব হিসাব এক জায়গায়"
 }

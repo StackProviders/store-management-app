@@ -10026,4 +10026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String buyShortItems(String count) {
     return 'Buy these items ($count)';
   }
+
+  @override
+  String get loginTagline => 'Your whole shop in one place';
 }

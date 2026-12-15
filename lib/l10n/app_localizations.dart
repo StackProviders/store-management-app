@@ -16621,6 +16621,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy these items ({count})'**
   String buyShortItems(String count);
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole shop in one place'**
+  String get loginTagline;
 }
 
 class _AppLocalizationsDelegate

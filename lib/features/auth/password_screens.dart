@@ -12,6 +12,7 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
+import 'auth_page.dart';
 import 'phone_prompts.dart';
 
 // Password sign-in (round ত): the password page after a number or email that
@@ -70,50 +71,6 @@ class _PasswordFieldState extends State<PasswordField> {
       ),
     );
   }
-}
-
-/// The shared look of these pages: an icon, a title, a line under it, then the form.
-class _PasswordPage extends StatelessWidget {
-  const _PasswordPage({required this.icon, required this.title, required this.body, required this.form, required this.children, this.appBar = true});
-
-  final IconData icon;
-  final String title;
-  final Widget body;
-  final GlobalKey<FormState> form;
-  final List<Widget> children;
-  final bool appBar;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: appBar ? AppBar() : null,
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Insets.xl),
-                child: AutofillGroup(
-                  child: Form(
-                    key: form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(alignment: Alignment.centerLeft, child: FadeSlideIn(child: IconTile(icon, size: 64, radius: 22))),
-                        const SizedBox(height: Insets.xl),
-                        Text(title, style: context.text.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: Insets.sm),
-                        DefaultTextStyle.merge(style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant), child: body),
-                        const SizedBox(height: Insets.xl),
-                        ...children,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 }
 
 /// "My Store কোড পাঠানো হয়েছে 01712345678-এ" style line: the text, then who in bold.
@@ -188,12 +145,12 @@ class _PasswordSignInScreenState extends ConsumerState<PasswordSignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _PasswordPage(
-      icon: AppIcons.lockKey,
+    return AuthPage(
+      autofill: true,
       title: l10n.enterPasswordTitle,
       body: Text(widget.phone ?? widget.email ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
       form: _form,
-      children: [
+      card: [
         PasswordField(
           key: const ValueKey('password-field'),
           controller: _password,
@@ -208,7 +165,8 @@ class _PasswordSignInScreenState extends ConsumerState<PasswordSignInScreen> {
         ],
         const SizedBox(height: Insets.lg),
         GradientButton(onPressed: _busy ? null : _signIn, loading: _busy, icon: AppIcons.arrowForward, label: l10n.signInButton),
-        const SizedBox(height: Insets.md),
+      ],
+      below: [
         TextButton(onPressed: _busy ? null : _useCode, child: Text(l10n.useCodeInstead)),
         TextButton(onPressed: _busy ? null : _forgot, child: Text(l10n.forgotPassword)),
       ],
@@ -266,12 +224,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _PasswordPage(
-      icon: widget.phone != null ? AppIcons.sms : AppIcons.mailRead,
+    return AuthPage(
+      autofill: true,
       title: l10n.resetPasswordTitle,
       body: _toWho(context, phone: widget.phone, email: widget.email),
       form: _form,
-      children: [
+      card: [
         AppTextField(
           key: const ValueKey('reset-code'),
           controller: _code,
@@ -292,7 +250,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         ),
         const SizedBox(height: Insets.lg),
         GradientButton(onPressed: _busy ? null : _save, loading: _busy, icon: AppIcons.lockKey, label: l10n.resetAndSignIn),
-        const SizedBox(height: Insets.md),
+      ],
+      below: [
         TextButton(onPressed: _busy ? null : _resend, child: Text(l10n.resendCode)),
       ],
     );
@@ -345,13 +304,13 @@ class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _PasswordPage(
+    return AuthPage(
+      autofill: true,
       appBar: widget.fromAccount,
-      icon: AppIcons.password,
       title: _changing ? l10n.changePasswordTitle : l10n.setPasswordTitle,
       body: Text(_changing ? l10n.changePasswordBody : l10n.setPasswordBody),
       form: _form,
-      children: [
+      card: [
         if (_changing) ...[
           PasswordField(
             key: const ValueKey('current-password'),
@@ -372,10 +331,9 @@ class _SetPasswordScreenState extends ConsumerState<SetPasswordScreen> {
         ),
         const SizedBox(height: Insets.lg),
         GradientButton(onPressed: _busy ? null : _save, loading: _busy, icon: AppIcons.lockKey, label: l10n.save),
-        if (!widget.fromAccount) ...[
-          const SizedBox(height: Insets.md),
-          TextButton(onPressed: _busy ? null : ref.read(sessionProvider.notifier).skipPasswordPrompt, child: Text(l10n.setPasswordLater)),
-        ],
+      ],
+      below: [
+        if (!widget.fromAccount) TextButton(onPressed: _busy ? null : ref.read(sessionProvider.notifier).skipPasswordPrompt, child: Text(l10n.setPasswordLater)),
       ],
     );
   }
