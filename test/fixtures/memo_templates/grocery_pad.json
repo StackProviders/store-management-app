@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "key": "grocery_pad",
+  "name": {
+    "bn": "মুদি মেমো প্যাড",
+    "en": "Grocery memo pad"
+  },
+  "description": {
+    "bn": "টাকা-পয়সার ঘর আর মোট= জমা= বাকী=, খাতার মতো",
+    "en": "Taka and paisa columns and total = paid = due, like the ledger"
+  },
+  "ink": "#2E6B30",
+  "frame": "single",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "pad"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "grid",
+      "paisa": true
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

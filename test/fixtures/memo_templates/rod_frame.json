@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "key": "rod_frame",
+  "name": {
+    "bn": "রড-সিমেন্ট মেমো প্যাড",
+    "en": "Rod & cement memo pad"
+  },
+  "description": {
+    "bn": "দুই দাগের ফ্রেমে ছাপা মেমো প্যাডের মতো, টাকা-পয়সার ঘর",
+    "en": "Like a printed memo pad in a double frame, with taka and paisa columns"
+  },
+  "ink": "#23395B",
+  "frame": "double",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "center"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "grid",
+      "paisa": true
+    },
+    {
+      "type": "summary",
+      "totals": "equals"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

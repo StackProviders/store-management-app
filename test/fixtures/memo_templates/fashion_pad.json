@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "key": "fashion_pad",
+  "name": {
+    "bn": "ফ্যাশন মেমো প্যাড",
+    "en": "Fashion memo pad"
+  },
+  "description": {
+    "bn": "দুই দাগের ফ্রেম, গোল লোগো, সাইজ-রং লাইনের নিচে",
+    "en": "Double frame and a round logo; size and colour under each line"
+  },
+  "ink": "#8E1F4F",
+  "frame": "double",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "pad"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "dotted"
+    },
+    {
+      "type": "items",
+      "style": "grid"
+    },
+    {
+      "type": "summary"
+    },
+    {
+      "type": "signatures"
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

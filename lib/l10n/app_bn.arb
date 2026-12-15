@@ -2833,7 +2833,6 @@
   "memoInkHelp": "গাঢ় রং সাদা-কালো প্রিন্টারেও ভালো ছাপা হয়।",
   "memoHeaderSection": "মেমোর মাথা",
   "memoHeaderHelp": "পণ্যের তালিকার উপরে যা ছাপা হয়। কোনো ঘর খালি রাখলে সেখানে কিছু ছাপা হয় না।",
-  "memoClassicHeaderNote": "ক্লাসিক নকশায় শুধু প্রথম নম্বর আর ঠিকানা ছাপা হয়।",
   "memoTopLine": "নামের উপরের লাইন",
   "memoTopLineHint": "যেমন: বিসমিল্লাহির রাহমানির রাহিম",
   "memoProprietor": "প্রোপ্রাইটর (প্রোঃ)",
@@ -2861,7 +2860,6 @@
   "adminTemplateDefaultHelp": "প্রতিটা ধরনের একটাই থাকে; এখানে টিক দিলে আগেরটা থেকে সরে আসবে। চালু দোকানের নকশা বদলায় না।",
   "adminTemplateHide": "দোকানগুলো থেকে লুকান",
   "adminTemplateHideHelp": "আর কেউ বাছতে পারবে না; যারা এখন ব্যবহার করছে তাদেরটা থাকবে।",
-  "adminTemplateClassicNote": "ক্লাসিকে সব দোকান সবসময় ফিরতে পারে।",
   "adminTemplateFile": "টেমপ্লেট ফাইল",
   "adminTemplateFileHelp": "ফাইলের লেখা এখানে পেস্ট করুন। ফরম্যাট: সার্ভারের docs/mobile-api/INVOICE_TEMPLATES.md।",
   "adminTemplatePaste": "পেস্ট করুন",
@@ -2874,5 +2872,13 @@
   "keyboardShortcuts": "কীবোর্ড শর্টকাট",
   "shortcutSave": "সেভ (পাতার মূল বাটন)",
   "shortcutBack": "পাতা থেকে পেছনে",
-  "shortcutHelp": "এই তালিকা"
+  "shortcutHelp": "এই তালিকা",
+  "memoLogoSection": "লোগো",
+  "memoLogoHelp": "প্রতিটা মেমোয় দোকানের লোগো। এখানে বদলালে দোকানের লোগোও বদলায়।",
+  "memoShowLogo": "মেমোয় লোগো দেখান",
+  "memoLogoPosition": "লোগোর জায়গা",
+  "memoLogoLeft": "বাঁয়ে",
+  "memoLogoCenter": "নামের উপরে",
+  "memoLogoRight": "ডানে",
+  "memoLivePreviewHint": "নমুনা বিক্রি, আপনার এখনকার সেটিং দিয়ে। চাপ দিলে বড় করে দেখাবে।"
 }

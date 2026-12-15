@@ -101,15 +101,27 @@ class _Tm {
   final double k;
   final PdfColor ink;
 
-  PdfColor get tint => _fade(ink, 0.08);
-  double get body => 8.5 * k;
-  double get small => 7.5 * k;
-  double get micro => 6.5 * k;
-  double get gap => 7 * k;
-  double get icon => 8.5 * k;
-  double get qr => 48 * k;
-  double get logo => 44 * k;
-  pw.EdgeInsets get cell => pw.EdgeInsets.symmetric(horizontal: 4 * k, vertical: 3 * k);
+  PdfColor get tint => _fade(ink, 0.1);
+  double get body => 9 * k;
+  double get small => 8 * k;
+  double get micro => 7 * k;
+  double get gap => 8 * k;
+  double get icon => 9 * k;
+  double get qr => 50 * k;
+  double get logo => 46 * k;
+  pw.EdgeInsets get cell => pw.EdgeInsets.symmetric(horizontal: 4.5 * k, vertical: 4 * k);
+
+  /// Grey for second lines (serials, notes): dark enough to read on a phone
+  /// and on a cheap printer, unlike the app's lighter grey.
+  PdfColor get muted => const PdfColor.fromInt(0xFF4B5563);
+
+  /// The shop's name at [size], smaller when it would not fit on one line
+  /// in [room] points (A5; serif letters average a little over half an em).
+  double nameSize(String name, double size, double room) {
+    final chars = name.trim().length;
+    if (chars == 0) return size * k;
+    return (room / (chars * 0.56)).clamp(13.0, size) * k;
+  }
 }
 
 /// A memo drawn from [template]. [fit] makes one page as tall as the memo
@@ -183,14 +195,14 @@ pw.Page _memo(
             padding: pw.EdgeInsets.only(bottom: t.gap),
             child: pw.Row(children: [
               pw.Expanded(child: kit.text(v.storeName, size: t.small, bold: true, color: t.ink)),
-              kit.text('${v.title} · ${v.reference}', size: t.small, color: PdfInk.muted),
+              kit.text('${v.title} · ${v.reference}', size: t.small, color: t.muted),
             ]),
           ),
     // Only a memo that ran over a page says which page this is.
     footer: (context) => context.pagesCount == 1
         ? pw.SizedBox()
         : kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)),
-            size: t.micro, color: PdfInk.muted, align: pw.TextAlign.right),
+            size: t.micro, color: t.muted, align: pw.TextAlign.right),
     build: (context) => body,
   );
 }
@@ -235,13 +247,14 @@ List<pw.Widget> _memoBody(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, _T
 /// The payment status behind the page, in outline only.
 pw.Widget _watermark(PdfKit kit, _InvoiceView v, _Tm t) {
   final (label, color) = v.status;
-  final faded = _fade(color, 0.3);
+  // Light enough that the totals under it read clearly.
+  final faded = _fade(color, 0.2);
   return pw.Transform.rotate(
     angle: 0.28,
     child: pw.Container(
-      padding: pw.EdgeInsets.symmetric(horizontal: 16 * t.k, vertical: 2 * t.k),
-      decoration: pw.BoxDecoration(border: pw.Border.all(color: faded, width: 1.6), borderRadius: pw.BorderRadius.circular(12 * t.k)),
-      child: kit.text(v.caps(label), size: 46 * t.k, serif: true, stroke: 1.1, color: faded),
+      padding: pw.EdgeInsets.symmetric(horizontal: 14 * t.k, vertical: 1 * t.k),
+      decoration: pw.BoxDecoration(border: pw.Border.all(color: faded, width: 1.3), borderRadius: pw.BorderRadius.circular(10 * t.k)),
+      child: kit.text(v.caps(label), size: 38 * t.k, serif: true, stroke: 0.9, color: faded),
     ),
   );
 }
@@ -253,7 +266,7 @@ String? _warrantyText(_InvoiceView v, _Line line) {
   final label = line.warranty;
   if (label == null || label.trim().isEmpty) return null;
   final until = _warrantyUntil(v, line);
-  return until == null ? label : '$label · $until';
+  return until == null ? label : '$label ($until)';
 }
 
 String? _warrantyUntil(_InvoiceView v, _Line line) {
@@ -263,12 +276,17 @@ String? _warrantyUntil(_InvoiceView v, _Line line) {
   return currentL10n.pdfValidUntil(_dateOnly(date.add(Duration(days: days))));
 }
 
-/// Serial, warranty and custom fields of a line on one muted line.
-String _lineNote(_InvoiceView v, _Line line) => [
-      if (line.serials.isNotEmpty) '${currentL10n.pdfSerialNo} ${line.serials.join(', ')}',
-      ?_warrantyText(v, line),
-      ...line.extras,
-    ].join(' · ');
+/// Serials, warranty and custom fields of a line, one kind to a line, so a
+/// long IMEI does not run into the warranty.
+List<String> _lineNotes(_InvoiceView v, _Line line) {
+  final l10n = currentL10n;
+  final warranty = _warrantyText(v, line);
+  return [
+    if (line.serials.isNotEmpty) '${l10n.pdfSerialNo}: ${line.serials.join(', ')}',
+    if (warranty != null) '${l10n.warranty}: $warranty',
+    if (line.extras.isNotEmpty) line.extras.join(' · '),
+  ];
+}
 
 /// The blocks a template is made of (docs/mobile-api/INVOICE_TEMPLATES.md).
 class _Blocks {
@@ -297,7 +315,7 @@ class _Blocks {
     return pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
       pw.BarcodeWidget(barcode: pw.Barcode.qrCode(), data: url, width: t.qr, height: t.qr),
       pw.SizedBox(width: 5 * t.k),
-      pw.SizedBox(width: 62 * t.k, child: kit.text(l10n.pdfScanToCheck, size: t.micro, color: PdfInk.muted)),
+      pw.SizedBox(width: 62 * t.k, child: kit.text(l10n.pdfScanToCheck, size: t.micro, color: t.muted)),
     ]);
   }
 
@@ -323,6 +341,18 @@ class _Blocks {
     );
   }
 
+  MemoLogoPosition get _logoAt => s.logoPosition;
+
+  /// [name] with [logo] where the owner put it: before it, above it, or after.
+  pw.Widget _withLogo(pw.Widget? logo, pw.Widget name, {double gap = 8, pw.CrossAxisAlignment above = pw.CrossAxisAlignment.center}) {
+    if (logo == null) return name;
+    return switch (_logoAt) {
+      MemoLogoPosition.left => pw.Row(children: [logo, pw.SizedBox(width: gap * t.k), pw.Expanded(child: name)]),
+      MemoLogoPosition.right => pw.Row(children: [pw.Expanded(child: name), pw.SizedBox(width: gap * t.k), logo]),
+      MemoLogoPosition.center => pw.Column(crossAxisAlignment: above, children: [logo, pw.SizedBox(height: 3 * t.k), name]),
+    };
+  }
+
   pw.Widget _rule({double width = 0.7}) => pw.Container(height: width, color: t.ink);
 
   pw.Widget _doubleRule() => pw.Column(children: [
@@ -344,8 +374,9 @@ class _Blocks {
         ],
       ];
 
-  pw.Widget _name(double size, {pw.TextAlign align = pw.TextAlign.center}) =>
-      kit.text(v.storeName, size: size * t.k, serif: true, color: t.ink, align: align);
+  /// The shop's name, on one line: smaller when long ([room]: its width on A5).
+  pw.Widget _name(double size, double room, {pw.TextAlign align = pw.TextAlign.center}) =>
+      kit.text(v.storeName, size: t.nameSize(v.storeName, size, room), serif: true, color: t.ink, align: align);
 
   /// The store's numbers (once each, with the services they take) and links.
   List<pw.Widget> _contacts() {
@@ -366,15 +397,16 @@ class _Blocks {
           if (iconsOn && phone.bkash) ...[gap, png(icons.bkash)],
           if (iconsOn && phone.nagad) ...[gap, png(icons.nagad)],
         ]),
+      // A long link breaks onto a second line rather than off the page.
       if (page.isNotEmpty)
         item([
           if (iconsOn) ...[svg(_brandSvg(icons.facebook, '#0866FF')), gap],
-          kit.text(iconsOn ? '/$page' : 'facebook.com/$page', size: t.small),
+          pw.Flexible(child: kit.text(iconsOn ? '/$page' : 'facebook.com/$page', size: t.small)),
         ]),
       if (s.website.trim().isNotEmpty)
         item([
           if (iconsOn) ...[svg(_lineSvg(_globeIcon, t.ink)), gap],
-          kit.text(_bareUrl(s.website), size: t.small),
+          pw.Flexible(child: kit.text(_bareUrl(s.website), size: t.small)),
         ]),
     ];
   }
@@ -404,14 +436,27 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        pw.SizedBox(width: side, child: pw.Align(alignment: pw.Alignment.centerLeft, child: _framedLogo(round: true))),
+        // The logo in the left column, or the right one (the numbers then
+        // move left), or above the name in the middle.
+        pw.SizedBox(
+          width: side,
+          child: _logoAt == MemoLogoPosition.right
+              ? _contactsColumn()
+              : pw.Align(alignment: pw.Alignment.centerLeft, child: _logoAt == MemoLogoPosition.left ? _framedLogo(round: true) : null),
+        ),
         pw.Expanded(
           child: pw.Column(children: [
-            _name(21),
+            if (_logoAt == MemoLogoPosition.center && logo != null) ...[_framedLogo(round: true)!, pw.SizedBox(height: 3 * t.k)],
+            _name(23, 174),
             if (_proprietor.isNotEmpty) kit.text('— ${l10n.pdfProprietor(_proprietor)} —', size: t.small, color: t.ink, align: pw.TextAlign.center),
           ]),
         ),
-        pw.SizedBox(width: side, child: _contactsColumn()),
+        pw.SizedBox(
+          width: side,
+          child: _logoAt == MemoLogoPosition.right
+              ? pw.Align(alignment: pw.Alignment.centerRight, child: _framedLogo(round: true))
+              : _contactsColumn(),
+        ),
       ]),
       if (band.isNotEmpty) ...[
         pw.SizedBox(height: 5 * t.k),
@@ -427,21 +472,24 @@ class _Blocks {
     pw.Widget meta(String label, String value, {bool bold = false}) => pw.Padding(
           padding: pw.EdgeInsets.only(top: 1.5 * t.k),
           child: pw.Row(children: [
-            kit.text(label, size: t.small, color: PdfInk.muted),
+            kit.text(label, size: t.small, color: t.muted),
             pw.Expanded(child: kit.text(value, size: t.small, bold: bold, align: pw.TextAlign.right)),
           ]),
         );
     return [
       ..._topLine(after: 7),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 8 * t.k)],
         pw.Expanded(
-          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            _name(18, align: pw.TextAlign.left),
-            if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
-            if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
-            if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: PdfInk.muted),
-          ]),
+          child: _withLogo(
+            framed,
+            above: pw.CrossAxisAlignment.start,
+            pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 222 : 168, align: pw.TextAlign.left),
+              if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
+              if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
+              if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
+            ]),
+          ),
         ),
         pw.SizedBox(width: 10 * t.k),
         pw.SizedBox(
@@ -470,16 +518,18 @@ class _Blocks {
       _doubleRule(),
       pw.SizedBox(height: 5 * t.k),
       pw.Row(mainAxisAlignment: pw.MainAxisAlignment.center, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 10 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 10 * t.k)],
         pw.Flexible(
           child: pw.Column(children: [
-            _name(22),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(23, logo == null || _logoAt == MemoLogoPosition.center ? 360 : 300),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink, align: pw.TextAlign.center),
           ]),
         ),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 10 * t.k), framed],
       ]),
       if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small, color: t.ink, align: pw.TextAlign.center),
-      if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: PdfInk.muted, align: pw.TextAlign.center),
+      if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted, align: pw.TextAlign.center),
       pw.SizedBox(height: 3 * t.k),
       pw.Center(child: _contactsWrap(align: pw.WrapAlignment.center)),
       pw.SizedBox(height: 5 * t.k),
@@ -494,16 +544,18 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 8 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 8 * t.k)],
         pw.Expanded(
           child: pw.Column(children: [
-            _name(23),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(25, logo == null || _logoAt == MemoLogoPosition.center ? 320 : 266),
             if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.body, color: t.ink, align: pw.TextAlign.center),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, align: pw.TextAlign.center),
             pw.SizedBox(height: 3 * t.k),
             pw.Center(child: _contactsWrap(align: pw.WrapAlignment.center)),
           ]),
         ),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 8 * t.k), framed],
         pw.SizedBox(width: 8 * t.k),
         pw.Container(
           padding: pw.EdgeInsets.symmetric(horizontal: 3 * t.k, vertical: 8 * t.k),
@@ -524,17 +576,19 @@ class _Blocks {
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        if (framed != null) ...[framed, pw.SizedBox(width: 7 * t.k)],
+        if (framed != null && _logoAt == MemoLogoPosition.left) ...[framed, pw.SizedBox(width: 7 * t.k)],
         pw.Expanded(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            _name(17, align: pw.TextAlign.left),
+            if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
+            _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 250 : 206, align: pw.TextAlign.left),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
             if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
-            if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: PdfInk.muted),
+            if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
           ]),
         ),
         pw.SizedBox(width: 8 * t.k),
         _contactsColumn(align: pw.CrossAxisAlignment.end),
+        if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 7 * t.k), framed],
       ]),
       pw.SizedBox(height: 4 * t.k),
       _rule(width: 1),
@@ -659,7 +713,7 @@ class _Blocks {
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.Expanded(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            kit.text(v.partyLabel, size: t.small, color: PdfInk.muted),
+            kit.text(v.partyLabel, size: t.small, color: t.muted),
             kit.text(v.partyName, size: t.body + 1, bold: true),
             if (phone != null || address != null) kit.text([?phone, ?address].join(' · '), size: t.small),
             for (final line in v.partyLines) kit.text(line, size: t.small),
@@ -681,7 +735,7 @@ class _Blocks {
     final details = [?_phone, ?_address].join(' · ');
     return [
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        kit.text('${v.partyLabel}: ', size: t.body, color: PdfInk.muted),
+        kit.text('${v.partyLabel}: ', size: t.body, color: t.muted),
         pw.Expanded(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             kit.text(details.isEmpty ? v.partyName : '${v.partyName} · $details', size: t.body),
@@ -703,13 +757,11 @@ class _Blocks {
   pw.Widget _cellText(String text, {double? size, bool bold = false, pw.TextAlign align = pw.TextAlign.left}) =>
       kit.text(text, size: size ?? t.small, bold: bold, align: align);
 
-  pw.Widget _nameAndNote(_Line line) {
-    final note = _lineNote(v, line);
-    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      kit.text(line.name, size: t.body),
-      if (note.isNotEmpty) kit.text(note, size: t.micro, color: PdfInk.muted),
-    ]);
-  }
+  pw.Widget _nameAndNote(_Line line) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        kit.text(line.name, size: t.body),
+        for (final note in _lineNotes(v, line))
+          pw.Padding(padding: pw.EdgeInsets.only(top: 1.2 * t.k), child: kit.text(note, size: t.micro, color: t.muted)),
+      ]);
 
   List<pw.Widget> items(MemoBlock block) => [
         switch (block.style) {
@@ -730,12 +782,12 @@ class _Blocks {
       border: pw.TableBorder.all(color: t.ink, width: 0.6),
       defaultVerticalAlignment: tintRate ? pw.TableCellVerticalAlignment.full : pw.TableCellVerticalAlignment.top,
       columnWidths: {
-        0: pw.FixedColumnWidth(20 * t.k),
+        0: pw.FixedColumnWidth(26 * t.k),
         1: const pw.FlexColumnWidth(),
-        2: pw.FixedColumnWidth(42 * t.k),
-        3: pw.FixedColumnWidth(46 * t.k),
-        4: pw.FixedColumnWidth((paisa ? 50 : 58) * t.k),
-        if (paisa) 5: pw.FixedColumnWidth(18 * t.k),
+        2: pw.FixedColumnWidth(44 * t.k),
+        3: pw.FixedColumnWidth(48 * t.k),
+        4: pw.FixedColumnWidth((paisa ? 54 : 62) * t.k),
+        if (paisa) 5: pw.FixedColumnWidth(24 * t.k),
       },
       children: [
         pw.TableRow(
@@ -802,12 +854,12 @@ class _Blocks {
                 _cell(_cellText(formatNumber(i + 1))),
                 _cell(pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                   kit.text(line.name, size: t.body, bold: true),
-                  for (final serial in line.serials) kit.text('${l10n.pdfSerialNo} $serial', size: t.micro, color: PdfInk.muted),
-                  for (final extra in line.extras) kit.text(extra, size: t.micro, color: PdfInk.muted),
+                  for (final serial in line.serials) kit.text('${l10n.pdfSerialNo} $serial', size: t.micro, color: t.muted),
+                  for (final extra in line.extras) kit.text(extra, size: t.micro, color: t.muted),
                 ])),
                 _cell(pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
                   kit.text(line.warranty ?? '—', size: t.small),
-                  if (until != null) kit.text(until, size: t.micro, color: PdfInk.muted),
+                  if (until != null) kit.text(until, size: t.micro, color: t.muted),
                 ])),
                 _cell(_cellText(line.quantity, align: pw.TextAlign.right)),
                 _cell(_cellText(formatMoney(line.amount), align: pw.TextAlign.right)),
@@ -858,8 +910,9 @@ class _Blocks {
     final qr = block.qr ? _qr : null;
     final facts = [
       if (s.showAmountInWords) kit.text('${l10n.pdfInWords}: ${v.amountInWordsLine}', size: t.small),
-      if (s.showTotalQuantity) kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity)}', size: t.small, color: PdfInk.muted),
-      if (v.notes != null) kit.text('${l10n.notes}: ${v.notes}', size: t.small, color: PdfInk.muted),
+      if (s.showTotalQuantity && v.totalQuantity != null)
+        kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity!)}', size: t.small, color: t.muted),
+      if (v.notes != null) kit.text('${l10n.notes}: ${v.notes}', size: t.small, color: t.muted),
     ];
     return [
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -924,7 +977,8 @@ class _Blocks {
       if (v.tax > 0) row(l10n.tax, formatMoney(v.tax)),
       row(l10n.pdfGrandTotal, formatMoney(v.total), strong: true),
       row(v.paidLabel, formatMoney(v.paid)),
-      row(l10n.due, formatMoney(v.due)),
+      // Paid in full: no "due = ৳0" line (the owner, 2026-12-15).
+      if (v.due > 0) row(l10n.due, formatMoney(v.due)),
     ]);
   }
 
@@ -965,12 +1019,12 @@ class _Blocks {
             kit.text(l10n.pdfWarrantyCard, size: 10.5 * t.k, serif: true, color: t.ink),
             pw.SizedBox(width: 8 * t.k),
             pw.Expanded(child: kit.text('${l10n.pdfInvoiceNo} ${v.reference} · ${_dateOnly(v.date)}', size: t.small)),
-            kit.text(l10n.pdfCutAndKeep, size: t.micro, color: PdfInk.muted),
+            kit.text(l10n.pdfCutAndKeep, size: t.micro, color: t.muted),
           ]),
           pw.SizedBox(height: 2 * t.k),
           for (final line in _covered)
             kit.text([line.name, if (line.serials.isNotEmpty) line.serials.join(', '), _warrantyText(v, line)!].join(' · '), size: t.small),
-          if (terms.isNotEmpty) ...[pw.SizedBox(height: 2 * t.k), kit.text(terms, size: t.micro, color: PdfInk.muted)],
+          if (terms.isNotEmpty) ...[pw.SizedBox(height: 2 * t.k), kit.text(terms, size: t.micro, color: t.muted)],
         ]),
       ),
     ];

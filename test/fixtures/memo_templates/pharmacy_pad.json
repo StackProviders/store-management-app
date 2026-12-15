@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "key": "pharmacy_pad",
+  "name": {
+    "bn": "ফার্মেসি মেমো",
+    "en": "Pharmacy memo"
+  },
+  "description": {
+    "bn": "হালকা ফ্রেম, বাঁয়ে দোকান ডানে নম্বর, ক্রেতা এক লাইনে, সইয়ের মাঝে QR",
+    "en": "A light frame, shop left and numbers right, the customer on one line, the QR between signatures"
+  },
+  "ink": "#0B6E4F",
+  "frame": "single",
+  "blocks": [
+    {
+      "type": "header",
+      "style": "split"
+    },
+    {
+      "type": "memo_line"
+    },
+    {
+      "type": "customer",
+      "style": "inline"
+    },
+    {
+      "type": "items",
+      "style": "rules"
+    },
+    {
+      "type": "summary",
+      "qr": "none"
+    },
+    {
+      "type": "signatures",
+      "qr": true
+    },
+    {
+      "type": "notes"
+    }
+  ]
+}

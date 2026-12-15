@@ -187,12 +187,13 @@ Future<void> _until(WidgetTester tester, bool Function() done) async {
 }
 
 void main() {
-  // The PDF fonts are loaded once and kept: load them here, on the real
-  // clock, not inside the first test's fake one, where a later test would
-  // wait on them forever.
+  // The PDF fonts and the memo's logos are loaded once and kept: load them
+  // here, on the real clock, not inside the first test's fake one, where a
+  // later test would wait on them forever.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await PdfKit.load();
+    await loadMemoAssets();
   });
 
   group('ESC/POS', () {

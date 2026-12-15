@@ -25,7 +25,7 @@ final _out = Platform.environment['PDF_OUT'];
 /// builtin), copied: the app gets them from the store context.
 MemoTemplate _template(String key) =>
     MemoTemplate.tryParse(jsonDecode(File('test/fixtures/memo_templates/$key.json').readAsStringSync()))!;
-const _templateKeys = ['memo_pad', 'warranty', 'showroom', 'rod_pad', 'boutique', 'compact'];
+const _templateKeys = ['memo_pad', 'warranty', 'showroom', 'rod_pad', 'rod_bill', 'rod_frame', 'boutique', 'fashion_pad', 'compact', 'grocery_pad', 'pharmacy_pad'];
 
 int _pages(Uint8List pdf) => RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(pdf)).length;
 
@@ -154,6 +154,15 @@ void main() {
     });
   });
 
+  test('the total quantity only adds up lines in one unit', () {
+    Map<String, Object?> line(num quantity, [String? unit]) => {'quantity': quantity, 'unit': ?unit};
+    expect(invoiceTotalQuantity({'items': [line(2), line(1.5)]}), 3.5);
+    expect(invoiceTotalQuantity({'items': [line(25, 'kg'), line(2, ' kg ')]}), 27);
+    expect(invoiceTotalQuantity({'items': [line(500, 'kg'), line(100, 'bags')]}), isNull);
+    expect(invoiceTotalQuantity({'items': [line(1, 'pcs'), line(2)]}), isNull);
+    expect(invoiceTotalQuantity({'items': <Object?>[]}), 0);
+  });
+
   group('memo template files', () {
     test('the six built-in designs read', () {
       for (final key in _templateKeys) {
@@ -227,10 +236,27 @@ void main() {
       }
     });
 
-    testWidgets('an English invoice with Latin names is all vector text', (tester) async {
+    testWidgets('an English receipt with Latin names is all vector text', (tester) async {
+      // Sheet memos draw their serif headings as pictures (memo templates);
+      // a roll receipt has none, so Latin text stays text.
       _useLanguage('en');
-      final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a4), 'invoice_a4_en');
+      final pdf = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.roll80), 'invoice_roll80_en_vector');
       expect(_images(pdf), 0);
+    });
+
+    testWidgets('a sheet memo without a design prints with the memo pad (no classic)', (tester) async {
+      _useLanguage('en');
+      final none = await _build(tester, () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a5), 'invoice_a5_fallback');
+      final memoPad = await _build(
+        tester,
+        () => buildInvoicePdf(_invoice(), format: InvoiceFormat.a5, template: _template('memo_pad')),
+        'invoice_a5_memo_pad',
+      );
+      expect(none.length, memoPad.length);
+      // The app's copy of the memo pad is the server's file.
+      expect(fallbackMemoTemplate.key, 'memo_pad');
+      expect(jsonEncode(jsonDecode(File('test/fixtures/memo_templates/memo_pad.json').readAsStringSync())),
+          jsonEncode(jsonDecode(File('lib/core/pdf/fallback_template.dart').readAsStringSync().split("r'''")[1].split("'''")[0])));
     });
 
     testWidgets('every paper renders, in both languages', (tester) async {
@@ -381,7 +407,8 @@ void main() {
         template: 'memo_pad',
         showContactIcons: false,
         phones: [InvoicePhone('01711-223344', whatsapp: true, bkash: true)],
-        facebook: 'rahimelectronics',
+        facebook: 'https://www.facebook.com/rahimelectronics/',
+        website: 'rahim.com.bd',
       );
       final pdf = await _build(
         tester,
