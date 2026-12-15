@@ -119,6 +119,7 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       MenuEntry(l10n.leaves, AppIcons.leave, s.violet, '/leaves', resource: 'staff', module: 'salary'),
     ]),
     MenuGroup(l10n.groupSettings, settings: true, [
+      MenuEntry(l10n.whatYouCanDo, AppIcons.idea, s.warning, '/what-you-can-do', hint: l10n.whatYouCanDoHint),
       MenuEntry(
         l10n.storeSettings,
         AppIcons.store,

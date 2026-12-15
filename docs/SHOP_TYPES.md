@@ -53,7 +53,16 @@ of shop its main store is.
 Today's sales with the cash that came in and what went on credit (staff: only
 their own), then six tiles: মাল কেনা, বাকির খাতা, স্টক, the type's two, আরও.
 A type tile whose page is not built yet is filled from মেমো, খরচ, হিসাব, ফেরত.
-Then the latest memos. Charts and the month's figures are in Reports (হিসাব).
+Under the tiles the day's work, each card as short as it can be (NEXT_TASKS ২১):
+the drawer, what is expiring or running out, the new shop's steps still to do,
+one line for all branches. Then the latest memos. A trial is one quiet line at
+the bottom until its last week, when it moves to the top. Charts and the
+month's figures are in Reports (হিসাব).
+
+More features lists the modules by the work they are for (`ModuleGroup`), with
+a search box. A new module also needs its page and the names people type for it
+in `_modulePages` (`lib/app/features.dart`): the search and "কী কী করা যায়" list
+it from there.
 
 ## Roles
 

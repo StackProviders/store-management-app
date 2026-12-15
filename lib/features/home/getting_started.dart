@@ -89,8 +89,9 @@ class _ChecklistHidden extends Notifier<Set<String>> {
   }
 }
 
-/// Five steps, ticked as they get done; gone once all are, or when closed.
-/// The owner's (who may change the store).
+/// A new shop's five first steps: only the ones still to do, so the card
+/// shrinks as they get done; gone once all are, or when closed. The owner's
+/// (who may change the store).
 class SetupChecklistCard extends ConsumerWidget {
   const SetupChecklistCard({super.key, required this.store});
   final StoreContext store;
@@ -109,14 +110,15 @@ class SetupChecklistCard extends ConsumerWidget {
       (done: printer, label: l10n.setupStepPrinter, icon: AppIcons.print, route: '/settings/printer'),
       (done: progress.boolean('creditSale'), label: l10n.setupStepCredit, icon: AppIcons.due, route: '/pos'),
     ];
-    final done = steps.where((step) => step.done).length;
-    if (done == steps.length) return const SizedBox.shrink();
+    final left = [for (final step in steps) if (!step.done) step];
+    if (left.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
+      padding: const EdgeInsets.only(top: Insets.lg),
       child: AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(l10n.setupChecklistTitle(formatNumber(done), formatNumber(steps.length)), style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
+            Expanded(child: Text(l10n.setupStepsLeft(formatNumber(left.length)), style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
+            Text(l10n.setupStepsDone(formatNumber(steps.length - left.length), formatNumber(steps.length)), style: context.text.bodySmall),
             IconButton(
               tooltip: l10n.close,
               visualDensity: VisualDensity.compact,
@@ -124,19 +126,14 @@ class SetupChecklistCard extends ConsumerWidget {
               onPressed: () => ref.read(_checklistHiddenProvider.notifier).hide(store.id),
             ),
           ]),
-          LinearProgressIndicator(value: done / steps.length),
-          const SizedBox(height: Insets.sm),
-          for (final step in steps)
+          for (final step in left)
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              leading: Icon(step.done ? AppIcons.checkCircle : step.icon, color: step.done ? context.status.success : null),
-              title: Text(
-                step.label,
-                style: TextStyle(fontWeight: FontWeight.w600, decoration: step.done ? TextDecoration.lineThrough : null, color: step.done ? context.palette.muted : null),
-              ),
-              trailing: step.done ? null : const Icon(AppIcons.chevronRight, size: 18),
-              onTap: step.done ? null : () => context.push(step.route),
+              leading: Icon(step.icon),
+              title: Text(step.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              trailing: const Icon(AppIcons.chevronRight, size: 18),
+              onTap: () => context.push(step.route),
             ),
         ]),
       ),

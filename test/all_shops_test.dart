@@ -1,6 +1,6 @@
 // Plan step 5ক: the main store's owner sees every shop of the group. Home
-// has an "All branches · today" card with the five totals and a line per
-// shop; it opens one page with a period's accounts per shop, the drawers,
+// has an "All branches · today" line with what they sold together; it opens
+// one page with a period's accounts per shop, the drawers,
 // low stock, stock value and customers' dues. A customer's page shows their
 // due in the other shops. Profit and stock value follow the cost rules (ছ২).
 import 'package:dio/dio.dart';
@@ -160,17 +160,14 @@ void main() {
   setUp(asked.clear);
 
   group('the Home card', () {
-    testWidgets("shows the owner today's totals and a line per shop, and opens the page", (tester) async {
+    testWidgets('is one line with what every shop sold today, and opens the page', (tester) async {
       await pumpRoutedApp(tester, routes: _routes(), store: demoStore(branch: _owner));
       expect(find.text('All branches · today'), findsOneWidget);
       // Today, as the shop's own day.
       expect(asked['totals']?['from'], asked['totals']?['to']);
-      expect(find.text('with due collected'), findsOneWidget);
-      expect(find.text('৳8,200'), findsOneWidget);
-      expect(find.text('New due'), findsOneWidget);
-      expect(find.text('Mirpur (MIR)'), findsOneWidget);
-      expect(find.text('Profit ৳900'), findsOneWidget);
-      expect(find.text('Profit -৳50'), findsOneWidget);
+      expect(find.text('৳8,000'), findsOneWidget);
+      // Shop by shop is for its own page (NEXT_TASKS ২১).
+      expect(find.text('Mirpur (MIR)'), findsNothing);
 
       await tester.tap(find.text('All branches · today'));
       await settleApp(tester);

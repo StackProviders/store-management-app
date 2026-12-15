@@ -35,6 +35,18 @@ String normalizeSearch(String text) {
 List<String> searchWords(String normalized) =>
     normalized.split(_separators).where((word) => word.isNotEmpty).toList();
 
+/// Whether every word of [query] is in [text], as typed or by its sound in
+/// the other script ("kisti" finds "কিস্তি"). For a short list of names; items
+/// have their own ranked search. An empty [query] matches everything.
+bool matchesText(String query, String text) {
+  final all = normalizeSearch(text);
+  final spellings = searchWords(all).map(romanize).toList();
+  return searchWords(normalizeSearch(query)).every((word) {
+    final sound = romanize(word);
+    return all.contains(word) || (sound.length >= 3 && spellings.any((spelling) => spelling.startsWith(sound)));
+  });
+}
+
 /// [normalized] with everything between words removed ("type-c" → "typec"),
 /// so a query typed without its spaces or dashes still matches.
 String compactSearch(String normalized) => normalized.replaceAll(_separators, '');

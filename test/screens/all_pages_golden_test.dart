@@ -89,6 +89,7 @@ final _sheets = <String, ({String page, bool cart, Future<void> Function(WidgetT
   ),
   'sheet_item_details': (page: '/items/new', cart: false, open: (tester) => tester.tap(_named('_MoreToggle'))),
   'sheet_customer': (page: '/pos', cart: false, open: (tester) => tester.tap(_named('_CustomerCard'))),
+  'sheet_search': (page: '/search', cart: false, open: (tester) => tester.enterText(find.byType(EditableText).first, 'kisti')),
   'sheet_memo_menu': (page: '/sales/:id', cart: false, open: (tester) => _tapIcon(tester, AppIcons.dotsVertical)),
   'sheet_memo_cancel': (
     page: '/sales/:id',

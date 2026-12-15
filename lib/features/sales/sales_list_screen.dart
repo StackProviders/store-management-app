@@ -110,19 +110,6 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
       ),
       body: Column(
         children: [
-          // The period is for browsing. While searching it is not applied, so
-          // it is not shown either: no control may claim to narrow results it
-          // is not narrowing.
-          if (!_searching)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-              child: PillSegments<DateRangePreset>(
-                expand: true,
-                segments: [(DateRangePreset.last30, l10n.rangeLast30Days), (DateRangePreset.all, l10n.rangeAllTime)],
-                selected: _range.preset,
-                onChanged: (preset) => _pickRange(preset == DateRangePreset.all ? DateRangeValue.all() : DateRangeValue.lastDays(30)),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
             child: SearchField(
@@ -134,6 +121,9 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
             ),
           ),
           FilterBar(children: [
+            // The period is for browsing. While searching it is not applied,
+            // so it is not shown either: no control may claim to narrow
+            // results it is not narrowing.
             if (!_searching) DateRangeChip(value: _range, onChanged: _pickRange),
             OptionFilterChip<String>(
               label: l10n.payment,

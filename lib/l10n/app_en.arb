@@ -384,9 +384,9 @@
   "legendSales": "Sales",
   "legendPurchases": "Purchases",
   "legendExpenses": "Expenses",
-  "searchHint": "Items, customers, invoices, serials…",
+  "searchHint": "Items, customers, memos, features…",
   "searchEverything": "Search everything",
-  "searchEverythingHelp": "Find items by name or barcode, customers and suppliers, and sales by invoice, customer, item or serial number.",
+  "searchEverythingHelp": "Find items by name or barcode, customers and suppliers, and sales by memo, customer, item or serial number. Type \"installments\" or \"memo settings\" to open that page.",
   "nothingMatches": "Nothing matches \"{query}\"",
   "@nothingMatches": {
     "placeholders": {
@@ -1697,7 +1697,7 @@
       }
     }
   },
-  "revenue": "Revenue",
+  "revenue": "Sales",
   "marginPercent": "{percent}% margin",
   "@marginPercent": {
     "placeholders": {
@@ -1706,8 +1706,8 @@
       }
     }
   },
-  "orders": "Orders",
-  "avgOrder": "Avg order",
+  "orders": "Memos",
+  "avgOrder": "Average memo",
   "itemsSold": "Items sold",
   "returnsCount": "{count, plural, =1{1 return} other{{count} returns}}",
   "@returnsCount": {
@@ -1718,8 +1718,8 @@
       }
     }
   },
-  "netRevenue": "Net revenue",
-  "trend": "Trend",
+  "netRevenue": "Sales after returns",
+  "trend": "Sales over time",
   "detailedReport": "Detailed report",
   "noMatchingRows": "Nothing matches that",
   "noDataYet": "Nothing in this period",
@@ -1741,7 +1741,7 @@
       }
     }
   },
-  "orderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "orderCount": "{count, plural, =1{1 memo} other{{count} memos}}",
   "@orderCount": {
     "placeholders": {
       "count": {
@@ -1764,7 +1764,7 @@
   "byPaymentMethod": "By payment method",
   "topProducts": "Top products",
   "topCustomers": "Top customers",
-  "productStats": "{quantity} sold · {orders} orders",
+  "productStats": "{quantity} sold · {orders} memos",
   "@productStats": {
     "placeholders": {
       "quantity": {
@@ -1777,7 +1777,7 @@
       }
     }
   },
-  "ordersCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "ordersCount": "{count, plural, =1{1 memo} other{{count} memos}}",
   "@ordersCount": {
     "placeholders": {
       "count": {
@@ -5158,8 +5158,6 @@
   "simpleMode": "Simple mode",
   "simpleModeOnHint": "Only selling, dues, buying stock, expenses and today's figures show on this phone.",
   "simpleModeOffHint": "Everything shows. Turn on to keep only the daily work.",
-  "setupChecklistTitle": "Get started: {done} of {total} done",
-  "@setupChecklistTitle": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
   "setupStepItems": "Add your products",
   "setupStepSale": "Make the first sale",
   "setupStepStaff": "Add a staff member",
@@ -5685,5 +5683,120 @@
   "pickUnitFirst": "Pick the first unit above",
   "@pickUnitFirst": {
     "description": "Beside the second unit's box on the item form while no first unit is picked"
+  },
+  "setupStepsLeft": "Steps left: {count}",
+  "@setupStepsLeft": {
+    "description": "Home's checklist of a new shop: how many of its first steps are left",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStepsDone": "{done} of {total}",
+  "@setupStepsDone": {
+    "description": "Beside setupStepsLeft: how many of the steps are done",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moduleGroupItems": "Items and stock",
+  "@moduleGroupItems": {
+    "description": "Heading in More features and What you can do"
+  },
+  "moduleGroupMoney": "Money and expenses",
+  "@moduleGroupMoney": {
+    "description": "Heading in More features and What you can do"
+  },
+  "moduleGroupTeam": "Team and bigger shops",
+  "@moduleGroupTeam": {
+    "description": "Heading in More features"
+  },
+  "findFeature": "Find a feature: installments, expiry…",
+  "@findFeature": {
+    "description": "Hint of the search box in More features and What you can do"
+  },
+  "noFeatureMatches": "No feature matches \"{query}\"",
+  "@noFeatureMatches": {
+    "description": "Nothing found in More features or What you can do",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "whatYouCanDo": "What you can do",
+  "@whatYouCanDo": {
+    "description": "A page that lists every feature in one line, and its row in More"
+  },
+  "whatYouCanDoHint": "Every feature in one line, one tap to open",
+  "@whatYouCanDoHint": {
+    "description": "Under whatYouCanDo in More"
+  },
+  "searchPages": "Pages and features",
+  "@searchPages": {
+    "description": "Heading in the search results for pages of the app that match"
+  },
+  "openFeature": "Open",
+  "@openFeature": {
+    "description": "Button on a feature of the What you can do page"
+  },
+  "turnOnFeature": "Turn on",
+  "@turnOnFeature": {
+    "description": "Button on a feature that is switched off: goes to its switch"
+  },
+  "featureOff": "Off",
+  "@featureOff": {
+    "description": "Beside a feature that is switched off, in the search results"
+  },
+  "featNewSale": "Make a memo, take the money, print or send it",
+  "featMemos": "Every memo: see, print, fix or cancel it",
+  "featSalesReturns": "A customer brings goods back: stock and money are put right",
+  "featPriceChecker": "Scan a barcode to see its price",
+  "featNewItem": "A name and a price will do; unit, photo and barcode can wait",
+  "featPresets": "Tick the goods your kind of shop sells and add them together",
+  "featStock": "How much of each item you have",
+  "featRestockTitle": "Running low",
+  "featRestock": "What is running out, and buying it from here",
+  "featPurchase": "Buying adds to stock; what you owe goes to the supplier",
+  "featPurchaseReturns": "Goods you send back to a supplier",
+  "featTransfers": "Goods from one branch to another",
+  "featCategories": "Sort your items into groups",
+  "featUnits": "Piece, box, kilo: make your own units",
+  "featPayments": "Take money from customers, pay suppliers",
+  "featExpenses": "Rent, bills, tea: where the money went",
+  "featCashClose": "Count the drawer at the end of the day",
+  "featReports": "How much you sold and made, and what sells most",
+  "featAllShops": "Every branch on one page",
+  "featKhata": "Who owes you, and whom you owe",
+  "featSms": "Tell customers about sales, dues and dates by SMS",
+  "featMemoSettings": "The memo's design, logo, language and paper size",
+  "featPrinter": "Pair a Bluetooth printer, print by itself after a sale",
+  "featMembers": "Let staff into the shop with their own number",
+  "featPlan": "What each plan has, and buying SMS",
+  "featPaddyTrucks": "Trucks to the mill, the mill's weight and the profit",
+  "featPaddyRates": "Today's buying and selling rates",
+  "featPaddyDayBook": "Maunds bought and sold each day",
+  "profitPer100": "{amount} taka in every 100",
+  "@profitPer100": {
+    "description": "Under Profit in Reports: how much of every 100 taka sold is profit",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stillToCollect": "Still to collect",
+  "@stillToCollect": {
+    "description": "Under Due in Reports"
+  },
+  "moreFigures": "More figures",
+  "@moreFigures": {
+    "description": "Opens the rest of the figures in Reports"
   }
 }

@@ -55,7 +55,7 @@ class ShopTypeDef {
 /// (the ones approved for later steps); the app lists only these.
 @immutable
 class ModuleDef {
-  const ModuleDef(this.id, this.icon, {this.planFeature, this.group = ModuleGroup.shop, this.onlyFor});
+  const ModuleDef(this.id, this.icon, this.group, {this.planFeature, this.onlyFor});
 
   final String id;
   final IconData icon;
@@ -129,9 +129,20 @@ class ModuleDef {
       };
 }
 
-/// Where More features lists a module: with the shop's own, or with the
-/// old app's extras at the bottom (plan answers খ৫, খ৬).
-enum ModuleGroup { shop, advanced }
+/// Where More features lists a module: by the work it is for (NEXT_TASKS ২১).
+enum ModuleGroup {
+  sales,
+  items,
+  money,
+  team;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        sales => l10n.sales,
+        items => l10n.moduleGroupItems,
+        money => l10n.moduleGroupMoney,
+        team => l10n.moduleGroupTeam,
+      };
+}
 
 abstract final class ShopCatalog {
   static const types = <ShopTypeDef>[
@@ -145,37 +156,36 @@ abstract final class ShopCatalog {
     ShopTypeDef(ShopTypeId.other, AppIcons.store, Color(0xFFB07A00), homeTiles: ['expense', 'report']),
   ];
 
-  /// Modules with pages in the app, in the order More features lists them.
+  /// Modules with pages in the app, in the order More features lists them:
+  /// group by group, what most shops use first.
   static const modules = <ModuleDef>[
-    ModuleDef('serial', AppIcons.barcode, planFeature: PlanFeature.serials),
-    ModuleDef('warranty', AppIcons.warranty, planFeature: PlanFeature.warranty),
-    ModuleDef('variants', AppIcons.layers, planFeature: PlanFeature.variants),
-    ModuleDef('photoSearch', AppIcons.photoSearch, planFeature: PlanFeature.visualSearch),
-    ModuleDef('mrp', AppIcons.priceTag, planFeature: PlanFeature.advancedPricing),
-    ModuleDef('wholesale', AppIcons.storefrontDuo, planFeature: PlanFeature.advancedPricing),
-    ModuleDef('dualUnit', AppIcons.units),
-    ModuleDef('shopLoan', AppIcons.bank, planFeature: PlanFeature.loans),
-    ModuleDef('salary', AppIcons.badge, planFeature: PlanFeature.staff),
-    ModuleDef('onlineStore', AppIcons.orders, planFeature: PlanFeature.onlineStore, group: ModuleGroup.advanced),
-    ModuleDef('apiKeys', AppIcons.key, planFeature: PlanFeature.apiKeys, group: ModuleGroup.advanced),
-    ModuleDef('customRoles', AppIcons.shield, planFeature: PlanFeature.customRoles, group: ModuleGroup.advanced),
-    // Plan step 5 (ঠ১–ঠ৭).
-    ModuleDef('batch', AppIcons.layers),
-    ModuleDef('expiry', AppIcons.timer),
-    ModuleDef('generic', AppIcons.pill),
-    ModuleDef('shelf', AppIcons.place),
-    ModuleDef('loose', AppIcons.scales),
-    ModuleDef('quickSale', AppIcons.bolt),
-    ModuleDef('dailyPrice', AppIcons.priceTag),
-    // Plan step 5 (ঠ৮–ঠ১৩).
-    ModuleDef('challan', AppIcons.transport),
-    ModuleDef('siteDue', AppIcons.place),
-    ModuleDef('emi', AppIcons.calendar),
-    ModuleDef('barcodeLabel', AppIcons.barcode),
+    ModuleDef('quickSale', AppIcons.bolt, ModuleGroup.sales),
+    ModuleDef('emi', AppIcons.calendar, ModuleGroup.sales),
+    ModuleDef('loose', AppIcons.scales, ModuleGroup.sales),
+    ModuleDef('warranty', AppIcons.warranty, ModuleGroup.sales, planFeature: PlanFeature.warranty),
+    ModuleDef('challan', AppIcons.transport, ModuleGroup.sales),
+    ModuleDef('siteDue', AppIcons.place, ModuleGroup.sales),
+    ModuleDef('onlineStore', AppIcons.orders, ModuleGroup.sales, planFeature: PlanFeature.onlineStore),
+    ModuleDef('dualUnit', AppIcons.units, ModuleGroup.items),
+    ModuleDef('expiry', AppIcons.timer, ModuleGroup.items),
+    ModuleDef('batch', AppIcons.layers, ModuleGroup.items),
+    ModuleDef('generic', AppIcons.pill, ModuleGroup.items),
+    ModuleDef('shelf', AppIcons.place, ModuleGroup.items),
+    ModuleDef('mrp', AppIcons.priceTag, ModuleGroup.items, planFeature: PlanFeature.advancedPricing),
+    ModuleDef('wholesale', AppIcons.storefrontDuo, ModuleGroup.items, planFeature: PlanFeature.advancedPricing),
+    ModuleDef('dailyPrice', AppIcons.priceTag, ModuleGroup.items),
+    ModuleDef('variants', AppIcons.layers, ModuleGroup.items, planFeature: PlanFeature.variants),
+    ModuleDef('serial', AppIcons.barcode, ModuleGroup.items, planFeature: PlanFeature.serials),
+    ModuleDef('barcodeLabel', AppIcons.barcode, ModuleGroup.items),
+    ModuleDef('photoSearch', AppIcons.photoSearch, ModuleGroup.items, planFeature: PlanFeature.visualSearch),
     // The paddy shop's extras (NEXT_TASKS ১৭): off until its owner switches one on.
-    ModuleDef('paddyRice', AppIcons.grains, onlyFor: ShopTypeId.paddy),
-    ModuleDef('paddyCommission', AppIcons.cash, onlyFor: ShopTypeId.paddy),
-    ModuleDef('paddyPercent', AppIcons.scales, onlyFor: ShopTypeId.paddy),
+    ModuleDef('paddyRice', AppIcons.grains, ModuleGroup.items, onlyFor: ShopTypeId.paddy),
+    ModuleDef('paddyPercent', AppIcons.scales, ModuleGroup.items, onlyFor: ShopTypeId.paddy),
+    ModuleDef('paddyCommission', AppIcons.cash, ModuleGroup.money, onlyFor: ShopTypeId.paddy),
+    ModuleDef('shopLoan', AppIcons.bank, ModuleGroup.money, planFeature: PlanFeature.loans),
+    ModuleDef('salary', AppIcons.badge, ModuleGroup.team, planFeature: PlanFeature.staff),
+    ModuleDef('customRoles', AppIcons.shield, ModuleGroup.team, planFeature: PlanFeature.customRoles),
+    ModuleDef('apiKeys', AppIcons.key, ModuleGroup.team, planFeature: PlanFeature.apiKeys),
   ];
 
   /// The modules a shop of [type] is offered, in More features' order.

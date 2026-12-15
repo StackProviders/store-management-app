@@ -172,7 +172,8 @@ See ARCHITECTURE.md §14.
 | **App-icon long-press** (`quick_actions`) | New sale · Scan & sell (or Price checker, as above) · Add expense |
 | **Swipe on list rows** | Parties: call / WhatsApp / collect. Sales: share invoice / collect due. Expenses: delete (undo). |
 | **Long-press on rows** | Context sheet: view, edit, share, duplicate (sale/purchase), delete |
-| **Search everywhere** (Home app bar) | One field across items (local), parties, invoices (server) with grouped results |
+| **Search everywhere** (Home app bar) | One field across the app's own pages and features (`appFeatures`, `lib/app/features.dart`; found by sound in either script), items (local), parties, invoices (server) with grouped results |
+| **What you can do** (`/what-you-can-do`: More → Settings, and the empty search) | Every feature in one line with "Open"; one that is off has "Turn on" for the owner |
 
 ## 5. Screen blueprints
 

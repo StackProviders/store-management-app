@@ -25,7 +25,7 @@ void setDateLanguage(String languageCode) {
     _dayShort = DateFormat('d MMM', locale);
     _month = DateFormat('MMM yyyy', locale);
     _dayTime = DateFormat('d MMM yyyy, h:mm a', locale);
-    _time = DateFormat('h:mm a', locale);
+    _time = DateFormat(code == 'bn' ? 'h:mm' : 'h:mm a', locale);
     _dateLanguage = code;
   } catch (_) {
     // Symbols not loaded: keep the previous formats.
@@ -34,7 +34,7 @@ void setDateLanguage(String languageCode) {
 
 /// A memo's own date formats while one is drawn in another language
 /// ([printLanguage]); null on the screens.
-typedef _DateFormats = ({DateFormat day, DateFormat dayShort, DateFormat dayTime, DateFormat time});
+typedef _DateFormats = ({DateFormat day, DateFormat dayShort, DateFormat dayTime});
 final _memoFormats = <String, _DateFormats>{};
 
 _DateFormats? get _memo {
@@ -45,7 +45,6 @@ _DateFormats? get _memo {
           day: DateFormat('d MMM yyyy', locale),
           dayShort: DateFormat('d MMM', locale),
           dayTime: DateFormat('d MMM yyyy, h:mm a', locale),
-          time: DateFormat('h:mm a', locale),
         );
     try {
       return make(code == 'bn' ? 'bn' : null);
@@ -59,8 +58,25 @@ _DateFormats? get _memo {
 String formatDate(DateTime? date) => date == null ? '—' : (_memo?.day ?? _day).format(date);
 String formatDateShort(DateTime? date) => date == null ? '—' : (_memo?.dayShort ?? _dayShort).format(date);
 String formatMonth(DateTime? date) => date == null ? '—' : _month.format(date);
-String formatDateTime(DateTime? date) => date == null ? '—' : (_memo?.dayTime ?? _dayTime).format(date);
-String formatTime(DateTime? date) => date == null ? '—' : (_memo?.time ?? _time).format(date);
+String formatDateTime(DateTime? date) =>
+    date == null ? '—' : (_dateLanguage == 'bn' ? '${_day.format(date)}, ${formatTime(date)}' : _dayTime.format(date));
+
+/// In Bangla what a shop says, "বিকেল ৩:৩০" rather than "৩:৩০ PM", with the
+/// same hours as the server's messages (`formatSmsDateTime`).
+String formatTime(DateTime? date) => date == null ? '—' : (_dateLanguage == 'bn' ? '${_partOfDay(date.hour)} ${_time.format(date)}' : _time.format(date));
+
+String _partOfDay(int hour) => switch (hour) {
+      < 4 => 'রাত',
+      < 6 => 'ভোর',
+      < 12 => 'সকাল',
+      < 15 => 'দুপুর',
+      < 18 => 'বিকেল',
+      < 20 => 'সন্ধ্যা',
+      _ => 'রাত',
+    };
+
+/// On paper: a memo keeps the look its shop knows, "৩:৩০ PM".
+String formatPrintDateTime(DateTime? date) => date == null ? '—' : (_memo?.dayTime ?? _dayTime).format(date);
 
 /// `yyyy-MM-dd` for `from`/`to` query filters (store-local days).
 String isoDay(DateTime date) => _isoDay.format(date);

@@ -507,7 +507,7 @@ class _Blocks {
               child: kit.text(v.title, size: 12 * t.k, serif: true, color: t.ink, align: pw.TextAlign.center),
             ),
             meta(l10n.pdfInvoiceNo, v.reference, bold: true),
-            meta(l10n.date, formatDateTime(v.date)),
+            meta(l10n.date, formatPrintDateTime(v.date)),
             if (v.dueDate != null) meta(l10n.pdfDueDate, _dateOnly(v.dueDate)),
             if (barcode != null) pw.Padding(padding: pw.EdgeInsets.only(top: 3 * t.k), child: pw.Center(child: barcode)),
           ]),
@@ -729,7 +729,7 @@ class _Blocks {
         pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
           kit.text(v.title, size: 13 * t.k, serif: true, color: t.ink),
           kit.text('${l10n.pdfInvoiceNo} ${v.reference}', size: t.small, bold: true),
-          kit.text(formatDateTime(v.date), size: t.small),
+          kit.text(formatPrintDateTime(v.date), size: t.small),
           if (v.dueDate != null) kit.text('${l10n.pdfDueDate}: ${_dateOnly(v.dueDate)}', size: t.small),
           if (barcode != null) pw.Padding(padding: pw.EdgeInsets.only(top: 3 * t.k), child: barcode),
         ]),

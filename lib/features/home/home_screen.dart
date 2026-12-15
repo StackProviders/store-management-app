@@ -124,20 +124,23 @@ class _SimpleHome extends ConsumerWidget {
             if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatMoney(summary.money('returnsAmount')))),
           ];
 
-    // Simple mode keeps selling, dues, buying, expenses and today (plan step 6, ড৪).
-    final upper = [
-      // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
-      const IncomingGoodsBar(),
+    // Under the tiles, the day's work first (NEXT_TASKS ২১). Simple mode keeps
+    // selling, dues, buying, expenses and today (plan step 6, ড৪).
+    final cards = [
+      if (!simple) ...[
+        // Goods on the way to this shop, until counted in (plan step 5খ, ঝ৩).
+        const IncomingGoodsBar(),
+        // Count the drawer (plan step 4গ).
+        const CashCloseHomeCard(),
+        // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
+        const ExpiringCard(),
+        const _WarrantyServiceCard(),
+        if (store.can('items', 'read')) const _StockShortcuts(),
+      ],
+      // A new shop's first steps (plan step 6, ড২).
+      SetupChecklistCard(store: store),
       // Every shop of the group, today: the main store's owner (plan step 5ক).
-      const AllShopsHomeCard(),
-    ];
-    final lower = [
-      // Count the drawer (plan step 4গ).
-      const CashCloseHomeCard(),
-      // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
-      const ExpiringCard(),
-      const _WarrantyServiceCard(),
-      if (store.can('items', 'read')) const _StockShortcuts(),
+      if (!simple) const AllShopsHomeCard(),
     ];
     final columns = !simple && _homeTwoColumns(context);
     final memos = [
@@ -193,7 +196,7 @@ class _SimpleHome extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, _bottomPad(context)),
         sliver: SliverList.list(
           children: [
-            // A trial running out, a plan in its grace days: for the owner.
+            // A trial in its last week, a plan in its grace days: for the owner.
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
@@ -204,7 +207,7 @@ class _SimpleHome extends ConsumerWidget {
                   Expanded(
                     flex: 3,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      SetupChecklistCard(store: store),
+                      // Level with the first card beside it.
                       const SizedBox(height: Insets.lg),
                       _ShopTiles(store: store),
                       ...memos,
@@ -213,19 +216,17 @@ class _SimpleHome extends ConsumerWidget {
                   const SizedBox(width: Insets.xl),
                   Expanded(
                     flex: 2,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...upper, ...lower]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cards),
                   ),
                 ],
               )
             else ...[
-              // A new shop's five first steps (plan step 6, ড২).
-              SetupChecklistCard(store: store),
-              if (!simple) ...upper,
               const SizedBox(height: Insets.lg),
               _ShopTiles(store: store),
-              if (!simple) ...lower,
+              ...cards,
               ...memos,
             ],
+            const PlanBanner.later(),
           ],
         ),
       ),
@@ -895,7 +896,7 @@ class _StockShortcuts extends ConsumerWidget {
     if (out == 0 && low == 0) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
+      padding: const EdgeInsets.only(top: Insets.sm),
       child: Wrap(
         spacing: Insets.sm,
         runSpacing: Insets.xs,

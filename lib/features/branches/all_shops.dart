@@ -133,65 +133,27 @@ bool _showProfit(WidgetRef ref, bool serverAllows) => serverAllows && ref.watch(
 
 // ── Home card ─────────────────────────────────────────────────────────────
 
-/// "All branches · today" on Home (জ৩): the five totals, then one line per
-/// shop with its sales and profit. Tapping opens the full page.
+/// Home's one line about every shop of the group today: what they sold
+/// together. The rest, shop by shop, is on its page. For the main store's
+/// owner (plan step 5ক).
 class AllShopsHomeCard extends ConsumerWidget {
   const AllShopsHomeCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!(ref.watch(storeProvider)?.seesAllShops ?? false)) return const SizedBox.shrink();
-    final l10n = context.l10n;
-    final key = _rangeKey(DateRangeValue.today());
-    final totals = ref.watch(groupTotalsProvider(key));
+    final sold = ref.watch(groupTotalsProvider(_rangeKey(DateRangeValue.today()))).value?.total.sales;
     return Padding(
       padding: const EdgeInsets.only(top: Insets.lg),
       child: AppCard(
         onTap: () => context.push('/branches/all'),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            IconTile(AppIcons.branches, color: context.status.violet, size: 40),
-            const SizedBox(width: Insets.md),
-            Expanded(child: Text(l10n.allShopsToday, style: context.text.titleSmall)),
-            const Icon(AppIcons.chevronRight, size: 18),
-          ]),
-          const SizedBox(height: Insets.md),
-          totals.when(
-            skipLoadingOnReload: true,
-            loading: () => const SkeletonBox(height: 96),
-            error: (e, _) => ErrorView(error: e, compact: true, onRetry: () => ref.invalidate(groupTotalsProvider(key))),
-            data: (data) {
-              final showProfit = _showProfit(ref, data.canViewProfit);
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                _FiguresGrid(figures: data.total, showProfit: showProfit),
-                const SizedBox(height: Insets.sm),
-                Divider(height: Insets.lg, color: context.palette.hairline),
-                for (final (shop, figures) in data.shops)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(
-                          shop.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.bodyMedium?.copyWith(fontWeight: shop.isMain ? FontWeight.w700 : null),
-                        ),
-                      ),
-                      const SizedBox(width: Insets.sm),
-                      Text(formatMoney(figures.sales), style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                      if (showProfit) ...[
-                        const SizedBox(width: Insets.md),
-                        Text(
-                          '${l10n.profit} ${formatMoney(figures.profit ?? 0)}',
-                          style: context.text.bodySmall?.copyWith(color: (figures.profit ?? 0) < 0 ? context.status.danger : context.status.success),
-                        ),
-                      ],
-                    ]),
-                  ),
-              ]);
-            },
-          ),
+        child: Row(children: [
+          IconTile(AppIcons.branches, color: context.status.violet, size: 40),
+          const SizedBox(width: Insets.md),
+          Expanded(child: Text(context.l10n.allShopsToday, style: context.text.titleSmall)),
+          if (sold != null) MoneyText(sold, style: context.text.titleSmall, weight: FontWeight.w800),
+          const SizedBox(width: Insets.xs),
+          const Icon(AppIcons.chevronRight, size: 18),
         ]),
       ),
     );
