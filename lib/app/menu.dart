@@ -99,6 +99,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
       MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),
       MenuEntry(l10n.reports, AppIcons.chart, AppColors.teal, '/reports', resource: 'report'),
+      // A paddy shop's own pages (docs/SHOP_TYPES.md); no other shop has them.
+      if (store?.isPaddy ?? false) MenuEntry(l10n.paddyTrucks, AppIcons.transport, s.info, '/paddy/trucks', resource: 'sales'),
     ]),
     MenuGroup(l10n.groupToolsTeam, [
       MenuEntry(l10n.priceChecker, AppIcons.priceTag, _orange, '/price-checker', resource: 'items'),

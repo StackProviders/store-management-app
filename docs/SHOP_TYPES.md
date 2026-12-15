@@ -86,3 +86,23 @@ types are exactly as they were. The server decides every weight and amount
   শতাংশে কাটতি (`paddyPercent`).
 - **Items.** The ready-made list is the paddy varieties (মিনিকেট, ব্রি-২৮,
   ব্রি-২৯, স্বর্ণা, …). A new product starts as মণ over কেজি.
+- **Buying from a farmer** is the ordinary purchase form
+  (`lib/features/purchases`), so the payment sheet, dues and the supplier's
+  advance (দাদন: money paid to a farmer ahead, then "অগ্রিম থেকে কাটুন") are
+  the general ones. What differs is the line: it takes a weighing
+  (`lib/features/paddy/paddy_purchase.dart`): gross weight, bags and the kilos
+  off for each, kilos off per maund (ধলতা), a percentage once শতাংশে কাটতি is
+  on, and the maund rate. The form, the purchase page and the printed memo
+  show gross weight, what was deducted, net weight and the amount, one under
+  the other. A weighed purchase opens for editing with its weighing; the
+  server refuses any edit that does not send it again.
+- **Selling to a mill** is by the truck (`paddy_trucks.dart`): Home's
+  ট্রাকের হিসাব tile and More list the trucks with each one's profit; ট্রাকে
+  বিক্রি makes one memo for one variety (loaded kilos at a rate per maund or
+  per ton) with the truck number, driver, fare, labour and, once দালালি কমিশন
+  is on, the commission per maund. Who pays the fare is chosen for each truck:
+  ভাড়া আমার comes off that truck's profit, ভাড়া মিলের is only noted. The
+  truck's page takes the mill's own weight and cut later, which fixes the
+  amount, and prints the challan. A truck's memo is changed on the truck's
+  page: the memo page offers no Edit for it. Cost and profit follow
+  `showCostProvider`.
