@@ -24,7 +24,7 @@ import '../store/store_screens.dart';
 /// team), then Settings as three rows (Store, App, Account) that each hold
 /// the pages they name, and Sign out.
 ///
-/// On top, one search for every feature and every single setting, down to one
+/// Under the profile card, one search for every feature and every single setting, down to one
 /// switch (NEXT_TASKS ২৮). It finds no data: items, memos and people have the
 /// search of their own pages.
 class MoreScreen extends ConsumerStatefulWidget {
@@ -53,14 +53,16 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
         body: ListView(
           padding: EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, tabScrollInset(context)),
           children: [
-            if (store != null) ...[
-              SearchField(voice: true, hint: l10n.findSettingOrFeature, onChanged: (v) => setState(() => _find = v)),
-              const SizedBox(height: Insets.md),
-            ],
+            // Who and where first, then the search, then the pages (the owner's order).
+            if (session.user != null) const FadeSlideIn(child: _ProfileCard()),
+            if (store != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Insets.md),
+                child: SearchField(voice: true, hint: l10n.findSettingOrFeature, onChanged: (v) => setState(() => _find = v)),
+              ),
             if (store != null && _find.trim().isNotEmpty)
               _Found(entries: searchApp(l10n, store, _find, bluetooth: ref.watch(bluetoothPrintingSupportedProvider)), query: _find.trim())
             else ...[
-              if (session.user != null) const FadeSlideIn(child: _ProfileCard()),
               for (final (g, group) in groups.indexed)
                 if (group.settings)
                   FadeSlideIn(
@@ -139,7 +141,7 @@ class _Found extends ConsumerWidget {
     final l10n = context.l10n;
     if (entries.isEmpty) return EmptyState(icon: AppIcons.searchOff, title: l10n.noSettingOrFeature(query));
     return SettingsSection(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(top: Insets.md),
       children: [
         for (final entry in entries)
           SettingsRow(

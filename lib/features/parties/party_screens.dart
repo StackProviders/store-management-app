@@ -12,6 +12,7 @@ import '../../core/models/models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/pdf/documents_pdf.dart';
+import '../../core/phone_contacts.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/digit_input.dart';
@@ -31,6 +32,7 @@ import '../sales/sale_modules.dart' show PartySitesCard;
 import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
+import 'contact_picker.dart';
 import 'customer_after_sales.dart';
 import 'party_directory.dart';
 import 'party_extra_form.dart';
@@ -833,6 +835,17 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
     context.pop(result);
   }
 
+  /// The number of whoever is picked in the phone's contacts; their name too
+  /// when none was typed yet.
+  Future<void> _pickContact() async {
+    final contact = await pickPhoneContact(context, ref, name: _name.text);
+    if (contact == null || !mounted) return;
+    setState(() {
+      _phone.text = contact.phone;
+      if (_name.text.trim().isEmpty) _name.text = contact.name;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => guardPop(child: _buildForm(context));
 
@@ -868,7 +881,15 @@ class _PartyFormScreenState extends ConsumerState<PartyFormScreen> with UnsavedC
               validator: (v) => requiredText(v, l10n.nameRequired),
             ),
             const SizedBox(height: Insets.md),
-            AppTextField(controller: _phone, label: l10n.phone, keyboardType: TextInputType.phone, prefixIcon: AppIcons.call),
+            AppTextField(
+              controller: _phone,
+              label: l10n.phone,
+              keyboardType: TextInputType.phone,
+              prefixIcon: AppIcons.call,
+              suffix: ref.watch(phoneContactsSupportedProvider)
+                  ? IconButton(tooltip: l10n.contactsTitle, icon: const Icon(AppIcons.addressBook), onPressed: _pickContact)
+                  : null,
+            ),
             const SizedBox(height: Insets.lg),
             _MoreDetailsToggle(
               open: _moreOpen,

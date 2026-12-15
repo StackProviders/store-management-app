@@ -10689,4 +10689,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get whatIsThis => 'এটা কী?';
+
+  @override
+  String get contactsTitle => 'ফোনের কন্টাক্ট থেকে নিন';
+
+  @override
+  String get contactsRefused =>
+      'কন্টাক্ট দেখার অনুমতি দেওয়া হয়নি। ফোনের সেটিংসে My Store-কে অনুমতি দিন, অথবা নম্বরটা লিখুন।';
+
+  @override
+  String contactsNobody(String name) {
+    return 'কন্টাক্টে \"$name\" নামে কেউ নেই। নিচে সবাই:';
+  }
+
+  @override
+  String get contactsEmpty => 'ফোনে কোনো কন্টাক্ট নেই';
 }

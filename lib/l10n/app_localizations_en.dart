@@ -10927,4 +10927,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatIsThis => 'What is this?';
+
+  @override
+  String get contactsTitle => 'From the phone\'s contacts';
+
+  @override
+  String get contactsRefused =>
+      'The app may not see your contacts. Allow it in the phone\'s settings, or type the number.';
+
+  @override
+  String contactsNobody(String name) {
+    return 'Nobody called \"$name\" in your contacts. Everyone is below:';
+  }
+
+  @override
+  String get contactsEmpty => 'No contacts on this phone';
 }

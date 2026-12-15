@@ -5897,5 +5897,16 @@
   "whatIsThis": "What is this?",
   "@whatIsThis": {
     "description": "The \"?\" beside a setting"
-  }
+  },
+  "contactsTitle": "From the phone's contacts",
+  "contactsRefused": "The app may not see your contacts. Allow it in the phone's settings, or type the number.",
+  "contactsNobody": "Nobody called \"{name}\" in your contacts. Everyone is below:",
+  "@contactsNobody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsEmpty": "No contacts on this phone"
 }

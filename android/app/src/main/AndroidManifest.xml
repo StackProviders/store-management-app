@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <!-- Voice search (plan step 6, ড৩): the phone's own speech recognizer. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- A party's number picked from the phone's contacts (PhoneContacts.kt),
+         asked for only when that button is pressed. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
 
     <!-- Tokens live in the Android Keystore and must never be restored onto

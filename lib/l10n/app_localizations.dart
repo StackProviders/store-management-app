@@ -18085,6 +18085,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What is this?'**
   String get whatIsThis;
+
+  /// No description provided for @contactsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From the phone\'s contacts'**
+  String get contactsTitle;
+
+  /// No description provided for @contactsRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not see your contacts. Allow it in the phone\'s settings, or type the number.'**
+  String get contactsRefused;
+
+  /// No description provided for @contactsNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody called \"{name}\" in your contacts. Everyone is below:'**
+  String contactsNobody(String name);
+
+  /// No description provided for @contactsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts on this phone'**
+  String get contactsEmpty;
 }
 
 class _AppLocalizationsDelegate
