@@ -3040,5 +3040,7 @@
   "paddyOwedToFarmer": "কৃষকের {amount} পাওনা থাকবে",
   "paddyAddFarmerForDue": "{amount} বাকি থাকবে (হিসাব রাখতে কৃষক বেছে নিন)",
   "paddyChangeBack": "কৃষক {amount} ফেরত দেবেন",
-  "installmentLast": "শেষটা {amount}"
+  "installmentLast": "শেষটা {amount}",
+  "addSecondUnit": "দ্বিতীয় একক (১ বক্স = ১২ পিস)",
+  "pickUnitFirst": "আগে উপরে প্রথম একক বাছুন"
 }

@@ -1541,42 +1541,52 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       // Desktop: the catalog stays open on the left, so items go in with a
       // click or a reader scan, and the bill builds up on the right.
       if (constraints.maxWidth >= Layout.split) {
-        return Scaffold(
-          appBar: appBar,
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.sm, Insets.lg),
-                  child: AppCard(
-                    padding: const EdgeInsets.only(top: Insets.lg),
-                    child: ItemPickerPanel(
-                      title: context.l10n.selectItem,
-                      allowCreate: true,
-                      keepOpen: true,
-                      onPicked: (item) => unawaited(_addItemAsked(item)),
-                      onAddTyped: (name) => unawaited(_editAdditionalLine(name: name)),
-                      onCode: (code) => unawaited(_handleReaderCode(code)),
+        final theme = Theme.of(context);
+        return Theme(
+          // A message keeps to the catalog's side: over the bill, its button
+          // lies on Collect, and "Start over" there empties the cart.
+          data: theme.copyWith(
+            snackBarTheme: theme.snackBarTheme.copyWith(
+              insetPadding: const EdgeInsets.fromLTRB(Insets.lg, 0, _billWidth + Insets.lg, Insets.lg),
+            ),
+          ),
+          child: Scaffold(
+            appBar: appBar,
+            body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.sm, Insets.lg),
+                    child: AppCard(
+                      padding: const EdgeInsets.only(top: Insets.lg),
+                      child: ItemPickerPanel(
+                        title: context.l10n.selectItem,
+                        allowCreate: true,
+                        keepOpen: true,
+                        onPicked: (item) => unawaited(_addItemAsked(item)),
+                        onAddTyped: (name) => unawaited(_editAdditionalLine(name: name)),
+                        onCode: (code) => unawaited(_handleReaderCode(code)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(
-                width: _billWidth,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.lg, Insets.lg),
-                        children: [customer, site, const SizedBox(height: Insets.xs), additional, ..._cart(context)],
+                SizedBox(
+                  width: _billWidth,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.lg, Insets.lg),
+                          children: [customer, site, const SizedBox(height: Insets.xs), additional, ..._cart(context)],
+                        ),
                       ),
-                    ),
-                    bill,
-                  ],
+                      bill,
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       }

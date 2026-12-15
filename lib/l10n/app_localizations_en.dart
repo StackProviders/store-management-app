@@ -10568,4 +10568,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String installmentLast(String amount) {
     return 'the last one $amount';
   }
+
+  @override
+  String get addSecondUnit => 'Secondary unit (1 box = 12 pcs)';
+
+  @override
+  String get pickUnitFirst => 'Pick the first unit above';
 }

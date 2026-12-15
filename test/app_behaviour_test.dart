@@ -491,6 +491,19 @@ void main() {
     });
   });
 
+  testWidgets('on a computer, Collect takes the money for a cart that came back, and never empties it', (tester) async {
+    demoCatalogItems = items();
+    final router = await pumpRoutedApp(tester, routes: routes(), prefs: posDraftPrefs(), size: const Size(1280, 900));
+    router.go('/pos');
+    await settleApp(tester);
+    // "Cart restored · Start over" is still up.
+    expect(find.byType(SnackBarAction), findsOneWidget);
+    await tester.tap(find.text('Collect'));
+    await settleApp(tester);
+    expect(find.byType(CheckoutSheet), findsOneWidget);
+    expect(find.text('Cart is empty'), findsNothing);
+  });
+
   group('the till discount is typed in place', () {
     // The saved cart: 38,900 + 2 × 5,200 + 3 × 450, with ৳300 off.
     const subtotal = 50650;

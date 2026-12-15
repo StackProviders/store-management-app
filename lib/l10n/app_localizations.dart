@@ -17562,6 +17562,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'the last one {amount}'**
   String installmentLast(String amount);
+
+  /// Button on the item form that shows the second unit's box; the example says what it is for
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary unit (1 box = 12 pcs)'**
+  String get addSecondUnit;
+
+  /// Beside the second unit's box on the item form while no first unit is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the first unit above'**
+  String get pickUnitFirst;
 }
 
 class _AppLocalizationsDelegate

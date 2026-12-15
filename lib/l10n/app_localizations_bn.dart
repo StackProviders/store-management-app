@@ -10335,4 +10335,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String installmentLast(String amount) {
     return 'শেষটা $amount';
   }
+
+  @override
+  String get addSecondUnit => 'দ্বিতীয় একক (১ বক্স = ১২ পিস)';
+
+  @override
+  String get pickUnitFirst => 'আগে উপরে প্রথম একক বাছুন';
 }
