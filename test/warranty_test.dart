@@ -165,19 +165,25 @@ void main() {
               _claim(id: 'wc1', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-1', supplierState: 'to_send'),
               _claim(id: 'wc2', number: 'WC-1002', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-2', supplierState: 'with_supplier'),
               _claim(id: 'wc3', number: 'WC-1003', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-3', supplierState: 'received'),
+              // Done with, and nothing came back: it must not say one did.
+              {
+                ..._claim(id: 'wc5', number: 'WC-1005', status: 'resolved', resolution: 'replaced', replacementSerialNo: 'SN-5', supplierState: 'received'),
+                'supplierOutcome': 'refused',
+              },
               _claim(id: 'wc4', number: 'WC-1004', status: 'resolved', resolution: 'repaired', replacementSerialNo: 'SN-4'),
             ]),
       });
       await _pump(tester, const ClaimsListScreen(), overrides);
 
       Finder chip(String label) => find.descendant(of: find.byType(StatusChip), matching: find.text(label));
-      expect(chip('Resolved'), findsNWidgets(4));
+      expect(chip('Resolved'), findsNWidgets(5));
       // Each one also says what its unit is doing.
       expect(chip('Pending'), findsOneWidget);
       expect(chip('At supplier'), findsOneWidget);
       expect(chip('Replacement received'), findsOneWidget);
+      expect(chip('Gave nothing'), findsOneWidget);
       // A repaired unit went back to the customer: nothing to recover.
-      expect(chip('Resolved').evaluate().length, 4);
+      expect(chip('Resolved').evaluate().length, 5);
     });
 
     testWidgets('the supplier tab asks by the supplier side, not the status', (tester) async {

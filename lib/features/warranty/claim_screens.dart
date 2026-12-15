@@ -166,10 +166,14 @@ class ClaimTile extends StatelessWidget {
     final promised = claim.date('promisedDate');
     final overdue = promised != null && _isActive(status) && promised.isBefore(DateTime.now());
     final supplierState = claim.str('supplierState', 'none');
+    // Once they are done, what they did: not every unit comes back replaced.
+    final outcome = supplierState == 'received' ? SupplierOutcome.of(claim.strOrNull('supplierOutcome')) : null;
     // On an active claim the status already says what to do; the second chip
     // is for the supplier side a closed claim would otherwise hide.
     final supplierLabel =
-        _isActive(status) && supplierState != 'with_supplier' ? null : supplierStateLabel(context, supplierState);
+        _isActive(status) && supplierState != 'with_supplier'
+            ? null
+            : outcome?.label(context.l10n) ?? supplierStateLabel(context, supplierState);
 
     return ListTile(
       contentPadding: contentPadding,
@@ -198,7 +202,7 @@ class ClaimTile extends StatelessWidget {
               child: StatusChip(
                 supplierState,
                 label: supplierLabel,
-                tone: supplierStateTone(supplierState),
+                tone: outcome?.tone ?? supplierStateTone(supplierState),
                 dense: true,
               ),
             )
