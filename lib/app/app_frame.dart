@@ -10,6 +10,7 @@ import '../core/widgets/common.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/store/store_screens.dart';
 import '../l10n/l10n.dart';
+import 'desktop_title_bar.dart';
 import 'keyboard_shortcuts.dart';
 import 'menu.dart';
 import 'router.dart';
@@ -80,13 +81,18 @@ class _AppFrameState extends ConsumerState<AppFrame> {
     // Welcome, to a store), and that route change rebuilds this.
     final ready = ref.read(sessionProvider).status == SessionStatus.ready;
     if (!context.isExpanded || !ready || barePages.contains(_location.path)) return pages;
-    return Row(
-      children: [
-        SizedBox(width: Layout.sidebar, child: _Sidebar(location: _location, router: _router)),
-        VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
-        Expanded(child: pages),
-      ],
-    );
+    return Column(children: [
+      DesktopTitleBar(router: _router),
+      Expanded(
+        child: Row(
+          children: [
+            SizedBox(width: 224, child: _Sidebar(location: _location, router: _router)),
+            VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
+            Expanded(child: pages),
+          ],
+        ),
+      ),
+    ]);
   }
 }
 
@@ -134,20 +140,17 @@ class _SidebarState extends ConsumerState<_Sidebar> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StoreHeader(onSwitch: () => widget.router.push('/stores/switch')),
             if (canSell)
               Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, Insets.sm),
+                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.sm),
                 child: GradientButton(
-                  height: 46,
+                  height: 42,
                   icon: AppIcons.pos,
                   label: l10n.newSale,
                   trailing: const KeyCap('F2', onHero: true),
                   onPressed: () => widget.router.push('/pos'),
                 ),
               ),
-            _SearchBox(onTap: () => widget.router.push('/search')),
-            const SizedBox(height: Insets.sm),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Insets.sm, 0, Insets.sm, Insets.md),
@@ -168,12 +171,6 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                   }),
                 ],
               ),
-            ),
-            Divider(height: 1, color: context.palette.hairline),
-            _AccountFooter(
-              onAccount: () => _go('/more'),
-              onNotifications: () => _go('/notifications'),
-              selected: widget.location.path == '/more',
             ),
           ],
         ),
@@ -298,7 +295,7 @@ class _GroupHeader extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.sm),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.md, Insets.lg, Insets.sm, Insets.xs),
+          padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.sm, Insets.xs),
           child: Row(children: [
             Expanded(
               child: Text(
@@ -374,14 +371,14 @@ class _NavLine extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(Radii.md),
             child: SizedBox(
-              height: context.scaled(40),
+              height: context.scaled(36),
               child: Row(
                 children: [
                   const SizedBox(width: Insets.sm),
                   if (plain)
                     SizedBox(width: 28, child: Icon(entry.icon, size: 20, color: selected ? primary : context.palette.muted))
                   else
-                    IconTile(entry.icon, color: entry.color, size: 28, radius: 8, iconSize: 16),
+                    IconTile(entry.icon, color: entry.color, size: 26, radius: 8, iconSize: 15),
                   const SizedBox(width: Insets.md),
                   Expanded(
                     child: Text(

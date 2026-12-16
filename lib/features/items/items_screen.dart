@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/app/keyboard_shortcuts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -438,7 +439,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                             ? ErrorView(error: catalog.error!, onRetry: () => ref.read(catalogProvider.notifier).sync())
                             : _empty(context, isProduct, f),
                       ])
-                    : ListView.builder(
+                    : _itemTable(context, ListView.builder(
                         // A new order starts at the top of the list, not
                         // wherever the old one was scrolled to.
                         key: ValueKey('$type-${sort.name}'),
@@ -447,6 +448,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                         itemBuilder: (context, at) {
                           if (value && at == 0) return const _StockValueCard();
                           final index = value ? at - 1 : at;
+                          if (MasterDetail.isSplit(context)) return ItemTableRow(item: items[index], showCost: ref.watch(showCostProvider), category: catalog.categories.where((c) => items[index].categoryIds.contains(c.id)).firstOrNull?.name);
                           final row = ListRowCard(
                             child: ItemTile(
                               item: items[index],
@@ -456,11 +458,16 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                           );
                           return index < 12 ? FadeSlideIn(index: index, child: row) : row;
                         },
-                      ),
+                      )),
           ),
         ),
       ],
     );
+  }
+
+  Widget _itemTable(BuildContext context, Widget list) {
+    if (!MasterDetail.isSplit(context)) return list;
+    return Column(children: [ItemTableHeader(showCost: ref.watch(showCostProvider)), Expanded(child: list)]);
   }
 
   Widget _empty(BuildContext context, bool isProduct, _TabFilters f) {
@@ -551,6 +558,112 @@ class ItemTile extends StatelessWidget {
     return Semantics(
       selected: true,
       child: ColoredBox(color: context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55), child: row),
+    );
+  }
+}
+
+// ── Desktop table (preview) ────────────────────────────────────────────────
+
+List<Widget> _columns(BuildContext context, {required Widget name, required Widget category, required Widget code, required Widget stock, Widget? cost, required Widget price}) {
+  final wide = MasterDetail.selectedOf(context) == null;
+  return [
+    Expanded(flex: 5, child: name),
+    if (wide) Expanded(flex: 2, child: category),
+    if (wide) Expanded(flex: 2, child: code),
+    SizedBox(width: 104, child: Align(alignment: Alignment.centerRight, child: stock)),
+    if (cost != null) SizedBox(width: 100, child: Align(alignment: Alignment.centerRight, child: cost)),
+    SizedBox(width: 110, child: Align(alignment: Alignment.centerRight, child: price)),
+    if (wide) const SizedBox(width: 44),
+  ];
+}
+
+class ItemTableHeader extends StatelessWidget {
+  const ItemTableHeader({super.key, required this.showCost});
+  final bool showCost;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w700);
+    Widget t(String s, [bool sorted = false]) => Row(mainAxisSize: MainAxisSize.min, children: [Text(s, style: style), if (sorted) Icon(AppIcons.expandMore, size: 12, color: context.palette.muted)]);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg + 3, Insets.sm, Insets.lg, Insets.sm),
+      child: Row(children: _columns(context, name: t('পণ্য', true), category: t('ক্যাটাগরি'), code: t('কোড'), stock: t('স্টক'), cost: showCost ? t('কেনা দাম') : null, price: t('বিক্রির দাম'))),
+    );
+  }
+}
+
+class ItemTableRow extends StatelessWidget {
+  const ItemTableRow({super.key, required this.item, required this.showCost, this.category});
+  final Item item;
+  final bool showCost;
+  final String? category;
+
+  Future<void> _menu(BuildContext context, Offset at) async {
+    final size = MediaQuery.sizeOf(context);
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final local = overlay.globalToLocal(at);
+    PopupMenuItem<String> row(String v, IconData icon, String label, [String? key]) => PopupMenuItem(
+          value: v,
+          height: 40,
+          child: Row(children: [Icon(icon, size: 18, color: context.palette.muted), const SizedBox(width: 12), Text(label), const SizedBox(width: 28), const Spacer(), if (key != null) KeyCap(key)]),
+        );
+    await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(local.dx, local.dy, size.width, 0),
+      constraints: const BoxConstraints(minWidth: 250),
+      items: [
+        row('open', AppIcons.items, 'খুলুন', 'Enter'),
+        row('sell', AppIcons.pos, 'এটা দিয়ে নতুন বিক্রি'),
+        row('edit', AppIcons.edit, 'এডিট', 'E'),
+        row('stock', AppIcons.stockValue, 'স্টক সমন্বয়'),
+        row('copy', AppIcons.copy, 'কপি করে নতুন পণ্য'),
+        row('label', AppIcons.barcode, 'লেবেল ছাপুন'),
+        const PopupMenuDivider(),
+        row('delete', AppIcons.delete, 'মুছুন', 'Del'),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final selected = MasterDetail.selectedOf(context) == item.id;
+    final tone = item.isOutOfStock ? context.status.danger : (item.isLowStock ? context.status.warning : context.status.success);
+    final muted = context.text.bodySmall?.copyWith(color: palette.muted);
+    return Material(
+      color: selected ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55) : palette.card,
+      child: InkWell(
+        onTap: () => MasterDetail.open(context, id: item.id, route: '/items/${item.id}'),
+        onSecondaryTapUp: (d) => _menu(context, d.globalPosition),
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: selected ? context.colors.primary : Colors.transparent, width: 3), bottom: BorderSide(color: palette.hairline)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+          child: Row(
+            children: _columns(
+              context,
+              name: Row(children: [
+                AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 34),
+                const SizedBox(width: Insets.md),
+                Expanded(child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall)),
+              ]),
+              category: Text(category ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+              code: Text(item.itemCode ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+              stock: item.tracksStock
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(width: 7, height: 7, decoration: BoxDecoration(color: tone, shape: BoxShape.circle)),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(item.isOutOfStock ? statusLabel('out') : stockAmount(item, item.currentStock), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? tone : context.colors.onSurface, fontWeight: FontWeight.w700))),
+                    ])
+                  : Text('—', style: muted),
+              cost: showCost ? Text(item.purchasePrice == null ? '—' : formatItemPrice(item, item.purchasePrice!), style: muted) : null,
+              price: ItemPrice(item, style: context.text.titleSmall, weight: FontWeight.w800),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/master_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,7 +139,10 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     });
     // Both tabs load at once, so each can say how many it holds before it is opened.
     final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];
-    return Scaffold(
+    return MasterDetail(
+      detail: (id) => PartyDetailScreen(id: id),
+      placeholder: const SizedBox(),
+      master: Builder(builder: (context) => Scaffold(
       appBar: AppBar(
         title: LargeTitle(l10n.navParties),
         actions: [
@@ -173,12 +177,12 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               // calls the party or takes a payment (PartyTile), and a page
               // that moved under the same gesture would make that a guess.
               physics: const NeverScrollableScrollPhysics(),
-              children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: _page(context, i, directories[i]))],
+              children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: Builder(builder: (context) => _page(context, i, directories[i])))],
             ),
           ),
         ],
       ),
-    );
+    )));
   }
 
   /// One tab: its search, its filters and its list.
@@ -304,6 +308,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
       itemCount: shown.length + offset,
       itemBuilder: (context, i) {
         if (i < offset) return header!;
+        if (MasterDetail.isSplit(context)) return PartyTableRow(party: shown[i - offset], first: i == offset);
         final row = ListRowCard(child: PartyTile(party: shown[i - offset]));
         return i < 12 ? FadeSlideIn(index: i, child: row) : row;
       },
@@ -1026,4 +1031,52 @@ class _HeroAction extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Desktop (preview): a customer as one line of a table.
+class PartyTableRow extends StatelessWidget {
+  const PartyTableRow({super.key, required this.party, required this.first});
+  final Party party;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final wide = MasterDetail.selectedOf(context) == null;
+    final selected = MasterDetail.selectedOf(context) == party.id;
+    final muted = context.text.bodySmall?.copyWith(color: palette.muted);
+    final head = context.text.labelMedium?.copyWith(color: palette.muted, fontWeight: FontWeight.w700);
+    List<Widget> cells(Widget a, Widget b, Widget c, Widget d, Widget e) => [
+          Expanded(flex: 5, child: a),
+          Expanded(flex: 3, child: b),
+          if (wide) Expanded(flex: 4, child: c),
+          SizedBox(width: 130, child: Align(alignment: Alignment.centerRight, child: d)),
+          if (wide) SizedBox(width: 130, child: Align(alignment: Alignment.centerRight, child: e)),
+        ];
+    final row = Material(
+      color: selected ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55) : palette.card,
+      child: InkWell(
+        onTap: () => MasterDetail.open(context, id: party.id, route: '/parties/${party.id}'),
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(border: Border(left: BorderSide(color: selected ? context.colors.primary : Colors.transparent, width: 3), bottom: BorderSide(color: palette.hairline))),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+          child: Row(
+            children: cells(
+              Row(children: [AppAvatar(imageUrl: party.image, label: party.name, size: 34), const SizedBox(width: Insets.md), Expanded(child: Text(party.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall))]),
+              Text(party.phone ?? '—', maxLines: 1, style: muted),
+              Text(party.address ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+              PartyBalance(party, showSettled: true),
+              TextButton(onPressed: () => context.push('/payments/new?type=${party.paysShop ? 'IN' : 'OUT'}&partyId=${party.id}'), child: Text(party.paysShop ? 'টাকা নিন' : 'টাকা দিন')),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!first) return row;
+    return Column(children: [
+      Padding(padding: const EdgeInsets.fromLTRB(Insets.lg + 3, Insets.sm, Insets.lg, Insets.sm), child: Row(children: cells(Text('নাম', style: head), Text('মোবাইল', style: head), Text('ঠিকানা', style: head), Text('পাবেন / অগ্রিম', style: head), const SizedBox()))),
+      row,
+    ]);
+  }
 }

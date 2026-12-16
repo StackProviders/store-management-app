@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,7 @@ Future<List<String>?> pickSerials(
   String Function(int count)? actionLabel,
   String? variantId,
 }) {
-  return showModalBottomSheet<List<String>>(
+  return showAppModal<List<String>>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

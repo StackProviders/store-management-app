@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -875,7 +876,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final showCost = ref.read(showCostProvider);
     final costHidden = ref.read(costHiddenProvider);
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -1067,7 +1068,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (!mounted) return;
     final store = ref.read(storeProvider);
     final onInstallments = !_isEdit && _party != null && (store?.isOn('emi') ?? false) && _lines.any((line) => line.item.emiAllowed);
-    final result = await showModalBottomSheet<CheckoutResult>(
+    final result = await showAppModal<CheckoutResult>(
       context: context,
       isScrollControlled: true,
       builder: (_) => CheckoutSheet(
@@ -1264,7 +1265,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // One copy on the Bluetooth printer when the phone is set to (plan answer 4ঘ).
     final printJob = draft ? null : autoPrintCopy(ref, invoice);
     final whatsApp = ref.read(whatsAppDirectSupportedProvider);
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       isDismissible: false,
       // Sized to its buttons: with "Text the customer" too they are taller
@@ -1366,7 +1367,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // The memo on the phone prints like any other (plan answer 4ঘ).
     final printJob = autoPrintCopy(ref, invoice);
     final whatsApp = ref.read(whatsAppDirectSupportedProvider);
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       isDismissible: false,
       isScrollControlled: true,
@@ -1454,7 +1455,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Back with items in the cart: keep it for later (autosaved), discard, or stay.
   Future<void> _confirmLeave() async {
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showAppModal<String>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(

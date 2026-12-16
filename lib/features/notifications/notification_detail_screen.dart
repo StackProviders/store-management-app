@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -275,7 +276,7 @@ Future<void> _newDate(BuildContext context, WidgetRef ref, Sale sale) async {
       sale.partyId != null &&
       await smsAvailable(ref, kind: 'payment_due_today', phone: sale.customerPhone);
   if (!context.mounted) return;
-  final answer = await showModalBottomSheet<({DateTime date, bool text})>(
+  final answer = await showAppModal<({DateTime date, bool text})>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _NewDateSheet(customer: sale.partyName, canText: canText),

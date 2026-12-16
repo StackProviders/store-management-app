@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -48,7 +49,7 @@ class VoiceSearchButton extends ConsumerWidget {
           return;
         }
         if (!context.mounted) return;
-        final text = await showModalBottomSheet<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
+        final text = await showAppModal<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
         final typed = spokenNumbersToDigits(text ?? '');
         if (typed.isNotEmpty) onText(typed);
       },

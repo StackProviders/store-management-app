@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -788,7 +789,7 @@ Future<T?> showAppSheet<T>(
   bool scrollable = true,
   double maxHeightFactor = 0.9,
 }) {
-  return showModalBottomSheet<T>(
+  return showAppModal<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

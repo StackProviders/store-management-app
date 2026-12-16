@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +91,7 @@ class CategoriesScreen extends ConsumerWidget {
     if (!context.mounted) return;
     switch (action) {
       case 'items':
-        await showModalBottomSheet<void>(
+        await showAppModal<void>(
           context: context,
           isScrollControlled: true,
           builder: (sheetContext) {
@@ -128,7 +129,7 @@ class CategoriesScreen extends ConsumerWidget {
 Future<void> _editCategory(BuildContext context, WidgetRef ref, Category? category) async {
   final name = TextEditingController(text: category?.name ?? '');
   final key = IdempotencyKey();
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
@@ -260,7 +261,7 @@ Future<void> _editUnit(BuildContext context, WidgetRef ref, Unit? unit) async {
   final short = TextEditingController(text: unit?.shortName ?? '');
   final form = GlobalKey<FormState>();
   final key = IdempotencyKey();
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(

@@ -87,9 +87,12 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.purchases),
-        actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns'))],
+        actions: [
+          if (context.isExpanded) ...[HeaderAddButton(label: context.l10n.qaNewPurchase, icon: AppIcons.add, onPressed: () => context.push('/purchases/new')), const SizedBox(width: Insets.sm)],
+          IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns')),
+        ],
       ),
-      floatingActionButton: !widget.tab && (store?.can('purchase', 'create') ?? false)
+      floatingActionButton: !context.isExpanded && !widget.tab && (store?.can('purchase', 'create') ?? false)
           ? FloatingActionButton.extended(
               heroTag: 'new-purchase',
               onPressed: () => context.push('/purchases/new'),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -222,7 +223,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   Future<void> _pickInk() async {
     final l10n = context.l10n;
     final custom = TextEditingController(text: _draft!.accentColor);
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppModal<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

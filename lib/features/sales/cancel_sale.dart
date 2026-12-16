@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +40,7 @@ Future<bool> confirmAndCancelSale(
   final fromAdvance = sale.takenOnCancel > 0 && !sale.isWalkIn ? await _paidFromAdvance(ref, sale) : 0.0;
   final taken = roundMoney(sale.takenOnCancel - fromAdvance);
   if (!context.mounted) return false;
-  final answer = await showModalBottomSheet<_CancelAnswer>(
+  final answer = await showAppModal<_CancelAnswer>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _CancelSaleSheet(

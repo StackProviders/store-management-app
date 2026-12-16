@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -206,7 +207,7 @@ Future<String?> askNewPin(BuildContext context) async {
   final first = TextEditingController();
   final second = TextEditingController();
   final form = GlobalKey<FormState>();
-  return showModalBottomSheet<String>(
+  return showAppModal<String>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
@@ -268,7 +269,7 @@ Future<bool> confirmShowCost(BuildContext context, WidgetRef ref) async {
   final focus = FocusNode();
   String? error;
   var busy = false;
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => StatefulBuilder(

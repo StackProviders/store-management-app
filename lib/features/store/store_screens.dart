@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -425,7 +426,7 @@ class MembersScreen extends ConsumerWidget {
     var byEmail = false;
     var role = 'seller';
     final key = IdempotencyKey();
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -124,7 +125,7 @@ Future<bool> confirmAction(
   String? confirmLabel,
   bool destructive = false,
 }) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showAppModal<bool>(
     context: context,
     builder: (context) => SafeArea(
       // A long consequence (or large text) scrolls inside the sheet rather

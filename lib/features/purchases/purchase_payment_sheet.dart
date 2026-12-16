@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
@@ -38,7 +39,7 @@ Future<PurchasePaymentResult?> showPurchasePayment(
   Money advance = 0,
   bool fromCustomer = false,
 }) {
-  return showModalBottomSheet<PurchasePaymentResult>(
+  return showAppModal<PurchasePaymentResult>(
     context: context,
     isScrollControlled: true,
     builder: (_) => PurchasePaymentSheet(

@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -221,7 +222,7 @@ class StaffDetailScreen extends ConsumerWidget {
     final key = IdempotencyKey();
     // Fixed once so a retried save sends the same body (and idempotency key).
     final paidAt = DateTime.now().toUtc().toIso8601String();
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -317,7 +318,7 @@ Future<void> showLeaveForm(BuildContext context, WidgetRef ref, {String? staffId
     } catch (_) {}
   }
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(
+  await showAppModal<void>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => StatefulBuilder(

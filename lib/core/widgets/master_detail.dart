@@ -32,6 +32,12 @@ class MasterDetail extends StatefulWidget {
     await context.push(route);
   }
 
+  /// The pane's close button, for the record's own app bar; null as a page.
+  static Widget? closeButton(BuildContext context) {
+    final pane = context.getInheritedWidgetOfExactType<_PaneScope>();
+    return pane == null ? null : IconButton(onPressed: pane.onClose, icon: const Icon(Icons.close, size: 20));
+  }
+
   /// The record open in the pane, so its row can show it is the one.
   static String? selectedOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.selected;
 
@@ -87,8 +93,8 @@ class _MasterDetailState extends State<MasterDetail> {
         child: Row(
           children: [
             Expanded(child: master),
-            VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
-            SizedBox(
+            if (id != null) VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
+            if (id != null) SizedBox(
               width: widget.detailWidth,
               child: ClipRect(
                 // The record slides in a little from the list's side as it

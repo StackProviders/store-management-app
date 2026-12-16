@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/master_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -169,6 +170,7 @@ class SaleDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: Text(sale.value?.invoiceNumber ?? l10n.sale),
         actions: [
           if (sale.hasValue) ...[

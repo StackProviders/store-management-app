@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -882,7 +883,7 @@ Future<void> startBillingCheckout(
     showError(context, ApiException(code: 'BKASH_OPEN', message: l10n.couldNotOpenBkash));
     return;
   }
-  final finished = await showModalBottomSheet<BillingPayment>(
+  final finished = await showAppModal<BillingPayment>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

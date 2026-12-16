@@ -1,3 +1,4 @@
+import 'package:store_management_app/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +23,7 @@ Future<PhoneContact?> pickPhoneContact(BuildContext context, WidgetRef ref, {req
     return null;
   }
   if (!context.mounted) return null;
-  return showModalBottomSheet<PhoneContact>(
+  return showAppModal<PhoneContact>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

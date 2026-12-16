@@ -1,3 +1,4 @@
+import 'master_detail.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -837,6 +838,7 @@ class _DetailScaffoldState extends State<DetailScaffold> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: AnimatedOpacity(
           duration: Motion.fast,
           opacity: _showTitle ? 1 : 0,
@@ -1140,7 +1142,7 @@ class _BottomActionBarState extends State<BottomActionBar> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md + 2, Insets.lg, Insets.md),
           // Primary actions span the full width (docs/UI_UX.md §2 touch targets).
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, widget.child]),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, LayoutBuilder(builder: (context, box) => box.maxWidth < 600 || !context.isExpanded ? widget.child : Align(alignment: Alignment.centerRight, child: SizedBox(width: 320, child: widget.child)))]),
         ),
       ),
     );
