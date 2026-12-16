@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,9 +9,13 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
+import '../app_platform.dart';
 import '../app_prefs.dart';
 import '../barcode.dart';
 import '../device_caps.dart';
+import '../scan_camera.dart';
+import '../visual_search/camera_frame.dart';
+import '../visual_search/live_camera.dart' show readFrameCodes;
 import 'feedback.dart';
 import 'premium.dart';
 import 'scan_feedback.dart';
@@ -35,8 +40,27 @@ const scannerFormats = [
   BarcodeFormat.pdf417,
 ];
 
-/// Linear camera zoom levels (0 = none) tried in turn while nothing is read,
-/// so a small or distant label gets bigger on its own: roughly 1Ã—, 1.4Ã—, 2Ã—.
+/// Gets scanning ready before it is asked for: the phone's camera service, and
+/// the code reader, which loads itself on the first picture it is given. The
+/// first scan of the day is otherwise the slow one. Once for each run of the
+/// app, and nothing is shown or asked.
+Future<void> warmScanner() => _warming ??= _warmScanner();
+Future<void>? _warming;
+
+Future<void> _warmScanner() async {
+  await ScanCamera.warm();
+  if (!AppPlatform.isAndroid) return;
+  try {
+    // Any picture does: a small grey one.
+    final blank = CameraFrame(width: 64, height: 64, planes: [Uint8List(64 * 64)], rowStrides: const [64], pixelStrides: const [1]);
+    await readFrameCodes(blank, 0, const FrameSquare(0, 0, 64), scannerFormats);
+  } catch (_) {
+    // The first scan loads it, as it always did.
+  }
+}
+
+/// Linear zoom added to where the camera opened, tried in turn while nothing
+/// is read, so a small or distant label gets bigger on its own: roughly 1Ã—, 1.4Ã—, 2Ã—.
 const _assistZoomSteps = [0.0, 0.3, 0.55];
 const _assistInterval = Duration(milliseconds: 2800);
 
@@ -81,7 +105,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   // and never zoomed back out. The assist below steps and resets instead.
   final _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.normal,
-    detectionTimeoutMs: 100,
+    // Between one frame read and the next.
+    detectionTimeoutMs: 40,
+    initialZoom: ScanCamera.startZoom,
     cameraResolution: const Size(1920, 1080),
     formats: scannerFormats,
   );
@@ -107,6 +133,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   bool _readingPhoto = false;
 
   double _zoom = 0;
+
+  /// The zoom the camera opened with. Not 0 on a phone with an ultra-wide
+  /// lens: that is the far end of *its* range, and it focuses poorly up close.
+  double _openZoom = 0;
+
+  /// The zoom has been changed since, by hand or by the assist.
+  bool _zoomed = false;
+
+  /// Where the codes are looked for, and what the camera focuses on.
+  Rect _window = Rect.zero;
+  Size _view = Size.zero;
+
+  /// Moments after the camera opened to make it look for focus again, if
+  /// nothing has been read by then.
+  static const _sweeps = [Duration(milliseconds: 700), Duration(milliseconds: 2500), Duration(seconds: 5)];
+  final _sweepTimers = <Timer>[];
+  bool _running = false;
   double _pinchFrom = 0;
   bool _manualZoom = false;
   int _assistStep = 0;
@@ -125,6 +168,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onCamera);
     if (_autoZoom) _assistTimer = Timer.periodic(_assistInterval, (_) => _stepAssistZoom());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !context.reduceMotion) unawaited(_sweep.repeat(reverse: true));
@@ -134,6 +178,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   @override
   void dispose() {
     _assistTimer?.cancel();
+    _controller.removeListener(_onCamera);
+    for (final timer in _sweepTimers) {
+      timer.cancel();
+    }
     _focusTimer?.cancel();
     _flashTimer?.cancel();
     _outcomeTimer?.cancel();
@@ -144,9 +192,40 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
 
   // â”€â”€ Zoom & focus â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+  /// The camera has opened: focus on the box, and nowhere else, from the
+  /// first frame.
+  void _onCamera() {
+    final running = _controller.value.isRunning;
+    // What it opened with is told a moment after it has opened; until then the
+    // package says 1, the far end.
+    final zoom = _controller.value.zoomScale;
+    if (running && mounted && !_zoomed && zoom < 1 && zoom != _openZoom) setState(() => _openZoom = _zoom = zoom);
+    if (running == _running) return;
+    _running = running;
+    for (final timer in _sweepTimers) {
+      timer.cancel();
+    }
+    _sweepTimers.clear();
+    if (!running || !mounted) return;
+    unawaited(_focusWindow());
+    final opened = DateTime.now();
+    for (final after in _sweeps) {
+      _sweepTimers.add(Timer(after, () {
+        if (mounted && !_busy && _lastReadAt.isBefore(opened) && _focusPoint == null) unawaited(_focusWindow(sweep: true));
+      }));
+    }
+  }
+
+  Future<void> _focusWindow({bool sweep = false}) async {
+    // The front camera has one focus for everything.
+    if (_controller.value.cameraDirection == CameraFacing.front) return;
+    await ScanCamera.focus(_window, view: _view, picture: _controller.value.size, sweep: sweep);
+  }
+
   Future<void> _setZoom(double value) async {
     final zoom = value.clamp(0.0, 1.0);
     if ((zoom - _zoom).abs() < 0.004) return;
+    _zoomed = true;
     setState(() => _zoom = zoom);
     try {
       await _controller.setZoomScale(zoom);
@@ -163,23 +242,29 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   void _resetZoom() {
     setState(() => _manualZoom = false);
     _assistStep = 0;
-    unawaited(_setZoom(0));
+    unawaited(_setZoom(_openZoom));
   }
 
   void _stepAssistZoom() {
     if (!_autoZoom || !mounted || _manualZoom || _busy || _readingPhoto || !_controller.value.isRunning) return;
     if (DateTime.now().difference(_lastReadAt) < _holdZoomAfterRead) return;
     _assistStep = (_assistStep + 1) % _assistZoomSteps.length;
-    unawaited(_setZoom(_assistZoomSteps[_assistStep]));
+    unawaited(_setZoom(_openZoom + _assistZoomSteps[_assistStep]));
   }
 
   Future<void> _focusAt(Offset position, Size size) async {
     _focusTimer?.cancel();
     setState(() => _focusPoint = position);
     _focusTimer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) setState(() => _focusPoint = null);
+      if (!mounted) return;
+      setState(() => _focusPoint = null);
+      // Long enough to read what was tapped; then the box again.
+      _focusTimer = Timer(const Duration(seconds: 3), () => unawaited(_focusWindow()));
     });
     try {
+      // A patch about a label wide; the package's own way where this can't be.
+      final patch = Rect.fromCenter(center: position, width: size.width * 0.3, height: size.width * 0.2);
+      if (await ScanCamera.focus(patch, view: size, picture: _controller.value.size, sweep: true)) return;
       await _controller.setFocusPoint(Offset(position.dx / size.width, position.dy / size.height));
     } catch (_) {
       // Fixed-focus camera or not running: nothing to do.
@@ -233,8 +318,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
       });
       _holdOutcome();
     }
-    // Brief pause so one physical scan isn't counted twice.
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    // Brief pause before the next label: a code taken is in [_seen] already.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
     _busy = false;
   }
 
@@ -264,15 +349,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     String? best;
     var bestDistance = double.infinity;
     final size = capture.size;
+    final window = size.isEmpty || _view.isEmpty ? null : areaOfPicture(_window, view: _view, picture: size);
     for (final barcode in capture.barcodes) {
       final code = normalizeScannedCode(barcode.rawValue ?? '');
       if (code.isEmpty) continue;
       final corners = barcode.corners;
       var distance = 0.0;
-      if (corners.isNotEmpty && !size.isEmpty) {
-        final cx = corners.fold<double>(0, (sum, p) => sum + p.dx) / corners.length;
-        final cy = corners.fold<double>(0, (sum, p) => sum + p.dy) / corners.length;
-        distance = (Offset(cx, cy) - size.center(Offset.zero)).distanceSquared;
+      if (corners.isNotEmpty && window != null) {
+        // On its side the phone's picture is wider than tall, and the package
+        // still says otherwise.
+        final upright = (_view.width > _view.height) == (size.width > size.height) ? size : size.flipped;
+        final centre = Offset(
+          corners.fold<double>(0, (sum, p) => sum + p.dx) / corners.length / upright.width,
+          corners.fold<double>(0, (sum, p) => sum + p.dy) / corners.length / upright.height,
+        );
+        // The middle of the code has to be in the box; its ends need not.
+        if (!window.contains(centre)) continue;
+        distance = (centre - window.center).distanceSquared;
       }
       if (best == null || distance < bestDistance) {
         best = code;
@@ -361,13 +454,21 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
     final size = MediaQuery.sizeOf(context);
     final l10n = context.l10n;
     final width = math.min(size.width * 0.84, 440.0);
-    final window = Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.38), width: width, height: math.min(width * 0.62, 250.0));
+    final window = _window = Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.38), width: width, height: math.min(width * 0.62, 250.0));
+    if (_view != size) {
+      _view = size;
+      // Turned on its side: the box is elsewhere in the picture.
+      if (_running) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? unawaited(_focusWindow()) : null);
+    }
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
+        // The theme's own icon colour wins over `foregroundColor`.
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
         title: Text(widget.title ?? l10n.scan, style: const TextStyle(color: Colors.white)),
         actions: [
           ValueListenableBuilder<MobileScannerState>(
@@ -386,7 +487,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
           MobileScanner(
             controller: _controller,
             onDetect: _onDetect,
-            scanWindow: window,
+            // Wider than the box drawn: the package drops a code with one corner
+            // outside, and [_pickCode] keeps to the box itself.
+            scanWindow: Rect.fromCenter(center: window.center, width: size.width, height: window.height * 1.7),
             errorBuilder: (context, error) => _CameraError(error: error, onPhoto: _scanPhoto),
           ),
           // Pinch to zoom, tap to focus â€” over the preview, under the controls.
@@ -406,7 +509,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
               animation: _sweep,
               builder: (context, _) => CustomPaint(
                 size: size,
-                painter: _ScanOverlay(window, sweep: _sweep.isAnimating ? _sweep.value : null, success: _flash),
+                painter: ScanOverlay(window, sweep: _sweep.isAnimating ? _sweep.value : null, success: _flash),
               ),
             ),
           ),
@@ -670,8 +773,10 @@ class _CameraError extends StatelessWidget {
   }
 }
 
-class _ScanOverlay extends CustomPainter {
-  _ScanOverlay(this.window, {this.sweep, this.success = false});
+/// The dimmed picture with a framed opening, here and over the live photo
+/// search (live_search_screen.dart).
+class ScanOverlay extends CustomPainter {
+  ScanOverlay(this.window, {this.sweep, this.success = false});
   final Rect window;
 
   /// 0â€“1 position of the moving scan line, or null for none (reduced motion).
@@ -723,7 +828,7 @@ class _ScanOverlay extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScanOverlay oldDelegate) =>
+  bool shouldRepaint(covariant ScanOverlay oldDelegate) =>
       oldDelegate.window != window || oldDelegate.sweep != sweep || oldDelegate.success != success;
 }
 

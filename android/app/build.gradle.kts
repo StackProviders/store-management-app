@@ -84,6 +84,10 @@ kotlin {
 dependencies {
     // AppCompat launch themes (styles.xml) for local_auth's biometric prompt.
     implementation("androidx.appcompat:appcompat:1.7.1")
+    // CameraX, which the scanner and camera plugins bring already: ScanCamera.kt
+    // steers the camera they open. Keep it at the version they resolve to.
+    implementation("androidx.camera:camera-camera2:1.6.2")
+    implementation("androidx.camera:camera-lifecycle:1.6.2")
     // Paired with isCoreLibraryDesugaringEnabled above.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

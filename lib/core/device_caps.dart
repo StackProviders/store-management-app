@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:image_picker/image_picker.dart';
 
 import 'app_platform.dart';
@@ -11,6 +12,18 @@ abstract final class DeviceCaps {
 
   /// Live camera scanning and reading codes from photos (mobile_scanner).
   static bool get cameraScanner => AppPlatform.isAndroid || AppPlatform.isIOS || AppPlatform.isMacOS;
+
+  /// A camera that hands over its frames, for the live photo search (the
+  /// `camera` package; its Windows side takes photos only).
+  static bool get liveCamera => AppPlatform.isAndroid || AppPlatform.isIOS;
+
+  /// Every way the app may be turned; a screen that keeps to one puts these back.
+  static const orientations = [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
 
   /// google_sign_in has no Windows or Linux implementation.
   static bool get googleSignIn => AppPlatform.isAndroid || AppPlatform.isIOS || AppPlatform.isMacOS;

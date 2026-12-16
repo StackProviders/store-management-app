@@ -10,9 +10,11 @@ import 'package:go_router/go_router.dart';
 
 import '../core/models/models.dart';
 import '../core/providers.dart';
+import '../core/scan_lookup.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/feedback.dart';
+import '../core/widgets/scanner.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/update/update_banner.dart';
 import '../l10n/l10n.dart';
@@ -124,6 +126,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   final _visited = <int>[];
   bool _goingBack = false;
   DateTime? _askedToLeaveAt;
+
+  @override
+  void initState() {
+    super.initState();
+    // So the first scan is as quick as the next ones, in a shop that scans.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(itemScanProvider)) unawaited(warmScanner());
+    });
+  }
 
   @override
   void didUpdateWidget(AppShell oldWidget) {

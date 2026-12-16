@@ -504,6 +504,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _offerCreate(code);
       return ScanOutcome.rejected(ScanReject.notFound, message: context.l10n.noItemForCode(code));
     }
+    return _addScanned(match);
+  }
+
+  /// Puts what a code stands for on the bill: from the scanner, or from a
+  /// barcode the live photo search saw.
+  Future<ScanOutcome> _addScanned(ScanMatch match) async {
     final item = match.item;
     final serial = match.serial;
     if (serial == null) {
@@ -578,7 +584,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   Future<void> _visualSearch() async {
-    final item = await findItemByPhoto(context, ref);
+    final item = await findItemByPhoto(context, ref, onAdd: _addItemAsked, onCode: _addScanned);
     if (item == null || !mounted) return;
     await _addItemAsked(item);
   }

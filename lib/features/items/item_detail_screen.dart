@@ -12,6 +12,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
+import '../../core/visual_search/look_index.dart' show forgetLooks;
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/master_detail.dart';
@@ -215,6 +216,10 @@ class _ItemBody extends ConsumerWidget {
                 const SizedBox(height: Insets.md),
                 SectionCard(title: l10n.pricing, child: Column(children: pricing)),
               ],
+              if (item.taughtLooks > 0 && (store?.can('items', 'update') ?? false)) ...[
+                const SizedBox(height: Insets.md),
+                _TaughtLooksCard(item: item),
+              ],
               // Only with online orders on (More features); a published item keeps it, to take it off.
               if ((store?.can('items', 'update') ?? false) && ((store?.isOn('onlineStore') ?? false) || item.publishOnline)) ...[
                 const SizedBox(height: Insets.md),
@@ -300,6 +305,49 @@ class _ItemBody extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// What the live camera was told this product looks like (NEXT_TASKS ২২), and
+/// a way to take it back when it was told wrongly.
+class _TaughtLooksCard extends ConsumerWidget {
+  const _TaughtLooksCard({required this.item});
+  final Item item;
+
+  Future<void> _forget(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final ok = await confirmAction(
+      context,
+      title: l10n.liveForget,
+      message: l10n.liveForgetConfirm(item.name),
+      confirmLabel: l10n.delete,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    if (await runTask(context, () => forgetLooks(ref, item.id), success: l10n.liveForgotten)) ref.invalidate(itemDetailProvider(item.id));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return SectionCard(
+      child: Row(
+        children: [
+          const IconTile(AppIcons.sparkle, size: 40),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.liveTaught, style: context.text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                Text(l10n.liveTaughtViews(item.taughtLooks), style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+              ],
+            ),
+          ),
+          IconButton(tooltip: l10n.liveForget, icon: const Icon(AppIcons.delete), onPressed: () => _forget(context, ref)),
+        ],
+      ),
     );
   }
 }

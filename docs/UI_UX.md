@@ -283,6 +283,7 @@ attachments) → bottom action bar (primary action, e.g. **Collect due** /
 Full-screen camera with a framing box, torch toggle, front/back switch, a
 **continuous mode** counter ("3 scanned"), and a beep plus haptic per read.
 Scans that aren't found offer "Search instead" or "Create item with this code".
+- **Ready before it is asked for, sharp where it matters** (`lib/core/scan_camera.dart`, `ScanCamera.kt`, NEXT_TASKS ৪৭; Android). Once the app is open, a shop that scans has the phone's camera service and the code reader loaded, without opening a camera. The box on screen is the camera's focus and light area from the first frame and stays so as the phone moves. While nothing is read the lens searches there again at 0.7, 2.5 and 5 s; a tap focuses under the finger, and 4 s later the box has it back. The camera opens zoomed as far as the phone's lens needs (1 to 1.8x) for a label to fill the box at a distance it can focus at. A code counts when its middle is in the box, the nearest to the middle of the box first.
 
 ## 6. Feedback patterns
 

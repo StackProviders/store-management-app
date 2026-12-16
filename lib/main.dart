@@ -14,6 +14,7 @@ import 'app/system_ui.dart';
 import 'core/app_platform.dart';
 import 'core/auth/device_profile.dart';
 import 'core/auth/token_store.dart';
+import 'core/device_caps.dart';
 import 'core/network/api_exception.dart';
 import 'core/providers.dart';
 
@@ -38,7 +39,7 @@ Future<void> main() async {
     return true;
   };
 
-  await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  await SystemChrome.setPreferredOrientations(DeviceCaps.orientations);
   await configureSystemChrome();
 
   final tokens = TokenStore();

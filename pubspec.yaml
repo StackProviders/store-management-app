@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   cached_network_image: ^4.0.4
+  # Frames for the live photo search (NEXT_TASKS ২২): mobile_scanner only hands one out with a code in it.
+  camera: ^0.12.2
   collection: ^1.19.1
   connectivity_plus: ^7.3.2
   crypto: ^3.0.7
