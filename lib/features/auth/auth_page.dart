@@ -54,7 +54,7 @@ class AuthPage extends StatelessWidget {
           Center(
             child: FadeSlideIn(
               child: DecoratedBox(
-                // The mark is a green tile: a soft green shadow lifts it off the canvas.
+                // The mark is a deep green tile: a soft green shadow lifts it off the canvas.
                 decoration: BoxDecoration(
                   borderRadius: radius,
                   boxShadow: [BoxShadow(color: AppColors.brand.withValues(alpha: context.isDark ? 0.3 : 0.22), blurRadius: size * 0.3, offset: Offset(0, size * 0.1))],
