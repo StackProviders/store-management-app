@@ -113,18 +113,18 @@ class _ShopHome extends ConsumerWidget {
         : [
             _HeroPill(
               icon: AppIcons.moneyIn,
-              label: '${mine ? l10n.homeMyCashIn : l10n.homeCashIn} ${formatMoney(summary.money('receivedAmount'))}',
+              label: '${mine ? l10n.homeMyCashIn : l10n.homeCashIn} ${formatWholeMoney(summary.money('receivedAmount'))}',
             ),
             _HeroPill(
               icon: AppIcons.due,
-              label: '${mine ? l10n.homeMyOnCredit : l10n.homeOnCredit} ${formatMoney(summary.money('balance'))}',
+              label: '${mine ? l10n.homeMyOnCredit : l10n.homeOnCredit} ${formatWholeMoney(summary.money('balance'))}',
             ),
             // Part of the sales above: repairs, labour and the like.
             if (summary.money('serviceAmount') > 0)
-              _HeroPill(icon: AppIcons.wrench, label: '${l10n.service} ${formatMoney(summary.money('serviceAmount'))}'),
+              _HeroPill(icon: AppIcons.wrench, label: '${l10n.service} ${formatWholeMoney(summary.money('serviceAmount'))}'),
             // Today's sales are net of returns; say how much came back so a
             // refunded sale doesn't just vanish from the figure.
-            if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatMoney(summary.money('returnsAmount')))),
+            if (summary.money('returnsAmount') > 0) _HeroPill(icon: AppIcons.returns, label: l10n.returnedAmount(formatWholeMoney(summary.money('returnsAmount')))),
           ];
 
     // Under the tiles, the day's work first (NEXT_TASKS ২১).
@@ -519,7 +519,7 @@ class _HomeHeader extends ConsumerWidget {
                 onHero: true,
               )
             else
-              CountUpMoney(amount!, style: context.text.displaySmall?.copyWith(color: Colors.white)),
+              CountUpMoney(amount!, whole: true, style: context.text.displaySmall?.copyWith(color: Colors.white)),
             if (chips.isNotEmpty) ...[
               const SizedBox(height: Insets.sm),
               Wrap(spacing: Insets.sm, runSpacing: Insets.xs, children: chips),

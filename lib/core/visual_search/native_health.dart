@@ -28,7 +28,7 @@ class NativeModelHealth {
 
   final SharedPreferences _prefs;
 
-  /// Named anew once (were `visual_model_native_*`): until 3.6 every release
+  /// Named anew once (were `visual_model_native_*`): until 3.6.0 every release
   /// build for Android stripped classes the runtime needs, so what the old
   /// names recorded was this app's own fault (§10.3), and says nothing about
   /// the phone. Each gets a fresh start.

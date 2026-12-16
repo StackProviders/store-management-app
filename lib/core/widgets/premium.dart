@@ -375,9 +375,12 @@ class SectionHeader extends StatelessWidget {
 
 /// A money amount that counts up/down to its new value.
 class CountUpMoney extends StatelessWidget {
-  const CountUpMoney(this.amount, {super.key, this.style, this.compact = false, this.duration = const Duration(milliseconds: 900)});
+  const CountUpMoney(this.amount, {super.key, this.style, this.compact = false, this.whole = false, this.duration = const Duration(milliseconds: 900)});
 
   final num amount;
+
+  /// Whole taka once it lands too ([formatWholeMoney]).
+  final bool whole;
   final TextStyle? style;
   final bool compact;
   final Duration duration;
@@ -388,7 +391,7 @@ class CountUpMoney extends StatelessWidget {
     // Whole taka while counting up; the exact amount, paisa and all, once
     // it lands.
     String format(num value) =>
-        compact ? formatMoneyCompact(value) : formatMoney(value == amount.toDouble() ? amount : value.round());
+        compact ? formatMoneyCompact(value) : formatMoney(value == amount.toDouble() && !whole ? amount : roundTo(value, 0));
     if (context.reduceMotion) return Text(format(amount), style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: amount.toDouble()),
@@ -865,13 +868,25 @@ class SummaryStat {
 /// The card on top of a transaction list: the headline total, then a row of
 /// supporting figures split by hairlines.
 class SummaryStrip extends StatelessWidget {
-  const SummaryStrip({super.key, required this.label, required this.amount, this.caption, this.icon, this.stats = const [], this.padding = const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs)});
+  const SummaryStrip({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.caption,
+    this.icon,
+    this.stats = const [],
+    this.whole = false,
+    this.padding = const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xs),
+  });
 
   final String label;
   final num amount;
   final String? caption;
   final IconData? icon;
   final List<SummaryStat> stats;
+
+  /// Every figure in whole taka ([formatWholeMoney]).
+  final bool whole;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -890,7 +905,7 @@ class SummaryStrip extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Insets.xs),
-            CountUpMoney(amount, style: context.text.headlineMedium),
+            CountUpMoney(amount, whole: whole, style: context.text.headlineMedium),
             if (stats.isNotEmpty) ...[
               const SizedBox(height: Insets.md),
               Divider(color: context.palette.hairline),
@@ -904,7 +919,7 @@ class SummaryStrip extends StatelessWidget {
                   children: [
                     for (var i = 0; i < stats.length; i++) ...[
                       if (i > 0) Padding(padding: const EdgeInsets.symmetric(vertical: Insets.sm), child: Divider(height: 1, color: context.palette.hairline)),
-                      _SummaryStatCell(stats[i], inline: true),
+                      _SummaryStatCell(stats[i], inline: true, whole: whole),
                     ],
                   ],
                 )
@@ -914,7 +929,7 @@ class SummaryStrip extends StatelessWidget {
                     children: [
                       for (var i = 0; i < stats.length; i++) ...[
                         if (i > 0) VerticalDivider(width: Insets.xl, color: context.palette.hairline),
-                        Expanded(child: _SummaryStatCell(stats[i])),
+                        Expanded(child: _SummaryStatCell(stats[i], whole: whole)),
                       ],
                     ],
                   ),
@@ -928,8 +943,9 @@ class SummaryStrip extends StatelessWidget {
 }
 
 class _SummaryStatCell extends StatelessWidget {
-  const _SummaryStatCell(this.stat, {this.inline = false});
+  const _SummaryStatCell(this.stat, {this.inline = false, this.whole = false});
   final SummaryStat stat;
+  final bool whole;
 
   /// Label and figure on one line (the stacked layout), instead of above it.
   final bool inline;
@@ -952,7 +968,7 @@ class _SummaryStatCell extends StatelessWidget {
         ? Icon(stat.selected ? AppIcons.close : AppIcons.chevronRight, size: 11, color: stat.selected ? accent : context.palette.subtle)
         : null;
     final amount = Text(
-      formatMoneyCompact(stat.amount),
+      formatMoneyCompact(whole ? roundTo(stat.amount, 0) : stat.amount),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: stat.color),

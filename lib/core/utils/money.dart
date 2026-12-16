@@ -113,6 +113,12 @@ String formatMoney(num value) {
   return (hasPaisa(amount) ? _f.currencyPaisa : _f.currency).format(amount);
 }
 
+/// The nearest whole taka, ৳41,583 for 41,583.30: for the big totals on Home,
+/// the Stock page and the Sales page, which are read at a glance. Only ever for
+/// showing one of those: a bill, a price and what somebody owes keep their
+/// paisa ([formatMoney]).
+String formatWholeMoney(num value) => formatMoney(roundTo(value, 0));
+
 /// 1,250 or 42.50 without the symbol, for money in a table cell.
 String formatMoneyPlain(num value) {
   final amount = roundMoney(value);
