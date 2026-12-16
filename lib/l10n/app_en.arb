@@ -6264,5 +6264,13 @@
   "pdfSiteDates": "Dates: {from} to {to}",
   "@pdfSiteDates": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
   "pdfSiteProducts": "Total of each product",
-  "pdfSitePayments": "Money received"
+  "pdfSitePayments": "Money received",
+  "wontSend": "Will not send",
+  "wontSendTitle": "Take {count} off this list?",
+  "@wontSendTitle": {"placeholders": {"count": {"type": "String"}}},
+  "wontSendHint": "They will not be sent to a supplier. To bring one back, open its claim.",
+  "wontSendDone": "Taken off the list",
+  "wontBeSentSince": "Will not be sent to a supplier. Written down on {date}.",
+  "@wontBeSentSince": {"placeholders": {"date": {"type": "String"}}},
+  "putBackToSend": "Put back on the list to send"
 }

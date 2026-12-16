@@ -381,6 +381,29 @@ void main() {
       }
     });
 
+    testWidgets('a unit that will not be sent says so, and can be put back', (tester) async {
+      Object? posted;
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/warranty/claims/wc1': (_) => {
+              'data': {
+                // The money was given back: there was no hand-over.
+                ..._claim(status: 'resolved', resolution: 'refunded', canSendToSupplier: true),
+                'keptAt': _ago(1).toIso8601String(),
+              },
+            },
+        '/warranty/stock/keep': (options) {
+          posted = options.data;
+          return {'data': {'changed': 1}};
+        },
+      });
+      await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
+      expect(find.textContaining('Will not be sent to a supplier'), findsOneWidget);
+      await tester.tap(find.text('Put back on the list to send'));
+      await tester.pumpAndSettle();
+      expect(posted, {'claimIds': ['wc1'], 'keep': false});
+    });
+
     testWidgets('a unit the supplier repaired goes back through the repair, not from stock', (tester) async {
       Object? body;
       final overrides = await baseOverrides({

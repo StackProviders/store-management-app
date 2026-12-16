@@ -495,21 +495,35 @@ class _ClaimDetail extends ConsumerWidget {
         // After a swap from stock the customer is gone but their broken unit is
         // not: say so here, where the shop lands, instead of leaving them to
         // find the register on their own.
-        if (claim.boolean('canSendToSupplier') && claim.date('handedOverAt') != null) ...[
+        if (claim.boolean('canSendToSupplier') && (claim.date('handedOverAt') ?? claim.date('keptAt')) != null) ...[
           const SizedBox(height: Insets.md),
           SectionCard(
             title: context.l10n.warrantyStock,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.l10n.unitLeftBehindHint, style: context.text.bodyMedium),
-              const SizedBox(height: Insets.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => context.push('/warranty?pile=toSend'),
-                  icon: const Icon(AppIcons.returnIn, size: 18),
-                  label: Text(context.l10n.openWarrantyStock),
+              // Said not to be sent: not on the pile, until it is put back.
+              if (claim.date('keptAt') case final kept?) ...[
+                Text(context.l10n.wontBeSentSince(formatDate(kept)), style: context.text.bodyMedium),
+                if (ref.watch(storeProvider)?.can('warranty', 'update') ?? false)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => keepUnits(context, ref, [claim.str('id')], keep: false),
+                      icon: const Icon(AppIcons.returnIn, size: 18),
+                      label: Text(context.l10n.putBackToSend),
+                    ),
+                  ),
+              ] else ...[
+                Text(context.l10n.unitLeftBehindHint, style: context.text.bodyMedium),
+                const SizedBox(height: Insets.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/warranty?pile=toSend'),
+                    icon: const Icon(AppIcons.returnIn, size: 18),
+                    label: Text(context.l10n.openWarrantyStock),
+                  ),
                 ),
-              ),
+              ],
             ]),
           ),
         ],

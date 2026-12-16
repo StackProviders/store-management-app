@@ -137,6 +137,19 @@ class _ToSendPileState extends ConsumerState<ToSendPile> {
     setState(() => _instead[suggested?.id] = (id: picked.id, name: picked.name));
   }
 
+  /// [units] will never go: off the list, so it shows only what is to be done.
+  Future<void> _drop(List<Json> units) async {
+    final l10n = context.l10n;
+    final yes = await confirmAction(
+      context,
+      title: l10n.wontSendTitle(formatQuantity(_unitsIn(units))),
+      message: l10n.wontSendHint,
+      confirmLabel: l10n.wontSend,
+    );
+    if (!yes || !mounted) return;
+    await keepUnits(context, ref, [for (final unit in units) unit.str('claimId')], keep: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -152,6 +165,8 @@ class _ToSendPileState extends ConsumerState<ToSendPile> {
         final to = _instead[pile.supplier?.id] ?? pile.supplier;
         final going = [for (final row in pile.rows) if (!_kept.contains(row.str('id'))) row];
         final count = _unitsIn(going);
+        // A customer who waits for the supplier's unit needs theirs sent.
+        final droppable = [for (final row in going) if (!row.boolean('customerWaiting') && row.strOrNull('claimId') != null) row];
         return _SupplierCard(
           title: to?.name ?? l10n.supplierNotKnown,
           subtitle: to == null ? l10n.supplierNotKnownHint : null,
@@ -175,11 +190,14 @@ class _ToSendPileState extends ConsumerState<ToSendPile> {
               ),
           ],
           button: maySend
-              ? FilledButton.icon(
-                  onPressed: going.isEmpty ? null : () => sendUnitsSheet(context, ref, going, to: to),
-                  icon: const Icon(AppIcons.purchase, size: 18),
-                  label: Text(going.length > 1 ? l10n.sendCountTogether(formatQuantity(count)) : l10n.sendToSupplier),
-                )
+              ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  FilledButton.icon(
+                    onPressed: going.isEmpty ? null : () => sendUnitsSheet(context, ref, going, to: to),
+                    icon: const Icon(AppIcons.purchase, size: 18),
+                    label: Text(going.length > 1 ? l10n.sendCountTogether(formatQuantity(count)) : l10n.sendToSupplier),
+                  ),
+                  if (droppable.isNotEmpty) TextButton(onPressed: () => _drop(droppable), child: Text(l10n.wontSend)),
+                ])
               : null,
         );
       },
@@ -407,6 +425,21 @@ class UnitWords extends StatelessWidget {
         ),
     ]);
   }
+}
+
+/// Write down that the shop will not send these units to a supplier, or, with
+/// [keep] false, that they are to be sent after all.
+Future<void> keepUnits(BuildContext context, WidgetRef ref, List<String> claimIds, {required bool keep}) async {
+  var done = 0;
+  final ok = await runTask(context, () async {
+    while (done < claimIds.length) {
+      final some = claimIds.skip(done).take(_perSend).toList();
+      await ref.read(apiClientProvider).create('$_unitsPath/keep', {'claimIds': some, 'keep': keep});
+      done += some.length;
+    }
+  });
+  if (done > 0) ref.notifyChanged(claimChanges);
+  if (ok && keep && context.mounted) showSuccess(context, context.l10n.wontSendDone);
 }
 
 // ── Sending ────────────────────────────────────────────────────────────────

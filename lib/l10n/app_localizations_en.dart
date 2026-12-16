@@ -11529,4 +11529,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfSitePayments => 'Money received';
+
+  @override
+  String get wontSend => 'Will not send';
+
+  @override
+  String wontSendTitle(String count) {
+    return 'Take $count off this list?';
+  }
+
+  @override
+  String get wontSendHint =>
+      'They will not be sent to a supplier. To bring one back, open its claim.';
+
+  @override
+  String get wontSendDone => 'Taken off the list';
+
+  @override
+  String wontBeSentSince(String date) {
+    return 'Will not be sent to a supplier. Written down on $date.';
+  }
+
+  @override
+  String get putBackToSend => 'Put back on the list to send';
 }

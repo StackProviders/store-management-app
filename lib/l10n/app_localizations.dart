@@ -19123,6 +19123,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money received'**
   String get pdfSitePayments;
+
+  /// No description provided for @wontSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Will not send'**
+  String get wontSend;
+
+  /// No description provided for @wontSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {count} off this list?'**
+  String wontSendTitle(String count);
+
+  /// No description provided for @wontSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They will not be sent to a supplier. To bring one back, open its claim.'**
+  String get wontSendHint;
+
+  /// No description provided for @wontSendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off the list'**
+  String get wontSendDone;
+
+  /// No description provided for @wontBeSentSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Will not be sent to a supplier. Written down on {date}.'**
+  String wontBeSentSince(String date);
+
+  /// No description provided for @putBackToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back on the list to send'**
+  String get putBackToSend;
 }
 
 class _AppLocalizationsDelegate

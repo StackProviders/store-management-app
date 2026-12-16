@@ -89,6 +89,7 @@ Map<String, Object Function(RequestOptions)> _server({
       return page([for (final row in rows) if (supplier == null || row['supplierPartyId'] == supplier) row]);
     },
     '/warranty/stock/send': (options) => post(options, {'sent': 2}),
+    '/warranty/stock/keep': (options) => post(options, {'changed': 1}),
     '/warranty/stock/settle': (options) => post(options, {'purchaseIds': ['pu9'], 'promotedClaims': 1, 'credited': 0}),
   };
 }
@@ -180,6 +181,39 @@ void main() {
       expect(find.text('2 sent to Star Traders'), findsOneWidget);
       expect(find.text('Print'), findsOneWidget);
       expect(find.text('WhatsApp'), findsOneWidget);
+    });
+
+    testWidgets('units that will not go leave the list, but never one a customer waits for', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      await _pump(
+        tester,
+        _server(
+          pending: [_inShop('1'), {..._inShop('2'), 'customerWaiting': true, 'customerName': 'Salma'}, _inShop('3')],
+          posted: posted,
+        ),
+        location: '/warranty?pile=toSend',
+      );
+      // Unit 3 stays on it.
+      await tester.tap(find.byType(Checkbox).at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Will not send'));
+      await tester.pumpAndSettle();
+      expect(find.text('Take 1 off this list?'), findsOneWidget);
+      expect(posted, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, 'Will not send'));
+      await tester.pumpAndSettle();
+      expect(posted.single, {'claimIds': ['1'], 'keep': true});
+      expect(find.text('Taken off the list'), findsOneWidget);
+    });
+
+    testWidgets('only waiting customers\' units: nothing to take off', (tester) async {
+      await _pump(
+        tester,
+        _server(pending: [{..._inShop('2'), 'customerWaiting': true, 'customerName': 'Salma'}]),
+        location: '/warranty?pile=toSend',
+      );
+      expect(find.text('Send to supplier'), findsOneWidget);
+      expect(find.text('Will not send'), findsNothing);
     });
 
     testWidgets('nothing ticked, nothing to send', (tester) async {

@@ -11290,4 +11290,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get pdfSitePayments => 'জমার তালিকা';
+
+  @override
+  String get wontSend => 'পাঠাব না';
+
+  @override
+  String wontSendTitle(String count) {
+    return '$countটি তালিকা থেকে সরাবেন?';
+  }
+
+  @override
+  String get wontSendHint =>
+      'এগুলো মহাজনকে আর পাঠানো হবে না। কোনোটা ফেরাতে চাইলে তার ক্লেইমের পাতায় যান।';
+
+  @override
+  String get wontSendDone => 'তালিকা থেকে সরানো হয়েছে';
+
+  @override
+  String wontBeSentSince(String date) {
+    return 'মহাজনকে পাঠানো হবে না। লেখা হয়েছে $date।';
+  }
+
+  @override
+  String get putBackToSend => 'পাঠানোর তালিকায় ফেরান';
 }
