@@ -10,6 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart' show Barcode, BarcodeFormat,
 import 'package:path_provider/path_provider.dart';
 
 import '../barcode.dart';
+import '../scan_camera.dart';
 import 'camera_frame.dart';
 
 /// The phone's camera as the live search uses it: a picture on screen and the
@@ -27,8 +28,11 @@ abstract class LiveCamera {
 
   Future<void> setTorch(bool on);
 
-  /// Focuses on a point of the picture, 0 to 1 from its top left.
-  Future<void> focusOn(Offset point);
+  /// Keeps focus and light on [area] of the [view] the picture covers.
+  Future<void> keepOn(Rect area, Size view);
+
+  /// Focuses on a point of that view now.
+  Future<void> focusOn(Offset point, Size view);
 
   Future<void> dispose();
 }
@@ -124,10 +128,16 @@ class PhoneCamera implements LiveCamera {
   }
 
   @override
-  Future<void> focusOn(Offset point) async {
+  Future<void> keepOn(Rect area, Size view) => ScanCamera.focus(area, view: view, picture: upright);
+
+  @override
+  Future<void> focusOn(Offset point, Size view) async {
+    final patch = Rect.fromCenter(center: point, width: view.width * 0.3, height: view.width * 0.3);
+    if (await ScanCamera.focus(patch, view: view, picture: upright, sweep: true)) return;
+    final at = areaOfPicture(point & Size.zero, view: view, picture: upright).topLeft;
     try {
-      await _controller?.setFocusPoint(point);
-      await _controller?.setExposurePoint(point);
+      await _controller?.setFocusPoint(at);
+      await _controller?.setExposurePoint(at);
     } on CameraException {
       // A fixed lens.
     }

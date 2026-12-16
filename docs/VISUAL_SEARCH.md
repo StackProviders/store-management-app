@@ -581,7 +581,7 @@ sheet of §7, and that sheet offers the live camera once the model is in.
    skipped, which is what spares the battery while the phone lies still. The
    rest are embedded and averaged with those before, and the average is ranked
    on the phone (`VisualSearchService.rankOnDevice`). A frame unlike the last
-   (under 0.55) is another thing, and starts it over.
+   (under 0.80) is another thing, and starts it over.
 
 | It says | When |
 | --- | --- |

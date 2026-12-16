@@ -74,7 +74,7 @@ class LiveRecognizer {
   static const enoughFrames = 3;
 
   /// Less alike than this from one frame to the next is another thing.
-  static const sameThing = 0.55;
+  static const sameThing = 0.80;
 
   static const darkBelow = 30.0;
   static const blurryBelow = 12.0;
@@ -235,7 +235,8 @@ class LiveHold {
     final same = switch ((before, view)) {
       (LiveFound(match: final a), LiveFound(match: final b)) => a.item.id == b.item.id,
       // The same few: left in the order they came up in.
-      (LiveChoices(matches: final a), LiveChoices(matches: final b)) => a.any((match) => match.item.id == b.first.item.id),
+      (LiveChoices(matches: final a), LiveChoices(matches: final b)) =>
+        a.length == b.length && a.every((match) => b.any((other) => other.item.id == match.item.id)),
       (LiveUnknown(), LiveUnknown()) => true,
       (LiveLooking(hint: final a), LiveLooking(hint: final b)) => a == b,
       _ => false,

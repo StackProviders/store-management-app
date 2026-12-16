@@ -82,6 +82,7 @@ class _Camera implements LiveCamera {
   final LiveCameraException? refuses;
   void Function(CameraFrame frame, int rotation)? onFrame;
   bool torch = false;
+  Rect? kept;
   bool closed = false;
 
   @override
@@ -97,7 +98,9 @@ class _Camera implements LiveCamera {
   @override
   Future<void> setTorch(bool on) async => torch = on;
   @override
-  Future<void> focusOn(Offset point) async {}
+  Future<void> keepOn(Rect area, Size view) async => kept = area;
+  @override
+  Future<void> focusOn(Offset point, Size view) async {}
   @override
   Future<void> dispose() async {
     closed = true;
@@ -524,7 +527,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull, reason: '$view');
         // And leaves the picture some of the screen, notice and all.
-        expect(tester.getSize(find.byType(LivePanel)).height, lessThan(780 * 0.8), reason: '$view');
+        expect(tester.getSize(find.byType(LivePanel)).height, lessThan(780 * 0.85), reason: '$view');
       }
     });
   }

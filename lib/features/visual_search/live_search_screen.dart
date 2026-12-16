@@ -140,6 +140,7 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
         _open = true;
         _problem = null;
       });
+      unawaited(camera.keepOn(_guide(_view), _view));
     } on LiveCameraException catch (error) {
       unawaited(camera.dispose());
       if (_camera == camera) _camera = null;
@@ -413,7 +414,7 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
         if (_open && camera != null)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapUp: (details) => unawaited(camera.focusOn(_onPicture(details.localPosition, size, camera.upright))),
+            onTapUp: (details) => unawaited(camera.focusOn(details.localPosition, size)),
             child: ClipRect(
               child: FittedBox(
                 fit: BoxFit.cover,
@@ -447,15 +448,6 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
           ),
         ),
       ],
-    );
-  }
-
-  /// A point of the screen as a point of the picture that covers it.
-  static Offset _onPicture(Offset point, Size view, Size picture) {
-    final scale = math.max(view.width / picture.width, view.height / picture.height);
-    return Offset(
-      ((point.dx + (picture.width * scale - view.width) / 2) / (picture.width * scale)).clamp(0.0, 1.0),
-      ((point.dy + (picture.height * scale - view.height) / 2) / (picture.height * scale)).clamp(0.0, 1.0),
     );
   }
 }

@@ -240,9 +240,12 @@ void main() {
     });
 
     test('keeps its answer through a poorer frame of the same product', () async {
+      // Turned away little by little, until on its own the frame would say the
+      // other: 0.66 against 0.75.
       final scene = _Scene({'Fan': _look(0), 'Bulb': _look(1)});
-      await scene.see(_look(0));
-      expect(await scene.see(_look(0, 0.75)), isA<LiveFound>().having((v) => v.match.item.id, 'item', 'Fan'));
+      for (final turn in const [0.0, 0.3, 0.55, 0.75]) {
+        expect(await scene.see(_look(0, turn)), isA<LiveFound>().having((v) => v.match.item.id, 'item', 'Fan'), reason: '$turn');
+      }
     });
 
     test('learns nothing from a dark or shaken frame, and says why after a few', () async {
@@ -313,6 +316,12 @@ void main() {
         }
         expect(hold.settled(at(1000)), isTrue, reason: '$view');
       }
+    });
+
+    test('what the last thing was like leaves the list with it', () {
+      final hold = LiveHold()..update(choices(['Bulb', 'Small', 'Large']), at(0));
+      hold.update(choices(['Small', 'Large']), at(400));
+      expect((hold.shown as LiveChoices).matches.map((m) => m.item.id), ['Small', 'Large']);
     });
 
     test('the few to choose from keep their order', () {

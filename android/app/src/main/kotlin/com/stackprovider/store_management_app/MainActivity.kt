@@ -13,6 +13,7 @@ class MainActivity : FlutterFragmentActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         AppUpdater(this, messenger)
         ScanFeedback(messenger)
+        ScanCamera(this, messenger)
         printer = ReceiptPrinter(this, messenger)
         WhatsAppShare(this, messenger)
         contacts = PhoneContacts(this, messenger)
