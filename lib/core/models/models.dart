@@ -1719,6 +1719,9 @@ class Sale {
     this.cancelRefundMethod,
     this.cancelAdvance,
     this.paidFromAdvance = 0,
+    this.knowsSite = false,
+    this.siteId,
+    this.siteName,
   });
 
   final String id;
@@ -1789,6 +1792,12 @@ class Sale {
   /// 0 on a list row). A cancel gives that back to their advance.
   final Money paidFromAdvance;
 
+  /// The customer's site it was for; null when none was chosen. [knowsSite] is
+  /// false on a list row and from a server that does not say (before 2026-12-16).
+  final bool knowsSite;
+  final String? siteId;
+  final String? siteName;
+
   DateTime? get date => invoiceDate ?? createdAt;
 
   /// Sold to a walk-in customer: booked to the store's shared "Cash Sale"
@@ -1850,6 +1859,9 @@ class Sale {
         cancelRefundMethod: json.strOrNull('cancelRefundMethod'),
         cancelAdvance: json.moneyOrNull('cancelAdvance'),
         paidFromAdvance: json.money('paidFromAdvance'),
+        knowsSite: json.containsKey('site'),
+        siteId: json.objOrNull('site')?.strOrNull('id'),
+        siteName: json.objOrNull('site')?.strOrNull('name'),
       );
 }
 

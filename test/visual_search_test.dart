@@ -717,7 +717,11 @@ void main() {
       final second = await container(host: _ModelHost());
       addTearDown(second.dispose);
       second.read(visualModelProvider);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // The file is looked at in the background: wait for the answer, not for a
+      // fixed time that a busy machine can miss.
+      for (var i = 0; i < 500 && second.read(visualModelProvider).phase != VisualModelPhase.notInstalled; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(second.read(visualModelProvider).phase, VisualModelPhase.notInstalled);
       expect(second.read(visualModelProvider).failure, ModelFailure.corrupted);
     });

@@ -11572,4 +11572,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String siteMemoOver(String amount) {
     return '$amount over';
   }
+
+  @override
+  String get siteNotChosen => 'No site chosen';
+
+  @override
+  String get pickSite => 'Choose site';
+
+  @override
+  String get changeSite => 'Change';
+
+  @override
+  String get notForASite => 'Not for a site';
 }

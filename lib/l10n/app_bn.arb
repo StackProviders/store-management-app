@@ -3312,5 +3312,9 @@
   "stockValueAtCostHint": "স্টকে থাকা মালের কেনা দাম",
   "atMostAtOnce": "একবারে সর্বোচ্চ {count}টি। আগে এগুলো লিখুন, তারপর বাকিগুলো।",
   "forAnotherNoMoney": "বদলি পাওয়ার জন্য। মহাজনের হিসাবে কোনো টাকা বদলাবে না।",
-  "siteMemoOver": "{amount} বেশি জমা"
+  "siteMemoOver": "{amount} বেশি জমা",
+  "siteNotChosen": "সাইট বাছা হয়নি",
+  "pickSite": "সাইট বাছুন",
+  "changeSite": "বদলান",
+  "notForASite": "কোনো সাইটের না"
 }
