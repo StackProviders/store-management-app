@@ -12,6 +12,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
@@ -36,6 +37,17 @@ export 'stock_filter.dart';
 /// listing on their own (and the rest are what a quick count covers).
 enum TrackingFilter { serial, quantity }
 
+/// What the whole stock cost (NEXT_TASKS ৪৬), worked out by the server from
+/// what the goods were bought for. Asked again when goods move, and only while
+/// the Stock page is on screen: a paused listener asks for nothing.
+final stockValueProvider = FutureProvider.autoDispose<Money>((ref) async {
+  ref.watch(activeStoreIdProvider);
+  ref.watch(changesProvider.select(
+    (c) => const ['items', 'sales', 'purchases', 'returns', 'warranty'].fold(0, (sum, key) => sum + (c[key] ?? 0)),
+  ));
+  return (await ref.read(apiClientProvider).getJson('/items/stock-value')).money('value');
+});
+
 /// One tab's own search and filters, kept while the other tab is in front:
 /// a search for "samsung" on Products is still there after a look at Services.
 class _TabFilters {
@@ -47,6 +59,48 @@ class _TabFilters {
   StockFilter? stock;
   TrackingFilter? tracking;
   String? status;
+
+  /// Whether the list shows only some of the items.
+  bool get isOn => query.isNotEmpty || stock != null || tracking != null || categoryId != null || status != null;
+}
+
+/// The owner's answer to "what is my stock worth?", above the products. Only
+/// for a role that sees cost, on a device that does not hide it; without the
+/// internet, or before the server knows how, it is not there.
+class _StockValueCard extends ConsumerWidget {
+  const _StockValueCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(stockValueProvider);
+    if (value.hasError && !value.hasValue) return const SizedBox.shrink();
+    final amount = value.value;
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
+        child: Row(children: [
+          IconTile(AppIcons.stockValueFilled, color: context.colors.primary, size: 40),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.stockValueTotal, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(l10n.stockValueAtCostHint, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+            ]),
+          ),
+          const SizedBox(width: Insets.sm),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(amount == null ? '…' : formatMoney(amount), style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// Items tab. Lists from the on-device catalog, so search and filters are instant
@@ -287,6 +341,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     final isProduct = type == 'product';
     final sort = _sort.effectiveFor(type);
     final bottom = _standalone ? MediaQuery.paddingOf(context).bottom + Insets.xl : tabScrollInset(context);
+    // Of the whole stock, so not over a list that shows only some of it.
+    final value = isProduct && !_standalone && !f.isOn && ref.watch(showCostProvider);
     return Column(
       children: [
         Padding(
@@ -384,8 +440,10 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                         // wherever the old one was scrolled to.
                         key: ValueKey('$type-${sort.name}'),
                         padding: EdgeInsets.only(top: Insets.xs, bottom: bottom),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
+                        itemCount: items.length + (value ? 1 : 0),
+                        itemBuilder: (context, at) {
+                          if (value && at == 0) return const _StockValueCard();
+                          final index = value ? at - 1 : at;
                           final row = ListRowCard(
                             child: ItemTile(
                               item: items[index],
@@ -408,7 +466,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     if (isProduct && f.query.isEmpty && (f.stock?.isShortage ?? false)) {
       return EmptyState(icon: AppIcons.checkCircle, title: l10n.stockLooksGood);
     }
-    final filtered = f.query.isNotEmpty || f.stock != null || f.tracking != null || f.categoryId != null || f.status != null;
+    final filtered = f.isOn;
     return EmptyState(
       icon: AppIcons.items,
       title: filtered ? l10n.noMatch : (isProduct ? l10n.noProductsYet : l10n.noServicesYet),

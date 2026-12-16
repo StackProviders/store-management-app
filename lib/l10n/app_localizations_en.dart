@@ -11552,4 +11552,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get putBackToSend => 'Put back on the list to send';
+
+  @override
+  String get stockValueTotal => 'Total stock value';
+
+  @override
+  String get stockValueAtCostHint => 'What the goods in stock cost you';
 }

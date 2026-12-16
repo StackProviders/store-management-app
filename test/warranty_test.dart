@@ -399,6 +399,8 @@ void main() {
       });
       await _pump(tester, const ClaimDetailScreen(id: 'wc1'), overrides);
       expect(find.textContaining('Will not be sent to a supplier'), findsOneWidget);
+      await tester.ensureVisible(find.text('Put back on the list to send'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Put back on the list to send'));
       await tester.pumpAndSettle();
       expect(posted, {'claimIds': ['wc1'], 'keep': false});

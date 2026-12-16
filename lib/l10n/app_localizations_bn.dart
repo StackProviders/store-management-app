@@ -11313,4 +11313,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get putBackToSend => 'পাঠানোর তালিকায় ফেরান';
+
+  @override
+  String get stockValueTotal => 'মোট স্টক ভ্যালু';
+
+  @override
+  String get stockValueAtCostHint => 'স্টকে থাকা মালের কেনা দাম';
 }

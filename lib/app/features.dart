@@ -100,7 +100,7 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
       if (store.shopProfile != null) AppFeature(l10n.presetTitle, l10n.featPresets, AppIcons.checkCircle, FeatureGroup.items, '/items/presets', words: 'ready list'),
     ],
     if (store.can('items', 'read')) ...[
-      AppFeature(l10n.tileStock, l10n.featStock, AppIcons.items, FeatureGroup.items, '/items', words: 'inventory ponno পণ্য মাল'),
+      AppFeature(l10n.tileStock, l10n.featStock, AppIcons.items, FeatureGroup.items, '/items', words: 'inventory ponno পণ্য মাল stock value স্টক ভ্যালু দাম'),
       AppFeature(l10n.featRestockTitle, l10n.featRestock, AppIcons.stockBox, FeatureGroup.items, '/items/stock/restock', words: 'low stock alert কম স্টক শেষ'),
     ],
     if (store.can('purchase', 'read')) ...[

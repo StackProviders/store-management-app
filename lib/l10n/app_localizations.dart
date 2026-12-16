@@ -19159,6 +19159,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Put back on the list to send'**
   String get putBackToSend;
+
+  /// No description provided for @stockValueTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total stock value'**
+  String get stockValueTotal;
+
+  /// No description provided for @stockValueAtCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the goods in stock cost you'**
+  String get stockValueAtCostHint;
 }
 
 class _AppLocalizationsDelegate
