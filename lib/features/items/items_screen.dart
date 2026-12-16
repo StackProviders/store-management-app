@@ -97,7 +97,7 @@ class _StockValueCard extends ConsumerWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: Text(amount == null ? '…' : formatMoney(amount), style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
+              child: Text(amount == null ? '…' : formatWholeMoney(amount), style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800)),
             ),
           ),
         ]),

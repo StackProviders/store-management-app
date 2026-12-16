@@ -4,14 +4,17 @@
 // be entered while every amount was an int. These pin down what replaced
 // that, and that whole numbers — every record a shop already has — come
 // through it exactly as before.
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/amount_words.dart';
 import 'package:store_management_app/core/utils/digit_input.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/utils/sms_text.dart';
+import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/features/finance/loan_screens.dart';
 import 'package:store_management_app/features/sales/pos_screen.dart';
 import 'package:store_management_app/l10n/app_localizations_bn.dart';
@@ -84,6 +87,48 @@ void main() {
       addTearDown(() => setMoneyLanguage('en'));
       expect(formatMoney(42.5), '৳৪২.৫০');
       expect(formatQuantity(1.5), '১.৫');
+    });
+  });
+
+  group('the big totals', () {
+    test('are read at a glance: whole taka, to the nearest', () {
+      expect(formatWholeMoney(41583.3), '৳41,583');
+      expect(formatWholeMoney(41583.5), '৳41,584');
+      expect(formatWholeMoney(1250), '৳1,250');
+      expect(formatWholeMoney(0.4), '৳0');
+      expect(formatWholeMoney(-12.6), '-৳13');
+      setMoneyLanguage('bn');
+      expect(formatWholeMoney(41583.3), '৳৪১,৫৮৩');
+      // What somebody pays or owes keeps its paisa.
+      expect(formatMoney(41583.3), '৳৪১,৫৮৩.৩০');
+    });
+
+    testWidgets('on the Sales page, with what is received and due beside them', (tester) async {
+      Future<void> show({required bool whole}) async {
+        await tester.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            body: SummaryStrip(
+              key: UniqueKey(),
+              label: 'Total',
+              amount: 41583.3,
+              whole: whole,
+              stats: const [SummaryStat('Received', 41000.25), SummaryStat('Due', 583.05)],
+            ),
+          ),
+        ));
+        await tester.pumpAndSettle();
+      }
+
+      await show(whole: true);
+      for (final text in ['৳41,583', '৳41,000', '৳583']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      // Every other list's total is exact, as it was.
+      await show(whole: false);
+      for (final text in ['৳41,583.30', '৳41,000.25', '৳583.05']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
     });
   });
 

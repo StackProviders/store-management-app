@@ -548,6 +548,7 @@ class _SalesSummary extends ConsumerWidget {
       data: (data) => SummaryStrip(
         label: '${l10n.totalSales} · $rangeLabel',
         amount: data.money('totalSalesAmount'),
+        whole: true,
         // Just the invoice count. The returned total used to sit beside it and
         // pushed the line into a second row, which reads as a broken heading
         // rather than a figure worth having there — and a return already shows

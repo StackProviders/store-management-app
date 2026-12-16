@@ -73,6 +73,34 @@ Future<int Function()> _pump(
 }
 
 void main() {
+  testWidgets('the totals on Home and Sales are whole taka; a bill under them keeps its paisa', (tester) async {
+    final summary = salesSummary()['data']! as Map;
+    final sale = sales().first;
+    final router = await pumpRoutedApp(tester, store: demoStore(), routes: {
+      ...routes(),
+      '/sales/summary': (_) => {
+            'data': {...summary, 'totalSalesAmount': 9240.75, 'netSalesAmount': 9240.75, 'receivedAmount': 8000.3, 'balance': 1240.45, 'returnsAmount': 0},
+          },
+      '/sales': (_) => page([
+            {...sale, 'total': 1350.5},
+          ]),
+    });
+    expect(find.text('৳9,241'), findsOneWidget);
+    expect(find.textContaining('৳8,000'), findsOneWidget);
+    expect(find.textContaining('৳8,000.30'), findsNothing);
+
+    router.go('/sales');
+    await settleApp(tester);
+    expect(find.text('৳9,241'), findsOneWidget);
+    expect(find.text('৳1,240'), findsOneWidget);
+    expect(find.text('৳1,350.50'), findsOneWidget);
+  });
+
+  testWidgets('and so is what the whole stock cost', (tester) async {
+    await _pump(tester, const ItemsScreen(), answer: (_) => <String, Object>{'data': {'value': 1245600.4}});
+    expect(find.text('৳12,45,600'), findsOneWidget);
+  });
+
   testWidgets('the owner sees it above the products, and again after goods move', (tester) async {
     final asked = await _pump(tester, const ItemsScreen());
     expect(find.text('Total stock value'), findsOneWidget);
