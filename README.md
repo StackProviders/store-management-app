@@ -136,8 +136,9 @@ The first Android build downloads the NDK, CMake and SDK platforms (about 20 min
   build from an origin of its own with a strict Content-Security-Policy, and sign out on
   shared computers.
 - **Icons:** `python tool/make_icons.py .` redraws every Android, iOS, web and Windows
-  icon (`windows/runner/resources/app_icon.ico` included) and the in-app logo from
-  `assets/branding/logo_source.png` (needs Pillow and numpy).
+  icon (`windows/runner/resources/app_icon.ico` included) and the in-app logo (needs Pillow);
+  with `../store-management` as a second argument, the website's icons too. The logo's vector
+  files for print and for designers are in `design/logo`.
 
 ## Everyday commands
 
