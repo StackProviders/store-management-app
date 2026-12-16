@@ -122,13 +122,10 @@ class AdminTemplatesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final bangla = l10n.localeName.startsWith('bn');
     final async = ref.watch(_templatesProvider);
+    final add = AddAction(label: l10n.adminTemplateUpload, icon: AppIcons.add, onPressed: () => context.push('/admin/templates/upload'));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.adminTemplates)),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(AppIcons.add),
-        label: Text(l10n.adminTemplateUpload),
-        onPressed: () => context.push('/admin/templates/upload'),
-      ),
+      appBar: AppBar(title: Text(l10n.adminTemplates), actions: add.inHeader(context)),
+      floatingActionButton: add.floating(context),
       body: AsyncValueView<List<AdminTemplate>>(
         value: async,
         onRetry: () => ref.invalidate(_templatesProvider),

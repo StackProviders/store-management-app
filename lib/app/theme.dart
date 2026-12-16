@@ -292,7 +292,7 @@ abstract final class Layout {
   static const medium = 1024.0;
 
   /// The desktop sidebar's width (expanded windows, `AppFrame`).
-  static const sidebar = 252.0;
+  static const sidebar = 224.0;
 
   /// Room a list needs before the open record moves beside it
   /// (`MasterDetail`, the two-pane New sale).

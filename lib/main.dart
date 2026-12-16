@@ -17,6 +17,7 @@ import 'core/auth/token_store.dart';
 import 'core/device_caps.dart';
 import 'core/network/api_exception.dart';
 import 'core/providers.dart';
+import 'core/window/native_window.dart';
 
 /// Loads the session, preferences and device profile before the first frame,
 /// so a signed-in user lands on Home with no login flash.
@@ -41,6 +42,7 @@ Future<void> main() async {
 
   await SystemChrome.setPreferredOrientations(DeviceCaps.orientations);
   await configureSystemChrome();
+  await NativeWindow.attach();
 
   final tokens = TokenStore();
   final results = await Future.wait<Object>([

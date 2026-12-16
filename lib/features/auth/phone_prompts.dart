@@ -38,10 +38,11 @@ String authErrorText(Object error) {
 
 /// A Bangladeshi mobile number, typed in English or Bangla digits.
 class PhoneNumberField extends StatelessWidget {
-  const PhoneNumberField({super.key, required this.controller, this.autofocus = false});
+  const PhoneNumberField({super.key, required this.controller, this.autofocus = false, this.onSubmitted});
 
   final TextEditingController controller;
   final bool autofocus;
+  final VoidCallback? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +56,7 @@ class PhoneNumberField extends StatelessWidget {
       autofocus: autofocus,
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
+      onSubmitted: onSubmitted,
       inputFormatters: [LengthLimitingTextInputFormatter(20)],
       validator: (value) {
         if ((value ?? '').trim().isEmpty) return l10n.enterMobileNumber;
@@ -114,6 +116,7 @@ class _YourNameScreenState extends ConsumerState<YourNameScreen> {
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
+          onSubmitted: _saving ? null : _save,
           inputFormatters: [LengthLimitingTextInputFormatter(100)],
           validator: (value) => requiredText(value, l10n.enterYourName),
         ),
@@ -189,7 +192,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
       title: current == null ? l10n.addMobileTitle : l10n.changeMobileTitle,
       body: Text(l10n.addMobileHelp),
       card: [
-        PhoneNumberField(controller: _phone, autofocus: true),
+        PhoneNumberField(controller: _phone, autofocus: true, onSubmitted: _sending ? null : _send),
         const SizedBox(height: Insets.lg),
         GradientButton(
           onPressed: _sending ? null : _send,

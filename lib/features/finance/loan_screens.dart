@@ -96,11 +96,12 @@ class LoansScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loans = ref.watch(_loansProvider);
     final canCreate = ref.watch(storeProvider)?.can('expenses', 'create') ?? false;
+    final add = canCreate
+        ? AddAction(label: context.l10n.newLoan, icon: AppIcons.add, onPressed: () => context.push('/loans/new'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.loans)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-loan', onPressed: () => context.push('/loans/new'), icon: const Icon(AppIcons.add), label: Text(context.l10n.newLoan))
-          : null,
+      appBar: AppBar(title: Text(context.l10n.loans), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_loansProvider.future),
         child: AsyncValueView<List<Loan>>(

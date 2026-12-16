@@ -59,7 +59,7 @@ const _desktopHomeWidth = 760.0;
 /// the day's work on the left, the shop's other cards on the right, rather
 /// than one narrow column with empty sides.
 const _desktopHomeWideWidth = 1240.0;
-bool _homeTwoColumns(BuildContext context) => context.isExpanded && MediaQuery.sizeOf(context).width >= 1280;
+bool _homeTwoColumns(BuildContext context) => context.isExpanded && MediaQuery.sizeOf(context).width >= 1200;
 
 /// Home (plan step 1, StockDesk's approved home): today's sales with the cash
 /// that came in and what went on credit, the shop's tiles, the latest memos.

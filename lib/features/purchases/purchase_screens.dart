@@ -18,10 +18,12 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../core/widgets/qty_stepper.dart';
@@ -84,98 +86,200 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
     final store = ref.watch(storeProvider);
     final reload = Object.hash(_search, _range.key, _paymentStatus);
     final live = ref.changes(['purchases', 'returns', 'payments']);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.purchases),
-        actions: [IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns'))],
-      ),
-      floatingActionButton: !widget.tab && (store?.can('purchase', 'create') ?? false)
-          ? FloatingActionButton.extended(
-              heroTag: 'new-purchase',
-              onPressed: () => context.push('/purchases/new'),
-              icon: const Icon(AppIcons.add),
-              label: Text(context.l10n.qaNewPurchase),
-            )
-          : null,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: SearchField(
-              controller: _searchController,
-              hint: context.l10n.searchPurchasesHint,
-              onChanged: (v) => setState(() => _search = v),
-              trailing: ref.watch(itemScanProvider) ? IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan) : null,
-            ),
-          ),
-          FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
-            OptionFilterChip<String>(
-              label: context.l10n.payment,
-              value: _paymentStatus,
-              options: paymentFilterOptions,
-              // Same word as the figure above it.
-              optionLabel: (v) => v == 'due' ? context.l10n.payable : statusLabel(v),
-              onChanged: (v) => setState(() => _paymentStatus = v),
-            ),
-          ]),
-          Expanded(
-            child: PagedListView<Purchase>(
-              reloadKey: reload,
-              liveKey: live,
-              // Only the range changes the figures: a filter tap keeps the card on screen.
-              header: _PurchaseSummary(
-                query: _range.toQuery(),
-                reloadKey: Object.hash(_range.key, live),
-                payment: _paymentStatus,
-                onPayment: _togglePayment,
+    final add = (store?.can('purchase', 'create') ?? false)
+        ? AddAction(label: context.l10n.qaNewPurchase, icon: AppIcons.add, onPressed: () => context.push('/purchases/new'))
+        : null;
+    return MasterDetail(
+      detail: (id) => PurchaseDetailScreen(id: id),
+      master: Builder(builder: (context) => Scaffold(
+        appBar: AppBar(
+          title: Text(context.l10n.purchases),
+          actions: [...?add?.inHeader(context), IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns')), if (context.isExpanded) const SizedBox(width: Insets.sm)],
+        ),
+        // As a tab, the shell's "+" adds on a phone.
+        floatingActionButton: widget.tab ? null : add?.floating(context),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+              child: SearchField(
+                controller: _searchController,
+                hint: context.l10n.searchPurchasesHint,
+                onChanged: (v) => setState(() => _search = v),
+                trailing: ref.watch(itemScanProvider) ? IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan) : null,
               ),
-              fetch: (offset, limit) => api.getPage('/purchases', Purchase.fromJson, query: {
-                'search': _search,
-                ...paymentFilterQuery(_paymentStatus, settledStatus: 'received'),
-                ..._range.toQuery(),
-                'offset': offset,
-                'limit': limit,
-              }),
-              empty: EmptyState(
-                icon: AppIcons.purchase,
-                title: _search.isNotEmpty || _paymentStatus != null || !_range.isAll ? context.l10n.noPurchasesMatch : context.l10n.noPurchasesYet,
-              ),
-              itemBuilder: (context, p, _) {
-                final row = AppListRow(
-                  leading: AppAvatar(label: p.partyName, size: 44, square: true),
-                  title: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(
-                    '${p.referenceNumber ?? '—'} · ${formatDate(p.date)} · ${context.l10n.itemCount(p.itemCount)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      MoneyText(p.total, style: context.text.titleSmall, weight: FontWeight.w800),
-                      const SizedBox(height: 4),
-                      // Free goods from a supplier settling a warranty claim:
-                      // a ৳0 "Paid" row would read like an ordinary purchase.
-                      if (p.isWarrantyReplacement)
-                        StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true)
-                      else if (p.isDraft)
-                        const StatusChip('draft', dense: true)
-                      else
-                        StatusChip(p.paymentStatus, dense: true),
-                    ],
-                  ),
-                  onTap: () => context.push('/purchases/${p.id}'),
-                );
-                if (!p.isDraft) return row;
-                return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
-              },
             ),
-          ),
-        ],
-      ),
+            FilterBar(children: [
+              DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+              OptionFilterChip<String>(
+                label: context.l10n.payment,
+                value: _paymentStatus,
+                options: paymentFilterOptions,
+                // Same word as the figure above it.
+                optionLabel: (v) => v == 'due' ? context.l10n.payable : statusLabel(v),
+                onChanged: (v) => setState(() => _paymentStatus = v),
+              ),
+            ]),
+            Expanded(
+              child: PagedListView<Purchase>(
+                reloadKey: reload,
+                liveKey: live,
+                // Only the range changes the figures: a filter tap keeps the card on screen.
+                cards: !MasterDetail.isSplit(context),
+                separator: !MasterDetail.isSplit(context),
+                header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _PurchaseSummary(
+                  query: _range.toQuery(),
+                  reloadKey: Object.hash(_range.key, live),
+                  payment: _paymentStatus,
+                    onPayment: _togglePayment,
+                  ),
+                  if (MasterDetail.isSplit(context)) TableHead(_purchaseColumns(context)),
+                ]),
+                fetch: (offset, limit) => api.getPage('/purchases', Purchase.fromJson, query: {
+                  'search': _search,
+                  ...paymentFilterQuery(_paymentStatus, settledStatus: 'received'),
+                  ..._range.toQuery(),
+                  'offset': offset,
+                  'limit': limit,
+                }),
+                empty: EmptyState(
+                  icon: AppIcons.purchase,
+                  title: _search.isNotEmpty || _paymentStatus != null || !_range.isAll ? context.l10n.noPurchasesMatch : context.l10n.noPurchasesYet,
+                ),
+                itemBuilder: (context, p, _) {
+                  if (MasterDetail.isSplit(context)) return _PurchaseTableLine(p);
+                  final row = AppListRow(
+                    leading: AppAvatar(label: p.partyName, size: 44, square: true),
+                    title: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      '${p.referenceNumber ?? '—'} · ${formatDate(p.date)} · ${context.l10n.itemCount(p.itemCount)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        MoneyText(p.total, style: context.text.titleSmall, weight: FontWeight.w800),
+                        const SizedBox(height: 4),
+                        _PurchaseChip(p),
+                      ],
+                    ),
+                    onTap: () => MasterDetail.open(context, id: p.id, route: '/purchases/${p.id}'),
+                  );
+                  if (!p.isDraft) return row;
+                  return ColoredBox(color: context.status.warning.withValues(alpha: 0.06), child: row);
+                },
+              ),
+            ),
+          ],
+        ),
+      )),
     );
+  }
+}
+
+List<TableCol> _purchaseColumns(BuildContext context) {
+  final l10n = context.l10n;
+  final open = MasterDetail.selectedOf(context) != null;
+  return [
+    TableCol(l10n.supplier, flex: 5),
+    TableCol(l10n.reference, flex: 3),
+    TableCol(l10n.date, width: 124),
+    if (!open) TableCol(l10n.products, width: 90, end: true),
+    TableCol(l10n.total, width: 124, end: true),
+    TableCol(l10n.status, width: 124, end: true),
+  ];
+}
+
+/// A purchase as one line of the desktop table.
+class _PurchaseTableLine extends ConsumerWidget {
+  const _PurchaseTableLine(this.purchase);
+  final Purchase purchase;
+
+  Future<void> _menu(BuildContext context, WidgetRef ref, Offset at) async {
+    final store = ref.read(storeProvider);
+    final l10n = context.l10n;
+    final p = purchase;
+    final action = await pickOption<String>(
+      context,
+      title: p.partyName,
+      at: at,
+      options: [
+        'view',
+        'print',
+        if (p.due > 0 && p.partyId != null && (store?.can('payment', 'create') ?? false)) 'pay',
+        if (store?.can('purchase', 'update') ?? false) 'edit',
+        if ((store?.can('purchase', 'create') ?? false) && !p.isDraft) 'return',
+      ],
+      label: (o) => switch (o) {
+        'print' => l10n.print,
+        'pay' => l10n.payAmount(formatMoney(p.due)),
+        'edit' => l10n.edit,
+        'return' => l10n.returnItems,
+        _ => l10n.view,
+      },
+      icon: (o) => switch (o) {
+        'print' => AppIcons.print,
+        'pay' => AppIcons.moneyOut,
+        'edit' => AppIcons.edit,
+        'return' => AppIcons.returns,
+        _ => AppIcons.purchase,
+      },
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'view':
+        await MasterDetail.open(context, id: p.id, route: '/purchases/${p.id}');
+      case 'print':
+        await shareOrPrintInvoice(context, ref, '/purchases/${p.id}/invoice', print: true);
+      case 'pay':
+        await context.push('/payments/new?type=OUT&partyId=${p.partyId}&saleId=${p.id}');
+      case 'edit':
+        await context.push('/purchases/${p.id}/edit');
+      case 'return':
+        await context.push('/purchase-returns/new?q=${Uri.encodeComponent(p.referenceNumber ?? p.id)}');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = purchase;
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    Widget text(String value) => Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted);
+    return TableLine(
+      id: p.id,
+      columns: _purchaseColumns(context),
+      tint: p.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
+      onOpen: () => MasterDetail.open(context, id: p.id, route: '/purchases/${p.id}'),
+      onMenu: (at) => _menu(context, ref, at),
+      cells: [
+        Row(children: [
+          AppAvatar(label: p.partyName, size: 34, square: true),
+          const SizedBox(width: Insets.md),
+          Expanded(child: Text(p.partyName, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall)),
+        ]),
+        text(p.referenceNumber ?? '—'),
+        text(formatDate(p.date)),
+        if (MasterDetail.selectedOf(context) == null) text(formatNumber(p.itemCount)),
+        MoneyText(p.total, style: context.text.titleSmall, weight: FontWeight.w800),
+        _PurchaseChip(p),
+      ],
+    );
+  }
+}
+
+/// Paid or not, a draft, or free goods from a supplier settling a warranty
+/// claim: a ৳0 "Paid" row would read like an ordinary purchase.
+class _PurchaseChip extends StatelessWidget {
+  const _PurchaseChip(this.purchase);
+  final Purchase purchase;
+
+  @override
+  Widget build(BuildContext context) {
+    if (purchase.isWarrantyReplacement) return StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true);
+    return StatusChip(purchase.isDraft ? 'draft' : purchase.paymentStatus, dense: true);
   }
 }
 
@@ -226,6 +330,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
     final store = ref.watch(storeProvider);
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: Text(purchase.value?.referenceNumber ?? context.l10n.purchase),
         actions: [
           if (purchase.hasValue)
@@ -257,7 +362,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                     final done = await runTask(context, () => ref.read(apiClientProvider).delete('/purchases/$id'), success: context.l10n.purchaseDeleted);
                     if (done) {
                       ref.notifyChanged(claimChanges);
-                      if (context.mounted) context.pop();
+                      if (context.mounted) MasterDetail.close(context);
                     }
                 }
               },

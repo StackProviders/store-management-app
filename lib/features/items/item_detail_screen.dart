@@ -44,6 +44,18 @@ final _itemHistoryProvider = FutureProvider.autoDispose.family<List<Json>, Strin
   return ref.read(apiClientProvider).getList('/items/$id/transactions', query: {'limit': 30});
 });
 
+/// Asks, then deletes [item]; whether it is gone.
+Future<bool> deleteItem(BuildContext context, WidgetRef ref, Item item) async {
+  final l10n = context.l10n;
+  final ok = await confirmAction(context, title: l10n.deleteItemTitle(item.name), message: l10n.deleteItemBody, confirmLabel: l10n.delete, destructive: true);
+  if (!ok || !context.mounted) return false;
+  final done = await runTask(context, () => ref.read(apiClientProvider).delete('/items/${item.id}'), success: l10n.itemDeleted);
+  if (!done) return false;
+  ref.notifyChanged(['items']);
+  await ref.read(catalogProvider.notifier).sync();
+  return true;
+}
+
 class ItemDetailScreen extends ConsumerWidget {
   const ItemDetailScreen({super.key, required this.id});
   final String id;
@@ -74,21 +86,8 @@ class ItemDetailScreen extends ConsumerWidget {
             tooltip: l10n.delete,
             icon: AppIcons.delete,
             onPressed: () async {
-              final ok = await confirmAction(
-                context,
-                title: l10n.deleteItemTitle(item.value!.name),
-                message: l10n.deleteItemBody,
-                confirmLabel: l10n.delete,
-                destructive: true,
-              );
-              if (!ok || !context.mounted) return;
-              final done = await runTask(context, () => ref.read(apiClientProvider).delete('/items/$id'), success: l10n.itemDeleted);
-              if (done) {
-                ref.notifyChanged(['items']);
-                await ref.read(catalogProvider.notifier).sync();
-                // Shown beside the items list on desktop, so close it there.
-                if (context.mounted) MasterDetail.close(context);
-              }
+              // Shown beside the items list on desktop, so close it there.
+              if (await deleteItem(context, ref, item.value!) && context.mounted) MasterDetail.close(context);
             },
           ),
         const SizedBox(width: Insets.lg),

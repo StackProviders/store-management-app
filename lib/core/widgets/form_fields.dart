@@ -87,6 +87,7 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.sentences,
     this.inputFormatters,
     this.onChanged,
+    this.onSubmitted,
     this.helperText,
     this.isRequired = false,
   });
@@ -97,6 +98,9 @@ class AppTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
+
+  /// Enter on a computer, the keyboard's Done on a phone.
+  final VoidCallback? onSubmitted;
   final int maxLines;
   final IconData? prefixIcon;
   final Widget? suffix;
@@ -126,6 +130,7 @@ class AppTextField extends StatelessWidget {
         autofocus: autofocus,
         enabled: enabled,
         onChanged: onChanged,
+        onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
         textCapitalization: textCapitalization,
         inputFormatters: inputFormatters,
         decoration: InputDecoration(
@@ -189,6 +194,7 @@ class MoneyField extends StatelessWidget {
     required this.label,
     this.validator,
     this.onChanged,
+    this.onSubmitted,
     this.errorText,
     this.helperText,
     this.autofocus = false,
@@ -205,6 +211,9 @@ class MoneyField extends StatelessWidget {
   final String? perUnit;
   final String? Function(String?)? validator;
   final ValueChanged<Money>? onChanged;
+
+  /// Enter on a computer, the keyboard's Done on a phone.
+  final VoidCallback? onSubmitted;
   final String? errorText;
   final String? helperText;
   final bool autofocus;
@@ -223,6 +232,7 @@ class MoneyField extends StatelessWidget {
         enabled: enabled,
         validator: validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
+        onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
         textInputAction: textInputAction,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [DigitsInputFormatter.money, LengthLimitingTextInputFormatter(14)],

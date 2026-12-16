@@ -19,10 +19,12 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/sms_text.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
@@ -81,43 +83,42 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> with SingleTick
   Widget build(BuildContext context) {
     final canCreate = ref.watch(storeProvider)?.can('payment', 'create') ?? false;
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.payments)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              heroTag: 'new-payment',
-              onPressed: () => context.push('/payments/new?type=$_type'),
-              icon: Icon(_type == 'IN' ? AppIcons.moneyIn : AppIcons.moneyOut),
-              label: Text(_type == 'IN' ? l10n.qaPaymentIn : l10n.qaPaymentOut),
-            )
-          : null,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: PillTabBar(
-              controller: _tabs,
-              labels: [l10n.received, l10n.paidOut],
-              icons: const [AppIcons.moneyIn, AppIcons.moneyOut],
+    final add = canCreate
+        ? AddAction(label: _type == 'IN' ? l10n.qaPaymentIn : l10n.qaPaymentOut, icon: _type == 'IN' ? AppIcons.moneyIn : AppIcons.moneyOut, onPressed: () => context.push('/payments/new?type=$_type'))
+        : null;
+    return MasterDetail(
+      detail: (id) => PaymentDetailScreen(id: id),
+      master: Scaffold(
+        appBar: AppBar(title: Text(l10n.payments), actions: add?.inHeader(context)),
+        floatingActionButton: add?.floating(context),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+              child: PillTabBar(
+                controller: _tabs,
+                labels: [l10n.received, l10n.paidOut],
+                icons: const [AppIcons.moneyIn, AppIcons.moneyOut],
+              ),
             ),
-          ),
-          FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
-            OptionFilterChip<String>(
-              label: l10n.method,
-              value: _method,
-              options: paymentMethods,
-              optionLabel: paymentMethodLabel,
-              onChanged: (v) => setState(() => _method = v),
+            FilterBar(children: [
+              DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
+              OptionFilterChip<String>(
+                label: l10n.method,
+                value: _method,
+                options: paymentMethods,
+                optionLabel: paymentMethodLabel,
+                onChanged: (v) => setState(() => _method = v),
+              ),
+            ]),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: [for (final type in _types) KeepAlivePage(child: Builder(builder: (context) => _list(context, type)))],
+              ),
             ),
-          ]),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: [for (final type in _types) KeepAlivePage(child: _list(context, type))],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -128,10 +129,16 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> with SingleTick
     final l10n = context.l10n;
     final reload = Object.hash(type, _range.key, _method);
     final live = ref.changes(['payments']);
+    final table = MasterDetail.isSplit(context);
     return PagedListView<Payment>(
       reloadKey: reload,
       liveKey: live,
-      header: _PaymentSummary(type: type, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
+      cards: !table,
+      separator: !table,
+      header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _PaymentSummary(type: type, query: _range.toQuery(), reloadKey: Object.hash(reload, live)),
+        if (table) TableHead(_paymentColumns(context, type)),
+      ]),
       fetch: (offset, limit) => api.getPage('/payments', Payment.fromJson, query: {
         'type': type,
         'paymentMethod': _method,
@@ -140,7 +147,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> with SingleTick
         'limit': limit,
       }),
       empty: EmptyState(icon: AppIcons.payments, title: l10n.noPaymentsYet),
-      itemBuilder: (context, p, _) => AppListRow(
+      itemBuilder: (context, p, _) => table ? _PaymentTableLine(p) : AppListRow(
         crossAxisAlignment: CrossAxisAlignment.center,
         leading: IconTile(
           p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut,
@@ -158,8 +165,77 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> with SingleTick
           style: context.text.titleSmall?.copyWith(color: p.isIn ? context.status.success : context.status.danger),
           weight: FontWeight.w800,
         ),
-        onTap: () => context.push('/payments/${p.id}'),
+        onTap: () => MasterDetail.open(context, id: p.id, route: '/payments/${p.id}'),
       ),
+    );
+  }
+}
+
+List<TableCol> _paymentColumns(BuildContext context, String type) {
+  final l10n = context.l10n;
+  return [
+    // Money comes from a supplier too, and goes to a customer.
+    TableCol(l10n.name, flex: 5),
+    TableCol(l10n.method, flex: 2),
+    TableCol(l10n.date, width: 124),
+    if (MasterDetail.selectedOf(context) == null) TableCol(l10n.receiptNo, flex: 2),
+    TableCol(l10n.amount, width: 140, end: true),
+  ];
+}
+
+/// A payment as one line of the desktop table.
+class _PaymentTableLine extends ConsumerWidget {
+  const _PaymentTableLine(this.payment);
+  final Payment payment;
+
+  Future<void> _menu(BuildContext context, WidgetRef ref, Offset at) async {
+    final store = ref.read(storeProvider);
+    final l10n = context.l10n;
+    final action = await pickOption<String>(
+      context,
+      title: payment.partyName ?? l10n.payment,
+      at: at,
+      options: [
+        'view',
+        if (payment.partyId.isNotEmpty && (store?.can('parties', 'read') ?? false)) 'party',
+        if (store?.can('payment', 'update') ?? false) 'edit',
+      ],
+      label: (o) => switch (o) { 'party' => l10n.openParty, 'edit' => l10n.edit, _ => l10n.view },
+      icon: (o) => switch (o) { 'party' => AppIcons.person, 'edit' => AppIcons.edit, _ => AppIcons.payments },
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'view':
+        await MasterDetail.open(context, id: payment.id, route: '/payments/${payment.id}');
+      case 'party':
+        await context.push('/parties/${payment.partyId}');
+      case 'edit':
+        await context.push('/payments/${payment.id}/edit');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = payment;
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    final tone = p.isIn ? context.status.success : context.status.danger;
+    Widget text(String value) => Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted);
+    return TableLine(
+      id: p.id,
+      columns: _paymentColumns(context, p.isIn ? 'IN' : 'OUT'),
+      onOpen: () => MasterDetail.open(context, id: p.id, route: '/payments/${p.id}'),
+      onMenu: (at) => _menu(context, ref, at),
+      cells: [
+        Row(children: [
+          IconTile(p.isIn ? AppIcons.moneyIn : AppIcons.moneyOut, color: tone, size: 34),
+          const SizedBox(width: Insets.md),
+          Expanded(child: Text(p.partyName ?? context.l10n.party, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall)),
+        ]),
+        text(paymentMethodLabel(p.paymentMethod)),
+        text(formatDate(p.paymentDate)),
+        if (MasterDetail.selectedOf(context) == null) text(p.receiptNo == null ? '—' : '#${p.receiptNo}'),
+        MoneyText(p.amount, style: context.text.titleSmall?.copyWith(color: tone), weight: FontWeight.w800),
+      ],
     );
   }
 }
@@ -208,6 +284,7 @@ class PaymentDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: Text(l10n.payment),
         actions: [
           if (payment.hasValue)
@@ -249,7 +326,7 @@ class PaymentDetailScreen extends ConsumerWidget {
                 if (!ok || !context.mounted) return;
                 if (await runTask(context, () => ref.read(apiClientProvider).delete('/payments/$id'), success: l10n.paymentDeleted)) {
                   ref.notifyChanged(['payments', 'parties', 'sales', 'purchases']);
-                  if (context.mounted) context.pop();
+                  if (context.mounted) MasterDetail.close(context);
                 }
               },
             ),

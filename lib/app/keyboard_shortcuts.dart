@@ -8,31 +8,55 @@ import '../core/widgets/common.dart';
 import '../l10n/l10n.dart';
 import 'app_frame.dart';
 import 'theme.dart';
+import 'window_bar.dart';
 
 /// Keys for a shop on a computer (the owner's pick, 2026-12-15): F2 or
 /// Ctrl+N a new sale, Ctrl+K or / search, Ctrl+S the page's main button
-/// (its save), Esc back from a page, F1 this list ([showKeyboardShortcuts]).
+/// (its save), Esc back from a page, F5 everything read again, F1 this list
+/// ([showKeyboardShortcuts]).
 ///
 /// It sits above the router, beside [AppFrame], so it hears a key from
 /// whatever page has the focus; a key the page uses itself (Esc in a
 /// dialog, a menu or a field's suggestions) never gets here.
-class KeyboardShortcuts extends ConsumerWidget {
+///
+/// A form that lets go of its field ("which kind?" after the amount) can leave
+/// the focus above the whole app, where no widget hears a key: what nothing
+/// in the app answered comes here as well.
+class KeyboardShortcuts extends ConsumerStatefulWidget {
   const KeyboardShortcuts({super.key, required this.router, required this.child});
   final GoRouter router;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Focus(
+  ConsumerState<KeyboardShortcuts> createState() => _KeyboardShortcutsState();
+}
+
+class _KeyboardShortcutsState extends ConsumerState<KeyboardShortcuts> {
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addLateKeyEventHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeLateKeyEventHandler(_onKey);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
         canRequestFocus: false,
         skipTraversal: true,
         includeSemantics: false,
-        onKeyEvent: (_, event) => _onKey(ref, event),
-        child: child,
+        onKeyEvent: (_, event) => _onKey(event),
+        child: widget.child,
       );
 
+  GoRouter get router => widget.router;
   String get _path => router.routerDelegate.currentConfiguration.uri.path;
 
-  KeyEventResult _onKey(WidgetRef ref, KeyEvent event) {
+  KeyEventResult _onKey(KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     // Signing in, the lock, the store picker: none of these apply there.
     if (ref.read(sessionProvider).status != SessionStatus.ready || barePages.contains(_path)) return KeyEventResult.ignored;
@@ -58,6 +82,10 @@ class KeyboardShortcuts extends ConsumerWidget {
     if (ctrl && key == LogicalKeyboardKey.keyS) {
       BottomActionBar.pressMain();
       // Handled either way: a browser would offer to save the page.
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.f5) {
+      refreshShop(ref);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.f1) {
@@ -86,6 +114,7 @@ Future<void> showKeyboardShortcuts(BuildContext context, {required bool canSell}
     (['Ctrl + K', '/'], l10n.search),
     (['Ctrl + S'], l10n.shortcutSave),
     (['Esc'], l10n.shortcutBack),
+    (['F5'], l10n.refresh),
     (['F1'], l10n.shortcutHelp),
   ];
   return showDialog<void>(

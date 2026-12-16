@@ -10,6 +10,7 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/stock.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
@@ -50,7 +51,7 @@ Future<Item?> findItemByPhotoOnServer(BuildContext context, WidgetRef ref) async
     return null;
   }
   final showCost = ref.read(showCostProvider);
-  return showModalBottomSheet<Item>(
+  return showAppModal<Item>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

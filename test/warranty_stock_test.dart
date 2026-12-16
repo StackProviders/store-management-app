@@ -332,8 +332,8 @@ void main() {
       );
       expect(find.text('No warranty units to track'), findsOneWidget);
       expect(find.textContaining('lands here as pending'), findsOneWidget);
-      // The empty state offers the one action that creates a row.
-      expect(find.widgetWithText(FilledButton, 'Send to supplier'), findsOneWidget);
+      // The one action that creates a row, once: the empty list had a second.
+      expect(find.text('Send to supplier'), findsOneWidget);
     });
   });
 

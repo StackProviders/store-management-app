@@ -97,12 +97,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fabHoldForMore => 'যা যা যোগ করা যায়, দেখতে ধরে রাখুন';
 
   @override
-  String get selectSaleToView => 'এখানে দেখতে একটি বিক্রি বেছে নিন';
-
-  @override
-  String get selectItemToView => 'এখানে দেখতে একটি পণ্য বেছে নিন';
-
-  @override
   String get errorCantConnect => 'সংযোগ করা যাচ্ছে না';
 
   @override
@@ -11871,4 +11865,43 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get leftAfterAllHelp =>
       'আসল লাভ থেকে নিজের খরচ আর শোধ করা ঋণ বাদ দিলে যা থাকে। এটা ক্যাশ বাক্সের টাকা না: কাস্টমারের কাছে বাকি আর নতুন কেনা মালের টাকা এতে ধরা নেই।';
+
+  @override
+  String get windowSearchHint => 'পণ্য, মেমো, কাস্টমার বা সেটিং খুঁজুন';
+
+  @override
+  String get onlineNow => 'অনলাইন';
+
+  @override
+  String get offlineNow => 'অফলাইন';
+
+  @override
+  String get toLightTheme => 'লাইট মোড করুন';
+
+  @override
+  String get toDarkTheme => 'ডার্ক মোড করুন';
+
+  @override
+  String get windowMinimize => 'নামিয়ে রাখুন';
+
+  @override
+  String get windowMaximize => 'বড় করুন';
+
+  @override
+  String get windowRestore => 'আগের মাপে আনুন';
+
+  @override
+  String get sellThisItem => 'এটা দিয়ে নতুন বিক্রি';
+
+  @override
+  String get codeColumn => 'কোড';
+
+  @override
+  String get mobileColumn => 'মোবাইল';
+
+  @override
+  String get toCollectOrAdvance => 'পাবেন / অগ্রিম';
+
+  @override
+  String get toPayOrAdvance => 'দেবেন / অগ্রিম';
 }

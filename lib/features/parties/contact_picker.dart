@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/phone_contacts.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/paged_list.dart' show SearchField;
@@ -22,7 +23,7 @@ Future<PhoneContact?> pickPhoneContact(BuildContext context, WidgetRef ref, {req
     return null;
   }
   if (!context.mounted) return null;
-  return showModalBottomSheet<PhoneContact>(
+  return showAppModal<PhoneContact>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

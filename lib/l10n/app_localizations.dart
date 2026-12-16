@@ -272,18 +272,6 @@ abstract class AppLocalizations {
   /// **'Hold for everything you can add'**
   String get fabHoldForMore;
 
-  /// No description provided for @selectSaleToView.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a sale to see it here'**
-  String get selectSaleToView;
-
-  /// No description provided for @selectItemToView.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick an item to see it here'**
-  String get selectItemToView;
-
   /// No description provided for @errorCantConnect.
   ///
   /// In en, this message translates to:
@@ -20119,6 +20107,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it.'**
   String get leftAfterAllHelp;
+
+  /// No description provided for @windowSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products, bills, customers or settings'**
+  String get windowSearchHint;
+
+  /// No description provided for @onlineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get onlineNow;
+
+  /// No description provided for @offlineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineNow;
+
+  /// No description provided for @toLightTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light'**
+  String get toLightTheme;
+
+  /// No description provided for @toDarkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark'**
+  String get toDarkTheme;
+
+  /// No description provided for @windowMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get windowMinimize;
+
+  /// No description provided for @windowMaximize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get windowMaximize;
+
+  /// No description provided for @windowRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get windowRestore;
+
+  /// No description provided for @sellThisItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell this'**
+  String get sellThisItem;
+
+  /// No description provided for @codeColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeColumn;
+
+  /// No description provided for @mobileColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobileColumn;
+
+  /// No description provided for @toCollectOrAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect / advance'**
+  String get toCollectOrAdvance;
+
+  /// No description provided for @toPayOrAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay / advance'**
+  String get toPayOrAdvance;
 }
 
 class _AppLocalizationsDelegate

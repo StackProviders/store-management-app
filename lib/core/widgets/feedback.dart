@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../network/api_exception.dart';
+import 'app_modal.dart';
 import 'premium.dart';
 
 /// One toast style for the whole app: dark floating bar, colored icon badge.
@@ -124,7 +125,7 @@ Future<bool> confirmAction(
   String? confirmLabel,
   bool destructive = false,
 }) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showAppModal<bool>(
     context: context,
     builder: (context) => SafeArea(
       // A long consequence (or large text) scrolls inside the sheet rather
@@ -233,7 +234,8 @@ Future<bool> runTask(BuildContext context, Future<void> Function() action, {Stri
   return ok;
 }
 
-/// Simple single-choice bottom sheet.
+/// Simple single-choice bottom sheet; with [at], where the mouse was
+/// right-clicked, a menu there instead.
 Future<T?> pickOption<T>(
   BuildContext context, {
   required String title,
@@ -244,7 +246,37 @@ Future<T?> pickOption<T>(
   /// Rows that remove something: tinted danger so they read apart from the
   /// harmless ones above them.
   bool Function(T)? destructive,
+  Offset? at,
 }) {
+  if (at != null) {
+    // The pages' own overlay, where the menu opens: beside the sidebar and
+    // under the window bar, not the whole window.
+    final page = Navigator.of(context, rootNavigator: true).overlay!.context.findRenderObject()! as RenderBox;
+    final spot = page.globalToLocal(at);
+    return showMenu<T>(
+      context: context,
+      useRootNavigator: true,
+      position: RelativeRect.fromLTRB(spot.dx, spot.dy, page.size.width - spot.dx, page.size.height - spot.dy),
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 340),
+      items: [
+        for (final option in options)
+          PopupMenuItem(
+            value: option,
+            height: 42,
+            child: Builder(builder: (rowContext) {
+              final danger = destructive?.call(option) ?? false;
+              return Row(children: [
+                if (icon != null) ...[
+                  Icon(icon(option), size: 18, color: danger ? rowContext.status.danger : rowContext.palette.muted),
+                  const SizedBox(width: Insets.md),
+                ],
+                Flexible(child: Text(label(option), style: danger ? TextStyle(color: rowContext.status.danger) : null)),
+              ]);
+            }),
+          ),
+      ],
+    );
+  }
   return showAppSheet<T>(
     context,
     title: title,

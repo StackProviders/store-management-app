@@ -150,6 +150,22 @@ void main() {
   });
 
   group('screens', () {
+    testWidgets('Enter on the number goes on, as the button does', (tester) async {
+      var sent = 0;
+      final router = await pumpRoutedApp(tester, session: _SignedOut.new, routes: {
+        ...routes(),
+        '/auth/phone/send': (_) {
+          sent++;
+          return (204, <String, Object>{});
+        },
+      });
+      await tester.enterText(find.byKey(const ValueKey('phone-field')).first, '01712345678');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settleApp(tester);
+      expect(sent, 1);
+      expect(router.state.matchedLocation, '/otp');
+    });
+
     testWidgets('a new number: code by SMS, the name, then the shop list', (tester) async {
       final sent = <Json>[];
       final router = await pumpRoutedApp(

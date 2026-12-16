@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../app_prefs.dart';
 import '../utils/spoken_numbers.dart';
+import 'app_modal.dart';
 import 'feedback.dart';
 
 /// Plan step 6 (answer ড৩): search by voice with the phone's own recognizer
@@ -48,7 +49,7 @@ class VoiceSearchButton extends ConsumerWidget {
           return;
         }
         if (!context.mounted) return;
-        final text = await showModalBottomSheet<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
+        final text = await showAppModal<String>(context: context, useRootNavigator: true, showDragHandle: true, builder: (_) => const _ListenSheet());
         final typed = spokenNumbersToDigits(text ?? '');
         if (typed.isNotEmpty) onText(typed);
       },

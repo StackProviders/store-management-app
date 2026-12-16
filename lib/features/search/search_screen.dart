@@ -13,6 +13,7 @@ import '../../core/providers.dart';
 import '../../core/scan_lookup.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
+import '../../core/utils/money.dart';
 import '../../core/utils/search_text.dart' show matchesText;
 import '../../core/widgets/common.dart';
 import '../../core/widgets/highlight_text.dart';
@@ -317,7 +318,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
       if (rows.isEmpty) return;
       sections
         ..add(SectionLabel(
-          '${_kindLabel(context, kind)} · $total',
+          '${_kindLabel(context, kind)} · ${formatNumber(total)}',
           padding: EdgeInsets.fromLTRB(Insets.lg, sections.isEmpty ? Insets.sm : Insets.lg, Insets.lg, Insets.xs),
           trailing: total > rows.length ? TextButton(onPressed: () => _select(kind), child: Text(l10n.seeAll)) : null,
         ))
@@ -503,7 +504,7 @@ class _KindTag extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      '$count',
+                      formatNumber(count!),
                       style: context.text.labelSmall?.copyWith(
                         color: selected ? context.colors.onPrimary : (count == 0 ? context.palette.subtle : context.colors.primary),
                         fontWeight: FontWeight.w800,

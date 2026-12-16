@@ -72,16 +72,12 @@ class _ReturnsListScreenState extends ConsumerState<ReturnsListScreen> {
     final awaiting = !kind.isSales && _awaitingReplacement;
     final reload = Object.hash(_search, _range.key, awaiting);
     final live = ref.changes(['returns']);
+    final add = canCreate
+        ? AddAction(label: context.l10n.newReturn, icon: AppIcons.returns, onPressed: () => context.push('${kind.path}/new'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(kind.title)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              heroTag: 'new-return',
-              onPressed: () => context.push('${kind.path}/new'),
-              icon: const Icon(AppIcons.returns),
-              label: Text(context.l10n.newReturn),
-            )
-          : null,
+      appBar: AppBar(title: Text(kind.title), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: Column(
         children: [
           Padding(

@@ -316,14 +316,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Full-screen pages pushed over the tabs.
-      _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1'), wide: true),
+      _page('/pos', (s) => PosScreen(startWithScan: s.uri.queryParameters['scan'] == '1', itemId: s.uri.queryParameters['item']), wide: true),
       _page('/sales-returns', (_) => const ReturnsListScreen(kind: ReturnKind.sales), routes: [
         _page('new', (s) => PlanGate(feature: PlanFeature.returns, child: NewReturnScreen(kind: ReturnKind.sales, initialQuery: s.uri.queryParameters['q']))),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.sales, id: s.pathParameters['id']!)),
       ]),
       // Sales as a page, where Purchases has their tab.
       _page('/sales-list', (_) => const SalesListScreen(tab: false)),
-      _page('/purchases', (_) => const PurchasesListScreen(), routes: [
+      // The lists that open a record beside them have the whole window.
+      _page('/purchases', (_) => const PurchasesListScreen(), wide: true, routes: [
         _page('new', (s) => PurchaseFormScreen(itemIds: s.uri.queryParameters['items']?.split(',') ?? const [], requestId: s.uri.queryParameters['request'])),
         _page(':id', (s) => PurchaseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => PurchaseFormScreen(editId: s.pathParameters['id'])),
@@ -354,7 +355,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         _page(':id', (s) => ReturnDetailScreen(kind: ReturnKind.purchase, id: s.pathParameters['id']!)),
       ]),
-      _page('/payments', (s) => PaymentsScreen(initialType: s.uri.queryParameters['type'] ?? 'IN'), routes: [
+      _page('/payments', (s) => PaymentsScreen(initialType: s.uri.queryParameters['type'] ?? 'IN'), wide: true, routes: [
         _page(
           'new',
           (s) => PaymentFormScreen(
@@ -367,7 +368,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id', (s) => PaymentDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => PaymentFormScreen(editId: s.pathParameters['id'])),
       ]),
-      _page('/expenses', (state) => ExpensesScreen(initialRange: _reportRange(state)), routes: [
+      _page('/expenses', (state) => ExpensesScreen(initialRange: _reportRange(state)), wide: true, routes: [
         _page('new', (s) => ExpenseFormScreen(personal: s.uri.queryParameters['personal'] == '1')),
         _page(':id', (s) => ExpenseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => ExpenseFormScreen(editId: s.pathParameters['id'])),

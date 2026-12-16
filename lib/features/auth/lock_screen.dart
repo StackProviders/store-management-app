@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/digit_input.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
@@ -206,7 +207,7 @@ Future<String?> askNewPin(BuildContext context) async {
   final first = TextEditingController();
   final second = TextEditingController();
   final form = GlobalKey<FormState>();
-  return showModalBottomSheet<String>(
+  return showAppModal<String>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
@@ -268,7 +269,7 @@ Future<bool> confirmShowCost(BuildContext context, WidgetRef ref) async {
   final focus = FocusNode();
   String? error;
   var busy = false;
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => StatefulBuilder(

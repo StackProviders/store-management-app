@@ -58,16 +58,12 @@ class _TransfersScreenState extends ConsumerState<TransfersScreen> {
     final done = ref.watch(transferListProvider((box: _box, status: 'done')));
     final canSend = pending.value?.canSend ?? false;
     final empty = (pending.value?.transfers.isEmpty ?? false) && (done.value?.transfers.isEmpty ?? false);
+    final add = canSend
+        ? AddAction(label: l10n.newTransfer, icon: AppIcons.add, onPressed: () => context.push('/transfers/new'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.transfers)),
-      floatingActionButton: canSend
-          ? FloatingActionButton.extended(
-              heroTag: 'new-transfer',
-              onPressed: () => context.push('/transfers/new'),
-              icon: const Icon(AppIcons.add),
-              label: Text(l10n.newTransfer),
-            )
-          : null,
+      appBar: AppBar(title: Text(l10n.transfers), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: Column(
         children: [
           FilterBar(

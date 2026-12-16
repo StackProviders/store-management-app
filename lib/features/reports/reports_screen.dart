@@ -419,10 +419,16 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
                       sideTitles: SideTitles(
                         showTitles: true,
                         interval: (trend.length / 5).ceilToDouble().clamp(1, 1000),
-                        getTitlesWidget: (v, _) {
+                        getTitlesWidget: (v, meta) {
                           final i = v.toInt();
                           if (i < 0 || i >= trend.length) return const SizedBox.shrink();
-                          return Padding(padding: const EdgeInsets.only(top: 4), child: Text(_periodLabel(trend[i]), style: context.text.labelSmall));
+                          // Kept inside the chart: the last day's date ran off its edge.
+                          return SideTitleWidget(
+                            meta: meta,
+                            space: 4,
+                            fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
+                            child: Text(_periodLabel(trend[i]), style: context.text.labelSmall),
+                          );
                         },
                       ),
                     ),

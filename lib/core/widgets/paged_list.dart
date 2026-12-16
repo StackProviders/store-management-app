@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../models/models.dart';
 import 'common.dart';
+import 'desktop_table.dart';
 import 'voice_search.dart';
 
 typedef PageFetcher<T> = Future<PageResult<T>> Function(int offset, int limit);
@@ -348,7 +350,7 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     final submitted = widget.onSubmitted;
-    return TextField(
+    final field = TextField(
       controller: _controller,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -393,5 +395,8 @@ class _SearchFieldState extends State<SearchField> {
         ),
       ),
     );
+    if (!context.isExpanded) return field;
+    // Down goes from the words into the list they found.
+    return CallbackShortcuts(bindings: {const SingleActivator(LogicalKeyboardKey.arrowDown): TableLine.focusFirst}, child: field);
   }
 }

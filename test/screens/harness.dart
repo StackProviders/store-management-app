@@ -20,6 +20,7 @@ import 'package:store_management_app/app/keyboard_shortcuts.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/app/window_bar.dart';
 import 'package:store_management_app/core/app_gate.dart';
 import 'package:store_management_app/core/auth/device_profile.dart';
 import 'package:store_management_app/core/auth/token_store.dart';
@@ -308,7 +309,7 @@ Future<void> shootApp(
             // As in `app.dart`: the sidebar frames every page.
             builder: (context, child) {
               setCurrentL10n(context.l10n);
-              return AppSystemUi(child: AppFrame(child: child!));
+              return AppSystemUi(child: WindowBar(router: router, child: AppFrame(child: child!)));
             },
           );
         }),
@@ -417,7 +418,7 @@ Future<GoRouter> pumpRoutedApp(
           builder: (context, child) {
             setCurrentL10n(context.l10n);
             // As in the app: the keyboard's keys reach every page.
-            return KeyboardShortcuts(router: router, child: child!);
+            return KeyboardShortcuts(router: router, child: WindowBar(router: router, child: child!));
           },
         );
       }),

@@ -11,6 +11,7 @@ import '../../core/providers.dart';
 import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
@@ -35,11 +36,12 @@ class CategoriesScreen extends ConsumerWidget {
       }
     }
     final categories = [...catalog.categories]..sort((a, b) => a.sortOrder != b.sortOrder ? a.sortOrder.compareTo(b.sortOrder) : a.name.compareTo(b.name));
+    final add = (store?.can('categories', 'create') ?? false)
+        ? AddAction(label: context.l10n.newCategory, icon: AppIcons.add, onPressed: () => _editCategory(context, ref, null), short: true)
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.categories)),
-      floatingActionButton: (store?.can('categories', 'create') ?? false)
-          ? FloatingActionButton(heroTag: 'new-category', onPressed: () => _editCategory(context, ref, null), child: const Icon(AppIcons.add))
-          : null,
+      appBar: AppBar(title: Text(context.l10n.categories), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: RefreshIndicator(
         onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
         child: categories.isEmpty
@@ -90,7 +92,7 @@ class CategoriesScreen extends ConsumerWidget {
     if (!context.mounted) return;
     switch (action) {
       case 'items':
-        await showModalBottomSheet<void>(
+        await showAppModal<void>(
           context: context,
           isScrollControlled: true,
           builder: (sheetContext) {
@@ -128,7 +130,7 @@ class CategoriesScreen extends ConsumerWidget {
 Future<void> _editCategory(BuildContext context, WidgetRef ref, Category? category) async {
   final name = TextEditingController(text: category?.name ?? '');
   final key = IdempotencyKey();
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(
@@ -191,11 +193,12 @@ class UnitsScreen extends ConsumerWidget {
         if (id != null) usage[id] = (usage[id] ?? 0) + 1;
       }
     }
+    final add = (store?.can('units', 'create') ?? false)
+        ? AddAction(label: context.l10n.newUnit, icon: AppIcons.add, onPressed: () => _editUnit(context, ref, null), short: true)
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.units)),
-      floatingActionButton: (store?.can('units', 'create') ?? false)
-          ? FloatingActionButton(heroTag: 'new-unit', onPressed: () => _editUnit(context, ref, null), child: const Icon(AppIcons.add))
-          : null,
+      appBar: AppBar(title: Text(context.l10n.units), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: RefreshIndicator(
         onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
         child: catalog.units.isEmpty
@@ -260,7 +263,7 @@ Future<void> _editUnit(BuildContext context, WidgetRef ref, Unit? unit) async {
   final short = TextEditingController(text: unit?.shortName ?? '');
   final form = GlobalKey<FormState>();
   final key = IdempotencyKey();
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Padding(

@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -275,7 +276,7 @@ Future<void> _newDate(BuildContext context, WidgetRef ref, Sale sale) async {
       sale.partyId != null &&
       await smsAvailable(ref, kind: 'payment_due_today', phone: sale.customerPhone);
   if (!context.mounted) return;
-  final answer = await showModalBottomSheet<({DateTime date, bool text})>(
+  final answer = await showAppModal<({DateTime date, bool text})>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _NewDateSheet(customer: sale.partyName, canText: canText),

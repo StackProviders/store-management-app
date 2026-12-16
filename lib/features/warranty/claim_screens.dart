@@ -92,16 +92,12 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final live = ref.changes(['warranty', 'items']);
     final reload = Object.hash(_search, _tab);
 
+    final add = canCreate
+        ? AddAction(label: context.l10n.newClaim, icon: AppIcons.warranty, onPressed: () => context.push('$claimsPath/new'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.warrantyClaims)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              heroTag: 'new-claim',
-              onPressed: () => context.push('$claimsPath/new'),
-              icon: const Icon(AppIcons.warranty),
-              label: Text(context.l10n.newClaim),
-            )
-          : null,
+      appBar: AppBar(title: Text(context.l10n.warrantyClaims), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: Column(
         children: [
           Padding(
@@ -133,13 +129,6 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                 icon: AppIcons.warranty,
                 title: context.l10n.noClaimsYet,
                 message: context.l10n.claimsEmptyHint,
-                action: canCreate
-                    ? FilledButton.icon(
-                        onPressed: () => context.push('$claimsPath/new'),
-                        icon: const Icon(AppIcons.scan),
-                        label: Text(context.l10n.startClaim),
-                      )
-                    : null,
               ),
               itemBuilder: (context, row, _) => ClaimTile(claim: row),
             ),

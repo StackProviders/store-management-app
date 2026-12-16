@@ -25,6 +25,7 @@ import 'keyboard_shortcuts.dart';
 import 'router.dart';
 import 'system_ui.dart';
 import 'theme.dart';
+import 'window_bar.dart';
 
 class StoreManagementApp extends ConsumerStatefulWidget {
   const StoreManagementApp({super.key});
@@ -141,7 +142,17 @@ class _StoreManagementAppState extends ConsumerState<StoreManagementApp> with Wi
         // The desktop sidebar frames every page, and the keyboard's keys reach
         // every page, so they live here, above the router, not in the tab shell.
         // A page's one-line tip, the first time it opens (plan step 6, ড২).
-        return AppSystemUi(child: OfflineBanner(child: FirstTimeTips(router: router, child: KeyboardShortcuts(router: router, child: AppFrame(child: child ?? const SizedBox.shrink())))));
+        // The window's bar is outside the offline line: on Windows it is the
+        // top edge of the window itself.
+        return AppSystemUi(
+          child: KeyboardShortcuts(
+            router: router,
+            child: WindowBar(
+              router: router,
+              child: OfflineBanner(child: FirstTimeTips(router: router, child: AppFrame(child: child ?? const SizedBox.shrink()))),
+            ),
+          ),
+        );
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
