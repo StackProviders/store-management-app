@@ -8,7 +8,7 @@ export 'icons.dart';
 
 /// Design tokens — docs/UI_UX.md §2. A mobile-first take on the brand's
 /// emerald: deep emerald gradients for hero surfaces, soft tinted greys for
-/// the canvas, white cards, and one accent per meaning.
+/// the canvas, off-white cards, and one accent per meaning.
 abstract final class AppColors {
   static const brand = Color(0xFF059669);
   static const brandDeep = Color(0xFF064E3B);
@@ -17,13 +17,13 @@ abstract final class AppColors {
   static const mint = Color(0xFF6EE7B7);
   static const teal = Color(0xFF0D9488);
 
-  static const success = Color(0xFF16A34A);
+  static const success = Color(0xFF15803D);
   static const successDark = Color(0xFF4ADE80);
-  static const warning = Color(0xFFF59E0B);
+  static const warning = Color(0xFFB45309);
   static const warningDark = Color(0xFFFBBF24);
   static const info = Color(0xFF2563EB);
   static const infoDark = Color(0xFF60A5FA);
-  static const danger = Color(0xFFDC2626);
+  static const danger = Color(0xFFC81E1E);
   static const dangerDark = Color(0xFFF87171);
   static const violet = Color(0xFF7C3AED);
   static const violetDark = Color(0xFFA78BFA);
@@ -133,21 +133,25 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   /// The shadow a resting card casts. Light mode gives cards a plane of their
   /// own above the tinted canvas; dark mode leaves this empty and separates
-  /// surfaces by colour instead, because a shadow on near-black is invisible.
+  /// surfaces by colour instead, because a shadow on a dark ground is invisible.
   final List<BoxShadow> cardShadow;
 
+  // A soft green-grey page with off-white cards, the light side of the dark
+  // palette below (the owner's pick, 2026-12-16: white cards on a pale cold
+  // page were glaring and looked sky blue). Its hue leans to yellow-green on
+  // purpose: a bluer one turns sky blue on a phone's screen.
   static const light = AppPalette(
-    canvas: Color(0xFFF2F5F4),
-    card: Colors.white,
-    cardRaised: Color(0xFFF4F7F6),
-    field: Color(0xFFF0F4F2),
-    hairline: Color(0xFFE2E8E5),
-    muted: Color(0xFF5E6E68),
-    subtle: Color(0xFF94A39D),
+    canvas: Color(0xFFDCE6DC),
+    card: Color(0xFFF3F8F1),
+    cardRaised: Color(0xFFE7EFE5),
+    field: Color(0xFFE4ECE2),
+    hairline: Color(0xFFC6D4C6),
+    muted: Color(0xFF4A594C),
+    subtle: Color(0xFF6F7F71),
     hero: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF065F46), Color(0xFF047857), Color(0xFF0D9488)],
+      colors: [Color(0xFF065F46), Color(0xFF047857), Color(0xFF04805B)],
       stops: [0, 0.55, 1],
     ),
     heroForeground: Colors.white,
@@ -161,21 +165,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ],
   );
 
-  // Dark surfaces step far enough apart to be told apart on an OLED panel:
-  // the canvas is off-black rather than black, and each level above it is a
-  // visible lift (audit: cards used to vanish into the page).
+  // A deep grey with a little of the brand's green in it, not black (the
+  // owner's pick, 2026-12-16: near-black was hard on the eyes). Each level
+  // above the canvas is a visible lift, so cards don't vanish into the page.
   static const dark = AppPalette(
-    canvas: Color(0xFF0A0F0E),
-    card: Color(0xFF151D1A),
-    cardRaised: Color(0xFF1D2724),
-    field: Color(0xFF19221F),
-    hairline: Color(0xFF28352F),
-    muted: Color(0xFF9FB0A9),
-    subtle: Color(0xFF6B7C75),
+    canvas: Color(0xFF171D1B),
+    card: Color(0xFF222A27),
+    cardRaised: Color(0xFF2D3632),
+    field: Color(0xFF28302D),
+    hairline: Color(0xFF39443F),
+    muted: Color(0xFFAAB9B2),
+    subtle: Color(0xFF7F8F88),
     hero: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF053B2E), Color(0xFF065F46), Color(0xFF115E59)],
+      colors: [Color(0xFF064536), Color(0xFF065F46), Color(0xFF0B6B50)],
       stops: [0, 0.6, 1],
     ),
     heroForeground: Colors.white,
@@ -378,12 +382,12 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
   final isDark = brightness == Brightness.dark;
   final palette = paletteOverride ?? (isDark ? AppPalette.dark : AppPalette.light);
   final ink = isDark ? const Color(0xFFEDF4F1) : const Color(0xFF0E1A16);
-  final primary = isDark ? const Color(0xFF34D399) : AppColors.brand;
+  final primary = isDark ? const Color(0xFF34D399) : AppColors.brandDark;
 
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.brand, brightness: brightness).copyWith(
     primary: primary,
     onPrimary: isDark ? const Color(0xFF032A20) : Colors.white,
-    primaryContainer: isDark ? const Color(0xFF0B3B2E) : const Color(0xFFD1FAE5),
+    primaryContainer: isDark ? const Color(0xFF0B3B2E) : const Color(0xFFBFE6CF),
     onPrimaryContainer: isDark ? const Color(0xFFA7F3D0) : const Color(0xFF064E3B),
     secondary: AppColors.teal,
     surface: palette.card,
@@ -475,7 +479,7 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      // White on the tinted canvas (fields sit directly on screens and on cards).
+      // The card colour on the tinted canvas (fields sit directly on screens and on cards).
       filled: true,
       fillColor: palette.card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -638,13 +642,13 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
       indicator: UnderlineTabIndicator(borderSide: BorderSide(color: primary, width: 3), borderRadius: BorderRadius.circular(3)),
     ),
     tooltipTheme: TooltipThemeData(
-      decoration: BoxDecoration(color: isDark ? const Color(0xFF2A3833) : const Color(0xFF13201C), borderRadius: BorderRadius.circular(Radii.sm)),
+      decoration: BoxDecoration(color: isDark ? const Color(0xFF3A4742) : const Color(0xFF13201C), borderRadius: BorderRadius.circular(Radii.sm)),
       textStyle: text.labelMedium?.copyWith(color: Colors.white),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       elevation: 0,
-      backgroundColor: isDark ? const Color(0xFF1F2B27) : const Color(0xFF13201C),
+      backgroundColor: isDark ? const Color(0xFF34413B) : const Color(0xFF13201C),
       contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
       actionTextColor: AppColors.mint,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),

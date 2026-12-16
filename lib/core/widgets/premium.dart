@@ -836,8 +836,20 @@ Future<T?> showAppSheet<T>(
   );
 }
 
-/// Tinted background color for an initials avatar, stable per label.
+/// Colour of an initials avatar, stable per label: the letters wear it, the
+/// tile behind them a wash of it. [dark] gives the same hue, light enough to
+/// read on a dark card.
 Color avatarTint(String label, {bool dark = false}) {
+  const darkTints = [
+    Color(0xFF34D399),
+    Color(0xFF60A5FA),
+    Color(0xFFA78BFA),
+    Color(0xFFF472B6),
+    Color(0xFFFB923C),
+    Color(0xFF22D3EE),
+    Color(0xFFA3E635),
+    Color(0xFFFACC15),
+  ];
   const tints = [
     Color(0xFF059669),
     Color(0xFF2563EB),
@@ -845,11 +857,11 @@ Color avatarTint(String label, {bool dark = false}) {
     Color(0xFFDB2777),
     Color(0xFFEA580C),
     Color(0xFF0891B2),
-    Color(0xFF65A30D),
-    Color(0xFFCA8A04),
+    Color(0xFF4D7C0F),
+    Color(0xFFA16207),
   ];
   final hash = label.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
-  return tints[hash % tints.length];
+  return (dark ? darkTints : tints)[hash % tints.length];
 }
 
 // ── Summaries ──────────────────────────────────────────────────────────────

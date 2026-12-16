@@ -86,7 +86,7 @@ class AuthPage extends StatelessWidget {
       ),
     );
     if (autofill) content = AutofillGroup(child: content);
-    final tint = context.colors.primary;
+    final wash = context.isDark ? context.colors.primary.withValues(alpha: 0.14) : context.colors.primaryContainer.withValues(alpha: 0.6);
     return Scaffold(
       // The wash runs behind the back button too.
       extendBodyBehindAppBar: true,
@@ -97,7 +97,7 @@ class AuthPage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.center,
-            colors: [tint.withValues(alpha: context.isDark ? 0.14 : 0.12), tint.withValues(alpha: 0)],
+            colors: [wash, wash.withValues(alpha: 0)],
           ),
         ),
         child: SafeArea(

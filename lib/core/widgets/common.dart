@@ -550,7 +550,7 @@ class Shimmer extends StatelessWidget {
     if (context.reduceMotion) return child;
     return child
         .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(duration: 1400.ms, color: context.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.7));
+        .shimmer(duration: 1400.ms, color: context.isDark ? Colors.white.withValues(alpha: 0.06) : context.palette.card.withValues(alpha: 0.7));
   }
 }
 
@@ -682,7 +682,7 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = square ? BorderRadius.circular(size * 0.3) : BorderRadius.circular(size / 2);
-    final tint = glass ? Colors.white : (icon != null ? context.colors.primary : avatarTint(label));
+    final tint = glass ? Colors.white : (icon != null ? context.colors.primary : avatarTint(label, dark: context.isDark));
     final fallback = Container(
       width: size,
       height: size,
