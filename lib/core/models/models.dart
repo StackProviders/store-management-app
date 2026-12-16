@@ -1793,7 +1793,7 @@ class Sale {
   final Money paidFromAdvance;
 
   /// The customer's site it was for; null when none was chosen. [knowsSite] is
-  /// false on a list row and from a server that does not say (before 3.6.0).
+  /// false on a list row and from a server that does not say (before 2026-12-16).
   final bool knowsSite;
   final String? siteId;
   final String? siteName;
