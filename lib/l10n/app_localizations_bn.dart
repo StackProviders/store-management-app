@@ -11345,4 +11345,277 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get notForASite => 'কোনো সাইটের না';
+
+  @override
+  String get featureSupplierLogin => 'মহাজনের লগইন';
+
+  @override
+  String get supplierStockTitle => 'অ্যাপে স্টক দেখতে দিন';
+
+  @override
+  String get supplierStockIntro =>
+      'মহাজন নিজের মোবাইল নম্বর দিয়ে এই অ্যাপে ঢুকবেন। শুধু তাঁর পণ্য কত আছে দেখবেন; দাম, লাভ বা কাস্টমার নয়।';
+
+  @override
+  String get supplierLetIn => 'দেখতে দিন';
+
+  @override
+  String get supplierLoginNumber => 'যে মোবাইল নম্বর দিয়ে ঢুকবেন';
+
+  @override
+  String get supplierLoginOn => 'অ্যাপে আপনার স্টক দেখেন';
+
+  @override
+  String get supplierNotIn => 'এখনো অ্যাপে ঢোকেননি';
+
+  @override
+  String supplierLooked(String when) {
+    return 'শেষ দেখেছেন: $when';
+  }
+
+  @override
+  String get supplierNotLooked => 'ঢুকেছেন, স্টক এখনো দেখেননি';
+
+  @override
+  String supplierSees(String count) {
+    return 'যা দেখেন: $countটি পণ্য';
+  }
+
+  @override
+  String get supplierItemsHint =>
+      'তাঁর কাছ থেকে কেনা সব পণ্য আছে। যেটা দেখাতে চান না সেটা বন্ধ করুন।';
+
+  @override
+  String get supplierNoItems => 'তাঁর কাছ থেকে এখনো কিছু কেনা হয়নি';
+
+  @override
+  String get supplierNoItemsHint =>
+      'তাঁর কাছ থেকে যা কিনবেন তা নিজে থেকেই এখানে আসবে। চাইলে পণ্য যোগও করতে পারেন।';
+
+  @override
+  String get supplierTell => 'জানিয়ে দিন';
+
+  @override
+  String supplierInvite(String shop, String phone, String link) {
+    return '$shop আপনাকে My Store অ্যাপে আপনার পণ্যের স্টক দেখতে দিয়েছে। অ্যাপ নামিয়ে $phone নম্বর দিয়ে ঢুকুন: $link';
+  }
+
+  @override
+  String get supplierChangeNumber => 'নম্বর বদলান';
+
+  @override
+  String get supplierChangeNumberHint =>
+      'আগের নম্বরের মানুষ আর আপনার স্টক দেখতে পারবেন না।';
+
+  @override
+  String get supplierStop => 'দেখানো বন্ধ করুন';
+
+  @override
+  String supplierStopBody(String name) {
+    return '$name আর আপনার স্টক দেখতে পারবেন না। আগে যা চেয়েছেন তা তালিকায় থাকবে।';
+  }
+
+  @override
+  String supplierNumberInUse(String name) {
+    return 'এই নম্বর দিয়ে $name আগে থেকেই ঢোকেন।';
+  }
+
+  @override
+  String get askForGoods => 'মাল চান';
+
+  @override
+  String get goodsRequests => 'মাল চাওয়া';
+
+  @override
+  String get goodsRequestsHint => 'মহাজনের কাছে অ্যাপে মাল চান, উত্তর দেখুন';
+
+  @override
+  String get noGoodsRequests => 'এখনো মাল চাওয়া হয়নি';
+
+  @override
+  String get noGoodsRequestsHint =>
+      'খাতা থেকে একজন মহাজন খুলে তাঁকে অ্যাপে স্টক দেখতে দিন। তারপর এখান থেকে মাল চাইতে পারবেন।';
+
+  @override
+  String get requestSent => 'উত্তর আসেনি';
+
+  @override
+  String get requestAccepted => 'মাল দেবেন';
+
+  @override
+  String get requestPartial => 'কিছু দেবেন';
+
+  @override
+  String get requestDeclined => 'দিতে পারবেন না';
+
+  @override
+  String get requestReceived => 'মাল এসেছে';
+
+  @override
+  String get requestsOpen => 'চলছে';
+
+  @override
+  String get requestsDone => 'শেষ';
+
+  @override
+  String get requestPickHint => 'যা কমে গেছে তা আগে। কতটা চান লিখুন।';
+
+  @override
+  String requestReview(String name) {
+    return '$name-কে পাঠাবেন?';
+  }
+
+  @override
+  String get requestNote => 'নোট (থাকলে)';
+
+  @override
+  String get requestNoteHint => 'শুক্রবারের মধ্যে লাগবে';
+
+  @override
+  String get requestWasSent => 'তাঁর অ্যাপে পাঠানো হয়েছে';
+
+  @override
+  String get requestNotSignedIn =>
+      'তিনি এখনো অ্যাপে ঢোকেননি। ঢুকলে এটা দেখতে পাবেন।';
+
+  @override
+  String get requestAsked => 'চাওয়া';
+
+  @override
+  String get requestWillSend => 'দেবেন';
+
+  @override
+  String requestProducts(String count) {
+    return '$countটি পণ্য';
+  }
+
+  @override
+  String get goodsArrived => 'মাল এসেছে, স্টকে তুলুন';
+
+  @override
+  String get goodsAlreadyIn => 'স্টকে তোলা আছে, শেষ করুন';
+
+  @override
+  String get cancelRequest => 'আর লাগবে না';
+
+  @override
+  String get cancelRequestBody => 'তাঁকে জানানো হবে যে মালগুলো আর লাগবে না।';
+
+  @override
+  String stockCountNow(String count) {
+    return 'স্টকে $count';
+  }
+
+  @override
+  String get shopsISupply => 'যেসব দোকানে মাল দেন';
+
+  @override
+  String get asSupplier => 'সাপ্লায়ার হিসেবে';
+
+  @override
+  String get supplierHomeHint => 'আপনার পণ্যের স্টক আর দোকানের কী লাগবে দেখুন।';
+
+  @override
+  String get newGoodsRequests => 'আপনার উত্তরের অপেক্ষায়';
+
+  @override
+  String get noNewRequests => 'কোনো দোকান উত্তরের অপেক্ষায় নেই';
+
+  @override
+  String get shopNotSharing => 'দোকানটি এখন স্টক দেখাচ্ছে না';
+
+  @override
+  String get shopNotSharingHint => 'আবার চালু করলে এখানেই দেখতে পাবেন।';
+
+  @override
+  String get shopNoItems => 'এই দোকানে এখনো আপনার কোনো পণ্য নেই';
+
+  @override
+  String get onlyRunningOut => 'কমে গেছে';
+
+  @override
+  String get nothingRunningOut => 'কিছুই কমে যায়নি';
+
+  @override
+  String leaveShopTitle(String shop) {
+    return '$shop তালিকা থেকে বাদ দেবেন?';
+  }
+
+  @override
+  String get leaveShopBody =>
+      'এই দোকান আর দেখতে পাবেন না। দোকান চাইলে আবার যোগ করতে পারবে।';
+
+  @override
+  String get leaveShop => 'দোকানটি বাদ দিন';
+
+  @override
+  String shopAsked(String shop) {
+    return '$shop-এর লাগবে';
+  }
+
+  @override
+  String get howManyWillYouSend => 'কতটা দেবেন?';
+
+  @override
+  String get sendAllOfIt => 'সব দেব';
+
+  @override
+  String get sendThisMuch => 'এত দেব';
+
+  @override
+  String get cannotSend => 'পারব না';
+
+  @override
+  String get cannotSendTitle => 'দিতে পারবেন না জানাবেন?';
+
+  @override
+  String get answerNote => 'দোকানকে কিছু বলার থাকলে';
+
+  @override
+  String get answerNoteHint => 'কাল সকালে পৌঁছে যাবে';
+
+  @override
+  String get answerSent => 'দোকানকে জানানো হয়েছে';
+
+  @override
+  String get changeAnswer => 'উত্তর বদলান';
+
+  @override
+  String get yourAnswer => 'আপনার উত্তর';
+
+  @override
+  String get youWillSend => 'আপনি দেবেন';
+
+  @override
+  String get youWillSendPart => 'আপনি কিছু দেবেন';
+
+  @override
+  String get youCannotSend => 'আপনি দিতে পারবেন না';
+
+  @override
+  String get shopGotGoods => 'দোকান মাল পেয়েছে';
+
+  @override
+  String get shopCalledOff => 'দোকানের আর লাগবে না';
+
+  @override
+  String get openYourShop => 'নিজের দোকানের হিসাবও রাখুন';
+
+  @override
+  String get showOlder => 'আগেরগুলো দেখুন';
+
+  @override
+  String get noProductFound => 'এই নামে পণ্য নেই';
+
+  @override
+  String get suppliedShops => 'দোকান';
+
+  @override
+  String get addAnotherProduct => 'অন্য পণ্য যোগ করুন';
+
+  @override
+  String get yourNote => 'আপনার নোট';
+
+  @override
+  String get sendRequest => 'পাঠান';
 }

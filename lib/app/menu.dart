@@ -108,6 +108,8 @@ List<MenuGroup> appMenu(BuildContext context, WidgetRef ref) {
       if (store?.inGroup ?? false) MenuEntry(l10n.transfers, AppIcons.transport, s.info, '/transfers', resource: 'items'),
       MenuEntry(l10n.salesReturns, AppIcons.returns, _orange, '/sales-returns', resource: 'sales'),
       MenuEntry(l10n.purchaseReturns, AppIcons.returnIn, s.violet, '/purchase-returns', resource: 'purchase'),
+      // Goods asked of suppliers who have their own login (NEXT_TASKS ২০).
+      if (store?.has(PlanFeature.supplierLogin) ?? false) MenuEntry(l10n.goodsRequests, AppIcons.basket, AppColors.teal, '/supplier-requests', resource: 'purchase'),
       MenuEntry(l10n.onlineOrders, AppIcons.orders, _pink, '/online-orders', resource: 'onlineOrders', badge: pendingOrders, module: 'onlineStore'),
       MenuEntry(l10n.reports, AppIcons.chart, AppColors.teal, '/reports', resource: 'report'),
     ]),

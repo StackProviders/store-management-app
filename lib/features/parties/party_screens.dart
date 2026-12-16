@@ -32,6 +32,7 @@ import '../sales/sale_modules.dart' show PartySitesCard;
 import '../sms/party_due_sms_card.dart';
 import '../sms/sms_actions.dart';
 import '../sms/sms_providers.dart';
+import '../suppliers/supplier_access.dart';
 import 'contact_picker.dart';
 import 'customer_after_sales.dart';
 import 'party_directory.dart';
@@ -520,6 +521,7 @@ class PartyDetailScreen extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(_partyActivityProvider(id));
             ref.invalidate(supplierUnitsProvider(id));
+            ref.invalidate(supplierAccessProvider(id));
             return ref.refresh(partyDetailProvider(id).future);
           },
           child: ListView(
@@ -597,6 +599,8 @@ class PartyDetailScreen extends ConsumerWidget {
               // A customer's building sites and their dues (plan step 5, ঠ৯).
               if (p.isCustomer || p.bothWays) PartySitesCard(partyId: p.id),
               if ((!p.isCustomer || p.bothWays) && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
+              // Their own login to see their products' stock (NEXT_TASKS ২০).
+              if (!p.isCustomer || p.bothWays) SupplierAccessCard(party: p),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               activity.when(
                 loading: () => const SkeletonBox(height: 120),

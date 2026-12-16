@@ -27,6 +27,7 @@ class TokenStore {
   static const _kUser = 'user_json';
   static const _kStores = 'stores_json';
   static const _kActiveStore = 'active_store_id';
+  static const _kSupplierShops = 'supplier_shops_json';
   static const _kPhonePrompted = 'phone_prompted_users';
 
   String? accessToken;
@@ -37,6 +38,9 @@ class TokenStore {
   AppUser? user;
   List<StoreSummary> stores = const [];
   String? activeStoreId;
+
+  /// Shops that let this person in as their supplier (NEXT_TASKS ২০).
+  List<SupplierShop> supplierShops = const [];
 
   /// Accounts already asked for a mobile number on this device (plan step 3:
   /// asked once). Kept on sign-out, so signing in again doesn't ask again.
@@ -76,9 +80,14 @@ class TokenStore {
       stores = rawStores == null
           ? const []
           : (jsonDecode(rawStores) as List).whereType<Map<String, dynamic>>().map(StoreSummary.fromJson).toList();
+      final rawShops = values[_kSupplierShops];
+      supplierShops = rawShops == null
+          ? const []
+          : (jsonDecode(rawShops) as List).whereType<Map<String, dynamic>>().map(SupplierShop.fromJson).toList();
     } catch (_) {
       user = null;
       stores = const [];
+      supplierShops = const [];
     }
   }
 
@@ -90,6 +99,7 @@ class TokenStore {
     deviceId = result.str('deviceId');
     user = AppUser.fromJson(result.obj('user'));
     stores = result.objList('stores').map(StoreSummary.fromJson).toList();
+    supplierShops = result.objList('supplierShops').map(SupplierShop.fromJson).toList();
     final serverStore = result.strOrNull('activeStoreId');
     if (activeStoreId == null || !stores.any((s) => s.id == activeStoreId)) {
       activeStoreId = serverStore;
@@ -102,6 +112,7 @@ class TokenStore {
       _storage.write(key: _kUser, value: jsonEncode(user!.toJson())),
       _storage.write(key: _kStores, value: jsonEncode(stores.map((s) => s.toJson()).toList())),
       _storage.write(key: _kActiveStore, value: activeStoreId),
+      _storage.write(key: _kSupplierShops, value: jsonEncode(supplierShops.map((s) => s.toJson()).toList())),
     ]);
   }
 
@@ -113,6 +124,11 @@ class TokenStore {
   Future<void> saveStores(List<StoreSummary> value) async {
     stores = value;
     await _storage.write(key: _kStores, value: jsonEncode(value.map((s) => s.toJson()).toList()));
+  }
+
+  Future<void> saveSupplierShops(List<SupplierShop> value) async {
+    supplierShops = value;
+    await _storage.write(key: _kSupplierShops, value: jsonEncode(value.map((s) => s.toJson()).toList()));
   }
 
   Future<void> saveActiveStore(String? storeId) async {
@@ -129,8 +145,9 @@ class TokenStore {
     user = null;
     stores = const [];
     activeStoreId = null;
+    supplierShops = const [];
     await Future.wait([
-      for (final key in [_kAccess, _kAccessExpires, _kRefresh, _kDeviceId, _kUser, _kStores, _kActiveStore])
+      for (final key in [_kAccess, _kAccessExpires, _kRefresh, _kDeviceId, _kUser, _kStores, _kActiveStore, _kSupplierShops])
         _storage.delete(key: key),
     ]);
   }

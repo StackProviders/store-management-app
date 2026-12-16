@@ -42,6 +42,9 @@ abstract final class PlanFeature {
 
   /// The weekly and monthly reports too.
   static const reportDigests = 'reportDigests';
+
+  /// A supplier's own login: their products' stock, and what the shop asks for.
+  static const supplierLogin = 'supplierLogin';
   static const onlineStore = 'onlineStore';
   static const apiKeys = 'apiKeys';
 
@@ -58,6 +61,7 @@ abstract final class PlanFeature {
     memoDesign,
     dueAutoSms,
     reportDigests,
+    supplierLogin,
     serials,
     variants,
     customFields,

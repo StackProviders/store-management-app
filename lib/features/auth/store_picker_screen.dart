@@ -33,7 +33,8 @@ class StorePickerScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(switching ? l10n.switchStoreTitle : l10n.chooseStore),
-        automaticallyImplyLeading: switching,
+        // A supplier without a store of their own comes here from their pages.
+        automaticallyImplyLeading: switching || session.supplierShops.isNotEmpty,
         actions: [
           if (!switching)
             TextButton(
@@ -67,6 +68,20 @@ class StorePickerScreen extends ConsumerWidget {
               if (group.main case final main?)
                 _StoreTile(store: main, switching: switching, isMainStore: group.hasBranches),
               for (final branch in group.branches) _StoreTile(store: branch, switching: switching, indent: group.main != null),
+            ],
+            // Shops this person supplies (NEXT_TASKS ২০): looked at, not worked in.
+            if (session.supplierShops.isNotEmpty) ...[
+              SectionLabel(l10n.asSupplier, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
+              AppCard(
+                padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                child: SettingsRow(
+                  icon: AppIcons.basket,
+                  iconColor: context.status.info,
+                  title: l10n.shopsISupply,
+                  subtitle: session.supplierShops.map((shop) => shop.name).join(', '),
+                  onTap: () => context.push('/supplier'),
+                ),
+              ),
             ],
             const SizedBox(height: Insets.sm),
             // A new shopkeeper's one way in: the three-step opening.

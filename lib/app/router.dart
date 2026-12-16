@@ -66,6 +66,9 @@ import '../features/staff/staff_screens.dart';
 import '../features/store/invoice_settings_screen.dart';
 import '../features/store/roles_screen.dart';
 import '../features/store/store_screens.dart';
+import '../features/suppliers/shop_requests.dart';
+import '../features/suppliers/supplier_access.dart' show SupplierItemsScreen;
+import '../features/suppliers/supplier_home_screen.dart';
 import '../features/tools/tools_screens.dart';
 import '../features/transfers/new_transfer_screen.dart';
 import '../features/transfers/transfer_screens.dart';
@@ -88,7 +91,8 @@ class _RouterRefresh extends ChangeNotifier {
           previous?.activeStoreId != next.activeStoreId ||
           previous?.needsName != next.needsName ||
           previous?.askPassword != next.askPassword ||
-          previous?.askPhone != next.askPhone) {
+          previous?.askPhone != next.askPhone ||
+          previous?.supplierShops.isEmpty != next.supplierShops.isEmpty) {
         notifyListeners();
       }
     });
@@ -107,6 +111,7 @@ String? appRedirect({
   bool needsName = false,
   bool askPassword = false,
   bool askPhone = false,
+  bool supplier = false,
 }) {
   if (blocked) return location == '/blocked' ? null : '/blocked';
   final onAuth = location == '/welcome' || location == '/otp' || location == '/password' || location == '/password-reset';
@@ -124,7 +129,12 @@ String? appRedirect({
     // no shop at all: sending them to the store picker would leave them with
     // nowhere to go (API_CONTRACT 16).
     final allowed = location.startsWith('/stores') || location.startsWith('/invitations') || location.startsWith('/admin') || addingPhone;
-    return allowed ? null : '/stores';
+    if (allowed) return null;
+    // Someone who only supplies shops (NEXT_TASKS ২০) has their own pages, and
+    // their account: no store is asked of them.
+    if (!supplier) return '/stores';
+    final theirs = location == '/supplier' || const ['/supplier/', '/account', '/devices', '/settings', '/delete-account'].any(location.startsWith);
+    return theirs ? null : '/supplier';
   }
   if (onAuth || location == '/lock' || location == '/stores' || location == '/blocked' || location == '/your-name' || location == '/set-password') return '/home';
   return null;
@@ -192,6 +202,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         needsName: session.needsName,
         askPassword: session.askPassword,
         askPhone: session.askPhone,
+        supplier: session.supplierShops.isNotEmpty,
       );
     },
     routes: [
@@ -311,9 +322,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Sales as a page, where Purchases has their tab.
       _page('/sales-list', (_) => const SalesListScreen(tab: false)),
       _page('/purchases', (_) => const PurchasesListScreen(), routes: [
-        _page('new', (s) => PurchaseFormScreen(itemIds: s.uri.queryParameters['items']?.split(',') ?? const [])),
+        _page('new', (s) => PurchaseFormScreen(itemIds: s.uri.queryParameters['items']?.split(',') ?? const [], requestId: s.uri.queryParameters['request'])),
         _page(':id', (s) => PurchaseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => PurchaseFormScreen(editId: s.pathParameters['id'])),
+      ]),
+      // Goods asked of a supplier who has their own login, and what they see
+      // (NEXT_TASKS ২০); `new` before `:id`.
+      _page('/supplier-requests', (s) => ShopRequestsScreen(partyId: s.uri.queryParameters['party']), routes: [
+        _page('new', (s) => PlanGate(feature: PlanFeature.supplierLogin, child: NewRequestScreen(partyId: s.uri.queryParameters['party'] ?? ''))),
+        _page(':id', (s) => ShopRequestScreen(id: s.pathParameters['id']!)),
+      ]),
+      _page('/supplier-access/:partyId/items', (s) => SupplierItemsScreen(partyId: s.pathParameters['partyId']!)),
+      // The supplier's own side: no store is open here.
+      _page('/supplier', (_) => const SupplierHomeScreen(), routes: [
+        _page('shops/:id', (s) => SupplierShopScreen(id: s.pathParameters['id']!)),
+        _page('requests/:id', (s) => SupplierAnswerScreen(id: s.pathParameters['id']!)),
       ]),
       _page('/purchase-returns', (_) => const ReturnsListScreen(kind: ReturnKind.purchase), routes: [
         _page(

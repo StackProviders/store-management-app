@@ -49,6 +49,9 @@ String? appRouteForWebLink(String? link) {
     RegExp(r'^/cash-close/([a-f\d]{24})'): (m) => '/cash-close/${m[1]}',
     // Goods on the way, or arrived short (plan step 5খ); the app's own page.
     RegExp(r'^/transfers/([a-f\d]{24})'): (m) => '/transfers/${m[1]}',
+    // A supplier's answer, and what a shop asked this person for (NEXT_TASKS ২০).
+    RegExp(r'^/supplier-requests/([a-f\d]{24})'): (m) => '/supplier-requests/${m[1]}',
+    RegExp(r'^/supplier/requests/([a-f\d]{24})'): (m) => '/supplier/requests/${m[1]}',
   };
   for (final entry in patterns.entries) {
     final match = entry.key.firstMatch(path);
