@@ -141,6 +141,11 @@ class EmbeddingStore {
 
   final Map<String, EmbeddingRow> _rows = {};
 
+  /// How far this index has read from wherever it is filled, written with it:
+  /// the server's clock for the store's looks (look_index.dart). Null when it
+  /// keeps no such place.
+  String? cursor;
+
   /// Slots written so far. Every write is an append — a deleted or replaced
   /// row leaves its slot behind as garbage that [compact] reclaims, because
   /// seeking back to reuse a slot is not portable: POSIX opens an appendable
@@ -204,6 +209,7 @@ class EmbeddingStore {
         if (row == null) continue;
         _rows[row.id] = row;
       }
+      cursor = body.strOrNull('cursor');
 
       // The file is the truth about how many slots exist. A truncated
       // `index.bin` (killed mid-write, a partial restore) would hand out
@@ -220,6 +226,7 @@ class EmbeddingStore {
     _rows.clear();
     _nextSlot = 0;
     _vectors = null;
+    cursor = null;
     try {
       if (await _directory.exists()) await _directory.delete(recursive: true);
     } catch (_) {}
@@ -294,6 +301,24 @@ class EmbeddingStore {
     await _writeIndex();
     await compactIfNeeded();
     return doomed.length;
+  }
+
+  /// Makes [vectors], by item and then by name, all there is of each item
+  /// named, none for one with an empty map, and moves [cursor] along in the
+  /// same write.
+  Future<void> replaceItems(Map<String, Map<String, Float32List>> vectors, {String? cursor}) async {
+    this.cursor = cursor ?? this.cursor;
+    _rows.removeWhere((_, row) => vectors.containsKey(row.itemId));
+    final entries = [
+      for (final MapEntry(key: itemId, value: named) in vectors.entries)
+        for (final MapEntry(key: name, value: vector) in named.entries) (itemId, name, vector),
+    ];
+    if (entries.isEmpty) {
+      await _writeIndex();
+    } else {
+      await putAll(entries);
+    }
+    await compactIfNeeded();
   }
 
   /// Removes one item's vectors — what a product deletion calls.
@@ -397,6 +422,7 @@ class EmbeddingStore {
     await _directory.create(recursive: true);
     final body = jsonEncode({
       'header': header.toJson(),
+      'cursor': ?cursor,
       'rows': _rows.values.map((row) => row.toJson()).toList(),
       'savedAt': DateTime.now().toIso8601String(),
     });

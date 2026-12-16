@@ -17,6 +17,7 @@ import '../../core/visual_search/visual_search.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
+import 'live_search_screen.dart';
 import 'server_visual_search.dart';
 
 /// "Find by photo", running on the device (docs/VISUAL_SEARCH.md §9).
@@ -26,13 +27,14 @@ import 'server_visual_search.dart';
 /// dashboard and POS until someone asks for it.
 
 /// Opens photo search and returns the product the user picked, if any.
-Future<Item?> showVisualSearchSheet(BuildContext context, {String? title}) {
+/// [live]: offer the live camera from here, on a phone that has it.
+Future<Item?> showVisualSearchSheet(BuildContext context, {String? title, bool live = true}) {
   return showAppSheet<Item>(
     context,
     title: title ?? context.l10n.findByPhoto,
-    builder: (sheetContext) => const Padding(
-      padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
-      child: VisualSearchPanel(),
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
+      child: VisualSearchPanel(live: live),
     ),
   );
 }
@@ -51,7 +53,10 @@ Future<void> showVisualModelSheet(BuildContext context) {
 }
 
 class VisualSearchPanel extends ConsumerStatefulWidget {
-  const VisualSearchPanel({super.key});
+  const VisualSearchPanel({super.key, this.live = true});
+
+  /// Offers the live camera, once the model that was just fetched is here.
+  final bool live;
 
   @override
   ConsumerState<VisualSearchPanel> createState() => _VisualSearchPanelState();
@@ -136,6 +141,13 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
     }
   }
 
+  Future<void> _openLive() async {
+    final item = await Navigator.of(context, rootNavigator: true).push<Item>(
+      MaterialPageRoute(fullscreenDialog: true, builder: (_) => const LiveSearchScreen()),
+    );
+    if (item != null && mounted) Navigator.pop(context, item);
+  }
+
   /// The photo search this app has always had: the server embeds the image.
   /// Offered whenever the on-device path cannot answer, so the feature only
   /// ever adds a way to search.
@@ -165,6 +177,22 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
     if (index.phase == IndexPhase.indexing || index.remaining > 0 || index.phase == IndexPhase.failed) {
       children
         ..add(const _IndexBanner())
+        ..add(const SizedBox(height: Insets.lg));
+    }
+
+    if (widget.live && ref.watch(liveSearchProvider)) {
+      children
+        ..add(SectionCard(
+          child: Row(
+            children: [
+              const IconTile(AppIcons.camera, size: 44),
+              const SizedBox(width: Insets.md),
+              Expanded(child: Text(l10n.liveOpenBlurb, style: context.text.bodyMedium)),
+              const SizedBox(width: Insets.sm),
+              FilledButton(onPressed: _openLive, child: Text(l10n.liveOpen)),
+            ],
+          ),
+        ))
         ..add(const SizedBox(height: Insets.lg));
     }
 

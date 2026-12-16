@@ -8,6 +8,8 @@ import '../providers.dart';
 import '../utils/json.dart';
 import '../widgets/common.dart' show thumbnailUrl;
 import 'embedding_index.dart';
+import 'embedding_store.dart';
+import 'look_index.dart';
 import 'model_manager.dart';
 import 'onnx_embedder.dart';
 
@@ -153,22 +155,41 @@ class VisualSearchService {
   /// Ranked against the index built on this device. Products that have left
   /// the catalog since they were indexed are skipped, so a deleted item can
   /// never be offered.
+  ///
+  /// Two indexes: what the server knows of every product, what people taught
+  /// the camera included (look_index.dart), and what this phone read itself.
   Future<Map<String, VisualMatch>> _localMatches(Float32List query) async {
-    try {
-      final store = await _ref.read(visualIndexProvider.notifier).store();
-      if (store == null) return const {};
-      final scores = await store.bestScoresByItem(query);
-      final catalog = _ref.read(catalogProvider);
-      final out = <String, VisualMatch>{};
-      for (final entry in scores.entries) {
-        final item = catalog.byId(entry.key);
-        if (item == null) continue;
-        out[entry.key] = VisualMatch(item: item, score: entry.value);
+    final out = <String, VisualMatch>{};
+    final catalog = _ref.read(catalogProvider);
+    for (final open in <Future<EmbeddingStore?> Function()>[
+      _ref.read(lookIndexProvider.notifier).store,
+      _ref.read(visualIndexProvider.notifier).store,
+    ]) {
+      try {
+        final store = await open();
+        if (store == null) continue;
+        for (final MapEntry(key: id, value: score) in (await store.bestScoresByItem(query)).entries) {
+          final item = catalog.byId(id);
+          if (item == null || (out[id]?.score ?? -2) >= score) continue;
+          out[id] = VisualMatch(item: item, score: score);
+        }
+      } catch (_) {
+        // The other index still answers.
       }
-      return out;
-    } catch (_) {
-      return const {};
     }
+    return out;
+  }
+
+  /// The closest products on this phone, strongest first and with no
+  /// threshold: what the live camera asks a few times a second
+  /// (live_recognizer.dart). Services, and products no longer sold, are left
+  /// out: the counter can't put one on a bill.
+  Future<List<VisualMatch>> rankOnDevice(Float32List query, {int limit = 5}) async {
+    final matches = [
+      for (final match in (await _localMatches(query)).values)
+        if (!match.item.isService && match.item.status == 'active') match,
+    ]..sort((a, b) => b.score.compareTo(a.score));
+    return matches.length > limit ? matches.sublist(0, limit) : matches;
   }
 }
 

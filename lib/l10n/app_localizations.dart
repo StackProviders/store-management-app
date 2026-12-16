@@ -19711,6 +19711,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This request is finished already.'**
   String get requestNotOpen;
+
+  /// No description provided for @liveStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the camera ready…'**
+  String get liveStarting;
+
+  /// No description provided for @livePointAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the product inside the square'**
+  String get livePointAt;
+
+  /// No description provided for @liveTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s too dark. Turn on the light.'**
+  String get liveTooDark;
+
+  /// No description provided for @liveHoldSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold it steady for a moment'**
+  String get liveHoldSteady;
+
+  /// No description provided for @liveKnows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Knows 1 product} other{Knows {count} products}}'**
+  String liveKnows(int count);
+
+  /// No description provided for @liveKnowsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'It knows no product yet. Show it one, and pick its name once.'**
+  String get liveKnowsNone;
+
+  /// No description provided for @liveWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one is it?'**
+  String get liveWhich;
+
+  /// No description provided for @liveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t tell which product this is'**
+  String get liveUnknown;
+
+  /// No description provided for @liveUnknownTeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick it by name once, and the camera will know it next time.'**
+  String get liveUnknownTeach;
+
+  /// No description provided for @liveUnknownPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick it by name, or scan its barcode.'**
+  String get liveUnknownPick;
+
+  /// No description provided for @livePickByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick by name'**
+  String get livePickByName;
+
+  /// No description provided for @liveNotThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this'**
+  String get liveNotThis;
+
+  /// No description provided for @liveNoneOfThese.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get liveNoneOfThese;
+
+  /// No description provided for @liveThisOne.
+  ///
+  /// In en, this message translates to:
+  /// **'This one'**
+  String get liveThisOne;
+
+  /// No description provided for @liveAddToBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bill'**
+  String get liveAddToBill;
+
+  /// No description provided for @liveAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String liveAdded(String name);
+
+  /// No description provided for @liveAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing added yet} =1{1 added} other{{count} added}}'**
+  String liveAddedCount(int count);
+
+  /// No description provided for @liveTeachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach the camera'**
+  String get liveTeachTitle;
+
+  /// No description provided for @liveTeachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If it remembers this, the camera will know {name} by itself next time, on every phone of this shop.'**
+  String liveTeachBody(String name);
+
+  /// No description provided for @liveRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember it'**
+  String get liveRemember;
+
+  /// No description provided for @liveJustPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Just pick it'**
+  String get liveJustPick;
+
+  /// No description provided for @liveRemembered.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera now knows {name}'**
+  String liveRemembered(String name);
+
+  /// No description provided for @liveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Live camera'**
+  String get liveOpen;
+
+  /// No description provided for @liveOpenBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a product and it tells you which one it is.'**
+  String get liveOpenBlurb;
+
+  /// No description provided for @liveForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget what the camera was taught'**
+  String get liveForget;
+
+  /// No description provided for @liveForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera will then know {name} only by its own photos.'**
+  String liveForgetConfirm(String name);
+
+  /// No description provided for @liveForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten'**
+  String get liveForgotten;
+
+  /// No description provided for @liveTaught.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera was taught this item'**
+  String get liveTaught;
+
+  /// No description provided for @liveTaughtViews.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 view of it} other{{count} views of it}}'**
+  String liveTaughtViews(int count);
 }
 
 class _AppLocalizationsDelegate

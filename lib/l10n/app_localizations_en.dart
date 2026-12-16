@@ -11865,4 +11865,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestNotOpen => 'This request is finished already.';
+
+  @override
+  String get liveStarting => 'Getting the camera ready…';
+
+  @override
+  String get livePointAt => 'Hold the product inside the square';
+
+  @override
+  String get liveTooDark => 'It\'s too dark. Turn on the light.';
+
+  @override
+  String get liveHoldSteady => 'Hold it steady for a moment';
+
+  @override
+  String liveKnows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Knows $count products',
+      one: 'Knows 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveKnowsNone =>
+      'It knows no product yet. Show it one, and pick its name once.';
+
+  @override
+  String get liveWhich => 'Which one is it?';
+
+  @override
+  String get liveUnknown => 'Can\'t tell which product this is';
+
+  @override
+  String get liveUnknownTeach =>
+      'Pick it by name once, and the camera will know it next time.';
+
+  @override
+  String get liveUnknownPick => 'Pick it by name, or scan its barcode.';
+
+  @override
+  String get livePickByName => 'Pick by name';
+
+  @override
+  String get liveNotThis => 'Not this';
+
+  @override
+  String get liveNoneOfThese => 'None of these';
+
+  @override
+  String get liveThisOne => 'This one';
+
+  @override
+  String get liveAddToBill => 'Add to bill';
+
+  @override
+  String liveAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String liveAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count added',
+      one: '1 added',
+      zero: 'Nothing added yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveTeachTitle => 'Teach the camera';
+
+  @override
+  String liveTeachBody(String name) {
+    return 'If it remembers this, the camera will know $name by itself next time, on every phone of this shop.';
+  }
+
+  @override
+  String get liveRemember => 'Remember it';
+
+  @override
+  String get liveJustPick => 'Just pick it';
+
+  @override
+  String liveRemembered(String name) {
+    return 'The camera now knows $name';
+  }
+
+  @override
+  String get liveOpen => 'Live camera';
+
+  @override
+  String get liveOpenBlurb =>
+      'Point the camera at a product and it tells you which one it is.';
+
+  @override
+  String get liveForget => 'Forget what the camera was taught';
+
+  @override
+  String liveForgetConfirm(String name) {
+    return 'The camera will then know $name only by its own photos.';
+  }
+
+  @override
+  String get liveForgotten => 'Forgotten';
+
+  @override
+  String get liveTaught => 'The camera was taught this item';
+
+  @override
+  String liveTaughtViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count views of it',
+      one: '1 view of it',
+    );
+    return '$_temp0';
+  }
 }

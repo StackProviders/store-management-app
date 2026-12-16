@@ -12,6 +12,10 @@ abstract final class DeviceCaps {
   /// Live camera scanning and reading codes from photos (mobile_scanner).
   static bool get cameraScanner => AppPlatform.isAndroid || AppPlatform.isIOS || AppPlatform.isMacOS;
 
+  /// A camera that hands over its frames, for the live photo search (the
+  /// `camera` package; its Windows side takes photos only).
+  static bool get liveCamera => AppPlatform.isAndroid || AppPlatform.isIOS;
+
   /// google_sign_in has no Windows or Linux implementation.
   static bool get googleSignIn => AppPlatform.isAndroid || AppPlatform.isIOS || AppPlatform.isMacOS;
 

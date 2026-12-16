@@ -406,7 +406,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
               animation: _sweep,
               builder: (context, _) => CustomPaint(
                 size: size,
-                painter: _ScanOverlay(window, sweep: _sweep.isAnimating ? _sweep.value : null, success: _flash),
+                painter: ScanOverlay(window, sweep: _sweep.isAnimating ? _sweep.value : null, success: _flash),
               ),
             ),
           ),
@@ -670,8 +670,10 @@ class _CameraError extends StatelessWidget {
   }
 }
 
-class _ScanOverlay extends CustomPainter {
-  _ScanOverlay(this.window, {this.sweep, this.success = false});
+/// The dimmed picture with a framed opening, here and over the live photo
+/// search (live_search_screen.dart).
+class ScanOverlay extends CustomPainter {
+  ScanOverlay(this.window, {this.sweep, this.success = false});
   final Rect window;
 
   /// 0â€“1 position of the moving scan line, or null for none (reduced motion).
@@ -723,7 +725,7 @@ class _ScanOverlay extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScanOverlay oldDelegate) =>
+  bool shouldRepaint(covariant ScanOverlay oldDelegate) =>
       oldDelegate.window != window || oldDelegate.sweep != sweep || oldDelegate.success != success;
 }
 

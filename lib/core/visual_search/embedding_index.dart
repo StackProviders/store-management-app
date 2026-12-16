@@ -12,6 +12,7 @@ import '../models/models.dart';
 import '../providers.dart';
 import '../widgets/common.dart' show thumbnailUrl;
 import 'embedding_store.dart';
+import 'look_index.dart';
 import 'model_manager.dart';
 import 'onnx_embedder.dart';
 
@@ -29,6 +30,9 @@ import 'onnx_embedder.dart';
 ///   and works offline.
 /// * Each batch yields, and batches are spaced, so POS, inventory and sales
 ///   stay responsive.
+
+/// Where the indexes are kept: this one and the shop's looks (look_index.dart).
+Future<Directory> visualIndexSupportDir() => (VisualIndexController.supportDirOverride ?? getApplicationSupportDirectory)();
 
 /// The width product images are fetched at. The pipeline needs a shortest edge
 /// of 256 before the 224 crop, so 384 leaves room without pulling full-size
@@ -174,7 +178,7 @@ class VisualIndexController extends Notifier<VisualIndexState> {
     return VisualIndexState(storeId: storeId);
   }
 
-  Future<Directory> _support() async => (supportDirOverride ?? getApplicationSupportDirectory)();
+  Future<Directory> _support() => visualIndexSupportDir();
 
   /// The index for the active store and installed model, opening it if needed.
   /// Returns null when there is no store or no model.
@@ -201,10 +205,13 @@ class VisualIndexController extends Notifier<VisualIndexState> {
     try {
       final store = await this.store();
       if (store == null || !ref.mounted || _storeId != storeId) return;
-      final pending = _pendingImages(ref.read(catalogProvider).items, store).length;
+      final served = await ref.read(lookIndexProvider.notifier).complete();
+      if (!ref.mounted || _storeId != storeId) return;
+      final pending = _pendingImages(ref.read(catalogProvider).items, store, served).length;
+      final known = _known(store);
       state = state.copyWith(
-        indexed: store.length,
-        phase: pending == 0 && store.length > 0 ? IndexPhase.ready : IndexPhase.idle,
+        indexed: known,
+        phase: pending == 0 && known > 0 ? IndexPhase.ready : IndexPhase.idle,
         storeId: storeId,
       );
     } catch (_) {
@@ -255,12 +262,17 @@ class VisualIndexController extends Notifier<VisualIndexState> {
     return urls.toList();
   }
 
+  /// Photos there is something to match against, from here and the server.
+  int _known(EmbeddingStore store) => store.length + ref.read(lookIndexProvider).vectors;
+
   /// Catalog images this index does not hold yet — the work list, and the only
-  /// resume state there is.
-  List<(Item, String)> _pendingImages(List<Item> items, EmbeddingStore store) {
+  /// resume state there is. A product whose vectors came from the server
+  /// ([served], look_index.dart) has nothing to do here: its photos were read
+  /// once already, wherever it was saved.
+  List<(Item, String)> _pendingImages(List<Item> items, EmbeddingStore store, Set<String> served) {
     final pending = <(Item, String)>[];
     for (final item in items) {
-      if (item.isService) continue;
+      if (item.isService || served.contains(item.id)) continue;
       for (final url in imagesOf(item)) {
         final fetchUrl = thumbnailUrl(url, indexImageWidth);
         if (!store.contains(item.id, imageKeyFor(fetchUrl))) pending.add((item, fetchUrl));
@@ -286,25 +298,32 @@ class VisualIndexController extends Notifier<VisualIndexState> {
       return;
     }
 
+    // What the server has read already, this phone need not.
+    if (!ref.mounted || _storeId != storeId) return;
+    final looks = ref.read(lookIndexProvider.notifier);
+    await looks.pull(notWithin: const Duration(minutes: 1));
+    final served = await looks.complete();
+    if (!ref.mounted || _storeId != storeId) return;
+
     // Drop vectors for products and photos the catalog no longer has, so a
-    // deleted item stops matching immediately.
+    // deleted item stops matching immediately, and the ones now served.
     final items = ref.read(catalogProvider).items;
     try {
       await store.retain({
         for (final item in items)
-          if (!item.isService)
+          if (!item.isService && !served.contains(item.id))
             item.id: {for (final url in imagesOf(item)) imageKeyFor(thumbnailUrl(url, indexImageWidth))},
       });
     } catch (_) {
       // Keeping stale rows is better than stopping; the next run tries again.
     }
 
-    final pending = _pendingImages(items, store);
+    final pending = _pendingImages(items, store, served);
     if (!ref.mounted || _storeId != storeId) return;
     if (pending.isEmpty) {
       state = state.copyWith(
-        phase: store.length > 0 ? IndexPhase.ready : IndexPhase.idle,
-        indexed: store.length,
+        phase: _known(store) > 0 ? IndexPhase.ready : IndexPhase.idle,
+        indexed: _known(store),
         done: 0,
         total: 0,
       );
@@ -316,7 +335,7 @@ class VisualIndexController extends Notifier<VisualIndexState> {
       total: pending.length,
       done: 0,
       failed: 0,
-      indexed: store.length,
+      indexed: _known(store),
       failure: null,
     );
 
@@ -371,7 +390,7 @@ class VisualIndexController extends Notifier<VisualIndexState> {
         }
       }
       if (!ref.mounted) return;
-      state = state.copyWith(done: done, failed: failed, indexed: store.length);
+      state = state.copyWith(done: done, failed: failed, indexed: _known(store));
       if (offset + batchSize < pending.length) await Future<void>.delayed(batchPause);
     }
 
@@ -389,7 +408,7 @@ class VisualIndexController extends Notifier<VisualIndexState> {
       await store.compactIfNeeded();
     } catch (_) {}
     if (!ref.mounted) return;
-    state = state.copyWith(phase: phase, done: done, failed: failed, indexed: store.length, failure: failure);
+    state = state.copyWith(phase: phase, done: done, failed: failed, indexed: _known(store), failure: failure);
   }
 }
 

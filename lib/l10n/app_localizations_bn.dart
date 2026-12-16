@@ -11621,4 +11621,123 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get requestNotOpen => 'এই চাওয়াটা আগেই শেষ হয়েছে।';
+
+  @override
+  String get liveStarting => 'ক্যামেরা প্রস্তুত হচ্ছে…';
+
+  @override
+  String get livePointAt => 'পণ্যটা চৌকো ঘরের ভেতরে ধরুন';
+
+  @override
+  String get liveTooDark => 'অন্ধকার লাগছে। আলো জ্বালান।';
+
+  @override
+  String get liveHoldSteady => 'একটু স্থির করে ধরুন';
+
+  @override
+  String liveKnows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি পণ্য চেনে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveKnowsNone =>
+      'এখনো কোনো পণ্য চেনে না। একটা পণ্য দেখান, তারপর একবার নাম বেছে দিন।';
+
+  @override
+  String get liveWhich => 'এর মধ্যে কোনটা?';
+
+  @override
+  String get liveUnknown => 'কোন পণ্য, চেনা গেল না';
+
+  @override
+  String get liveUnknownTeach =>
+      'একবার নাম দিয়ে বেছে দিন, পরের বার ক্যামেরা নিজেই চিনবে।';
+
+  @override
+  String get liveUnknownPick => 'নাম দিয়ে বাছুন, বা বারকোড স্ক্যান করুন।';
+
+  @override
+  String get livePickByName => 'নাম দিয়ে বাছুন';
+
+  @override
+  String get liveNotThis => 'এটা নয়';
+
+  @override
+  String get liveNoneOfThese => 'এগুলোর কোনোটা নয়';
+
+  @override
+  String get liveThisOne => 'এটাই';
+
+  @override
+  String get liveAddToBill => 'বিলে দিন';
+
+  @override
+  String liveAdded(String name) {
+    return '$name যোগ হয়েছে';
+  }
+
+  @override
+  String liveAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি যোগ হয়েছে',
+      zero: 'এখনো কিছু যোগ হয়নি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveTeachTitle => 'ক্যামেরাকে চিনিয়ে দিন';
+
+  @override
+  String liveTeachBody(String name) {
+    return 'এটা মনে রাখলে পরের বার ক্যামেরা নিজেই $name চিনবে, এই দোকানের সব ফোনে।';
+  }
+
+  @override
+  String get liveRemember => 'মনে রাখুন';
+
+  @override
+  String get liveJustPick => 'শুধু বাছুন';
+
+  @override
+  String liveRemembered(String name) {
+    return 'ক্যামেরা এখন $name চেনে';
+  }
+
+  @override
+  String get liveOpen => 'লাইভ ক্যামেরা';
+
+  @override
+  String get liveOpenBlurb => 'পণ্যের দিকে ধরলেই ক্যামেরা বলে দেবে কোন পণ্য।';
+
+  @override
+  String get liveForget => 'ক্যামেরাকে চেনানো চেহারা মুছুন';
+
+  @override
+  String liveForgetConfirm(String name) {
+    return 'এরপর ক্যামেরা $name চিনবে শুধু পণ্যের নিজের ছবি দেখে।';
+  }
+
+  @override
+  String get liveForgotten => 'মুছে ফেলা হয়েছে';
+
+  @override
+  String get liveTaught => 'ক্যামেরাকে এই পণ্য চেনানো আছে';
+
+  @override
+  String liveTaughtViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি দিক থেকে',
+    );
+    return '$_temp0';
+  }
 }

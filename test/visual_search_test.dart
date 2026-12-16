@@ -19,6 +19,7 @@ import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/visual_search/embedding_index.dart';
 import 'package:store_management_app/core/visual_search/embedding_store.dart';
 import 'package:store_management_app/core/visual_search/image_preprocessor.dart';
+import 'package:store_management_app/core/visual_search/look_index.dart';
 import 'package:store_management_app/core/visual_search/model_integrity.dart';
 import 'package:store_management_app/core/visual_search/model_manager.dart';
 import 'package:store_management_app/core/visual_search/model_manifest.dart';
@@ -280,8 +281,9 @@ class _StubCatalog extends CatalogController {
   void replace(List<Item> items) => state = CatalogState(items: items, loaded: true);
 }
 
-Item _item(String id, {String? image, List<String> images = const [], String type = 'product'}) => Item(
+Item _item(String id, {String? image, List<String> images = const [], String type = 'product', String status = 'active'}) => Item(
       id: id,
+      status: status,
       name: 'Item $id',
       itemCode: 'C$id',
       type: type,
@@ -304,6 +306,8 @@ class _SearchApi implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     calls++;
+    // The shop's looks (look_index.dart): this server has none to give.
+    if (options.path == '/items/looks') return ResponseBody.fromString('{"error":{"code":"NOT_FOUND"}}', 404, headers: {Headers.contentTypeHeader: ['application/json']});
     requests.add('${options.method} ${options.path}');
     final rows = [
       for (final entry in scores.entries)
@@ -315,6 +319,45 @@ class _SearchApi implements HttpClientAdapter {
     return ResponseBody.fromString(jsonEncode({'data': rows}), 200, headers: {
       Headers.contentTypeHeader: ['application/json'],
     });
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// `GET /items/looks`: what the server knows each product looks like.
+class _LooksApi implements HttpClientAdapter {
+  _LooksApi(this.items, {this.modelId = 'Xenova/dinov2-small'});
+
+  /// What the next answer holds: product, its vectors, and whether they cover
+  /// every photo it has.
+  List<(String, List<Float32List>, bool)> items;
+  List<String> cleared = [];
+  String modelId;
+  int _clock = 0;
+  final since = <String?>[];
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    if (options.path != '/items/looks') {
+      return ResponseBody.fromString(jsonEncode({'data': []}), 200, headers: {Headers.contentTypeHeader: ['application/json']});
+    }
+    since.add(options.queryParameters['since'] as String?);
+    return ResponseBody.fromString(
+      jsonEncode({
+        'data': {
+          'serverTime': 'time-${++_clock}',
+          'modelId': modelId,
+          'items': [
+            for (final (id, vectors, complete) in items)
+              {'id': id, 'v': [for (final vector in vectors) base64Encode(Uint8List.sublistView(vector))], 'complete': complete},
+          ],
+          'cleared': cleared,
+        },
+      }),
+      200,
+      headers: {Headers.contentTypeHeader: ['application/json']},
+    );
   }
 
   @override
@@ -1805,6 +1848,81 @@ void main() {
       await store.putAll([('a', 'https://img/a.jpg', _orthogonalTo(query))]);
 
       expect(await ref.read(visualSearchProvider).search(photo), isEmpty);
+    });
+
+    group('the looks the server sends', () {
+      final north = _unit([1, 0, 0, 0, 0, 0, 0, 0]);
+      final east = _unit([0, 1, 0, 0, 0, 0, 0, 0]);
+
+      Future<List<String>> ranked(ProviderContainer ref, Float32List query) async =>
+          [for (final match in await ref.read(visualSearchProvider).rankOnDevice(query)) if (match.score > 0.5) match.item.id];
+
+      test('find a product with no photo, and spare this phone reading the photos they cover', () async {
+        final loader = _FakeImageLoader();
+        final server = _LooksApi([('taught', [north], true), ('read', [east], true), ('partly', [east], false)]);
+        final ref = await searchable([
+          _item('taught'),
+          _item('read', image: 'https://ik.imagekit.io/shop/read.jpg'),
+          _item('partly', image: 'https://ik.imagekit.io/shop/partly.jpg'),
+          _item('unread', image: 'https://ik.imagekit.io/shop/unread.jpg'),
+        ], loader: loader, api: server);
+        addTearDown(ref.dispose);
+
+        expect(loader.requested, [_indexUrl('partly.jpg'), _indexUrl('unread.jpg')]);
+        // Both kinds count as ready: two read here, three sent.
+        expect(ref.read(visualIndexProvider).indexed, 5);
+        expect(ref.read(lookIndexProvider).products, 3);
+        expect(await ranked(ref, north), contains('taught'));
+        expect(await ranked(ref, east), containsAll(['read', 'partly']));
+      });
+
+      test('are asked for once, then only what changed, and outlive a restart', () async {
+        final server = _LooksApi([('a', [north], true), ('b', [east], true)]);
+        final ref = await searchable([_item('a'), _item('b')], api: server);
+        addTearDown(ref.dispose);
+        expect(server.since, [null]);
+
+        // `a` was taught anew, `b` was told to be forgotten.
+        server
+          ..items = [('a', [east], true)]
+          ..cleared = ['b'];
+        await ref.read(lookIndexProvider.notifier).pull();
+        expect(server.since, [null, 'time-1']);
+        expect(await ranked(ref, north), isEmpty);
+        expect(await ranked(ref, east), ['a']);
+
+        // Another run of the app, with no connection: what was sent is here.
+        final later = await container(host: _ModelHost(), runtime: _FakeRuntime(), loader: _FakeImageLoader(), items: [_item('a'), _item('b')], api: _FailingApi());
+        addTearDown(later.dispose);
+        await later.read(lookIndexProvider.notifier).pull();
+        expect(await ranked(later, east), ['a']);
+        // And it goes on from where it was.
+        expect((await later.read(lookIndexProvider.notifier).store())!.cursor, 'time-2');
+      });
+
+      test('of another model are left alone', () async {
+        final server = _LooksApi([('a', [north], true)], modelId: 'Xenova/dinov2-base');
+        final ref = await searchable([_item('a')], api: server);
+        addTearDown(ref.dispose);
+        expect(ref.read(lookIndexProvider).products, 0);
+        expect(await ranked(ref, north), isEmpty);
+      });
+
+      test('never offer a service, or a product no longer sold', () async {
+        final server = _LooksApi([('repair', [north], true), ('old', [north], true), ('a', [north], true), ('gone', [north], true)]);
+        final ref = await searchable([_item('repair', type: 'service'), _item('old', status: 'inactive'), _item('a')], api: server);
+        addTearDown(ref.dispose);
+        expect(await ranked(ref, north), ['a']);
+      });
+
+      test('an older server has none, and the phone reads the photos itself', () async {
+        final loader = _FakeImageLoader();
+        final ref = await searchable([_item('a', image: 'https://ik.imagekit.io/shop/a.jpg')], loader: loader, api: _SearchApi({}));
+        addTearDown(ref.dispose);
+        expect(ref.read(lookIndexProvider).served, isFalse);
+        expect(loader.requested, hasLength(1));
+        expect(ref.read(visualIndexProvider).indexed, 1);
+      });
     });
 
     test('a product deleted after indexing is never offered', () async {

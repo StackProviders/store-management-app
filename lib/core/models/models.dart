@@ -1262,6 +1262,7 @@ class Item {
     this.serialNumbers = const [],
     this.reservedStock = 0,
     this.openClaims = 0,
+    this.taughtLooks = 0,
     this.variantFields = const [],
     this.variants = const [],
   });
@@ -1321,6 +1322,9 @@ class Item {
 
   /// Warranty claims still open on this item, claimed or owed (detail only).
   final int openClaims;
+
+  /// Views of it people taught the live camera (detail only, NEXT_TASKS ২২).
+  final int taughtLooks;
 
   /// The option custom fields this item's stock is counted by, in order
   /// (`['Color', 'Size']`). Empty: one stock count, as for every other item
@@ -1477,6 +1481,7 @@ class Item {
       serialNumbers: json.objList('serialNumbers').map(SerialNumberInfo.fromJson).toList(),
       reservedStock: json.qty('reservedStock'),
       openClaims: json.integer('openClaims'),
+      taughtLooks: json.integer('taughtLooks'),
       variantFields: json.strList('variantFields'),
       variants: json.objList('variants').map(ItemVariant.fromJson).toList(),
     );
