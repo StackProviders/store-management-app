@@ -19885,6 +19885,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 view of it} other{{count} views of it}}'**
   String liveTaughtViews(int count);
+
+  /// No description provided for @liveMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like this one'**
+  String get liveMaybe;
 }
 
 class _AppLocalizationsDelegate

@@ -11988,4 +11988,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get liveMaybe => 'It looks like this one';
 }

@@ -111,6 +111,9 @@ class LivePanel extends StatelessWidget {
     return switch (view) {
       LiveFound(:final match) => _Found(
           item: match.item,
+          // Short of certain it says so: something this shop never showed it
+          // can look this much like something it did.
+          certain: match.score >= LiveRecognizer.certainScore,
           label: added == null ? l10n.liveThisOne : l10n.liveAddToBill,
           onPick: () => onPick(match.item),
           onNot: onByName,
@@ -233,9 +236,10 @@ class LiveProductRow extends StatelessWidget {
 }
 
 class _Found extends StatelessWidget {
-  const _Found({required this.item, required this.label, required this.onPick, required this.onNot});
+  const _Found({required this.item, required this.certain, required this.label, required this.onPick, required this.onNot});
 
   final Item item;
+  final bool certain;
   final String label;
   final VoidCallback onPick;
   final VoidCallback onNot;
@@ -245,6 +249,10 @@ class _Found extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!certain) ...[
+          Text(context.l10n.liveMaybe, style: context.text.bodyMedium?.copyWith(color: context.palette.muted)),
+          const SizedBox(height: Insets.sm),
+        ],
         LiveProductRow(item, large: true),
         const SizedBox(height: Insets.md),
         Row(

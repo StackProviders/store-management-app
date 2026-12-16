@@ -3445,5 +3445,6 @@
   "liveForgotten": "মুছে ফেলা হয়েছে",
   "liveTaught": "ক্যামেরাকে এই পণ্য চেনানো আছে",
   "liveTaughtViews": "{count, plural, other{{count}টি দিক থেকে}}",
-  "@liveTaughtViews": {"placeholders": {"count": {"type": "int"}}}
+  "@liveTaughtViews": {"placeholders": {"count": {"type": "int"}}},
+  "liveMaybe": "মনে হচ্ছে এটা"
 }
