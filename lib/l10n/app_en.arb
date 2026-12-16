@@ -6238,5 +6238,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sitesSearchHint": "Site, customer or address",
+  "noSitesHint": "While selling, pick the customer's site (or add one). It shows here with everything sent there.",
+  "noSiteFound": "No site matches",
+  "siteNothingSent": "Nothing sent yet",
+  "sitesDueInAll": "Due on all sites",
+  "siteLastSale": "Last sale {date}",
+  "@siteLastSale": {"placeholders": {"date": {"type": "String"}}},
+  "siteBilled": "Billed",
+  "siteReturned": "Returned",
+  "siteCredit": "{amount} more came in than is owed here. It is on the customer's account.",
+  "@siteCredit": {"placeholders": {"amount": {"type": "String"}}},
+  "siteWholeDue": "Due over all dates: {amount}",
+  "@siteWholeDue": {"placeholders": {"amount": {"type": "String"}}},
+  "sitePaymentsTab": "Received",
+  "noSitePayments": "Nothing received yet",
+  "sitePaidAtSale": "With the sale",
+  "siteCashBack": "Paid back for a return",
+  "siteReturnOf": "Returned: {name}",
+  "@siteReturnOf": {"placeholders": {"name": {"type": "String"}}},
+  "siteSentAndBack": "Sent {sent}, returned {returned}",
+  "@siteSentAndBack": {"placeholders": {"sent": {"type": "String"}, "returned": {"type": "String"}}},
+  "pdfSiteTitle": "Site account",
+  "pdfSiteDates": "Dates: {from} to {to}",
+  "@pdfSiteDates": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "pdfSiteProducts": "Total of each product",
+  "pdfSitePayments": "Money received"
 }

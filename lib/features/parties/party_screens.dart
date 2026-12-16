@@ -595,7 +595,7 @@ class PartyDetailScreen extends ConsumerWidget {
               if (p.isCustomer || p.bothWays) InstallmentCards.ofParty(p.id),
               if (p.isCustomer || p.bothWays) CustomerAfterSalesSection(partyId: p.id),
               // A customer's building sites and their dues (plan step 5, ঠ৯).
-              if (p.isCustomer) PartySitesCard(partyId: p.id),
+              if (p.isCustomer || p.bothWays) PartySitesCard(partyId: p.id),
               if ((!p.isCustomer || p.bothWays) && (store?.can('purchase', 'read') ?? false)) SupplierUnitsSection(partyId: p.id),
               SectionLabel(l10n.activity, padding: const EdgeInsets.fromLTRB(0, Insets.xl, 0, Insets.sm)),
               activity.when(

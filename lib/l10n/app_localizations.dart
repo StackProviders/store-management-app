@@ -19003,6 +19003,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The customer was texted on {date}.'**
   String customerTextedOn(String date);
+
+  /// No description provided for @sitesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Site, customer or address'**
+  String get sitesSearchHint;
+
+  /// No description provided for @noSitesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While selling, pick the customer\'s site (or add one). It shows here with everything sent there.'**
+  String get noSitesHint;
+
+  /// No description provided for @noSiteFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No site matches'**
+  String get noSiteFound;
+
+  /// No description provided for @siteNothingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get siteNothingSent;
+
+  /// No description provided for @sitesDueInAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Due on all sites'**
+  String get sitesDueInAll;
+
+  /// No description provided for @siteLastSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sale {date}'**
+  String siteLastSale(String date);
+
+  /// No description provided for @siteBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get siteBilled;
+
+  /// No description provided for @siteReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get siteReturned;
+
+  /// No description provided for @siteCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more came in than is owed here. It is on the customer\'s account.'**
+  String siteCredit(String amount);
+
+  /// No description provided for @siteWholeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due over all dates: {amount}'**
+  String siteWholeDue(String amount);
+
+  /// No description provided for @sitePaymentsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get sitePaymentsTab;
+
+  /// No description provided for @noSitePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing received yet'**
+  String get noSitePayments;
+
+  /// No description provided for @sitePaidAtSale.
+  ///
+  /// In en, this message translates to:
+  /// **'With the sale'**
+  String get sitePaidAtSale;
+
+  /// No description provided for @siteCashBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back for a return'**
+  String get siteCashBack;
+
+  /// No description provided for @siteReturnOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned: {name}'**
+  String siteReturnOf(String name);
+
+  /// No description provided for @siteSentAndBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {sent}, returned {returned}'**
+  String siteSentAndBack(String sent, String returned);
+
+  /// No description provided for @pdfSiteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Site account'**
+  String get pdfSiteTitle;
+
+  /// No description provided for @pdfSiteDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates: {from} to {to}'**
+  String pdfSiteDates(String from, String to);
+
+  /// No description provided for @pdfSiteProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of each product'**
+  String get pdfSiteProducts;
+
+  /// No description provided for @pdfSitePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get pdfSitePayments;
 }
 
 class _AppLocalizationsDelegate

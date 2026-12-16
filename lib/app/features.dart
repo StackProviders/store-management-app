@@ -64,7 +64,7 @@ const _modulePages = <String, (String route, String resource, String action, Str
   'loose': ('/pos', 'sales', 'create', 'loose khola gram খোলা গ্রাম'),
   'warranty': ('/warranty', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
   'challan': ('/sales', 'sales', 'read', 'challan delivery চালান ডেলিভারি'),
-  'siteDue': ('/parties', 'parties', 'read', 'site সাইট'),
+  'siteDue': ('/sites', 'parties', 'read', 'site sites project সাইট প্রজেক্ট'),
   'onlineStore': ('/online-orders', 'onlineOrders', 'read', 'online order website অনলাইন'),
   'dualUnit': ('/items/new', 'items', 'create', 'second secondary unit box piece দ্বিতীয় একক বক্স পাতা'),
   'expiry': ('/items/expiring', 'items', 'read', 'expiry date meyad মেয়াদ তারিখ'),

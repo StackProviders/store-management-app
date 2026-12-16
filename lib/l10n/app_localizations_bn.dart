@@ -11217,4 +11217,77 @@ class AppLocalizationsBn extends AppLocalizations {
   String customerTextedOn(String date) {
     return 'কাস্টমারকে $date এসএমএস গেছে।';
   }
+
+  @override
+  String get sitesSearchHint => 'সাইট, কাস্টমার বা ঠিকানা';
+
+  @override
+  String get noSitesHint =>
+      'বিক্রির সময় কাস্টমারের সাইট বেছে নিন বা নতুন যোগ করুন। সেখানে যা যা যাবে সব এখানে দেখাবে।';
+
+  @override
+  String get noSiteFound => 'মিলছে এমন সাইট নেই';
+
+  @override
+  String get siteNothingSent => 'এখনো কিছু যায়নি';
+
+  @override
+  String get sitesDueInAll => 'সব সাইটে মোট বাকি';
+
+  @override
+  String siteLastSale(String date) {
+    return 'শেষ বিক্রি $date';
+  }
+
+  @override
+  String get siteBilled => 'মোট বিল';
+
+  @override
+  String get siteReturned => 'ফেরত';
+
+  @override
+  String siteCredit(String amount) {
+    return 'এখানে $amount বেশি জমা আছে। সেটা কাস্টমারের হিসাবে ধরা আছে।';
+  }
+
+  @override
+  String siteWholeDue(String amount) {
+    return 'সব সময় মিলিয়ে বাকি: $amount';
+  }
+
+  @override
+  String get sitePaymentsTab => 'জমা';
+
+  @override
+  String get noSitePayments => 'এখনো কোনো টাকা জমা হয়নি';
+
+  @override
+  String get sitePaidAtSale => 'বিক্রির সময়';
+
+  @override
+  String get siteCashBack => 'ফেরতের টাকা দেওয়া';
+
+  @override
+  String siteReturnOf(String name) {
+    return 'ফেরত: $name';
+  }
+
+  @override
+  String siteSentAndBack(String sent, String returned) {
+    return 'গেছে $sent, ফেরত $returned';
+  }
+
+  @override
+  String get pdfSiteTitle => 'সাইটের হিসাব';
+
+  @override
+  String pdfSiteDates(String from, String to) {
+    return 'তারিখ: $from থেকে $to';
+  }
+
+  @override
+  String get pdfSiteProducts => 'প্রতি পণ্যের মোট';
+
+  @override
+  String get pdfSitePayments => 'জমার তালিকা';
 }

@@ -18,6 +18,7 @@ import '../utils/print_language.dart';
 import '../widgets/form_fields.dart' show paymentMethodLabel;
 import 'fallback_template.dart';
 import 'pdf_kit.dart';
+import 'site_invoice.dart';
 
 export 'fallback_template.dart' show fallbackMemoTemplate;
 
@@ -137,6 +138,17 @@ Future<void> printInvoice(
   );
 }
 
+/// More lines than this do not make one page anyone can read: a site's
+/// account of a whole year is sent as ordinary pages.
+const _mostOnOnePage = 60;
+
+/// [invoice]'s number (a site account's name) as a file name: without what a
+/// phone refuses in one, and no longer than it takes.
+String _fileName(Json invoice) {
+  final name = invoice.str('referenceNumber', 'invoice').replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '-').trim();
+  return '${name.isEmpty ? 'invoice' : String.fromCharCodes(name.runes.take(40))}.pdf';
+}
+
 /// A PDF to send: a sheet memo on one page as tall as it is.
 Future<void> shareInvoice(
   Json invoice, {
@@ -144,8 +156,15 @@ Future<void> shareInvoice(
   InvoiceSettings settings = InvoiceSettings.defaults,
   MemoTemplate? template,
 }) async {
-  final bytes = await buildInvoicePdf(invoice, format: format, settings: settings, template: template, fit: true);
-  await Printing.sharePdf(bytes: bytes, filename: '${invoice.str('referenceNumber', 'invoice')}.pdf');
+  final pages = invoice.str('type') == 'site' && !format.isRoll && invoice.objList('items').length > _mostOnOnePage;
+  final bytes = await buildInvoicePdf(
+    invoice,
+    format: pages ? InvoiceFormat.a4 : format,
+    settings: settings,
+    template: template,
+    fit: !pages,
+  );
+  await Printing.sharePdf(bytes: bytes, filename: _fileName(invoice));
 }
 
 /// One item line, ready to print.
@@ -201,6 +220,10 @@ class _InvoiceView {
     required this.notes,
     required this.settings,
     required this.checkUrl,
+    this.dueGiven,
+    this.facts = const [],
+    this.money = const [],
+    this.products = const [],
   });
 
   factory _InvoiceView.from(Json invoice, {required InvoiceSettings settings}) {
@@ -212,10 +235,14 @@ class _InvoiceView {
           final paddy? => paddyMemoLines(l10n, paddy),
           null => const [],
         };
+    // On a site's account, which memo a line was on (NEXT_TASKS ৪৫).
+    List<String> memoOf(Json line) => [
+          if (line.strOrNull('memo') case final memo?) '$memo · ${formatDate(line.date('memoDate'))}',
+        ];
     final lines = [
       for (final line in invoice.objList('items'))
         _Line(
-          line.str('name'),
+          line.boolean('returned') ? l10n.siteReturnOf(line.str('name')) : line.str('name'),
           switch (line.objOrNull('paddy')) {
             final paddy? => formatMaunds(l10n, paddy.qty('netKg'), paddy.qty('maundKg', 40)),
             null => [formatQuantity(line.qty('quantity')), ?line.strOrNull('unit')].join(' '),
@@ -223,6 +250,7 @@ class _InvoiceView {
           line.objOrNull('paddy')?.money('ratePerMaund') ?? line.money('unitPrice'),
           line.money('total'),
           [
+            ...memoOf(line),
             if (line.strOrNull('serialNo') != null) '${l10n.pdfSerialNo}: ${line.str('serialNo')}',
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
               if ('$value'.trim().isNotEmpty) '${key == 'Warranty' ? l10n.warranty : key}: $value',
@@ -235,6 +263,7 @@ class _InvoiceView {
           warranty: line.obj('extras').strOrNull('Warranty'),
           warrantyDays: line.intOrNull('warrantyDays'),
           extras: [
+            ...memoOf(line),
             for (final MapEntry(:key, :value) in line.obj('extras').entries)
               if (key != 'Warranty' && '$value'.trim().isNotEmpty) '$key: $value',
             ...weights(line),
@@ -242,6 +271,8 @@ class _InvoiceView {
         ),
     ];
     final method = invoice.strOrNull('paymentMethod');
+    final site = invoice.objOrNull('site');
+    final products = site?.objList('products') ?? const <Json>[];
     return _InvoiceView._(
       bangla: l10n.localeName.startsWith('bn'),
       type: invoice.str('type', 'sale'),
@@ -269,6 +300,25 @@ class _InvoiceView {
       notes: invoice.strOrNull('notes'),
       settings: settings,
       checkUrl: invoice.strOrNull('checkUrl'),
+      dueGiven: invoice.moneyOrNull('due'),
+      facts: [
+        if (site?.date('from') case final from?) l10n.pdfSiteDates(formatDate(from), formatDate(site?.date('to') ?? from)),
+        // For some days only: the paper never passes for the whole account.
+        if (site?.moneyOrNull('wholeDue') case final whole? when whole > 0 && whole != invoice.money('due'))
+          l10n.siteWholeDue(formatMoney(whole)),
+        if (site?.money('credit') case final credit? when credit > 0) l10n.siteCredit(formatMoney(credit)),
+      ],
+      money: [for (final row in site?.objList('money') ?? const <Json>[]) SiteMoney.fromJson(row)],
+      // Each product once already is its own total.
+      products: [
+        if (products.length < lines.length)
+          for (final row in products)
+            (
+              name: row.str('name'),
+              quantity: [formatQuantity(row.qty('left')), ?row.strOrNull('unit')].join(' '),
+              amount: row.money('amount'),
+            ),
+      ],
     );
   }
 
@@ -302,8 +352,26 @@ class _InvoiceView {
   /// store has the check on.
   final String? checkUrl;
 
+  /// What is still owed when the server works it out: a site's account, where
+  /// money may have been paid back for goods that were returned.
+  final Money? dueGiven;
+
+  /// What a site's account says beside its totals: its dates, and money that
+  /// is not in them.
+  final List<String> facts;
+
+  /// On a site's account: when the money came, and what each product adds up to.
+  final List<SiteMoney> money;
+  final List<({String name, String quantity, Money amount})> products;
+
   bool get isPurchase => type.startsWith('purchase');
-  Money get due => roundMoney((total - paid).clamp(0, total));
+
+  /// A site's whole account rather than one sale: named by its site, with no
+  /// number and nothing to scan.
+  bool get isSite => type == 'site';
+  String get numberLabel => isSite ? currentL10n.site : currentL10n.pdfInvoiceNo;
+
+  Money get due => dueGiven ?? roundMoney((total - paid).clamp(0, total));
 
   /// Returns have no payment status of their own.
   bool get showStatus => type == 'sale' || type == 'purchase';
@@ -311,6 +379,7 @@ class _InvoiceView {
   String get title {
     final l10n = currentL10n;
     return switch (type) {
+      'site' => l10n.pdfSiteTitle,
       'purchase' => l10n.pdfPurchaseTitle,
       'sale-return' => l10n.pdfSalesReturnTitle,
       'purchase-return' => l10n.pdfPurchaseReturnTitle,
@@ -343,7 +412,7 @@ class _InvoiceView {
 
   /// Code 128 only carries printable ASCII.
   bool get hasBarcode =>
-      settings.showBarcode && reference.isNotEmpty && RegExp(r'^[\x20-\x7E]+$').hasMatch(reference);
+      !isSite && settings.showBarcode && reference.isNotEmpty && RegExp(r'^[\x20-\x7E]+$').hasMatch(reference);
 
   /// The store's own contact line under its name, when there is one to print.
   String? get storeContact {
@@ -437,7 +506,7 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       pw.SizedBox(height: 2),
       kit.text(v.title, size: base, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),
       pw.SizedBox(height: 6),
-      kit.text('${l10n.pdfInvoiceNo}: ${v.reference}', size: base, bold: true, align: pw.TextAlign.center),
+      kit.text('${v.numberLabel}: ${v.reference}', size: base, bold: true, align: pw.TextAlign.center),
       kit.text(formatPrintDateTime(v.date), size: base, align: pw.TextAlign.center),
       // A Code 128 of a useful length does not fit 58 mm legibly.
       if (v.hasBarcode && !narrow)
@@ -477,6 +546,24 @@ pw.Page _roll(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, InvoiceFormat 
       if (v.settings.showTotalQuantity && v.totalQuantity != null)
         kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity!)}', size: tiny + 0.5),
       if (v.notes != null) ...[pw.SizedBox(height: 4), kit.text(v.notes!, size: tiny + 0.5)],
+      for (final fact in v.facts) kit.text(fact, size: tiny + 0.5),
+      for (final (title, rows) in [
+        (l10n.pdfSitePayments, [for (final row in v.money) ('${formatDate(row.date)} · ${row.label(l10n)}', row.amount)]),
+        (l10n.pdfSiteProducts, [for (final row in v.products) ('${row.name} · ${row.quantity}', row.amount)]),
+      ])
+        if (rows.isNotEmpty) ...[
+          dashed(),
+          kit.text(title, size: tiny + 0.5, bold: true),
+          for (final (label, amount) in rows)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 2),
+              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.Expanded(child: kit.text(label, size: tiny + 0.5)),
+                pw.SizedBox(width: 4),
+                kit.text(formatMoney(amount), size: tiny + 0.5),
+              ]),
+            ),
+        ],
       dashed(),
       if (v.showStatus && v.settings.showPaymentStatusStamp)
         kit.text(v.caps(v.status.$1), size: narrow ? 9.5 : 10.5, bold: true, letterSpacing: v.tracking, align: pw.TextAlign.center),

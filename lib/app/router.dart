@@ -55,8 +55,8 @@ import '../features/sales/installment_settings_screen.dart';
 import '../features/sales/installments.dart' show InstallmentsScreen;
 import '../features/sales/pos_screen.dart';
 import '../features/sales/sale_detail_screen.dart';
-import '../features/sales/sale_modules.dart' show SiteStatementScreen;
 import '../features/sales/sales_list_screen.dart';
+import '../features/sales/sites_screen.dart';
 import '../features/sales/unsent_screens.dart';
 import '../features/search/search_screen.dart';
 import '../features/shop/create_store_screen.dart';
@@ -422,6 +422,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/branches/prices', (_) => const PriceSyncScreen()),
       _page('/branches/own-items', (_) => const OwnItemsScreen()),
       // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
+      _page('/sites', (_) => const SitesScreen()),
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
       _page('/home-tiles', (_) => const HomeTilesScreen()),

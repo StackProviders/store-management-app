@@ -11456,4 +11456,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String customerTextedOn(String date) {
     return 'The customer was texted on $date.';
   }
+
+  @override
+  String get sitesSearchHint => 'Site, customer or address';
+
+  @override
+  String get noSitesHint =>
+      'While selling, pick the customer\'s site (or add one). It shows here with everything sent there.';
+
+  @override
+  String get noSiteFound => 'No site matches';
+
+  @override
+  String get siteNothingSent => 'Nothing sent yet';
+
+  @override
+  String get sitesDueInAll => 'Due on all sites';
+
+  @override
+  String siteLastSale(String date) {
+    return 'Last sale $date';
+  }
+
+  @override
+  String get siteBilled => 'Billed';
+
+  @override
+  String get siteReturned => 'Returned';
+
+  @override
+  String siteCredit(String amount) {
+    return '$amount more came in than is owed here. It is on the customer\'s account.';
+  }
+
+  @override
+  String siteWholeDue(String amount) {
+    return 'Due over all dates: $amount';
+  }
+
+  @override
+  String get sitePaymentsTab => 'Received';
+
+  @override
+  String get noSitePayments => 'Nothing received yet';
+
+  @override
+  String get sitePaidAtSale => 'With the sale';
+
+  @override
+  String get siteCashBack => 'Paid back for a return';
+
+  @override
+  String siteReturnOf(String name) {
+    return 'Returned: $name';
+  }
+
+  @override
+  String siteSentAndBack(String sent, String returned) {
+    return 'Sent $sent, returned $returned';
+  }
+
+  @override
+  String get pdfSiteTitle => 'Site account';
+
+  @override
+  String pdfSiteDates(String from, String to) {
+    return 'Dates: $from to $to';
+  }
+
+  @override
+  String get pdfSiteProducts => 'Total of each product';
+
+  @override
+  String get pdfSitePayments => 'Money received';
 }
