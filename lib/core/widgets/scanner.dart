@@ -217,6 +217,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
   }
 
   Future<void> _focusWindow({bool sweep = false}) async {
+    // The front camera has one focus for everything.
+    if (_controller.value.cameraDirection == CameraFacing.front) return;
     await ScanCamera.focus(_window, view: _view, picture: _controller.value.size, sweep: sweep);
   }
 

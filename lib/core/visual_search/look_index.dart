@@ -136,7 +136,8 @@ class LookIndexController extends Notifier<LookIndexState> {
       _pulled = DateTime.now();
       state = state.copyWith(products: store.itemIds.length, vectors: store.length, served: true);
     } on ApiException catch (error) {
-      if (ref.mounted && error.isNotFound) state = state.copyWith(served: false);
+      // A server from before this takes `looks` for a product's id.
+      if (ref.mounted && const {400, 404, 422}.contains(error.status)) state = state.copyWith(served: false);
     } catch (_) {
       // A full disk, an answer cut short: tried again next time.
     } finally {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -215,7 +216,7 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, {bool till = false, bool manager = true, LiveCameraException? refuses}) async {
+  Future<void> open(WidgetTester tester, {Future<bool> Function(Item item)? add, bool till = false, bool manager = true, LiveCameraException? refuses}) async {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -254,10 +255,11 @@ void main() {
               onPressed: () async => returned = await Navigator.of(context).push<Item>(MaterialPageRoute(
                 builder: (_) => till
                     ? LiveSearchScreen(
-                        onAdd: (item) async {
-                          added.add(item.name);
-                          return true;
-                        },
+                        onAdd: add ??
+                            (item) async {
+                              added.add(item.name);
+                              return true;
+                            },
                         onCode: (match) async {
                           added.add('code ${match.item.name}');
                           return const ScanOutcome.accepted();
@@ -537,6 +539,26 @@ void main() {
     expect(find.text(l10n.cameraPermissionDenied), findsOneWidget);
     expect(find.text(l10n.livePickByName), findsOneWidget);
     expect(find.text(l10n.chooseFromGallery), findsOneWidget);
+  });
+
+  testWidgets('the camera comes back when the app was left while a product was being added', (tester) async {
+    final adding = Completer<bool>();
+    await open(tester, till: true, add: (_) => adding.future);
+    await wait(tester, 400);
+    await show(tester, _axis(0));
+    await wait(tester, 400);
+    await tester.tap(find.text(l10n.liveAddToBill));
+    await tester.pump();
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(cameras.single.closed, isTrue);
+    adding.complete(true);
+    await settle(tester);
+    expect(cameras, hasLength(2));
+    expect(cameras.last.closed, isFalse);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('the camera is let go while the app is behind another, and the light goes with it', (tester) async {

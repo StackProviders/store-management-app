@@ -143,8 +143,10 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
       unawaited(camera.keepOn(_guide(_view), _view));
     } on LiveCameraException catch (error) {
       unawaited(camera.dispose());
-      if (_camera == camera) _camera = null;
-      if (mounted) setState(() => _problem = error.denied ? _Problem.denied : _Problem.camera);
+      // Closed while it was still opening: that was asked for, not a fault.
+      if (!mounted || _camera != camera) return;
+      _camera = null;
+      setState(() => _problem = error.denied ? _Problem.denied : _Problem.camera);
     }
   }
 
@@ -185,7 +187,8 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
       if (mounted) {
         _recognizer.reset();
         setState(_hold.clear);
-        if (closing && _problem != _Problem.model) unawaited(_start());
+        // Let go for this, or while the app was behind another meanwhile.
+        if (_camera == null && _problem != _Problem.model) unawaited(_start());
       }
     }
   }
@@ -240,6 +243,8 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
       if (!mounted) return;
       setState(() => _problem = _Problem.model);
       unawaited(_stop());
+    } catch (_) {
+      // A frame that could not be read: there is another in a moment.
     }
     // A breath between frames: the preview and the battery need one.
     await Future<void>.delayed(const Duration(milliseconds: 60));
