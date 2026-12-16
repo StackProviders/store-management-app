@@ -136,7 +136,9 @@ class _WindowBarState extends ConsumerState<WindowBar> {
           // The pages get the window below the bar, and measure that.
           child: MediaQuery(
             data: media.removePadding(removeTop: true).copyWith(size: Size(media.size.width, media.size.height - taken)),
-            child: child,
+            // Its own part of the window to a screen reader: an open page hides
+            // whatever was drawn before it, which would be this bar.
+            child: Semantics(container: true, child: child),
           ),
         ),
       ]),
@@ -155,40 +157,42 @@ class _WindowBarState extends ConsumerState<WindowBar> {
           // One line of fixed height: the text in it grows only a little.
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.2,
-            child: Row(children: [
-              const SizedBox(width: 14),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(7),
-                child: Image.asset('assets/branding/logo.png', width: 26, height: 26, excludeFromSemantics: true),
-              ),
-              const SizedBox(width: Insets.sm),
-              if (full) ...[
-                KeyedSubtree(key: _left, child: _shop(context)),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 36),
-                    child: Center(
-                      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 400), child: KeyedSubtree(key: _middle, child: _Search(onTap: () => _open('/search')))),
-                    ),
-                  ),
+            // In the middle of the window, whatever stands on either side; with
+            // little room it moves over and gets smaller.
+            child: NavigationToolbar(
+              middleSpacing: 28,
+              leading: Row(mainAxisSize: MainAxisSize.min, children: [
+                const SizedBox(width: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(7),
+                  child: Image.asset('assets/branding/logo.png', width: 26, height: 26, excludeFromSemantics: true),
                 ),
-              ] else
-                Expanded(
-                  child: Text(
+                const SizedBox(width: 10),
+                if (full)
+                  KeyedSubtree(key: _left, child: _shop(context))
+                else
+                  Text(
                     context.l10n.appTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                ),
-              KeyedSubtree(
+              ]),
+              middle: full
+                  ? ConstrainedBox(constraints: const BoxConstraints(maxWidth: 400), child: KeyedSubtree(key: _middle, child: _Search(onTap: () => _open('/search'))))
+                  : null,
+              trailing: KeyedSubtree(
                 key: _right,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (full) _tools(context),
-                  if (NativeWindow.hasFrame) _WindowButtons(maximizeKey: _maximize) else const SizedBox(width: Insets.sm),
+                  if (NativeWindow.hasFrame) ...[
+                    if (full) Container(width: 1, height: 20, color: palette.hairline),
+                    _WindowButtons(maximizeKey: _maximize),
+                  ] else
+                    const SizedBox(width: Insets.sm),
                 ]),
               ),
-            ]),
+            ),
           ),
         ),
       ),
@@ -221,7 +225,7 @@ class _WindowBarState extends ConsumerState<WindowBar> {
           ),
         ),
       ),
-      const SizedBox(width: Insets.xs),
+      const SizedBox(width: 6),
       // Back as Esc does: a page with unsaved changes still asks.
       _BarButton(
         tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -243,7 +247,7 @@ class _WindowBarState extends ConsumerState<WindowBar> {
       Tooltip(
         message: status,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: online ? context.status.success : context.status.warning)),
+          Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: online ? context.status.success : context.status.warning)),
           // The word only where there is room for it; the dot's tooltip says it too.
           if (MediaQuery.sizeOf(context).width >= 1200 || !online) ...[
             const SizedBox(width: 6),
@@ -251,7 +255,7 @@ class _WindowBarState extends ConsumerState<WindowBar> {
           ],
         ]),
       ),
-      const SizedBox(width: Insets.sm),
+      const SizedBox(width: 10),
       _BarButton(
         tooltip: context.isDark ? l10n.toLightTheme : l10n.toDarkTheme,
         icon: context.isDark ? AppIcons.sun : AppIcons.moon,
@@ -368,7 +372,7 @@ class _BarButton extends StatelessWidget {
               Icon(icon, size: 19, color: onTap == null ? muted.withValues(alpha: 0.4) : muted),
               if (badge > 0)
                 Positioned(
-                  top: 1,
+                  top: 2,
                   right: 0,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),

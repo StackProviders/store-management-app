@@ -71,72 +71,74 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       master: Builder(builder: (context) {
         final table = MasterDetail.isSplit(context);
         return Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.expenses),
-          // Loans need more than writing expenses (plan answer ঘ৫).
-          actions: [...?add?.inHeader(context), 
-            if (store?.can('expenses', 'update') ?? false)
-              IconButton(tooltip: l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
-          ],
-        ),
-        floatingActionButton: add?.floating(context),
-        body: PagedListView<Expense>(
-          reloadKey: Object.hash(_range.key, only),
-          liveKey: live,
-          pageSize: 50,
-          cards: !table,
-          separator: !table,
-          fetch: (offset, limit) => api.getPage('/expenses', Expense.fromJson, query: {
-            if (only != null) ...{'category': only.category, 'personal': '${only.personal}'},
-            ..._range.toQuery(),
-            'offset': offset,
-            'limit': limit,
-          }),
-          header: Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _SummaryCard(
-                range: _range,
-                summary: summary,
-                only: only,
-                onRange: (v) => setState(() {
-                  _range = v;
-                  _only = null;
-                }),
-                onOnly: (v) => setState(() => _only = v == only ? null : v),
-              ),
-              if (only != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: Insets.md),
-                  child: Row(children: [
-                    Flexible(
-                      child: InputChip(
-                        label: Text(l10n.onlyThis(_onlyLabel(only))),
-                        onDeleted: () => setState(() => _only = null),
-                        onPressed: () => setState(() => _only = null),
-                      ),
-                    ),
-                  ]),
-                ),
-            ]),
+          appBar: AppBar(
+            title: Text(l10n.expenses),
+            // Loans need more than writing expenses (plan answer ঘ৫).
+            actions: [
+              ...?add?.inHeader(context),
+              if (store?.can('expenses', 'update') ?? false)
+                IconButton(tooltip: l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
+              if (context.isExpanded) const SizedBox(width: Insets.sm),
+            ],
           ),
-          empty: EmptyState(icon: AppIcons.expense, title: l10n.noExpensesInPeriod),
-          sectionOf: (e) => e.expenseDate == null ? null : isoDay(e.expenseDate!),
-          sectionHeader: (context, first) {
-            // The whole day's, so only when the whole day is listed.
-            final total = only == null && first.expenseDate != null ? byDay[isoDay(first.expenseDate!)] : null;
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.lg, Insets.xl, Insets.xs),
-              child: Row(children: [
-                Expanded(child: Text(first.expenseDate == null ? '—' : relativeDay(first.expenseDate!), style: context.text.titleSmall)),
-                // Everything that day, the owner's own and loans too: it says "total".
-                if (total != null) Text(l10n.dayTotal(formatMoney(total)), style: moneyStyle(context.text.bodyMedium).copyWith(color: context.palette.muted)),
+          floatingActionButton: add?.floating(context),
+          body: PagedListView<Expense>(
+            reloadKey: Object.hash(_range.key, only),
+            liveKey: live,
+            pageSize: 50,
+            cards: !table,
+            separator: !table,
+            fetch: (offset, limit) => api.getPage('/expenses', Expense.fromJson, query: {
+              if (only != null) ...{'category': only.category, 'personal': '${only.personal}'},
+              ..._range.toQuery(),
+              'offset': offset,
+              'limit': limit,
+            }),
+            header: Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                _SummaryCard(
+                  range: _range,
+                  summary: summary,
+                  only: only,
+                  onRange: (v) => setState(() {
+                    _range = v;
+                    _only = null;
+                  }),
+                  onOnly: (v) => setState(() => _only = v == only ? null : v),
+                ),
+                if (only != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.md),
+                    child: Row(children: [
+                      Flexible(
+                        child: InputChip(
+                          label: Text(l10n.onlyThis(_onlyLabel(only))),
+                          onDeleted: () => setState(() => _only = null),
+                          onPressed: () => setState(() => _only = null),
+                        ),
+                      ),
+                    ]),
+                  ),
               ]),
-            );
-          },
-          itemBuilder: (context, e, _) => table ? _ExpenseTableLine(e) : _ExpenseRow(expense: e),
-        ),
-      );
+            ),
+            empty: EmptyState(icon: AppIcons.expense, title: l10n.noExpensesInPeriod),
+            sectionOf: (e) => e.expenseDate == null ? null : isoDay(e.expenseDate!),
+            sectionHeader: (context, first) {
+              // The whole day's, so only when the whole day is listed.
+              final total = only == null && first.expenseDate != null ? byDay[isoDay(first.expenseDate!)] : null;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.lg, Insets.xl, Insets.xs),
+                child: Row(children: [
+                  Expanded(child: Text(first.expenseDate == null ? '—' : relativeDay(first.expenseDate!), style: context.text.titleSmall)),
+                  // Everything that day, the owner's own and loans too: it says "total".
+                  if (total != null) Text(l10n.dayTotal(formatMoney(total)), style: moneyStyle(context.text.bodyMedium).copyWith(color: context.palette.muted)),
+                ]),
+              );
+            },
+            itemBuilder: (context, e, _) => table ? _ExpenseTableLine(e) : _ExpenseRow(expense: e),
+          ),
+        );
       }),
     );
   }

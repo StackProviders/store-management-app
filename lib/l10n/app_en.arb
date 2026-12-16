@@ -6464,5 +6464,8 @@
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",
   "sellThisItem": "Sell this",
-  "codeColumn": "Code"
+  "codeColumn": "Code",
+  "mobileColumn": "Mobile",
+  "toCollectOrAdvance": "To collect / advance",
+  "toPayOrAdvance": "To pay / advance"
 }

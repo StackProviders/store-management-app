@@ -133,33 +133,34 @@ Three layouts, picked by window width (`Layout.compact` 600, `Layout.medium` 102
 
 A `NavigationRail` with the same five tabs and the same "+" at the bottom right; pages open over it.
 
-### Desktop and browser (expanded): sidebar and split view
+### Desktop and browser (expanded): window bar, sidebar, tables
 
 ```
-┌──────────────┬──────────────────────────────┬──────────────────┐
-│ SE Store ▾   │ Sales                        │ INV-1043         │
-│ [ New sale ] │ [search] [filters]           │ ৳15,800 Partial  │
-│ [ Search   ] │ Customer   Date  Amount  St. │ lines…           │
-│ Home         │ Karim T.   3h    ৳24,500 Paid│ payment…         │
-│ Sales      ◀ │▌Nusrat J.  9h    ৳15,800 Part│                  │
-│ Parties      │ …                            │ [Share][Collect] │
-│ Items        │                              │                  │
-│ TRANSACTIONS │                              │                  │
-│  Purchases…  │                              │                  │
-│ 👤 Rahim  🔔 │                              │                  │
-└──────────────┴──────────────────────────────┴──────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│ ▣ SE Store ▾  ← ↻      [ Search…  Ctrl K ]   ● Online ☾ ? 🔔 ⚙ 👤 ─ □ ✕│
+├──────────────┬──────────────────────────────┬───────────────────────┤
+│ [ New sale ] │ Purchases    [+ New purchase]│ ✕  PUR-A-12       ⋮   │
+│ Home         │ [search] [filters]           │ ৳15,800  Partial      │
+│ Items        │ Supplier   Date  Total  St.  │ lines…                │
+│ Sales      ◀ │ Karim T.   3 Dec ৳24,500 Paid│ payment…              │
+│ Parties      │▌Nusrat J.  2 Dec ৳15,800 Part│                       │
+│ BUSINESS     │ …                            │ [Share][Pay]          │
+│  Purchases…  │                              │                       │
+└──────────────┴──────────────────────────────┴───────────────────────┘
 ```
 
-- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): store switcher, New sale, search, the four main pages (in the phone's tab order), then the menu groups (collapsible; the group holding the open page starts open, a settings hub counting the pages it holds), and the signed-in user (opens More) with the bell. It sits above the router, so it frames every page, not just the tabs.
-- **Lists become master–detail** (`MasterDetail`, `lib/core/widgets/master_detail.dart`) once the content is `Layout.split` (900) wide: Sales as a table with the sale open beside it, Items with the item beside it. Rows call `MasterDetail.open`, which pushes the page instead on a phone. Right-click on a sales row opens its actions.
-- **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right.
+- **Window bar** (`WindowBar`, `lib/app/window_bar.dart`; the owner's pick ক, 2026-12-17): store switcher, back, refresh; search, in the middle of the window; online or not, light or dark, the keys, the bell, a settings menu and who is signed in (opens More). In the **Windows app it is the window's own bar**: Windows' bar is taken away (`windows/runner/window_frame.cpp`) because it followed Windows' colours and not the app's, and minimize, maximize and close are the app's. Windows is told where the bar is empty (`NativeWindow.setAreas`), so dragging, double click, right click and the snap menu are still its own work. There it shows on every page, also before sign-in and in a narrow window (then only the name and the three buttons). A browser gets it without the window buttons. The window opens where and as large as it was left, the first time 1360 × 860 in the middle, and no smaller than 800 × 540.
+- **Sidebar** (`AppFrame`, `lib/app/app_frame.dart`): New sale, the four main pages (in the phone's tab order), then the menu groups (collapsible; the group holding the open page starts open, a settings hub counting the pages it holds) and the keys (F1). It sits above the router, so it frames every page, not just the tabs.
+- **Lists are tables** (`TableLine` and `TableHead`, `lib/core/widgets/desktop_table.dart`) on Items, Sales, Parties, Purchases, Payments and Expenses once the content is `Layout.split` (900) wide, with the picked record open beside the list (`MasterDetail`). **Items and Parties open with their first record beside the list** (`openFirst`, the owner's pick); elsewhere the list has the whole width until one is picked. Esc or the record's ✕ closes it, and it stays closed until one is picked again. Rows call `MasterDetail.open`, which pushes the page instead on a phone; a record's app bar takes `MasterDetail.closeButton`.
+- **Mouse and keys in a table**: a column title with a small arrow (`TableCol.onSort`) opens the order of the list; a right click opens what can be done with the line (`pickOption(at:)`, the same list as a long press on a phone); up, down and Enter go through the lines, and an open record follows them; down in a search box goes to the first line.
+- **Popups open in the middle** (`showAppModal`, `lib/core/widgets/app_modal.dart`): a sheet from the bottom edge is a phone's. Never call `showModalBottomSheet`.
+- **Add is in the header** (`AddAction`): a page says what it adds once; a phone shows it afloat at the bottom right, a computer in the header, always in the same place.
+- **New sale is two panes**: the catalog (search, scan, photo search; a USB reader's code and Enter add the item) stays open on the left, and the bill builds up on the right. Ctrl+S takes the money, Enter in the amount completes the sale; then Ctrl+P prints (the main button on a computer) and Enter starts the next one.
 - **Home** is an inset header, the figures in a grid, the quick actions in one row of cards, then the sections in two columns (charts and low stock; recent sales and the payment split).
-- **Other pages stay readable**: every page opened over the tabs is centered at no more than `Layout.readable` (880) unless it is built for the whole window (`_page(wide: true)`: New sale, reports).
-- **Desktop, the owner's picks (2026-12-15):**
-  - **Keys** (`lib/app/keyboard_shortcuts.dart`, above the router): F2 or Ctrl+N New sale, Ctrl+K or `/` search (`/` types normally in a field), Ctrl+S presses the main filled button of the page's `BottomActionBar` (its save), Esc goes back from a page as the phone's back does (a page with unsaved changes still asks; a tab never leaves the app; dialogs, sheets and menus close themselves), F1 lists them. The sidebar shows `F2` on New sale, `Ctrl K` in search and a "Keyboard shortcuts F1" line.
-  - **Add with words**: a tab with no "+" on the desktop (Items, Parties) has a `HeaderAddButton` ("+ Add item", "+ Add customer") in its header.
-  - **Focus you can see**: `Pressable` (house buttons, tiles) is reachable with Tab, presses with Enter or Space, shows a click cursor and a brand ring outside it while focused; Material buttons get a 2 px ring (ink on a filled button), rows and tiles a stronger `focusColor` tint. Rings show for keyboard use only.
-  - **Width used**: Home goes to two columns from a 1200 px window (the app's own first window is 1264 inside its frame, so at 1280 it never showed) (the day's work left, the shop's other cards right); Reports puts four figures to a row from `Layout.split`.
+- **Other pages stay readable**: every page opened over the tabs is centered at no more than `Layout.readable` (880) unless it is built for the whole window (`_page(wide: true)`: New sale, reports, the tables). Their `BottomActionBar` keeps a button's width, on the right.
+- **Keys** (`lib/app/keyboard_shortcuts.dart`, above the router; the owner's picks, 2026-12-15): F2 or Ctrl+N New sale, Ctrl+K or `/` search (`/` types normally in a field), Ctrl+S presses the main filled button of the page's `BottomActionBar` (its save), Esc goes back from a page as the phone's back does (a page with unsaved changes still asks; a tab never leaves the app; dialogs, sheets and menus close themselves), F5 reads everything again, F1 lists them. Ctrl+S presses only what is on the page in front (`isInFront`): a tab hidden behind it, or under New sale, keeps its own top page and its buttons.
+- **Focus you can see**: `Pressable` (house buttons, tiles) is reachable with Tab, presses with Enter or Space, shows a click cursor and a brand ring outside it while focused; Material buttons get a 2 px ring (ink on a filled button), rows and tiles a stronger `focusColor` tint. Rings show for keyboard use only.
+- **Width used**: Home goes to two columns from a 1200 px window (the day's work left, the shop's other cards right); Reports puts four figures to a row from `Layout.split`.
 
 See ARCHITECTURE.md §14.
 

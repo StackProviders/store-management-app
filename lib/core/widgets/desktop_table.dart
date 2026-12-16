@@ -9,13 +9,17 @@ import 'master_detail.dart';
 /// One column of a desktop table: [flex] shares what is left, [width] is
 /// fixed. Header and rows read the same list, so they line up.
 class TableCol {
-  const TableCol(this.label, {this.flex = 0, this.width = 0, this.end = false});
+  const TableCol(this.label, {this.flex = 0, this.width = 0, this.end = false, this.onSort});
   final String label;
   final int flex;
   final double width;
 
   /// Figures line up on the right.
   final bool end;
+
+  /// Opens the choice of order, where the mouse is: the title then carries a
+  /// small arrow.
+  final void Function(Offset at)? onSort;
 
   Widget _place(Widget cell) {
     final placed = Align(alignment: end ? Alignment.centerRight : Alignment.centerLeft, child: cell);
@@ -36,7 +40,23 @@ class TableHead extends StatelessWidget {
     return Padding(
       // The rows' own padding, and the width of their mark.
       padding: _rowPadding.add(const EdgeInsets.fromLTRB(3, Insets.sm, 0, Insets.sm)),
-      child: Row(children: [for (final column in columns) column._place(Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style))]),
+      child: Row(children: [
+        for (final column in columns)
+          column._place(switch (column.onSort) {
+            null => Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+            final sort => Semantics(
+                button: true,
+                child: InkWell(
+                  onTapUp: (details) => sort(details.globalPosition),
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(child: Text(column.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)),
+                    Icon(AppIcons.expandMore, size: 12, color: context.palette.muted),
+                  ]),
+                ),
+              ),
+          }),
+      ]),
     );
   }
 }
@@ -92,6 +112,7 @@ class _TableLineState extends State<TableLine> {
   static final _shown = <_TableLineState>{};
   final _focus = FocusNode();
   Timer? _follow;
+  bool _hasFocus = false;
 
   @override
   void initState() {
@@ -111,6 +132,7 @@ class _TableLineState extends State<TableLine> {
   /// one takes its place, once the keys rest on it.
   void _focused(bool focused) {
     _follow?.cancel();
+    setState(() => _hasFocus = focused);
     if (!focused || FocusManager.instance.highlightMode != FocusHighlightMode.traditional) return;
     final open = MasterDetail.openIn(context);
     if (open == null || open == widget.id) return;
@@ -123,16 +145,18 @@ class _TableLineState extends State<TableLine> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final selected = MasterDetail.selectedOf(context) == widget.id;
+    final plain = widget.tint == null ? palette.card : Color.alphaBlend(widget.tint!, palette.card);
+    final keysHere = _hasFocus && FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     return Semantics(
       selected: selected,
       child: Material(
         color: selected
             ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55)
-            : widget.tint == null
-                ? palette.card
-                : Color.alphaBlend(widget.tint!, palette.card),
+            : (keysHere ? Color.alphaBlend(Theme.of(context).focusColor, plain) : plain),
         child: InkWell(
           focusNode: _focus,
+          // Drawn below, with the row: the open one keeps its own colour.
+          focusColor: Colors.transparent,
           onFocusChange: _focused,
           onTap: () {
             _focus.requestFocus();

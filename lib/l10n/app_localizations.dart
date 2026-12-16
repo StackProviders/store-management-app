@@ -20167,6 +20167,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code'**
   String get codeColumn;
+
+  /// No description provided for @mobileColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobileColumn;
+
+  /// No description provided for @toCollectOrAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect / advance'**
+  String get toCollectOrAdvance;
+
+  /// No description provided for @toPayOrAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay / advance'**
+  String get toPayOrAdvance;
 }
 
 class _AppLocalizationsDelegate

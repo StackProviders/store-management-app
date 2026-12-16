@@ -18,23 +18,45 @@ import 'window_bar.dart';
 /// It sits above the router, beside [AppFrame], so it hears a key from
 /// whatever page has the focus; a key the page uses itself (Esc in a
 /// dialog, a menu or a field's suggestions) never gets here.
-class KeyboardShortcuts extends ConsumerWidget {
+///
+/// A form that lets go of its field ("which kind?" after the amount) can leave
+/// the focus above the whole app, where no widget hears a key: what nothing
+/// in the app answered comes here as well.
+class KeyboardShortcuts extends ConsumerStatefulWidget {
   const KeyboardShortcuts({super.key, required this.router, required this.child});
   final GoRouter router;
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Focus(
+  ConsumerState<KeyboardShortcuts> createState() => _KeyboardShortcutsState();
+}
+
+class _KeyboardShortcutsState extends ConsumerState<KeyboardShortcuts> {
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addLateKeyEventHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeLateKeyEventHandler(_onKey);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
         canRequestFocus: false,
         skipTraversal: true,
         includeSemantics: false,
-        onKeyEvent: (_, event) => _onKey(ref, event),
-        child: child,
+        onKeyEvent: (_, event) => _onKey(event),
+        child: widget.child,
       );
 
+  GoRouter get router => widget.router;
   String get _path => router.routerDelegate.currentConfiguration.uri.path;
 
-  KeyEventResult _onKey(WidgetRef ref, KeyEvent event) {
+  KeyEventResult _onKey(KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     // Signing in, the lock, the store picker: none of these apply there.
     if (ref.read(sessionProvider).status != SessionStatus.ready || barePages.contains(_path)) return KeyEventResult.ignored;

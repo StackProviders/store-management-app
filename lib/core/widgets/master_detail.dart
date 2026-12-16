@@ -7,12 +7,13 @@ import '../../app/theme.dart';
 /// A list with its open record beside it once there is room for both
 /// (docs/UI_UX.md §3: lists become master–detail on desktop). Until one is
 /// picked the list has the whole width; Esc or the record's ✕ gives it back.
+/// With [openFirst] the first record is open from the start.
 ///
 /// Below [Layout.split] it is just [master], and rows open their record as a
 /// page, exactly as on a phone. Rows don't need to know which: they call
 /// [MasterDetail.open] with the record's id and its page route.
 class MasterDetail extends StatefulWidget {
-  const MasterDetail({super.key, required this.master, required this.detail, this.detailWidth = 460});
+  const MasterDetail({super.key, required this.master, required this.detail, this.detailWidth = 460, this.openFirst, this.listKey});
 
   final Widget master;
 
@@ -20,6 +21,17 @@ class MasterDetail extends StatefulWidget {
   final Widget Function(String id) detail;
 
   final double detailWidth;
+
+  /// The first record of the list, to have open beside it before anyone picks
+  /// one (Items and Parties: the owner's pick, 2026-12-17). Taken once, when
+  /// the list arrives: a search must not change the open record at every
+  /// letter. Closed with ✕ or Esc, the pane stays closed until a record is
+  /// picked.
+  final String? openFirst;
+
+  /// Which list this is, where a page holds more than one (customers,
+  /// suppliers): another one opens its own first record.
+  final Object? listKey;
 
   /// Opens record [id]: in the pane beside the list when there is one,
   /// otherwise as the page at [route].
@@ -81,10 +93,20 @@ class _MasterDetailState extends State<MasterDetail> {
   // crosses the split width and the list moves into or out of the row.
   final _masterKey = GlobalKey();
   String? _selected;
+  bool _closed = false;
 
   void _select(String? id) {
     if (id == _selected) return;
-    setState(() => _selected = id);
+    setState(() {
+      _selected = id;
+      _closed = id == null;
+    });
+  }
+
+  @override
+  void didUpdateWidget(MasterDetail old) {
+    super.didUpdateWidget(old);
+    if (old.listKey != widget.listKey) _selected = null;
   }
 
   @override
@@ -93,6 +115,7 @@ class _MasterDetailState extends State<MasterDetail> {
       final split = constraints.maxWidth >= Layout.split;
       final master = KeyedSubtree(key: _masterKey, child: widget.master);
       if (!split) return _MasterDetailScope(state: this, split: false, selected: null, child: master);
+      if (!_closed) _selected ??= widget.openFirst;
       final id = _selected;
       final reduce = context.reduceMotion;
       return _MasterDetailScope(

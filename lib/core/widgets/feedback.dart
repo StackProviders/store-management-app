@@ -249,7 +249,9 @@ Future<T?> pickOption<T>(
   Offset? at,
 }) {
   if (at != null) {
-    final page = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
+    // The pages' own overlay, where the menu opens: beside the sidebar and
+    // under the window bar, not the whole window.
+    final page = Navigator.of(context, rootNavigator: true).overlay!.context.findRenderObject()! as RenderBox;
     final spot = page.globalToLocal(at);
     return showMenu<T>(
       context: context,

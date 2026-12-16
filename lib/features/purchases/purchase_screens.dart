@@ -94,7 +94,7 @@ class _PurchasesListScreenState extends ConsumerState<PurchasesListScreen> {
       master: Builder(builder: (context) => Scaffold(
         appBar: AppBar(
           title: Text(context.l10n.purchases),
-          actions: [...?add?.inHeader(context), IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns'))],
+          actions: [...?add?.inHeader(context), IconButton(tooltip: context.l10n.purchaseReturns, icon: const Icon(AppIcons.returns), onPressed: () => context.push('/purchase-returns')), if (context.isExpanded) const SizedBox(width: Insets.sm)],
         ),
         // As a tab, the shell's "+" adds on a phone.
         floatingActionButton: widget.tab ? null : add?.floating(context),

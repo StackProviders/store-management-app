@@ -11895,4 +11895,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get codeColumn => 'কোড';
+
+  @override
+  String get mobileColumn => 'মোবাইল';
+
+  @override
+  String get toCollectOrAdvance => 'পাবেন / অগ্রিম';
+
+  @override
+  String get toPayOrAdvance => 'দেবেন / অগ্রিম';
 }

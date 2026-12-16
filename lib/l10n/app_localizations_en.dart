@@ -12145,4 +12145,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get codeColumn => 'Code';
+
+  @override
+  String get mobileColumn => 'Mobile';
+
+  @override
+  String get toCollectOrAdvance => 'To collect / advance';
+
+  @override
+  String get toPayOrAdvance => 'To pay / advance';
 }

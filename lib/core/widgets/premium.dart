@@ -709,38 +709,42 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    return Pressable(
-      onTap: enabled ? onPressed : null,
-      haptic: true,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 150),
-        opacity: enabled || loading ? 1 : 0.5,
-        child: Container(
-          height: height,
-          padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [AppColors.brandDark, AppColors.brand, AppColors.brandBright]),
-            borderRadius: BorderRadius.circular(Radii.md + 2),
-            boxShadow: enabled ? [BoxShadow(color: AppColors.brand.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 5))] : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (loading)
-                const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-              else if (icon != null)
-                Icon(icon, color: Colors.white, size: 20),
-              if (loading || icon != null) const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.labelLarge?.copyWith(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: Pressable(
+        onTap: enabled ? onPressed : null,
+        haptic: true,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          opacity: enabled || loading ? 1 : 0.5,
+          child: Container(
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [AppColors.brandDark, AppColors.brand, AppColors.brandBright]),
+              borderRadius: BorderRadius.circular(Radii.md + 2),
+              boxShadow: enabled ? [BoxShadow(color: AppColors.brand.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 5))] : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (loading)
+                  const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                else if (icon != null)
+                  Icon(icon, color: Colors.white, size: 20),
+                if (loading || icon != null) const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelLarge?.copyWith(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
                 ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: 10), trailing!],
-            ],
+                if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+              ],
+            ),
           ),
         ),
       ),

@@ -111,7 +111,8 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
           const SizedBox(width: Insets.lg),
         ],
       ),
-      floatingActionButton: widget.tab || !(store?.can('sales', 'create') ?? false)
+      // The desktop's sidebar has New sale on every page.
+      floatingActionButton: widget.tab || context.isExpanded || !(store?.can('sales', 'create') ?? false)
           ? null
           : FloatingActionButton.extended(
               heroTag: 'new-sale',

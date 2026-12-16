@@ -3497,5 +3497,8 @@
   "windowMaximize": "বড় করুন",
   "windowRestore": "আগের মাপে আনুন",
   "sellThisItem": "এটা দিয়ে নতুন বিক্রি",
-  "codeColumn": "কোড"
+  "codeColumn": "কোড",
+  "mobileColumn": "মোবাইল",
+  "toCollectOrAdvance": "পাবেন / অগ্রিম",
+  "toPayOrAdvance": "দেবেন / অগ্রিম"
 }

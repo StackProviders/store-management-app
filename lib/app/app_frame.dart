@@ -82,7 +82,9 @@ class _AppFrameState extends ConsumerState<AppFrame> {
       children: [
         SizedBox(width: Layout.sidebar, child: _Sidebar(location: _location, router: _router)),
         VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
-        Expanded(child: pages),
+        // Its own part of the window to a screen reader, or the open page hides
+        // the sidebar from it.
+        Expanded(child: Semantics(container: true, child: pages)),
       ],
     );
   }
@@ -136,7 +138,7 @@ class _SidebarState extends ConsumerState<_Sidebar> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.sm),
                 child: GradientButton(
-                  height: 44,
+                  height: 42,
                   icon: AppIcons.pos,
                   label: l10n.newSale,
                   trailing: const KeyCap('F2', onHero: true),

@@ -21,6 +21,7 @@ import 'package:store_management_app/app/app_frame.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/app/window_bar.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/print/bluetooth_printer.dart';
@@ -203,7 +204,7 @@ Future<void> expectAppLaysOut(
             setCurrentL10n(context.l10n);
             return MediaQuery(
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-              child: AppSystemUi(child: AppFrame(child: child!)),
+              child: AppSystemUi(child: WindowBar(router: router, child: AppFrame(child: child!))),
             );
           },
         );
@@ -249,15 +250,17 @@ void main() {
       });
     }
     for (final size in [const Size(1024, 700), const Size(1280, 800)]) {
-      for (final location in ['/home', '/sales', '/parties', '/items', '/pos', '/purchases', '/more']) {
+      for (final location in ['/home', '/sales', '/parties', '/items', '/pos', '/purchases', '/payments', '/expenses', '/more']) {
         testWidgets('$location, desktop ${size.width.toInt()}', (tester) async {
           await expectAppLaysOut(tester, location, overrides: await overrides(), size: size);
         });
       }
     }
-    testWidgets('/sales, desktop in bangla at 1.3x', (tester) async {
-      await expectAppLaysOut(tester, '/sales', overrides: await overrides(), size: const Size(1280, 800), scale: 1.3, locale: const Locale('bn'));
-    });
+    for (final location in ['/sales', '/items', '/parties', '/purchases', '/payments', '/expenses']) {
+      testWidgets('$location, desktop in bangla at 1.3x', (tester) async {
+        await expectAppLaysOut(tester, location, overrides: await overrides(), size: const Size(1280, 800), scale: 1.3, locale: const Locale('bn'));
+      });
+    }
   });
 
   /// Every screen under test, by name, with the overrides it needs.

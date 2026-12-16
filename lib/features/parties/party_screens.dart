@@ -94,7 +94,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
   /// Each tab's own search and filter, kept while the other tab is in front.
   final _search = ['', ''];
   final _filter = [PartyBalanceFilter.all, PartyBalanceFilter.all];
-  late int _shown = _tabs.index;
+  late int _shown;
 
   /// The order the shop picked last, on this device.
   late PartySort _sort = PartySort.parse(ref.read(preferencesProvider).getString(PartySort.prefKey));
@@ -108,10 +108,21 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Here, not when first read: that is after the tab has changed, and the
+    // page would go on saying "Add customer" over the suppliers.
+    _shown = _tabs.index;
+  }
+
+  @override
   void dispose() {
     _tabs.dispose();
     super.dispose();
   }
+
+  /// A tab's list under its own search, filter and order.
+  List<Party> _shownOf(int index, List<Party> all) => filterParties(all, filter: _filter[index], query: _search[index], sort: _sort);
 
   Future<void> _pickSort() async {
     final l10n = context.l10n;
@@ -142,6 +153,8 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];
     return MasterDetail(
       detail: (id) => PartyDetailScreen(id: id),
+      openFirst: _shownOf(_tabs.index, directories[_tabs.index].value ?? const []).firstOrNull?.id,
+      listKey: _type,
       master: Scaffold(
         appBar: AppBar(
           title: LargeTitle(l10n.navParties),
@@ -255,7 +268,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
       return const SkeletonList();
     }
 
-    var shown = filterParties(all, filter: filter, query: search, sort: _sort);
+    var shown = _shownOf(index, all);
     // A whole NID number is looked up on the server, which alone has it.
     final nid = nidQuery(search);
     if (nid != null) {
@@ -322,11 +335,11 @@ List<TableCol> _partyColumns(BuildContext context, {required bool customers}) {
   final l10n = context.l10n;
   final open = MasterDetail.selectedOf(context) != null;
   return [
-    TableCol(customers ? l10n.customer : l10n.supplier, flex: 5),
-    TableCol(l10n.phone, width: 130),
+    TableCol(l10n.name, flex: 5),
+    TableCol(l10n.mobileColumn, flex: 3),
     if (!open) TableCol(l10n.address, flex: 4),
-    TableCol(l10n.balance, width: 150, end: true),
-    if (!open) const TableCol('', width: 120, end: true),
+    TableCol(customers ? l10n.toCollectOrAdvance : l10n.toPayOrAdvance, width: 130, end: true),
+    if (!open) const TableCol('', width: 130, end: true),
   ];
 }
 

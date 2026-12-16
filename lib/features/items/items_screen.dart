@@ -172,7 +172,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     if (_tabs.index != _shown && mounted) setState(() => _shown = _tabs.index);
   }
 
-  Future<void> _pickSort() async {
+  /// A menu at the mouse from the table's title, a sheet from the filters.
+  Future<void> _pickSort({Offset? at}) async {
     final picked = await pickOption<ItemSort>(
       context,
       title: context.l10n.sortBy,
@@ -180,6 +181,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
       label: (s) => s.label(context),
       icon: (s) => s.icon,
       selected: _sort.effectiveFor(_type),
+      at: at,
     );
     if (picked == null || !mounted) return;
     setState(() => _sort = picked);
@@ -251,6 +253,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     // the Builder so its context finds the pane.
     return MasterDetail(
       detail: (id) => ItemDetailScreen(id: id),
+      openFirst: _standalone || !catalog.loaded ? null : shown.firstOrNull?.id,
+      listKey: _type,
       master: Builder(builder: (context) => _list(context, catalog, store, lists, subtitle)),
     );
   }
@@ -434,7 +438,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
               ]),
             ),
           ),
-        if (shape != null && catalog.loaded && items.isNotEmpty) TableHead(itemColumns(l10n, shape)),
+        if (shape != null && catalog.loaded && items.isNotEmpty) TableHead(itemColumns(l10n, shape, onSort: (at) => _pickSort(at: at))),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
@@ -628,12 +632,12 @@ Future<void> showItemActions(BuildContext context, WidgetRef ref, Item item, {Of
 /// only its price and how much is left; a service has no stock, code or cost.
 typedef ItemTableShape = ({bool open, bool cost, bool product});
 
-List<TableCol> itemColumns(AppLocalizations l10n, ItemTableShape shape) => [
-      TableCol(shape.product ? l10n.product : l10n.service, flex: 5),
+List<TableCol> itemColumns(AppLocalizations l10n, ItemTableShape shape, {void Function(Offset at)? onSort}) => [
+      TableCol(shape.product ? l10n.product : l10n.service, flex: 5, onSort: onSort),
       if (!shape.open) TableCol(l10n.category, flex: 2),
       if (!shape.open && shape.product) TableCol(l10n.codeColumn, flex: 2),
-      if (shape.product) TableCol(l10n.stock, width: 116, end: true),
-      if (shape.product && shape.cost) TableCol(l10n.purchasePrice, width: 116, end: true),
+      if (shape.product) TableCol(l10n.stock, width: 104, end: true),
+      if (shape.product && shape.cost) TableCol(l10n.purchasePrice, width: 104, end: true),
       TableCol(shape.product ? l10n.salePrice : l10n.serviceCharge, width: 124, end: true),
     ];
 
