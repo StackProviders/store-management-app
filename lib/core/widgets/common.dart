@@ -682,7 +682,7 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = square ? BorderRadius.circular(size * 0.3) : BorderRadius.circular(size / 2);
-    final tint = glass ? Colors.white : (icon != null ? context.colors.primary : avatarTint(label));
+    final tint = glass ? Colors.white : (icon != null ? context.colors.primary : avatarTint(label, dark: context.isDark));
     final fallback = Container(
       width: size,
       height: size,

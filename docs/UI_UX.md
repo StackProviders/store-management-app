@@ -24,10 +24,10 @@ Review screens with the screenshot harness (`test/screens`, see README).
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | Primary | `#059669` | `#34D399` | Actions, selection, links |
-| Hero gradient | `#065F46 → #047857 → #0D9488` | `#053B2E → #065F46 → #115E59` | Home header, totals, receipts, lock screen, profile card |
-| Canvas | `#F2F5F4` | `#080C0B` | Screen background (tinted, so white cards float) |
-| Card | `#FFFFFF` + hairline `#E2E8E5` | `#111816` + `#223029` | Cards, list rows, sheets, text fields |
-| Muted / subtle text | `#5E6E68` / `#94A39D` | `#9AABA4` / `#64756E` | Secondary / tertiary lines |
+| Hero gradient | `#065F46 → #047857 → #0D9488` | `#064536 → #065F46 → #0B6B50` | Home header, totals, receipts, lock screen, profile card |
+| Canvas | `#F2F5F4` | `#171D1B` | Screen background (tinted, so white cards float; dark is a deep grey with a little green, never near-black: the owner's pick, 2026-12-16) |
+| Card | `#FFFFFF` + hairline `#E2E8E5` | `#222A27` + `#39443F` | Cards, list rows, sheets, text fields |
+| Muted / subtle text | `#5E6E68` / `#94A39D` | `#AAB9B2` / `#7F8F88` | Secondary / tertiary lines |
 | Success · Warning · Info · Danger · Violet | `#16A34A` `#F59E0B` `#2563EB` `#DC2626` `#7C3AED` | lighter tints | Status meaning; quick actions keep one color each |
 
 Status chips are dot pills (`StatusChip`): `paid` success · `partial` warning ·
@@ -58,7 +58,7 @@ primary actions 54–56 dp, full width at the bottom.
 
 **Depth:** three planes. The canvas is tinted; cards sit on it with a hairline
 and a soft resting shadow (`AppPalette.cardShadow`, light mode only — on
-near-black a shadow is invisible, so the dark theme separates surfaces by
+a dark ground a shadow is invisible, so the dark theme separates surfaces by
 colour instead); floating pieces (tab bar, create button, sticky bars) get the
 wider `AppPalette.shadow`.
 

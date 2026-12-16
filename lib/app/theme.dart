@@ -161,21 +161,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ],
   );
 
-  // Dark surfaces step far enough apart to be told apart on an OLED panel:
-  // the canvas is off-black rather than black, and each level above it is a
-  // visible lift (audit: cards used to vanish into the page).
+  // A deep grey with a little of the brand's green in it, not black (the
+  // owner's pick, 2026-12-16: near-black was hard on the eyes). Each level
+  // above the canvas is a visible lift, so cards don't vanish into the page.
   static const dark = AppPalette(
-    canvas: Color(0xFF0A0F0E),
-    card: Color(0xFF151D1A),
-    cardRaised: Color(0xFF1D2724),
-    field: Color(0xFF19221F),
-    hairline: Color(0xFF28352F),
-    muted: Color(0xFF9FB0A9),
-    subtle: Color(0xFF6B7C75),
+    canvas: Color(0xFF171D1B),
+    card: Color(0xFF222A27),
+    cardRaised: Color(0xFF2D3632),
+    field: Color(0xFF28302D),
+    hairline: Color(0xFF39443F),
+    muted: Color(0xFFAAB9B2),
+    subtle: Color(0xFF7F8F88),
     hero: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF053B2E), Color(0xFF065F46), Color(0xFF115E59)],
+      colors: [Color(0xFF064536), Color(0xFF065F46), Color(0xFF0B6B50)],
       stops: [0, 0.6, 1],
     ),
     heroForeground: Colors.white,
@@ -638,13 +638,13 @@ ThemeData buildTheme(Brightness brightness, {Locale? locale, AppPalette? palette
       indicator: UnderlineTabIndicator(borderSide: BorderSide(color: primary, width: 3), borderRadius: BorderRadius.circular(3)),
     ),
     tooltipTheme: TooltipThemeData(
-      decoration: BoxDecoration(color: isDark ? const Color(0xFF2A3833) : const Color(0xFF13201C), borderRadius: BorderRadius.circular(Radii.sm)),
+      decoration: BoxDecoration(color: isDark ? const Color(0xFF3A4742) : const Color(0xFF13201C), borderRadius: BorderRadius.circular(Radii.sm)),
       textStyle: text.labelMedium?.copyWith(color: Colors.white),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       elevation: 0,
-      backgroundColor: isDark ? const Color(0xFF1F2B27) : const Color(0xFF13201C),
+      backgroundColor: isDark ? const Color(0xFF34413B) : const Color(0xFF13201C),
       contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
       actionTextColor: AppColors.mint,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
