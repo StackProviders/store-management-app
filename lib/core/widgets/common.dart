@@ -10,6 +10,8 @@ import '../network/api_exception.dart';
 import '../setting_help.dart';
 import '../utils/money.dart';
 import '../utils/stock.dart' show priceUnit;
+import 'in_front.dart';
+import 'master_detail.dart';
 import 'premium.dart';
 
 export 'premium.dart';
@@ -837,6 +839,7 @@ class _DetailScaffoldState extends State<DetailScaffold> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: AnimatedOpacity(
           duration: Motion.fast,
           opacity: _showTitle ? 1 : 0,
@@ -1045,6 +1048,28 @@ class HeaderAddButton extends StatelessWidget {
       );
 }
 
+/// What a page adds ("+ New loan"): afloat at the bottom right on a phone, in
+/// the header on a computer, where every page has it (the owner's pick,
+/// 2026-12-17).
+class AddAction {
+  const AddAction({required this.label, required this.icon, required this.onPressed, this.short = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  /// Only the icon on a phone, where the page's name says the rest.
+  final bool short;
+
+  Widget? floating(BuildContext context) {
+    if (context.isExpanded) return null;
+    if (short) return FloatingActionButton(heroTag: label, tooltip: label, onPressed: onPressed, child: Icon(icon));
+    return FloatingActionButton.extended(heroTag: label, onPressed: onPressed, icon: Icon(icon), label: Text(label));
+  }
+
+  List<Widget> inHeader(BuildContext context) =>
+      context.isExpanded ? [HeaderAddButton(label: label, icon: icon, onPressed: onPressed), const SizedBox(width: Insets.lg)] : const [];
+}
+
 /// "+ Add item" on a bill, New sale's and New purchase's alike: the search
 /// row above reads as a filter, so this says outright where items come from.
 class AddItemsButton extends StatelessWidget {
@@ -1088,7 +1113,7 @@ class BottomActionBar extends StatefulWidget {
   /// when that page has none, or a dialog is over it.
   static bool pressMain() {
     for (final bar in _BottomActionBarState._shown) {
-      if (!bar.mounted || !_inFront(bar.context)) continue;
+      if (!bar.mounted || !isInFront(bar.context)) continue;
       VoidCallback? press;
       void visit(Element element) {
         final widget = element.widget;
@@ -1104,20 +1129,6 @@ class BottomActionBar extends StatefulWidget {
       }
     }
     return false;
-  }
-
-  /// On the page the user is looking at. Being the top page of its own stack
-  /// is not enough: each tab keeps a stack, and so a tab hidden behind another
-  /// one, or under New sale, still has a top page. Every page around it has to
-  /// be in front as well.
-  static bool _inFront(BuildContext context) {
-    if (!TickerMode.valuesOf(context).enabled) return false;
-    for (var route = ModalRoute.of(context); route != null;) {
-      if (!route.isCurrent) return false;
-      final around = route.navigator?.context;
-      route = around == null ? null : ModalRoute.of(around);
-    }
-    return true;
   }
 
   @override
@@ -1154,7 +1165,16 @@ class _BottomActionBarState extends State<BottomActionBar> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md + 2, Insets.lg, Insets.md),
           // Primary actions span the full width (docs/UI_UX.md §2 touch targets).
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, widget.child]),
+          // Under a wide page on a computer it keeps a button's size, on the
+          // side where the eye ends up (the owner's yes, 2026-12-17).
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ?top,
+            LayoutBuilder(
+              builder: (context, space) => context.isExpanded && space.maxWidth > 600
+                  ? Align(alignment: Alignment.centerRight, child: SizedBox(width: 420, child: widget.child))
+                  : widget.child,
+            ),
+          ]),
         ),
       ),
     );

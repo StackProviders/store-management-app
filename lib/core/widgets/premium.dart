@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../app/theme.dart';
 import '../../l10n/l10n.dart';
 import '../utils/money.dart';
+import 'app_modal.dart';
 
 /// Building blocks of the app's look (docs/UI_UX.md §2): tactile press
 /// feedback, tinted icon tiles, gradient hero cards, count-up numbers, pill
@@ -788,7 +789,7 @@ Future<T?> showAppSheet<T>(
   bool scrollable = true,
   double maxHeightFactor = 0.9,
 }) {
-  return showModalBottomSheet<T>(
+  return showAppModal<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

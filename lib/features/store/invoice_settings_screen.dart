@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/pdf/invoice_pdf.dart' show fallbackMemoTemplate;
 import '../../core/providers.dart';
 import '../../core/setting_help.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -222,7 +223,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   Future<void> _pickInk() async {
     final l10n = context.l10n;
     final custom = TextEditingController(text: _draft!.accentColor);
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showAppModal<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

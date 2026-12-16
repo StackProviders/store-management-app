@@ -454,16 +454,12 @@ class BranchPeopleScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final value = ref.watch(groupPeopleProvider);
     final me = ref.watch(sessionProvider).user?.id;
+    final add = !(value.value == null)
+        ? AddAction(label: l10n.addPerson, icon: AppIcons.personAdd, onPressed: () => _add(context, ref, value.value!))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.peopleInShops)),
-      floatingActionButton: value.value == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'add-person',
-              onPressed: () => _add(context, ref, value.value!),
-              icon: const Icon(AppIcons.personAdd),
-              label: Text(l10n.addPerson),
-            ),
+      appBar: AppBar(title: Text(l10n.peopleInShops), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: AsyncValueView<GroupPeople>(
         value: value,
         onRetry: () => ref.invalidate(groupPeopleProvider),

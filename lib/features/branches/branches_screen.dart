@@ -77,16 +77,12 @@ class BranchesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final group = ref.watch(branchGroupProvider);
     final loaded = group.value;
+    final add = loaded != null && loaded.canManage && loaded.maxBranches != 0
+        ? AddAction(label: l10n.addBranch, icon: AppIcons.add, onPressed: () => _addBranch(context, ref))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.branches)),
-      floatingActionButton: loaded != null && loaded.canManage && loaded.maxBranches != 0
-          ? FloatingActionButton.extended(
-              heroTag: 'add-branch',
-              onPressed: () => _addBranch(context, ref),
-              icon: const Icon(AppIcons.add),
-              label: Text(l10n.addBranch),
-            )
-          : null,
+      appBar: AppBar(title: Text(l10n.branches), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: AsyncValueView<BranchGroup>(
         value: group,
         onRetry: () => ref.invalidate(branchGroupProvider),

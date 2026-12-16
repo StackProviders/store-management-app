@@ -110,16 +110,12 @@ class _WarrantyStockScreenState extends ConsumerState<WarrantyStockScreen> {
     final live = ref.changes(['returns', 'purchases', 'warranty', 'items']);
     final reload = Object.hash(_search, _tab);
 
+    final add = canSend
+        ? AddAction(label: context.l10n.sendToSupplier, icon: AppIcons.purchase, onPressed: () => context.push('/purchase-returns/new?type=replacement'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.warrantyStock)),
-      floatingActionButton: canSend
-          ? FloatingActionButton.extended(
-              heroTag: 'send-to-supplier',
-              onPressed: () => context.push('/purchase-returns/new?type=replacement'),
-              icon: const Icon(AppIcons.purchase),
-              label: Text(context.l10n.sendToSupplier),
-            )
-          : null,
+      appBar: AppBar(title: Text(context.l10n.warrantyStock), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: Column(
         children: [
           Padding(

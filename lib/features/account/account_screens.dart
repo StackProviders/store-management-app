@@ -16,6 +16,7 @@ import '../../core/utils/json.dart';
 import '../../core/visual_search/embedding_index.dart';
 import '../../core/visual_search/model_manager.dart';
 import '../../core/visual_search/visual_search.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -153,7 +154,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     child: IconButton.filled(
                       iconSize: 18,
                       onPressed: () async {
-                        final picked = await showModalBottomSheet<List<String>>(
+                        final picked = await showAppModal<List<String>>(
                           context: context,
                           builder: (sheetContext) {
                             var urls = <String>[];

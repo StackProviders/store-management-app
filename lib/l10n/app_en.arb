@@ -29,8 +29,6 @@
   "details": "Details",
   "sell": "Sell",
   "fabHoldForMore": "Hold for everything you can add",
-  "selectSaleToView": "Pick a sale to see it here",
-  "selectItemToView": "Pick an item to see it here",
   "errorCantConnect": "Can't connect",
   "errorNoAccess": "No access",
   "errorNotFound": "Not found",
@@ -6464,5 +6462,7 @@
   "toDarkTheme": "Switch to dark",
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
-  "windowRestore": "Restore"
+  "windowRestore": "Restore",
+  "sellThisItem": "Sell this",
+  "codeColumn": "Code"
 }

@@ -11,6 +11,7 @@ import '../../core/pdf/invoice_pdf.dart';
 import '../../core/print/bluetooth_printer.dart';
 import '../../core/providers.dart';
 import '../../core/share/whatsapp.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
@@ -99,7 +100,7 @@ enum _PrintChoice { retry, otherWay, bluetoothSettings }
 
 Future<_PrintChoice?> _showPrintFailed(BuildContext context, String code, {required bool canPrintOtherWay}) {
   final l10n = context.l10n;
-  return showModalBottomSheet<_PrintChoice>(
+  return showAppModal<_PrintChoice>(
     context: context,
     builder: (sheetContext) => SafeArea(
       child: SingleChildScrollView(

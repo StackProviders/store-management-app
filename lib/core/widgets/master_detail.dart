@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 
 /// A list with its open record beside it once there is room for both
-/// (docs/UI_UX.md §3: lists become master–detail on desktop).
+/// (docs/UI_UX.md §3: lists become master–detail on desktop). Until one is
+/// picked the list has the whole width; Esc or the record's ✕ gives it back.
 ///
 /// Below [Layout.split] it is just [master], and rows open their record as a
 /// page, exactly as on a phone. Rows don't need to know which: they call
 /// [MasterDetail.open] with the record's id and its page route.
 class MasterDetail extends StatefulWidget {
-  const MasterDetail({super.key, required this.master, required this.detail, required this.placeholder, this.detailWidth = 460});
+  const MasterDetail({super.key, required this.master, required this.detail, this.detailWidth = 460});
 
   final Widget master;
 
   /// The record's own screen, shown in the pane.
   final Widget Function(String id) detail;
 
-  /// The pane before anything is picked.
-  final Widget placeholder;
   final double detailWidth;
 
   /// Opens record [id]: in the pane beside the list when there is one,
@@ -35,7 +35,22 @@ class MasterDetail extends StatefulWidget {
   /// The record open in the pane, so its row can show it is the one.
   static String? selectedOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.selected;
 
-  /// Whether the list shares the screen with a pane: rows then take their
+  /// The same without listening: for a key or a click.
+  static String? openIn(BuildContext context) => context.getInheritedWidgetOfExactType<_MasterDetailScope>()?.selected;
+
+  /// What closes the pane, for the app bar of a record shown in it; null when
+  /// the record has a page of its own (its back arrow then).
+  static Widget? closeButton(BuildContext context) {
+    final pane = context.getInheritedWidgetOfExactType<_PaneScope>();
+    if (pane == null) return null;
+    return IconButton(
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      onPressed: pane.onClose,
+      icon: const Icon(AppIcons.close, size: 18),
+    );
+  }
+
+  /// Whether there is room for a pane beside the list: rows then take their
   /// table layout.
   static bool isSplit(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_MasterDetailScope>()?.split ?? false;
 
@@ -84,33 +99,36 @@ class _MasterDetailState extends State<MasterDetail> {
         state: this,
         split: true,
         selected: id,
-        child: Row(
-          children: [
-            Expanded(child: master),
-            VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
-            SizedBox(
-              width: widget.detailWidth,
-              child: ClipRect(
-                // The record slides in a little from the list's side as it
-                // fades up, so the eye follows the click across.
-                child: AnimatedSwitcher(
-                  duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(-0.04, 0), end: Offset.zero).animate(animation),
-                      child: child,
+        child: CallbackShortcuts(
+          bindings: {if (id != null) const SingleActivator(LogicalKeyboardKey.escape): () => _select(null)},
+          child: Row(
+            children: [
+              Expanded(child: master),
+              if (id != null) ...[
+                VerticalDivider(width: 1, thickness: 1, color: context.palette.hairline),
+                SizedBox(
+                  width: widget.detailWidth,
+                  child: ClipRect(
+                    // The record slides in a little from the list's side as it
+                    // fades up, so the eye follows the click across.
+                    child: AnimatedSwitcher(
+                      duration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween(begin: const Offset(-0.04, 0), end: Offset.zero).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: _PaneScope(key: ValueKey(id), onClose: () => _select(null), child: widget.detail(id)),
                     ),
                   ),
-                  child: id == null
-                      ? KeyedSubtree(key: const ValueKey('<none>'), child: widget.placeholder)
-                      : _PaneScope(key: ValueKey(id), onClose: () => _select(null), child: widget.detail(id)),
                 ),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       );
     });

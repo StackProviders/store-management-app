@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -39,7 +40,7 @@ Future<bool> confirmAndCancelSale(
   final fromAdvance = sale.takenOnCancel > 0 && !sale.isWalkIn ? await _paidFromAdvance(ref, sale) : 0.0;
   final taken = roundMoney(sale.takenOnCancel - fromAdvance);
   if (!context.mounted) return false;
-  final answer = await showModalBottomSheet<_CancelAnswer>(
+  final answer = await showAppModal<_CancelAnswer>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _CancelSaleSheet(

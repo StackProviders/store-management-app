@@ -97,12 +97,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fabHoldForMore => 'Hold for everything you can add';
 
   @override
-  String get selectSaleToView => 'Pick a sale to see it here';
-
-  @override
-  String get selectItemToView => 'Pick an item to see it here';
-
-  @override
   String get errorCantConnect => 'Can\'t connect';
 
   @override
@@ -12145,4 +12139,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowRestore => 'Restore';
+
+  @override
+  String get sellThisItem => 'Sell this';
+
+  @override
+  String get codeColumn => 'Code';
 }

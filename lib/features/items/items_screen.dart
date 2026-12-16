@@ -16,6 +16,7 @@ import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/hardware_scanner.dart';
@@ -26,8 +27,10 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show OwnItemsBanner;
+import 'barcode_labels.dart';
 import 'item_detail_screen.dart';
 import 'item_sort.dart';
+import 'stock_adjust_sheet.dart';
 import 'stock_filter.dart';
 
 export 'stock_filter.dart';
@@ -248,7 +251,6 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     // the Builder so its context finds the pane.
     return MasterDetail(
       detail: (id) => ItemDetailScreen(id: id),
-      placeholder: Scaffold(body: EmptyState(icon: AppIcons.itemsTab, title: l10n.selectItemToView)),
       master: Builder(builder: (context) => _list(context, catalog, store, lists, subtitle)),
     );
   }
@@ -346,6 +348,12 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
     final bottom = _standalone ? MediaQuery.paddingOf(context).bottom + Insets.xl : tabScrollInset(context);
     // Of the whole stock, so not over a list that shows only some of it.
     final value = isProduct && !_standalone && !f.isOn && ref.watch(showCostProvider);
+    // A table on a computer. Cards still on a list of items running short,
+    // which says where each alert is set.
+    final shape = MasterDetail.isSplit(context) && f.stock?.isShortage != true
+        ? (open: MasterDetail.selectedOf(context) != null, cost: ref.watch(showCostProvider), product: isProduct)
+        : null;
+    final names = {for (final category in catalog.categories) category.id: category.name};
     return Column(
       children: [
         Padding(
@@ -426,6 +434,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
               ]),
             ),
           ),
+        if (shape != null && catalog.loaded && items.isNotEmpty) TableHead(itemColumns(l10n, shape)),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => ref.read(catalogProvider.notifier).sync(full: true),
@@ -447,6 +456,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> with SingleTickerProv
                         itemBuilder: (context, at) {
                           if (value && at == 0) return const _StockValueCard();
                           final index = value ? at - 1 : at;
+                          if (shape != null) return ItemTableLine(item: items[index], shape: shape, category: names[items[index].categoryIds.firstOrNull]);
                           final row = ListRowCard(
                             child: ItemTile(
                               item: items[index],
@@ -552,5 +562,130 @@ class ItemTile extends StatelessWidget {
       selected: true,
       child: ColoredBox(color: context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55), child: row),
     );
+  }
+}
+
+// ── Desktop table ──────────────────────────────────────────────────────────
+
+/// What can be done with an item from its line, by a right click.
+Future<void> showItemActions(BuildContext context, WidgetRef ref, Item item, {Offset? at}) async {
+  final store = ref.read(storeProvider);
+  final l10n = context.l10n;
+  final canEdit = store?.can('items', 'update') ?? false;
+  final action = await pickOption<String>(
+    context,
+    title: item.name,
+    at: at,
+    options: [
+      'view',
+      if ((store?.can('sales', 'create') ?? false) && item.status == 'active') 'sell',
+      if (canEdit) 'edit',
+      if (canEdit && item.tracksStock) 'stock',
+      if (store?.can('items', 'create') ?? false) 'copy',
+      if (!item.isService && labelsOn(store)) 'labels',
+      if (store?.can('items', 'delete') ?? false) 'delete',
+    ],
+    label: (o) => switch (o) {
+      'sell' => l10n.sellThisItem,
+      'edit' => l10n.edit,
+      'stock' => l10n.adjustStock,
+      'copy' => l10n.duplicateItem,
+      'labels' => l10n.printLabels,
+      'delete' => l10n.delete,
+      _ => l10n.view,
+    },
+    icon: (o) => switch (o) {
+      'sell' => AppIcons.pos,
+      'edit' => AppIcons.edit,
+      'stock' => AppIcons.stockValue,
+      'copy' => AppIcons.copy,
+      'labels' => AppIcons.barcode,
+      'delete' => AppIcons.delete,
+      _ => AppIcons.items,
+    },
+    destructive: (o) => o == 'delete',
+  );
+  if (!context.mounted) return;
+  switch (action) {
+    case 'view':
+      await MasterDetail.open(context, id: item.id, route: '/items/${item.id}');
+    case 'sell':
+      await context.push('/pos?item=${item.id}');
+    case 'edit':
+      await context.push('/items/${item.id}/edit');
+    case 'stock':
+      await showStockAdjustment(context, ref, item);
+    case 'copy':
+      await context.push('/items/new?copy=${item.id}');
+    case 'labels':
+      await printItemLabels(context, ref, item);
+    case 'delete':
+      if (await deleteItem(context, ref, item) && context.mounted) MasterDetail.forget(context, item.id);
+  }
+}
+
+/// What the table has room and reason for: with an item open beside the list,
+/// only its price and how much is left; a service has no stock, code or cost.
+typedef ItemTableShape = ({bool open, bool cost, bool product});
+
+List<TableCol> itemColumns(AppLocalizations l10n, ItemTableShape shape) => [
+      TableCol(shape.product ? l10n.product : l10n.service, flex: 5),
+      if (!shape.open) TableCol(l10n.category, flex: 2),
+      if (!shape.open && shape.product) TableCol(l10n.codeColumn, flex: 2),
+      if (shape.product) TableCol(l10n.stock, width: 116, end: true),
+      if (shape.product && shape.cost) TableCol(l10n.purchasePrice, width: 116, end: true),
+      TableCol(shape.product ? l10n.salePrice : l10n.serviceCharge, width: 124, end: true),
+    ];
+
+/// An item as one line of the desktop table.
+class ItemTableLine extends ConsumerWidget {
+  const ItemTableLine({super.key, required this.item, required this.shape, this.category});
+  final Item item;
+  final ItemTableShape shape;
+  final String? category;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    Widget text(String? value, [TextStyle? style]) => Text(value ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? muted);
+    return TableLine(
+      id: item.id,
+      columns: itemColumns(l10n, shape),
+      onOpen: () => MasterDetail.open(context, id: item.id, route: '/items/${item.id}'),
+      onMenu: (at) => showItemActions(context, ref, item, at: at),
+      cells: [
+        Row(children: [
+          AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 34),
+          const SizedBox(width: Insets.md),
+          Flexible(child: text(item.name, context.text.titleSmall)),
+          if (item.serialNoTracking) ...[
+            const SizedBox(width: Insets.sm),
+            Tooltip(message: l10n.serialTag, child: Icon(AppIcons.qrCode, size: 14, color: context.palette.muted)),
+          ],
+          if (item.status != 'active') ...[const SizedBox(width: Insets.sm), StatusChip(item.status, dense: true)],
+        ]),
+        if (!shape.open) text(category),
+        if (!shape.open && shape.product) text(item.itemCode),
+        if (shape.product) _stock(context, text),
+        if (shape.product && shape.cost) text(item.purchasePrice == null ? null : formatItemPrice(item, item.purchasePrice!)),
+        ItemPrice(item, style: context.text.titleSmall, weight: FontWeight.w800),
+      ],
+    );
+  }
+
+  Widget _stock(BuildContext context, Widget Function(String?, [TextStyle?]) text) {
+    if (!item.tracksStock) return text(null);
+    final tone = item.isOutOfStock ? context.status.danger : (item.isLowStock ? context.status.warning : context.status.success);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 7, height: 7, decoration: BoxDecoration(color: tone, shape: BoxShape.circle)),
+      const SizedBox(width: 6),
+      Flexible(
+        child: text(
+          item.isOutOfStock ? statusLabel('out') : stockAmount(item, item.currentStock),
+          context.text.bodySmall?.copyWith(color: item.isOutOfStock || item.isLowStock ? tone : context.colors.onSurface, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ]);
   }
 }

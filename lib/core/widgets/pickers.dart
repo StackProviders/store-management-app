@@ -16,6 +16,7 @@ import '../scan_lookup.dart';
 import '../utils/search_text.dart';
 import '../utils/stock.dart';
 import '../visual_search/visual_search.dart';
+import 'app_modal.dart';
 import 'common.dart';
 import 'paged_list.dart';
 import 'party_balance.dart';
@@ -27,7 +28,7 @@ import 'scanner.dart';
 /// suppliers, starting on [type]: a shop buys from its customers too, and sells to its
 /// suppliers (NEXT_TASKS ৩২).
 Future<Party?> pickParty(BuildContext context, {String? type, String? title, bool either = false}) {
-  return showModalBottomSheet<Party>(
+  return showAppModal<Party>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -163,7 +164,7 @@ Future<Item?> findItemByPhoto(
 /// [onAddTyped] offers a searched name that matches no item, for the caller
 /// to put on the bill as it is; the picker closes first.
 Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = true, String? title, bool allowCreate = false, ValueChanged<String>? onAddTyped}) {
-  return showModalBottomSheet<Item>(
+  return showAppModal<Item>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

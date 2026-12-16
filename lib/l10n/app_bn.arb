@@ -29,8 +29,6 @@
   "details": "বিস্তারিত",
   "sell": "বিক্রি করুন",
   "fabHoldForMore": "যা যা যোগ করা যায়, দেখতে ধরে রাখুন",
-  "selectSaleToView": "এখানে দেখতে একটি বিক্রি বেছে নিন",
-  "selectItemToView": "এখানে দেখতে একটি পণ্য বেছে নিন",
   "errorCantConnect": "সংযোগ করা যাচ্ছে না",
   "errorNoAccess": "অনুমতি নেই",
   "errorNotFound": "পাওয়া যায়নি",
@@ -3497,5 +3495,7 @@
   "toDarkTheme": "ডার্ক মোড করুন",
   "windowMinimize": "নামিয়ে রাখুন",
   "windowMaximize": "বড় করুন",
-  "windowRestore": "আগের মাপে আনুন"
+  "windowRestore": "আগের মাপে আনুন",
+  "sellThisItem": "এটা দিয়ে নতুন বিক্রি",
+  "codeColumn": "কোড"
 }

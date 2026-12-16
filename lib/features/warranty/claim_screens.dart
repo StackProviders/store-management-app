@@ -92,16 +92,12 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
     final live = ref.changes(['warranty', 'items']);
     final reload = Object.hash(_search, _tab);
 
+    final add = canCreate
+        ? AddAction(label: context.l10n.newClaim, icon: AppIcons.warranty, onPressed: () => context.push('$claimsPath/new'))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.warrantyClaims)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(
-              heroTag: 'new-claim',
-              onPressed: () => context.push('$claimsPath/new'),
-              icon: const Icon(AppIcons.warranty),
-              label: Text(context.l10n.newClaim),
-            )
-          : null,
+      appBar: AppBar(title: Text(context.l10n.warrantyClaims), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: Column(
         children: [
           Padding(

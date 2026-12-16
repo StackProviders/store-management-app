@@ -272,18 +272,6 @@ abstract class AppLocalizations {
   /// **'Hold for everything you can add'**
   String get fabHoldForMore;
 
-  /// No description provided for @selectSaleToView.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a sale to see it here'**
-  String get selectSaleToView;
-
-  /// No description provided for @selectItemToView.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick an item to see it here'**
-  String get selectItemToView;
-
   /// No description provided for @errorCantConnect.
   ///
   /// In en, this message translates to:
@@ -20167,6 +20155,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore'**
   String get windowRestore;
+
+  /// No description provided for @sellThisItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell this'**
+  String get sellThisItem;
+
+  /// No description provided for @codeColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeColumn;
 }
 
 class _AppLocalizationsDelegate

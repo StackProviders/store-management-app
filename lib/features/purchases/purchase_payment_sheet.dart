@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
@@ -38,7 +39,7 @@ Future<PurchasePaymentResult?> showPurchasePayment(
   Money advance = 0,
   bool fromCustomer = false,
 }) {
-  return showModalBottomSheet<PurchasePaymentResult>(
+  return showAppModal<PurchasePaymentResult>(
     context: context,
     isScrollControlled: true,
     builder: (_) => PurchasePaymentSheet(

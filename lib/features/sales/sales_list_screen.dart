@@ -12,6 +12,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/highlight_text.dart';
@@ -88,11 +89,9 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
     final store = ref.watch(storeProvider);
     final reload = Object.hash(_search, _range.key, _status, _paymentStatus);
     final live = ref.changes(['sales', 'returns', 'payments']);
-    final l10n = context.l10n;
     // Desktop: the list as a table, the picked sale open beside it.
     return MasterDetail(
       detail: (id) => SaleDetailScreen(id: id),
-      placeholder: Scaffold(body: EmptyState(icon: AppIcons.sales, title: l10n.selectSaleToView)),
       master: Builder(builder: (context) => _list(context, api, store, reload, live)),
     );
   }
@@ -179,7 +178,7 @@ class _SalesListScreenState extends ConsumerState<SalesListScreen> {
                             payment: _paymentStatus,
                             onPayment: _togglePayment,
                           ),
-                        if (table) const _SalesTableHeader(),
+                        if (table) TableHead(_saleColumns(l10n)),
                       ],
                     ),
               fetch: (offset, limit) => api.getPage('/sales', Sale.fromJson, query: {..._query, 'offset': offset, 'limit': limit}),
@@ -232,11 +231,12 @@ class SaleTile extends ConsumerWidget {
   /// is often what matched.
   final String? highlight;
 
-  Future<void> _actions(BuildContext context, WidgetRef ref) async {
+  Future<void> _actions(BuildContext context, WidgetRef ref, {Offset? at}) async {
     final store = ref.read(storeProvider);
     final action = await pickOption<String>(
       context,
       title: '${sale.invoiceNumber} · ${sale.partyName}',
+      at: at,
       options: [
         'view',
         if (!sale.isDraft) 'share',
@@ -280,6 +280,59 @@ class SaleTile extends ConsumerWidget {
     }
   }
 
+  /// A line of the desktop table: who, when, how much, paid or not.
+  Widget _tableLine(BuildContext context, WidgetRef ref, Money? profit) {
+    final palette = context.palette;
+    final muted = context.text.bodySmall?.copyWith(color: palette.muted);
+    Widget two(Widget above, Widget? below, {bool end = false}) => Column(
+          crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [above, ?below],
+        );
+    return TableLine(
+      id: sale.id,
+      columns: _saleColumns(context.l10n),
+      height: 62,
+      tint: sale.isDraft ? context.status.warning.withValues(alpha: 0.06) : null,
+      onOpen: () => _open(context),
+      onMenu: (at) => _actions(context, ref, at: at),
+      cells: [
+        Row(children: [
+          AppAvatar(label: sale.partyName, size: 36, square: true),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: two(
+              HighlightText(sale.partyName, query: highlight, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              HighlightText(
+                [sale.invoiceNumber, if (sale.isExchange) context.l10n.exchangeInvoice].join(' · '),
+                query: highlight,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: muted,
+              ),
+            ),
+          ),
+        ]),
+        two(
+          Text(timeAgo(sale.date), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium),
+          sale.itemCount > 0 ? Text(context.l10n.itemCount(sale.itemCount), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted) : null,
+        ),
+        two(
+          MoneyText(
+            sale.total,
+            style: sale.fullyReturned || sale.isCancelled
+                ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: palette.muted)
+                : context.text.titleSmall,
+            weight: FontWeight.w800,
+          ),
+          profit == null ? null : SaleProfitLabel(profit),
+          end: true,
+        ),
+        _SaleStatusChip(sale),
+      ],
+    );
+  }
+
   /// Beside the list on desktop, as its own page otherwise.
   Future<void> _open(BuildContext context) => MasterDetail.open(context, id: sale.id, route: '/sales/${sale.id}');
 
@@ -293,14 +346,7 @@ class SaleTile extends ConsumerWidget {
     final profit = showProfit && !sale.isCancelled ? sale.profit : null;
 
     if (MasterDetail.isSplit(context)) {
-      return _SaleTableRow(
-        sale: sale,
-        profit: profit,
-        highlight: highlight,
-        selected: MasterDetail.selectedOf(context) == sale.id,
-        onTap: () => _open(context),
-        onActions: () => _actions(context, ref),
-      );
+      return _tableLine(context, ref, profit);
     }
 
     final row = AppListRow(
@@ -372,150 +418,12 @@ class _SaleStatusChip extends StatelessWidget {
 
 // ── Desktop table ──────────────────────────────────────────────────────────
 
-/// Column widths shared by the header and every row, so the columns line up.
-const _avatarColumn = 36.0 + Insets.md;
-const _statusColumn = 96.0;
-const _customerFlex = 5;
-const _whenFlex = 3;
-const _amountFlex = 3;
-
-/// The column titles above the desktop sales table.
-class _SalesTableHeader extends StatelessWidget {
-  const _SalesTableHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final style = context.text.labelMedium?.copyWith(color: context.palette.muted, fontWeight: FontWeight.w700);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg + 3, Insets.md, Insets.lg, Insets.xs),
-      child: Row(children: [
-        const SizedBox(width: _avatarColumn),
-        Expanded(flex: _customerFlex, child: Text(l10n.customer, style: style)),
-        Expanded(flex: _whenFlex, child: Text(l10n.date, style: style)),
-        Expanded(flex: _amountFlex, child: Text(l10n.amount, style: style, textAlign: TextAlign.end)),
-        SizedBox(width: _statusColumn, child: Text(l10n.status, style: style, textAlign: TextAlign.end)),
-      ]),
-    );
-  }
-}
-
-/// A sale as one line of the desktop table: who, when, how much, paid or not.
-/// The one open in the pane is tinted and marked on its leading edge.
-class _SaleTableRow extends StatelessWidget {
-  const _SaleTableRow({
-    required this.sale,
-    required this.profit,
-    required this.highlight,
-    required this.selected,
-    required this.onTap,
-    required this.onActions,
-  });
-
-  final Sale sale;
-  final Money? profit;
-  final String? highlight;
-  final bool selected;
-  final VoidCallback onTap;
-  final VoidCallback onActions;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final primary = context.colors.primary;
-    final muted = context.text.bodySmall?.copyWith(color: palette.muted);
-    final background = selected
-        ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.35 : 0.55)
-        : sale.isDraft
-            ? Color.alphaBlend(context.status.warning.withValues(alpha: 0.06), palette.card)
-            : palette.card;
-    return Semantics(
-      selected: selected,
-      child: Material(
-        color: background,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onActions,
-          // Right-click: the same actions as a long press on a phone.
-          onSecondaryTap: onActions,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: selected ? primary : Colors.transparent, width: 3),
-                bottom: BorderSide(color: palette.hairline),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
-            child: Row(
-              children: [
-                AppAvatar(label: sale.partyName, size: 36, square: true),
-                const SizedBox(width: Insets.md),
-                Expanded(
-                  flex: _customerFlex,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      HighlightText(
-                        sale.partyName,
-                        query: highlight,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      HighlightText(
-                        [sale.invoiceNumber, if (sale.isExchange) context.l10n.exchangeInvoice].join(' · '),
-                        query: highlight,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  flex: _whenFlex,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(timeAgo(sale.date), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium),
-                      if (sale.itemCount > 0) Text(context.l10n.itemCount(sale.itemCount), maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  flex: _amountFlex,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      MoneyText(
-                        sale.total,
-                        style: sale.fullyReturned || sale.isCancelled
-                            ? context.text.titleSmall?.copyWith(decoration: TextDecoration.lineThrough, color: palette.muted)
-                            : context.text.titleSmall,
-                        weight: FontWeight.w800,
-                      ),
-                      if (profit != null) SaleProfitLabel(profit!),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: _statusColumn,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: _SaleStatusChip(sale),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+List<TableCol> _saleColumns(AppLocalizations l10n) => [
+      TableCol(l10n.customer, flex: 5),
+      TableCol(l10n.date, flex: 3),
+      TableCol(l10n.amount, flex: 3, end: true),
+      TableCol(l10n.status, width: 112, end: true),
+    ];
 
 final _salesSummaryProvider = FutureProvider.autoDispose.family<Json, String>((ref, queryKey) async {
   final query = Uri.splitQueryString(queryKey);

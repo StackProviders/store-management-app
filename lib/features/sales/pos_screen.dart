@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/keyboard_shortcuts.dart' show KeyCap;
 import '../../app/theme.dart';
 import '../../core/app_gate.dart' show onlineProvider;
 import '../../core/app_prefs.dart';
@@ -28,6 +29,7 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/custom_field_input.dart';
 import '../../core/widgets/feedback.dart';
@@ -149,9 +151,12 @@ class CartLine {
 
 /// New sale / edit sale — the counter screen (docs/UI_UX.md §5.2).
 class PosScreen extends ConsumerStatefulWidget {
-  const PosScreen({super.key, this.editId, this.startWithScan = false});
+  const PosScreen({super.key, this.editId, this.startWithScan = false, this.itemId});
   final String? editId;
   final bool startWithScan;
+
+  /// Put on the bill as it opens (an item's "Sell this").
+  final String? itemId;
 
   @override
   ConsumerState<PosScreen> createState() => _PosScreenState();
@@ -231,6 +236,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         ));
       }
       if (widget.startWithScan) unawaited(_scanIfOffered());
+      if (widget.itemId case final id?) {
+        if (ref.read(catalogProvider).byId(id) case final item?) _addItem(item);
+      }
     });
   }
 
@@ -875,7 +883,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final showCost = ref.read(showCostProvider);
     final costHidden = ref.read(costHiddenProvider);
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -1067,7 +1075,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     if (!mounted) return;
     final store = ref.read(storeProvider);
     final onInstallments = !_isEdit && _party != null && (store?.isOn('emi') ?? false) && _lines.any((line) => line.item.emiAllowed);
-    final result = await showModalBottomSheet<CheckoutResult>(
+    final result = await showAppModal<CheckoutResult>(
       context: context,
       isScrollControlled: true,
       builder: (_) => CheckoutSheet(
@@ -1264,7 +1272,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // One copy on the Bluetooth printer when the phone is set to (plan answer 4ঘ).
     final printJob = draft ? null : autoPrintCopy(ref, invoice);
     final whatsApp = ref.read(whatsAppDirectSupportedProvider);
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       isDismissible: false,
       // Sized to its buttons: with "Text the customer" too they are taller
@@ -1296,17 +1304,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 const SizedBox(height: Insets.sm),
               ],
               if (!draft) ...[
-                // The memo goes to the customer on WhatsApp (plan answer 4ঘ).
-                if (whatsApp)
-                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'whatsapp'), icon: AppIcons.whatsapp, label: sheetContext.l10n.sendOnWhatsApp)
-                else
-                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: sheetContext.l10n.shareInvoice),
-                const SizedBox(height: Insets.sm),
-                Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(sheetContext.l10n.print))),
-                  const SizedBox(width: Insets.sm),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add, size: 18), label: Text(sheetContext.l10n.newSale))),
-                ]),
+                SaleDoneActions(whatsApp: whatsApp),
               ] else
                 OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add), label: Text(sheetContext.l10n.newSale)),
               const SizedBox(height: Insets.xs),
@@ -1366,7 +1364,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     // The memo on the phone prints like any other (plan answer 4ঘ).
     final printJob = autoPrintCopy(ref, invoice);
     final whatsApp = ref.read(whatsAppDirectSupportedProvider);
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       isDismissible: false,
       isScrollControlled: true,
@@ -1403,16 +1401,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   Text(l10n.smsAfterSending, textAlign: TextAlign.center, style: sheetContext.text.bodySmall?.copyWith(color: sheetContext.palette.muted)),
                 ],
                 const SizedBox(height: Insets.xl),
-                if (whatsApp)
-                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'whatsapp'), icon: AppIcons.whatsapp, label: l10n.sendOnWhatsApp)
-                else
-                  GradientButton(onPressed: () => Navigator.pop(sheetContext, 'share'), icon: AppIcons.share, label: l10n.shareInvoice),
-                const SizedBox(height: Insets.sm),
-                Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'print'), icon: const Icon(AppIcons.print, size: 18), label: Text(l10n.print))),
-                  const SizedBox(width: Insets.sm),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(sheetContext, 'new'), icon: const Icon(AppIcons.add, size: 18), label: Text(l10n.newSale))),
-                ]),
+                SaleDoneActions(whatsApp: whatsApp),
                 const SizedBox(height: Insets.xs),
                 TextButton(onPressed: () => Navigator.pop(sheetContext, 'view'), child: Text(l10n.viewSale)),
               ],
@@ -1454,7 +1443,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 
   /// Back with items in the cart: keep it for later (autosaved), discard, or stay.
   Future<void> _confirmLeave() async {
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showAppModal<String>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(
@@ -2481,6 +2470,33 @@ class CheckoutSheetState extends State<CheckoutSheet> {
     final toTake = _toTake;
     final change = roundMoney(received - toTake);
     final due = roundMoney(toTake - received);
+    void complete() {
+      final asks = due > 0 && (widget.needsName || widget.needsPhone);
+      if (asks && (_creditNameError != null || _creditPhoneError != null)) {
+        setState(() => _showCreditErrors = true);
+        return;
+      }
+      final installment = due > 0 && _installmentOn ? _terms : null;
+      // The section says what is wrong with them.
+      if (installment != null && !installment.valid) return;
+      Navigator.pop(
+        context,
+        CheckoutResult(
+          received: received.clamp(0, toTake),
+          fromAdvance: _fromAdvance,
+          method: _method,
+          notes: _notes.text,
+          imageUrl: _photos.isEmpty ? null : _photos.first,
+          // A promise only means something while something is owed.
+          dueDate: due > 0 && _dueDateOn && installment == null ? _dueDate : null,
+          sendSms: due > 0 && widget.smsOffered && _sendSms,
+          creditName: asks && widget.needsName ? _creditName.text.trim() : null,
+          creditPhone: asks && widget.needsPhone ? normalizeBdMobile(_creditPhone.text) : null,
+          installment: installment,
+        ),
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, MediaQuery.viewInsetsOf(context).bottom + Insets.lg),
       child: SingleChildScrollView(
@@ -2521,7 +2537,14 @@ class CheckoutSheetState extends State<CheckoutSheet> {
               onSelected: (v) => setState(() => _method = v),
             ),
             const SizedBox(height: Insets.lg),
-            MoneyField(controller: _received, label: context.l10n.amountReceived, onChanged: (_) => setState(() {})),
+            // At a computer the hands are on the keys: type what was given, Enter.
+            MoneyField(
+              controller: _received,
+              label: context.l10n.amountReceived,
+              autofocus: context.isExpanded,
+              onChanged: (_) => setState(() {}),
+              onSubmitted: context.isExpanded ? complete : null,
+            ),
             const SizedBox(height: Insets.sm),
             Wrap(spacing: Insets.sm, children: [
               if (toTake > 0) ...[
@@ -2641,37 +2664,64 @@ class CheckoutSheetState extends State<CheckoutSheet> {
             ),
             const SizedBox(height: Insets.xl),
             GradientButton(
-              onPressed: () {
-                final asks = due > 0 && (widget.needsName || widget.needsPhone);
-                if (asks && (_creditNameError != null || _creditPhoneError != null)) {
-                  setState(() => _showCreditErrors = true);
-                  return;
-                }
-                final installment = due > 0 && _installmentOn ? _terms : null;
-                // The section says what is wrong with them.
-                if (installment != null && !installment.valid) return;
-                Navigator.pop(
-                  context,
-                  CheckoutResult(
-                    received: received.clamp(0, toTake),
-                    fromAdvance: _fromAdvance,
-                    method: _method,
-                    notes: _notes.text,
-                    imageUrl: _photos.isEmpty ? null : _photos.first,
-                    // A promise only means something while something is owed.
-                    dueDate: due > 0 && _dueDateOn && installment == null ? _dueDate : null,
-                    sendSms: due > 0 && widget.smsOffered && _sendSms,
-                    creditName: asks && widget.needsName ? _creditName.text.trim() : null,
-                    creditPhone: asks && widget.needsPhone ? normalizeBdMobile(_creditPhone.text) : null,
-                    installment: installment,
-                  ),
-                );
-              },
+              onPressed: complete,
               icon: AppIcons.check,
               label: context.l10n.completeSale,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// What to do with a sale just made. On a phone the memo goes to the customer,
+/// WhatsApp first (plan answer 4ঘ). On a computer it goes to the printer
+/// beside it, and the keys do the two things a counter does all day: Ctrl+P
+/// prints, Enter starts the next sale (the owner's yes, 2026-12-17).
+///
+/// Each one closes the popup with its name: whatsapp, share, print, new.
+class SaleDoneActions extends StatelessWidget {
+  const SaleDoneActions({super.key, required this.whatsApp});
+  final bool whatsApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    void pick(String action) => Navigator.pop(context, action);
+    final send = whatsApp ? 'whatsapp' : 'share';
+    final sendIcon = whatsApp ? AppIcons.whatsapp : AppIcons.share;
+    final sendLabel = whatsApp ? l10n.sendOnWhatsApp : l10n.shareInvoice;
+    Widget small(String action, IconData icon, String label, {String? key}) => Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => pick(action),
+            icon: Icon(icon, size: 18),
+            label: Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(child: Text(label)),
+              if (key != null) ...[const SizedBox(width: Insets.sm), KeyCap(key)],
+            ]),
+          ),
+        );
+    if (!context.isExpanded) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        GradientButton(onPressed: () => pick(send), icon: sendIcon, label: sendLabel),
+        const SizedBox(height: Insets.sm),
+        Row(children: [small('print', AppIcons.print, l10n.print), const SizedBox(width: Insets.sm), small('new', AppIcons.add, l10n.newSale)]),
+      ]);
+    }
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyP, control: true, includeRepeats: false): () => pick('print'),
+        const SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false): () => pick('new'),
+        const SingleActivator(LogicalKeyboardKey.numpadEnter, includeRepeats: false): () => pick('new'),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          GradientButton(onPressed: () => pick('print'), icon: AppIcons.print, label: l10n.print, trailing: const KeyCap('Ctrl P', onHero: true)),
+          const SizedBox(height: Insets.sm),
+          Row(children: [small(send, sendIcon, sendLabel), const SizedBox(width: Insets.sm), small('new', AppIcons.add, l10n.newSale, key: 'Enter')]),
+        ]),
       ),
     );
   }

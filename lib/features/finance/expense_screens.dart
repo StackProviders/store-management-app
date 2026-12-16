@@ -9,9 +9,11 @@ import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../l10n/l10n.dart';
 import 'expense_categories.dart';
@@ -61,77 +63,131 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       for (final day in summary.value?.objList('days') ?? const <Json>[])
         day.str('day'): roundMoney(day.money('shop') + day.money('personal') + day.money('loan')),
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.expenses),
-        // Loans need more than writing expenses (plan answer ঘ৫).
-        actions: [
-          if (store?.can('expenses', 'update') ?? false)
-            IconButton(tooltip: l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
-        ],
-      ),
-      floatingActionButton: (store?.can('expenses', 'create') ?? false)
-          ? FloatingActionButton.extended(
-              heroTag: 'new-expense',
-              onPressed: () => context.push(only?.personal ?? false ? '/expenses/new?personal=1' : '/expenses/new'),
-              icon: const Icon(AppIcons.add),
-              label: Text(l10n.qaAddExpense),
-            )
-          : null,
-      body: PagedListView<Expense>(
-        reloadKey: Object.hash(_range.key, only),
-        liveKey: live,
-        pageSize: 50,
-        fetch: (offset, limit) => api.getPage('/expenses', Expense.fromJson, query: {
-          if (only != null) ...{'category': only.category, 'personal': '${only.personal}'},
-          ..._range.toQuery(),
-          'offset': offset,
-          'limit': limit,
-        }),
-        header: Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _SummaryCard(
-              range: _range,
-              summary: summary,
-              only: only,
-              onRange: (v) => setState(() {
-                _range = v;
-                _only = null;
-              }),
-              onOnly: (v) => setState(() => _only = v == only ? null : v),
-            ),
-            if (only != null)
-              Padding(
-                padding: const EdgeInsets.only(top: Insets.md),
-                child: Row(children: [
-                  Flexible(
-                    child: InputChip(
-                      label: Text(l10n.onlyThis(_onlyLabel(only))),
-                      onDeleted: () => setState(() => _only = null),
-                      onPressed: () => setState(() => _only = null),
-                    ),
-                  ),
-                ]),
-              ),
-          ]),
+    final add = (store?.can('expenses', 'create') ?? false)
+        ? AddAction(label: l10n.qaAddExpense, icon: AppIcons.add, onPressed: () => context.push(only?.personal ?? false ? '/expenses/new?personal=1' : '/expenses/new'))
+        : null;
+    return MasterDetail(
+      detail: (id) => ExpenseDetailScreen(id: id),
+      master: Builder(builder: (context) {
+        final table = MasterDetail.isSplit(context);
+        return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.expenses),
+          // Loans need more than writing expenses (plan answer ঘ৫).
+          actions: [...?add?.inHeader(context), 
+            if (store?.can('expenses', 'update') ?? false)
+              IconButton(tooltip: l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
+          ],
         ),
-        empty: EmptyState(icon: AppIcons.expense, title: l10n.noExpensesInPeriod),
-        sectionOf: (e) => e.expenseDate == null ? null : isoDay(e.expenseDate!),
-        sectionHeader: (context, first) {
-          // The whole day's, so only when the whole day is listed.
-          final total = only == null && first.expenseDate != null ? byDay[isoDay(first.expenseDate!)] : null;
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.lg, Insets.xl, Insets.xs),
-            child: Row(children: [
-              Expanded(child: Text(first.expenseDate == null ? '—' : relativeDay(first.expenseDate!), style: context.text.titleSmall)),
-              // Everything that day, the owner's own and loans too: it says "total".
-              if (total != null) Text(l10n.dayTotal(formatMoney(total)), style: moneyStyle(context.text.bodyMedium).copyWith(color: context.palette.muted)),
+        floatingActionButton: add?.floating(context),
+        body: PagedListView<Expense>(
+          reloadKey: Object.hash(_range.key, only),
+          liveKey: live,
+          pageSize: 50,
+          cards: !table,
+          separator: !table,
+          fetch: (offset, limit) => api.getPage('/expenses', Expense.fromJson, query: {
+            if (only != null) ...{'category': only.category, 'personal': '${only.personal}'},
+            ..._range.toQuery(),
+            'offset': offset,
+            'limit': limit,
+          }),
+          header: Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _SummaryCard(
+                range: _range,
+                summary: summary,
+                only: only,
+                onRange: (v) => setState(() {
+                  _range = v;
+                  _only = null;
+                }),
+                onOnly: (v) => setState(() => _only = v == only ? null : v),
+              ),
+              if (only != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: Insets.md),
+                  child: Row(children: [
+                    Flexible(
+                      child: InputChip(
+                        label: Text(l10n.onlyThis(_onlyLabel(only))),
+                        onDeleted: () => setState(() => _only = null),
+                        onPressed: () => setState(() => _only = null),
+                      ),
+                    ),
+                  ]),
+                ),
             ]),
-          );
-        },
-        itemBuilder: (context, e, _) => _ExpenseRow(expense: e),
-      ),
+          ),
+          empty: EmptyState(icon: AppIcons.expense, title: l10n.noExpensesInPeriod),
+          sectionOf: (e) => e.expenseDate == null ? null : isoDay(e.expenseDate!),
+          sectionHeader: (context, first) {
+            // The whole day's, so only when the whole day is listed.
+            final total = only == null && first.expenseDate != null ? byDay[isoDay(first.expenseDate!)] : null;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.lg, Insets.xl, Insets.xs),
+              child: Row(children: [
+                Expanded(child: Text(first.expenseDate == null ? '—' : relativeDay(first.expenseDate!), style: context.text.titleSmall)),
+                // Everything that day, the owner's own and loans too: it says "total".
+                if (total != null) Text(l10n.dayTotal(formatMoney(total)), style: moneyStyle(context.text.bodyMedium).copyWith(color: context.palette.muted)),
+              ]),
+            );
+          },
+          itemBuilder: (context, e, _) => table ? _ExpenseTableLine(e) : _ExpenseRow(expense: e),
+        ),
+      );
+      }),
+    );
+  }
+}
+
+/// An expense as one line of the desktop table; the day is above it.
+class _ExpenseTableLine extends ConsumerWidget {
+  const _ExpenseTableLine(this.expense);
+  final Expense expense;
+
+  Future<void> _menu(BuildContext context, WidgetRef ref, Offset at) async {
+    final l10n = context.l10n;
+    final action = await pickOption<String>(
+      context,
+      title: expense.description ?? expenseLabel(expense.category),
+      at: at,
+      options: ['view', if (!expense.linked && (ref.read(storeProvider)?.can('expenses', 'update') ?? false)) 'edit'],
+      label: (o) => o == 'edit' ? l10n.edit : l10n.view,
+      icon: (o) => o == 'edit' ? AppIcons.edit : AppIcons.expense,
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'view':
+        await MasterDetail.open(context, id: expense.id, route: '/expenses/${expense.id}');
+      case 'edit':
+        await context.push('/expenses/${expense.id}/edit');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final e = expense;
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    final what = expenseLabel(e.category);
+    Widget text(String value) => Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted);
+    return TableLine(
+      id: e.id,
+      // Read across without titles: what it was, its kind, how it was paid.
+      columns: const [TableCol('', flex: 5), TableCol('', flex: 3), TableCol('', flex: 2), TableCol('', width: 140, end: true)],
+      onOpen: () => MasterDetail.open(context, id: e.id, route: '/expenses/${e.id}'),
+      onMenu: (at) => _menu(context, ref, at),
+      cells: [
+        Row(children: [
+          IconTile(expenseIcon(e.category), color: e.personal ? context.status.violet : context.status.warning, size: 34),
+          const SizedBox(width: Insets.md),
+          Expanded(child: Text(e.description ?? what, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall)),
+        ]),
+        text([if (e.personal) context.l10n.personalExpense, if (e.description != null) what, ?e.vendorName].join(' · ')),
+        text(paymentMethodLabel(normalizePaymentMethod(e.paymentMethod))),
+        MoneyText(e.amount, style: context.text.titleSmall, weight: FontWeight.w800),
+      ],
     );
   }
 }
@@ -156,7 +212,7 @@ class _ExpenseRow extends StatelessWidget {
       title: Text(e.description ?? what, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: under.isEmpty ? null : Text(under, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: MoneyText(e.amount, style: context.text.titleSmall, weight: FontWeight.w800),
-      onTap: () => context.push('/expenses/${e.id}'),
+      onTap: () => MasterDetail.open(context, id: e.id, route: '/expenses/${e.id}'),
     );
   }
 }
@@ -373,6 +429,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
     final store = ref.watch(storeProvider);
     return Scaffold(
       appBar: AppBar(
+        leading: MasterDetail.closeButton(context),
         title: Text(context.l10n.expense),
         actions: [
           if (expense.hasValue && !expense.value!.linked && (store?.can('expenses', 'update') ?? false))
@@ -385,7 +442,7 @@ class ExpenseDetailScreen extends ConsumerWidget {
                 if (!ok || !context.mounted) return;
                 if (await runTask(context, () => ref.read(apiClientProvider).delete('/expenses/$id'), success: context.l10n.expenseDeleted)) {
                   ref.notifyChanged(['expenses', 'loans', 'staff']);
-                  if (context.mounted) context.pop();
+                  if (context.mounted) MasterDetail.close(context);
                 }
               },
             ),

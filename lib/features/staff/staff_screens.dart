@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -48,14 +49,15 @@ class StaffScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(_staffListProvider);
     final canCreate = ref.watch(storeProvider)?.can('staff', 'create') ?? false;
+    final add = canCreate
+        ? AddAction(label: context.l10n.addStaff, icon: AppIcons.personAdd, onPressed: () => context.push('/staff/new'))
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.staff),
-        actions: [IconButton(tooltip: context.l10n.leaves, icon: const Icon(AppIcons.leave), onPressed: () => context.push('/leaves'))],
+        actions: [...?add?.inHeader(context), IconButton(tooltip: context.l10n.leaves, icon: const Icon(AppIcons.leave), onPressed: () => context.push('/leaves'))],
       ),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-staff', onPressed: () => context.push('/staff/new'), icon: const Icon(AppIcons.personAdd), label: Text(context.l10n.addStaff))
-          : null,
+      floatingActionButton: add?.floating(context),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_staffListProvider.future),
         child: AsyncValueView<(List<StaffMember>, Json)>(
@@ -221,7 +223,7 @@ class StaffDetailScreen extends ConsumerWidget {
     final key = IdempotencyKey();
     // Fixed once so a retried save sends the same body (and idempotency key).
     final paidAt = DateTime.now().toUtc().toIso8601String();
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -317,7 +319,7 @@ Future<void> showLeaveForm(BuildContext context, WidgetRef ref, {String? staffId
     } catch (_) {}
   }
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(
+  await showAppModal<void>(
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => StatefulBuilder(
@@ -403,11 +405,12 @@ class _LeavesScreenState extends ConsumerState<LeavesScreen> {
   Widget build(BuildContext context) {
     final leaves = ref.watch(_leavesProvider(_status));
     final canCreate = ref.watch(storeProvider)?.can('staff', 'create') ?? false;
+    final add = canCreate
+        ? AddAction(label: context.l10n.addLeave, icon: AppIcons.add, onPressed: () => showLeaveForm(context, ref))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.leaves)),
-      floatingActionButton: canCreate
-          ? FloatingActionButton.extended(heroTag: 'new-leave', onPressed: () => showLeaveForm(context, ref), icon: const Icon(AppIcons.add), label: Text(context.l10n.addLeave))
-          : null,
+      appBar: AppBar(title: Text(context.l10n.leaves), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       // Stretch, not centre: the chips line up with the title, as on other lists.
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(

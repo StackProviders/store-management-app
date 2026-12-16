@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../l10n/l10n.dart';
@@ -882,7 +883,7 @@ Future<void> startBillingCheckout(
     showError(context, ApiException(code: 'BKASH_OPEN', message: l10n.couldNotOpenBkash));
     return;
   }
-  final finished = await showModalBottomSheet<BillingPayment>(
+  final finished = await showAppModal<BillingPayment>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

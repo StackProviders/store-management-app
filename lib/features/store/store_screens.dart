@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/shop_types.dart' show normalizeBdMobile;
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
@@ -327,11 +328,12 @@ class MembersScreen extends ConsumerWidget {
     final data = ref.watch(_membersProvider);
     final store = ref.watch(storeProvider);
     final me = ref.watch(sessionProvider).user;
+    final add = (store?.can('invitation', 'create') ?? false)
+        ? AddAction(label: context.l10n.invite, icon: AppIcons.personAdd, onPressed: () => _invite(context, ref, store!))
+        : null;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.members)),
-      floatingActionButton: (store?.can('invitation', 'create') ?? false)
-          ? FloatingActionButton.extended(heroTag: 'invite', onPressed: () => _invite(context, ref, store!), icon: const Icon(AppIcons.personAdd), label: Text(context.l10n.invite))
-          : null,
+      appBar: AppBar(title: Text(context.l10n.members), actions: add?.inHeader(context)),
+      floatingActionButton: add?.floating(context),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(_membersProvider.future),
         child: AsyncValueView<(List<StoreMember>, List<Json>)>(
@@ -425,7 +427,7 @@ class MembersScreen extends ConsumerWidget {
     var byEmail = false;
     var role = 'seller';
     final key = IdempotencyKey();
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -516,9 +518,10 @@ class ApiKeysScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final keys = ref.watch(_apiKeysProvider);
+    final add = AddAction(label: context.l10n.newKey, icon: AppIcons.add, onPressed: () => _create(context, ref));
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.apiKeys)),
-      floatingActionButton: FloatingActionButton.extended(heroTag: 'new-key', onPressed: () => _create(context, ref), icon: const Icon(AppIcons.add), label: Text(context.l10n.newKey)),
+      appBar: AppBar(title: Text(context.l10n.apiKeys), actions: add.inHeader(context)),
+      floatingActionButton: add.floating(context),
       body: AsyncValueView<List<Json>>(
         value: keys,
         onRetry: () => ref.invalidate(_apiKeysProvider),

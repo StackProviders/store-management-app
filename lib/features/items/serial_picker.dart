@@ -5,6 +5,7 @@ import '../../app/theme.dart';
 import '../../core/barcode.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/app_modal.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/paged_list.dart';
@@ -27,7 +28,7 @@ Future<List<String>?> pickSerials(
   String Function(int count)? actionLabel,
   String? variantId,
 }) {
-  return showModalBottomSheet<List<String>>(
+  return showAppModal<List<String>>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

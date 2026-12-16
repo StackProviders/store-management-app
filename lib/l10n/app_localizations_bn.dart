@@ -97,12 +97,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get fabHoldForMore => 'যা যা যোগ করা যায়, দেখতে ধরে রাখুন';
 
   @override
-  String get selectSaleToView => 'এখানে দেখতে একটি বিক্রি বেছে নিন';
-
-  @override
-  String get selectItemToView => 'এখানে দেখতে একটি পণ্য বেছে নিন';
-
-  @override
   String get errorCantConnect => 'সংযোগ করা যাচ্ছে না';
 
   @override
@@ -11895,4 +11889,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get windowRestore => 'আগের মাপে আনুন';
+
+  @override
+  String get sellThisItem => 'এটা দিয়ে নতুন বিক্রি';
+
+  @override
+  String get codeColumn => 'কোড';
 }

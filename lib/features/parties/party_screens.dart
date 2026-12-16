@@ -19,10 +19,12 @@ import '../../core/utils/digit_input.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/desktop_table.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
+import '../../core/widgets/master_detail.dart';
 import '../../core/widgets/paged_list.dart';
 import '../../core/widgets/party_balance.dart';
 import '../../l10n/l10n.dart';
@@ -138,45 +140,48 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     });
     // Both tabs load at once, so each can say how many it holds before it is opened.
     final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];
-    return Scaffold(
-      appBar: AppBar(
-        title: LargeTitle(l10n.navParties),
-        actions: [
-          // Phones and tablets add from the shell's "+" at the bottom right;
-          // the desktop has none, so the button lives up here.
-          if (canCreate && context.isExpanded)
-            HeaderAddButton(
-              label: customers ? l10n.addCustomer : l10n.addSupplier,
-              icon: AppIcons.personAdd,
-              onPressed: () => context.push('/parties/new?type=$_type'),
-            ),
-          const SizedBox(width: Insets.lg),
-        ],
-      ),
-      body: Column(
-        children: [
-          // One list (a godown's suppliers) needs no tabs to switch between.
-          if (_types.length > 1)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
-              child: PillTabBar(
+    return MasterDetail(
+      detail: (id) => PartyDetailScreen(id: id),
+      master: Scaffold(
+        appBar: AppBar(
+          title: LargeTitle(l10n.navParties),
+          actions: [
+            // Phones and tablets add from the shell's "+" at the bottom right;
+            // the desktop has none, so the button lives up here.
+            if (canCreate && context.isExpanded)
+              HeaderAddButton(
+                label: customers ? l10n.addCustomer : l10n.addSupplier,
+                icon: AppIcons.personAdd,
+                onPressed: () => context.push('/parties/new?type=$_type'),
+              ),
+            const SizedBox(width: Insets.lg),
+          ],
+        ),
+        body: Column(
+          children: [
+            // One list (a godown's suppliers) needs no tabs to switch between.
+            if (_types.length > 1)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.lg, 0),
+                child: PillTabBar(
+                  controller: _tabs,
+                  labels: [for (final type in _types) type == 'customer' ? l10n.customers : l10n.suppliers],
+                  icons: [for (final type in _types) type == 'customer' ? AppIcons.people : AppIcons.store],
+                  badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
+                ),
+              ),
+            Expanded(
+              child: TabBarView(
                 controller: _tabs,
-                labels: [for (final type in _types) type == 'customer' ? l10n.customers : l10n.suppliers],
-                icons: [for (final type in _types) type == 'customer' ? AppIcons.people : AppIcons.store],
-                badges: [for (final directory in directories) directory.value == null ? null : formatNumber(directory.value!.length)],
+                // Tap to switch, not swipe: a sideways swipe on a row already
+                // calls the party or takes a payment (PartyTile), and a page
+                // that moved under the same gesture would make that a guess.
+                physics: const NeverScrollableScrollPhysics(),
+                children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: Builder(builder: (context) => _page(context, i, directories[i])))],
               ),
             ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              // Tap to switch, not swipe: a sideways swipe on a row already
-              // calls the party or takes a payment (PartyTile), and a page
-              // that moved under the same gesture would make that a guess.
-              physics: const NeverScrollableScrollPhysics(),
-              children: [for (var i = 0; i < _types.length; i++) KeepAlivePage(child: _page(context, i, directories[i]))],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -222,6 +227,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
               onTap: () => setState(() => _filter[index] = f),
             ),
         ]),
+        if (MasterDetail.isSplit(context) && (all?.isNotEmpty ?? false)) TableHead(_partyColumns(context, customers: customers)),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => ref.refresh(partyDirectoryProvider(type).future),
@@ -304,6 +310,7 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
       itemCount: shown.length + offset,
       itemBuilder: (context, i) {
         if (i < offset) return header!;
+        if (MasterDetail.isSplit(context)) return PartyTile(party: shown[i - offset], customers: customers);
         final row = ListRowCard(child: PartyTile(party: shown[i - offset]));
         return i < 12 ? FadeSlideIn(index: i, child: row) : row;
       },
@@ -311,18 +318,34 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
   }
 }
 
+List<TableCol> _partyColumns(BuildContext context, {required bool customers}) {
+  final l10n = context.l10n;
+  final open = MasterDetail.selectedOf(context) != null;
+  return [
+    TableCol(customers ? l10n.customer : l10n.supplier, flex: 5),
+    TableCol(l10n.phone, width: 130),
+    if (!open) TableCol(l10n.address, flex: 4),
+    TableCol(l10n.balance, width: 150, end: true),
+    if (!open) const TableCol('', width: 120, end: true),
+  ];
+}
+
 /// Party row. Swipe right to call, swipe left to collect / pay, long-press for
 /// all actions (docs/UI_UX.md §4).
 class PartyTile extends ConsumerWidget {
-  const PartyTile({super.key, required this.party});
+  const PartyTile({super.key, required this.party, this.customers = true});
   final Party party;
+
+  /// Which list it is on, for the titles of the desktop table.
+  final bool customers;
 
   String get _paymentRoute => '/payments/new?type=${party.paysShop ? 'IN' : 'OUT'}&partyId=${party.id}';
 
-  Future<void> _actions(BuildContext context, WidgetRef ref, bool canPay, bool canEdit, bool canSms) async {
+  Future<void> _actions(BuildContext context, WidgetRef ref, bool canPay, bool canEdit, bool canSms, {Offset? at}) async {
     final action = await pickOption<String>(
       context,
       title: party.name,
+      at: at,
       options: [
         if (party.phone != null) ...['call', 'whatsapp'],
         if (canSms) 'sms',
@@ -370,6 +393,7 @@ class PartyTile extends ConsumerWidget {
         party.paysShop &&
         party.balance > 0 &&
         (ref.watch(smsSettingsProvider).value?.canSend('due_reminder') ?? false);
+    if (MasterDetail.isSplit(context)) return _tableLine(context, canPay, (at) => _actions(context, ref, canPay, canEdit, canSms, at: at));
     final tile = _tile(context, () => _actions(context, ref, canPay, canEdit, canSms));
     if (party.phone == null && !canPay) return tile;
     return Dismissible(
@@ -407,6 +431,33 @@ class PartyTile extends ConsumerWidget {
           Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
         ]),
       );
+
+  /// A line of the desktop table: who, the number, where, what is owed.
+  Widget _tableLine(BuildContext context, bool canPay, void Function(Offset at) onMenu) {
+    final muted = context.text.bodySmall?.copyWith(color: context.palette.muted);
+    final open = MasterDetail.selectedOf(context) != null;
+    Widget text(String? value) => Text(value ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: muted);
+    return TableLine(
+      id: party.id,
+      columns: _partyColumns(context, customers: customers),
+      onOpen: () => MasterDetail.open(context, id: party.id, route: '/parties/${party.id}'),
+      onMenu: onMenu,
+      cells: [
+        Row(children: [
+          AppAvatar(imageUrl: party.image, label: party.name, size: 34),
+          const SizedBox(width: Insets.md),
+          Expanded(child: Text(party.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall)),
+        ]),
+        text(party.phone),
+        if (!open) text(party.address),
+        PartyBalance(party, showSettled: true),
+        if (!open)
+          canPay && party.due != 0
+              ? TextButton(onPressed: () => context.push(_paymentRoute), child: Text(party.paysShop ? context.l10n.collect : context.l10n.pay))
+              : const SizedBox.shrink(),
+      ],
+    );
+  }
 
   Widget _tile(BuildContext context, VoidCallback onLongPress) {
     return AppListRow(
@@ -495,7 +546,7 @@ class PartyDetailScreen extends ConsumerWidget {
               if (!ok || !context.mounted) return;
               if (await runTask(context, () => ref.read(apiClientProvider).delete('/parties/$id'), success: l10n.partyDeleted)) {
                 ref.notifyChanged(['parties']);
-                if (context.mounted) context.pop();
+                if (context.mounted) MasterDetail.close(context);
               }
             },
           ),

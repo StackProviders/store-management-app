@@ -194,6 +194,7 @@ class MoneyField extends StatelessWidget {
     required this.label,
     this.validator,
     this.onChanged,
+    this.onSubmitted,
     this.errorText,
     this.helperText,
     this.autofocus = false,
@@ -210,6 +211,9 @@ class MoneyField extends StatelessWidget {
   final String? perUnit;
   final String? Function(String?)? validator;
   final ValueChanged<Money>? onChanged;
+
+  /// Enter on a computer, the keyboard's Done on a phone.
+  final VoidCallback? onSubmitted;
   final String? errorText;
   final String? helperText;
   final bool autofocus;
@@ -228,6 +232,7 @@ class MoneyField extends StatelessWidget {
         enabled: enabled,
         validator: validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
+        onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
         textInputAction: textInputAction,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [DigitsInputFormatter.money, LengthLimitingTextInputFormatter(14)],
