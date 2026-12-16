@@ -42,6 +42,7 @@ class SessionState {
     this.user,
     this.stores = const [],
     this.activeStoreId,
+    this.supplierShops = const [],
     this.notice,
     this.phonePrompted = true,
     this.askPassword = false,
@@ -51,6 +52,10 @@ class SessionState {
   final AppUser? user;
   final List<StoreSummary> stores;
   final String? activeStoreId;
+
+  /// Shops that let this person in as their supplier (NEXT_TASKS ২০). With no
+  /// store of their own, these pages are the whole app for them.
+  final List<SupplierShop> supplierShops;
 
   /// This account was already asked for a mobile number on this device.
   final bool phonePrompted;
@@ -94,6 +99,7 @@ class SessionState {
         user: user ?? this.user,
         stores: stores ?? this.stores,
         activeStoreId: clearStore ? null : (activeStoreId ?? this.activeStoreId),
+        supplierShops: supplierShops,
         notice: notice,
         phonePrompted: phonePrompted ?? this.phonePrompted,
         askPassword: askPassword ?? this.askPassword,
@@ -131,6 +137,7 @@ class SessionController extends Notifier<SessionState> {
       user: tokens.user,
       stores: tokens.stores,
       activeStoreId: active,
+      supplierShops: tokens.supplierShops,
       notice: notice,
       phonePrompted: tokens.phonePrompted(tokens.user!.id),
       askPassword: _askPassword && tokens.user!.hasPassword == false,
@@ -227,6 +234,12 @@ class SessionController extends Notifier<SessionState> {
   Future<void> verifyAddPhone(String phone, String code) async {
     final result = await _api.post('/me/phone/verify', body: {'phone': phone.trim(), 'code': code.trim()}, noStore: true);
     await updateUser(AppUser.fromJson(Json.from(result as Map)));
+    // A shop may have let this number in as its supplier (NEXT_TASKS ২০).
+    try {
+      await reloadMe();
+    } catch (_) {
+      // The number is saved; the rest is read again on the next refresh.
+    }
   }
 
   /// Asks to delete the account (API_CONTRACT 3). An account made from a
@@ -300,6 +313,7 @@ class SessionController extends Notifier<SessionState> {
     // `/me` never lists it. Keep it until the admin leaves it, or this reload
     // (a pull-to-refresh on the store picker, accepting an invitation) would
     // drop them out of the store they are working in.
+    if (me.containsKey('supplierShops')) await _tokens.saveSupplierShops(me.objList('supplierShops').map(SupplierShop.fromJson).toList());
     final viaAdmin = _tokens.stores.where((s) => s.viaAdmin && !stores.any((own) => own.id == s.id));
     final merged = [...stores, ...viaAdmin];
     await _tokens.saveStores(merged);
@@ -309,6 +323,14 @@ class SessionController extends Notifier<SessionState> {
     if (_tokens.activeStoreId != null && !merged.any((s) => s.id == _tokens.activeStoreId)) {
       await _tokens.saveActiveStore(me.strOrNull('activeStoreId'));
     }
+    state = _stateFromTokens();
+  }
+
+  /// The shops this person supplies, as the supplier pages just read them.
+  Future<void> setSupplierShops(List<SupplierShop> shops) async {
+    String ids(List<SupplierShop> list) => list.map((shop) => '${shop.id} ${shop.name} ${shop.logo}').join('|');
+    if (ids(shops) == ids(_tokens.supplierShops)) return;
+    await _tokens.saveSupplierShops(shops);
     state = _stateFromTokens();
   }
 

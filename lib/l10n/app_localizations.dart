@@ -19213,6 +19213,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not for a site'**
   String get notForASite;
+
+  /// No description provided for @featureSupplierLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login for suppliers'**
+  String get featureSupplierLogin;
+
+  /// No description provided for @supplierStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let them see your stock'**
+  String get supplierStockTitle;
+
+  /// No description provided for @supplierStockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in to this app with their own mobile number and see only how much of their products you have. No prices, no profit, no customers.'**
+  String get supplierStockIntro;
+
+  /// No description provided for @supplierLetIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Give them a login'**
+  String get supplierLetIn;
+
+  /// No description provided for @supplierLoginNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The mobile number they sign in with'**
+  String get supplierLoginNumber;
+
+  /// No description provided for @supplierLoginOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees your stock in the app'**
+  String get supplierLoginOn;
+
+  /// No description provided for @supplierNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Has not signed in yet'**
+  String get supplierNotIn;
+
+  /// No description provided for @supplierLooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last looked: {when}'**
+  String supplierLooked(String when);
+
+  /// No description provided for @supplierNotLooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, has not looked at the stock yet'**
+  String get supplierNotLooked;
+
+  /// No description provided for @supplierSees.
+  ///
+  /// In en, this message translates to:
+  /// **'What they see: {count} products'**
+  String supplierSees(String count);
+
+  /// No description provided for @supplierItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you bought from them is here. Turn off what they should not see.'**
+  String get supplierItemsHint;
+
+  /// No description provided for @supplierNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing bought from them yet'**
+  String get supplierNoItems;
+
+  /// No description provided for @supplierNoItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you buy from them shows up here by itself. You can also add a product.'**
+  String get supplierNoItemsHint;
+
+  /// No description provided for @supplierTell.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell them'**
+  String get supplierTell;
+
+  /// No description provided for @supplierInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} lets you see the stock of your products in the My Store app. Install it and sign in with {phone}: {link}'**
+  String supplierInvite(String shop, String phone, String link);
+
+  /// No description provided for @supplierChangeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the number'**
+  String get supplierChangeNumber;
+
+  /// No description provided for @supplierChangeNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever had the old number can no longer see your stock.'**
+  String get supplierChangeNumberHint;
+
+  /// No description provided for @supplierStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop showing'**
+  String get supplierStop;
+
+  /// No description provided for @supplierStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer see your stock. What you asked them for stays in your list.'**
+  String supplierStopBody(String name);
+
+  /// No description provided for @supplierNumberInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already signs in with this number.'**
+  String supplierNumberInUse(String name);
+
+  /// No description provided for @askForGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for goods'**
+  String get askForGoods;
+
+  /// No description provided for @goodsRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods asked for'**
+  String get goodsRequests;
+
+  /// No description provided for @goodsRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a supplier for goods in the app and see their answer'**
+  String get goodsRequestsHint;
+
+  /// No description provided for @noGoodsRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing asked for yet'**
+  String get noGoodsRequests;
+
+  /// No description provided for @noGoodsRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a supplier in the ledger and give them a login. Then you can ask them for goods here.'**
+  String get noGoodsRequestsHint;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer yet'**
+  String get requestSent;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Will send'**
+  String get requestAccepted;
+
+  /// No description provided for @requestPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Will send part'**
+  String get requestPartial;
+
+  /// No description provided for @requestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t send'**
+  String get requestDeclined;
+
+  /// No description provided for @requestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods are in'**
+  String get requestReceived;
+
+  /// No description provided for @requestsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Going on'**
+  String get requestsOpen;
+
+  /// No description provided for @requestsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get requestsDone;
+
+  /// No description provided for @requestPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is running out comes first. Say how many you want.'**
+  String get requestPickHint;
+
+  /// No description provided for @requestReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {name}?'**
+  String requestReview(String name);
+
+  /// No description provided for @requestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (if any)'**
+  String get requestNote;
+
+  /// No description provided for @requestNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed by Friday'**
+  String get requestNoteHint;
+
+  /// No description provided for @requestWasSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to their app'**
+  String get requestWasSent;
+
+  /// No description provided for @requestNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'They have not signed in to the app yet. They will see this when they do.'**
+  String get requestNotSignedIn;
+
+  /// No description provided for @requestAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked'**
+  String get requestAsked;
+
+  /// No description provided for @requestWillSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Will send'**
+  String get requestWillSend;
+
+  /// No description provided for @requestProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String requestProducts(String count);
+
+  /// No description provided for @goodsArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods are in: add to stock'**
+  String get goodsArrived;
+
+  /// No description provided for @goodsAlreadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in stock, close it'**
+  String get goodsAlreadyIn;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer needed'**
+  String get cancelRequest;
+
+  /// No description provided for @cancelRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be told you no longer need these goods.'**
+  String get cancelRequestBody;
+
+  /// No description provided for @stockCountNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in stock'**
+  String stockCountNow(String count);
+
+  /// No description provided for @shopsISupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops you supply'**
+  String get shopsISupply;
+
+  /// No description provided for @asSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'As a supplier'**
+  String get asSupplier;
+
+  /// No description provided for @supplierHomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See the stock of your products, and what the shops need.'**
+  String get supplierHomeHint;
+
+  /// No description provided for @newGoodsRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get newGoodsRequests;
+
+  /// No description provided for @noNewRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No shop is waiting for an answer'**
+  String get noNewRequests;
+
+  /// No description provided for @shopNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop is not showing its stock now'**
+  String get shopNotSharing;
+
+  /// No description provided for @shopNotSharingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see it here again when they turn it back on.'**
+  String get shopNotSharingHint;
+
+  /// No description provided for @shopNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop has none of your products yet'**
+  String get shopNoItems;
+
+  /// No description provided for @onlyRunningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Running out'**
+  String get onlyRunningOut;
+
+  /// No description provided for @nothingRunningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is running out'**
+  String get nothingRunningOut;
+
+  /// No description provided for @leaveShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop supplying {shop} here?'**
+  String leaveShopTitle(String shop);
+
+  /// No description provided for @leaveShopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not see this shop any more. They can add you again.'**
+  String get leaveShopBody;
+
+  /// No description provided for @leaveShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this shop'**
+  String get leaveShop;
+
+  /// No description provided for @shopAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} needs'**
+  String shopAsked(String shop);
+
+  /// No description provided for @howManyWillYouSend.
+  ///
+  /// In en, this message translates to:
+  /// **'How many will you send?'**
+  String get howManyWillYouSend;
+
+  /// No description provided for @sendAllOfIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Will send all'**
+  String get sendAllOfIt;
+
+  /// No description provided for @sendThisMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Will send this much'**
+  String get sendThisMuch;
+
+  /// No description provided for @cannotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t send'**
+  String get cannotSend;
+
+  /// No description provided for @cannotSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell them you can\'t send it?'**
+  String get cannotSendTitle;
+
+  /// No description provided for @answerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A word to the shop (if any)'**
+  String get answerNote;
+
+  /// No description provided for @answerNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Will reach you tomorrow morning'**
+  String get answerNoteHint;
+
+  /// No description provided for @answerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has been told'**
+  String get answerSent;
+
+  /// No description provided for @changeAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the answer'**
+  String get changeAnswer;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get yourAnswer;
+
+  /// No description provided for @youWillSend.
+  ///
+  /// In en, this message translates to:
+  /// **'You will send'**
+  String get youWillSend;
+
+  /// No description provided for @youWillSendPart.
+  ///
+  /// In en, this message translates to:
+  /// **'You will send part'**
+  String get youWillSendPart;
+
+  /// No description provided for @youCannotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send'**
+  String get youCannotSend;
+
+  /// No description provided for @shopGotGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop got the goods'**
+  String get shopGotGoods;
+
+  /// No description provided for @shopCalledOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop no longer needs it'**
+  String get shopCalledOff;
+
+  /// No description provided for @openYourShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your own shop here too'**
+  String get openYourShop;
+
+  /// No description provided for @showOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older'**
+  String get showOlder;
+
+  /// No description provided for @noProductFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No product matches'**
+  String get noProductFound;
+
+  /// No description provided for @suppliedShops.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops'**
+  String get suppliedShops;
+
+  /// No description provided for @addAnotherProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another product'**
+  String get addAnotherProduct;
+
+  /// No description provided for @yourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get yourNote;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendRequest;
+
+  /// No description provided for @requestNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is finished already.'**
+  String get requestNotOpen;
 }
 
 class _AppLocalizationsDelegate

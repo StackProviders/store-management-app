@@ -12,10 +12,13 @@ import 'premium.dart';
 /// The buttons move it by one whole unit and tapping the number types any
 /// amount, a fraction included (1.5 kg).
 class QtyStepper extends StatelessWidget {
-  const QtyStepper({super.key, required this.value, required this.onChanged});
+  const QtyStepper({super.key, required this.value, required this.onChanged, this.min = 1});
 
   final Qty value;
   final ValueChanged<Qty> onChanged;
+
+  /// Where − stops. 0 where nothing is an answer too.
+  final Qty min;
 
   Future<void> _type(BuildContext context) async {
     final controller = TextEditingController(text: quantityFieldText(value));
@@ -35,7 +38,7 @@ class QtyStepper extends StatelessWidget {
         ],
       ),
     );
-    if (result != null && result > 0) onChanged(result);
+    if (result != null && (result > 0 || result >= min)) onChanged(result);
   }
 
   @override
@@ -70,7 +73,7 @@ class QtyStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          round(AppIcons.remove, value > 1 ? () => onChanged(roundQty(value - 1)) : null),
+          round(AppIcons.remove, value > min ? () => onChanged(value < 1 ? 0 : roundQty(value - 1)) : null),
           InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => _type(context),

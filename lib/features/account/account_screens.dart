@@ -385,6 +385,8 @@ class AppSettingsScreen extends ConsumerWidget {
     final prefs = ref.watch(appPrefsProvider);
     final catalog = ref.watch(catalogProvider);
     final device = ref.watch(deviceProfileProvider);
+    // Someone who only supplies shops (NEXT_TASKS ২০) has no store these are for.
+    final inStore = ref.watch(sessionProvider.select((session) => session.status == SessionStatus.ready));
     final l10n = context.l10n;
     String languageName(String? code) => switch (code) { 'en' => 'English', 'bn' => 'বাংলা', _ => l10n.usePhoneLanguage };
     String formatName(String format) => switch (format) {
@@ -482,17 +484,18 @@ class AppSettingsScreen extends ConsumerWidget {
           ),
           // Moved here from More, where it sat beside the notification list
           // under the same name.
-          SettingsSection(
-            children: [
-              SettingsRow(
-                icon: AppIcons.bell,
-                iconColor: context.status.danger,
-                title: l10n.notificationSettingsTitle,
-                subtitle: l10n.notificationSettingsHint,
-                onTap: () => context.push('/notification-settings'),
-              ),
-            ],
-          ),
+          if (inStore)
+            SettingsSection(
+              children: [
+                SettingsRow(
+                  icon: AppIcons.bell,
+                  iconColor: context.status.danger,
+                  title: l10n.notificationSettingsTitle,
+                  subtitle: l10n.notificationSettingsHint,
+                  onTap: () => context.push('/notification-settings'),
+                ),
+              ],
+            ),
           SettingsSection(
             title: l10n.appearance,
             children: [
@@ -528,104 +531,107 @@ class AppSettingsScreen extends ConsumerWidget {
                   if (choice != null) await ref.read(appPrefsProvider.notifier).setLanguage(choice);
                 },
               ),
-              SettingsRow(
-                icon: AppIcons.homeTab,
-                iconColor: context.colors.primary,
-                title: l10n.homeTilesTitle,
-                subtitle: l10n.homeTilesHint,
-                onTap: () => context.push('/home-tiles'),
-              ),
-            ],
-          ),
-          SettingsSection(
-            title: l10n.invoicesAndScanning,
-            children: [
-              // Straight to a Bluetooth receipt printer: Android only (plan answer 4ঘ).
-              if (ref.watch(bluetoothPrintingSupportedProvider))
-                Builder(builder: (context) {
-                  final printer = ref.watch(printerSettingsProvider);
-                  return SettingsRow(
-                    icon: AppIcons.bluetooth,
-                    iconColor: context.status.info,
-                    title: l10n.bluetoothPrinter,
-                    subtitle: printer.isSet
-                        ? '${printer.name ?? printer.address} · ${printer.paper == PrinterPaper.mm58 ? l10n.paper58 : l10n.paper80}'
-                        : l10n.printerNotChosen,
-                    onTap: () => context.push('/settings/printer'),
-                  );
-                }),
-              SettingsRow(
-                icon: AppIcons.print,
-                title: l10n.invoiceFormat,
-                subtitle: formatName(prefs.invoiceFormat),
-                onTap: () async {
-                  final choice = await pickOption<String>(
-                    context,
-                    title: l10n.invoiceFormatTitle,
-                    options: const ['ask', 'a5', 'a4', 'roll80', 'roll58'],
-                    label: formatName,
-                    selected: prefs.invoiceFormat,
-                  );
-                  if (choice != null) await ref.read(appPrefsProvider.notifier).setInvoiceFormat(choice);
-                },
-              ),
-              SettingsSwitchRow(
-                icon: AppIcons.sound,
-                iconColor: context.status.warning,
-                title: l10n.beepOnScan,
-                value: prefs.scanSound,
-                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanSound(v),
-              ),
-              SettingsSwitchRow(
-                icon: AppIcons.vibrate,
-                iconColor: context.status.warning,
-                title: l10n.vibrateOnScan,
-                value: prefs.scanVibrate,
-                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
-              ),
-              SettingsSwitchRow(
-                icon: AppIcons.zoomIn,
-                iconColor: context.status.info,
-                title: l10n.autoZoomOnScan,
-                subtitle: l10n.autoZoomOnScanHint,
-                value: prefs.scanAutoZoom,
-                onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
-              ),
-              SettingsSwitchRow(
-                icon: AppIcons.mic,
-                iconColor: context.status.info,
-                title: l10n.voiceInputSetting,
-                subtitle: l10n.voiceInputSettingHint,
-                value: prefs.voiceInput,
-                onChanged: (v) => ref.read(appPrefsProvider.notifier).setVoiceInput(v),
-              ),
-            ],
-          ),
-          SettingsSection(
-            title: l10n.data,
-            children: [
-              SettingsRow(
-                icon: AppIcons.sync,
-                iconColor: AppColors.teal,
-                title: l10n.syncCatalogNow,
-                subtitle: [l10n.itemsSavedOnDevice(catalog.items.length), if (catalog.lastSyncedAt != null) timeAgo(catalog.lastSyncedAt)].join(' · '),
-                trailing: catalog.syncing
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(AppIcons.refresh, size: 18),
-                onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
-              ),
-              // Only where a model is configured for this build. Opening the
-              // row reads one preference key; it downloads nothing.
-              if (ref.watch(visualSearchConfiguredProvider))
+              if (inStore)
                 SettingsRow(
-                  icon: AppIcons.sparkle,
-                  iconColor: context.status.violet,
-                  title: l10n.aiVisualSearch,
-                  subtitle: _visualSearchSubtitle(context, ref),
-                  onTap: () => showVisualModelSheet(context),
+                  icon: AppIcons.homeTab,
+                  iconColor: context.colors.primary,
+                  title: l10n.homeTilesTitle,
+                  subtitle: l10n.homeTilesHint,
+                  onTap: () => context.push('/home-tiles'),
                 ),
             ],
           ),
+          if (inStore)
+            SettingsSection(
+              title: l10n.invoicesAndScanning,
+              children: [
+                // Straight to a Bluetooth receipt printer: Android only (plan answer 4ঘ).
+                if (ref.watch(bluetoothPrintingSupportedProvider))
+                  Builder(builder: (context) {
+                    final printer = ref.watch(printerSettingsProvider);
+                    return SettingsRow(
+                      icon: AppIcons.bluetooth,
+                      iconColor: context.status.info,
+                      title: l10n.bluetoothPrinter,
+                      subtitle: printer.isSet
+                          ? '${printer.name ?? printer.address} · ${printer.paper == PrinterPaper.mm58 ? l10n.paper58 : l10n.paper80}'
+                          : l10n.printerNotChosen,
+                      onTap: () => context.push('/settings/printer'),
+                    );
+                  }),
+                SettingsRow(
+                  icon: AppIcons.print,
+                  title: l10n.invoiceFormat,
+                  subtitle: formatName(prefs.invoiceFormat),
+                  onTap: () async {
+                    final choice = await pickOption<String>(
+                      context,
+                      title: l10n.invoiceFormatTitle,
+                      options: const ['ask', 'a5', 'a4', 'roll80', 'roll58'],
+                      label: formatName,
+                      selected: prefs.invoiceFormat,
+                    );
+                    if (choice != null) await ref.read(appPrefsProvider.notifier).setInvoiceFormat(choice);
+                  },
+                ),
+                SettingsSwitchRow(
+                  icon: AppIcons.sound,
+                  iconColor: context.status.warning,
+                  title: l10n.beepOnScan,
+                  value: prefs.scanSound,
+                  onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanSound(v),
+                ),
+                SettingsSwitchRow(
+                  icon: AppIcons.vibrate,
+                  iconColor: context.status.warning,
+                  title: l10n.vibrateOnScan,
+                  value: prefs.scanVibrate,
+                  onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanVibrate(v),
+                ),
+                SettingsSwitchRow(
+                  icon: AppIcons.zoomIn,
+                  iconColor: context.status.info,
+                  title: l10n.autoZoomOnScan,
+                  subtitle: l10n.autoZoomOnScanHint,
+                  value: prefs.scanAutoZoom,
+                  onChanged: (v) => ref.read(appPrefsProvider.notifier).setScanAutoZoom(v),
+                ),
+                SettingsSwitchRow(
+                  icon: AppIcons.mic,
+                  iconColor: context.status.info,
+                  title: l10n.voiceInputSetting,
+                  subtitle: l10n.voiceInputSettingHint,
+                  value: prefs.voiceInput,
+                  onChanged: (v) => ref.read(appPrefsProvider.notifier).setVoiceInput(v),
+                ),
+              ],
+            ),
+          if (inStore)
+            SettingsSection(
+              title: l10n.data,
+              children: [
+                SettingsRow(
+                  icon: AppIcons.sync,
+                  iconColor: AppColors.teal,
+                  title: l10n.syncCatalogNow,
+                  subtitle: [l10n.itemsSavedOnDevice(catalog.items.length), if (catalog.lastSyncedAt != null) timeAgo(catalog.lastSyncedAt)].join(' · '),
+                  trailing: catalog.syncing
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(AppIcons.refresh, size: 18),
+                  onTap: () => ref.read(catalogProvider.notifier).sync(full: true),
+                ),
+                // Only where a model is configured for this build. Opening the
+                // row reads one preference key; it downloads nothing.
+                if (ref.watch(visualSearchConfiguredProvider))
+                  SettingsRow(
+                    icon: AppIcons.sparkle,
+                    iconColor: context.status.violet,
+                    title: l10n.aiVisualSearch,
+                    subtitle: _visualSearchSubtitle(context, ref),
+                    onTap: () => showVisualModelSheet(context),
+                  ),
+              ],
+            ),
           SettingsSection(
             title: l10n.about,
             children: [

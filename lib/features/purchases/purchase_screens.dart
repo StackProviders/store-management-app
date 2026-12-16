@@ -35,6 +35,7 @@ import '../paddy/paddy_math.dart';
 import '../paddy/paddy_purchase.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
+import '../suppliers/supplier_models.dart' show SupplierRequest;
 import '../warranty/claim_screens.dart' show claimChanges, claimsPath;
 import '../warranty/settle_units_screen.dart' show ArrivedUnit, pickArrivedUnits;
 import '../warranty/supplier_side.dart' show supplierRowsProvider;
@@ -506,11 +507,16 @@ class _PurchaseLine {
 }
 
 class PurchaseFormScreen extends ConsumerStatefulWidget {
-  const PurchaseFormScreen({super.key, this.editId, this.itemIds = const []});
+  const PurchaseFormScreen({super.key, this.editId, this.itemIds = const [], this.requestId});
   final String? editId;
 
   /// Items a new bill opens with, from the low-stock list (NEXT_TASKS ৯).
   final List<String> itemIds;
+
+  /// The goods of this supplier request are in (NEXT_TASKS ২০): the bill opens
+  /// with the supplier and what they said they would send, and saving it
+  /// closes the request.
+  final String? requestId;
 
   @override
   ConsumerState<PurchaseFormScreen> createState() => _PurchaseFormScreenState();
@@ -588,8 +594,49 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           variantId: item.countsByOption && item.sellableVariants.length == 1 ? item.sellableVariants.first.id : null,
         ));
       }
-      WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
+      if (widget.requestId != null) {
+        _loadRequest();
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
+      }
     }
+  }
+
+  Future<void> _loadRequest() async {
+    setState(() => _loading = true);
+    try {
+      final request = SupplierRequest.fromJson(await ref.read(apiClientProvider).getJson('/supplier-requests/${widget.requestId}', cache: false));
+      if (!request.status.canAnswer) {
+        // Taken in already, on another phone perhaps, or called off.
+        if (!mounted) return;
+        showInfo(context, context.l10n.requestNotOpen);
+        context.pop();
+        return;
+      }
+      final catalog = ref.read(catalogProvider);
+      for (final asked in request.lines) {
+        final quantity = asked.answer ?? asked.quantity;
+        if (quantity <= 0) continue;
+        // One this phone has not synced yet is on the bill all the same.
+        final item = catalog.byId(asked.itemId ?? '') ?? Item(id: asked.itemId ?? '', name: asked.name);
+        final line = _PurchaseLine(
+          item: item,
+          costPrice: item.purchasePrice ?? 0,
+          // Serial-tracked units are counted by the serials scanned in.
+          quantity: item.serialNoTracking ? 0 : quantity,
+          variantId: asked.variantId,
+        );
+        // The cost turns with the unit, as the line's own switch does.
+        if (asked.useSecondaryUnit) line.hasSecondary ? line.toggleUnit() : line.useSecondaryUnit = true;
+        _lines.add(line);
+      }
+      _supplier = Party(id: request.otherId, type: 'supplier', name: request.otherName);
+    } catch (error) {
+      if (mounted) showError(context, error);
+    }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    rememberPristine();
   }
 
   @override
@@ -1028,6 +1075,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       if (fromAdvance > 0) 'useAdvance': jsonNumber(fromAdvance),
       'paymentMethod': ?method,
       if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
+      'supplierRequestId': ?widget.requestId,
       'status': draft ? 'draft' : 'received',
     };
     final api = ref.read(apiClientProvider);

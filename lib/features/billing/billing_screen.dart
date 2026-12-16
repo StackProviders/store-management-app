@@ -56,6 +56,7 @@ String featureName(AppLocalizations l10n, String feature) => switch (feature) {
       PlanFeature.lowStockSoon => l10n.featureLowStockSoon,
       PlanFeature.dailyReport => l10n.featureDailyReport,
       PlanFeature.reportDigests => l10n.featureReportDigests,
+      PlanFeature.supplierLogin => l10n.featureSupplierLogin,
       PlanFeature.onlineStore => l10n.featureOnlineStore,
       PlanFeature.apiKeys => l10n.featureApiKeys,
       _ => feature,

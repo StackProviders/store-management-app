@@ -111,6 +111,33 @@ class AppUser {
   }
 }
 
+/// A shop that let this person in as its supplier (NEXT_TASKS ২০): not a
+/// store they work in. They see how much of their products it has and answer
+/// what it asks for, nothing else.
+class SupplierShop {
+  const SupplierShop({required this.id, required this.name, this.logo, this.openRequests = 0, this.paused = false});
+
+  final String id;
+  final String name;
+  final String? logo;
+
+  /// Requests waiting for an answer (`GET /supplier/shops` only).
+  final int openRequests;
+
+  /// The shop shares nothing for now: its plan ended, or it closed.
+  final bool paused;
+
+  factory SupplierShop.fromJson(Json json) => SupplierShop(
+        id: json.str('id'),
+        name: json.str('name'),
+        logo: json.strOrNull('logo'),
+        openRequests: json.integer('openRequests'),
+        paused: json.boolean('paused'),
+      );
+
+  Json toJson() => {'id': id, 'name': name, 'logo': logo};
+}
+
 class StoreSummary {
   const StoreSummary({
     required this.id,

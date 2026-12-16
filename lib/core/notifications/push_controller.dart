@@ -36,8 +36,9 @@ class PushController extends Notifier<PushStatus> {
       unawaited(_open(route, storeId));
     };
 
+    // A supplier with no store of their own is told of requests too.
     ref.listen(
-      sessionProvider.select((session) => session.status),
+      sessionProvider.select((session) => session.status == SessionStatus.needsStore && session.supplierShops.isNotEmpty ? SessionStatus.ready : session.status),
       (previous, next) {
         if (next == SessionStatus.ready && previous != SessionStatus.ready) {
           unawaited(_start(askPermission: previous == null));
@@ -69,7 +70,8 @@ class PushController extends Notifier<PushStatus> {
   /// Re-read the permission after the user may have changed it in system
   /// settings (called when the app comes back to the foreground).
   Future<void> refresh() async {
-    if (ref.read(sessionProvider).status != SessionStatus.ready) return;
+    final session = ref.read(sessionProvider);
+    if (session.status != SessionStatus.ready && session.supplierShops.isEmpty) return;
     final status = await _service.refreshPermission();
     if (ref.mounted) state = status;
   }

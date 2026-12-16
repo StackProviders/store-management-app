@@ -11584,4 +11584,285 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notForASite => 'Not for a site';
+
+  @override
+  String get featureSupplierLogin => 'Login for suppliers';
+
+  @override
+  String get supplierStockTitle => 'Let them see your stock';
+
+  @override
+  String get supplierStockIntro =>
+      'They sign in to this app with their own mobile number and see only how much of their products you have. No prices, no profit, no customers.';
+
+  @override
+  String get supplierLetIn => 'Give them a login';
+
+  @override
+  String get supplierLoginNumber => 'The mobile number they sign in with';
+
+  @override
+  String get supplierLoginOn => 'Sees your stock in the app';
+
+  @override
+  String get supplierNotIn => 'Has not signed in yet';
+
+  @override
+  String supplierLooked(String when) {
+    return 'Last looked: $when';
+  }
+
+  @override
+  String get supplierNotLooked => 'Signed in, has not looked at the stock yet';
+
+  @override
+  String supplierSees(String count) {
+    return 'What they see: $count products';
+  }
+
+  @override
+  String get supplierItemsHint =>
+      'Everything you bought from them is here. Turn off what they should not see.';
+
+  @override
+  String get supplierNoItems => 'Nothing bought from them yet';
+
+  @override
+  String get supplierNoItemsHint =>
+      'What you buy from them shows up here by itself. You can also add a product.';
+
+  @override
+  String get supplierTell => 'Tell them';
+
+  @override
+  String supplierInvite(String shop, String phone, String link) {
+    return '$shop lets you see the stock of your products in the My Store app. Install it and sign in with $phone: $link';
+  }
+
+  @override
+  String get supplierChangeNumber => 'Change the number';
+
+  @override
+  String get supplierChangeNumberHint =>
+      'Whoever had the old number can no longer see your stock.';
+
+  @override
+  String get supplierStop => 'Stop showing';
+
+  @override
+  String supplierStopBody(String name) {
+    return '$name will no longer see your stock. What you asked them for stays in your list.';
+  }
+
+  @override
+  String supplierNumberInUse(String name) {
+    return '$name already signs in with this number.';
+  }
+
+  @override
+  String get askForGoods => 'Ask for goods';
+
+  @override
+  String get goodsRequests => 'Goods asked for';
+
+  @override
+  String get goodsRequestsHint =>
+      'Ask a supplier for goods in the app and see their answer';
+
+  @override
+  String get noGoodsRequests => 'Nothing asked for yet';
+
+  @override
+  String get noGoodsRequestsHint =>
+      'Open a supplier in the ledger and give them a login. Then you can ask them for goods here.';
+
+  @override
+  String get requestSent => 'No answer yet';
+
+  @override
+  String get requestAccepted => 'Will send';
+
+  @override
+  String get requestPartial => 'Will send part';
+
+  @override
+  String get requestDeclined => 'Can\'t send';
+
+  @override
+  String get requestReceived => 'Goods are in';
+
+  @override
+  String get requestsOpen => 'Going on';
+
+  @override
+  String get requestsDone => 'Finished';
+
+  @override
+  String get requestPickHint =>
+      'What is running out comes first. Say how many you want.';
+
+  @override
+  String requestReview(String name) {
+    return 'Send to $name?';
+  }
+
+  @override
+  String get requestNote => 'Note (if any)';
+
+  @override
+  String get requestNoteHint => 'Needed by Friday';
+
+  @override
+  String get requestWasSent => 'Sent to their app';
+
+  @override
+  String get requestNotSignedIn =>
+      'They have not signed in to the app yet. They will see this when they do.';
+
+  @override
+  String get requestAsked => 'Asked';
+
+  @override
+  String get requestWillSend => 'Will send';
+
+  @override
+  String requestProducts(String count) {
+    return '$count products';
+  }
+
+  @override
+  String get goodsArrived => 'Goods are in: add to stock';
+
+  @override
+  String get goodsAlreadyIn => 'Already in stock, close it';
+
+  @override
+  String get cancelRequest => 'No longer needed';
+
+  @override
+  String get cancelRequestBody =>
+      'They will be told you no longer need these goods.';
+
+  @override
+  String stockCountNow(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get shopsISupply => 'Shops you supply';
+
+  @override
+  String get asSupplier => 'As a supplier';
+
+  @override
+  String get supplierHomeHint =>
+      'See the stock of your products, and what the shops need.';
+
+  @override
+  String get newGoodsRequests => 'Waiting for your answer';
+
+  @override
+  String get noNewRequests => 'No shop is waiting for an answer';
+
+  @override
+  String get shopNotSharing => 'This shop is not showing its stock now';
+
+  @override
+  String get shopNotSharingHint =>
+      'You will see it here again when they turn it back on.';
+
+  @override
+  String get shopNoItems => 'This shop has none of your products yet';
+
+  @override
+  String get onlyRunningOut => 'Running out';
+
+  @override
+  String get nothingRunningOut => 'Nothing is running out';
+
+  @override
+  String leaveShopTitle(String shop) {
+    return 'Stop supplying $shop here?';
+  }
+
+  @override
+  String get leaveShopBody =>
+      'You will not see this shop any more. They can add you again.';
+
+  @override
+  String get leaveShop => 'Remove this shop';
+
+  @override
+  String shopAsked(String shop) {
+    return '$shop needs';
+  }
+
+  @override
+  String get howManyWillYouSend => 'How many will you send?';
+
+  @override
+  String get sendAllOfIt => 'Will send all';
+
+  @override
+  String get sendThisMuch => 'Will send this much';
+
+  @override
+  String get cannotSend => 'Can\'t send';
+
+  @override
+  String get cannotSendTitle => 'Tell them you can\'t send it?';
+
+  @override
+  String get answerNote => 'A word to the shop (if any)';
+
+  @override
+  String get answerNoteHint => 'Will reach you tomorrow morning';
+
+  @override
+  String get answerSent => 'The shop has been told';
+
+  @override
+  String get changeAnswer => 'Change the answer';
+
+  @override
+  String get yourAnswer => 'Your answer';
+
+  @override
+  String get youWillSend => 'You will send';
+
+  @override
+  String get youWillSendPart => 'You will send part';
+
+  @override
+  String get youCannotSend => 'You can\'t send';
+
+  @override
+  String get shopGotGoods => 'The shop got the goods';
+
+  @override
+  String get shopCalledOff => 'The shop no longer needs it';
+
+  @override
+  String get openYourShop => 'Keep your own shop here too';
+
+  @override
+  String get showOlder => 'Show older';
+
+  @override
+  String get noProductFound => 'No product matches';
+
+  @override
+  String get suppliedShops => 'Shops';
+
+  @override
+  String get addAnotherProduct => 'Add another product';
+
+  @override
+  String get yourNote => 'Your note';
+
+  @override
+  String get sendRequest => 'Send';
+
+  @override
+  String get requestNotOpen => 'This request is finished already.';
 }

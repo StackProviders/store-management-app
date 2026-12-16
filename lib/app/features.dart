@@ -105,6 +105,8 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
     ],
     if (store.can('purchase', 'read')) ...[
       AppFeature(l10n.tilePurchase, l10n.featPurchase, AppIcons.purchase, FeatureGroup.items, '/purchases', words: 'purchase buy kena mohajon ক্রয় কেনা মহাজন'),
+      if (store.has(PlanFeature.supplierLogin))
+        AppFeature(l10n.goodsRequests, l10n.goodsRequestsHint, AppIcons.basket, FeatureGroup.items, '/supplier-requests', words: 'supplier dealer login order request mohajon মহাজন ডিলার সাপ্লায়ার লগইন মাল চাই অর্ডার'),
       AppFeature(l10n.purchaseReturns, l10n.featPurchaseReturns, AppIcons.returnIn, FeatureGroup.items, '/purchase-returns', words: 'return supplier'),
     ],
     if (store.inGroup && store.can('items', 'read')) AppFeature(l10n.transfers, l10n.featTransfers, AppIcons.transport, FeatureGroup.items, '/transfers', words: 'transfer branch শাখা'),
