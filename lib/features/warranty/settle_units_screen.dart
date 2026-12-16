@@ -203,6 +203,9 @@ class _Answer {
   }
 }
 
+/// How many units the server writes down in one go.
+const _mostAtOnce = 50;
+
 class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
   final _answers = <String, _Answer>{};
   final _memo = TextEditingController();
@@ -223,13 +226,22 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
         final chosen = widget.onBill?.where((arrived) => arrived.key == unit.key).firstOrNull;
         if (chosen != null) return _Answer.of(chosen);
         // One unit at the supplier: that is the one this is about.
-        return _Answer()..on = unit.key == widget.unitId;
+        return _Answer()
+          ..on = widget.unitId != null &&
+              (unit.key == widget.unitId || unit.lines.any((line) => line.strOrNull('purchaseReturnId') == widget.unitId));
       });
 
   /// The units the page is about: this supplier's, or those of whoever has the
   /// one it was opened on.
   List<_Unit> _unitsOf(List<Json> rows) {
-    final opened = rows.where((row) => unitKeyOf(row) == widget.unitId).firstOrNull;
+    final unitId = widget.unitId;
+    // By its claim or its return: a role that does not see claims has no claim
+    // on its rows.
+    final opened = unitId == null
+        ? null
+        : rows.where((row) => row.strOrNull('claimId') == unitId || row.strOrNull('purchaseReturnId') == unitId).firstOrNull;
+    // Settled meanwhile, or not this role's to see: never somebody else's units.
+    if (widget.supplierId == null && unitId != null && opened == null) return const [];
     final units = <String, _Unit>{};
     for (final row in rows) {
       if (!row.boolean('canSettle')) continue;
@@ -269,6 +281,10 @@ class _SettleUnitsScreenState extends ConsumerState<SettleUnitsScreen> {
 
   Future<void> _save(List<_Unit> ticked) async {
     final l10n = context.l10n;
+    if (ticked.length > _mostAtOnce) {
+      showInfo(context, l10n.atMostAtOnce(formatNumber(_mostAtOnce)));
+      return;
+    }
     setState(() {
       for (final unit in ticked) {
         final answer = _answerOf(unit);

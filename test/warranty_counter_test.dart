@@ -178,6 +178,54 @@ void main() {
       expect(find.text('start'), findsOneWidget);
     });
 
+    testWidgets('a serial past the ones the server listed is the server\'s to judge', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      final many = [for (var i = 0; i < 100; i++) 'SN-${1000 + i}'];
+      final overrides = await baseOverrides(_server(_answer([_unit(available: 150, serials: many)]), posted));
+      await _pump(tester, overrides);
+      await tester.tap(find.text('Replace it'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldWithLabel('Serial of the new one'), 'SN-1149');
+      await tester.tap(find.widgetWithText(FilledButton, 'Replace it'));
+      await tester.pumpAndSettle();
+      expect(posted.single['action'], {'type': 'replace', 'replacementSerialNo': 'SN-1149'});
+    });
+
+    testWidgets('typing lists what it finds; a whole code opens it, and Back returns to the search', (tester) async {
+      final overrides = await baseOverrides(_server(_answer([_unit()]), []));
+      await _pump(tester, overrides, location: '/warranty/claims/new');
+      await tester.enterText(find.byType(TextField), 'SN');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.text('What will you do?'), findsNothing);
+      expect(find.textContaining('Archer C6'), findsOneWidget);
+
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.text('Under warranty'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('start'), findsNothing);
+    });
+
+    testWidgets('a look-up that could not be made can be made again', (tester) async {
+      var offline = true;
+      final overrides = await baseOverrides({
+        ..._server(_answer([_unit()]), []),
+        '/warranty/claims/eligibility': (options) {
+          if (offline) throw DioException.connectionError(requestOptions: options, reason: 'offline');
+          return _answer([_unit()]);
+        },
+      });
+      await _pump(tester, overrides, location: '/warranty/claims/new?line=line-1');
+      expect(find.text('Under warranty'), findsNothing);
+      offline = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Under warranty'), findsOneWidget);
+    });
+
     testWidgets('an item without serials is still confirmed, because stock moves', (tester) async {
       final posted = <Map<String, Object?>>[];
       final overrides = await baseOverrides(_server(_answer([_unit(serial: '', serials: const [])]), posted));

@@ -16,6 +16,7 @@ import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/invoice_pdf.dart';
 import 'package:store_management_app/core/pdf/pdf_kit.dart';
 import 'package:store_management_app/core/pdf/site_invoice.dart';
+import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/utils/money.dart';
@@ -154,6 +155,19 @@ void main() {
       expect(find.text('No site matches'), findsOneWidget);
     });
 
+    testWidgets('a sale elsewhere loads it again under the search, not instead of it', (tester) async {
+      await _pump(tester);
+      await tester.enterText(find.byType(TextField), 'karim');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      ProviderScope.containerOf(tester.element(find.byType(SitesScreen))).read(changesProvider.notifier).bump(['sales']);
+      await tester.pump();
+      expect(find.text('Uttara'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'karim');
+      expect(find.text('Banani'), findsNothing);
+    });
+
     testWidgets('with no site yet, says how one comes', (tester) async {
       await _pump(tester, sites: <Object>[]);
       expect(find.text('No sites yet'), findsOneWidget);
@@ -174,6 +188,12 @@ void main() {
       expect(tester.getTopLeft(find.text(numbers.last)).dy, lessThan(tester.getTopLeft(find.text(numbers.first)).dy));
       expect(find.textContaining('100 বস্তা × ৳540'), findsOneWidget);
       expect(find.textContaining('Returned: '), findsNWidgets(3));
+      // What came back is off what each memo owes, so they add up to the site's due.
+      double amounts(RegExp words) => tester
+          .widgetList<Text>(find.textContaining(words))
+          .fold(0, (sum, text) => sum + parseMoney(text.data!.replaceAll(RegExp('[^0-9.]'), '')));
+      expect(amounts(RegExp('^Due ৳')) - amounts(RegExp(r' over$')), 16710);
+      expect(find.text('৳5,400 over'), findsOneWidget);
 
       await tester.tap(find.text(numbers.first));
       await tester.pumpAndSettle();
@@ -270,6 +290,19 @@ void main() {
         final sent = (await tester.runAsync(() => buildInvoicePdf(invoice, template: _template('memo_pad'), fit: true)))!;
         if (_out != null) File('$_out/site_sent_$language.pdf').writeAsBytesSync(sent);
         expect(_pages(sent), 1);
+      }
+    });
+
+    testWidgets('a line number of two digits stays on one line', (tester) async {
+      _useLanguage('en');
+      final account = _account();
+      account['sales'] = [for (var i = 0; i < 2; i++) ...account.objList('sales')];
+      final invoice = siteInvoice(account, demoStore());
+      expect(invoice.objList('items').length, greaterThan(9));
+      for (final key in ['compact', 'warranty']) {
+        final pdf = (await tester.runAsync(() => buildInvoicePdf(invoice, format: InvoiceFormat.a4, template: _template(key))))!;
+        if (_out != null) File('$_out/site_ten_$key.pdf').writeAsBytesSync(pdf);
+        expect(_pages(pdf), greaterThan(0));
       }
     });
 

@@ -784,6 +784,10 @@ class _Blocks {
           pw.Padding(padding: pw.EdgeInsets.only(top: 1.2 * t.k), child: kit.text(note, size: t.micro, color: t.muted)),
       ]);
 
+  /// Room for the line numbers: a memo of ten lines or more needs a wider
+  /// column, or "10" breaks into 1 over 0.
+  double get _numberWidth => (v.lines.length > 99 ? 28 : v.lines.length > 9 ? 22 : 16) * t.k;
+
   List<pw.Widget> items(MemoBlock block) => [
         switch (block.style) {
           'warranty' => _itemsWarranty(),
@@ -850,7 +854,7 @@ class _Blocks {
           horizontalInside: const pw.BorderSide(color: PdfInk.line, width: 0.6),
         ),
         columnWidths: {
-          0: pw.FixedColumnWidth(16 * t.k),
+          0: pw.FixedColumnWidth(_numberWidth),
           1: const pw.FlexColumnWidth(),
           2: pw.FixedColumnWidth(70 * t.k),
           3: pw.FixedColumnWidth(38 * t.k),
@@ -897,7 +901,7 @@ class _Blocks {
           horizontalInside: const pw.BorderSide(color: PdfInk.line, width: 0.6),
         ),
         columnWidths: {
-          0: pw.FixedColumnWidth(16 * t.k),
+          0: pw.FixedColumnWidth(_numberWidth),
           1: const pw.FlexColumnWidth(),
           2: pw.FixedColumnWidth(38 * t.k),
           3: pw.FixedColumnWidth(52 * t.k),

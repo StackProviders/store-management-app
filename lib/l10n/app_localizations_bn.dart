@@ -11319,4 +11319,18 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get stockValueAtCostHint => 'স্টকে থাকা মালের কেনা দাম';
+
+  @override
+  String atMostAtOnce(String count) {
+    return 'একবারে সর্বোচ্চ $countটি। আগে এগুলো লিখুন, তারপর বাকিগুলো।';
+  }
+
+  @override
+  String get forAnotherNoMoney =>
+      'বদলি পাওয়ার জন্য। মহাজনের হিসাবে কোনো টাকা বদলাবে না।';
+
+  @override
+  String siteMemoOver(String amount) {
+    return '$amount বেশি জমা';
+  }
 }

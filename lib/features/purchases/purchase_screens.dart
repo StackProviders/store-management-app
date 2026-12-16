@@ -733,7 +733,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         content: Text(context.l10n.owedAgain),
         action: SnackBarAction(
           label: context.l10n.undo,
-          onPressed: () => setState(() => _warrantyLines.insert(index.clamp(0, _warrantyLines.length), line)),
+          // The message outlives the form.
+          onPressed: () {
+            if (mounted) setState(() => _warrantyLines.insert(index.clamp(0, _warrantyLines.length), line));
+          },
         ),
       ));
   }
@@ -795,7 +798,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(context.l10n.removedItem(line.item.name)),
-        action: SnackBarAction(label: context.l10n.undo, onPressed: () => setState(() => _lines.insert(index.clamp(0, _lines.length), line))),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          onPressed: () {
+            if (mounted) setState(() => _lines.insert(index.clamp(0, _lines.length), line));
+          },
+        ),
       ));
   }
 
@@ -998,6 +1006,9 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             if (l.paddy != null) 'paddy': l.paddy!.toJson(),
             if (l.batchController.text.trim().isNotEmpty) 'batchNo': l.batchController.text.trim(),
             if (l.expiry != null) 'expiryDate': l.expiry!.toIso8601String().substring(0, 10),
+            // Said, not left out: without a word the server has to guess which
+            // line a supplier's free unit became.
+            if (_isEdit) ...{'warrantyReturnId': null, 'warrantyClaimId': null},
           },
         // Sent back as they came, so the server knows them again.
         for (final l in _warrantyLines)

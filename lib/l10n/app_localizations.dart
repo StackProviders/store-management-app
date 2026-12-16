@@ -19171,6 +19171,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the goods in stock cost you'**
   String get stockValueAtCostHint;
+
+  /// No description provided for @atMostAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {count} at a time. Write these down first, then the rest.'**
+  String atMostAtOnce(String count);
+
+  /// No description provided for @forAnotherNoMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'For another unit. The supplier\'s account does not change.'**
+  String get forAnotherNoMoney;
+
+  /// No description provided for @siteMemoOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String siteMemoOver(String amount);
 }
 
 class _AppLocalizationsDelegate

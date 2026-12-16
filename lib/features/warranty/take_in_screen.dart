@@ -60,15 +60,22 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
   /// Only the last search's answer counts: they can arrive out of order.
   int _asked = 0;
 
+  /// The page was opened on this one unit, so Back leaves it. One found here
+  /// goes back to the search.
+  bool _openedOnIt = false;
+
+  /// Asks the same again, after it could not be asked.
+  VoidCallback? _again;
+
   bool get _fromInvoice => widget.saleId != null || widget.saleItemId != null;
 
   @override
   void initState() {
     super.initState();
     if (_fromInvoice) {
-      _lookup({'saleId': ?widget.saleId, 'saleItemId': ?widget.saleItemId});
+      _lookup({'saleId': ?widget.saleId, 'saleItemId': ?widget.saleItemId}, open: true, first: true);
     } else if (_query.text.trim().length >= 2) {
-      _lookup({'q': _query.text.trim()});
+      _lookup({'q': _query.text.trim()}, open: true, first: true);
     }
   }
 
@@ -78,26 +85,30 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
     super.dispose();
   }
 
-  void _search(String text) {
+  /// [open]: go straight to the unit when it is the only one found, for a code
+  /// that was scanned or entered whole. Not while someone is still typing.
+  void _search(String text, {bool open = false}) {
     final q = text.trim();
     if (q.length < 2) {
       _asked++;
       setState(() {
         _units = null;
         _notice = null;
+        _again = null;
         _searching = false;
       });
       return;
     }
-    _lookup({'q': q});
+    _lookup({'q': q}, open: open);
   }
 
-  Future<void> _lookup(Map<String, String> query) async {
+  Future<void> _lookup(Map<String, String> query, {bool open = false, bool first = false}) async {
     final asked = ++_asked;
     if (mounted) {
       setState(() {
         _searching = true;
         _notice = null;
+        _again = null;
         _selected = null;
       });
     }
@@ -115,13 +126,17 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
                 ? context.l10n.unitNotFound
                 : null;
         // One answer is the answer.
-        if (units.length == 1) _selected = units.first;
+        if (open && units.length == 1) {
+          _selected = units.first;
+          _openedOnIt = first;
+        }
       });
     } catch (error) {
       if (!mounted || asked != _asked) return;
       setState(() {
         _units = null;
         _notice = errorMessage(error);
+        _again = () => _lookup(query, open: open, first: first);
       });
     } finally {
       if (mounted && asked == _asked) setState(() => _searching = false);
@@ -132,7 +147,7 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
     final code = await scanOnce(context, title: context.l10n.scanSerialImei);
     if (code == null || !mounted) return;
     _query.text = code;
-    await _lookup({'q': code.trim()});
+    await _lookup({'q': code.trim()}, open: true);
   }
 
   @override
@@ -145,7 +160,7 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
         unit: selected,
         canOverride: _canOverride,
         onDone: (claimId, move) => setState(() => _done = (claimId: claimId, move: move)),
-        onBack: (units?.length ?? 0) > 1 ? () => setState(() => _selected = null) : null,
+        onBack: _openedOnIt ? null : () => setState(() => _selected = null),
       );
     }
     return Scaffold(
@@ -159,7 +174,7 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
               hint: context.l10n.claimLookupHint,
               autofocus: _query.text.isEmpty,
               onChanged: _search,
-              onSubmitted: _search,
+              onSubmitted: (text) => _search(text, open: true),
               trailing: IconButton(tooltip: context.l10n.scan, icon: const Icon(AppIcons.scan), onPressed: _scan),
             ),
             const SizedBox(height: Insets.md),
@@ -168,12 +183,21 @@ class _TakeInScreenState extends ConsumerState<TakeInScreen> {
           if (_notice != null && !_searching)
             Padding(
               padding: const EdgeInsets.all(Insets.lg),
-              child: Text(_notice!, textAlign: TextAlign.center, style: TextStyle(color: context.colors.error)),
+              child: Column(children: [
+                Text(_notice!, textAlign: TextAlign.center, style: TextStyle(color: context.colors.error)),
+                if (_again != null) TextButton(onPressed: _again, child: Text(context.l10n.retry)),
+              ]),
             ),
           if (units != null && units.isNotEmpty) ...[
             SectionLabel(context.l10n.selectTheUnit, padding: const EdgeInsets.fromLTRB(0, Insets.xs, 0, Insets.sm)),
             // What can be claimed first, what was sold without a warranty last.
-            for (final unit in [...units]..sortByKey(_rank)) _UnitCard(unit: unit, onTap: () => setState(() => _selected = unit)),
+            for (final unit in [...units]..sortByKey(_rank)) _UnitCard(
+                unit: unit,
+                onTap: () => setState(() {
+                  _selected = unit;
+                  _openedOnIt = false;
+                }),
+              ),
           ],
         ],
       ),
@@ -820,6 +844,11 @@ class _ReplaceSheetState extends State<_ReplaceSheet> {
 
   bool get _tracked => widget.give.serials.isNotEmpty;
 
+  /// The server sends the first hundred or so of a product's serials. With
+  /// that many here there may be more, and one not among them is the server's
+  /// to judge.
+  bool get _knowsAll => widget.give.serials.length < 100;
+
   @override
   void dispose() {
     _serial.dispose();
@@ -838,15 +867,16 @@ class _ReplaceSheetState extends State<_ReplaceSheet> {
     if (code == null || !mounted) return;
     setState(() {
       _serial.text = code.trim();
-      _error = _chosen == null ? context.l10n.serialNotInStock(code.trim()) : null;
+      _error = _chosen == null && _knowsAll ? context.l10n.serialNotInStock(code.trim()) : null;
     });
   }
 
   void _confirm() {
     final l10n = context.l10n;
-    final serial = _chosen;
+    final typed = _serial.text.trim();
+    final serial = _chosen ?? (_knowsAll || typed.isEmpty ? null : typed);
     if (_tracked && serial == null) {
-      setState(() => _error = _serial.text.trim().isEmpty ? l10n.newSerialNeeded : l10n.serialNotInStock(_serial.text.trim()));
+      setState(() => _error = typed.isEmpty ? l10n.newSerialNeeded : l10n.serialNotInStock(typed));
       return;
     }
     final charge = chargeBody(parseMoney(_extra.text), _method, l10n.extraMemoLine(widget.give.name));

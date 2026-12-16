@@ -44,7 +44,7 @@ class _SitesScreenState extends ConsumerState<SitesScreen> {
     Future<void> reload() => ref.refresh(sitesProvider.future);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sites)),
-      body: AsyncValueView<List<Json>>(
+      body: _Kept<List<Json>>(
         value: ref.watch(sitesProvider),
         onRetry: reload,
         data: (sites) {
@@ -100,6 +100,21 @@ class _SitesScreenState extends ConsumerState<SitesScreen> {
   }
 }
 
+/// [AsyncValueView] that keeps what is on screen while a change elsewhere
+/// loads it again, with the search and the place the reader is at.
+class _Kept<T extends Object> extends StatelessWidget {
+  const _Kept({required this.value, required this.onRetry, required this.data});
+  final AsyncValue<T> value;
+  final VoidCallback onRetry;
+  final Widget Function(T data) data;
+
+  @override
+  Widget build(BuildContext context) => switch (value.value) {
+        final known? => data(known),
+        null => AsyncValueView<T>(value: value, onRetry: onRetry, data: data),
+      };
+}
+
 class _SiteRow extends StatelessWidget {
   const _SiteRow({super.key, required this.site});
   final Json site;
@@ -136,6 +151,7 @@ class _DueText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         due > 0 ? context.l10n.dueAmount(formatMoney(due)) : context.l10n.statusPaid,
+        textAlign: TextAlign.end,
         style: TextStyle(fontWeight: FontWeight.w700, color: due > 0 ? context.status.danger : context.status.success),
       );
 }
@@ -204,7 +220,7 @@ class _SiteStatementScreenState extends ConsumerState<SiteStatementScreen> with 
           const SizedBox(width: Insets.sm),
         ],
       ),
-      body: AsyncValueView<Json>(
+      body: _Kept<Json>(
         value: value,
         onRetry: () => ref.invalidate(siteStatementProvider(_scope)),
         data: (data) {
@@ -348,7 +364,10 @@ class _MemoCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final opens = ref.watch(storeProvider)?.can('sales', 'read') ?? false;
-    final due = roundMoney(sale.money('total') - sale.money('received'));
+    // What came back is listed on it, so it is off what it owes here: the
+    // memos then add up to the site's own due.
+    final back = sale.objList('returns').fold<Money>(0, (sum, row) => roundMoney(sum + row.money('amount') - row.money('cashBack')));
+    final left = roundMoney(sale.money('total') - sale.money('received') - back);
     return AppCard(
       onTap: opens ? () => context.push('/sales/${sale.str('id')}') : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -360,10 +379,19 @@ class _MemoCard extends ConsumerWidget {
             ]),
           ),
           const SizedBox(width: Insets.md),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            MoneyText(sale.money('total'), style: context.text.titleSmall, weight: FontWeight.w800),
-            _DueText(due: due),
-          ]),
+          Flexible(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              MoneyText(sale.money('total'), style: context.text.titleSmall, weight: FontWeight.w800),
+              if (left < 0)
+                Text(
+                  l10n.siteMemoOver(formatMoney(-left)),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: context.status.success),
+                )
+              else
+                _DueText(due: left),
+            ]),
+          ),
         ]),
         Divider(height: Insets.lg, color: context.palette.hairline),
         for (final line in sale.objList('lines'))

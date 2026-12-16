@@ -6274,5 +6274,10 @@
   "@wontBeSentSince": {"placeholders": {"date": {"type": "String"}}},
   "putBackToSend": "Put back on the list to send",
   "stockValueTotal": "Total stock value",
-  "stockValueAtCostHint": "What the goods in stock cost you"
+  "stockValueAtCostHint": "What the goods in stock cost you",
+  "atMostAtOnce": "At most {count} at a time. Write these down first, then the rest.",
+  "@atMostAtOnce": {"placeholders": {"count": {"type": "String"}}},
+  "forAnotherNoMoney": "For another unit. The supplier's account does not change.",
+  "siteMemoOver": "{amount} over",
+  "@siteMemoOver": {"placeholders": {"amount": {"type": "String"}}}
 }

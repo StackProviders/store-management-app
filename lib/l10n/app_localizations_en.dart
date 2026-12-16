@@ -11558,4 +11558,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockValueAtCostHint => 'What the goods in stock cost you';
+
+  @override
+  String atMostAtOnce(String count) {
+    return 'At most $count at a time. Write these down first, then the rest.';
+  }
+
+  @override
+  String get forAnotherNoMoney =>
+      'For another unit. The supplier\'s account does not change.';
+
+  @override
+  String siteMemoOver(String amount) {
+    return '$amount over';
+  }
 }

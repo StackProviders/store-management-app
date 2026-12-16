@@ -192,7 +192,13 @@ class _ToSendPileState extends ConsumerState<ToSendPile> {
           button: maySend
               ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   FilledButton.icon(
-                    onPressed: going.isEmpty ? null : () => sendUnitsSheet(context, ref, going, to: to),
+                    onPressed: going.isEmpty
+                        ? null
+                        : () async {
+                            final sent = await sendUnitsSheet(context, ref, going, to: to);
+                            // Chosen for this lot, not for the next one.
+                            if (sent && mounted) setState(() => _instead.remove(pile.supplier?.id));
+                          },
                     icon: const Icon(AppIcons.purchase, size: 18),
                     label: Text(going.length > 1 ? l10n.sendCountTogether(formatQuantity(count)) : l10n.sendToSupplier),
                   ),
@@ -446,8 +452,9 @@ Future<void> keepUnits(BuildContext context, WidgetRef ref, List<String> claimId
 
 /// Send [units] to a supplier in one go, then offer the list that travels with
 /// them. A unit is a row of the register or a claim. [to] is who the shop
-/// bought them from, when that is known; it can be changed here.
-Future<void> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> units, {SupplierRef? to}) async {
+/// bought them from, when that is known; it can be changed here. Returns
+/// whether they went.
+Future<bool> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> units, {SupplierRef? to}) async {
   final l10n = context.l10n;
   Future<SupplierRef?> pick(BuildContext from) async {
     final party = await pickParty(from, type: 'supplier', title: l10n.pickSupplier);
@@ -455,7 +462,7 @@ Future<void> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> unit
   }
 
   final first = to ?? await pick(context);
-  if (first == null || !context.mounted) return;
+  if (first == null || !context.mounted) return false;
   var supplier = first;
   final slip = TextEditingController();
   DateTime? expected;
@@ -503,7 +510,7 @@ Future<void> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> unit
       ),
     ),
   );
-  if (confirmed != true || !context.mounted) return;
+  if (confirmed != true || !context.mounted) return false;
 
   final ids = [for (final unit in units) unit.strOrNull('claimId') ?? unit.str('id')];
   final slipNo = slip.text.trim();
@@ -521,7 +528,7 @@ Future<void> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> unit
     }
   });
   if (sent > 0) ref.notifyChanged(claimChanges);
-  if (!ok || !context.mounted) return;
+  if (!ok || !context.mounted) return ok;
   await showUnitsList(
     context,
     title: l10n.sentCountTo(formatQuantity(_unitsIn(units)), supplier.name ?? l10n.supplier),
@@ -530,6 +537,7 @@ Future<void> sendUnitsSheet(BuildContext context, WidgetRef ref, List<Json> unit
     supplier: supplier,
     slipNo: slipNo,
   );
+  return true;
 }
 
 /// The list of goods on its way out: WhatsApp, print or share.

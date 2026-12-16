@@ -3309,5 +3309,8 @@
   "wontBeSentSince": "মহাজনকে পাঠানো হবে না। লেখা হয়েছে {date}।",
   "putBackToSend": "পাঠানোর তালিকায় ফেরান",
   "stockValueTotal": "মোট স্টক ভ্যালু",
-  "stockValueAtCostHint": "স্টকে থাকা মালের কেনা দাম"
+  "stockValueAtCostHint": "স্টকে থাকা মালের কেনা দাম",
+  "atMostAtOnce": "একবারে সর্বোচ্চ {count}টি। আগে এগুলো লিখুন, তারপর বাকিগুলো।",
+  "forAnotherNoMoney": "বদলি পাওয়ার জন্য। মহাজনের হিসাবে কোনো টাকা বদলাবে না।",
+  "siteMemoOver": "{amount} বেশি জমা"
 }

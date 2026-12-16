@@ -216,6 +216,32 @@ void main() {
       expect(find.text('Will not send'), findsNothing);
     });
 
+    testWidgets('another supplier is for the lot it was chosen for', (tester) async {
+      // Two lots nobody knows the supplier of, one after the other.
+      var pending = [_inShop('1', supplier: null)];
+      await _pump(tester, {
+        ..._server(),
+        '/warranty/stock': (options) => page(options.queryParameters['status'] == 'pending' ? pending : const []),
+        '/warranty/stock/summary': (_) => {'data': {'pending': 1, 'sent': 0, 'overdue': 0}},
+        '/parties': (_) => page([
+              {'id': 'p1', 'name': 'Star Traders', 'type': 'supplier'},
+            ]),
+      }, location: '/warranty?pile=toSend');
+      await tester.tap(find.text('Pick the supplier').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Star Traders').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Supplier not known'), findsNothing);
+      pending = [_inShop('2', supplier: null)];
+      await tester.tap(find.text('Send to supplier').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Send to supplier').last);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.text('Print'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Supplier not known'), findsOneWidget);
+    });
+
     testWidgets('nothing ticked, nothing to send', (tester) async {
       await _pump(tester, _server(pending: [_inShop('1')]), location: '/warranty?pile=toSend');
       await tester.tap(find.byType(Checkbox));
