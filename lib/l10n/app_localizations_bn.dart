@@ -11333,4 +11333,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String siteMemoOver(String amount) {
     return '$amount বেশি জমা';
   }
+
+  @override
+  String get siteNotChosen => 'সাইট বাছা হয়নি';
+
+  @override
+  String get pickSite => 'সাইট বাছুন';
+
+  @override
+  String get changeSite => 'বদলান';
+
+  @override
+  String get notForASite => 'কোনো সাইটের না';
 }

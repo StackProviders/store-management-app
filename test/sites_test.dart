@@ -20,6 +20,7 @@ import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/json.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/features/sales/sale_detail_screen.dart';
 import 'package:store_management_app/features/sales/sites_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
@@ -247,6 +248,146 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('a memo\'s site', () {
+    Json memo({Object? site = const {'id': 's1', 'name': 'Mirpur 10'}, bool says = true, String status = 'completed', String? partyId = 'p1', String partyName = 'Karim Builders'}) => {
+          'id': 'sa1',
+          'invoiceNumber': 'INV-A-7',
+          'invoiceDate': '2026-12-10T06:00:00.000Z',
+          'partyId': partyId,
+          'partyName': partyName,
+          'total': 5400,
+          'receivedAmount': 5400,
+          'due': 0,
+          'status': status,
+          'paymentStatus': 'paid',
+          'paymentMethod': 'cash',
+          'items': [
+            {'id': 'l1', 'itemId': 'i1', 'itemName': 'Cement', 'quantity': 10, 'price': 540, 'total': 5400},
+          ],
+          if (says) 'site': site,
+        };
+
+    Future<List<Object?>> open(WidgetTester tester, Json sale, {Object? sites, String role = 'owner', Size size = const Size(412, 1600), double textScale = 1, Locale? locale}) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final sent = <Object?>[];
+      final router = GoRouter(
+        initialLocation: '/sale',
+        routes: [
+          GoRoute(path: '/sale', builder: (_, _) => const SaleDetailScreen(id: 'sa1')),
+          GoRoute(path: '/sites/:id', builder: (_, s) => Scaffold(body: Text('site ${s.pathParameters['id']}'))),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: (await baseOverrides({
+            '/sales/sa1': (_) => {'data': sale},
+            '/modules/installments': (_) => {'data': {'plans': <Object>[]}},
+            '/modules/sites': (options) {
+              if (options.method == 'POST') {
+                sent.add(options.data);
+                return {'data': {'site': {'id': 's9', 'name': 'Savar'}}};
+              }
+              return {'data': {'sites': sites ?? _sites.take(2).toList()}};
+            },
+            '/modules/sales/sa1/site': (options) {
+              sent.add(options.data);
+              return {'data': options.data as Object};
+            },
+          }, store: demoStore(role: role)))
+              .cast(),
+          child: MaterialApp.router(
+            theme: buildTheme(Brightness.light),
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              setCurrentL10n(context.l10n);
+              return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: child!);
+            },
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return sent;
+    }
+
+    testWidgets('is shown, opens, and is changed to another or to none', (tester) async {
+      final sent = await open(tester, memo());
+      expect(find.text('Mirpur 10'), findsOneWidget);
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Uttara'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not for a site'));
+      await tester.pumpAndSettle();
+      expect(sent, [{'siteId': 's2'}, {'siteId': null}]);
+
+      // The one it already has: nothing to save.
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mirpur 10').last);
+      await tester.pumpAndSettle();
+      expect(sent, hasLength(2));
+
+      await tester.tap(find.text('Mirpur 10'));
+      await tester.pumpAndSettle();
+      expect(find.text('site s1'), findsOneWidget);
+    });
+
+    testWidgets('forgotten at the till: chosen now, or made when the customer has none', (tester) async {
+      var sent = await open(tester, memo(site: null));
+      expect(find.text('No site chosen'), findsOneWidget);
+      await tester.tap(find.text('Choose site'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not for a site'), findsNothing);
+      await tester.tap(find.text('Uttara'));
+      await tester.pumpAndSettle();
+      expect(sent, [{'siteId': 's2'}]);
+
+      sent = await open(tester, memo(site: null), sites: <Object>[]);
+      await tester.tap(find.text('Choose site'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Savar');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(sent.last, {'siteId': 's9'});
+    });
+
+    testWidgets('is not asked where there is none to have', (tester) async {
+      for (final sale in [
+        memo(site: null, says: false),
+        memo(site: null, partyId: null),
+        memo(site: null, partyName: 'Cash Sale'),
+        memo(site: null, status: 'draft'),
+        memo(status: 'cancelled'),
+      ]) {
+        await open(tester, sale);
+        expect(find.text('INV-A-7'), findsWidgets);
+        expect(find.text('No site chosen'), findsNothing);
+        expect(find.text('Mirpur 10'), findsNothing);
+      }
+      // A role that only looks sees which, and cannot change it.
+      await open(tester, memo(), role: 'viewer');
+      expect(find.text('Mirpur 10'), findsOneWidget);
+      expect(find.text('Change'), findsNothing);
+      await open(tester, memo(site: null), role: 'viewer');
+      expect(find.text('No site chosen'), findsNothing);
+    });
+
+    testWidgets('fits a small phone at large text', (tester) async {
+      await open(tester, memo(site: {'id': 's1', 'name': 'মিরপুর ১০, ব্লক-সি বাড়ি ৪, রোড ৭'}), size: const Size(320, 2400), textScale: 1.6, locale: const Locale('bn'));
+      expect(tester.takeException(), isNull);
+      expect(find.text('বদলান'), findsOneWidget);
+    });
   });
 
   group('the one memo', () {

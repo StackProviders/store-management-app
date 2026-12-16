@@ -21,7 +21,7 @@ import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../printer/printer_screens.dart' show printOnBluetooth, printQuietly, sendPdfOnWhatsApp;
 import 'cancel_sale.dart';
 import 'installments.dart' show InstallmentCards, startInstallments;
-import 'sale_modules.dart' show deliveryChallan, isChargeLine;
+import 'sale_modules.dart' show MemoSiteCard, deliveryChallan, isChargeLine;
 
 final saleDetailProvider = FutureProvider.autoDispose.family<Sale, String>((ref, id) async {
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['payments'] ?? 0) + (c['returns'] ?? 0)));
@@ -451,6 +451,7 @@ class _SaleBody extends ConsumerWidget {
             ),
           ),
         ),
+        MemoSiteCard(sale: sale),
         const SizedBox(height: Insets.md),
         SectionCard(
           title: l10n.itemCount(sale.lines.length),

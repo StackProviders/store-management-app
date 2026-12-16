@@ -396,6 +396,93 @@ class SitePicker extends ConsumerWidget {
   }
 }
 
+/// Which of the customer's sites a memo was for, on the memo's own page, where
+/// a cashier who forgot it at the till puts it right. It moves the memo from
+/// one site's account to the other; the memo itself stays as it is.
+class MemoSiteCard extends ConsumerWidget {
+  const MemoSiteCard({super.key, required this.sale});
+  final Sale sale;
+
+  /// What [pickOption] returns for the rows that are not a site.
+  static const _none = '';
+  static const _new = '+';
+
+  Future<void> _choose(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final partyId = sale.partyId!;
+    final sites = await runWithProgress<List<Json>>(context, () => ref.read(partySitesProvider(partyId).future));
+    if (sites == null || !context.mounted) return;
+    final canAdd = ref.read(storeProvider)?.can('parties', 'update') ?? false;
+    final names = {for (final site in sites) site.str('id'): site.str('name')};
+    // With no site to choose, the only thing to do is to add one.
+    final picked = names.isEmpty && canAdd
+        ? _new
+        : await pickOption<String>(
+            context,
+            title: l10n.pickSite,
+            options: [...names.keys, if (canAdd) _new, if (sale.siteId != null) _none],
+            selected: sale.siteId,
+            label: (id) => switch (id) {
+              _new => l10n.newSite,
+              _none => l10n.notForASite,
+              _ => names[id]!,
+            },
+            icon: (id) => switch (id) {
+              _new => AppIcons.add,
+              _none => AppIcons.close,
+              _ => AppIcons.place,
+            },
+          );
+    if (picked == null || !context.mounted) return;
+    final siteId = switch (picked) {
+      _new => await addSite(context, ref, partyId),
+      _none => null,
+      _ => picked,
+    };
+    if ((picked == _new && siteId == null) || siteId == sale.siteId || !context.mounted) return;
+    final ok = await runTask(
+      context,
+      () => ref.read(apiClientProvider).patch('/modules/sales/${sale.id}/site', body: {'siteId': siteId}),
+      success: l10n.saved,
+    );
+    if (ok) ref.notifyChanged(['sales', 'parties']);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(storeProvider);
+    final seesSites = store?.can('parties', 'read') ?? false;
+    if (!sitesOn(store) || !seesSites || !sale.knowsSite || sale.partyId == null || sale.isWalkIn || sale.isDraft) return const SizedBox.shrink();
+    // A cancelled memo is only read, and counts for no site.
+    if (sale.isCancelled) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final chosen = sale.siteId != null;
+    final canChange = store?.can('sales', 'update') ?? false;
+    if (!chosen && !canChange) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.md),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xs, Insets.sm, Insets.xs),
+        onTap: chosen ? () => context.push('/sites/${sale.siteId}') : () => _choose(context, ref),
+        child: Row(children: [
+          Icon(AppIcons.place, size: 20, color: chosen ? context.status.info : context.palette.muted),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l10n.site, style: context.text.labelMedium?.copyWith(color: context.palette.muted)),
+                Text(sale.siteName ?? l10n.siteNotChosen, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+          if (canChange) TextButton(onPressed: () => _choose(context, ref), child: Text(chosen ? l10n.changeSite : l10n.pickSite)),
+        ]),
+      ),
+    );
+  }
+}
+
 /// A customer's sites and what each still owes, on the customer's page.
 class PartySitesCard extends ConsumerWidget {
   const PartySitesCard({super.key, required this.partyId});

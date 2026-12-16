@@ -19189,6 +19189,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} over'**
   String siteMemoOver(String amount);
+
+  /// No description provided for @siteNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No site chosen'**
+  String get siteNotChosen;
+
+  /// No description provided for @pickSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose site'**
+  String get pickSite;
+
+  /// No description provided for @changeSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeSite;
+
+  /// No description provided for @notForASite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for a site'**
+  String get notForASite;
 }
 
 class _AppLocalizationsDelegate

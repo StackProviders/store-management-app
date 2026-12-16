@@ -6279,5 +6279,9 @@
   "@atMostAtOnce": {"placeholders": {"count": {"type": "String"}}},
   "forAnotherNoMoney": "For another unit. The supplier's account does not change.",
   "siteMemoOver": "{amount} over",
-  "@siteMemoOver": {"placeholders": {"amount": {"type": "String"}}}
+  "@siteMemoOver": {"placeholders": {"amount": {"type": "String"}}},
+  "siteNotChosen": "No site chosen",
+  "pickSite": "Choose site",
+  "changeSite": "Change",
+  "notForASite": "Not for a site"
 }
