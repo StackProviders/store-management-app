@@ -176,6 +176,46 @@ void main() {
       expect(asked, isFalse);
     });
 
+    testWidgets('says what the live camera was taught, and takes it back', (tester) async {
+      var taught = 3;
+      final asked = <String>[];
+      final overrides = await baseOverrides({
+        ...routes(),
+        '/items/i3': (_) => {
+              'data': {...item(reserved: 0, openClaims: 0)['data']! as Map<String, Object?>, 'taughtLooks': taught},
+            },
+        '/items/i3/looks': (RequestOptions options) {
+          asked.add(options.method);
+          taught = 0;
+          return {'data': null};
+        },
+      });
+      await _pump(tester, const ItemDetailScreen(id: 'i3'), overrides);
+      expect(find.text('The camera was taught this item'), findsOneWidget);
+      expect(find.text('Remembers 3 looks of it'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Forget what the camera was taught'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
+      expect(asked, ['DELETE']);
+      expect(find.text('The camera was taught this item'), findsNothing);
+    });
+
+    testWidgets('whoever may not change items is not shown it', (tester) async {
+      final overrides = await baseOverrides(
+        {
+          ...routes(),
+          '/items/i3': (_) => {
+                'data': {...item()['data']! as Map<String, Object?>, 'taughtLooks': 3},
+              },
+        },
+        store: _catalogOnlyStore(),
+      );
+      await _pump(tester, const ItemDetailScreen(id: 'i3'), overrides);
+      expect(find.text('The camera was taught this item'), findsNothing);
+    });
+
     testWidgets('a role that cannot read claims sees the count but no list', (tester) async {
       final overrides = await baseOverrides(
         {...routes(), '/items/i3': (_) => item(), '/warranty/claims': (_) => page([_claimRow()])},

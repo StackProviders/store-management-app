@@ -6411,7 +6411,7 @@
   "@liveForgetConfirm": {"placeholders": {"name": {"type": "String"}}},
   "liveForgotten": "Forgotten",
   "liveTaught": "The camera was taught this item",
-  "liveTaughtViews": "{count, plural, =1{1 view of it} other{{count} views of it}}",
+  "liveTaughtViews": "{count, plural, =1{Remembers 1 look of it} other{Remembers {count} looks of it}}",
   "@liveTaughtViews": {"placeholders": {"count": {"type": "int"}}},
   "liveMaybe": "It looks like this one"
 }

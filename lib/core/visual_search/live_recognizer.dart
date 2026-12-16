@@ -62,8 +62,13 @@ class LiveRecognizer {
   static const certainScore = 0.85;
   static const certainLead = 0.10;
 
+  /// A second product this like it is its twin, the same packet in another
+  /// size: both are shown, unless the first is [certainLead] ahead. Picking
+  /// from two costs no more taps than agreeing to one.
+  static const twinScore = 0.85;
+
   /// Like enough to offer.
-  static const offerScore = 0.55;
+  static const offerScore = 0.60;
 
   /// Frames of the same thing before it says "one of these" or "never seen it".
   static const enoughFrames = 3;
@@ -78,6 +83,9 @@ class LiveRecognizer {
   /// is spared the work.
   static const stillBelow = 3.0;
 
+  /// Changed by more than this, it is another scene, however poor the frame.
+  static const goneAbove = 15.0;
+
   /// Views apart enough to be worth teaching both.
   static const newView = 0.93;
   static const maxViews = 4;
@@ -85,6 +93,7 @@ class LiveRecognizer {
   Float32List? _mean;
   Float32List? _last;
   FrameReading? _lastFrame;
+  FrameReading? _lastPoor;
   int _frames = 0;
   String? _sureId;
   int _sureFor = 0;
@@ -102,6 +111,7 @@ class LiveRecognizer {
     _mean = null;
     _last = null;
     _lastFrame = null;
+    _lastPoor = null;
     _frames = 0;
     _sureId = null;
     _sureFor = 0;
@@ -119,12 +129,23 @@ class LiveRecognizer {
             : LiveHint.none;
     if (hint != LiveHint.none) {
       // One poor frame is a hand moving. Several are worth saying, unless an
-      // answer already stands.
-      _poor++;
-      if (_poor >= enoughFrames && _view is LiveLooking) _view = LiveLooking(hint);
+      // answer already stands and what it is about is still there.
+      final before = _lastPoor;
+      if (++_poor >= enoughFrames) {
+        if (_lastFrame case final seen? when frame.changeFrom(seen) > goneAbove) {
+          reset();
+          _poor = enoughFrames;
+        }
+        // A bare counter is as smooth as a blur, and does not move: there is
+        // nothing there to hold steady.
+        final bare = hint == LiveHint.blurry && before != null && frame.changeFrom(before) < stillBelow;
+        if (_view is LiveLooking) _view = LiveLooking(bare ? LiveHint.none : hint);
+      }
+      _lastPoor = frame;
       return false;
     }
     _poor = 0;
+    _lastPoor = null;
 
     final previous = _lastFrame;
     if (previous != null && _frames > enoughFrames && frame.changeFrom(previous) < stillBelow) return false;
@@ -145,8 +166,10 @@ class LiveRecognizer {
   LiveView _decide(List<VisualMatch> matches) {
     if (matches.isEmpty) return _frames >= enoughFrames ? const LiveUnknown() : const LiveLooking();
     final best = matches.first;
-    final lead = best.score - (matches.length > 1 ? matches[1].score : 0);
-    if (best.score >= sureScore && lead >= sureLead) {
+    final next = matches.length > 1 ? matches[1].score : 0.0;
+    final lead = best.score - next;
+    final twins = next >= twinScore && lead < certainLead;
+    if (best.score >= sureScore && lead >= sureLead && !twins) {
       _sureFor = _sureId == best.item.id ? _sureFor + 1 : 1;
       _sureId = best.item.id;
       if (_sureFor >= 2 || (best.score >= certainScore && lead >= certainLead)) return LiveFound(best);
@@ -154,11 +177,11 @@ class LiveRecognizer {
       _sureFor = 0;
       // It was sure a moment ago and the same product is still first: a worse
       // frame is no reason to take the answer back.
-      if (_view case LiveFound(:final match) when match.item.id == best.item.id && best.score >= offerScore) return LiveFound(best);
+      if (_view case LiveFound(:final match) when match.item.id == best.item.id && best.score >= offerScore && !twins) return LiveFound(best);
     }
     if (_frames < enoughFrames) return const LiveLooking();
     if (best.score < offerScore) return const LiveUnknown();
-    final floor = math.max(0.5, best.score - 0.15);
+    final floor = math.max(0.55, best.score - 0.15);
     return LiveChoices([for (final match in matches.take(3)) if (match.score >= floor) match]);
   }
 
@@ -213,6 +236,8 @@ class LiveHold {
       (LiveFound(match: final a), LiveFound(match: final b)) => a.item.id == b.item.id,
       // The same few: left in the order they came up in.
       (LiveChoices(matches: final a), LiveChoices(matches: final b)) => a.any((match) => match.item.id == b.first.item.id),
+      (LiveUnknown(), LiveUnknown()) => true,
+      (LiveLooking(hint: final a), LiveLooking(hint: final b)) => a == b,
       _ => false,
     };
     if (same) {

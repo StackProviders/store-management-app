@@ -11983,8 +11983,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count views of it',
-      one: '1 view of it',
+      other: 'Remembers $count looks of it',
+      one: 'Remembers 1 look of it',
     );
     return '$_temp0';
   }

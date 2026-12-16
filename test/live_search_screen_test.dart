@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,10 +18,14 @@ import 'package:store_management_app/core/providers.dart';
 import 'package:store_management_app/core/visual_search/camera_frame.dart';
 import 'package:store_management_app/core/visual_search/embedding_index.dart';
 import 'package:store_management_app/core/visual_search/live_camera.dart';
+import 'package:store_management_app/core/visual_search/live_recognizer.dart';
 import 'package:store_management_app/core/visual_search/model_manager.dart';
 import 'package:store_management_app/core/visual_search/model_manifest.dart';
 import 'package:store_management_app/core/visual_search/onnx_embedder.dart';
+import 'package:store_management_app/core/visual_search/visual_search.dart';
+import 'package:store_management_app/core/widgets/pickers.dart';
 import 'package:store_management_app/core/widgets/scan_feedback.dart';
+import 'package:store_management_app/features/visual_search/live_panel.dart';
 import 'package:store_management_app/features/visual_search/live_search_screen.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
@@ -224,6 +229,8 @@ void main() {
         })),
         catalogProvider.overrideWith(_Catalog.new),
         visualModelProvider.overrideWith(_Installed.new),
+        // Tests run on a computer, which has no live camera.
+        liveSearchProvider.overrideWithValue(true),
         embedderRuntimeProvider.overrideWithValue(model),
         productImageLoaderProvider.overrideWithValue(_NoPhotos()),
         apiClientProvider.overrideWithValue(ApiClient(tokens: TokenStore(), device: _device, adapter: api)),
@@ -256,6 +263,12 @@ void main() {
                     : const LiveSearchScreen(),
               )),
               child: const Text('open'),
+            ),
+            floatingActionButton: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () async => returned = await findItemByPhoto(context, ref),
+                child: const Text('find'),
+              ),
             ),
           );
         }),
@@ -303,6 +316,21 @@ void main() {
     expect(cameras.single.closed, isTrue);
   });
 
+  testWidgets('is what "Find by photo" opens on a phone with the AI model', (tester) async {
+    await open(tester);
+    Navigator.of(tester.element(find.byType(LiveSearchScreen))).pop();
+    await settle(tester);
+    await tester.tap(find.text('find'));
+    await settle(tester);
+    expect(find.byType(LiveSearchScreen), findsOneWidget);
+    await wait(tester, 400);
+    await show(tester, _axis(0));
+    await wait(tester, 400);
+    await tester.tap(find.text(l10n.liveThisOne));
+    await settle(tester);
+    expect(returned?.name, 'Ceiling Fan');
+  });
+
   testWidgets('at the till the camera stays open, one product after another', (tester) async {
     await open(tester, till: true);
     await wait(tester, 400);
@@ -337,7 +365,8 @@ void main() {
     await show(tester, _axis(5));
     expect(find.text(l10n.liveUnknown), findsOneWidget);
     expect(find.text(l10n.liveUnknownTeach), findsOneWidget);
-    await wait(tester, 400);
+    // Frames keep coming while the finger goes for the button.
+    await show(tester, _axis(5), frames: 3);
     await tester.tap(find.text(l10n.livePickByName));
     await wait(tester);
     await settle(tester);
@@ -408,12 +437,97 @@ void main() {
     codes = ['8901234567890', 'FAN1'];
     await show(tester, _axis(5), frames: 2);
     expect(added, ['code Ceiling Fan']);
-    // Still in view: not taken twice.
+    // Still in view: not taken twice, and shown for what it is, whatever it
+    // looks like. Another of it is a tap away.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 750)));
-    await show(tester, _axis(5), frames: 2);
+    await show(tester, _axis(2), frames: 2);
     expect(added, ['code Ceiling Fan']);
+    expect(find.text('Soap 75g'), findsNothing);
+    expect(find.text('Ceiling Fan'), findsOneWidget);
+    await wait(tester, 400);
+    await tester.tap(find.text(l10n.liveAddToBill));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(added, ['code Ceiling Fan', 'Ceiling Fan']);
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('a phone on its side is turned upright while it is open', (tester) async {
+    final asked = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemChrome.setPreferredOrientations') asked.add(call.arguments as List<Object?>);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(tester);
+    expect(asked.last, ['DeviceOrientation.portraitUp']);
+    await tester.tap(find.byType(CloseButtonIcon).evaluate().isEmpty ? find.byType(BackButton) : find.byType(CloseButton));
+    await settle(tester);
+    expect(asked.last, hasLength(4));
+  });
+
+  for (final (locale, width, scale) in const [('bn', 320.0, 1.6), ('en', 360.0, 2.0), ('bn', 800.0, 1.0)]) {
+    testWidgets('every state fits, $width wide in $locale at ${scale}x', (tester) async {
+      tester.view.physicalSize = Size(width, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      VisualMatch match(String id, double score) =>
+          VisualMatch(item: _item(id, 'Samsung Galaxy A35 8/256 Awesome Navy official $id'), score: score);
+      for (final (view, ready, problem, added) in [
+        (const LiveLooking(), false, null, null),
+        (const LiveLooking(LiveHint.dark), true, null, 0),
+        (const LiveUnknown(), true, null, 3),
+        (LiveFound(match('a', 0.95)), true, null, null),
+        (LiveFound(match('a', 0.72)), true, null, 41),
+        (LiveChoices([match('a', 0.7), match('b', 0.69), match('c', 0.68)]), true, null, 12),
+        (const LiveLooking(), true, lookupAppLocalizations(Locale(locale)).cameraPermissionDenied, 1),
+      ]) {
+        await tester.pumpWidget(ProviderScope(
+          overrides: [storeProvider.overrideWithValue(null)],
+          child: MaterialApp(
+            locale: Locale(locale),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: buildTheme(Brightness.light),
+            home: Builder(builder: (context) {
+              setCurrentL10n(context.l10n);
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: Stack(children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: LivePanel(
+                        view: view,
+                        ready: ready,
+                        problem: problem,
+                        knows: 45,
+                        teaches: true,
+                        added: added,
+                        notice: added == 41 ? const ScanOutcome.accepted(message: 'Samsung Galaxy A35 8/256 Awesome Navy added') : null,
+                        onPick: (_) {},
+                        onByName: () {},
+                        onPhoto: () {},
+                        onDone: () {},
+                      ),
+                    ),
+                  ]),
+                ),
+              );
+            }),
+          ),
+        ));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull, reason: '$view');
+        // And leaves the picture some of the screen, notice and all.
+        expect(tester.getSize(find.byType(LivePanel)).height, lessThan(780 * 0.8), reason: '$view');
+      }
+    });
+  }
 
   testWidgets('without the camera it says why, and there are other ways', (tester) async {
     await open(tester, refuses: const LiveCameraException(denied: true));

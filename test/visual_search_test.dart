@@ -465,6 +465,13 @@ void main() {
     );
   }
 
+  test('the release build keeps the classes the AI runtime looks up by name', () {
+    // Without this rule R8 strips them, and the first run of the model closes
+    // the app: every Android release up to 3.5.1 did. No test on this computer
+    // runs the shrinker, so the rule itself is what is checked.
+    expect(File('android/app/proguard-rules.pro').readAsLinesSync(), contains('-keep class ai.onnxruntime.** { *; }'));
+  });
+
   // ── 1. The manifest: what the app refuses to install ───────────────────
 
   group('manifest', () {
@@ -1552,7 +1559,7 @@ void main() {
       first.dispose();
 
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('visual_model_native_in_flight', true);
+      await prefs.setBool('visual_model_in_flight_2', true);
       return container(host: host);
     }
 
@@ -1655,7 +1662,7 @@ void main() {
 
   group('native health', () {
     test('a mark left by a process that never came back blocks the model', () async {
-      SharedPreferences.setMockInitialValues({'visual_model_native_in_flight': true});
+      SharedPreferences.setMockInitialValues({'visual_model_in_flight_2': true});
       final prefs = await SharedPreferences.getInstance();
       final health = NativeModelHealth(prefs);
 
@@ -1674,7 +1681,7 @@ void main() {
       // order there is a moment where the mark is gone and the count has not
       // risen, and a synchronous reader — which is what decides whether to
       // load the model at launch — sees a healthy device and loads it again.
-      SharedPreferences.setMockInitialValues({'visual_model_native_in_flight': true});
+      SharedPreferences.setMockInitialValues({'visual_model_in_flight_2': true});
       final health = NativeModelHealth(await SharedPreferences.getInstance());
 
       final running = health.reconcile();
@@ -1713,7 +1720,7 @@ void main() {
     });
 
     test('asking again forgives', () async {
-      SharedPreferences.setMockInitialValues({'visual_model_native_deaths': 3});
+      SharedPreferences.setMockInitialValues({'visual_model_deaths_2': 3});
       final health = NativeModelHealth(await SharedPreferences.getInstance());
       expect(health.givenUp, isTrue);
 

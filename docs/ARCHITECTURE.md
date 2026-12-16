@@ -37,7 +37,11 @@ and a per-store vector index of product photos, so "find by photo" runs on the
 phone and offline. It follows the same split as in-app updates (engine in
 `core/`, sheet in `features/`) and the same file-based local storage as the
 catalog cache: packed float32 vectors plus a small JSON index per store, not a
-database. Nothing about it runs until the user opens photo search.
+database. Nothing about it runs until the user opens photo search. The live
+camera adds three plain-Dart parts, testable without a camera or a model:
+`camera_frame.dart` (a frame to a tensor), `live_recognizer.dart` (when it may
+say it knows) and `look_index.dart` (the shop's vectors from the server); the
+`camera` package is only touched in `live_camera.dart`.
 
 ## 1. Principles
 

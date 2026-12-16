@@ -28,8 +28,12 @@ class NativeModelHealth {
 
   final SharedPreferences _prefs;
 
-  static const _markKey = 'visual_model_native_in_flight';
-  static const _deathsKey = 'visual_model_native_deaths';
+  /// Named anew once (were `visual_model_native_*`): until 3.6 every release
+  /// build for Android stripped classes the runtime needs, so what the old
+  /// names recorded was this app's own fault (§10.3), and says nothing about
+  /// the phone. Each gets a fresh start.
+  static const _markKey = 'visual_model_in_flight_2';
+  static const _deathsKey = 'visual_model_deaths_2';
 
   /// One is enough to stop doing it *by itself*.
   ///

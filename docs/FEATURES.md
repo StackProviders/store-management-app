@@ -99,7 +99,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 | `/items/categories` (+ detail, create, edit) | **Categories** | ✅ CRUD · ✅ item count · ✅ sort order (➕ drag to reorder) · ✅ items in category |
 | `/items/units` (+ detail, create, edit) | **Units** | ✅ CRUD (full / short name) · ✅ usage count · ✅ unit setup dialog for primary/secondary |
 | — (app only so far) | **Stock by option** ➕ | ➕ An item's stock counted per combination of its option fields (Color, or Color × Size): the item page shows what each holds, the till and the purchase form pick one per line, a scanned serial fills it in, stock adjustments move one combination, and `currentStock` stays their sum so every list, report and low-stock alert reads one number (docs/VARIANT_STOCK_PLAN.md) |
-| Visual search (find item by photo) | **Camera search** ➕ | ✅ Take a photo → ranked matches, from Items, POS and the price checker · ➕ **on-device search**: an optional AI model the shop downloads once (never at install, sign-in or first run) and then matches photos offline, with the server search still offered beside every failure and "no match" (docs/VISUAL_SEARCH.md) |
+| Visual search (find item by photo) | **Camera search** ➕ | ✅ Take a photo → ranked matches, from Items, POS and the price checker · ➕ **on-device search**: an optional AI model the shop downloads once (never at install, sign-in or first run) and then matches photos offline, with the server search still offered beside every failure and "no match" (docs/VISUAL_SEARCH.md) · ➕ **live camera** on phones with that model: point at a product and it says which one, one tap picks it or puts it on the bill, barcodes are read on the way, and a product it does not know is taught by picking its name once |
 
 ## 5. Parties (Phase 3)
 

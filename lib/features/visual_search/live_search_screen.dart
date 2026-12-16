@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
@@ -102,6 +103,10 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // A phone on its side has no room for the product and the answer both.
+      if (MediaQuery.sizeOf(context).shortestSide < 600) {
+        unawaited(SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]));
+      }
       unawaited(_start());
       unawaited(_fetchLooks());
     });
@@ -112,6 +117,7 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
     WidgetsBinding.instance.removeObserver(this);
     _noticeTimer?.cancel();
     unawaited(_camera?.dispose());
+    unawaited(SystemChrome.setPreferredOrientations(DeviceCaps.orientations));
     super.dispose();
   }
 
@@ -185,16 +191,19 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
 
   // Reading frames.
 
+  /// The room the picture has: less than the screen under the offline bar.
+  Size _view = Size.zero;
+
   static Rect _guide(Size size) {
     final side = math.min(math.min(size.width * 0.74, size.height * 0.42), 340.0);
     return Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.34), width: side, height: side);
   }
 
   void _onFrame(CameraFrame frame, int rotation) {
-    if (!mounted || _away || _busy || _problem != null) return;
+    if (!mounted || _away || _busy || _problem != null || _view.isEmpty) return;
     final model = ref.read(installedVisualModelProvider)?.manifest;
     if (model == null) return;
-    final size = MediaQuery.sizeOf(context);
+    final size = _view;
     final guide = _guide(size);
     final turned = rotation == 90 || rotation == 270;
     final square = squareUnder(
@@ -224,7 +233,7 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
       if (kept) _picture = request;
       setState(() {
         _awake = _awake || kept;
-        _hold.update(_recognizer.view, DateTime.now());
+        _hold.update(_coded ?? _recognizer.view, DateTime.now());
       });
     } on EmbedException {
       if (!mounted) return;
@@ -243,7 +252,28 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
   /// Codes that are not this shop's: the maker's own is on every packet, and
   /// says nothing here.
   final _foreign = <String>{};
-  final _taken = <String>{};
+
+  /// Codes taken already, and what each stands for.
+  final _taken = <String, ScanMatch>{};
+
+  /// The product whose barcode is in view, and when it was last read. There is
+  /// no guessing at its looks then.
+  Item? _codedItem;
+  DateTime _codedAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  LiveView? get _coded {
+    final item = _codedItem;
+    if (item == null || DateTime.now().difference(_codedAt) > const Duration(seconds: 2)) return null;
+    return LiveFound(VisualMatch(item: item, score: 1));
+  }
+
+  /// A serial number is one unit, gone once it is on the bill; an item's own
+  /// code is every packet of it.
+  void _sawCode(ScanMatch match) {
+    if (match.serial != null) return;
+    _codedItem = match.item;
+    _codedAt = DateTime.now();
+  }
 
   Future<void> _readCodes(CameraFrame frame, int rotation, FrameSquare square) async {
     if (_readingCode || !ref.read(itemScanProvider)) return;
@@ -253,15 +283,20 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
     try {
       for (final code in await ref.read(frameCodeReaderProvider)(frame, rotation, square)) {
         if (!mounted || _away) return;
-        if (_foreign.contains(code) || _taken.contains(code)) continue;
+        if (_foreign.contains(code)) continue;
+        if (_taken[code] case final match?) {
+          _sawCode(match);
+          continue;
+        }
         final match = await resolveScannedCode(ref, code);
         if (!mounted || _away) return;
         if (match == null) {
           _foreign.add(code);
           continue;
         }
-        _taken.add(code);
+        _taken[code] = match;
         await _takeCode(match);
+        _sawCode(match);
         return;
       }
     } on ApiException {
@@ -340,15 +375,15 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final size = MediaQuery.sizeOf(context);
-    final camera = _camera;
-    final problem = _problem;
     return Scaffold(
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
+        // The theme's own icon colour wins over `foregroundColor`.
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
         title: Text(l10n.findByPhoto, style: const TextStyle(color: Colors.white)),
         actions: [
           IconButton(
@@ -364,47 +399,54 @@ class _LiveSearchScreenState extends ConsumerState<LiveSearchScreen> with Widget
           IconButton(tooltip: l10n.chooseFromGallery, icon: const Icon(AppIcons.gallery), onPressed: _fromPhoto),
         ],
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (_open && camera != null)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) => unawaited(camera.focusOn(_onPicture(details.localPosition, size, camera.upright))),
-              child: ClipRect(
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox.fromSize(size: camera.upright, child: camera.preview()),
-                ),
+      body: LayoutBuilder(builder: (context, constraints) => _body(context, _view = constraints.biggest)),
+    );
+  }
+
+  Widget _body(BuildContext context, Size size) {
+    final l10n = context.l10n;
+    final camera = _camera;
+    final problem = _problem;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_open && camera != null)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (details) => unawaited(camera.focusOn(_onPicture(details.localPosition, size, camera.upright))),
+            child: ClipRect(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox.fromSize(size: camera.upright, child: camera.preview()),
               ),
             ),
-          if (problem == null)
-            IgnorePointer(child: CustomPaint(size: size, painter: ScanOverlay(_guide(size), success: _hold.shown is LiveFound))),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: LivePanel(
-              view: _hold.shown,
-              ready: _open && _awake,
-              problem: switch (problem) {
-                null => null,
-                _Problem.denied => l10n.cameraPermissionDenied,
-                _Problem.camera => l10n.cameraUnavailable,
-                _Problem.model => l10n.aiFailedRuntime,
-              },
-              knows: ref.watch(lookIndexProvider.select((looks) => looks.products)),
-              teaches: ref.watch(storeProvider.select((store) => store?.can('items', 'update') ?? false)),
-              added: _keepsOpen ? _added : null,
-              notice: _notice,
-              onPick: (item) => _tap(() => unawaited(_take(item))),
-              onByName: () => _tap(() => unawaited(_pickByName())),
-              onPhoto: _fromPhoto,
-              onDone: () => Navigator.of(context).pop(),
-            ),
           ),
-        ],
-      ),
+        if (problem == null)
+          IgnorePointer(child: CustomPaint(size: size, painter: ScanOverlay(_guide(size), success: _hold.shown is LiveFound))),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: LivePanel(
+            view: _hold.shown,
+            ready: _open && _awake,
+            problem: switch (problem) {
+              null => null,
+              _Problem.denied => l10n.cameraPermissionDenied,
+              _Problem.camera => l10n.cameraUnavailable,
+              _Problem.model => l10n.aiFailedRuntime,
+            },
+            knows: ref.watch(lookIndexProvider.select((looks) => looks.products)),
+            teaches: ref.watch(storeProvider.select((store) => store?.can('items', 'update') ?? false)),
+            added: _keepsOpen ? _added : null,
+            notice: _notice,
+            onPick: (item) => _tap(() => unawaited(_take(item))),
+            onByName: () => _tap(() => unawaited(_pickByName())),
+            onPhoto: _fromPhoto,
+            onDone: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
     );
   }
 

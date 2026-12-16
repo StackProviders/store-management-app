@@ -413,8 +413,11 @@ flutter build appbundle --dart-define-from-file=env/prod.json --dart-define=VISU
 - `minSdk`: the plugin needs 21; the app already requires more.
 - The ONNX Runtime AAR ships `arm64-v8a`, `armeabi-v7a` and `x86_64`, so split
   APKs are unaffected.
-- R8: the plugin brings its own consumer rules, so there is nothing to add to
-  `proguard-rules.pro`.
+- R8: **`android/app/proguard-rules.pro` must keep `ai.onnxruntime.**`.** ONNX
+  Runtime's native code finds its Java classes by name, and neither the
+  library nor the plugin brings a rule for that. This page said the plugin did,
+  and no release up to 3.5.1 had one: see §10.3. A debug build is not shrunk and
+  works without it, so only a release build tells.
 - The Windows desktop build works too: the plugin has a Windows
   implementation, so `flutter build windows` picks it up and the registrant
   lists `flutter_onnxruntime_plugin.h` beside the four Windows plugins the app
@@ -473,7 +476,21 @@ called production-ready until they are.
    number above is from a desktop x64 CPU and will not hold on a phone. Measure
    model initialisation, single-image latency, indexing throughput, RAM while
    indexing, and the effect on POS responsiveness.
-3. ~~**Verify the fp16 graph on the target ABIs.**~~ **Answered, the hard way.**
+3. ~~**Verify the fp16 graph on the target ABIs.**~~ **The crash was R8, not
+   fp16 (found 2026-12-16).** A release build on an x86_64 emulator died on its
+   first inference with `java_class == null … convertToTensorInfo`: R8 had
+   renamed `ai.onnxruntime.TensorInfo`, which the native side looks up by name.
+   With the keep rule of §8 the same build, the same fp16 file and the same
+   emulator run. Every Android release has been built with these settings, so
+   on-device search will have closed the app once on each phone that tried it,
+   and been refused there by `native_health.dart` ever after, leaving the
+   server's search. `native_health.dart` forgets the deaths recorded before the rule.
+
+   What follows is what was believed until then, kept because the choice of
+   fp32 still rests on it. The "works" in its emulator row was a debug build,
+   which R8 does not touch. fp16 on arm64 with the rule in place is untried; if
+   it runs, the download halves.
+
    This was listed here as untried on `arm64-v8a`, and 2.7.0 shipped fp16
    anyway — verified only on an x86_64 emulator, the one ABI already known to
    work. Three results settle it:
@@ -538,3 +555,98 @@ Two smaller things, deliberate and worth knowing:
   seen them. The store, the scoring and the UI already handle many photos per
   product; indexing the rest up front would mean carrying `images` in
   `/catalog/sync`, which is a server change.
+
+## 11. Live camera (NEXT_TASKS ২২)
+
+On a phone with the model installed, "Find by photo" opens the camera and
+keeps it open (`features/visual_search/live_search_screen.dart`). Point it at a
+product and its name, price and stock come up. Nothing is picked without a tap,
+however sure it is. Everywhere else (no model, Windows, the browser) it is the
+sheet of §7, and that sheet offers the live camera once the model is in.
+
+### 11.1 From frame to answer
+
+1. `live_camera.dart` opens the back camera at 1280 × 720 (`camera` package)
+   and hands over its frames: YUV as the sensor lies on Android, BGRA and
+   already upright on an iPhone. One frame is worked on at a time; those that
+   come meanwhile are dropped, so a slow phone falls behind in rate, never in
+   time.
+2. `camera_frame.dart`, in an isolate, cuts out the square under the guide and
+   stands it upright in one pass. It takes a seventh more than the guide,
+   because the model's pipeline cuts that edge off again (256 → 224). The same
+   pipeline as a photo follows, plus three figures: how sharp, how bright, and
+   a 16 × 16 thumbnail to tell whether anything moved.
+3. `live_recognizer.dart` decides. Dark or shaken frames are not shown to the
+   model, and after three it says so on screen. A frame like the last one is
+   skipped, which is what spares the battery while the phone lies still. The
+   rest are embedded and averaged with those before, and the average is ranked
+   on the phone (`VisualSearchService.rankOnDevice`). A frame unlike the last
+   (under 0.55) is another thing, and starts it over.
+
+| It says | When |
+| --- | --- |
+| one product | score ≥ 0.70 and ≥ 0.05 ahead of the next, in two frames running; one frame will do at 0.85 and 0.10. Under 0.85 it reads "it looks like this one" |
+| "Which one is it?", two or three | three frames in, the best is ≥ 0.60, and none is clear of the rest; or the second is ≥ 0.85 too, a twin in another size, and less than 0.10 behind |
+| "Can't tell which product this is" | three frames in, and the best is under 0.60 |
+
+The thresholds come from the live catalog's own vectors (§10.4): with 0.70 and
+0.05 together no known product was taken for another, and 17% of products taken
+out of the index were still taken for something else. That second figure is why
+a tap is always needed, why a barcode is better where there is one, and why the
+camera can be corrected ("Not this").
+
+0.60 for a list was set the same way: from 0.50 up to there no helpful list is
+lost (55% of the known photos get one with the product in it) while the useless
+ones halve (19% → 10%).
+
+A bare counter is as smooth as a blur. Poor frames that differ from what was
+last seen clear the answer, and when they do not move either, the screen asks
+for a product instead of a steady hand.
+
+`LiveHold` keeps an answer on screen for 2.5 s after the camera moves off it,
+and ignores a tap in the first 0.35 s of a new one: the phone moves with the
+hand that reaches for the button.
+
+**Barcodes.** Every 0.7 s the same square goes to a small grey BMP in the cache
+(one file, written over), and mobile_scanner reads that. A code of the shop's is
+taken at once, as the scanner takes it, and while it stays in view it is what
+the panel shows, whatever the packet looks like. Any other is remembered as
+foreign and left alone: the maker's own code is on every packet.
+
+### 11.2 The shop's looks
+
+`look_index.dart` keeps a second index beside the one of §3.2
+(`<store>.looks`), filled by `GET /items/looks`: every product's vectors as the
+server has them, once, then only what changed. About 2 KB a vector. So a phone
+does not read photos another device has read already, and the matching goes on
+without a connection. Photos the server has no vectors for are read here as in
+§5 (`complete: false`), and so are all of them against a server from before
+this.
+
+### 11.3 Teaching
+
+A product it does not know is picked by name, once. Whoever may change products
+(`items:update`) is then shown what the camera saw and asked whether to
+remember it. "Remember it" sends up to four distinct views, as vectors, to
+`POST /items/:id/looks`; they count on every phone of the shop from the next
+fetch. The picture itself never leaves the phone and is not kept, so changing
+the model (§4) means teaching again. A product's page says how many views it
+was taught and can forget them. Sellers pick, and are not asked.
+
+This is what makes the feature useful to a shop with no product photos: the
+counter teaches it as it sells.
+
+### 11.4 Not done
+
+- **Windows.** `camera_windows` takes photos but gives no frames. Taking one a
+  second is possible and is a separate step.
+- **A real phone.** Tried on an x86_64 emulator with a release build, the
+  real model and a film of made-up packets for a camera (2026-12-16): the model
+  answered first after 1 to 2 s, then a frame took 0.2 to 0.4 s in all; a packet
+  taught from the camera was known on its next showing (0.92 to 0.98), offline
+  too; the same soap in two sizes came up as a choice; an EAN-13 was read within
+  a second. Those are drawings on one counter, on a computer's processor: they
+  show that it works, not how fast or how right it is in a shop. That needs a
+  phone and real products. The iPhone path is untried altogether.
+- **Product photos in one standard shape.** Taking them through the same square
+  guide is a part of NEXT_TASKS ২২ that has not been started.

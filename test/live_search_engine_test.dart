@@ -106,9 +106,10 @@ class _Scene {
 
   int _n = 0;
 
-  Future<LiveView> see(Float32List look, {double sharpness = 200, double brightness = 120, bool still = false}) async {
+  /// [moved]: how different the picture is from the one before, 0 to 255.
+  Future<LiveView> see(Float32List look, {double sharpness = 200, double brightness = 120, int moved = 40}) async {
     now = look;
-    if (!still) _n += 40;
+    _n += moved;
     await recognizer.add(FrameReading(
       tensor: Float32List(0),
       sharpness: sharpness,
@@ -205,6 +206,13 @@ void main() {
       await scene.see(_look(0, 0.1));
       final view = await scene.see(_look(0, 0.1));
       expect(view, isA<LiveChoices>().having((v) => v.matches.map((m) => m.item.id), 'items', ['Small', 'Large']));
+
+      // Ahead by more than that, but the other is still its twin.
+      final twins = _Scene({'Small': _look(0), 'Large': _look(0, 0.4)});
+      for (var i = 0; i < 3; i++) {
+        await twins.see(_look(0));
+      }
+      expect(twins.recognizer.view, isA<LiveChoices>().having((v) => v.matches.length, 'how many', 2));
     });
 
     test('says so when it has never seen it, and keeps the views to teach it with', () async {
@@ -248,15 +256,25 @@ void main() {
       // An answer is not taken back for a shaking hand.
       await scene.see(_look(0));
       for (var i = 0; i < 4; i++) {
-        await scene.see(_look(0), sharpness: 2);
+        await scene.see(_look(0), sharpness: 2, moved: i.isEven ? 5 : -5);
       }
       expect(scene.recognizer.view, isA<LiveFound>());
+    });
+
+    test('lets go of its answer when only the bare counter is left', () async {
+      final scene = _Scene({'Fan': _look(0)});
+      expect(await scene.see(_look(0)), isA<LiveFound>());
+      await scene.see(_look(0), sharpness: 7, moved: 60);
+      await scene.see(_look(0), sharpness: 7, moved: 1);
+      // Nothing there to hold steady, so it does not ask for that.
+      expect(await scene.see(_look(0), sharpness: 7, moved: 1), isA<LiveLooking>().having((v) => v.hint, 'hint', LiveHint.none));
+      expect(scene.recognizer.views, isEmpty);
     });
 
     test('rests while nothing moves', () async {
       final scene = _Scene({'Fan': _look(0)});
       for (var i = 0; i < 10; i++) {
-        await scene.see(_look(0), still: i > 0);
+        await scene.see(_look(0), moved: i > 0 ? 0 : 40);
       }
       expect(scene.embedded, LiveRecognizer.enoughFrames + 1);
       expect(scene.recognizer.view, isA<LiveFound>());
@@ -285,6 +303,16 @@ void main() {
       hold.update(found('Bulb'), at(1000));
       expect((hold.shown as LiveFound).match.item.id, 'Bulb');
       expect(hold.settled(at(1100)), isFalse);
+    });
+
+    test('seeing the same thing again does not make it new', () {
+      for (final view in [found('Fan'), choices(['Small', 'Large']), const LiveUnknown()]) {
+        final hold = LiveHold();
+        for (var ms = 0; ms < 1000; ms += 100) {
+          hold.update(view, at(ms));
+        }
+        expect(hold.settled(at(1000)), isTrue, reason: '$view');
+      }
     });
 
     test('the few to choose from keep their order', () {

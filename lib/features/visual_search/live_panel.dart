@@ -73,11 +73,17 @@ class LivePanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AnimatedSize(
-                    duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
-                    alignment: Alignment.topCenter,
-                    curve: Curves.easeOut,
-                    child: Semantics(liveRegion: true, container: true, child: _body(context)),
+                  // The product in front of the camera has to stay in sight.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                    child: SingleChildScrollView(
+                      child: AnimatedSize(
+                        duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+                        alignment: Alignment.topCenter,
+                        curve: Curves.easeOut,
+                        child: Semantics(liveRegion: true, container: true, child: _body(context)),
+                      ),
+                    ),
                   ),
                   if (added != null) ...[
                     const SizedBox(height: Insets.md),
@@ -217,19 +223,25 @@ class LiveProductRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: (large ? context.text.titleMedium : context.text.bodyLarge)?.copyWith(fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 2),
-              if (item.isOutOfStock)
-                StatusChip('out', label: l10n.outOfStock, dense: true)
-              else if (item.tracksStock)
-                Text(
-                  l10n.stockQuantity(stockAmount(item, item.currentStock)),
-                  style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
-                ),
+              // Under the name and not beside it: at a large text size there
+              // is no width for both.
+              Wrap(
+                spacing: Insets.md,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ItemPrice(item, style: large ? context.text.titleLarge : context.text.bodyLarge, weight: FontWeight.w800),
+                  if (item.isOutOfStock)
+                    StatusChip('out', label: l10n.outOfStock, dense: true)
+                  else if (item.tracksStock)
+                    Text(
+                      l10n.stockQuantity(stockAmount(item, item.currentStock)),
+                      style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
-        const SizedBox(width: Insets.md),
-        ItemPrice(item, style: large ? context.text.titleLarge : context.text.bodyLarge, weight: FontWeight.w800),
       ],
     );
   }
@@ -246,6 +258,8 @@ class _Found extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pick = FilledButton.icon(onPressed: onPick, icon: const Icon(AppIcons.check), label: Text(label));
+    final not = OutlinedButton(onPressed: onNot, child: Text(context.l10n.liveNotThis));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -255,13 +269,12 @@ class _Found extends StatelessWidget {
         ],
         LiveProductRow(item, large: true),
         const SizedBox(height: Insets.md),
-        Row(
-          children: [
-            OutlinedButton(onPressed: onNot, child: Text(context.l10n.liveNotThis)),
-            const SizedBox(width: Insets.md),
-            Expanded(child: FilledButton.icon(onPressed: onPick, icon: const Icon(AppIcons.check), label: Text(label))),
-          ],
-        ),
+        if (context.textScale > 1.3) ...[
+          pick,
+          const SizedBox(height: Insets.sm),
+          not,
+        ] else
+          Row(children: [not, const SizedBox(width: Insets.md), Expanded(child: pick)]),
       ],
     );
   }

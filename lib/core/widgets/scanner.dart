@@ -368,6 +368,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with SingleTicker
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
+        // The theme's own icon colour wins over `foregroundColor`.
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
         title: Text(widget.title ?? l10n.scan, style: const TextStyle(color: Colors.white)),
         actions: [
           ValueListenableBuilder<MobileScannerState>(

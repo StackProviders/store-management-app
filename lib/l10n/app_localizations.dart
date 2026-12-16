@@ -19883,7 +19883,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveTaughtViews.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 view of it} other{{count} views of it}}'**
+  /// **'{count, plural, =1{Remembers 1 look of it} other{Remembers {count} looks of it}}'**
   String liveTaughtViews(int count);
 
   /// No description provided for @liveMaybe.

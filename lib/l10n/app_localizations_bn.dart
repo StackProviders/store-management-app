@@ -11736,7 +11736,7 @@ class AppLocalizationsBn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countটি দিক থেকে',
+      other: '$count রকম চেহারা মনে আছে',
     );
     return '$_temp0';
   }

@@ -11,6 +11,7 @@ import '../../core/models/models.dart';
 import '../../core/utils/bytes.dart';
 import '../../core/utils/stock.dart';
 import '../../core/visual_search/embedding_index.dart';
+import '../../core/visual_search/look_index.dart';
 import '../../core/visual_search/model_manager.dart';
 import '../../core/visual_search/onnx_embedder.dart';
 import '../../core/visual_search/visual_search.dart';
@@ -202,7 +203,8 @@ class _VisualSearchPanelState extends ConsumerState<VisualSearchPanel> with Widg
     // computes is also ranked by the server, which holds the whole catalog's
     // index, so searching works the moment the model is installed. Indexing
     // here is what adds offline cover, so it is offered, not demanded.
-    if (!index.searchable && index.phase != IndexPhase.indexing) {
+    // Not while the shop's looks are on their way: those may be all it needs.
+    if (!index.searchable && index.phase != IndexPhase.indexing && !ref.watch(lookIndexProvider).syncing) {
       children
         ..add(const SizedBox(height: Insets.lg))
         ..add(SectionCard(
