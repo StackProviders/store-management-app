@@ -11618,4 +11618,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sendRequest => 'পাঠান';
+
+  @override
+  String get requestNotOpen => 'এই চাওয়াটা আগেই শেষ হয়েছে।';
 }

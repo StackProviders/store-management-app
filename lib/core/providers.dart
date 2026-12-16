@@ -234,6 +234,12 @@ class SessionController extends Notifier<SessionState> {
   Future<void> verifyAddPhone(String phone, String code) async {
     final result = await _api.post('/me/phone/verify', body: {'phone': phone.trim(), 'code': code.trim()}, noStore: true);
     await updateUser(AppUser.fromJson(Json.from(result as Map)));
+    // A shop may have let this number in as its supplier (NEXT_TASKS ২০).
+    try {
+      await reloadMe();
+    } catch (_) {
+      // The number is saved; the rest is read again on the next refresh.
+    }
   }
 
   /// Asks to delete the account (API_CONTRACT 3). An account made from a

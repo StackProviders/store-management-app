@@ -80,7 +80,8 @@ class RequestList extends ConsumerStatefulWidget {
   const RequestList({super.key, required this.load, required this.onOpen, required this.empty, this.revision, this.forSupplier = false});
 
   final LoadRequests load;
-  final ValueChanged<SupplierRequest> onOpen;
+  /// Ends when the reader is back: the request may have moved on.
+  final Future<void> Function(SupplierRequest request) onOpen;
   final Widget empty;
   final Object? revision;
   final bool forSupplier;
@@ -131,6 +132,11 @@ class _RequestListState extends ConsumerState<RequestList> {
     }
   }
 
+  Future<void> _openRequest(SupplierRequest request) async {
+    await widget.onOpen(request);
+    if (mounted) await _load();
+  }
+
   void _show(bool open) {
     if (open == _open) return;
     setState(() {
@@ -160,7 +166,7 @@ class _RequestListState extends ConsumerState<RequestList> {
                   children: [
                     if (rows.isEmpty) widget.empty,
                     for (final request in rows)
-                      RequestRow(key: ValueKey(request.id), request: request, forSupplier: widget.forSupplier, onTap: () => widget.onOpen(request)),
+                      RequestRow(key: ValueKey(request.id), request: request, forSupplier: widget.forSupplier, onTap: () => _openRequest(request)),
                     if (_hasMore)
                       Center(child: TextButton(onPressed: () => _load(before: rows.last.createdAt), child: Text(l10n.showOlder))),
                   ],

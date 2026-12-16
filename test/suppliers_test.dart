@@ -236,6 +236,20 @@ void main() {
       expect(find.text('Osaka Plug'), findsNothing);
     });
 
+    testWidgets('sees their answer in the shop\'s list when they come back', (tester) async {
+      var status = 'sent';
+      await _open(tester, const SupplierShopScreen(id: 's9'), supplier: true, answers: {
+        '/supplier/requests': (_) => {'data': {'requests': [_forSupplier(_request(status: status, answers: [10, 50]))], 'hasMore': false}},
+      });
+      await _tap(tester, find.text('Goods asked for'));
+      expect(find.text('Waiting for your answer'), findsOneWidget);
+      await _tap(tester, find.textContaining('Osaka Fan 10 pcs'));
+      status = 'accepted';
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('You will send'), findsOneWidget);
+    });
+
     testWidgets('is told when a shop has stopped showing its stock', (tester) async {
       await _open(tester, const SupplierShopScreen(id: 's9'), supplier: true, answers: {
         '/supplier/shops/s9/items': (_) => (403, {'error': {'code': 'SHOP_PAUSED', 'message': 'x'}}),
@@ -398,6 +412,22 @@ void main() {
       expect(find.text('6 pcs'), findsOneWidget);
       await _tap(tester, find.text('Goods are in: add to stock'));
       expect(find.text('at /purchases/new?request=r1'), findsOneWidget);
+    });
+
+    testWidgets('a purchase does not open for goods already taken in', (tester) async {
+      await _open(tester, const PurchaseFormScreen(requestId: 'r1'), answers: {'/supplier-requests/r1': (_) => {'data': _forShop(_request(status: 'received', answers: [6, 50]))}});
+      expect(find.text('home'), findsOneWidget);
+      expect(find.text('This request is finished already.'), findsOneWidget);
+    });
+
+    testWidgets('a product this phone has not synced is still on the bill', (tester) async {
+      demoCatalogItems = const [];
+      await _open(tester, const PurchaseFormScreen(requestId: 'r1'));
+      expect(find.text('Osaka Fan'), findsOneWidget);
+      expect(find.text('Osaka Bulb'), findsOneWidget);
+      // An empty catalog asks for itself again in a while.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 1));
     });
 
     testWidgets('a request nobody may act on has no buttons', (tester) async {

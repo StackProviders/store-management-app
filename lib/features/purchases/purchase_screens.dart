@@ -606,11 +606,19 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     setState(() => _loading = true);
     try {
       final request = SupplierRequest.fromJson(await ref.read(apiClientProvider).getJson('/supplier-requests/${widget.requestId}', cache: false));
+      if (!request.status.canAnswer) {
+        // Taken in already, on another phone perhaps, or called off.
+        if (!mounted) return;
+        showInfo(context, context.l10n.requestNotOpen);
+        context.pop();
+        return;
+      }
       final catalog = ref.read(catalogProvider);
       for (final asked in request.lines) {
-        final item = catalog.byId(asked.itemId ?? '');
         final quantity = asked.answer ?? asked.quantity;
-        if (item == null || quantity <= 0) continue;
+        if (quantity <= 0) continue;
+        // One this phone has not synced yet is on the bill all the same.
+        final item = catalog.byId(asked.itemId ?? '') ?? Item(id: asked.itemId ?? '', name: asked.name);
         final line = _PurchaseLine(
           item: item,
           costPrice: item.purchasePrice ?? 0,
@@ -619,7 +627,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           variantId: asked.variantId,
         );
         // The cost turns with the unit, as the line's own switch does.
-        if (asked.useSecondaryUnit && line.hasSecondary) line.toggleUnit();
+        if (asked.useSecondaryUnit) line.hasSecondary ? line.toggleUnit() : line.useSecondaryUnit = true;
         _lines.add(line);
       }
       _supplier = Party(id: request.otherId, type: 'supplier', name: request.otherName);

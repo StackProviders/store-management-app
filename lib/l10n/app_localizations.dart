@@ -19705,6 +19705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get sendRequest;
+
+  /// No description provided for @requestNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is finished already.'**
+  String get requestNotOpen;
 }
 
 class _AppLocalizationsDelegate

@@ -11862,4 +11862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendRequest => 'Send';
+
+  @override
+  String get requestNotOpen => 'This request is finished already.';
 }

@@ -6375,5 +6375,6 @@
   "suppliedShops": "Shops",
   "addAnotherProduct": "Add another product",
   "yourNote": "Your note",
-  "sendRequest": "Send"
+  "sendRequest": "Send",
+  "requestNotOpen": "This request is finished already."
 }

@@ -3408,5 +3408,6 @@
   "suppliedShops": "দোকান",
   "addAnotherProduct": "অন্য পণ্য যোগ করুন",
   "yourNote": "আপনার নোট",
-  "sendRequest": "পাঠান"
+  "sendRequest": "পাঠান",
+  "requestNotOpen": "এই চাওয়াটা আগেই শেষ হয়েছে।"
 }
