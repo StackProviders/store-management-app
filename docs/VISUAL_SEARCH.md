@@ -507,6 +507,17 @@ called production-ready until they are.
    against server-side preprocessing, and §2.5 measures this pipeline as
    0.997-faithful, not identical. Take counter photos of 20–30 real products and
    check precision at 0.5 before trusting it.
+
+   **First real numbers (2026-12-16),** from the vectors already stored for the
+   live catalog (read from a local backup; no photo was fetched): 45 of 923
+   products have a photo at all, 70 photos. Leaving one photo out of the 17
+   products that have several and searching with it (42 searches): its own
+   product came first 48% of the time and in the first three 76%; 11 scored
+   under 0.5 and would have shown nothing. The nearest *other* product scores
+   0.67 at the median and 0.87 at the 90th percentile, and the lead over the
+   runner-up is 0.04 at the median. It is a hard test, since two photos of one
+   product may show different sides, but it says where the misses come from:
+   products with no photo, then products with one angle.
 5. **Decide the indexing data budget against a real catalog.** Photos are
    fetched once at `tr:w-384`; a 1,000-product shop is a few tens of MB the
    first time. If that is too much on mobile data, gate indexing on Wi-Fi
