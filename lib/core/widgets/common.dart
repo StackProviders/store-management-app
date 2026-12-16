@@ -550,7 +550,7 @@ class Shimmer extends StatelessWidget {
     if (context.reduceMotion) return child;
     return child
         .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(duration: 1400.ms, color: context.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.7));
+        .shimmer(duration: 1400.ms, color: context.isDark ? Colors.white.withValues(alpha: 0.06) : context.palette.card.withValues(alpha: 0.7));
   }
 }
 

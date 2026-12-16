@@ -23,12 +23,12 @@ Review screens with the screenshot harness (`test/screens`, see README).
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Primary | `#059669` | `#34D399` | Actions, selection, links |
-| Hero gradient | `#065F46 → #047857 → #0D9488` | `#064536 → #065F46 → #0B6B50` | Home header, totals, receipts, lock screen, profile card |
-| Canvas | `#F2F5F4` | `#171D1B` | Screen background (tinted, so white cards float; dark is a deep grey with a little green, never near-black: the owner's pick, 2026-12-16) |
-| Card | `#FFFFFF` + hairline `#E2E8E5` | `#222A27` + `#39443F` | Cards, list rows, sheets, text fields |
-| Muted / subtle text | `#5E6E68` / `#94A39D` | `#AAB9B2` / `#7F8F88` | Secondary / tertiary lines |
-| Success · Warning · Info · Danger · Violet | `#16A34A` `#F59E0B` `#2563EB` `#DC2626` `#7C3AED` | lighter tints | Status meaning; quick actions keep one color each |
+| Primary | `#047857` | `#34D399` | Actions, selection, links |
+| Hero gradient | `#065F46 → #047857 → #04805B` | `#064536 → #065F46 → #0B6B50` | Home header, totals, receipts, lock screen, profile card |
+| Canvas | `#DCE6DC` | `#171D1B` | Screen background: a soft green-grey, and its dark side, a deep grey with a little green (the owner's picks, 2026-12-16: the pale cold page with white cards glared and looked sky blue, near-black was hard on the eyes). No pure white or black surfaces, and no bluer green: it turns sky blue on a phone |
+| Card | `#F3F8F1` + hairline `#C6D4C6` | `#222A27` + `#39443F` | Cards, list rows, sheets, text fields |
+| Muted / subtle text | `#4A594C` / `#6F7F71` | `#AAB9B2` / `#7F8F88` | Secondary / tertiary lines |
+| Success · Warning · Info · Danger · Violet | `#15803D` `#B45309` `#2563EB` `#C81E1E` `#7C3AED` | lighter tints | Status meaning; quick actions keep one color each |
 
 Status chips are dot pills (`StatusChip`): `paid` success · `partial` warning ·
 `unpaid` danger · `draft` warning · online orders pending→warning,

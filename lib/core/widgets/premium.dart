@@ -857,8 +857,8 @@ Color avatarTint(String label, {bool dark = false}) {
     Color(0xFFDB2777),
     Color(0xFFEA580C),
     Color(0xFF0891B2),
-    Color(0xFF65A30D),
-    Color(0xFFCA8A04),
+    Color(0xFF4D7C0F),
+    Color(0xFFA16207),
   ];
   final hash = label.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
   return (dark ? darkTints : tints)[hash % tints.length];
