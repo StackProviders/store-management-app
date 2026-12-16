@@ -340,7 +340,7 @@ class _LooksApi implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     if (options.path != '/items/looks') {
-      return ResponseBody.fromString(jsonEncode({'data': []}), 200, headers: {Headers.contentTypeHeader: ['application/json']});
+      return ResponseBody.fromString(jsonEncode({'data': <Object>[]}), 200, headers: {Headers.contentTypeHeader: ['application/json']});
     }
     since.add(options.queryParameters['since'] as String?);
     return ResponseBody.fromString(
