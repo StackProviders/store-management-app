@@ -25,6 +25,7 @@ import '../branches/all_shops.dart' show AllShopsHomeCard;
 import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
 import '../items/shop_modules.dart' show ExpiringCard;
 import '../items/stock_filter.dart';
+import '../reports/profit_statement.dart' show MonthHomeCard, monthStatementProvider;
 import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import '../transfers/transfer_cards.dart';
@@ -133,6 +134,8 @@ class _ShopHome extends ConsumerWidget {
       const IncomingGoodsBar(),
       // Count the drawer (plan step 4গ).
       const CashCloseHomeCard(),
+      // The month's sales, expenses and real profit (NEXT_TASKS ৪৯).
+      const MonthHomeCard(),
       // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
       const ExpiringCard(),
       const _WarrantyServiceCard(),
@@ -189,6 +192,7 @@ class _ShopHome extends ConsumerWidget {
     return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
+        ref.invalidate(monthStatementProvider);
         return ref.refresh(homeTodayProvider.future);
       },
       header: _HomeHeader(label: mine ? l10n.mySalesToday : l10n.todaysSales, amount: sold, chips: chips),

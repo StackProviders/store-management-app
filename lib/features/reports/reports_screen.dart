@@ -21,6 +21,8 @@ import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../l10n/l10n.dart';
 import '../branches/across_shops.dart' show ReportShopChip;
+import '../finance/expense_categories.dart' show expenseLabel;
+import 'profit_statement.dart';
 import 'report_breakdown_screen.dart';
 import 'report_data.dart';
 
@@ -82,9 +84,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       return RegExp(r'[",\n]').hasMatch(text) ? '"${text.replaceAll('"', '""')}"' : text;
     }
 
+    final statement = ProfitStatement.of(report);
     final lines = <String>[
       'Sales Report,${range.str('from')} to ${range.str('to')}',
       '',
+      if (statement != null) ...[
+        'Account',
+        'Sales,${esc(statement.sales)}',
+        'Returns,${esc(statement.returns)}',
+        if (canProfit) ...[
+          'Tax,${esc(statement.tax)}',
+          'Sales with no cost price,${esc(statement.uncosted ?? 0)}',
+          'Cost of Goods,${esc(statement.goodsCost ?? 0)}',
+          'Profit from Sales,${esc(statement.grossProfit ?? 0)}',
+        ],
+        'Shop Expenses,${esc(statement.expenses)}',
+        if (canProfit) 'Net Profit,${esc(statement.netProfit ?? 0)}',
+        if (statement.personal != null) 'Personal Spending,${esc(statement.personal!)}',
+        'Loans Repaid,${esc(statement.loanRepaid)}',
+        if (canProfit && statement.left != null) 'Left After All,${esc(statement.left!)}',
+        '',
+        ['Expense', 'Kind', 'Amount'].map(esc).join(','),
+        for (final row in report.obj('statement').objList('categories'))
+          [expenseLabel(row.str('category')), row.str('kind'), row.money('amount')].map(esc).join(','),
+        '',
+      ],
       'Summary',
       'Revenue,${esc(summary.money('revenue'))}',
       if (canProfit) ...['Cost of Goods,${esc(summary.money('cost'))}', 'Gross Profit,${esc(summary.money('profit'))}', 'Profit Margin %,${summary.dbl('margin').toStringAsFixed(2)}'],
@@ -205,7 +229,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: AsyncValueView<Json>(
               value: report,
               onRetry: () => ref.invalidate(reportProvider(_query)),
-              data: (r) => _ReportBody(report: r, query: _query),
+              data: (r) => _ReportBody(report: r, query: _query, range: _range),
             ),
           ),
         ),
@@ -245,9 +269,10 @@ class _SeeAll extends StatelessWidget {
 }
 
 class _ReportBody extends ConsumerStatefulWidget {
-  const _ReportBody({required this.report, required this.query});
+  const _ReportBody({required this.report, required this.query, required this.range});
   final Json report;
   final String query;
+  final DateRangeValue range;
 
   @override
   ConsumerState<_ReportBody> createState() => _ReportBodyState();
@@ -271,6 +296,11 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
     final services = report.objList('products').where((p) => p.boolean('isService')).toList();
     final goods = report.objList('products').where((p) => !p.boolean('isService')).toList();
     final l10n = context.l10n;
+    // Sales and profit are its first and last lines, so no cards repeat them;
+    // a report cut to a customer or a category has none, and keeps its cards.
+    final statement = ProfitStatement.of(report);
+    final store = ref.watch(storeProvider);
+    final here = !Uri.splitQueryString(query).containsKey('shop');
     String delta(String key) => l10n.vsPrevious(formatPercent(deltas.dbl(key)));
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 96),
@@ -286,17 +316,28 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
               ],
             ),
           ),
+        if (statement != null) ...[
+          ProfitStatementCard(
+            statement: statement,
+            orders: summary.integer('orders'),
+            range: widget.range,
+            onExpenses: here && (store?.can('expenses', 'read') ?? false)
+                ? () => context.push(Uri(path: '/expenses', queryParameters: widget.range.toQuery()).toString())
+                : null,
+          ),
+          const SizedBox(height: Insets.sm),
+        ],
         LayoutBuilder(builder: (context, c) {
           // Four to a row on a computer screen (the owner's pick, 2026-12-15).
           final perRow = c.maxWidth >= Layout.split ? 4 : 2;
           // Four figures, in the words a shop uses (NEXT_TASKS ২১).
           final cards = [
-            KpiCard(
+            if (statement == null) KpiCard(
               label: l10n.revenue,
               value: Text(formatMoneyCompact(summary.money('revenue'))),
               caption: l10n.orderCount(summary.integer('orders')),
             ),
-            if (canProfit)
+            if (statement == null && canProfit)
               KpiCard(
                 label: l10n.profit,
                 tone: Tone.success,

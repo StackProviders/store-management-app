@@ -26,6 +26,7 @@ import '../features/branches/branch_catalog.dart';
 import '../features/branches/branches_screen.dart';
 import '../features/cash_close/cash_close_screens.dart';
 import '../features/catalog/catalog_screens.dart';
+import '../features/finance/expense_form.dart';
 import '../features/finance/expense_screens.dart';
 import '../features/finance/loan_screens.dart';
 import '../features/home/getting_started.dart' show PresetItemsScreen;
@@ -140,7 +141,8 @@ String? appRedirect({
   return null;
 }
 
-/// The days a report notification asked for, when it carried any.
+/// The days a report notification (or the report's expense line) asked for,
+/// when it carried any.
 ///
 /// Both dates or neither: half a range is not a range, and the screen's own
 /// default is a better answer than a window with one end missing.
@@ -365,8 +367,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         _page(':id', (s) => PaymentDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => PaymentFormScreen(editId: s.pathParameters['id'])),
       ]),
-      _page('/expenses', (_) => const ExpensesScreen(), routes: [
-        _page('new', (_) => const ExpenseFormScreen()),
+      _page('/expenses', (state) => ExpensesScreen(initialRange: _reportRange(state)), routes: [
+        _page('new', (s) => ExpenseFormScreen(personal: s.uri.queryParameters['personal'] == '1')),
         _page(':id', (s) => ExpenseDetailScreen(id: s.pathParameters['id']!)),
         _page(':id/edit', (s) => ExpenseFormScreen(editId: s.pathParameters['id'])),
       ]),

@@ -8,8 +8,11 @@ import 'premium.dart';
 
 /// Chip that opens date-range presets (plus a custom range picker).
 class DateRangeChip extends StatelessWidget {
-  const DateRangeChip({super.key, required this.value, required this.onChanged});
+  const DateRangeChip({super.key, required this.value, required this.onChanged, this.label});
   final DateRangeValue value;
+
+  /// Instead of the range's own name: "December 2026" for a month.
+  final String? label;
   final ValueChanged<DateRangeValue> onChanged;
 
   Future<void> _open(BuildContext context) async {
@@ -41,7 +44,7 @@ class DateRangeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     // Depend on the locale so the label follows a language switch.
     Localizations.localeOf(context);
-    return FilterPill(icon: AppIcons.calendar, label: value.label, active: !value.isAll, onTap: () => _open(context));
+    return FilterPill(icon: AppIcons.calendar, label: label ?? value.label, active: !value.isAll, onTap: () => _open(context));
   }
 }
 

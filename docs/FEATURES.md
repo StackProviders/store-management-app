@@ -144,7 +144,7 @@ Legend: ✅ parity · ➕ mobile-only improvement
 
 | Web | Mobile | Capabilities |
 | --- | --- | --- |
-| `/expenses` (list, filters, editor modal) | **Expenses** | ✅ Category filter (rent, utilities, salaries, transportation, supplies, marketing, maintenance, insurance, taxes, installment, tea & cigarette, other) · ✅ date range · ✅ CRUD with attachments (camera receipt) · ➕ quick add from the FAB |
+| `/expenses` (list, filters, editor modal) | **Expenses** | ✅ ➕ The month (‹ ›, or any range): what the shop spent, by kind (a tap filters the list), the owner's own spending and loans paid back apart; every expense under its day · ✅ CRUD with attachments (camera receipt) · ➕ **Add expense**: an amount and one tap for what, today and cash unless changed, the rest folded under More details; save and add another; shop or personal (`expenses:update`); the shop's own kinds, as on the website (NEXT_TASKS ৪৯) |
 | `/expenses/loans` (cards, summary) | **Loans** | ✅ Summary cards · ✅ loan cards (installment / cot / bank) |
 | `/expenses/loans/[id]` (installments, calendar, principal panel, documents, history) | **Loan detail** | ✅ Installment list (mark paid/unpaid → linked expense) · ✅ calendar view · ✅ principal repay / reopen (cot/bank) · ✅ documents gallery · ✅ history |
 | Loan editor modal | **New loan** | ✅ Title, type, total/principal, frequency, count, start date, interest (percent/amount), notes, attachments · ✅ schedule preview before save |

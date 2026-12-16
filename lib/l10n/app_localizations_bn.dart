@@ -2052,10 +2052,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get savePayment => 'পেমেন্ট সেভ করুন';
 
   @override
-  String get catRent => 'ভাড়া';
+  String get catRent => 'দোকান ভাড়া';
 
   @override
-  String get catUtilities => 'বিদ্যুৎ/পানি/গ্যাস';
+  String get catUtilities => 'বিদ্যুৎ, পানি, গ্যাস';
 
   @override
   String get catSalaries => 'বেতন';
@@ -2064,25 +2064,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get catTransportation => 'যাতায়াত';
 
   @override
-  String get catSupplies => 'সরঞ্জাম';
+  String get catSupplies => 'দোকানের জিনিস';
 
   @override
-  String get catMarketing => 'মার্কেটিং';
+  String get catMarketing => 'প্রচার';
 
   @override
-  String get catMaintenance => 'রক্ষণাবেক্ষণ';
+  String get catMaintenance => 'মেরামত';
 
   @override
   String get catInsurance => 'বীমা';
 
   @override
-  String get catTaxes => 'কর';
+  String get catTaxes => 'কর, লাইসেন্স';
 
   @override
-  String get catTeaCigarette => 'চা-সিগারেট';
+  String get catTeaCigarette => 'চা-নাস্তা';
 
   @override
-  String get catInstallment => 'কিস্তি';
+  String get catInstallment => 'ঋণের কিস্তি';
 
   @override
   String get catOther => 'অন্যান্য';
@@ -2132,7 +2132,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get receipts => 'রসিদ';
 
   @override
-  String get saveExpense => 'খরচ সেভ করুন';
+  String get saveExpense => 'সেভ করুন';
 
   @override
   String get newLoan => 'নতুন ঋণ';
@@ -11743,4 +11743,132 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get liveMaybe => 'মনে হচ্ছে এটা';
+
+  @override
+  String get catHousehold => 'বাসার বাজার';
+
+  @override
+  String get catHomeBills => 'বাসা ভাড়া, বিল';
+
+  @override
+  String get catEducation => 'পড়াশোনা';
+
+  @override
+  String get catMedical => 'চিকিৎসা';
+
+  @override
+  String get catOwnerCash => 'নগদ নিলাম';
+
+  @override
+  String get shopExpense => 'দোকানের খরচ';
+
+  @override
+  String get personalExpense => 'নিজের খরচ';
+
+  @override
+  String get personalExpenseHint =>
+      'ক্যাশ থেকে কমবে, কিন্তু দোকানের লাভ কমাবে না।';
+
+  @override
+  String get loanExpenseHint =>
+      'ঋণ শোধ করলে লাভ কমে না। হিসাবে আলাদা লাইনে দেখাবে।';
+
+  @override
+  String get howMuchSpent => 'কত টাকা?';
+
+  @override
+  String get pickExpenseKind => 'কীসের খরচ, সেটা বাছুন';
+
+  @override
+  String get whatKindOfExpense => 'কীসের খরচ?';
+
+  @override
+  String get moreCategories => 'আরও';
+
+  @override
+  String get writeNewCategory => 'নতুন ধরন লিখুন';
+
+  @override
+  String get newCategoryHint => 'জেনারেটরের তেল, মসজিদে দান…';
+
+  @override
+  String get newPersonalCategoryHint => 'ঈদের কেনাকাটা, উপহার…';
+
+  @override
+  String get expenseNoteOptional => 'কী বাবদ (না লিখলেও চলে)';
+
+  @override
+  String get expenseNoteHint => 'চকবাজার যাওয়ার ভ্যান ভাড়া';
+
+  @override
+  String get personalNoteHint => 'ডিসেম্বরের স্কুলের বেতন';
+
+  @override
+  String get moreDetails => 'আরও তথ্য';
+
+  @override
+  String get moreExpenseDetailsHint => 'রসিদের ছবি, কাকে দিলেন, বিল নম্বর, নোট';
+
+  @override
+  String get saveAndAddAnother => 'সেভ করে আরেকটা লিখুন';
+
+  @override
+  String onlyThis(String name) {
+    return 'শুধু $name';
+  }
+
+  @override
+  String allKinds(String count) {
+    return 'সব $countটা ধরন দেখুন';
+  }
+
+  @override
+  String get showLess => 'কম দেখুন';
+
+  @override
+  String dayTotal(String amount) {
+    return 'মোট $amount';
+  }
+
+  @override
+  String get notInProfit => 'দোকানের লাভ থেকে বাদ যায় না';
+
+  @override
+  String monthAccount(String month) {
+    return '$month মাসের হিসাব';
+  }
+
+  @override
+  String accountOf(String range) {
+    return 'হিসাব: $range';
+  }
+
+  @override
+  String get realProfit => 'আসল লাভ';
+
+  @override
+  String get realLoss => 'লোকসান';
+
+  @override
+  String get afterExpenses => 'খরচ বাদ দিয়ে';
+
+  @override
+  String get profitFromSales => 'বিক্রি থেকে লাভ';
+
+  @override
+  String get goodsCost => 'পণ্যের কেনা দাম';
+
+  @override
+  String get uncostedSales => 'কেনা দাম লেখা নেই';
+
+  @override
+  String get uncostedSalesHelp =>
+      'এই পণ্যগুলো বিলে হাতে লেখা হয়েছে, তাই কত দিয়ে কেনা তা অ্যাপ জানে না। পুরোটা লাভ না ধরে হিসাবের বাইরে রাখা হয়েছে। কেনা দামসহ পণ্য হিসেবে যোগ করলে এগুলোও লাভের হিসাবে আসবে।';
+
+  @override
+  String get leftAfterAll => 'সব বাদ দিয়ে রইল';
+
+  @override
+  String get leftAfterAllHelp =>
+      'আসল লাভ থেকে নিজের খরচ আর শোধ করা ঋণ বাদ দিলে যা থাকে। এটা ক্যাশ বাক্সের টাকা না: কাস্টমারের কাছে বাকি আর নতুন কেনা মালের টাকা এতে ধরা নেই।';
 }

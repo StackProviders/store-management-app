@@ -2313,6 +2313,7 @@ class Expense {
     this.partyName,
     this.attachments = const [],
     this.notes,
+    this.personal = false,
     this.linked = false,
   });
 
@@ -2328,6 +2329,9 @@ class Expense {
   final String? partyName;
   final List<String> attachments;
   final String? notes;
+
+  /// The owner's own spending: it leaves the drawer, not the shop's profit.
+  final bool personal;
   final bool linked;
 
   factory Expense.fromJson(Json json) => Expense(
@@ -2343,6 +2347,7 @@ class Expense {
         partyName: json.obj('party').strOrNull('name'),
         attachments: json.strList('attachments'),
         notes: json.strOrNull('notes'),
+        personal: json.boolean('personal'),
         linked: json.boolean('linked'),
       );
 }

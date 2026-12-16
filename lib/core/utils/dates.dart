@@ -9,6 +9,7 @@ import 'print_language.dart';
 var _day = DateFormat('d MMM yyyy');
 var _dayShort = DateFormat('d MMM');
 var _month = DateFormat('MMM yyyy');
+var _monthName = DateFormat('MMMM yyyy');
 var _dayTime = DateFormat('d MMM yyyy, h:mm a');
 var _time = DateFormat('h:mm a');
 final _isoDay = DateFormat('yyyy-MM-dd');
@@ -24,6 +25,7 @@ void setDateLanguage(String languageCode) {
     _day = DateFormat('d MMM yyyy', locale);
     _dayShort = DateFormat('d MMM', locale);
     _month = DateFormat('MMM yyyy', locale);
+    _monthName = DateFormat('MMMM yyyy', locale);
     _dayTime = DateFormat('d MMM yyyy, h:mm a', locale);
     _time = DateFormat(code == 'bn' ? 'h:mm' : 'h:mm a', locale);
     _dateLanguage = code;
@@ -58,6 +60,9 @@ _DateFormats? get _memo {
 String formatDate(DateTime? date) => date == null ? '—' : (_memo?.day ?? _day).format(date);
 String formatDateShort(DateTime? date) => date == null ? '—' : (_memo?.dayShort ?? _dayShort).format(date);
 String formatMonth(DateTime? date) => date == null ? '—' : _month.format(date);
+
+/// The month in full, "December 2026", where it is a page's heading.
+String formatMonthName(DateTime date) => _monthName.format(date);
 String formatDateTime(DateTime? date) =>
     date == null ? '—' : (_dateLanguage == 'bn' ? '${_day.format(date)}, ${formatTime(date)}' : _dayTime.format(date));
 
