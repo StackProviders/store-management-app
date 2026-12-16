@@ -4547,7 +4547,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get refundClaim => 'টাকা ফেরত';
 
   @override
-  String get rejectClaim => 'বাতিল করুন';
+  String get rejectClaim => 'নেওয়া হবে না';
 
   @override
   String get cancelClaim => 'ক্লেইম বাতিল';
@@ -4670,7 +4670,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get claimSentToSupplier => 'মহাজনের কাছে পাঠানো হয়েছে';
 
   @override
-  String get claimRejectedMsg => 'ক্লেইম বাতিল হয়েছে';
+  String get claimRejectedMsg => 'নেওয়া হয়নি, লিখে রাখা হলো';
 
   @override
   String get claimCancelledMsg => 'ক্লেইম বাতিল হয়েছে';
@@ -5052,10 +5052,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get waitingCustomer => 'অপেক্ষমাণ কাস্টমার';
-
-  @override
-  String get receiveReplacementHint =>
-      'গ্রহণ করলে নতুন পণ্য স্টকে যোগ হবে এবং এই ওয়ারেন্টি সম্পন্ন হবে।';
 
   @override
   String get openReturn => 'ফেরত দেখুন';
@@ -10734,4 +10730,607 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get typeServiceCharge => 'চার্জ লিখুন';
+
+  @override
+  String get forTheCustomer => 'কাস্টমার পাবে';
+
+  @override
+  String get toSendToSupplier => 'মহাজনকে পাঠাতে হবে';
+
+  @override
+  String get nobodyWaiting => 'কোনো কাস্টমার অপেক্ষায় নেই';
+
+  @override
+  String get nobodyWaitingHint =>
+      'কেউ মাল ফেরত আনলে উপরে স্ক্যান করুন বা মেমো খুঁজুন।';
+
+  @override
+  String get noUnitsToSend => 'পাঠানোর মতো কিছু নেই';
+
+  @override
+  String get noUnitsToSendHint =>
+      'স্টক থেকে বদলে দিলে নষ্টটা নিজে থেকেই এখানে আসবে।';
+
+  @override
+  String get nothingAtSuppliers => 'কোনো মহাজনের কাছে কিছু নেই';
+
+  @override
+  String get claimGoodsIn => 'মাল এসে গেছে';
+
+  @override
+  String get claimRepairToday => 'আজ মেরামতে নেওয়া';
+
+  @override
+  String claimRepairDays(String count) {
+    return '$count দিন ধরে মেরামতে';
+  }
+
+  @override
+  String get claimWaitsForStock => 'স্টকে নেই, মাল এলে দেবেন';
+
+  @override
+  String get claimUndecided => 'জমা আছে, কী করবেন ঠিক হয়নি';
+
+  @override
+  String promisedBy(String date) {
+    return '$date দেওয়ার কথা';
+  }
+
+  @override
+  String get giveToCustomer => 'কাস্টমারকে দিয়ে দিন';
+
+  @override
+  String get decideNow => 'কী করবেন ঠিক করুন';
+
+  @override
+  String get checkWarranty => 'ওয়ারেন্টি দেখুন';
+
+  @override
+  String get underWarranty => 'ওয়ারেন্টি আছে';
+
+  @override
+  String warrantyDaysLeft(String count) {
+    return 'আর $count দিন বাকি';
+  }
+
+  @override
+  String get warrantyLastDay => 'আজই শেষ দিন';
+
+  @override
+  String get warrantyOver => 'ওয়ারেন্টি শেষ';
+
+  @override
+  String warrantyEndedAgo(String count) {
+    return '$count দিন আগে শেষ হয়েছে';
+  }
+
+  @override
+  String get boughtOn => 'কেনার তারিখ';
+
+  @override
+  String get whatIsWrong => 'কী সমস্যা?';
+
+  @override
+  String get fineToSkip => '(না লিখলেও চলে)';
+
+  @override
+  String get problemDead => 'চালু হয় না';
+
+  @override
+  String get problemWeak => 'ঠিকমতো চলে না';
+
+  @override
+  String get problemHot => 'গরম হয়';
+
+  @override
+  String get problemCharge => 'চার্জ হয় না';
+
+  @override
+  String get problemBroken => 'ভাঙা';
+
+  @override
+  String get writeOrPhoto => 'লিখুন বা ছবি দিন';
+
+  @override
+  String get whatWillYouDo => 'কী করবেন?';
+
+  @override
+  String get swapIt => 'বদলে দিন';
+
+  @override
+  String get repairIt => 'মেরামত';
+
+  @override
+  String get repairItHint => 'ঠিক করে ফেরত দেবেন';
+
+  @override
+  String get giveLater => 'পরে দেবেন';
+
+  @override
+  String get giveLaterHint => 'এখন স্টকে নেই';
+
+  @override
+  String get otherWays => 'আরও উপায়';
+
+  @override
+  String get giveOtherModel => 'অন্য মডেল দিন';
+
+  @override
+  String get refuseClaim => 'নেওয়া হবে না';
+
+  @override
+  String get keepForNow => 'জমা রাখুন, পরে ঠিক করবেন';
+
+  @override
+  String get takeItIn => 'জমা নিন';
+
+  @override
+  String get swapWillDo =>
+      'আপনার স্টক থেকে কমবে, আর নষ্টটা মহাজনকে পাঠানোর তালিকায় যাবে।';
+
+  @override
+  String get newUnitSerial => 'নতুন মালের সিরিয়াল';
+
+  @override
+  String get newSerialNeeded => 'নতুন মালের সিরিয়াল স্ক্যান করুন বা বেছে নিন';
+
+  @override
+  String serialNotInStock(String serial) {
+    return '$serial স্টকে নেই';
+  }
+
+  @override
+  String get extraFromCustomer => 'কাস্টমারের কাছ থেকে বাড়তি টাকা';
+
+  @override
+  String get leaveEmptyIfNone => 'না নিলে ফাঁকা রাখুন';
+
+  @override
+  String extraMemoLine(String item) {
+    return '$item দিয়ে বদলের বাড়তি টাকা';
+  }
+
+  @override
+  String repairMemoLine(String item) {
+    return 'মেরামত চার্জ: $item';
+  }
+
+  @override
+  String get howManyCame => 'কয়টা এসেছে?';
+
+  @override
+  String alreadyTakenIn(String number) {
+    return 'এটা আগেই নেওয়া আছে: $number';
+  }
+
+  @override
+  String get cameBackBefore => 'আগেও এসেছিল';
+
+  @override
+  String get alreadyReturnedUnit => 'এটা আগেই ফেরত নেওয়া হয়েছে';
+
+  @override
+  String get doneSwapped => 'বদলে দেওয়া হলো';
+
+  @override
+  String get doneSwappedHint => 'নষ্টটা মহাজনকে পাঠানোর তালিকায় রাখা হয়েছে।';
+
+  @override
+  String get doneRepair => 'মেরামতে নেওয়া হলো';
+
+  @override
+  String get doneRepairHint =>
+      'ঠিক হলে ওয়ারেন্টি পাতায় \"মেরামত শেষ\" চাপুন।';
+
+  @override
+  String get doneLater => 'অপেক্ষার তালিকায় রাখা হলো';
+
+  @override
+  String get doneLaterHint => 'মাল স্টকে ঢুকলেই অ্যাপ জানাবে।';
+
+  @override
+  String get doneRefund => 'টাকা ফেরত লেখা হলো';
+
+  @override
+  String get doneRefused => 'নেওয়া হয়নি, লিখে রাখা হলো';
+
+  @override
+  String get doneKept => 'জমা নেওয়া হলো';
+
+  @override
+  String get doneKeptHint => 'ওয়ারেন্টি পাতা থেকে পরে ঠিক করুন।';
+
+  @override
+  String moneyOnMemo(String amount, String number) {
+    return '$amount নেওয়া হলো, মেমো $number';
+  }
+
+  @override
+  String get slipForCustomer => 'কাস্টমারকে স্লিপ দিন';
+
+  @override
+  String get repairCostYours => 'মেরামতে আপনার খরচ';
+
+  @override
+  String get repairCostYoursHint => 'খরচের খাতায় নিজে থেকেই উঠবে';
+
+  @override
+  String get takenFromCustomer => 'কাস্টমারের কাছ থেকে নিলেন';
+
+  @override
+  String warrantyChipDays(String count) {
+    return 'ওয়ারেন্টি: আর $count দিন';
+  }
+
+  @override
+  String get warrantyChipOver => 'ওয়ারেন্টি শেষ';
+
+  @override
+  String stockHas(String count) {
+    return 'স্টকে $countটা আছে';
+  }
+
+  @override
+  String get handOverWillDo =>
+      'আপনার স্টক থেকে কমবে, আর মালটা কাস্টমারের হয়ে যাবে।';
+
+  @override
+  String sendCountTogether(String count) {
+    return '$countটা একসাথে পাঠান';
+  }
+
+  @override
+  String get supplierNotKnown => 'মহাজন জানা নেই';
+
+  @override
+  String get supplierNotKnownHint =>
+      'এগুলো কার কাছ থেকে কেনা, অ্যাপে লেখা নেই। কাকে পাঠাবেন বেছে নিন।';
+
+  @override
+  String get changeSupplier => 'বদলান';
+
+  @override
+  String get supplierSlipNo => 'মহাজনের স্লিপ নম্বর';
+
+  @override
+  String sentCountTo(String count, String name) {
+    return '$name-এর কাছে $countটা পাঠানো হলো';
+  }
+
+  @override
+  String get giveListWithGoods =>
+      'মালের সাথে এই তালিকাটা দিয়ে দিন, তাহলে কিছু হারাবে না।';
+
+  @override
+  String get goodsList => 'মালের তালিকা';
+
+  @override
+  String get pdfProblem => 'সমস্যা';
+
+  @override
+  String get pdfWarrantyGoods => 'ওয়ারেন্টিতে পাঠানো মাল';
+
+  @override
+  String withThemCount(String count) {
+    return '$countটা তাদের কাছে';
+  }
+
+  @override
+  String lateCount(String count) {
+    return '$countটা দেরি';
+  }
+
+  @override
+  String get writeWhatCame => 'কী এসেছে লিখুন';
+
+  @override
+  String get whatCameBack => 'মহাজন কী দিয়েছে';
+
+  @override
+  String get tickWhatCame => 'যেগুলোর জবাব মহাজন দিয়েছে, সেগুলোতে টিক দিন।';
+
+  @override
+  String get whatSupplierDid => 'মহাজন কী করেছে?';
+
+  @override
+  String get outcomeReplaced => 'বদলি মাল দিয়েছে';
+
+  @override
+  String get outcomeRepaired => 'ঠিক করে দিয়েছে';
+
+  @override
+  String get outcomeCredited => 'হিসাবে টাকা কেটেছে';
+
+  @override
+  String get outcomeRefused => 'কিছু দেয়নি';
+
+  @override
+  String get outcomeReplacedHint => 'নতুন মালটা আপনার স্টকে যোগ হবে।';
+
+  @override
+  String get outcomeRepairedHint => 'মালটা আপনার স্টকে ফিরে যাবে।';
+
+  @override
+  String outcomeRepairedWaitingHint(String name) {
+    return '$name এটার অপেক্ষায় আছে। এটাই তাকে দিয়ে দেবেন।';
+  }
+
+  @override
+  String get outcomeCreditedHint => 'মহাজনের কাছে আপনার দেনা এত টাকা কমবে।';
+
+  @override
+  String get outcomeRefusedHint =>
+      'শুধু লেখা থাকবে। স্টক বা টাকার হিসাব বদলাবে না।';
+
+  @override
+  String customerStillWaits(String name) {
+    return '$name এখনো অপেক্ষায়: কী দেবেন, আবার ঠিক করতে হবে।';
+  }
+
+  @override
+  String get amountTakenOff => 'কত টাকা কেটেছে?';
+
+  @override
+  String get gaveOtherModel => 'অন্য মডেল দিয়েছে';
+
+  @override
+  String get supplierCharged => 'বাড়তি টাকা নিয়েছে';
+
+  @override
+  String get chargedEach => 'প্রতিটায় কত নিয়েছে';
+
+  @override
+  String get supplierChargedHint => 'মহাজনের পাওনার সাথে যোগ হবে।';
+
+  @override
+  String get howManyArrived => 'কয়টা এসেছে';
+
+  @override
+  String restNotGiven(String count) {
+    return 'বাকি $countটা মহাজন দেয়নি বলে লেখা থাকবে।';
+  }
+
+  @override
+  String get newSerialsNeeded => 'নতুন মালের সিরিয়াল লিখুন';
+
+  @override
+  String get supplierMemoNo => 'মহাজনের মেমো নম্বর';
+
+  @override
+  String get writeDown => 'লিখে রাখুন';
+
+  @override
+  String get emptyIfNoNumber => 'না থাকলে ফাঁকা রাখুন';
+
+  @override
+  String writeDownCount(String count) {
+    return 'লিখে রাখুন ($countটা)';
+  }
+
+  @override
+  String get writtenDown => 'লেখা হয়েছে';
+
+  @override
+  String writtenDownServed(String count) {
+    return 'লেখা হয়েছে। অপেক্ষায় থাকা $count জন কাস্টমারকে এখন দেওয়া যাবে।';
+  }
+
+  @override
+  String get undoSupplierSaid => 'ভুল লেখা হয়েছে';
+
+  @override
+  String get undoSupplierSaidHint =>
+      'লেখাটা উঠে যাবে, মালটা আবার মহাজনের কাছে আছে দেখাবে।';
+
+  @override
+  String get undoSent => 'আসলে পাঠানো হয়নি';
+
+  @override
+  String get undoSentHint => 'মালটা আবার পাঠানোর তালিকায় ফিরে আসবে।';
+
+  @override
+  String get takenBack => 'ফেরানো হয়েছে';
+
+  @override
+  String get openReplacementPurchase => 'যে কেনায় এসেছে সেটা দেখুন';
+
+  @override
+  String get ownUnitBack => 'ঠিক হয়ে ফিরেছে';
+
+  @override
+  String get ownUnitBackHint =>
+      'মহাজন মালটা ঠিক করে দিয়েছে। কাস্টমারকে দিয়ে দিন।';
+
+  @override
+  String get supplierAnswer => 'মহাজন যা করেছে';
+
+  @override
+  String get takenOffAccount => 'হিসাব থেকে কাটা';
+
+  @override
+  String get warrantyGoods => 'ওয়ারেন্টির মাল';
+
+  @override
+  String warrantyGoodsOwed(String count) {
+    return 'ওয়ারেন্টির $countটা মাল পাওনা';
+  }
+
+  @override
+  String get warrantyGoodsOwedHint => 'এই মেমোর সাথে এসেছে? টিক দিয়ে তুলুন।';
+
+  @override
+  String get tickOnThisMemo =>
+      'এই মেমোর সাথে যেগুলোর বদলি এসেছে, সেগুলোতে টিক দিন।';
+
+  @override
+  String get otherAnswersElsewhere =>
+      'ঠিক করে দিলে, টাকা কাটলে বা কিছু না দিলে সেটা লিখবেন ওয়ারেন্টি পাতার \"মহাজনের কাছে\" থেকে।';
+
+  @override
+  String get addToMemo => 'মেমোতে তুলুন';
+
+  @override
+  String addToMemoCount(String count) {
+    return 'মেমোতে তুলুন ($countটা)';
+  }
+
+  @override
+  String get chargeOnMemoHint => 'এই মেমোর টাকার সাথে যোগ হবে।';
+
+  @override
+  String get owedAgain => 'মালটা আবার মহাজনের কাছে পাওনা থাকবে।';
+
+  @override
+  String get warrantyGoodsTakenOff =>
+      'মহাজন বদলেছে, তাই ওয়ারেন্টির মাল সরিয়ে দেওয়া হলো।';
+
+  @override
+  String get takeWarrantyOffFirst =>
+      'আগে ওয়ারেন্টির মাল সরান, তারপর মহাজন বদলান।';
+
+  @override
+  String get draftWithoutWarranty =>
+      'খসড়ায় ওয়ারেন্টির মাল থাকে না। মাল বুঝে নেওয়ার সময় আবার টিক দেবেন।';
+
+  @override
+  String get warrantyOwedAfterDelete =>
+      'এর ওয়ারেন্টির মাল আবার মহাজনের কাছে পাওনা দেখাবে।';
+
+  @override
+  String get helpSmsEventWarrantyReady =>
+      'কাস্টমার যে ওয়ারেন্টির মালের অপেক্ষায় আছে, সেটা এলে নিজে থেকেই SMS যাবে। দিনের বেলায়, ঘণ্টাখানেকের মধ্যে, একবারই যায়।';
+
+  @override
+  String get smsEventWarrantyReady => 'ওয়ারেন্টির মাল তৈরি';
+
+  @override
+  String get smsEventWarrantyReadyHelp =>
+      'অপেক্ষায় থাকা কাস্টমারের মাল এলে ঘণ্টাখানেকের মধ্যে নিজে থেকেই যায়, দিনের বেলায়। প্রতিটিতে এসএমএস খরচ হবে।';
+
+  @override
+  String get smsPlaceholderItem => 'যে মাল তৈরি';
+
+  @override
+  String get smsPlaceholderClaim => 'ওয়ারেন্টি ক্লেইম নম্বর';
+
+  @override
+  String customerTextedOn(String date) {
+    return 'কাস্টমারকে $date এসএমএস গেছে।';
+  }
+
+  @override
+  String get sitesSearchHint => 'সাইট, কাস্টমার বা ঠিকানা';
+
+  @override
+  String get noSitesHint =>
+      'বিক্রির সময় কাস্টমারের সাইট বেছে নিন বা নতুন যোগ করুন। সেখানে যা যা যাবে সব এখানে দেখাবে।';
+
+  @override
+  String get noSiteFound => 'মিলছে এমন সাইট নেই';
+
+  @override
+  String get siteNothingSent => 'এখনো কিছু যায়নি';
+
+  @override
+  String get sitesDueInAll => 'সব সাইটে মোট বাকি';
+
+  @override
+  String siteLastSale(String date) {
+    return 'শেষ বিক্রি $date';
+  }
+
+  @override
+  String get siteBilled => 'মোট বিল';
+
+  @override
+  String get siteReturned => 'ফেরত';
+
+  @override
+  String siteCredit(String amount) {
+    return 'এখানে $amount বেশি জমা আছে। সেটা কাস্টমারের হিসাবে ধরা আছে।';
+  }
+
+  @override
+  String siteWholeDue(String amount) {
+    return 'সব সময় মিলিয়ে বাকি: $amount';
+  }
+
+  @override
+  String get sitePaymentsTab => 'জমা';
+
+  @override
+  String get noSitePayments => 'এখনো কোনো টাকা জমা হয়নি';
+
+  @override
+  String get sitePaidAtSale => 'বিক্রির সময়';
+
+  @override
+  String get siteCashBack => 'ফেরতের টাকা দেওয়া';
+
+  @override
+  String siteReturnOf(String name) {
+    return 'ফেরত: $name';
+  }
+
+  @override
+  String siteSentAndBack(String sent, String returned) {
+    return 'গেছে $sent, ফেরত $returned';
+  }
+
+  @override
+  String get pdfSiteTitle => 'সাইটের হিসাব';
+
+  @override
+  String pdfSiteDates(String from, String to) {
+    return 'তারিখ: $from থেকে $to';
+  }
+
+  @override
+  String get pdfSiteProducts => 'প্রতি পণ্যের মোট';
+
+  @override
+  String get pdfSitePayments => 'জমার তালিকা';
+
+  @override
+  String get wontSend => 'পাঠাব না';
+
+  @override
+  String wontSendTitle(String count) {
+    return '$countটি তালিকা থেকে সরাবেন?';
+  }
+
+  @override
+  String get wontSendHint =>
+      'এগুলো মহাজনকে আর পাঠানো হবে না। কোনোটা ফেরাতে চাইলে তার ক্লেইমের পাতায় যান।';
+
+  @override
+  String get wontSendDone => 'তালিকা থেকে সরানো হয়েছে';
+
+  @override
+  String wontBeSentSince(String date) {
+    return 'মহাজনকে পাঠানো হবে না। লেখা হয়েছে $date।';
+  }
+
+  @override
+  String get putBackToSend => 'পাঠানোর তালিকায় ফেরান';
+
+  @override
+  String get stockValueTotal => 'মোট স্টক ভ্যালু';
+
+  @override
+  String get stockValueAtCostHint => 'স্টকে থাকা মালের কেনা দাম';
+
+  @override
+  String atMostAtOnce(String count) {
+    return 'একবারে সর্বোচ্চ $countটি। আগে এগুলো লিখুন, তারপর বাকিগুলো।';
+  }
+
+  @override
+  String get forAnotherNoMoney =>
+      'বদলি পাওয়ার জন্য। মহাজনের হিসাবে কোনো টাকা বদলাবে না।';
+
+  @override
+  String siteMemoOver(String amount) {
+    return '$amount বেশি জমা';
+  }
 }

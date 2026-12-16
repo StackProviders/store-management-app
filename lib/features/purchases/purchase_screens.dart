@@ -35,6 +35,9 @@ import '../paddy/paddy_math.dart';
 import '../paddy/paddy_purchase.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
 import '../sales/sale_detail_screen.dart' show shareOrPrintInvoice;
+import '../warranty/claim_screens.dart' show claimChanges, claimsPath;
+import '../warranty/settle_units_screen.dart' show ArrivedUnit, pickArrivedUnits;
+import '../warranty/supplier_side.dart' show supplierRowsProvider;
 import 'purchase_payment_sheet.dart';
 
 // ── List ───────────────────────────────────────────────────────────────────
@@ -244,6 +247,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                       message: [
                         context.l10n.deletePurchaseBody,
                         if ((purchase.value?.paidFromAdvance ?? 0) > 0) context.l10n.advanceGoesBack(formatMoney(purchase.value!.paidFromAdvance)),
+                        if (purchase.value?.lines.any((line) => line.isWarranty) ?? false) context.l10n.warrantyOwedAfterDelete,
                       ].join('\n\n'),
                       confirmLabel: context.l10n.delete,
                       destructive: true,
@@ -251,7 +255,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                     if (!ok || !context.mounted) return;
                     final done = await runTask(context, () => ref.read(apiClientProvider).delete('/purchases/$id'), success: context.l10n.purchaseDeleted);
                     if (done) {
-                      ref.notifyChanged(['purchases', 'items', 'parties']);
+                      ref.notifyChanged(claimChanges);
                       if (context.mounted) context.pop();
                     }
                 }
@@ -320,6 +324,13 @@ class PurchaseDetailScreen extends ConsumerWidget {
                           Text(
                             '${formatQuantity(line.quantity)}${(line.useSecondaryUnit ? line.secondaryUnit?.shortName : line.unit?.shortName) == null ? '' : ' ${line.useSecondaryUnit ? line.secondaryUnit!.shortName : line.unit!.shortName}'} × ${formatMoney(line.costPrice)}',
                           ),
+                        // Free because it is owed, not because the cost is
+                        // missing. On a purchase of nothing else, the top says it.
+                        if (line.isWarranty && !p.isWarrantyReplacement)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: StatusChip('warranty', label: context.l10n.warrantyReplacement, tone: Tone.info, dense: true),
+                          ),
                         // Spelling every serial out here ran one line to a
                         // dozen rows on a boxful; the count opens the list.
                         if (line.serials.isNotEmpty)
@@ -346,6 +357,10 @@ class PurchaseDetailScreen extends ConsumerWidget {
                       ],
                     ),
                     trailing: line.paddy != null ? null : MoneyText(line.total, style: context.text.bodyLarge),
+                    // What it came for is on the customer's claim.
+                    onTap: line.warrantyClaimId != null && (store?.can('warranty', 'read') ?? false)
+                        ? () => context.push('$claimsPath/${line.warrantyClaimId}')
+                        : null,
                   ),
               ]),
             ),
@@ -524,8 +539,24 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   /// either opens with them showing.
   bool _extrasOpen = false;
 
+  /// Replacements for faulty units that came on this memo (NEXT_TASKS ৪৪,
+  /// step 3): saved with it, and not bought.
+  List<ArrivedUnit> _arrived = const [];
+
+  /// The same, on a purchase being edited: already taken in. One taken off is
+  /// owed by the supplier again.
+  final _warrantyLines = <PurchaseLine>[];
+
+  bool get _hasWarranty => _arrived.isNotEmpty || _warrantyLines.isNotEmpty;
+  bool get _isEmpty => _lines.isEmpty && !_hasWarranty;
+
   bool get _isEdit => widget.editId != null;
-  Money get _subtotal => roundMoney(_lines.fold<double>(0, (s, l) => s + l.total));
+  Money get _subtotal => roundMoney(
+        _lines.fold<double>(0, (s, l) => s + l.total) +
+            // Free, unless the supplier charged something for it.
+            _arrived.fold<double>(0, (s, unit) => s + unit.charge) +
+            _warrantyLines.fold<double>(0, (s, l) => s + l.total),
+      );
   Money get _total => roundMoney(math.max(0, _subtotal - _discount));
 
   /// What still stands between this bill and saving it. Shown above the
@@ -567,6 +598,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         _reference.text,
         _date.toIso8601String(),
         for (final l in _lines) [l.item.id, l.quantity, l.costPrice, l.useSecondaryUnit, l.serials, l.variantId, l.paddy],
+        for (final unit in _arrived) '${unit.body}',
+        for (final l in _warrantyLines) l.id,
         _discount,
         _notes.text,
       ];
@@ -576,9 +609,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     try {
       final p = Purchase.fromJson(await ref.read(apiClientProvider).getJson('/purchases/${widget.editId}'));
       final catalog = ref.read(catalogProvider);
+      _warrantyLines
+        ..clear()
+        ..addAll(p.lines.where((l) => l.isWarranty));
       _lines
         ..clear()
-        ..addAll(p.lines.map((l) {
+        ..addAll(p.lines.where((l) => !l.isWarranty).map((l) {
           final line = _PurchaseLine(
             item: catalog.byId(l.itemId) ?? Item(id: l.itemId, name: l.itemName, unit: l.unit, secondaryUnit: l.secondaryUnit, conversionRate: l.conversionRate),
             costPrice: l.costPrice,
@@ -658,10 +694,51 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   }
 
   Future<void> _pickSupplier() async {
+    if (_supplierHeld()) return;
     final store = ref.read(storeProvider);
     // A godown has no customers (plan step 5খ, ঝ১৩).
     final party = await pickParty(context, type: store?.purchaseParty ?? 'supplier', title: context.l10n.supplier, either: !(store?.isGodown ?? false));
-    if (party != null && mounted) setState(() => _supplier = party);
+    if (party != null && mounted) _setSupplier(party);
+  }
+
+  /// Warranty goods taken in already are this supplier's: the memo can't
+  /// become another's under them.
+  bool _supplierHeld() {
+    if (_warrantyLines.isEmpty) return false;
+    showInfo(context, context.l10n.takeWarrantyOffFirst);
+    return true;
+  }
+
+  void _setSupplier(Party? party) {
+    final others = _arrived.isNotEmpty && party?.id != _supplier?.id;
+    setState(() {
+      _supplier = party;
+      if (others) _arrived = const [];
+    });
+    if (others) showInfo(context, context.l10n.warrantyGoodsTakenOff);
+  }
+
+  Future<void> _pickWarranty() async {
+    final picked = await pickArrivedUnits(context, supplierId: _supplier!.id, chosen: _arrived);
+    if (picked != null && mounted) setState(() => _arrived = picked);
+  }
+
+  /// Takes a warranty unit saved on this purchase off it, with Undo.
+  void _removeWarrantyLine(PurchaseLine line) {
+    final index = _warrantyLines.indexOf(line);
+    setState(() => _warrantyLines.remove(line));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.owedAgain),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          // The message outlives the form.
+          onPressed: () {
+            if (mounted) setState(() => _warrantyLines.insert(index.clamp(0, _warrantyLines.length), line));
+          },
+        ),
+      ));
   }
 
   /// Item barcodes, one after another, each adding its item to the bill.
@@ -721,7 +798,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(context.l10n.removedItem(line.item.name)),
-        action: SnackBarAction(label: context.l10n.undo, onPressed: () => setState(() => _lines.insert(index.clamp(0, _lines.length), line))),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          onPressed: () {
+            if (mounted) setState(() => _lines.insert(index.clamp(0, _lines.length), line));
+          },
+        ),
       ));
   }
 
@@ -864,7 +946,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   }
 
   Future<void> _save({required bool draft}) async {
-    if (_lines.isEmpty) {
+    if (_isEmpty) {
       showInfo(context, context.l10n.addItemsWithQuantity);
       return;
     }
@@ -872,12 +954,20 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       showInfo(context, reason);
       return;
     }
+    // Nothing has arrived on a draft, warranty goods included.
+    if (draft && _arrived.isNotEmpty) {
+      final l10n = context.l10n;
+      final ok = await confirmAction(context, title: l10n.saveDraft, message: l10n.draftWithoutWarranty, confirmLabel: l10n.saveDraft);
+      if (!ok || !mounted) return;
+    }
     // Receiving the stock settles the bill the way a sale's checkout does:
     // paid in full unless the shop says otherwise. A draft pays nothing yet.
     var paid = _editPaid ?? 0;
     var method = _editMethod;
     Money fromAdvance = 0;
-    if (!draft) {
+    // Only free warranty goods on it: no bill to pay.
+    final nothingToPay = _lines.isEmpty && _total == 0;
+    if (!draft && !nothingToPay) {
       // What the shop has already paid this supplier ahead can pay the bill
       // (NEXT_TASKS ২৩). A new purchase only, as at the till; nothing when
       // it cannot be read.
@@ -916,8 +1006,23 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             if (l.paddy != null) 'paddy': l.paddy!.toJson(),
             if (l.batchController.text.trim().isNotEmpty) 'batchNo': l.batchController.text.trim(),
             if (l.expiry != null) 'expiryDate': l.expiry!.toIso8601String().substring(0, 10),
+            // Said, not left out: without a word the server has to guess which
+            // line a supplier's free unit became.
+            if (_isEdit) ...{'warrantyReturnId': null, 'warrantyClaimId': null},
+          },
+        // Sent back as they came, so the server knows them again.
+        for (final l in _warrantyLines)
+          {
+            'itemId': l.itemId,
+            'quantity': jsonQty(l.quantity),
+            'unitPrice': jsonNumber(l.costPrice),
+            'variantId': ?l.variantId,
+            'serialNo': ?l.serialNo,
+            'warrantyReturnId': ?l.warrantyReturnId,
+            'warrantyClaimId': ?l.warrantyClaimId,
           },
       ],
+      if (_arrived.isNotEmpty && !draft) 'warrantyUnits': [for (final unit in _arrived) unit.body],
       'discount': jsonNumber(_discount),
       'paidAmount': jsonNumber(paid),
       if (fromAdvance > 0) 'useAdvance': jsonNumber(fromAdvance),
@@ -935,7 +1040,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     }, success: _isEdit ? context.l10n.purchaseUpdated : (draft ? context.l10n.draftSaved : context.l10n.purchaseSaved));
     if (!ok || !mounted) return;
     markSaved();
-    ref.notifyChanged(['purchases', 'items', 'parties']);
+    ref.notifyChanged(_arrived.isEmpty && !_isEdit ? ['purchases', 'items', 'parties'] : claimChanges);
     await ref.read(catalogProvider.notifier).sync();
     if (mounted) context.pop();
   }
@@ -959,9 +1064,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
         children: [
           _billCard(context),
           const SizedBox(height: Insets.md),
+          ?_warrantyCard(context),
           _searchRow(context),
           const SizedBox(height: Insets.md),
-          if (_lines.isEmpty)
+          if (_isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Insets.lg),
               child: EmptyState(
@@ -1018,7 +1124,9 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             flex: 5,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
-                _lines.isEmpty ? l10n.total : '${l10n.total} · ${l10n.itemCount(_lines.length)}',
+                _isEmpty
+                    ? l10n.total
+                    : '${l10n.total} · ${l10n.itemCount(_lines.length + _arrived.length + _warrantyLines.length)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.text.labelMedium?.copyWith(color: context.palette.muted),
@@ -1030,7 +1138,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
           Expanded(
             flex: 6,
             child: GradientButton(
-              onPressed: _lines.isEmpty ? null : () => _save(draft: false),
+              onPressed: _isEmpty ? null : () => _save(draft: false),
               icon: _isEdit ? AppIcons.check : AppIcons.purchase,
               label: _isEdit ? l10n.save : l10n.receiveStock,
             ),
@@ -1060,7 +1168,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
                   : Text(supplier.phone!),
           trailing: supplier == null
               ? Icon(AppIcons.chevronRight, color: context.palette.subtle)
-              : IconButton(tooltip: l10n.remove, icon: const Icon(AppIcons.close), onPressed: () => setState(() => _supplier = null)),
+              : IconButton(tooltip: l10n.remove, icon: const Icon(AppIcons.close), onPressed: () => _supplierHeld() ? null : _setSupplier(null)),
           onTap: _pickSupplier,
         ),
         Divider(height: 1, indent: Insets.lg, endIndent: Insets.lg, color: context.palette.hairline),
@@ -1107,6 +1215,93 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
             ]),
           ),
       ]),
+    );
+  }
+
+  /// What this supplier still owes on warranty: one tap to tick what came
+  /// with the memo, then what was ticked, at ৳0. Null when they owe nothing.
+  Widget? _warrantyCard(BuildContext context) {
+    final supplier = _supplier;
+    if (!ref.watch(warrantyProvider)) return null;
+    final l10n = context.l10n;
+    // Not shown until it is known, nor when it cannot be read: the purchase
+    // does not wait for it.
+    final rows = supplier == null
+        ? const <Json>[]
+        : ref.watch(supplierRowsProvider((status: 'sent', supplierId: supplier.id))).value ?? const <Json>[];
+    final owed = rows.where((row) => row.boolean('canSettle'));
+    if (owed.isEmpty && !_hasWarranty) return null;
+
+    if (!_hasWarranty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Insets.md),
+        child: AppCard(
+          onTap: _pickWarranty,
+          padding: const EdgeInsets.all(Insets.md),
+          child: Row(children: [
+            const IconTile(AppIcons.shieldStar),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  l10n.warrantyGoodsOwed(formatQuantity(owed.fold<Qty>(0, (sum, row) => sum + row.qty('quantity', 1)))),
+                  style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Text(l10n.warrantyGoodsOwedHint, style: context.text.bodySmall),
+              ]),
+            ),
+            Icon(AppIcons.chevronRight, size: 16, color: context.palette.subtle),
+          ]),
+        ),
+      );
+    }
+
+    Widget line({required String title, required List<String> serials, required Money total, required VoidCallback onRemove}) => Row(children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (serials.isNotEmpty) Text(serials.join(', '), style: context.text.bodySmall),
+              ]),
+            ),
+          ),
+          const SizedBox(width: Insets.sm),
+          MoneyText(total, style: context.text.titleSmall),
+          IconButton(tooltip: l10n.remove, icon: const Icon(AppIcons.close, size: 18), onPressed: onRemove),
+        ]);
+    String named(String name, Qty quantity) => quantity > 1 ? '$name × ${formatQuantity(quantity)}' : name;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Insets.md),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.xs, Insets.sm),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ConstrainedBox(
+            // As tall without the button, which comes once what is owed is known.
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(children: [
+              Icon(AppIcons.shieldStar, size: 20, color: context.colors.primary),
+              const SizedBox(width: Insets.sm),
+              Expanded(child: Text(l10n.warrantyGoods, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
+              if (owed.isNotEmpty) TextButton(onPressed: _pickWarranty, child: Text(_arrived.isEmpty ? l10n.add : l10n.edit)),
+            ]),
+          ),
+          for (final saved in _warrantyLines)
+            line(
+              title: named([saved.itemName, saved.variantLabel].nonNulls.where((s) => s.isNotEmpty).join(' · '), saved.quantity),
+              serials: saved.serials,
+              total: saved.total,
+              onRemove: () => _removeWarrantyLine(saved),
+            ),
+          for (final unit in _arrived)
+            line(
+              title: named(unit.title, unit.quantity),
+              serials: unit.serials,
+              total: unit.charge,
+              onRemove: () => setState(() => _arrived = [for (final other in _arrived) if (other != unit) other]),
+            ),
+        ]),
+      ),
     );
   }
 

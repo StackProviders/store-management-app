@@ -29,8 +29,8 @@ import 'package:store_management_app/l10n/l10n.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
 
-const _business = ['Purchases', 'Payments', 'Installments', 'Expenses', 'Cash close', 'Loans', 'Sales returns', 'Purchase returns', 'Online orders', 'Reports'];
-const _tools = ['Price checker', 'Warranty checker', 'Warranty service', 'Warranty stock', 'Staff', 'Leaves'];
+const _business = ['Purchases', 'Payments', 'Installments', 'Sites', 'Expenses', 'Cash close', 'Loans', 'Sales returns', 'Purchase returns', 'Online orders', 'Reports'];
+const _tools = ['Price checker', 'Warranty', 'Staff', 'Leaves'];
 
 /// [screen] at [size] and [scale], on a router that says where a tap went.
 Future<void> _pump(
@@ -144,7 +144,7 @@ void main() {
     testWidgets('a seller gets only the pages a seller may open', (tester) async {
       await _pump(tester, const MoreScreen(), store: _seller());
       // Writes expenses, but loans are the owner's (plan answer ঘ৫).
-      expect(_tileLabels(tester), ['Payments', 'Installments', 'Expenses', 'Cash close', 'Sales returns', 'Price checker', 'Warranty checker', 'Warranty service']);
+      expect(_tileLabels(tester), ['Payments', 'Installments', 'Sites', 'Expenses', 'Cash close', 'Sales returns', 'Price checker', 'Warranty']);
       expect(find.text('Store settings'), findsOneWidget);
     });
 
@@ -213,7 +213,7 @@ void main() {
 
       testWidgets('on a 411-wide phone the circled names fit on one line, smaller than before', (tester) async {
         await _pump(tester, const MoreScreen(), size: const Size(411, 2000));
-        for (final label in ['Purchases', 'Payments', 'Expenses', 'Sales returns', 'Purchase returns', 'Online orders', 'Price checker', 'Warranty service', 'Warranty stock']) {
+        for (final label in ['Purchases', 'Payments', 'Expenses', 'Sales returns', 'Purchase returns', 'Online orders', 'Price checker', 'Warranty']) {
           expect(_lines(_name(tester, find.widgetWithText(MenuTile, label))), 1, reason: '"$label" wraps');
         }
         expect((_name(tester, find.widgetWithText(MenuTile, 'Purchases')).text as TextSpan).style!.fontSize, lessThan(12));

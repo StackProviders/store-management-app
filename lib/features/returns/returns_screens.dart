@@ -25,6 +25,7 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../items/serial_picker.dart';
+import '../warranty/supplier_side.dart' show settlePath;
 
 /// Sales returns and purchase returns share the same flow.
 enum ReturnKind {
@@ -291,13 +292,18 @@ class ReturnDetailScreen extends ConsumerWidget {
                           child: Text(context.l10n.replacementPurchase),
                         ),
                       )
-                    else if (ref.watch(storeProvider)?.can('purchase', 'create') ?? false)
+                    else if (row.str('status') == 'awaiting_replacement' &&
+                        (ref.watch(storeProvider)?.can('purchase', 'create') ?? false))
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FilledButton.icon(
-                          onPressed: () => receiveReplacementSheet(context, ref, id, row),
+                          // Everything a supplier can do is on the warranty
+                          // page; a store without warranty just receives.
+                          onPressed: () => warranty
+                              ? context.push(settlePath(unitId: row.strOrNull('claimId') ?? id))
+                              : receiveReplacementSheet(context, ref, id, row),
                           icon: const Icon(AppIcons.returnIn),
-                          label: Text(context.l10n.receiveReplacement),
+                          label: Text(warranty ? context.l10n.writeWhatCame : context.l10n.receiveReplacement),
                         ),
                       ),
                   ]),
@@ -504,7 +510,11 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
     }
   }
 
-  Money get _totalRefund => roundMoney(_lines.fold<double>(0, (sum, l) => sum + l.refundAmount));
+  /// Sent to the supplier for another unit: no money moves, so none is asked
+  /// for, shown or sent.
+  bool get _forAnother => !widget.kind.isSales && _purchaseReturnType == 'replacement';
+
+  Money get _totalRefund => _forAnother ? 0 : roundMoney(_lines.fold<double>(0, (sum, l) => sum + l.refundAmount));
 
   /// What the customer takes instead; 0 on a plain refund.
   Money get _exchangeTotal => _exchange ? roundMoney(_exchangeLines.fold<double>(0, (sum, l) => sum + l.total)) : 0;
@@ -512,8 +522,9 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
   /// Positive: the customer pays the difference. Negative: the store owes it.
   Money get _difference => roundMoney(_exchangeTotal - _totalRefund);
 
-  bool get _canSubmit =>
-      _totalRefund > 0 && (!_exchange || _exchangeLines.isNotEmpty);
+  bool get _canSubmit => _forAnother
+      ? _lines.any((line) => line.quantity > 0)
+      : _totalRefund > 0 && (!_exchange || _exchangeLines.isNotEmpty);
 
   /// The line for [item], added if it isn't on the exchange yet.
   _ExchangeLine _exchangeLineFor(Item item) {
@@ -611,8 +622,8 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
             if (line.saleItemId != null) 'saleItemId': line.saleItemId,
             if (widget.kind.isSales) 'itemName': line.source.str('itemName'),
             'quantity': jsonQty(line.quantity),
-            'unitPrice': jsonNumber(line.refund),
-            'refundAmount': jsonNumber(line.refundAmount),
+            'unitPrice': _forAnother ? 0 : jsonNumber(line.refund),
+            'refundAmount': _forAnother ? 0 : jsonNumber(line.refundAmount),
             if (widget.kind.isSales) 'condition': line.condition,
             if (line.serials.isNotEmpty) 'serialNo': line.serials.join(','),
           },
@@ -793,7 +804,10 @@ class _NewReturnScreenState extends ConsumerState<NewReturnScreen> {
                       ]),
                     ),
               child: Row(children: [
-                Expanded(
+                if (_forAnother) ...[
+                  Expanded(child: Text(context.l10n.forAnotherNoMoney, style: context.text.bodySmall)),
+                  const SizedBox(width: Insets.md),
+                ] else Expanded(
                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(
                       !(kind.isSales && _exchange)

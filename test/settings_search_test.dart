@@ -61,7 +61,7 @@ Map<String, Object Function(RequestOptions)> _answers() => {
         return {
           'data': {
             ...sms,
-            'placeholders': {...sms['placeholders'] as Map, 'installment_due': ['due']},
+            'placeholders': {...sms['placeholders'] as Map, 'installment_due': ['due'], 'warranty_ready': ['item']},
           },
         };
       },

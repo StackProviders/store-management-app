@@ -510,6 +510,23 @@ void main() {
 
       _useLanguage('en');
       final slip = await _build(tester, () => buildClaimSlipPdf(claim, storeName: 'Shakib Electronics'), 'claim_slip_en');
+      // The list that goes to a supplier: two pages of it, so the rows break
+      // across pages rather than run off the first.
+      final goods = [
+        for (var i = 1; i <= 40; i++)
+          {
+            'itemName': i.isOdd ? 'TP-Link Archer C6 AC1200' : 'ওয়ালটন ফ্যান ১৬',
+            'serialNo': i.isOdd ? 'SN-2207$i' : null,
+            'issue': i % 3 == 0 ? null : 'চালু হয় না',
+            'claimNumber': 'WC-${1000 + i}',
+            'quantity': i == 4 ? 3 : 1,
+          },
+      ];
+      await _build(
+        tester,
+        () => buildWarrantyGoodsPdf(goods, storeName: 'সাকিব ইলেকট্রনিক্স', supplierName: 'Star Traders', slipNo: 'S-9'),
+        'warranty_goods_bn',
+      );
       expect(_images(slip), 0);
       await _build(tester, () => buildClaimSlipPdf(handover, storeName: 'Shakib Electronics'), 'handover_slip_en');
 

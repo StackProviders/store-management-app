@@ -1604,6 +1604,7 @@ class SaleLine {
     this.variantLabel,
     this.warrantyLabel,
     this.warrantyDays,
+    this.warrantyDaysLeft,
     this.unit,
     this.useSecondaryUnit = false,
     this.conversionRate,
@@ -1630,6 +1631,10 @@ class SaleLine {
   final String? variantLabel;
   final String? warrantyLabel;
   final int? warrantyDays;
+
+  /// Days of warranty left today as the server counts them, negative once it
+  /// has ended (sale detail only; null from a server that does not send it).
+  final int? warrantyDaysLeft;
   final String? unit;
   final bool useSecondaryUnit;
   final Qty? conversionRate;
@@ -1659,6 +1664,7 @@ class SaleLine {
       variantLabel: json.strOrNull('variantLabel'),
       warrantyLabel: json.strOrNull('warrantyLabel'),
       warrantyDays: json.intOrNull('warrantyDays'),
+      warrantyDaysLeft: json.objOrNull('warranty')?.intOrNull('daysRemaining'),
       unit: json.strOrNull('unit'),
       useSecondaryUnit: json.boolean('useSecondaryUnit'),
       conversionRate: json.qtyOrNull('conversionRate'),
@@ -1979,7 +1985,17 @@ class PurchaseLine {
     this.image,
     this.serialNoTracking = false,
     this.paddy,
+    this.warrantyReturnId,
+    this.warrantyClaimId,
   });
+
+  /// The faulty unit this one came for: the return it went out on, and the
+  /// customer's claim behind it. Both null on goods bought.
+  final String? warrantyReturnId;
+  final String? warrantyClaimId;
+
+  /// A supplier's replacement, on the memo but not bought.
+  bool get isWarranty => warrantyReturnId != null || warrantyClaimId != null;
 
   /// A paddy shop's weighing of this line as the server worked it out
   /// (API_CONTRACT 3.7): gross weight, cuts, net weight, rate. Null on every
@@ -2027,6 +2043,8 @@ class PurchaseLine {
       image: json.strOrNull('image'),
       serialNoTracking: json.boolean('serialNoTracking'),
       paddy: json.objOrNull('paddy'),
+      warrantyReturnId: json.strOrNull('warrantyReturnId'),
+      warrantyClaimId: json.strOrNull('warrantyClaimId'),
     );
   }
 }
@@ -2788,6 +2806,7 @@ class SmsSettings {
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
         'installment_due' => 'installmentDue',
+        'warranty_ready' => 'warrantyReady',
         _ => 'dueReminder',
       };
 
@@ -2802,6 +2821,7 @@ class SmsSettings {
         'payment_due_today' => 'dueToday',
         'payment_received' => 'paymentReceived',
         'installment_due' => 'installmentDue',
+        'warranty_ready' => 'warrantyReady',
         _ => 'dueReminder',
       };
 
@@ -2846,7 +2866,7 @@ class SmsSettings {
       kinds: [
         ...(kinds.isEmpty ? smsKinds : kinds),
         // Left out of `kinds` for the apps that did not know them (API_CONTRACT §15).
-        for (final kind in const ['sale_installment', 'installment_due'])
+        for (final kind in const ['sale_installment', 'installment_due', 'warranty_ready'])
           if (rawPlaceholders.containsKey(kind) && !kinds.contains(kind)) kind,
       ],
       templateMaxLength: json.integer('templateMaxLength', 480),

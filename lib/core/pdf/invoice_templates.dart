@@ -189,6 +189,9 @@ pw.Page _memo(
   }
   return pw.MultiPage(
     pageTheme: theme,
+    // The library gives up at 20, its own guard against a layout that never
+    // ends; a site's account of a whole building is longer.
+    maxPages: v.isSite ? 500 : 20,
     header: (context) => context.pageNumber == 1
         ? pw.SizedBox()
         : pw.Padding(
@@ -198,11 +201,16 @@ pw.Page _memo(
               kit.text('${v.title} · ${v.reference}', size: t.small, color: t.muted),
             ]),
           ),
-    // Only a memo that ran over a page says which page this is.
+    // Only a memo that ran over a page says which page this is. It stands in
+    // the margin: the first page is laid out before there is a second, so no
+    // room is kept for it and it would print over the last line.
     footer: (context) => context.pagesCount == 1
         ? pw.SizedBox()
-        : kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)),
-            size: t.micro, color: t.muted, align: pw.TextAlign.right),
+        : pw.Transform.translate(
+            offset: PdfPoint(frame == MemoFrame.double ? -8 * t.k : 0, -10 * t.k),
+            child: kit.text(l10n.pdfPageOf(formatNumber(context.pageNumber), formatNumber(context.pagesCount)),
+                size: t.micro, color: t.muted, align: pw.TextAlign.right),
+          ),
     build: (context) => body,
   );
 }
@@ -221,7 +229,7 @@ List<pw.Widget> _memoBody(PdfKit kit, _InvoiceView v, pw.ImageProvider? logo, _T
       MemoBlockType.memoLine => b.memoLine(title: block.title),
       MemoBlockType.customer => b.customer(block.style),
       MemoBlockType.items => b.items(block),
-      MemoBlockType.summary => b.summary(block),
+      MemoBlockType.summary => [...b.summary(block), ...b.siteLists()],
       MemoBlockType.signatures => b.signatures(qrBetween: block.qr),
       MemoBlockType.warrantyCard => b.warrantyCard(),
       MemoBlockType.notes => b.notes(),
@@ -506,7 +514,7 @@ class _Blocks {
               decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: t.ink, width: 1.2))),
               child: kit.text(v.title, size: 12 * t.k, serif: true, color: t.ink, align: pw.TextAlign.center),
             ),
-            meta(l10n.pdfInvoiceNo, v.reference, bold: true),
+            meta(v.numberLabel, v.reference, bold: true),
             meta(l10n.date, formatPrintDateTime(v.date)),
             if (v.dueDate != null) meta(l10n.pdfDueDate, _dateOnly(v.dueDate)),
             if (barcode != null) pw.Padding(padding: pw.EdgeInsets.only(top: 3 * t.k), child: pw.Center(child: barcode)),
@@ -619,8 +627,15 @@ class _Blocks {
         pw.Expanded(
           child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Row(mainAxisSize: pw.MainAxisSize.min, crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-              kit.text('${l10n.pdfMemoNo} ', size: t.body),
-              kit.text(v.reference, size: 12 * t.k, serif: true, color: PdfInk.danger),
+              // A site's name may be long; a memo number never is.
+              if (v.isSite) ...[
+                kit.text('${l10n.site}:', size: t.body),
+                pw.SizedBox(width: 4 * t.k),
+                pw.Flexible(child: kit.text(v.reference, size: 12 * t.k, serif: true, color: PdfInk.danger)),
+              ] else ...[
+                kit.text('${l10n.pdfMemoNo} ', size: t.body),
+                kit.text(v.reference, size: 12 * t.k, serif: true, color: PdfInk.danger),
+              ],
             ]),
             if (barcode != null) pw.Padding(padding: pw.EdgeInsets.only(top: 2 * t.k), child: barcode),
           ]),
@@ -728,7 +743,7 @@ class _Blocks {
         pw.SizedBox(width: 12 * t.k),
         pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
           kit.text(v.title, size: 13 * t.k, serif: true, color: t.ink),
-          kit.text('${l10n.pdfInvoiceNo} ${v.reference}', size: t.small, bold: true),
+          kit.text('${v.numberLabel} ${v.reference}', size: t.small, bold: true),
           kit.text(formatPrintDateTime(v.date), size: t.small),
           if (v.dueDate != null) kit.text('${l10n.pdfDueDate}: ${_dateOnly(v.dueDate)}', size: t.small),
           if (barcode != null) pw.Padding(padding: pw.EdgeInsets.only(top: 3 * t.k), child: barcode),
@@ -769,6 +784,10 @@ class _Blocks {
           pw.Padding(padding: pw.EdgeInsets.only(top: 1.2 * t.k), child: kit.text(note, size: t.micro, color: t.muted)),
       ]);
 
+  /// Room for the line numbers: a memo of ten lines or more needs a wider
+  /// column, or "10" breaks into 1 over 0.
+  double get _numberWidth => (v.lines.length > 99 ? 28 : v.lines.length > 9 ? 22 : 16) * t.k;
+
   List<pw.Widget> items(MemoBlock block) => [
         switch (block.style) {
           'warranty' => _itemsWarranty(),
@@ -780,7 +799,8 @@ class _Blocks {
   pw.Widget _itemsGrid({required bool paisa, required bool tintRate}) {
     (String, String) takaPaisa(Money amount) {
       final cents = (roundMoney(amount) * 100).round().abs();
-      return (formatNumber(cents ~/ 100), '${formatNumber(cents % 100 ~/ 10)}${formatNumber(cents % 10)}');
+      final taka = formatNumber(cents ~/ 100);
+      return (amount < 0 ? '-$taka' : taka, '${formatNumber(cents % 100 ~/ 10)}${formatNumber(cents % 10)}');
     }
 
     final rateTint = tintRate ? t.tint : null;
@@ -834,7 +854,7 @@ class _Blocks {
           horizontalInside: const pw.BorderSide(color: PdfInk.line, width: 0.6),
         ),
         columnWidths: {
-          0: pw.FixedColumnWidth(16 * t.k),
+          0: pw.FixedColumnWidth(_numberWidth),
           1: const pw.FlexColumnWidth(),
           2: pw.FixedColumnWidth(70 * t.k),
           3: pw.FixedColumnWidth(38 * t.k),
@@ -881,7 +901,7 @@ class _Blocks {
           horizontalInside: const pw.BorderSide(color: PdfInk.line, width: 0.6),
         ),
         columnWidths: {
-          0: pw.FixedColumnWidth(16 * t.k),
+          0: pw.FixedColumnWidth(_numberWidth),
           1: const pw.FlexColumnWidth(),
           2: pw.FixedColumnWidth(38 * t.k),
           3: pw.FixedColumnWidth(52 * t.k),
@@ -919,6 +939,7 @@ class _Blocks {
       if (s.showTotalQuantity && v.totalQuantity != null)
         kit.text('${l10n.pdfTotalQty}: ${formatQuantity(v.totalQuantity!)}', size: t.small, color: t.muted),
       if (v.notes != null) kit.text('${l10n.notes}: ${v.notes}', size: t.small, color: t.muted),
+      for (final fact in v.facts) kit.text(fact, size: t.small),
     ];
     return [
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -933,6 +954,58 @@ class _Blocks {
       ]),
     ];
   }
+
+  /// Under a site account's totals: when the money came, and what each product
+  /// adds up to over all its memos. Beside each other where they fit; else one
+  /// under the other, as tables, so a long one runs onto a new page.
+  List<pw.Widget> siteLists() {
+    final lists = [
+      if (v.money.isNotEmpty)
+        _siteList(
+          [l10n.date, l10n.pdfSitePayments, l10n.pdfLineAmount],
+          [for (final row in v.money) [formatDate(row.date), row.label(l10n), formatMoney(row.amount)]],
+          widths: {0: pw.FixedColumnWidth(58 * t.k), 1: const pw.FlexColumnWidth(), 2: pw.FixedColumnWidth(60 * t.k)},
+        ),
+      if (v.products.isNotEmpty)
+        _siteList(
+          [l10n.pdfSiteProducts, l10n.pdfQty, l10n.pdfLineAmount],
+          [for (final row in v.products) [row.name, row.quantity, formatMoney(row.amount)]],
+          widths: {0: const pw.FlexColumnWidth(), 1: pw.FixedColumnWidth(58 * t.k), 2: pw.FixedColumnWidth(60 * t.k)},
+        ),
+    ];
+    final beside = lists.length == 2 && t.k > 1 && v.money.length <= 12 && v.products.length <= 12;
+    return [
+      if (beside) ...[
+        pw.SizedBox(height: t.gap),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(child: lists.first),
+          pw.SizedBox(width: 10 * t.k),
+          pw.Expanded(child: lists.last),
+        ]),
+      ] else
+        for (final list in lists) ...[pw.SizedBox(height: t.gap), list],
+    ];
+  }
+
+  pw.Widget _siteList(List<String> head, List<List<String>> rows, {required Map<int, pw.TableColumnWidth> widths}) => pw.Table(
+        border: pw.TableBorder(
+          top: pw.BorderSide(color: t.ink, width: 0.8),
+          bottom: pw.BorderSide(color: t.ink, width: 0.8),
+          horizontalInside: const pw.BorderSide(color: PdfInk.line, width: 0.6),
+        ),
+        columnWidths: widths,
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: pw.BoxDecoration(color: t.tint),
+            children: [for (final (i, text) in head.indexed) _head(text, align: i == 2 ? pw.TextAlign.right : pw.TextAlign.left)],
+          ),
+          for (final row in rows)
+            pw.TableRow(children: [
+              for (final (i, text) in row.indexed) _cell(_cellText(text, align: i == 2 ? pw.TextAlign.right : pw.TextAlign.left)),
+            ]),
+        ],
+      );
 
   /// Subtotal down to what is still owed, in a thin box; the total on a tint.
   pw.Widget _totalsBox() {

@@ -138,6 +138,7 @@ class SmsMessageTile extends StatelessWidget {
       'sale_due' || 'sale_due_dated' => l10n.smsEventSaleDue,
       'sale_installment' => l10n.smsEventSaleInstallment,
       'installment_due' => l10n.smsEventInstallment,
+      'warranty_ready' => l10n.smsEventWarrantyReady,
       'sale_paid' => l10n.smsEventSalePaid,
       'payment_received' => l10n.smsEventPayment,
       _ => l10n.smsEventDueReminder,

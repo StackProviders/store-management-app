@@ -5200,10 +5200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingCustomer => 'Waiting customer';
 
   @override
-  String get receiveReplacementHint =>
-      'Receiving adds the new units to stock and completes this warranty.';
-
-  @override
   String get openReturn => 'Open the return';
 
   @override
@@ -10972,4 +10968,608 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typeServiceCharge => 'Type the charge';
+
+  @override
+  String get forTheCustomer => 'For the customer';
+
+  @override
+  String get toSendToSupplier => 'To send to the supplier';
+
+  @override
+  String get nobodyWaiting => 'No customer is waiting';
+
+  @override
+  String get nobodyWaitingHint =>
+      'When something comes back, scan it or find its memo above.';
+
+  @override
+  String get noUnitsToSend => 'Nothing to send';
+
+  @override
+  String get noUnitsToSendHint =>
+      'When you replace an item from stock, the faulty one comes here by itself.';
+
+  @override
+  String get nothingAtSuppliers => 'Nothing is at a supplier';
+
+  @override
+  String get claimGoodsIn => 'The goods are in';
+
+  @override
+  String get claimRepairToday => 'Taken for repair today';
+
+  @override
+  String claimRepairDays(String count) {
+    return 'In repair for $count days';
+  }
+
+  @override
+  String get claimWaitsForStock => 'Not in stock, give it when it comes';
+
+  @override
+  String get claimUndecided => 'Taken in, not decided yet';
+
+  @override
+  String promisedBy(String date) {
+    return 'promised $date';
+  }
+
+  @override
+  String get giveToCustomer => 'Hand it to the customer';
+
+  @override
+  String get decideNow => 'Decide what to do';
+
+  @override
+  String get checkWarranty => 'Check a warranty';
+
+  @override
+  String get underWarranty => 'Under warranty';
+
+  @override
+  String warrantyDaysLeft(String count) {
+    return '$count days left';
+  }
+
+  @override
+  String get warrantyLastDay => 'Today is the last day';
+
+  @override
+  String get warrantyOver => 'Warranty is over';
+
+  @override
+  String warrantyEndedAgo(String count) {
+    return 'It ended $count days ago';
+  }
+
+  @override
+  String get boughtOn => 'Bought on';
+
+  @override
+  String get whatIsWrong => 'What is wrong?';
+
+  @override
+  String get fineToSkip => '(fine to skip)';
+
+  @override
+  String get problemDead => 'Won\'t turn on';
+
+  @override
+  String get problemWeak => 'Doesn\'t work right';
+
+  @override
+  String get problemHot => 'Gets hot';
+
+  @override
+  String get problemCharge => 'Won\'t charge';
+
+  @override
+  String get problemBroken => 'Broken';
+
+  @override
+  String get writeOrPhoto => 'Write, or add a photo';
+
+  @override
+  String get whatWillYouDo => 'What will you do?';
+
+  @override
+  String get swapIt => 'Replace it';
+
+  @override
+  String get repairIt => 'Repair';
+
+  @override
+  String get repairItHint => 'Fix it and give it back';
+
+  @override
+  String get giveLater => 'Give later';
+
+  @override
+  String get giveLaterHint => 'Not in stock now';
+
+  @override
+  String get otherWays => 'Other ways';
+
+  @override
+  String get giveOtherModel => 'Give another model';
+
+  @override
+  String get refuseClaim => 'Refuse it';
+
+  @override
+  String get keepForNow => 'Take it in, decide later';
+
+  @override
+  String get takeItIn => 'Take it in';
+
+  @override
+  String get swapWillDo =>
+      'It leaves your stock, and the faulty one goes on the list to send to the supplier.';
+
+  @override
+  String get newUnitSerial => 'Serial of the new one';
+
+  @override
+  String get newSerialNeeded => 'Scan or choose the new one\'s serial';
+
+  @override
+  String serialNotInStock(String serial) {
+    return '$serial is not in stock';
+  }
+
+  @override
+  String get extraFromCustomer => 'Extra money from the customer';
+
+  @override
+  String get leaveEmptyIfNone => 'Leave empty if you take none';
+
+  @override
+  String extraMemoLine(String item) {
+    return 'Difference for $item';
+  }
+
+  @override
+  String repairMemoLine(String item) {
+    return 'Repair charge: $item';
+  }
+
+  @override
+  String get howManyCame => 'How many came back?';
+
+  @override
+  String alreadyTakenIn(String number) {
+    return 'Already taken in as $number';
+  }
+
+  @override
+  String get cameBackBefore => 'Came back before';
+
+  @override
+  String get alreadyReturnedUnit => 'This one was already returned';
+
+  @override
+  String get doneSwapped => 'Replaced';
+
+  @override
+  String get doneSwappedHint =>
+      'The faulty one is on the list to send to the supplier.';
+
+  @override
+  String get doneRepair => 'Taken in for repair';
+
+  @override
+  String get doneRepairHint =>
+      'When it is fixed, tap Repair done on the Warranty page.';
+
+  @override
+  String get doneLater => 'On the waiting list';
+
+  @override
+  String get doneLaterHint => 'The app tells you as soon as it is in stock.';
+
+  @override
+  String get doneRefund => 'The money back is written';
+
+  @override
+  String get doneRefused => 'Not taken, and written down';
+
+  @override
+  String get doneKept => 'Taken in';
+
+  @override
+  String get doneKeptHint => 'Decide later from the Warranty page.';
+
+  @override
+  String moneyOnMemo(String amount, String number) {
+    return '$amount taken on memo $number';
+  }
+
+  @override
+  String get slipForCustomer => 'Slip for the customer';
+
+  @override
+  String get repairCostYours => 'What the repair cost you';
+
+  @override
+  String get repairCostYoursHint => 'Goes into Expenses by itself';
+
+  @override
+  String get takenFromCustomer => 'Taken from the customer';
+
+  @override
+  String warrantyChipDays(String count) {
+    return 'Warranty: $count days left';
+  }
+
+  @override
+  String get warrantyChipOver => 'Warranty over';
+
+  @override
+  String stockHas(String count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get handOverWillDo =>
+      'It leaves your stock and is the customer\'s from now on.';
+
+  @override
+  String sendCountTogether(String count) {
+    return 'Send $count together';
+  }
+
+  @override
+  String get supplierNotKnown => 'Supplier not known';
+
+  @override
+  String get supplierNotKnownHint =>
+      'No purchase of these is in the app. Choose who to send them to.';
+
+  @override
+  String get changeSupplier => 'Change';
+
+  @override
+  String get supplierSlipNo => 'Supplier\'s slip number';
+
+  @override
+  String sentCountTo(String count, String name) {
+    return '$count sent to $name';
+  }
+
+  @override
+  String get giveListWithGoods =>
+      'Give this list with the goods, so nothing goes missing.';
+
+  @override
+  String get goodsList => 'List of the goods';
+
+  @override
+  String get pdfProblem => 'Problem';
+
+  @override
+  String get pdfWarrantyGoods => 'Goods sent for warranty';
+
+  @override
+  String withThemCount(String count) {
+    return '$count with them';
+  }
+
+  @override
+  String lateCount(String count) {
+    return '$count late';
+  }
+
+  @override
+  String get writeWhatCame => 'Write what came';
+
+  @override
+  String get whatCameBack => 'What came back';
+
+  @override
+  String get tickWhatCame => 'Tick the ones the supplier has answered for.';
+
+  @override
+  String get whatSupplierDid => 'What did the supplier do?';
+
+  @override
+  String get outcomeReplaced => 'Gave another';
+
+  @override
+  String get outcomeRepaired => 'Repaired it';
+
+  @override
+  String get outcomeCredited => 'Took it off the account';
+
+  @override
+  String get outcomeRefused => 'Gave nothing';
+
+  @override
+  String get outcomeReplacedHint => 'The new unit goes into your stock.';
+
+  @override
+  String get outcomeRepairedHint => 'It goes back into your stock.';
+
+  @override
+  String outcomeRepairedWaitingHint(String name) {
+    return '$name is waiting for it. It is theirs to collect.';
+  }
+
+  @override
+  String get outcomeCreditedHint => 'You will owe the supplier this much less.';
+
+  @override
+  String get outcomeRefusedHint =>
+      'It is only written down. No stock or money moves.';
+
+  @override
+  String customerStillWaits(String name) {
+    return '$name is still waiting: decide again what to give.';
+  }
+
+  @override
+  String get amountTakenOff => 'How much did they take off?';
+
+  @override
+  String get gaveOtherModel => 'Another model';
+
+  @override
+  String get supplierCharged => 'They charged extra';
+
+  @override
+  String get chargedEach => 'Charged for each';
+
+  @override
+  String get supplierChargedHint => 'It is added to what you owe them.';
+
+  @override
+  String get howManyArrived => 'How many came';
+
+  @override
+  String restNotGiven(String count) {
+    return 'The other $count will be written as not given.';
+  }
+
+  @override
+  String get newSerialsNeeded => 'Write the new serial';
+
+  @override
+  String get supplierMemoNo => 'Supplier\'s memo number';
+
+  @override
+  String get writeDown => 'Write down';
+
+  @override
+  String get emptyIfNoNumber => 'Leave empty if there is none';
+
+  @override
+  String writeDownCount(String count) {
+    return 'Write down ($count)';
+  }
+
+  @override
+  String get writtenDown => 'Written down';
+
+  @override
+  String writtenDownServed(String count) {
+    return 'Written down. $count waiting customers can have theirs now.';
+  }
+
+  @override
+  String get undoSupplierSaid => 'This was a mistake';
+
+  @override
+  String get undoSupplierSaidHint =>
+      'What was written is taken back, and the unit shows as still with the supplier.';
+
+  @override
+  String get undoSent => 'It was not sent';
+
+  @override
+  String get undoSentHint => 'The unit goes back among those to send.';
+
+  @override
+  String get takenBack => 'Taken back';
+
+  @override
+  String get openReplacementPurchase => 'Open the purchase it came on';
+
+  @override
+  String get ownUnitBack => 'Repaired and back';
+
+  @override
+  String get ownUnitBackHint =>
+      'The supplier repaired it. Give it back to the customer.';
+
+  @override
+  String get supplierAnswer => 'What the supplier did';
+
+  @override
+  String get takenOffAccount => 'Taken off the account';
+
+  @override
+  String get warrantyGoods => 'Warranty goods';
+
+  @override
+  String warrantyGoodsOwed(String count) {
+    return '$count warranty units owed to you';
+  }
+
+  @override
+  String get warrantyGoodsOwedHint => 'Came with this memo? Tick them in.';
+
+  @override
+  String get tickOnThisMemo =>
+      'Tick the ones whose replacement came with this memo.';
+
+  @override
+  String get otherAnswersElsewhere =>
+      'Repaired, money taken off, or nothing given? Write that from Warranty, under At the supplier.';
+
+  @override
+  String get addToMemo => 'Add to the memo';
+
+  @override
+  String addToMemoCount(String count) {
+    return 'Add to the memo ($count)';
+  }
+
+  @override
+  String get chargeOnMemoHint => 'It is added to this memo.';
+
+  @override
+  String get owedAgain => 'The supplier owes it again.';
+
+  @override
+  String get warrantyGoodsTakenOff =>
+      'Another supplier, so the warranty goods were taken off.';
+
+  @override
+  String get takeWarrantyOffFirst =>
+      'Take the warranty goods off first, then change the supplier.';
+
+  @override
+  String get draftWithoutWarranty =>
+      'A draft does not keep warranty goods. Tick them again when you receive the stock.';
+
+  @override
+  String get warrantyOwedAfterDelete =>
+      'The supplier owes the warranty goods on it again.';
+
+  @override
+  String get helpSmsEventWarrantyReady =>
+      'Texts a customer who is waiting, by itself, once their warranty item can be collected. It goes once, in the daytime, about an hour after the goods come in.';
+
+  @override
+  String get smsEventWarrantyReady => 'Warranty item is ready';
+
+  @override
+  String get smsEventWarrantyReadyHelp =>
+      'Goes by itself, in the daytime, about an hour after a waiting customer\'s item comes in. Each one costs an SMS.';
+
+  @override
+  String get smsPlaceholderItem => 'The item that is ready';
+
+  @override
+  String get smsPlaceholderClaim => 'The warranty claim number';
+
+  @override
+  String customerTextedOn(String date) {
+    return 'The customer was texted on $date.';
+  }
+
+  @override
+  String get sitesSearchHint => 'Site, customer or address';
+
+  @override
+  String get noSitesHint =>
+      'While selling, pick the customer\'s site (or add one). It shows here with everything sent there.';
+
+  @override
+  String get noSiteFound => 'No site matches';
+
+  @override
+  String get siteNothingSent => 'Nothing sent yet';
+
+  @override
+  String get sitesDueInAll => 'Due on all sites';
+
+  @override
+  String siteLastSale(String date) {
+    return 'Last sale $date';
+  }
+
+  @override
+  String get siteBilled => 'Billed';
+
+  @override
+  String get siteReturned => 'Returned';
+
+  @override
+  String siteCredit(String amount) {
+    return '$amount more came in than is owed here. It is on the customer\'s account.';
+  }
+
+  @override
+  String siteWholeDue(String amount) {
+    return 'Due over all dates: $amount';
+  }
+
+  @override
+  String get sitePaymentsTab => 'Received';
+
+  @override
+  String get noSitePayments => 'Nothing received yet';
+
+  @override
+  String get sitePaidAtSale => 'With the sale';
+
+  @override
+  String get siteCashBack => 'Paid back for a return';
+
+  @override
+  String siteReturnOf(String name) {
+    return 'Returned: $name';
+  }
+
+  @override
+  String siteSentAndBack(String sent, String returned) {
+    return 'Sent $sent, returned $returned';
+  }
+
+  @override
+  String get pdfSiteTitle => 'Site account';
+
+  @override
+  String pdfSiteDates(String from, String to) {
+    return 'Dates: $from to $to';
+  }
+
+  @override
+  String get pdfSiteProducts => 'Total of each product';
+
+  @override
+  String get pdfSitePayments => 'Money received';
+
+  @override
+  String get wontSend => 'Will not send';
+
+  @override
+  String wontSendTitle(String count) {
+    return 'Take $count off this list?';
+  }
+
+  @override
+  String get wontSendHint =>
+      'They will not be sent to a supplier. To bring one back, open its claim.';
+
+  @override
+  String get wontSendDone => 'Taken off the list';
+
+  @override
+  String wontBeSentSince(String date) {
+    return 'Will not be sent to a supplier. Written down on $date.';
+  }
+
+  @override
+  String get putBackToSend => 'Put back on the list to send';
+
+  @override
+  String get stockValueTotal => 'Total stock value';
+
+  @override
+  String get stockValueAtCostHint => 'What the goods in stock cost you';
+
+  @override
+  String atMostAtOnce(String count) {
+    return 'At most $count at a time. Write these down first, then the rest.';
+  }
+
+  @override
+  String get forAnotherNoMoney =>
+      'For another unit. The supplier\'s account does not change.';
+
+  @override
+  String siteMemoOver(String amount) {
+    return '$amount over';
+  }
 }

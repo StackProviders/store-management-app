@@ -271,7 +271,7 @@ class SaleDetailScreen extends ConsumerWidget {
       case 'return':
         await context.push('/sales-returns/new?q=${Uri.encodeComponent(sale.invoiceNumber)}');
       case 'claim':
-        await context.push('/warranty/claims/new?q=${Uri.encodeQueryComponent(sale.invoiceNumber)}');
+        await context.push('/warranty/claims/new?saleId=${sale.id}');
       case 'call':
         await launchUrl(Uri(scheme: 'tel', path: sale.customerPhone));
       case 'cancel':
@@ -485,11 +485,7 @@ class _SaleBody extends ConsumerWidget {
                                 for (final (i, serial) in line.serials.indexed)
                                   CopyOnHold(text: serial, child: Text(i == line.serials.length - 1 ? serial : '$serial, ', style: context.text.bodySmall)),
                               ]),
-                            if (warranty && line.warrantyLabel != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: StatusChip('active', label: l10n.warrantyWithLabel(line.warrantyLabel!), dense: true, tone: Tone.info),
-                              ),
+                            if (warranty && line.warrantyLabel != null) _LineWarranty(sale: sale, line: line),
                             for (final field in line.customFields.entries)
                               if (field.value.isNotEmpty) Text('${field.key}: ${field.value}', style: context.text.bodySmall),
                             // A line sold off the list: one tap puts it on
@@ -730,4 +726,67 @@ String? _describeChange(AppLocalizations l10n, Map<String, dynamic> change) {
     'item' => '${change['name']}: ${line(from)} → ${line(to)}',
     _ => null,
   };
+}
+
+/// A sold line's warranty: how long is left, and a tap to take the item in
+/// when the customer has brought it back (NEXT_TASKS ৪৪).
+class _LineWarranty extends ConsumerWidget {
+  const _LineWarranty({required this.sale, required this.line});
+  final Sale sale;
+  final SaleLine line;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final left = line.warrantyDaysLeft;
+    final (label, tone) = switch (left) {
+      null => (l10n.warrantyWithLabel(line.warrantyLabel!), Tone.info),
+      < 0 => (l10n.warrantyChipOver, Tone.neutral),
+      _ => (l10n.warrantyChipDays(formatNumber(left)), left <= 14 ? Tone.warning : Tone.success),
+    };
+    final store = ref.watch(storeProvider);
+    final mayTakeIn = (store?.can('warranty', 'create') ?? false) && !sale.isDraft && !sale.isCancelled && line.itemId != null;
+    if (!mayTakeIn) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: StatusChip('active', label: label, dense: true, tone: tone),
+      );
+    }
+    final color = toneColor(context, tone);
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onTap: () => context.push('/warranty/claims/new?line=${line.id}'),
+        haptic: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(Insets.sm, 5, Insets.sm, 5),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: context.isDark ? 0.18 : 0.1),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(AppIcons.warranty, size: 15, color: color),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Icon(AppIcons.chevronRight, size: 12, color: color),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

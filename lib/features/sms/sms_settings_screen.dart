@@ -101,6 +101,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'dueToday' => l10n.smsEventDueToday,
         'paymentReceived' => l10n.smsEventPayment,
         'installmentDue' => l10n.smsEventInstallment,
+        'warrantyReady' => l10n.smsEventWarrantyReady,
         _ => l10n.smsEventDueReminder,
       };
 
@@ -113,6 +114,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'sale_paid' => l10n.smsEventSalePaid,
         'payment_received' => l10n.smsEventPayment,
         'installment_due' => l10n.smsEventInstallment,
+        'warranty_ready' => l10n.smsEventWarrantyReady,
         _ => l10n.smsEventDueReminder,
       };
 
@@ -122,6 +124,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'dueToday' => l10n.smsEventDueTodayHelp,
         'paymentReceived' => l10n.smsEventPaymentHelp,
         'installmentDue' => l10n.smsEventInstallmentHelp,
+        'warrantyReady' => l10n.smsEventWarrantyReadyHelp,
         _ => l10n.smsEventDueReminderHelp,
       };
 
@@ -131,6 +134,7 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
         'dueToday' => AppIcons.event,
         'paymentReceived' => AppIcons.moneyIn,
         'installmentDue' => AppIcons.calendar,
+        'warrantyReady' => AppIcons.shieldStar,
         _ => AppIcons.due,
       };
 
@@ -238,9 +242,14 @@ class _SmsSettingsScreenState extends ConsumerState<SmsSettingsScreen> with Unsa
                   // One card per moment in the shop's day. A sale left
                   // unpaid has its wordings under one switch (with or
                   // without a promised payment date, or on installments).
-                  // Installments' only where the shop sells on them.
+                  // Installments' only where the shop sells on them, and
+                  // warranty's only where it gives one.
                   for (final (event, kinds) in draft.eventGroups)
-                    if (event != 'installmentDue' || (store?.isOn('emi') ?? false)) SmsEventCard(
+                    if (switch (event) {
+                      'installmentDue' => store?.isOn('emi') ?? false,
+                      'warrantyReady' => store?.itemSettings.warrantyEnabled ?? false,
+                      _ => true,
+                    }) SmsEventCard(
                       kind: event,
                       title: _eventLabel(l10n, event),
                       help: _eventHelp(l10n, event),
@@ -404,6 +413,8 @@ class SmsTemplateEditor extends StatelessWidget {
         'count' => l10n.smsPlaceholderCount,
         'each' => l10n.smsPlaceholderEach,
         'every' => l10n.installmentHowOften,
+        'item' => l10n.smsPlaceholderItem,
+        'claim' => l10n.smsPlaceholderClaim,
         _ => key,
       };
 

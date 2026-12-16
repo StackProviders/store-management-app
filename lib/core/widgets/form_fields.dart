@@ -825,11 +825,14 @@ class ChoiceChips<T> extends StatelessWidget {
                       Icon(icon!(option), size: 18, color: option == selected ? context.colors.primary : context.palette.muted),
                       const SizedBox(width: 8),
                     ],
-                    Text(
-                      label(option),
-                      style: context.text.labelLarge?.copyWith(
-                        color: option == selected ? context.colors.onPrimaryContainer : context.colors.onSurface,
-                        fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600,
+                    // Wraps rather than run off a narrow phone at large text.
+                    Flexible(
+                      child: Text(
+                        label(option),
+                        style: context.text.labelLarge?.copyWith(
+                          color: option == selected ? context.colors.onPrimaryContainer : context.colors.onSurface,
+                          fontWeight: option == selected ? FontWeight.w800 : FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

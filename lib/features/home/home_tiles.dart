@@ -84,9 +84,9 @@ class HomeTile {
     HomeTile('report', AppIcons.chart, '/reports', resource: 'report'),
     HomeTile('returns', AppIcons.returns, '/sales-returns', resource: 'sales', action: 'update'),
     // Scan & sell: a scanned serial puts its unit on a new sale. Finding an
-    // IMEI stays in More (Warranty checker).
+    // IMEI stays in More (Warranty).
     HomeTile('serial', AppIcons.scan, '/pos?scan=1', resource: 'sales', action: 'create', module: 'serial'),
-    HomeTile('warranty', AppIcons.warranty, '/warranty/claims', resource: 'warranty', module: 'warranty'),
+    HomeTile('warranty', AppIcons.warranty, '/warranty', resource: 'warranty', module: 'warranty'),
     // Plan step 5: the shop types' own tiles.
     HomeTile('quickSale', AppIcons.bolt, '/pos', resource: 'sales', action: 'create', module: 'quickSale'),
     HomeTile('loose', AppIcons.scales, '/pos', resource: 'sales', action: 'create', module: 'loose'),

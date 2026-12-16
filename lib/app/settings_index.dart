@@ -108,6 +108,7 @@ List<AppFeature> appSettings(AppLocalizations l10n, StoreContext store, {bool bl
         (l10n.smsEventDueToday, 'sms promised date এসএমএস তারিখ'),
         (l10n.smsEventPayment, 'sms payment received এসএমএস জমা'),
         if (emi) (l10n.smsEventInstallment, 'sms installment emi এসএমএস কিস্তি'),
+        if (store.itemSettings.warrantyEnabled) (l10n.smsEventWarrantyReady, 'sms warranty ready এসএমএস ওয়ারেন্টি'),
       ]),
     ...on(l10n.notificationSettingsTitle, '/notification-settings', AppIcons.bell, [
       (l10n.notificationsPushToggle, 'notification push alert নোটিফিকেশন'),

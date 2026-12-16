@@ -62,9 +62,9 @@ const _modulePages = <String, (String route, String resource, String action, Str
   'quickSale': ('/pos', 'sales', 'create', 'quick sale fast দ্রুত'),
   'emi': ('/installments', 'sales', 'read', 'emi kisti installment কিস্তি'),
   'loose': ('/pos', 'sales', 'create', 'loose khola gram খোলা গ্রাম'),
-  'warranty': ('/warranty/claims', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
+  'warranty': ('/warranty', 'warranty', 'read', 'warranty claim ওয়ারেন্টি'),
   'challan': ('/sales', 'sales', 'read', 'challan delivery চালান ডেলিভারি'),
-  'siteDue': ('/parties', 'parties', 'read', 'site সাইট'),
+  'siteDue': ('/sites', 'parties', 'read', 'site sites project সাইট প্রজেক্ট'),
   'onlineStore': ('/online-orders', 'onlineOrders', 'read', 'online order website অনলাইন'),
   'dualUnit': ('/items/new', 'items', 'create', 'second secondary unit box piece দ্বিতীয় একক বক্স পাতা'),
   'expiry': ('/items/expiring', 'items', 'read', 'expiry date meyad মেয়াদ তারিখ'),
@@ -100,7 +100,7 @@ List<AppFeature> appFeatures(AppLocalizations l10n, StoreContext store) {
       if (store.shopProfile != null) AppFeature(l10n.presetTitle, l10n.featPresets, AppIcons.checkCircle, FeatureGroup.items, '/items/presets', words: 'ready list'),
     ],
     if (store.can('items', 'read')) ...[
-      AppFeature(l10n.tileStock, l10n.featStock, AppIcons.items, FeatureGroup.items, '/items', words: 'inventory ponno পণ্য মাল'),
+      AppFeature(l10n.tileStock, l10n.featStock, AppIcons.items, FeatureGroup.items, '/items', words: 'inventory ponno পণ্য মাল stock value স্টক ভ্যালু দাম'),
       AppFeature(l10n.featRestockTitle, l10n.featRestock, AppIcons.stockBox, FeatureGroup.items, '/items/stock/restock', words: 'low stock alert কম স্টক শেষ'),
     ],
     if (store.can('purchase', 'read')) ...[

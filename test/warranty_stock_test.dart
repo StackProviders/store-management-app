@@ -15,7 +15,6 @@ import 'package:store_management_app/core/widgets/filters.dart';
 import 'package:store_management_app/features/warranty/warranty_stock_screens.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
-import 'finders.dart';
 import 'screens/fixtures.dart';
 import 'screens/harness.dart';
 
@@ -41,6 +40,8 @@ Map<String, Object?> _row({
   int daysOverdue = 0,
   int? turnaroundDays,
   bool canReceive = true,
+  String? outcome,
+  num creditAmount = 0,
 }) => {
       'id': id,
       'source': source,
@@ -68,6 +69,9 @@ Map<String, Object?> _row({
       'daysOverdue': daysOverdue,
       'turnaroundDays': turnaroundDays,
       'canReceive': canReceive,
+      'canSettle': canReceive,
+      'outcome': outcome ?? (status == 'completed' ? 'replaced' : null),
+      'creditAmount': creditAmount,
       'canSendToSupplier': status == 'pending',
     };
 
@@ -132,7 +136,6 @@ Map<String, Object Function(RequestOptions)> _stockRoutes({
   List<Map<String, Object?>>? rows,
   Map<String, Object>? summary,
   List<String>? asked,
-  Map<String, Object>? returnDetail,
   List<Map<String, Object?>>? posted,
 }) => {
       ...routes(),
@@ -153,23 +156,13 @@ Map<String, Object Function(RequestOptions)> _stockRoutes({
         };
       },
       '/warranty/stock/summary': (_) => summary ?? _summary(),
-      '/purchase-returns/pr1': (_) => returnDetail ?? {
-            'data': {
-              'id': 'pr1',
-              'status': 'awaiting_replacement',
-              'type': 'replacement',
-              'items': [
-                {'id': 'l1', 'itemId': 'i3', 'itemName': 'AC Remote', 'quantity': 1, 'item': {'name': 'AC Remote'}},
-              ],
-            },
-          },
-      '/warranty/claims/wc9/supplier-return': (options) {
+      '/warranty/stock/send': (options) {
         posted?.add((options.data as Map).cast<String, Object?>());
-        return {'data': {'id': 'wc9', 'status': 'resolved'}};
+        return {'data': {'sent': 1}};
       },
-      '/purchase-returns/pr1/receive-replacement': (options) {
+      '/warranty/stock/undo': (options) {
         posted?.add((options.data as Map).cast<String, Object?>());
-        return {'data': {'purchaseId': 'pu9', 'promotedClaims': 1}};
+        return {'data': {'at': 'supplier'}};
       },
     };
 
@@ -192,6 +185,8 @@ Future<void> _pump(
         builder: (_, state) => WarrantyStockScreen(initialStatus: state.uri.queryParameters['status']),
       ),
       GoRoute(path: '/warranty/claims/:id', builder: (_, state) => Scaffold(body: Text('claim page ${state.pathParameters['id']}'))),
+      GoRoute(path: '/warranty/received', builder: (_, state) => Scaffold(body: Text('settle ${state.uri.query}'))),
+      GoRoute(path: '/purchases/:id', builder: (_, state) => Scaffold(body: Text('purchase page ${state.pathParameters['id']}'))),
       GoRoute(path: '/purchase-returns/new', builder: (_, state) => Scaffold(body: Text('new return ${state.uri.query}'))),
       GoRoute(path: '/purchase-returns/:id', builder: (_, state) => Scaffold(body: Text('return page ${state.pathParameters['id']}'))),
     ],
@@ -274,7 +269,8 @@ void main() {
           find.descendant(of: find.byType(StatusChip), matching: find.text(label));
       expect(chip('Pending'), findsOneWidget);
       expect(chip('At supplier'), findsNWidgets(2));
-      expect(chip('Completed'), findsOneWidget);
+      // A finished one says how it ended.
+      expect(chip('Gave another'), findsOneWidget);
     });
 
     testWidgets('shows how much is out, how much came back and the recovery rate', (tester) async {
@@ -365,8 +361,39 @@ void main() {
       expect(find.text('1 / 1'), findsOneWidget);
       expect(find.text('Turnaround'), findsOneWidget);
       expect(find.text('8 days'), findsOneWidget);
-      // Nothing left to receive.
-      expect(find.widgetWithText(FilledButton, 'Receive replacement'), findsNothing);
+      // Nothing left to write down, and the purchase it came on is a tap away:
+      // deleting that is what takes a replacement back.
+      expect(find.widgetWithText(FilledButton, 'Write what came'), findsNothing);
+      expect(find.text('This was a mistake'), findsNothing);
+      await tester.tap(find.text('Open the purchase it came on'));
+      await tester.pumpAndSettle();
+      expect(find.text('purchase page pu9'), findsOneWidget);
+    });
+
+    testWidgets('says what else a supplier did, and takes it back when it was a mistake', (tester) async {
+      final posted = <Map<String, Object?>>[];
+      final credited = _row(
+        status: 'completed',
+        claimId: 'wc2',
+        claimNumber: 'WC-1043',
+        canReceive: false,
+        receivedAt: _days(-1),
+        outcome: 'credited',
+        creditAmount: 2400,
+      );
+      await _pump(tester, await baseOverrides(_stockRoutes(rows: [credited], posted: posted)));
+      expect(find.descendant(of: find.byType(StatusChip), matching: find.text('Took it off the account')), findsOneWidget);
+      await tester.tap(find.text('AC Remote'));
+      await tester.pumpAndSettle();
+      expect(find.text('Taken off the account'), findsOneWidget);
+      expect(find.textContaining('2,400'), findsOneWidget);
+      expect(find.text('Units received'), findsNothing);
+
+      await tester.tap(find.text('This was a mistake'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+      await tester.pumpAndSettle();
+      expect(posted.single, {'claimId': 'wc2'});
     });
 
     testWidgets("a unit from a claim opens the customer's claim", (tester) async {
@@ -389,42 +416,13 @@ void main() {
       expect(find.text('return page pr2'), findsOneWidget);
     });
 
-    testWidgets('receiving the replacement adds the stock that completes it', (tester) async {
-      final posted = <Map<String, Object?>>[];
-      await _pump(tester, await baseOverrides(_stockRoutes(posted: posted)));
-
-      await tester.tap(find.text('AC Remote'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('adds the new units to stock'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Receive replacement'));
-      await tester.pumpAndSettle();
-
-      // The server receives a whole return at once, so every line is listed.
-      expect(find.textContaining('AC Remote · Units received: 1'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Receive replacement'));
-      await tester.pumpAndSettle();
-
-      expect(posted, hasLength(1));
-      final items = (posted.single['items'] as List).cast<Map<String, Object?>>();
-      expect(items.single['itemId'], 'i3');
-      expect(items.single['quantity'], 1);
-      // A free replacement by default: no cost is sent unless one was typed.
-      expect(items.single.containsKey('costPrice'), isFalse);
-    });
-
-    testWidgets('the receive sheet offers a scanner and leaves the cost optional', (tester) async {
+    testWidgets('what the supplier did is written on one page, opened on this unit', (tester) async {
       await _pump(tester, await baseOverrides(_stockRoutes()));
       await tester.tap(find.text('AC Remote'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Receive replacement'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Write what came'));
       await tester.pumpAndSettle();
-
-      // Scan the new unit in rather than typing a serial off a carton.
-      expect(find.byTooltip('Scan serials'), findsOneWidget);
-      // A warranty replacement is normally free, so the cost says it is optional.
-      expect(fieldWithLabel('Cost (optional)'), findsOneWidget);
-      expect(find.text('New serial numbers'), findsOneWidget);
-      expect(find.text('These units are added to your stock.'), findsOneWidget);
+      expect(find.text('settle supplier=p9&unit=wc2'), findsOneWidget);
     });
 
     testWidgets('a role that cannot buy is shown the register but no way to change it', (tester) async {
@@ -435,7 +433,7 @@ void main() {
 
       await tester.tap(find.text('AC Remote'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(FilledButton, 'Receive replacement'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Write what came'), findsNothing);
     });
 
     testWidgets('a unit left behind after a swap says it is in the shop, with no supplier yet', (tester) async {
@@ -452,7 +450,7 @@ void main() {
       expect(find.text('In hand since'), findsOneWidget);
       expect(find.text('Sent to the supplier'), findsNothing);
       // Nothing to receive until it has been sent.
-      expect(find.widgetWithText(FilledButton, 'Receive replacement'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Write what came'), findsNothing);
     });
 
     testWidgets('draws the three steps so the shop can see where a unit has got to', (tester) async {
@@ -485,7 +483,7 @@ void main() {
       expect(find.text('3 days late'), findsWidgets);
     });
 
-    testWidgets('sending that unit on asks for the supplier and posts to its claim', (tester) async {
+    testWidgets('sending that unit on asks for the supplier and posts its claim', (tester) async {
       final posted = <Map<String, Object?>>[];
       await _pump(tester, await baseOverrides(_stockRoutes(posted: posted)));
 
@@ -495,15 +493,17 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Send to supplier'));
       await tester.pumpAndSettle();
 
-      // The supplier picker comes first, then the send sheet.
+      // Nobody knows who this one was bought from: the picker comes first.
       await tester.tap(find.text('Smart Tech Distribution').last);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Send to supplier'));
       await tester.pumpAndSettle();
 
-      // It reached this unit's own claim, carrying the supplier that was picked.
       expect(posted, hasLength(1));
+      expect(posted.single['claimIds'], ['wc9']);
       expect(posted.single['supplierPartyId'], isA<String>().having((id) => id.isNotEmpty, 'set', true));
+      // And the list that goes with it.
+      expect(find.text('Give this list with the goods, so nothing goes missing.'), findsOneWidget);
     });
 
     testWidgets('a role that cannot update warranty cannot send a unit on', (tester) async {
