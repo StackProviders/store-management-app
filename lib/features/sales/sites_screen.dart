@@ -379,7 +379,7 @@ class _MemoCard extends ConsumerWidget {
             ]),
           ),
           const SizedBox(width: Insets.md),
-          Flexible(
+          Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               MoneyText(sale.money('total'), style: context.text.titleSmall, weight: FontWeight.w800),
               if (left < 0)

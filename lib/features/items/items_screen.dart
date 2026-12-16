@@ -84,13 +84,16 @@ class _StockValueCard extends ConsumerWidget {
           IconTile(AppIcons.stockValueFilled, color: context.colors.primary, size: 40),
           const SizedBox(width: Insets.md),
           Expanded(
+            flex: 5,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l10n.stockValueTotal, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               Text(l10n.stockValueAtCostHint, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
             ]),
           ),
           const SizedBox(width: Insets.sm),
-          Flexible(
+          // At the edge, as every price under it; a long one is made smaller.
+          Expanded(
+            flex: 4,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
