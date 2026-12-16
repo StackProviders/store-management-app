@@ -179,11 +179,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             prefixIcon: AppIcons.mail,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
+            onSubmitted: _sending ? null : _sendCode,
             textCapitalization: TextCapitalization.none,
             validator: (value) => requiredText(value, l10n.enterYourEmail) ?? (optionalEmail(value) == null ? null : l10n.invalidEmail),
           )
         else
-          PhoneNumberField(controller: _phone),
+          PhoneNumberField(controller: _phone, onSubmitted: _sending ? null : _sendCode),
         const SizedBox(height: Insets.lg),
         GradientButton(
           onPressed: _sending ? null : _sendCode,

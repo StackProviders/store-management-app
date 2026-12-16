@@ -1088,7 +1088,7 @@ class BottomActionBar extends StatefulWidget {
   /// when that page has none, or a dialog is over it.
   static bool pressMain() {
     for (final bar in _BottomActionBarState._shown) {
-      if (!bar.mounted || !(ModalRoute.of(bar.context)?.isCurrent ?? false)) continue;
+      if (!bar.mounted || !_inFront(bar.context)) continue;
       VoidCallback? press;
       void visit(Element element) {
         final widget = element.widget;
@@ -1104,6 +1104,20 @@ class BottomActionBar extends StatefulWidget {
       }
     }
     return false;
+  }
+
+  /// On the page the user is looking at. Being the top page of its own stack
+  /// is not enough: each tab keeps a stack, and so a tab hidden behind another
+  /// one, or under New sale, still has a top page. Every page around it has to
+  /// be in front as well.
+  static bool _inFront(BuildContext context) {
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    for (var route = ModalRoute.of(context); route != null;) {
+      if (!route.isCurrent) return false;
+      final around = route.navigator?.context;
+      route = around == null ? null : ModalRoute.of(around);
+    }
+    return true;
   }
 
   @override

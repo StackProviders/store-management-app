@@ -241,7 +241,9 @@ void main() {
       await _pump(tester, const ClaimsListScreen(), overrides);
 
       expect(find.text('No warranty claims yet'), findsOneWidget);
-      expect(find.text('Start claim'), findsOneWidget);
+      // One button, the page's own: the empty list had a second, the same.
+      expect(find.text('Start claim'), findsNothing);
+      expect(find.text('New claim'), findsOneWidget);
     });
   });
 

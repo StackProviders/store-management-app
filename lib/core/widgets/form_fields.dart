@@ -87,6 +87,7 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.sentences,
     this.inputFormatters,
     this.onChanged,
+    this.onSubmitted,
     this.helperText,
     this.isRequired = false,
   });
@@ -97,6 +98,9 @@ class AppTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
+
+  /// Enter on a computer, the keyboard's Done on a phone.
+  final VoidCallback? onSubmitted;
   final int maxLines;
   final IconData? prefixIcon;
   final Widget? suffix;
@@ -126,6 +130,7 @@ class AppTextField extends StatelessWidget {
         autofocus: autofocus,
         enabled: enabled,
         onChanged: onChanged,
+        onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
         textCapitalization: textCapitalization,
         inputFormatters: inputFormatters,
         decoration: InputDecoration(

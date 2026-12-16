@@ -76,4 +76,29 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Press back again to leave'), findsNothing);
   });
+
+  testWidgets('Ctrl+S never presses a button of a page behind the one in front', (tester) async {
+    demoCatalogItems = items();
+    // An item stays open beside the list on the Items tab, with Adjust stock
+    // as its main button. New sale then covers the tab.
+    final router = await pumpRoutedApp(tester, routes: routes(), size: _desktop);
+    router.go('/items');
+    await settleApp(tester);
+    await tester.tap(find.text('${items()[2]['name']}').first);
+    await settleApp(tester);
+    expect(find.text('Adjust stock'), findsWidgets);
+
+    unawaited(router.push('/pos'));
+    await settleApp(tester);
+    await _press(tester, LogicalKeyboardKey.keyS, ctrl: true);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+
+    // Nor one of another tab, hidden behind the tab in front.
+    router.go('/parties');
+    await settleApp(tester);
+    await _press(tester, LogicalKeyboardKey.keyS, ctrl: true);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+  });
 }

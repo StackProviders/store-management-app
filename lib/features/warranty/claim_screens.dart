@@ -133,13 +133,6 @@ class _ClaimsListScreenState extends ConsumerState<ClaimsListScreen> {
                 icon: AppIcons.warranty,
                 title: context.l10n.noClaimsYet,
                 message: context.l10n.claimsEmptyHint,
-                action: canCreate
-                    ? FilledButton.icon(
-                        onPressed: () => context.push('$claimsPath/new'),
-                        icon: const Icon(AppIcons.scan),
-                        label: Text(context.l10n.startClaim),
-                      )
-                    : null,
               ),
               itemBuilder: (context, row, _) => ClaimTile(claim: row),
             ),

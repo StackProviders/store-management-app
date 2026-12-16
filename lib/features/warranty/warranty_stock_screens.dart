@@ -153,13 +153,6 @@ class _WarrantyStockScreenState extends ConsumerState<WarrantyStockScreen> {
                 icon: AppIcons.warranty,
                 title: _tab == null ? context.l10n.noWarrantyStock : context.l10n.nothingHereYet,
                 message: _tab == null ? context.l10n.warrantyStockEmptyHint : null,
-                action: canSend && _tab == null
-                    ? FilledButton.icon(
-                        onPressed: () => context.push('/purchase-returns/new?type=replacement'),
-                        icon: const Icon(AppIcons.purchase),
-                        label: Text(context.l10n.sendToSupplier),
-                      )
-                    : null,
               ),
               itemBuilder: (context, row, _) => WarrantyStockTile(row: row),
             ),

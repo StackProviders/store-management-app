@@ -159,7 +159,7 @@ A `NavigationRail` with the same five tabs and the same "+" at the bottom right;
   - **Keys** (`lib/app/keyboard_shortcuts.dart`, above the router): F2 or Ctrl+N New sale, Ctrl+K or `/` search (`/` types normally in a field), Ctrl+S presses the main filled button of the page's `BottomActionBar` (its save), Esc goes back from a page as the phone's back does (a page with unsaved changes still asks; a tab never leaves the app; dialogs, sheets and menus close themselves), F1 lists them. The sidebar shows `F2` on New sale, `Ctrl K` in search and a "Keyboard shortcuts F1" line.
   - **Add with words**: a tab with no "+" on the desktop (Items, Parties) has a `HeaderAddButton` ("+ Add item", "+ Add customer") in its header.
   - **Focus you can see**: `Pressable` (house buttons, tiles) is reachable with Tab, presses with Enter or Space, shows a click cursor and a brand ring outside it while focused; Material buttons get a 2 px ring (ink on a filled button), rows and tiles a stronger `focusColor` tint. Rings show for keyboard use only.
-  - **Width used**: Home goes to two columns from a 1280 px window (the day's work left, the shop's other cards right); Reports puts four figures to a row from `Layout.split`.
+  - **Width used**: Home goes to two columns from a 1200 px window (the app's own first window is 1264 inside its frame, so at 1280 it never showed) (the day's work left, the shop's other cards right); Reports puts four figures to a row from `Layout.split`.
 
 See ARCHITECTURE.md §14.
 
