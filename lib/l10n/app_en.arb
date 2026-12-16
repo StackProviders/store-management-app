@@ -6456,5 +6456,13 @@
   "uncostedSales": "Sold with no cost price",
   "uncostedSalesHelp": "These were typed onto the bill by hand, so the app does not know what they cost you. They are left out of the profit rather than counted as all profit. Add them as items with a cost price, and they will count.",
   "leftAfterAll": "Left after all this",
-  "leftAfterAllHelp": "The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it."
+  "leftAfterAllHelp": "The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it.",
+  "windowSearchHint": "Search products, bills, customers or settings",
+  "onlineNow": "Online",
+  "offlineNow": "Offline",
+  "toLightTheme": "Switch to light",
+  "toDarkTheme": "Switch to dark",
+  "windowMinimize": "Minimize",
+  "windowMaximize": "Maximize",
+  "windowRestore": "Restore"
 }

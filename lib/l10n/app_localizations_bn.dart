@@ -11871,4 +11871,28 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get leftAfterAllHelp =>
       'আসল লাভ থেকে নিজের খরচ আর শোধ করা ঋণ বাদ দিলে যা থাকে। এটা ক্যাশ বাক্সের টাকা না: কাস্টমারের কাছে বাকি আর নতুন কেনা মালের টাকা এতে ধরা নেই।';
+
+  @override
+  String get windowSearchHint => 'পণ্য, মেমো, কাস্টমার বা সেটিং খুঁজুন';
+
+  @override
+  String get onlineNow => 'অনলাইন';
+
+  @override
+  String get offlineNow => 'অফলাইন';
+
+  @override
+  String get toLightTheme => 'লাইট মোড করুন';
+
+  @override
+  String get toDarkTheme => 'ডার্ক মোড করুন';
+
+  @override
+  String get windowMinimize => 'নামিয়ে রাখুন';
+
+  @override
+  String get windowMaximize => 'বড় করুন';
+
+  @override
+  String get windowRestore => 'আগের মাপে আনুন';
 }

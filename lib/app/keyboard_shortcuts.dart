@@ -8,10 +8,12 @@ import '../core/widgets/common.dart';
 import '../l10n/l10n.dart';
 import 'app_frame.dart';
 import 'theme.dart';
+import 'window_bar.dart';
 
 /// Keys for a shop on a computer (the owner's pick, 2026-12-15): F2 or
 /// Ctrl+N a new sale, Ctrl+K or / search, Ctrl+S the page's main button
-/// (its save), Esc back from a page, F1 this list ([showKeyboardShortcuts]).
+/// (its save), Esc back from a page, F5 everything read again, F1 this list
+/// ([showKeyboardShortcuts]).
 ///
 /// It sits above the router, beside [AppFrame], so it hears a key from
 /// whatever page has the focus; a key the page uses itself (Esc in a
@@ -60,6 +62,10 @@ class KeyboardShortcuts extends ConsumerWidget {
       // Handled either way: a browser would offer to save the page.
       return KeyEventResult.handled;
     }
+    if (key == LogicalKeyboardKey.f5) {
+      refreshShop(ref);
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.f1) {
       final context = router.routerDelegate.navigatorKey.currentContext;
       if (context != null) showKeyboardShortcuts(context, canSell: ref.read(storeProvider)?.can('sales', 'create') ?? false);
@@ -86,6 +92,7 @@ Future<void> showKeyboardShortcuts(BuildContext context, {required bool canSell}
     (['Ctrl + K', '/'], l10n.search),
     (['Ctrl + S'], l10n.shortcutSave),
     (['Esc'], l10n.shortcutBack),
+    (['F5'], l10n.refresh),
     (['F1'], l10n.shortcutHelp),
   ];
   return showDialog<void>(

@@ -7,8 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../core/providers.dart';
 import '../core/utils/money.dart';
 import '../core/widgets/common.dart';
-import '../features/notifications/notifications_screen.dart';
-import '../features/store/store_screens.dart';
 import '../l10n/l10n.dart';
 import 'keyboard_shortcuts.dart';
 import 'menu.dart';
@@ -134,23 +132,20 @@ class _SidebarState extends ConsumerState<_Sidebar> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StoreHeader(onSwitch: () => widget.router.push('/stores/switch')),
             if (canSell)
               Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, Insets.sm),
+                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.md, Insets.sm),
                 child: GradientButton(
-                  height: 46,
+                  height: 44,
                   icon: AppIcons.pos,
                   label: l10n.newSale,
                   trailing: const KeyCap('F2', onHero: true),
                   onPressed: () => widget.router.push('/pos'),
                 ),
               ),
-            _SearchBox(onTap: () => widget.router.push('/search')),
-            const SizedBox(height: Insets.sm),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(Insets.sm, 0, Insets.sm, Insets.md),
+                padding: EdgeInsets.fromLTRB(Insets.sm, canSell ? 0 : Insets.md, Insets.sm, Insets.md),
                 children: [
                   for (final entry in main) _NavLine(entry: entry, selected: entry == current, plain: true, onTap: () => _go(entry.route)),
                   for (final (i, group) in groups.indexed) ...[
@@ -168,12 +163,6 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                   }),
                 ],
               ),
-            ),
-            Divider(height: 1, color: context.palette.hairline),
-            _AccountFooter(
-              onAccount: () => _go('/more'),
-              onNotifications: () => _go('/notifications'),
-              selected: widget.location.path == '/more',
             ),
           ],
         ),
@@ -201,87 +190,6 @@ MenuEntry? _currentEntry(List<MenuEntry> entries, Uri location) {
   return best;
 }
 
-class _StoreHeader extends ConsumerWidget {
-  const _StoreHeader({required this.onSwitch});
-  final VoidCallback onSwitch;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
-    final store = session.activeStore;
-    final canSwitch = session.stores.length > 1;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.md, Insets.sm, Insets.sm),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.md),
-        onTap: onSwitch,
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.sm),
-          child: Row(
-            children: [
-              AppAvatar(imageUrl: store?.logo, label: store?.name ?? context.l10n.appTitle, size: 36, square: true),
-              const SizedBox(width: Insets.md),
-              Expanded(
-                child: Text(
-                  store?.name ?? context.l10n.appTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
-                ),
-              ),
-              if (canSwitch) Icon(AppIcons.caretUpDown, size: 16, color: context.palette.muted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchBox extends StatelessWidget {
-  const _SearchBox({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.md),
-      child: Semantics(
-        button: true,
-        label: context.l10n.search,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Radii.md),
-          child: Ink(
-            height: 40,
-            decoration: BoxDecoration(
-              color: palette.canvas,
-              borderRadius: BorderRadius.circular(Radii.md),
-              border: Border.all(color: palette.hairline),
-            ),
-            child: Row(children: [
-              const SizedBox(width: Insets.md),
-              Icon(AppIcons.search, size: 18, color: palette.muted),
-              const SizedBox(width: Insets.sm),
-              Expanded(
-                child: Text(
-                  context.l10n.search,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyMedium?.copyWith(color: palette.subtle),
-                ),
-              ),
-              const KeyCap('Ctrl K'),
-              const SizedBox(width: Insets.sm),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _GroupHeader extends StatelessWidget {
   const _GroupHeader({required this.label, required this.open, required this.onTap});
   final String label;
@@ -298,7 +206,7 @@ class _GroupHeader extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.sm),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Insets.md, Insets.lg, Insets.sm, Insets.xs),
+          padding: const EdgeInsets.fromLTRB(Insets.md, Insets.md, Insets.sm, Insets.xs),
           child: Row(children: [
             Expanded(
               child: Text(
@@ -374,14 +282,14 @@ class _NavLine extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(Radii.md),
             child: SizedBox(
-              height: context.scaled(40),
+              height: context.scaled(36),
               child: Row(
                 children: [
                   const SizedBox(width: Insets.sm),
                   if (plain)
                     SizedBox(width: 28, child: Icon(entry.icon, size: 20, color: selected ? primary : context.palette.muted))
                   else
-                    IconTile(entry.icon, color: entry.color, size: 28, radius: 8, iconSize: 16),
+                    IconTile(entry.icon, color: entry.color, size: 26, radius: 8, iconSize: 15),
                   const SizedBox(width: Insets.md),
                   Expanded(
                     child: Text(
@@ -420,70 +328,3 @@ class _Badge extends StatelessWidget {
       );
 }
 
-/// Who is signed in (opens More: account, store, sign out) and the bell.
-class _AccountFooter extends ConsumerWidget {
-  const _AccountFooter({required this.onAccount, required this.onNotifications, required this.selected});
-  final VoidCallback onAccount;
-  final VoidCallback onNotifications;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(sessionProvider).user;
-    final store = ref.watch(storeProvider);
-    final unread = ref.watch(unreadCountProvider).value ?? 0;
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.all(Insets.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Material(
-              color: selected ? context.colors.primaryContainer.withValues(alpha: context.isDark ? 0.5 : 0.7) : Colors.transparent,
-              borderRadius: BorderRadius.circular(Radii.md),
-              child: InkWell(
-                onTap: onAccount,
-                borderRadius: BorderRadius.circular(Radii.md),
-                child: Padding(
-                  padding: const EdgeInsets.all(Insets.sm),
-                  child: Row(children: [
-                    AppAvatar(imageUrl: user?.image, label: user?.name ?? '?', size: 34),
-                    const SizedBox(width: Insets.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(user?.name ?? l10n.account, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall),
-                          if (store != null)
-                            Text(roleLabel(store.role), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
-                        ],
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: Insets.xs),
-          Semantics(
-            button: true,
-            label: l10n.notifications,
-            child: InkWell(
-              onTap: onNotifications,
-              customBorder: const CircleBorder(),
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: Stack(alignment: Alignment.center, children: [
-                  Icon(AppIcons.bell, size: 22, color: context.palette.muted),
-                  if (unread > 0) Positioned(top: 4, right: 2, child: _Badge(count: unread)),
-                ]),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

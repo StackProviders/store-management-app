@@ -12120,4 +12120,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leftAfterAllHelp =>
       'The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it.';
+
+  @override
+  String get windowSearchHint =>
+      'Search products, bills, customers or settings';
+
+  @override
+  String get onlineNow => 'Online';
+
+  @override
+  String get offlineNow => 'Offline';
+
+  @override
+  String get toLightTheme => 'Switch to light';
+
+  @override
+  String get toDarkTheme => 'Switch to dark';
+
+  @override
+  String get windowMinimize => 'Minimize';
+
+  @override
+  String get windowMaximize => 'Maximize';
+
+  @override
+  String get windowRestore => 'Restore';
 }
