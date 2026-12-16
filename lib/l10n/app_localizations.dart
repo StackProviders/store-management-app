@@ -3569,13 +3569,13 @@ abstract class AppLocalizations {
   /// No description provided for @catRent.
   ///
   /// In en, this message translates to:
-  /// **'Rent'**
+  /// **'Shop rent'**
   String get catRent;
 
   /// No description provided for @catUtilities.
   ///
   /// In en, this message translates to:
-  /// **'Utilities'**
+  /// **'Power, water, gas'**
   String get catUtilities;
 
   /// No description provided for @catSalaries.
@@ -3587,13 +3587,13 @@ abstract class AppLocalizations {
   /// No description provided for @catTransportation.
   ///
   /// In en, this message translates to:
-  /// **'Transportation'**
+  /// **'Transport'**
   String get catTransportation;
 
   /// No description provided for @catSupplies.
   ///
   /// In en, this message translates to:
-  /// **'Supplies'**
+  /// **'Shop supplies'**
   String get catSupplies;
 
   /// No description provided for @catMarketing.
@@ -3605,7 +3605,7 @@ abstract class AppLocalizations {
   /// No description provided for @catMaintenance.
   ///
   /// In en, this message translates to:
-  /// **'Maintenance'**
+  /// **'Repairs'**
   String get catMaintenance;
 
   /// No description provided for @catInsurance.
@@ -3617,19 +3617,19 @@ abstract class AppLocalizations {
   /// No description provided for @catTaxes.
   ///
   /// In en, this message translates to:
-  /// **'Taxes'**
+  /// **'Tax & licence'**
   String get catTaxes;
 
   /// No description provided for @catTeaCigarette.
   ///
   /// In en, this message translates to:
-  /// **'Tea & cigarette'**
+  /// **'Tea & snacks'**
   String get catTeaCigarette;
 
   /// No description provided for @catInstallment.
   ///
   /// In en, this message translates to:
-  /// **'Installment'**
+  /// **'Loan installment'**
   String get catInstallment;
 
   /// No description provided for @catOther.
@@ -19891,6 +19891,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It looks like this one'**
   String get liveMaybe;
+
+  /// No description provided for @catHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get catHousehold;
+
+  /// No description provided for @catHomeBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Home rent & bills'**
+  String get catHomeBills;
+
+  /// No description provided for @catEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get catEducation;
+
+  /// No description provided for @catMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical'**
+  String get catMedical;
+
+  /// No description provided for @catOwnerCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash taken'**
+  String get catOwnerCash;
+
+  /// No description provided for @shopExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop expenses'**
+  String get shopExpense;
+
+  /// No description provided for @personalExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get personalExpense;
+
+  /// No description provided for @personalExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves the cash, but does not lower the shop\'s profit.'**
+  String get personalExpenseHint;
+
+  /// No description provided for @loanExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying back a loan does not lower the profit. It shows on its own line.'**
+  String get loanExpenseHint;
+
+  /// No description provided for @howMuchSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'How much?'**
+  String get howMuchSpent;
+
+  /// No description provided for @pickExpenseKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what it was for'**
+  String get pickExpenseKind;
+
+  /// No description provided for @whatKindOfExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it for?'**
+  String get whatKindOfExpense;
+
+  /// No description provided for @moreCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreCategories;
+
+  /// No description provided for @writeNewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a new kind'**
+  String get writeNewCategory;
+
+  /// No description provided for @newCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator oil, mosque donation…'**
+  String get newCategoryHint;
+
+  /// No description provided for @newPersonalCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid shopping, gift…'**
+  String get newPersonalCategoryHint;
+
+  /// No description provided for @expenseNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get expenseNoteOptional;
+
+  /// No description provided for @expenseNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Van fare to Chawkbazar'**
+  String get expenseNoteHint;
+
+  /// No description provided for @personalNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'School fees for December'**
+  String get personalNoteHint;
+
+  /// No description provided for @moreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get moreDetails;
+
+  /// No description provided for @moreExpenseDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt photo, paid to, bill no., notes'**
+  String get moreExpenseDetailsHint;
+
+  /// No description provided for @saveAndAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add another'**
+  String get saveAndAddAnother;
+
+  /// No description provided for @onlyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String onlyThis(String name);
+
+  /// No description provided for @allKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} kinds'**
+  String allKinds(String count);
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @dayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {amount}'**
+  String dayTotal(String amount);
+
+  /// No description provided for @notInProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken off the shop\'s profit'**
+  String get notInProfit;
+
+  /// No description provided for @monthAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} so far'**
+  String monthAccount(String month);
+
+  /// No description provided for @accountOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {range}'**
+  String accountOf(String range);
+
+  /// No description provided for @realProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Real profit'**
+  String get realProfit;
+
+  /// No description provided for @realLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss'**
+  String get realLoss;
+
+  /// No description provided for @afterExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'After expenses'**
+  String get afterExpenses;
+
+  /// No description provided for @profitFromSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit from sales'**
+  String get profitFromSales;
+
+  /// No description provided for @goodsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'What the goods cost'**
+  String get goodsCost;
+
+  /// No description provided for @uncostedSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold with no cost price'**
+  String get uncostedSales;
+
+  /// No description provided for @uncostedSalesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These were typed onto the bill by hand, so the app does not know what they cost you. They are left out of the profit rather than counted as all profit. Add them as items with a cost price, and they will count.'**
+  String get uncostedSalesHelp;
+
+  /// No description provided for @leftAfterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Left after all this'**
+  String get leftAfterAll;
+
+  /// No description provided for @leftAfterAllHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it.'**
+  String get leftAfterAllHelp;
 }
 
 class _AppLocalizationsDelegate

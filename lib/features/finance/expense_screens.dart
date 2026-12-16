@@ -4,168 +4,358 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
-import '../../core/network/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/utils/dates.dart';
+import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/filters.dart';
 import '../../core/widgets/form_fields.dart';
-import '../../core/widgets/form_guard.dart';
 import '../../core/widgets/paged_list.dart';
-import '../../core/widgets/pickers.dart';
 import '../../l10n/l10n.dart';
+import 'expense_categories.dart';
 
-const expenseCategories = [
-  'rent',
-  'utilities',
-  'salaries',
-  'transportation',
-  'supplies',
-  'marketing',
-  'maintenance',
-  'insurance',
-  'taxes',
-  'tea_and_cigarette',
-  'installment',
-  'other',
-];
+/// A period's expenses added up, keyed by its query: by kind, by category and
+/// by day. The server adds them, so the figure is whole however many pages
+/// the list below it has.
+final expenseSummaryProvider = FutureProvider.autoDispose.family<Json, String>((ref, query) async {
+  ref.watch(activeStoreIdProvider);
+  ref.watch(changesProvider.select((c) => (c['expenses'] ?? 0) + (c['loans'] ?? 0) + (c['staff'] ?? 0)));
+  return ref.read(apiClientProvider).getJson('/expenses/summary', query: Uri.splitQueryString(query));
+});
 
-IconData expenseIcon(String category) => switch (category) {
-      'rent' => AppIcons.rent,
-      'utilities' => AppIcons.bolt,
-      'salaries' => AppIcons.badge,
-      'transportation' => AppIcons.transport,
-      'supplies' => AppIcons.stockValue,
-      'marketing' => AppIcons.campaign,
-      'maintenance' => AppIcons.build,
-      'insurance' => AppIcons.shield,
-      'taxes' => AppIcons.bank,
-      'tea_and_cigarette' => AppIcons.food,
-      'installment' => AppIcons.recurring,
-      _ => AppIcons.expense,
-    };
+/// Which rows the list shows: one category, or all of the owner's own.
+typedef _Only = ({String? category, bool personal});
 
-String expenseLabel(String category) {
-  final l10n = currentL10n;
-  return switch (category) {
-    'rent' => l10n.catRent,
-    'utilities' => l10n.catUtilities,
-    'salaries' => l10n.catSalaries,
-    'transportation' => l10n.catTransportation,
-    'supplies' => l10n.catSupplies,
-    'marketing' => l10n.catMarketing,
-    'maintenance' => l10n.catMaintenance,
-    'insurance' => l10n.catInsurance,
-    'taxes' => l10n.catTaxes,
-    'tea_and_cigarette' => l10n.catTeaCigarette,
-    'installment' => l10n.catInstallment,
-    'other' => l10n.catOther,
-    _ => humanize(category),
-  };
-}
-
+/// The month's expenses (NEXT_TASKS ৪৯): what the shop spent, on what, and
+/// every expense under its day.
 class ExpensesScreen extends ConsumerStatefulWidget {
-  const ExpensesScreen({super.key});
+  const ExpensesScreen({super.key, this.initialRange});
+
+  /// The days to open on, from the report's expense line.
+  final DateRangeValue? initialRange;
 
   @override
   ConsumerState<ExpensesScreen> createState() => _ExpensesScreenState();
 }
 
 class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
-  DateRangeValue _range = DateRangeValue.thisMonth();
-  String? _category;
-  Money _total = 0;
+  late DateRangeValue _range = widget.initialRange ?? DateRangeValue.thisMonth();
+  _Only? _only;
+
+  String get _query => Uri(queryParameters: _range.toQuery()).query;
+
+  String _onlyLabel(_Only only) =>
+      only.category == null ? context.l10n.personalExpense : expenseLabel(only.category!);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final api = ref.read(apiClientProvider);
     final store = ref.watch(storeProvider);
-    final reload = Object.hash(_range.key, _category);
     final live = ref.changes(['expenses', 'loans', 'staff']);
+    final only = _only;
+    final summary = ref.watch(expenseSummaryProvider(_query));
+    final byDay = {
+      for (final day in summary.value?.objList('days') ?? const <Json>[])
+        day.str('day'): roundMoney(day.money('shop') + day.money('personal') + day.money('loan')),
+    };
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.expenses),
+        title: Text(l10n.expenses),
         // Loans need more than writing expenses (plan answer ঘ৫).
         actions: [
           if (store?.can('expenses', 'update') ?? false)
-            IconButton(tooltip: context.l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
+            IconButton(tooltip: l10n.loans, icon: const Icon(AppIcons.bank), onPressed: () => context.push('/loans')),
         ],
       ),
       floatingActionButton: (store?.can('expenses', 'create') ?? false)
           ? FloatingActionButton.extended(
               heroTag: 'new-expense',
-              onPressed: () => context.push('/expenses/new'),
+              onPressed: () => context.push(only?.personal ?? false ? '/expenses/new?personal=1' : '/expenses/new'),
               icon: const Icon(AppIcons.add),
-              label: Text(context.l10n.qaAddExpense),
+              label: Text(l10n.qaAddExpense),
             )
           : null,
-      body: Column(
-        children: [
-          FilterBar(children: [
-            DateRangeChip(value: _range, onChanged: (v) => setState(() => _range = v)),
-            OptionFilterChip<String>(
-              label: context.l10n.category,
-              value: _category,
-              options: expenseCategories,
-              optionLabel: expenseLabel,
-              onChanged: (v) => setState(() => _category = v),
+      body: PagedListView<Expense>(
+        reloadKey: Object.hash(_range.key, only),
+        liveKey: live,
+        pageSize: 50,
+        fetch: (offset, limit) => api.getPage('/expenses', Expense.fromJson, query: {
+          if (only != null) ...{'category': only.category, 'personal': '${only.personal}'},
+          ..._range.toQuery(),
+          'offset': offset,
+          'limit': limit,
+        }),
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _SummaryCard(
+              range: _range,
+              summary: summary,
+              only: only,
+              onRange: (v) => setState(() {
+                _range = v;
+                _only = null;
+              }),
+              onOnly: (v) => setState(() => _only = v == only ? null : v),
             ),
+            if (only != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Insets.md),
+                child: Row(children: [
+                  Flexible(
+                    child: InputChip(
+                      label: Text(l10n.onlyThis(_onlyLabel(only))),
+                      onDeleted: () => setState(() => _only = null),
+                      onPressed: () => setState(() => _only = null),
+                    ),
+                  ),
+                ]),
+              ),
           ]),
-          Expanded(
-            child: PagedListView<Expense>(
-              reloadKey: reload,
-              liveKey: live,
-              pageSize: 50,
-              fetch: (offset, limit) async {
-                final page = await api.getPage('/expenses', Expense.fromJson, query: {
-                  'category': _category,
-                  ..._range.toQuery(),
-                  'offset': offset,
-                  'limit': limit,
-                });
-                if (offset == 0 && mounted) {
-                  final sum = roundMoney(page.items.fold<double>(0, (s, e) => s + e.amount));
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) setState(() => _total = page.hasMore ? -sum : sum);
-                  });
-                }
-                return page;
-              },
-              empty: EmptyState(icon: AppIcons.expense, title: context.l10n.noExpensesInPeriod),
-              itemBuilder: (context, e, _) => AppListRow(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                leading: IconTile(expenseIcon(e.category), color: context.status.danger, size: 44),
-                title: Text(e.description ?? expenseLabel(e.category), maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(
-                  '${expenseLabel(e.category)} · ${formatDate(e.expenseDate)}${e.vendorName == null ? '' : ' · ${e.vendorName}'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: MoneyText(e.amount, style: context.text.titleSmall, weight: FontWeight.w800),
-                onTap: () => context.push('/expenses/${e.id}'),
-              ),
-            ),
-          ),
-          if (_total != 0)
-            Material(
-              color: context.colors.surfaceContainerHighest,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
-                  child: Row(children: [
-                    Expanded(child: Text(_total < 0 ? context.l10n.firstPageTotal : context.l10n.totalForRange(_range.label))),
-                    MoneyText(_total.abs()),
-                  ]),
-                ),
-              ),
-            ),
-        ],
+        ),
+        empty: EmptyState(icon: AppIcons.expense, title: l10n.noExpensesInPeriod),
+        sectionOf: (e) => e.expenseDate == null ? null : isoDay(e.expenseDate!),
+        sectionHeader: (context, first) {
+          // The whole day's, so only when the whole day is listed.
+          final total = only == null && first.expenseDate != null ? byDay[isoDay(first.expenseDate!)] : null;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.lg, Insets.xl, Insets.xs),
+            child: Row(children: [
+              Expanded(child: Text(first.expenseDate == null ? '—' : relativeDay(first.expenseDate!), style: context.text.titleSmall)),
+              // Everything that day, the owner's own and loans too: it says "total".
+              if (total != null) Text(l10n.dayTotal(formatMoney(total)), style: moneyStyle(context.text.bodyMedium).copyWith(color: context.palette.muted)),
+            ]),
+          );
+        },
+        itemBuilder: (context, e, _) => _ExpenseRow(expense: e),
       ),
     );
   }
+}
+
+class _ExpenseRow extends StatelessWidget {
+  const _ExpenseRow({required this.expense});
+  final Expense expense;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = expense;
+    final what = expenseLabel(e.category);
+    final under = [
+      if (e.personal) context.l10n.personalExpense,
+      if (e.description != null) what,
+      ?e.vendorName,
+      if (normalizePaymentMethod(e.paymentMethod) case final method when method.isNotEmpty && method != 'cash') paymentMethodLabel(method),
+    ].join(' · ');
+    return AppListRow(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      leading: IconTile(expenseIcon(e.category), color: e.personal ? context.status.violet : context.status.warning, size: 42),
+      title: Text(e.description ?? what, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: under.isEmpty ? null : Text(under, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: MoneyText(e.amount, style: context.text.titleSmall, weight: FontWeight.w800),
+      onTap: () => context.push('/expenses/${e.id}'),
+    );
+  }
+}
+
+/// The month, what the shop spent in it, and on what. A line is also a
+/// filter: a tap leaves only its expenses in the list.
+class _SummaryCard extends StatefulWidget {
+  const _SummaryCard({required this.range, required this.summary, required this.only, required this.onRange, required this.onOnly});
+
+  final DateRangeValue range;
+  final AsyncValue<Json> summary;
+  final _Only? only;
+  final ValueChanged<DateRangeValue> onRange;
+  final ValueChanged<_Only> onOnly;
+
+  @override
+  State<_SummaryCard> createState() => _SummaryCardState();
+}
+
+class _SummaryCardState extends State<_SummaryCard> {
+  static const _short = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final summary = widget.summary.value;
+    final kinds = [
+      for (final row in summary?.objList('categories') ?? const <Json>[])
+        if (row.str('kind') == 'shop') row,
+    ];
+    final shop = summary?.money('shop') ?? 0;
+    final personal = summary?.money('personal') ?? 0;
+    final loan = summary?.money('loan') ?? 0;
+    final top = kinds.isEmpty ? 0.0 : kinds.first.money('amount');
+    final shown = _all ? kinds : kinds.take(_short).toList();
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(Insets.sm, Insets.sm, Insets.sm, Insets.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _MonthBar(range: widget.range, onChanged: widget.onRange),
+        if (summary == null)
+          // The list below says what went wrong; this only keeps its place.
+          widget.summary.hasError ? const SizedBox.shrink() : const Padding(padding: EdgeInsets.all(Insets.md), child: SkeletonBox(height: 96))
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(l10n.shopExpense, textAlign: TextAlign.center, style: context.text.labelLarge?.copyWith(color: context.palette.muted)),
+              Text(
+                formatMoney(shop),
+                textAlign: TextAlign.center,
+                style: moneyStyle(context.text.headlineMedium, weight: FontWeight.w800),
+              ),
+              if (shown.isNotEmpty) const SizedBox(height: Insets.sm),
+              for (final row in shown)
+                _KindLine(
+                  icon: expenseIcon(row.str('category')),
+                  label: expenseLabel(row.str('category')),
+                  amount: row.money('amount'),
+                  share: top <= 0 ? 0 : row.money('amount') / top,
+                  selected: widget.only == (category: row.str('category'), personal: false),
+                  onTap: () => widget.onOnly((category: row.str('category'), personal: false)),
+                ),
+              if (kinds.length > _short)
+                TextButton(
+                  onPressed: () => setState(() => _all = !_all),
+                  child: Text(_all ? l10n.showLess : l10n.allKinds(formatNumber(kinds.length))),
+                ),
+              if (personal > 0 || loan > 0) ...[
+                const SizedBox(height: Insets.sm),
+                Divider(height: 1, color: context.palette.hairline),
+                const SizedBox(height: Insets.xs),
+                Text(l10n.notInProfit, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
+                if (personal > 0)
+                  _KindLine(
+                    icon: AppIcons.wallet,
+                    label: l10n.personalExpense,
+                    amount: personal,
+                    selected: widget.only == (category: null, personal: true),
+                    onTap: () => widget.onOnly((category: null, personal: true)),
+                  ),
+                if (loan > 0)
+                  _KindLine(
+                    icon: expenseIcon(loanExpenseCategory),
+                    label: expenseLabel(loanExpenseCategory),
+                    amount: loan,
+                    selected: widget.only == (category: loanExpenseCategory, personal: false),
+                    onTap: () => widget.onOnly((category: loanExpenseCategory, personal: false)),
+                  ),
+              ],
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+class _KindLine extends StatelessWidget {
+  const _KindLine({required this.icon, required this.label, required this.amount, required this.onTap, required this.selected, this.share});
+
+  final IconData icon;
+  final String label;
+  final Money amount;
+
+  /// Beside the biggest one, 0 to 1; null draws no bar.
+  final double? share;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? context.colors.primaryContainer.withValues(alpha: 0.6) : Colors.transparent,
+      borderRadius: BorderRadius.circular(Radii.sm),
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 7),
+            child: Row(children: [
+              Icon(icon, size: 20, color: context.palette.muted),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+                    const SizedBox(width: Insets.sm),
+                    MoneyText(amount, style: context.text.bodyMedium, weight: FontWeight.w700),
+                  ]),
+                  if (share != null) ...[
+                    const SizedBox(height: 5),
+                    LinearProgressIndicator(
+                      value: share!.clamp(0, 1).toDouble(),
+                      minHeight: 5,
+                      borderRadius: BorderRadius.circular(3),
+                      color: context.status.warning,
+                      backgroundColor: context.palette.field,
+                    ),
+                  ],
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ‹ December 2026 ›. The name opens every other range the app has.
+class _MonthBar extends StatelessWidget {
+  const _MonthBar({required this.range, required this.onChanged});
+  final DateRangeValue range;
+  final ValueChanged<DateRangeValue> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final month = monthOf(range);
+    final now = DateTime.now();
+    final isNow = month != null && month.year == now.year && month.month == now.month;
+    return Row(children: [
+      IconButton(
+        tooltip: context.l10n.previousMonth,
+        icon: const Icon(AppIcons.chevronLeft),
+        // From any other range, the month before the one it starts in.
+        onPressed: () {
+          final from = month ?? range.from ?? now;
+          onChanged(monthRange(DateTime(from.year, from.month - 1)));
+        },
+      ),
+      Expanded(
+        child: Center(child: DateRangeChip(value: range, label: month == null ? null : formatMonthName(month), onChanged: onChanged)),
+      ),
+      IconButton(
+        tooltip: context.l10n.nextMonth,
+        icon: const Icon(AppIcons.chevronRight),
+        onPressed: isNow || month == null ? null : () => onChanged(monthRange(DateTime(month.year, month.month + 1))),
+      ),
+    ]);
+  }
+}
+
+/// The month [range] is exactly, or null: the current one runs to today.
+DateTime? monthOf(DateRangeValue range) {
+  final from = range.from, to = range.to;
+  if (from == null || to == null || from.day != 1) return null;
+  final month = DateTime(from.year, from.month);
+  final same = monthRange(month);
+  return same.to == DateTime(to.year, to.month, to.day) ? month : null;
+}
+
+/// [month] from its first day to its last, or to today while it runs.
+DateRangeValue monthRange(DateTime month) {
+  final now = DateTime.now();
+  if (month.year == now.year && month.month == now.month) return DateRangeValue.thisMonth();
+  return DateRangeValue.named(DateTime(month.year, month.month), DateTime(month.year, month.month + 1, 0));
 }
 
 final _expenseProvider = FutureProvider.autoDispose.family<Expense, String>((ref, id) async {
@@ -209,10 +399,10 @@ class ExpenseDetailScreen extends ConsumerWidget {
           children: [
             SectionCard(
               child: Column(children: [
-                Icon(expenseIcon(e.category), size: 36, color: context.status.danger),
+                Icon(expenseIcon(e.category), size: 36, color: e.personal ? context.status.violet : context.status.warning),
                 const SizedBox(height: Insets.sm),
                 MoneyText(e.amount, style: context.text.headlineMedium, weight: FontWeight.w800),
-                Text(expenseLabel(e.category)),
+                Text([expenseLabel(e.category), if (e.personal) context.l10n.personalExpense].join(' · ')),
               ]),
             ),
             const SizedBox(height: Insets.md),
@@ -234,146 +424,6 @@ class ExpenseDetailScreen extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class ExpenseFormScreen extends ConsumerStatefulWidget {
-  const ExpenseFormScreen({super.key, this.editId});
-  final String? editId;
-
-  @override
-  ConsumerState<ExpenseFormScreen> createState() => _ExpenseFormScreenState();
-}
-
-class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> with UnsavedChangesGuard {
-  final _amount = TextEditingController();
-  final _description = TextEditingController();
-  final _vendor = TextEditingController();
-  final _reference = TextEditingController();
-  final _notes = TextEditingController();
-  String _category = 'other';
-  String _method = 'cash';
-  DateTime _date = DateTime.now();
-  Party? _party;
-  List<String> _attachments = [];
-  bool _loading = false;
-  final _key = IdempotencyKey();
-
-  bool get _isEdit => widget.editId != null;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_isEdit) {
-      _load();
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) => rememberPristine());
-    }
-  }
-
-  @override
-  Object? formFingerprint() => _body();
-
-  Map<String, dynamic> _body() {
-    String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-    return {
-      'category': _category,
-      'amount': jsonNumber(parseMoney(_amount.text)),
-      'description': text(_description),
-      'expenseDate': _date.toUtc().toIso8601String(),
-      'paymentMethod': _method,
-      'referenceNumber': text(_reference),
-      'vendorName': text(_vendor),
-      'partyId': _party?.id,
-      'attachments': _attachments,
-      'notes': text(_notes),
-    };
-  }
-
-  Future<void> _load() async {
-    setState(() => _loading = true);
-    try {
-      final e = Expense.fromJson(await ref.read(apiClientProvider).getJson('/expenses/${widget.editId}'));
-      _amount.text = moneyInputText(e.amount);
-      _description.text = e.description ?? '';
-      _vendor.text = e.vendorName ?? '';
-      _reference.text = e.referenceNumber ?? '';
-      _notes.text = e.notes ?? '';
-      _category = e.category;
-      _method = normalizePaymentMethod(e.paymentMethod ?? 'cash');
-      _date = e.expenseDate ?? DateTime.now();
-      _attachments = [...e.attachments];
-      if (e.partyId != null) _party = Party(id: e.partyId!, type: 'supplier', name: e.partyName ?? 'Party');
-      rememberPristine();
-    } catch (error) {
-      if (mounted) showError(context, error);
-    }
-    if (mounted) setState(() => _loading = false);
-  }
-
-  Future<void> _save() async {
-    if (parseMoney(_amount.text) <= 0) {
-      showInfo(context, context.l10n.enterAmount);
-      return;
-    }
-    final body = _body();
-    final api = ref.read(apiClientProvider);
-    final ok = await runTask(context, () async {
-      if (_isEdit) {
-        await api.patch('/expenses/${widget.editId}', body: body);
-      } else {
-        await api.create('/expenses', body, idempotencyKey: _key.forBody(body));
-      }
-    }, success: context.l10n.expenseSaved);
-    if (!ok || !mounted) return;
-    markSaved();
-    ref.notifyChanged(['expenses']);
-    context.pop();
-  }
-
-  @override
-  Widget build(BuildContext context) => guardPop(child: _buildForm(context));
-
-  Widget _buildForm(BuildContext context) {
-    if (_loading) return Scaffold(appBar: AppBar(), body: const SkeletonList());
-    return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? context.l10n.editExpense : context.l10n.qaAddExpense)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 120),
-        children: [
-          MoneyField(controller: _amount, label: context.l10n.amount, autofocus: !_isEdit),
-          const SizedBox(height: Insets.md),
-          AppTextField(controller: _description, label: context.l10n.whatWasItFor),
-          SectionLabel(context.l10n.category, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
-          ChoiceChips<String>(options: expenseCategories, selected: _category, label: expenseLabel, icon: expenseIcon, onSelected: (v) => setState(() => _category = v)),
-          SectionLabel(context.l10n.paidWith, padding: const EdgeInsets.fromLTRB(0, Insets.lg, 0, Insets.sm)),
-          ChoiceChips<String>(options: paymentMethods, selected: _method, label: paymentMethodLabel, icon: paymentMethodIcon, logo: paymentMethodLogo, onSelected: (v) => setState(() => _method = v)),
-          const SizedBox(height: Insets.lg),
-          DateField(label: context.l10n.date, value: _date, onChanged: (d) => setState(() => _date = d ?? _date), lastDate: DateTime.now()),
-          const SizedBox(height: Insets.md),
-          AppTextField(controller: _vendor, label: context.l10n.paidToOptional),
-          const SizedBox(height: Insets.md),
-          Card(
-            child: ListTile(
-              leading: const Icon(AppIcons.person),
-              title: Text(_party?.name ?? context.l10n.linkPartyOptional),
-              trailing: _party == null ? const Icon(AppIcons.chevronRight) : IconButton(icon: const Icon(AppIcons.close), onPressed: () => setState(() => _party = null)),
-              onTap: () async {
-                final party = await pickParty(context);
-                if (party != null) setState(() => _party = party);
-              },
-            ),
-          ),
-          const SizedBox(height: Insets.md),
-          AppTextField(controller: _reference, label: context.l10n.referenceBillOptional),
-          const SizedBox(height: Insets.md),
-          AppTextField(controller: _notes, label: context.l10n.notes, maxLines: 2),
-          const SizedBox(height: Insets.md),
-          PhotoPickerField(urls: _attachments, purpose: 'expenses', maxPhotos: 4, label: context.l10n.receipts, onChanged: (v) => setState(() => _attachments = v)),
-        ],
-      ),
-      bottomNavigationBar: BottomActionBar(child: FilledButton(onPressed: _save, child: Text(context.l10n.saveExpense))),
     );
   }
 }

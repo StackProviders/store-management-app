@@ -206,6 +206,7 @@ abstract final class AppIcons {
   static const IconData zoomIn = IconData(0xe310, fontFamily: _regular); // magnifyingGlassPlus regular
   static const IconData zoomOut = IconData(0xe30e, fontFamily: _regular); // magnifyingGlassMinus regular
   // Shop types and modules (lib/core/shop_types.dart).
+  static const IconData education = IconData(0xe62c, fontFamily: _regular); // graduationCap regular
   static const IconData basket = IconData(0xe964, fontFamily: _regular); // basket regular
   static const IconData pill = IconData(0xe700, fontFamily: _regular); // pill regular
   static const IconData shirt = IconData(0xe670, fontFamily: _regular); // tShirt regular

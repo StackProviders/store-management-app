@@ -2132,37 +2132,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePayment => 'Save payment';
 
   @override
-  String get catRent => 'Rent';
+  String get catRent => 'Shop rent';
 
   @override
-  String get catUtilities => 'Utilities';
+  String get catUtilities => 'Power, water, gas';
 
   @override
   String get catSalaries => 'Salaries';
 
   @override
-  String get catTransportation => 'Transportation';
+  String get catTransportation => 'Transport';
 
   @override
-  String get catSupplies => 'Supplies';
+  String get catSupplies => 'Shop supplies';
 
   @override
   String get catMarketing => 'Marketing';
 
   @override
-  String get catMaintenance => 'Maintenance';
+  String get catMaintenance => 'Repairs';
 
   @override
   String get catInsurance => 'Insurance';
 
   @override
-  String get catTaxes => 'Taxes';
+  String get catTaxes => 'Tax & licence';
 
   @override
-  String get catTeaCigarette => 'Tea & cigarette';
+  String get catTeaCigarette => 'Tea & snacks';
 
   @override
-  String get catInstallment => 'Installment';
+  String get catInstallment => 'Loan installment';
 
   @override
   String get catOther => 'Other';
@@ -11991,4 +11991,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveMaybe => 'It looks like this one';
+
+  @override
+  String get catHousehold => 'Groceries';
+
+  @override
+  String get catHomeBills => 'Home rent & bills';
+
+  @override
+  String get catEducation => 'Education';
+
+  @override
+  String get catMedical => 'Medical';
+
+  @override
+  String get catOwnerCash => 'Cash taken';
+
+  @override
+  String get shopExpense => 'Shop expenses';
+
+  @override
+  String get personalExpense => 'Personal';
+
+  @override
+  String get personalExpenseHint =>
+      'Leaves the cash, but does not lower the shop\'s profit.';
+
+  @override
+  String get loanExpenseHint =>
+      'Paying back a loan does not lower the profit. It shows on its own line.';
+
+  @override
+  String get howMuchSpent => 'How much?';
+
+  @override
+  String get pickExpenseKind => 'Pick what it was for';
+
+  @override
+  String get whatKindOfExpense => 'What was it for?';
+
+  @override
+  String get moreCategories => 'More';
+
+  @override
+  String get writeNewCategory => 'Write a new kind';
+
+  @override
+  String get newCategoryHint => 'Generator oil, mosque donation…';
+
+  @override
+  String get newPersonalCategoryHint => 'Eid shopping, gift…';
+
+  @override
+  String get expenseNoteOptional => 'Note (optional)';
+
+  @override
+  String get expenseNoteHint => 'Van fare to Chawkbazar';
+
+  @override
+  String get personalNoteHint => 'School fees for December';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get moreExpenseDetailsHint =>
+      'Receipt photo, paid to, bill no., notes';
+
+  @override
+  String get saveAndAddAnother => 'Save and add another';
+
+  @override
+  String onlyThis(String name) {
+    return 'Only $name';
+  }
+
+  @override
+  String allKinds(String count) {
+    return 'All $count kinds';
+  }
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String dayTotal(String amount) {
+    return 'Total $amount';
+  }
+
+  @override
+  String get notInProfit => 'Not taken off the shop\'s profit';
+
+  @override
+  String monthAccount(String month) {
+    return '$month so far';
+  }
+
+  @override
+  String accountOf(String range) {
+    return 'Account: $range';
+  }
+
+  @override
+  String get realProfit => 'Real profit';
+
+  @override
+  String get realLoss => 'Loss';
+
+  @override
+  String get afterExpenses => 'After expenses';
+
+  @override
+  String get profitFromSales => 'Profit from sales';
+
+  @override
+  String get goodsCost => 'What the goods cost';
+
+  @override
+  String get uncostedSales => 'Sold with no cost price';
+
+  @override
+  String get uncostedSalesHelp =>
+      'These were typed onto the bill by hand, so the app does not know what they cost you. They are left out of the profit rather than counted as all profit. Add them as items with a cost price, and they will count.';
+
+  @override
+  String get leftAfterAll => 'Left after all this';
+
+  @override
+  String get leftAfterAllHelp =>
+      'The real profit, less your personal spending and the loan you paid back. It is not the cash in the drawer: money still due from customers and stock you bought are not in it.';
 }
