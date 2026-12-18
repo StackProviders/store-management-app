@@ -118,7 +118,13 @@ List<Map<String, Object?>> _items() => [
           'status': 'active',
           'salePrice': sale,
           'purchasePrice': cost,
-          'currentStock': i == 1 && _stockReduced ? 12 : stock,
+          'currentStock': switch (i) {
+            1 when _stockReduced => 12,
+            // The low-stock video: the back covers are gone, the Redmi is not short.
+            4 when _restockVideo => 3,
+            12 when _restockVideo => _purchaseSaved ? 20 : 0,
+            _ => stock,
+          },
           'minStockAlert': serial ? 1 : 2,
           'stockManagement': true,
           'serialNoTracking': serial,
@@ -163,6 +169,9 @@ const _cable = {
   'conversionRate': 10,
   'images': <String>[],
 };
+
+/// The low-stock video: two products gone, two nearly, and a purchase that fills three of them.
+var _restockVideo = false;
 
 /// The services the add-item video makes: one with a set charge, one charged by the job.
 const _repair = {
@@ -530,7 +539,11 @@ var _extraItems = <Map<String, Object?>>[];
 class _Catalog extends CatalogController {
   @override
   CatalogState build() => CatalogState(
-        items: [..._items(), ..._extraItems].map(Item.fromJson).toList(),
+        items: [
+          ..._items(),
+          for (final item in _extraItems)
+            if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
+        ].map(Item.fromJson).toList(),
         units: [_pcs, _box, _set].map(Unit.fromJson).toList(),
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
@@ -538,7 +551,9 @@ class _Catalog extends CatalogController {
 
   /// The demo shop's list stays as it is (a sale syncs the catalog afterwards).
   @override
-  Future<void> sync({bool full = false}) async {}
+  Future<void> sync({bool full = false}) async {
+    if (_restockVideo) state = build(); // the goods bought are in
+  }
 }
 
 /// A phone shop: serials and warranty on, none of a pharmacy's or grocer's extras.
@@ -656,6 +671,21 @@ Map<String, Object Function(RequestOptions)> _routes() => {
                 ? {'totalAmount': 398700, 'paidAmount': 211700, 'balance': 187000, 'totalCount': 5}
                 : {'totalAmount': 390700, 'paidAmount': 206700, 'balance': 184000, 'totalCount': 4},
           },
+      // What the phone is told of, and the wait before "stock is low".
+      '/notifications/preferences': (_) => {
+            'data': {
+              'preferences': {
+                'push': true,
+                'inapp': true,
+                'kinds': <String, Object?>{},
+                'quietHours': {'enabled': false, 'start': '22:00', 'end': '07:00'},
+                'timezone': 'Asia/Dhaka',
+                'language': 'bn',
+              },
+              'store': {'enabled': true, 'kinds': <String, Object?>{}, 'customerSms': false, 'lowStockDelayMinutes': 15},
+              'capabilities': {'push': true, 'schedules': true},
+            },
+          },
       // Installments: the running plans, Mitu's card on her memo, one taken.
       '/items/d24': (_) => {'data': _fridge},
       '/items/d24/transactions': (_) => {'data': <Object>[]},
@@ -714,6 +744,12 @@ DateTime _at(int days, int hour, int minute) {
   final now = DateTime.now();
   return DateTime(now.year, now.month, now.day - days, hour, minute);
 }
+
+/// What the low-stock video's products hold before the purchase and after it.
+const _restockStock = {
+  'd20': [3, 23],
+  'd26': [0, 10],
+};
 
 /// Nothing of it left.
 const _adapter = {
@@ -2028,6 +2064,127 @@ void main() {
     await tester.tap(find.text(_bn.trackStock));
     await settleApp(tester);
     await _shot(tester, key, 'stock/edit-off', height: 6000, marks: form());
+  });
+
+  // What ran out or is about to, and one tap that puts it on a purchase.
+  testWidgets('restock', skip: skip != null, (tester) async {
+    _restockVideo = true;
+    _extraItems = [_earphone, _adapter];
+    addTearDown(() {
+      _restockVideo = false;
+      _purchaseSaved = false;
+      _extraItems = [];
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/home');
+    Map<String, Finder> home() => {
+          'outPill': find.text(_bn.stockOutCount(2)),
+          'lowPill': find.textContaining('স্টক কম').first,
+          'outTitle': find.textContaining('${_bn.outOfStock} · '),
+          'lowTitle': find.textContaining('${_bn.lowStock} · '),
+          'all': find.text(_bn.seeAll),
+          'adapter': find.text('Samsung 25W অ্যাডাপ্টার'),
+          'earphone': find.text('Oraimo Earphone'),
+        };
+    await _shot(tester, key, 'restock/home', marks: home());
+    await _shot(tester, key, 'restock/home-tall', height: 5200, marks: home());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // Where the level is set.
+    unawaited(router.push('/items/d20/edit'));
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/edit', height: 6000, marks: {'alert': _field(_bn.lowStockAlertAt), 'save': find.text(_bn.save).last});
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // When the shop is told.
+    router.go('/notification-settings');
+    await settleApp(tester);
+    Map<String, Finder> notify() => {'kind': find.text(_bn.notifKindLowStock), 'delay': find.text(_bn.lowStockDelayTitle)};
+    await _shot(tester, key, 'restock/notify', height: 4200, marks: notify());
+    await tester.ensureVisible(find.text(_bn.lowStockDelayTitle));
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.scrollUntilVisible(find.text(_bn.lowStockDelayTitle), 300, scrollable: find.byType(Scrollable).first);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.lowStockDelayTitle));
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/delay', marks: {'m15': find.text(_bn.minutesCount(15)).last, 'm30': find.text(_bn.minutesCount(30)).last});
+
+    // Home's red pill lists what is gone; its filter, what is nearly gone too.
+    router.go('/home');
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.stockOutCount(2)));
+    await settleApp(tester);
+    Map<String, Finder> list() => {'row': find.byType(ItemTile).first, 'last': find.byType(ItemTile).last, 'chip': find.text(_bn.stockLowOrOut).first, 'buy': find.textContaining('ক্রয় করুন')};
+    await _shot(tester, key, 'restock/out', marks: {...list(), 'chip': find.text(_bn.outOfStock).first});
+    await tester.tap(find.text(_bn.outOfStock).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/filter', marks: {'low': find.text(_bn.lowStock), 'out': find.text(_bn.outOfStock), 'both': find.text(_bn.stockLowOrOut).last});
+    await tester.tap(find.text(_bn.stockLowOrOut).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/list', marks: list());
+
+    // All of them on one purchase. The watches can wait.
+    await tester.tap(find.textContaining('ক্রয় করুন'));
+    await settleApp(tester);
+    const watch = 'Smart Watch T800';
+    Finder line(String name) => find.ancestor(of: find.text(name), matching: find.byType(AppCard)).first;
+    Map<String, Finder> bill() => {
+          'supplier': find.text(_bn.chooseSupplier),
+          for (final (mark, name) in [('watch', watch), ('earphone', 'Oraimo Earphone'), ('adapter', 'Samsung 25W অ্যাডাপ্টার'), ('cover', 'সিলিকন ব্যাক কভার')]) mark: line(name),
+          'watchQty': find.descendant(of: line(watch), matching: find.byType(QtyStepper)),
+          'earphoneQty': find.descendant(of: line('Oraimo Earphone'), matching: find.byType(QtyStepper)),
+          'adapterQty': find.descendant(of: line('Samsung 25W অ্যাডাপ্টার'), matching: find.byType(QtyStepper)),
+          'coverQty': find.descendant(of: line('সিলিকন ব্যাক কভার'), matching: find.byType(QtyStepper)),
+          'receive': find.text(_bn.receiveStock),
+        };
+    await _shot(tester, key, 'restock/buy', marks: bill());
+    await tester.drag(find.text(watch), const Offset(-300, 0));
+    await tester.pump(const Duration(milliseconds: 60));
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/buy-undo', marks: {...bill(), 'undo': find.text(_bn.undo)});
+    ScaffoldMessenger.of(tester.element(find.text('Oraimo Earphone'))).clearSnackBars();
+    await tester.pump(const Duration(seconds: 1));
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/buy-three', marks: bill());
+
+    Future<void> count(String name, String qty, String shot) async {
+      await tester.tap(find.descendant(of: find.descendant(of: line(name), matching: find.byType(QtyStepper)), matching: find.byType(InkWell)).first);
+      await settleApp(tester);
+      await _shot(tester, key, 'restock/$shot-qty', marks: {'field': find.byType(TextField).last, 'ok': find.text(_bn.ok)});
+      await tester.enterText(find.byType(TextField).last, qty);
+      await tester.tap(find.text(_bn.ok));
+      await settleApp(tester);
+      await _shot(tester, key, 'restock/$shot', marks: bill());
+    }
+
+    await count('সিলিকন ব্যাক কভার', '20', 'one');
+    await count('Samsung 25W অ্যাডাপ্টার', '10', 'two');
+    await count('Oraimo Earphone', '20', 'three');
+    await tester.tap(find.text(_bn.chooseSupplier));
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/supplier', marks: {'row': find.text('Smart Tech Distribution').last});
+    await tester.tap(find.text('Smart Tech Distribution').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/ready', marks: bill());
+    await tester.tap(find.text(_bn.receiveStock).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/pay', marks: {'paid': _field(_bn.paidNow), 'receive': find.text(_bn.receiveStock).last});
+    await tester.tap(find.text(_bn.receiveStock).last);
+    await settleApp(tester);
+    // Back on the list, which the goods have left.
+    await _shot(tester, key, 'restock/saved', marks: {'note': find.text(_bn.purchaseSaved), ...list()});
+    // First "saved", then the labels' offer.
+    for (var i = 0; i < 2; i++) {
+      await tester.pump(const Duration(seconds: 14));
+      await settleApp(tester);
+    }
+    await _shot(tester, key, 'restock/list-after', marks: list());
+    router.go('/home');
+    await settleApp(tester);
+    await _shot(tester, key, 'restock/home-after', marks: home());
   });
 
   testWidgets('kisti', skip: skip != null, (tester) async {
