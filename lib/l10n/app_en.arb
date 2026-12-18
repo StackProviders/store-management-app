@@ -6467,5 +6467,8 @@
   "codeColumn": "Code",
   "mobileColumn": "Mobile",
   "toCollectOrAdvance": "To collect / advance",
-  "toPayOrAdvance": "To pay / advance"
+  "toPayOrAdvance": "To pay / advance",
+  "homeWhoOwes": "Who owes you",
+  "homeOwingCount": "Customers who owe: {count}",
+  "@homeOwingCount": {"placeholders": {"count": {"type": "String"}}}
 }
