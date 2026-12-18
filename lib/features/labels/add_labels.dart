@@ -65,6 +65,8 @@ Future<bool> addLabelsWith(BuildContext context, ProviderContainer container, Li
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
+        // One with a button stays until it is tapped unless told otherwise.
+        persist: false,
         content: Text(l10n.labelsAdded(formatNumber(labelCount(labels)))),
         action: SnackBarAction(label: l10n.labelsOpen, onPressed: () => router.push('/labels')),
       ));
