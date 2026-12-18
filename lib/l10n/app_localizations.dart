@@ -14600,6 +14600,54 @@ abstract class AppLocalizations {
   /// **'Back from a challan'**
   String get movementTransferBack;
 
+  /// No description provided for @movementAdjustIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock added'**
+  String get movementAdjustIn;
+
+  /// No description provided for @movementAdjustOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock reduced'**
+  String get movementAdjustOut;
+
+  /// No description provided for @movementMemoEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Memo edited'**
+  String get movementMemoEdited;
+
+  /// No description provided for @movementExchangeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Given in exchange'**
+  String get movementExchangeOut;
+
+  /// No description provided for @movementExchangeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from an exchange'**
+  String get movementExchangeIn;
+
+  /// No description provided for @movementWarrantyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Given under warranty'**
+  String get movementWarrantyOut;
+
+  /// No description provided for @movementWarrantyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in under warranty'**
+  String get movementWarrantyIn;
+
+  /// No description provided for @movementWarrantyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty claim cancelled'**
+  String get movementWarrantyCancel;
+
   /// No description provided for @errTransferStock.
   ///
   /// In en, this message translates to:
