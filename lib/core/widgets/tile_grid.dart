@@ -154,9 +154,22 @@ class LabelFit {
     return LabelFit(wrapped, lines: 2, minHeight: _height(wrapped, scaler, direction, 2));
   }
 
-  /// How high a name is, set like this.
-  double height(BuildContext context) =>
-      math.max(minHeight, _height(style, MediaQuery.textScalerOf(context), Directionality.of(context), lines));
+  /// How high the highest of [labels] is, set like this across [room]: each
+  /// as it is written, because a Bangla line is higher than an English one.
+  double height(BuildContext context, Iterable<String> labels, double room) {
+    var height = minHeight;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      )..layout(maxWidth: math.max(0, room));
+      height = math.max(height, painter.height);
+      painter.dispose();
+    }
+    return height.ceilToDouble();
+  }
 
   static TextStyle _scaled(TextStyle style, double factor) => style.copyWith(fontSize: (style.fontSize ?? 14) * factor);
 
@@ -221,9 +234,10 @@ class MenuTile extends StatelessWidget {
   /// The card's padding either side of the name.
   static const sidePadding = 3.0;
 
-  /// How high a tile is whose name is set by [fit], for a grid that places
-  /// its tiles itself.
-  static double height(BuildContext context, LabelFit fit) => Insets.md * 2 + 40 + Insets.sm + fit.height(context);
+  /// How high tiles [width] wide are when [fit] sets their [labels], for a
+  /// grid that places its tiles itself.
+  static double height(BuildContext context, LabelFit fit, Iterable<String> labels, double width) =>
+      Insets.md * 2 + 40 + Insets.sm + fit.height(context, labels, width - sidePadding * 2);
 
   /// The names' size before [LabelFit] fits them.
   static TextStyle labelStyle(BuildContext context) =>
