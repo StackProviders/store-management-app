@@ -1406,7 +1406,7 @@ void main() {
     await settleApp(tester);
     // Back on the list: the new bill on top, "কেনা সেভ হয়েছে" under it; then the same list once that has gone.
     await _shot(tester, key, 'purchase/saved', marks: {'note': find.text(_bn.purchaseSaved), 'first': find.text('Smart Tech Distribution').first});
-    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 14));
     await settleApp(tester);
     await _shot(tester, key, 'purchase/list', marks: {'first': find.text('Smart Tech Distribution').first});
 
