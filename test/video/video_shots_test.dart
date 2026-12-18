@@ -1875,8 +1875,11 @@ void main() {
       _extraItems = [];
     });
     final key = GlobalKey();
-    final router = await _pump(tester, key, '/items');
+    final router = await _pump(tester, key, '/home');
     const name = 'Anker 33W Charger';
+    await _shot(tester, key, 'stock/home', marks: {'tab': find.text(_bn.navItems).last});
+    await tester.tap(find.text(_bn.navItems).last);
+    await settleApp(tester);
     await _shot(tester, key, 'stock/list', marks: {
       'value': find.text(_bn.stockValueTotal),
       'row': find.text(name),
@@ -1949,6 +1952,7 @@ void main() {
     await settleApp(tester);
     unawaited(router.push('/items/d21'));
     await settleApp(tester);
+    await _shot(tester, key, 'stock/cable', marks: {'stock': find.text(_bn.inStock)});
     await tester.tap(find.text(_bn.adjustStock).last);
     await settleApp(tester);
     await _shot(tester, key, 'stock/units', marks: sheet());
@@ -1981,6 +1985,21 @@ void main() {
     await settleApp(tester);
     await _shot(tester, key, 'stock/short', marks: {'first': find.byType(ItemTile).first, 'chip': find.text(_bn.stockLowOrOut).first});
 
+    // Three more turn up.
+    router.go('/items');
+    await settleApp(tester);
+    unawaited(router.push('/items/d1'));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.adjustStock).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/add-after');
+    await _type(tester, _bn.quantity, '3');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/add-three');
+    Navigator.of(tester.element(find.text(_bn.addStockAction))).pop();
+    await settleApp(tester);
+
     // More on a bill than there is.
     router.go('/items');
     await settleApp(tester);
@@ -1991,6 +2010,8 @@ void main() {
     await settleApp(tester);
     await _shot(tester, key, 'stock/sale-type', marks: {'box': find.byType(TextField).last, 'ok': find.text(_bn.ok).last});
     await tester.enterText(find.byType(TextField).last, '20');
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/sale-typed');
     await tester.tap(find.text(_bn.ok).last);
     await settleApp(tester);
     await _shot(tester, key, 'stock/sale-over', marks: {'line': _line(name), 'only': find.textContaining('স্টকে মাত্র')});
