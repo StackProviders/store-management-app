@@ -520,6 +520,7 @@ const changeResources = <String>[
   'members',
   'apiKeys',
   'store',
+  'labels',
 ];
 
 class ChangeTracker extends Notifier<Map<String, int>> {

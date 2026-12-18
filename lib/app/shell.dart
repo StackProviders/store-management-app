@@ -98,6 +98,18 @@ class PartiesTabType extends Notifier<String> {
 
 final partiesTabTypeProvider = NotifierProvider<PartiesTabType, String>(PartiesTabType.new);
 
+/// Set by Home's "who owes" card (NEXT_TASKS ৫৬): the Parties tab shows its
+/// Customers list narrowed to those who owe. The tab takes it and puts it
+/// back, so a later visit opens as it was left.
+class PartiesShowDue extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
+final partiesShowDueProvider = NotifierProvider<PartiesShowDue, bool>(PartiesShowDue.new);
+
 /// What the "+" does on the tab in front.
 typedef _FabAction = ({String label, VoidCallback onPressed});
 

@@ -210,6 +210,7 @@ abstract final class AppIcons {
   static const IconData basket = IconData(0xe964, fontFamily: _regular); // basket regular
   static const IconData pill = IconData(0xe700, fontFamily: _regular); // pill regular
   static const IconData shirt = IconData(0xe670, fontFamily: _regular); // tShirt regular
+  static const IconData scissors = IconData(0xeae0, fontFamily: _regular); // scissors regular
   static const IconData bricks = IconData(0xe688, fontFamily: _regular); // wall regular
   static const IconData grains = IconData(0xec68, fontFamily: _regular); // grains regular
   static const IconData khata = IconData(0xe8f2, fontFamily: _regular); // bookOpenText regular

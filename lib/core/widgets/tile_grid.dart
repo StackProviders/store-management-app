@@ -19,7 +19,7 @@ import 'common.dart';
 /// with room for two kept under every icon, so icons and names line up
 /// across a row whichever names wrap.
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true, this.phoneColumns = 4})
+  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true, this.phoneColumns = 4, this.fillLastRow = false})
       : assert(tiles.length == labels.length);
 
   final List<Widget> tiles;
@@ -36,6 +36,10 @@ class TileGrid extends StatelessWidget {
   /// Tiles to a row on a phone at normal text size: Home's six shop tiles
   /// are three to a row, so they stay big (StockDesk's approved Home).
   final int phoneColumns;
+
+  /// A last row with fewer tiles as wide as the others, rather than ending in
+  /// an empty place.
+  final bool fillLastRow;
 
   static const gap = Insets.sm;
 
@@ -67,7 +71,7 @@ class TileGrid extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < perRow; i++) ...[
+              for (var i = 0; i < (fillLastRow ? row.length : perRow); i++) ...[
                 if (i > 0) const SizedBox(width: gap),
                 Expanded(child: i < row.length ? TileCell(width: width, label: fit, child: row[i]) : const SizedBox.shrink()),
               ],
@@ -150,6 +154,23 @@ class LabelFit {
     return LabelFit(wrapped, lines: 2, minHeight: _height(wrapped, scaler, direction, 2));
   }
 
+  /// How high the highest of [labels] is, set like this across [room]: each
+  /// as it is written, because a Bangla line is higher than an English one.
+  double height(BuildContext context, Iterable<String> labels, double room) {
+    var height = minHeight;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      )..layout(maxWidth: math.max(0, room));
+      height = math.max(height, painter.height);
+      painter.dispose();
+    }
+    return height.ceilToDouble();
+  }
+
   static TextStyle _scaled(TextStyle style, double factor) => style.copyWith(fontSize: (style.fontSize ?? 14) * factor);
 
   static double _width(String text, TextStyle style, TextScaler scaler, TextDirection direction) {
@@ -212,6 +233,11 @@ class MenuTile extends StatelessWidget {
 
   /// The card's padding either side of the name.
   static const sidePadding = 3.0;
+
+  /// How high tiles [width] wide are when [fit] sets their [labels], for a
+  /// grid that places its tiles itself.
+  static double height(BuildContext context, LabelFit fit, Iterable<String> labels, double width) =>
+      Insets.md * 2 + 40 + Insets.sm + fit.height(context, labels, width - sidePadding * 2);
 
   /// The names' size before [LabelFit] fits them.
   static TextStyle labelStyle(BuildContext context) =>

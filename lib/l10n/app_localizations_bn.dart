@@ -7386,7 +7386,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeNoMemos =>
-      'এখনো কোনো মেমো নেই। নিচের “নতুন বিক্রি” বোতামে চাপ দিয়ে প্রথম বিক্রিটা করুন।';
+      'এখনো কোনো মেমো নেই। “নতুন বিক্রি” বোতামে চাপ দিয়ে প্রথম বিক্রিটা করুন।';
 
   @override
   String get itemMoreInfo => 'আরও তথ্য';
@@ -9153,10 +9153,200 @@ class AppLocalizationsBn extends AppLocalizations {
   String get installmentTaken => 'কিস্তি নেওয়া হলো';
 
   @override
-  String get printLabels => 'লেবেল ছাপুন';
+  String get labelsTitle => 'বারকোড লেবেল';
 
   @override
-  String get labelsA4 => 'A4 কাগজে';
+  String get labelsHelp =>
+      'যেগুলো ছাপবেন সব এখানে জমা হয়, দোকানের সবার ফোন থেকে। কয়েক পণ্যের লেবেল একসাথে ছাপলে পাতা ভরে যায়, কাগজ বাঁচে।';
+
+  @override
+  String get labelsAddItem => 'পণ্য যোগ';
+
+  @override
+  String get labelsPickItems => 'পণ্যে টিক দিন';
+
+  @override
+  String labelsAddItems(String count) {
+    return '$countটি পণ্য যোগ করুন';
+  }
+
+  @override
+  String get labelsFromPurchase => 'কেনার মেমো থেকে';
+
+  @override
+  String get labelsTyped => 'হাতে লিখে';
+
+  @override
+  String get labelsTypedHelp => 'দোকানের পণ্যের তালিকায় নেই এমন কিছুর লেবেল';
+
+  @override
+  String get labelsCodeHint => 'খালি রাখলে নতুন বারকোড হবে';
+
+  @override
+  String get labelsCodeBad => 'শুধু ইংরেজি অক্ষর আর অঙ্ক, সর্বোচ্চ ৪০টি';
+
+  @override
+  String get labelsHowMany => 'কয়টা লেবেল';
+
+  @override
+  String labelForEach(String unit) {
+    return 'প্রতি $unit';
+  }
+
+  @override
+  String labelsAdd(String count) {
+    return 'লেবেলে যোগ করুন ($countটি)';
+  }
+
+  @override
+  String labelsAdded(String count) {
+    return '$countটি লেবেল জমা হলো';
+  }
+
+  @override
+  String get labelsOpen => 'দেখুন';
+
+  @override
+  String get labelsPrintNow => 'এখনই ছাপুন';
+
+  @override
+  String get labelsAddHelp =>
+      'জমা রেখে পরে সব পণ্যের লেবেল একসাথে ছাপলে কাগজ নষ্ট হয় না।';
+
+  @override
+  String get labelsNoPurchase => 'লেবেল দেওয়ার মতো কেনা মাল পাওয়া যায়নি';
+
+  @override
+  String get labelsNoCode => 'এখনো বারকোড নেই';
+
+  @override
+  String get labelsCodeTooLong =>
+      'এই মাপে বারকোড স্ক্যান নাও হতে পারে; বড় লেবেল নিন';
+
+  @override
+  String get labelsEmpty => 'ছাপার জন্য কোনো লেবেল জমা নেই';
+
+  @override
+  String get labelsEmptyBody =>
+      'পণ্য যোগ করুন, বা মাল কেনার পর সেখান থেকেই পাঠান।';
+
+  @override
+  String get labelsEmptyList => 'তালিকা খালি করুন';
+
+  @override
+  String get labelsEmptyConfirm =>
+      'জমা থাকা সব লেবেল সরে যাবে, সবার ফোন থেকেই। পণ্যের কিছু হবে না।';
+
+  @override
+  String get labelsPrintedTitle => 'ঠিকমতো ছাপা হয়েছে?';
+
+  @override
+  String get labelsPrintedBody =>
+      'হয়ে থাকলে এগুলো তালিকা থেকে সরিয়ে দিন। না হলে থাক, আবার ছাপতে পারবেন।';
+
+  @override
+  String get labelsPaperSection => 'লেবেলের কাগজ';
+
+  @override
+  String get labelsPaper => 'লেবেলের মাপ';
+
+  @override
+  String labelsPaperA4(String count) {
+    return 'A4, এক পাতায় $countটি';
+  }
+
+  @override
+  String labelsPaperA4Small(String count) {
+    return 'A4, এক পাতায় $countটি (ছোট)';
+  }
+
+  @override
+  String get labelsPaperCustom => 'A4, নিজের মতো ঘর';
+
+  @override
+  String labelsPaperRoll(String size) {
+    return 'লেবেল প্রিন্টারের রোল, $size মিমি';
+  }
+
+  @override
+  String get labelsColumns => 'পাশাপাশি কয়টা';
+
+  @override
+  String get labelsRows => 'উপর-নিচে কয়টা';
+
+  @override
+  String get labelsCutLines => 'কাটার দাগ';
+
+  @override
+  String get labelsFrom => 'কত নম্বর ঘর থেকে শুরু';
+
+  @override
+  String get labelsShows => 'লেবেলে যা থাকবে';
+
+  @override
+  String get labelsShowShop => 'দোকানের নাম';
+
+  @override
+  String get labelsShowName => 'পণ্যের নাম';
+
+  @override
+  String get labelsShowVariant => 'সাইজ আর রং';
+
+  @override
+  String get labelsShowPrice => 'দাম';
+
+  @override
+  String get labelsShowNumber => 'বারকোডের নিচে নম্বর';
+
+  @override
+  String get labelsShowDate => 'মাল তোলার তারিখ';
+
+  @override
+  String labelsTotal(String count) {
+    return '$countটি লেবেল';
+  }
+
+  @override
+  String labelsPages(String count) {
+    return '$count পাতা';
+  }
+
+  @override
+  String labelsPlacesEmpty(String count) {
+    return '$countটি ঘর খালি';
+  }
+
+  @override
+  String get labelsNoneEmpty => 'কোনো ঘর খালি নেই';
+
+  @override
+  String get labelsFillPage => 'পাতা ভরে দিন';
+
+  @override
+  String get labelsPdf => 'PDF নিন';
+
+  @override
+  String get labelsPreview => 'পাতাটা যেমন ছাপা হবে';
+
+  @override
+  String get helpLabelsPaper =>
+      'এক পাতায় কয়টা লেবেল হবে। ২৪টায় লেবেল বড়, ৬৫টায় ছোট। আগে থেকে কাটা স্টিকার হলে তার ঘরের সংখ্যা মিলিয়ে নিন।';
+
+  @override
+  String get helpLabelsCutLines =>
+      'লেবেলের চারপাশে হালকা ছেঁড়া দাগ, কাঁচি দিয়ে কাটতে সুবিধা। আগে থেকে কাটা স্টিকারে বন্ধ রাখুন।';
+
+  @override
+  String get helpLabelsFrom =>
+      'স্টিকারের পাতার প্রথম কয়েকটা আগে ব্যবহার হয়ে গেলে যেখান থেকে খালি, সেই ঘরের নম্বর দিন। বাঁ থেকে ডানে গুনুন।';
+
+  @override
+  String get helpLabelsShowDate =>
+      'কোন মাল কবে তোলা, লেবেল দেখেই বোঝা যায়। পুরোনো মাল আগে বেচতে কাজে লাগে।';
+
+  @override
+  String get helpLabelsShowNumber =>
+      'স্ক্যানার না থাকলে এই নম্বর লিখেও পণ্য খোঁজা যায়।';
 
   @override
   String get labelsBluetooth => 'লেবেল প্রিন্টারে';
@@ -9602,6 +9792,36 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get memoTaglineHint =>
       'যেমন: এখানে টিভি, ফ্রিজ, এসি ও সব ধরনের ইলেকট্রিক মাল পাওয়া যায়';
+
+  @override
+  String get memoLineBreakHelp =>
+      'এই দুই ঘরে যেখানে Enter চাপবেন, মেমোতেও সেখান থেকে নতুন লাইন হবে।';
+
+  @override
+  String get memoHeadFirst => 'কোনটা ওপরে থাকবে';
+
+  @override
+  String get memoGoods => 'কী কী পাওয়া যায়, ছবিতে';
+
+  @override
+  String get memoGoodsHelp =>
+      'নাম-ঠিকানার নিচে এক সারিতে ছোট ছবি আর নাম ছাপা হয়, মেমোর কালিতেই। নাম বদলানো যায়, ডানের তীর চিহ্ন ধরে টেনে আগে-পরে করা যায়। রসিদ প্রিন্টারে ছাপা হয় না।';
+
+  @override
+  String get memoGoodsPick => 'ছবি বাছুন';
+
+  @override
+  String memoGoodsCount(String count, String max) {
+    return '$maxটির মধ্যে $countটি';
+  }
+
+  @override
+  String memoGoodsFull(String max) {
+    return 'সর্বোচ্চ $maxটি নেওয়া যায়। অন্যটা নিতে আগে একটা বাদ দিন।';
+  }
+
+  @override
+  String get memoGoodsNone => 'এই নামে কোনো ছবি নেই';
 
   @override
   String get memoPhones => 'মেমোর নম্বর';
@@ -10100,6 +10320,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featSms => 'বিক্রি, বাকি আর তারিখের কথা কাস্টমারকে SMS-এ';
 
   @override
+  String get featLeaves => 'কর্মীর ছুটি চাওয়া আর মঞ্জুর';
+
+  @override
   String get featMemoSettings => 'মেমোর নকশা, লোগো, ভাষা আর কাগজের মাপ';
 
   @override
@@ -10263,13 +10486,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTilesHelp =>
-      'ডান পাশের দাগ ধরে উপরে-নিচে সরান। শুধু এই ফোনে বদলাবে।';
+      'চেপে ধরে টেনে আগে-পরে সাজান। অন্যদের হোমে কিছু বদলাবে না।';
+
+  @override
+  String get homeTilesHelpMouse =>
+      'মাউসে টেনে আগে-পরে সাজান। অন্যদের হোমে কিছু বদলাবে না।';
+
+  @override
+  String homeTilesLeft(String count, String left) {
+    return 'হোমে $countটা বাটন, আরও $leftটা দেওয়া যায়';
+  }
+
+  @override
+  String homeTilesFull(String count) {
+    return '$countটা বাটন হয়ে গেছে। নতুন দিতে আগে একটা সরান।';
+  }
 
   @override
   String get homeTilesReset => 'আগের মতো';
-
-  @override
-  String get homeTilesMore => 'আরও যা রাখতে পারেন';
 
   @override
   String get homeTilesMove => 'সরান';
@@ -10463,6 +10697,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get helpInvoiceDocumentName =>
       'মেমোর উপরে বড় করে কী লেখা থাকবে, যেমন মেমো, বিল বা ইনভয়েস।';
+
+  @override
+  String get helpMemoHeadFirst =>
+      'মেমোর মাথায় \"কী কী পাওয়া যায়\" আগে ছাপা হবে, না ঠিকানা আগে। উপরের মেমোতে সাথে সাথে দেখা যায়।';
+
+  @override
+  String get helpMemoGoods =>
+      'দোকানে কী পাওয়া যায় তার ছোট ছবি মেমোর মাথায় ছাপা হয়, যেমন রাউটার, মোবাইল, ফ্যান। ছাপাখানার মেমো প্যাডের মতো; কাস্টমার এক নজরে বোঝে।';
 
   @override
   String get helpMemoShowLogo =>
@@ -11904,4 +12146,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get toPayOrAdvance => 'দেবেন / অগ্রিম';
+
+  @override
+  String get homeWhoOwes => 'কার কত বাকি';
+
+  @override
+  String homeOwingCount(String count) {
+    return '$count জন কাস্টমারের কাছে বাকি';
+  }
 }

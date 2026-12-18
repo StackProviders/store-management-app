@@ -16,6 +16,7 @@ import '../../core/sync/live_sync.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/json.dart';
 import '../../core/utils/money.dart';
+import '../../core/widgets/balanced_columns.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/readable_width.dart';
 import '../../core/widgets/tile_grid.dart';
@@ -25,17 +26,20 @@ import '../branches/all_shops.dart' show AllShopsHomeCard;
 import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
 import '../items/shop_modules.dart' show ExpiringCard;
 import '../items/stock_filter.dart';
+import '../parties/party_directory.dart' show partyDirectoryProvider;
 import '../reports/profit_statement.dart' show MonthHomeCard, monthStatementProvider;
 import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import '../transfers/transfer_cards.dart';
 import '../transfers/transfer_models.dart' show transferSummaryProvider;
 import 'getting_started.dart' show SetupChecklistCard;
+import 'home_lists.dart';
 import 'home_tiles.dart';
 
 /// Today on one page, for the person looking: the whole shop for the owner,
 /// only their own sales and the money they took for staff (the server scopes
-/// `/sales` to what the role may read). Plus the last five memos.
+/// `/sales` to what the role may read). Plus the latest memos: five show, and
+/// a computer shows more where a column has room ([GrowingRows]).
 final homeTodayProvider = FutureProvider.autoDispose<(Json, List<Sale>)>((ref) async {
   ref.watch(activeStoreIdProvider);
   ref.watch(changesProvider.select((c) => (c['sales'] ?? 0) + (c['returns'] ?? 0) + (c['payments'] ?? 0)));
@@ -43,7 +47,7 @@ final homeTodayProvider = FutureProvider.autoDispose<(Json, List<Sale>)>((ref) a
   final today = DateRangeValue.today().toQuery();
   final results = await Future.wait([
     api.getJson('/sales/summary', query: today),
-    api.getPage('/sales', Sale.fromJson, query: {'limit': 5}),
+    api.getPage('/sales', Sale.fromJson, query: {'limit': homeListMost}),
   ]);
   return (results[0] as Json, (results[1] as PageResult<Sale>).items);
 });
@@ -139,60 +143,35 @@ class _ShopHome extends ConsumerWidget {
       // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
       const ExpiringCard(),
       const _WarrantyServiceCard(),
-      if (store.can('items', 'read')) const _StockShortcuts(),
+      // On a computer the lists below are on the same screen and say it all.
+      if (store.can('items', 'read') && !_homeTwoColumns(context)) const _StockShortcuts(),
       // A new shop's first steps (plan step 6, ড২).
       SetupChecklistCard(store: store),
       // Every shop of the group, today: the main store's owner (plan step 5ক).
       const AllShopsHomeCard(),
     ];
     final columns = _homeTwoColumns(context);
-    final memos = [
+    final memos = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (today.hasError && today.value == null)
         Padding(
           padding: const EdgeInsets.only(top: Insets.lg),
           child: ErrorView(error: today.error!, compact: true, onRetry: () => ref.invalidate(homeTodayProvider)),
         ),
       SectionHeader(l10n.homeLastMemos, actionLabel: l10n.seeAll, onAction: () => openPage(context, ref, '/sales')),
-      ...today.maybeWhen(
-        orElse: () => [
-          AppCard(
-            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-            child: Column(children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
-                _PendingSaleRow(index: i, showProfit: false),
-              ],
-            ]),
-          ),
-        ],
-        data: (data) => data.$2.isEmpty
-            ? [
-                AppCard(
-                  child: Row(children: [
-                    const IconTile(AppIcons.receipt, size: 40),
-                    const SizedBox(width: Insets.md),
-                    Expanded(child: Text(l10n.homeNoMemos, style: context.text.bodyMedium)),
-                  ]),
-                ),
-              ]
-            : [
-                AppCard(
-                  padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-                  child: Column(children: [
-                    for (var i = 0; i < data.$2.length; i++) ...[
-                      if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
-                      _MemoRow(sale: data.$2[i]),
-                    ],
-                  ]),
-                ),
-              ],
+      Flexible(
+        child: switch (today.value?.$2) {
+          null => _rowsCard(context, min: 3, [for (var i = 0; i < (columns ? 8 : 3); i++) _PendingSaleRow(index: i % 3, showProfit: false)]),
+          [] => GrowingSpace(builder: (context, tall) => _NoMemos(tall: tall)),
+          final sales => _rowsCard(context, [for (final sale in sales.take(columns ? homeListMost : homeListRows)) _MemoRow(sale: sale)]),
+        },
       ),
-    ];
+    ]);
 
     return _HomeScroll(
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
         ref.invalidate(monthStatementProvider);
+        if (store.can('parties', 'read')) ref.invalidate(partyDirectoryProvider('customer'));
         return ref.refresh(homeTodayProvider.future);
       },
       header: _HomeHeader(label: mine ? l10n.mySalesToday : l10n.todaysSales, amount: sold, chips: chips),
@@ -205,31 +184,33 @@ class _ShopHome extends ConsumerWidget {
             const PlanBanner(),
             // Memos and payments made without the internet (plan step 4খ).
             const UnsentBar(),
+            // Who owes, what ran out, what runs low come last (NEXT_TASKS ৫৬).
             if (columns)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              BalancedColumns(
+                gap: Insets.xl,
+                settled: _settled(ref, store, today),
                 children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      // Level with the first card beside it.
-                      const SizedBox(height: Insets.lg),
-                      _ShopTiles(store: store),
-                      ...memos,
-                    ]),
+                  BalancedCell(
+                    side: ColumnSide.left,
+                    fixed: true,
+                    // Level with the first card beside it.
+                    child: Padding(padding: const EdgeInsets.only(top: Insets.lg), child: _ShopTiles(store: store, fill: true)),
                   ),
-                  const SizedBox(width: Insets.xl),
-                  Expanded(
-                    flex: 2,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cards),
-                  ),
+                  for (final card in cards) BalancedCell(side: ColumnSide.right, child: card),
+                  BalancedCell(side: ColumnSide.left, fixed: true, grows: true, spans: true, child: memos),
+                  const BalancedCell(side: ColumnSide.right, grows: true, child: DuesHomeCard(most: homeListMost)),
+                  const BalancedCell(side: ColumnSide.left, grows: true, child: StockListsHomeCard(only: StockFilter.out, most: homeListMost)),
+                  const BalancedCell(side: ColumnSide.right, grows: true, child: StockListsHomeCard(only: StockFilter.low, most: homeListMost)),
+                  if (!_settled(ref, store, today)) const BalancedCell(side: ColumnSide.right, grows: true, child: _LoadingSpace()),
                 ],
               )
             else ...[
               const SizedBox(height: Insets.lg),
               _ShopTiles(store: store),
               ...cards,
-              ...memos,
+              memos,
+              const DuesHomeCard(),
+              const StockListsHomeCard(),
             ],
           ],
         ),
@@ -240,6 +221,54 @@ class _ShopHome extends ConsumerWidget {
 
 /// A godown's Home (plan step 5খ, ঝ১৪): goods coming, buying and sending,
 /// what is running low, and today's challans in and out. No sales.
+/// Everything Home's two columns are arranged by has been read, or could not be.
+bool _settled(WidgetRef ref, StoreContext store, AsyncValue<Object?> today) {
+  bool waits(AsyncValue<Object?> value) => value.isLoading && !value.hasValue;
+  return !waits(today) &&
+      ref.watch(catalogProvider.select((catalog) => catalog.loaded)) &&
+      !(store.can('parties', 'read') && waits(ref.watch(partyDirectoryProvider('customer')))) &&
+      !(store.can('report', 'read') && waits(ref.watch(monthStatementProvider)));
+}
+
+/// [rows] in one card with lines between them: the first few, and more where
+/// there is room.
+Widget _rowsCard(BuildContext context, List<Widget> rows, {int min = homeListRows}) => AppCard(
+      padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+      child: GrowingRows(min: min, children: [
+        for (final (i, row) in rows.indexed)
+          if (i == 0) row else Column(mainAxisSize: MainAxisSize.min, children: [Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline), row]),
+      ]),
+    );
+
+/// Nothing sold yet: one line, or in the middle of the space it was given.
+class _NoMemos extends StatelessWidget {
+  const _NoMemos({required this.tall});
+  final bool tall;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(context.l10n.homeNoMemos, style: context.text.bodyMedium, textAlign: tall ? TextAlign.center : null);
+    return AppCard(
+      child: tall
+          ? Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [const IconTile(AppIcons.receipt, size: 52), const SizedBox(height: Insets.md), text]),
+            )
+          : Row(children: [const IconTile(AppIcons.receipt, size: 40), const SizedBox(width: Insets.md), Expanded(child: text)]),
+    );
+  }
+}
+
+/// Fills the shorter column while its lists are still being read: no height of
+/// its own, and as many rows as there is room for.
+class _LoadingSpace extends StatelessWidget {
+  const _LoadingSpace();
+
+  @override
+  Widget build(BuildContext context) => GrowingRows(min: 0, children: [
+        for (var i = 0; i < 6; i++) SkeletonList(count: 1, padding: EdgeInsets.only(top: i == 0 ? Insets.lg : Insets.sm)),
+      ]);
+}
+
 class _GodownHome extends ConsumerWidget {
   const _GodownHome({required this.store});
   final StoreContext store;
@@ -304,23 +333,27 @@ class _GodownHome extends ConsumerWidget {
 }
 
 /// The shop's tiles ([HomeTile.forStore]), or the ones picked on this phone,
-/// then "আরও". Big, three to a row, each one tap from its page; four to a row
-/// from a sixth tile on. Holding one opens the page that arranges them.
+/// then "আরও". Big, each one tap from its page. Holding one opens the page
+/// that arranges them.
 class _ShopTiles extends ConsumerWidget {
-  const _ShopTiles({required this.store});
+  const _ShopTiles({required this.store, this.fill = false});
   final StoreContext store;
+
+  /// The last row as wide as the others, however few are in it.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final tiles = HomeTile.forStore(store, chosen: ref.watch(homeTilesProvider));
-    final labels = [for (final tile in tiles) tile.label(l10n), l10n.tileMore];
+    final tiles = HomeTile.forStore(l10n, store, chosen: ref.watch(homeTilesProvider));
+    final labels = [for (final tile in tiles) tile.label, l10n.tileMore];
     return TileGrid(
-      phoneColumns: tiles.length > 5 ? 4 : 3,
+      phoneColumns: HomeTile.phoneColumns(tiles.length),
+      fillLastRow: fill,
       labels: labels,
       tiles: [
         for (final tile in tiles)
-          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label(l10n), onTap: () => openPage(context, ref, tile.route), onLongPress: () => context.push('/home-tiles')),
+          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label, onTap: () => openPage(context, ref, tile.route), onLongPress: () => context.push('/home-tiles')),
         MenuTile(icon: AppIcons.moreGrid, color: context.colors.onSurfaceVariant, label: l10n.tileMore, onTap: () => context.go('/more')),
       ],
     );

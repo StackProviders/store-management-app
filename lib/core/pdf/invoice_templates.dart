@@ -435,18 +435,63 @@ class _Blocks {
 
   // -- header ------------------------------------------------------------------
 
-  List<pw.Widget> header(String style) => switch (style) {
-        'left' => _headerLeft(),
-        'center' => _headerCenter(),
-        'banner' => _headerBanner(),
-        'split' => _headerSplit(),
-        _ => _headerPad(),
-      };
+  List<pw.Widget> header(String style) => [
+        ...switch (style) {
+          'left' => _headerLeft(),
+          'center' => _headerCenter(),
+          'banner' => _headerBanner(),
+          'split' => _headerSplit(),
+          _ => _headerPad(),
+        },
+        ..._goodsRow(),
+      ];
+
+  /// Typed text with the owner's own line breaks, without blank lines.
+  static String _typed(String text) => [
+        for (final line in text.split('\n'))
+          if (line.trim().isNotEmpty) line.trim(),
+      ].join('\n');
+
+  late final String _tagline = _typed(s.tagline);
+  late final String _shopAddress = _typed(s.storeAddress);
+
+  /// What the shop sells and its address, each on its own lines, in the
+  /// owner's order (NEXT_TASKS ৫৪).
+  List<pw.Widget> _headTexts({pw.TextAlign align = pw.TextAlign.left, PdfColor taglineColor = PdfColors.black}) {
+    final texts = [
+      if (_tagline.isNotEmpty) kit.text(_tagline, size: t.small, color: taglineColor, align: align),
+      if (_shopAddress.isNotEmpty) kit.text(_shopAddress, size: t.small, color: t.muted, align: align),
+    ];
+    return s.addressFirst ? texts.reversed.toList() : texts;
+  }
+
+  /// What the shop sells in pictures, one row under the heading (৫৫). A bill
+  /// from a supplier is not the place for it.
+  List<pw.Widget> _goodsRow() {
+    if (v.isPurchase || s.goods.isEmpty) return const [];
+    return [
+      pw.SizedBox(height: 5 * t.k),
+      pw.Row(mainAxisAlignment: pw.MainAxisAlignment.center, crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        // Eight of these are as wide as an A5 memo between its frames.
+        for (final good in s.goods.take(InvoiceGood.max))
+          pw.SizedBox(
+            width: 44 * t.k,
+            child: pw.Column(children: [
+              if (MemoGood.of(good.icon) case final picture?) ...[
+                pw.SvgImage(svg: picture.svg(_hex(t.ink)), width: 21 * t.k, height: 21 * t.k),
+                pw.SizedBox(height: 1 * t.k),
+              ],
+              kit.text(good.name.trim(), size: t.micro, color: t.ink, align: pw.TextAlign.center),
+            ]),
+          ),
+      ]),
+    ];
+  }
 
   /// ই-১: round logo | the name | the numbers; tagline and address between rules.
   List<pw.Widget> _headerPad() {
     final side = 96 * t.k;
-    final band = [s.tagline.trim(), s.storeAddress.trim()].where((part) => part.isNotEmpty).join(' · ');
+    final band = _headTexts(align: pw.TextAlign.center);
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
@@ -474,7 +519,7 @@ class _Blocks {
       ]),
       if (band.isNotEmpty) ...[
         pw.SizedBox(height: 5 * t.k),
-        _between(kit.text(band, size: t.small, align: pw.TextAlign.center)),
+        _between(pw.Column(children: band)),
       ],
     ];
   }
@@ -500,8 +545,7 @@ class _Blocks {
             pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
               _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 222 : 168, align: pw.TextAlign.left),
               if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
-              if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
-              if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
+              ..._headTexts(),
             ]),
           ),
         ),
@@ -542,8 +586,7 @@ class _Blocks {
         ),
         if (framed != null && _logoAt == MemoLogoPosition.right) ...[pw.SizedBox(width: 10 * t.k), framed],
       ]),
-      if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small, color: t.ink, align: pw.TextAlign.center),
-      if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted, align: pw.TextAlign.center),
+      ..._headTexts(align: pw.TextAlign.center, taglineColor: t.ink),
       pw.SizedBox(height: 3 * t.k),
       pw.Center(child: _contactsWrap(align: pw.WrapAlignment.center)),
       pw.SizedBox(height: 5 * t.k),
@@ -555,6 +598,7 @@ class _Blocks {
   /// upright at the right edge, the address between rules under it.
   List<pw.Widget> _headerBanner() {
     final framed = _framedLogo(round: true);
+    final (underName, inBand) = s.addressFirst ? (_shopAddress, _tagline) : (_tagline, _shopAddress);
     return [
       ..._topLine(),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
@@ -563,7 +607,7 @@ class _Blocks {
           child: pw.Column(children: [
             if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
             _name(25, logo == null || _logoAt == MemoLogoPosition.center ? 320 : 266),
-            if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.body, color: t.ink, align: pw.TextAlign.center),
+            if (underName.isNotEmpty) kit.text(underName, size: t.body, color: t.ink, align: pw.TextAlign.center),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, align: pw.TextAlign.center),
             pw.SizedBox(height: 3 * t.k),
             pw.Center(child: _contactsWrap(align: pw.WrapAlignment.center)),
@@ -577,9 +621,9 @@ class _Blocks {
           child: pw.Transform.rotateBox(angle: 1.5708, child: kit.text(v.title, size: 11 * t.k, serif: true, color: t.ink)),
         ),
       ]),
-      if (s.storeAddress.trim().isNotEmpty) ...[
+      if (inBand.isNotEmpty) ...[
         pw.SizedBox(height: 5 * t.k),
-        _between(kit.text(s.storeAddress.trim(), size: t.small, align: pw.TextAlign.center)),
+        _between(kit.text(inBand, size: t.small, align: pw.TextAlign.center)),
       ],
     ];
   }
@@ -596,8 +640,7 @@ class _Blocks {
             if (framed != null && _logoAt == MemoLogoPosition.center) ...[framed, pw.SizedBox(height: 3 * t.k)],
             _name(19, logo == null || _logoAt == MemoLogoPosition.center ? 250 : 206, align: pw.TextAlign.left),
             if (_proprietor.isNotEmpty) kit.text(l10n.pdfProprietor(_proprietor), size: t.small, color: t.ink),
-            if (s.tagline.trim().isNotEmpty) kit.text(s.tagline.trim(), size: t.small),
-            if (s.storeAddress.trim().isNotEmpty) kit.text(s.storeAddress.trim(), size: t.small, color: t.muted),
+            ..._headTexts(),
           ]),
         ),
         pw.SizedBox(width: 8 * t.k),

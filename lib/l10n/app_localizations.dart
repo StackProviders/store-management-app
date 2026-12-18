@@ -12449,7 +12449,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoMemos.
   ///
   /// In en, this message translates to:
-  /// **'No memos yet. Tap New sale below for the first one.'**
+  /// **'No memos yet. Tap New sale for the first one.'**
   String get homeNoMemos;
 
   /// No description provided for @itemMoreInfo.
@@ -15470,17 +15470,335 @@ abstract class AppLocalizations {
   /// **'Installment received'**
   String get installmentTaken;
 
-  /// No description provided for @printLabels.
+  /// No description provided for @labelsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Print labels'**
-  String get printLabels;
+  /// **'Barcode labels'**
+  String get labelsTitle;
 
-  /// No description provided for @labelsA4.
+  /// No description provided for @labelsHelp.
   ///
   /// In en, this message translates to:
-  /// **'A4 sheet'**
-  String get labelsA4;
+  /// **'Labels to print wait here, from everyone\'s phone in the shop. Printed together, many products fill a sheet and no paper is wasted.'**
+  String get labelsHelp;
+
+  /// No description provided for @labelsAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product'**
+  String get labelsAddItem;
+
+  /// No description provided for @labelsPickItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the products'**
+  String get labelsPickItems;
+
+  /// No description provided for @labelsAddItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products ({count})'**
+  String labelsAddItems(String count);
+
+  /// No description provided for @labelsFromPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'From a purchase'**
+  String get labelsFromPurchase;
+
+  /// No description provided for @labelsTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Type one'**
+  String get labelsTyped;
+
+  /// No description provided for @labelsTypedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For something that is not in your product list'**
+  String get labelsTypedHelp;
+
+  /// No description provided for @labelsCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for a new barcode'**
+  String get labelsCodeHint;
+
+  /// No description provided for @labelsCodeBad.
+  ///
+  /// In en, this message translates to:
+  /// **'English letters and digits only, up to 40'**
+  String get labelsCodeBad;
+
+  /// No description provided for @labelsHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many labels'**
+  String get labelsHowMany;
+
+  /// No description provided for @labelForEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Each {unit}'**
+  String labelForEach(String unit);
+
+  /// No description provided for @labelsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to labels ({count})'**
+  String labelsAdd(String count);
+
+  /// No description provided for @labelsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} labels are waiting to be printed'**
+  String labelsAdded(String count);
+
+  /// No description provided for @labelsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See'**
+  String get labelsOpen;
+
+  /// No description provided for @labelsPrintNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Print now'**
+  String get labelsPrintNow;
+
+  /// No description provided for @labelsAddHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them and print all products together later, so no paper is wasted.'**
+  String get labelsAddHelp;
+
+  /// No description provided for @labelsNoPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchased goods to label'**
+  String get labelsNoPurchase;
+
+  /// No description provided for @labelsNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No barcode yet'**
+  String get labelsNoCode;
+
+  /// No description provided for @labelsCodeTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'May not scan at this size; pick a bigger label'**
+  String get labelsCodeTooLong;
+
+  /// No description provided for @labelsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No labels waiting'**
+  String get labelsEmpty;
+
+  /// No description provided for @labelsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product, or send them here after buying goods.'**
+  String get labelsEmptyBody;
+
+  /// No description provided for @labelsEmptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the list'**
+  String get labelsEmptyList;
+
+  /// No description provided for @labelsEmptyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Every waiting label goes, on everyone\'s phone. The products stay as they are.'**
+  String get labelsEmptyConfirm;
+
+  /// No description provided for @labelsPrintedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did they print well?'**
+  String get labelsPrintedTitle;
+
+  /// No description provided for @labelsPrintedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If so, take them off the list. If not, leave them and print again.'**
+  String get labelsPrintedBody;
+
+  /// No description provided for @labelsPaperSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Label paper'**
+  String get labelsPaperSection;
+
+  /// No description provided for @labelsPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Label size'**
+  String get labelsPaper;
+
+  /// No description provided for @labelsPaperA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4, {count} to a page'**
+  String labelsPaperA4(String count);
+
+  /// No description provided for @labelsPaperA4Small.
+  ///
+  /// In en, this message translates to:
+  /// **'A4, {count} to a page (small)'**
+  String labelsPaperA4Small(String count);
+
+  /// No description provided for @labelsPaperCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'A4, your own grid'**
+  String get labelsPaperCustom;
+
+  /// No description provided for @labelsPaperRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Label printer roll, {size} mm'**
+  String labelsPaperRoll(String size);
+
+  /// No description provided for @labelsColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Across'**
+  String get labelsColumns;
+
+  /// No description provided for @labelsRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get labelsRows;
+
+  /// No description provided for @labelsCutLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines to cut along'**
+  String get labelsCutLines;
+
+  /// No description provided for @labelsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at place number'**
+  String get labelsFrom;
+
+  /// No description provided for @labelsShows.
+  ///
+  /// In en, this message translates to:
+  /// **'What a label shows'**
+  String get labelsShows;
+
+  /// No description provided for @labelsShowShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get labelsShowShop;
+
+  /// No description provided for @labelsShowName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get labelsShowName;
+
+  /// No description provided for @labelsShowVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Size and colour'**
+  String get labelsShowVariant;
+
+  /// No description provided for @labelsShowPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get labelsShowPrice;
+
+  /// No description provided for @labelsShowNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number under the barcode'**
+  String get labelsShowNumber;
+
+  /// No description provided for @labelsShowDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date the goods came in'**
+  String get labelsShowDate;
+
+  /// No description provided for @labelsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} labels'**
+  String labelsTotal(String count);
+
+  /// No description provided for @labelsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages: {count}'**
+  String labelsPages(String count);
+
+  /// No description provided for @labelsPlacesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} places empty'**
+  String labelsPlacesEmpty(String count);
+
+  /// No description provided for @labelsNoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'no place empty'**
+  String get labelsNoneEmpty;
+
+  /// No description provided for @labelsFillPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the page'**
+  String get labelsFillPage;
+
+  /// No description provided for @labelsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the PDF'**
+  String get labelsPdf;
+
+  /// No description provided for @labelsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'The sheet as it will print'**
+  String get labelsPreview;
+
+  /// No description provided for @helpLabelsPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'How many labels go on a page: 24 are big, 65 small. With ready-cut stickers, pick the number your sheet has.'**
+  String get helpLabelsPaper;
+
+  /// No description provided for @helpLabelsCutLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Light dashed lines round each label to cut along. Turn off on ready-cut stickers.'**
+  String get helpLabelsCutLines;
+
+  /// No description provided for @helpLabelsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'If the first stickers of the sheet are used, give the number of the first free place, counting left to right.'**
+  String get helpLabelsFrom;
+
+  /// No description provided for @helpLabelsShowDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells from the label when the goods came in, so older stock can be sold first.'**
+  String get helpLabelsShowDate;
+
+  /// No description provided for @helpLabelsShowNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a scanner the product can be found by typing this number.'**
+  String get helpLabelsShowNumber;
 
   /// No description provided for @labelsBluetooth.
   ///
@@ -16285,6 +16603,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. TV, fridge, AC and all electric goods'**
   String get memoTaglineHint;
+
+  /// No description provided for @memoLineBreakHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter in these two boxes where the memo should start a new line.'**
+  String get memoLineBreakHelp;
+
+  /// No description provided for @memoHeadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Which goes on top'**
+  String get memoHeadFirst;
+
+  /// No description provided for @memoGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'What you sell, in pictures'**
+  String get memoGoods;
+
+  /// No description provided for @memoGoodsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Small pictures with names, printed in one row under your name and address, in the memo\'s own ink. Change a name, or drag by the arrows on the right to reorder. Not printed on a receipt printer.'**
+  String get memoGoodsHelp;
+
+  /// No description provided for @memoGoodsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose pictures'**
+  String get memoGoodsPick;
+
+  /// No description provided for @memoGoodsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String memoGoodsCount(String count, String max);
+
+  /// No description provided for @memoGoodsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to {max}. Take one off to add another.'**
+  String memoGoodsFull(String max);
+
+  /// No description provided for @memoGoodsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture by that name'**
+  String get memoGoodsNone;
 
   /// No description provided for @memoPhones.
   ///
@@ -17162,6 +17528,12 @@ abstract class AppLocalizations {
   /// **'Tell customers about sales, dues and dates by SMS'**
   String get featSms;
 
+  /// No description provided for @featLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ask for leave, you approve it'**
+  String get featLeaves;
+
   /// No description provided for @featMemoSettings.
   ///
   /// In en, this message translates to:
@@ -17429,20 +17801,32 @@ abstract class AppLocalizations {
   /// No description provided for @homeTilesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Drag by the handle on the right to move one. Changes this phone only.'**
+  /// **'Hold a button and drag it to its place. Nobody else\'s Home changes.'**
   String get homeTilesHelp;
+
+  /// No description provided for @homeTilesHelpMouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a button to its place. Nobody else\'s Home changes.'**
+  String get homeTilesHelpMouse;
+
+  /// No description provided for @homeTilesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on Home, room for {left} more'**
+  String homeTilesLeft(String count, String left);
+
+  /// No description provided for @homeTilesFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} is the most Home holds. Take one off to add another.'**
+  String homeTilesFull(String count);
 
   /// No description provided for @homeTilesReset.
   ///
   /// In en, this message translates to:
   /// **'Reset'**
   String get homeTilesReset;
-
-  /// No description provided for @homeTilesMore.
-  ///
-  /// In en, this message translates to:
-  /// **'More you can add'**
-  String get homeTilesMore;
 
   /// No description provided for @homeTilesMove.
   ///
@@ -17743,6 +18127,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the top of the memo is called, such as memo, bill or invoice.'**
   String get helpInvoiceDocumentName;
+
+  /// No description provided for @helpMemoHeadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether \"What the shop sells\" or the address prints first in the memo\'s heading. The memo above shows it at once.'**
+  String get helpMemoHeadFirst;
+
+  /// No description provided for @helpMemoGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints small pictures of what you sell in the memo\'s heading, such as a router, a mobile or a fan, like a printed memo pad. Customers see at a glance what the shop has.'**
+  String get helpMemoGoods;
 
   /// No description provided for @helpMemoShowLogo.
   ///
@@ -20185,6 +20581,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To pay / advance'**
   String get toPayOrAdvance;
+
+  /// No description provided for @homeWhoOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes you'**
+  String get homeWhoOwes;
+
+  /// No description provided for @homeOwingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who owe: {count}'**
+  String homeOwingCount(String count);
 }
 
 class _AppLocalizationsDelegate

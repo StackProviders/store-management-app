@@ -31,6 +31,17 @@ Future<bool> _init() async => _ready ??= await _speech
     )
     .catchError((Object _) => false);
 
+/// Puts [spoken] after what [controller] already holds, a space between, and
+/// the cursor at the end (NEXT_TASKS ৫৩): saying more never wipes what was
+/// typed. A search box shows its mic only while empty, so it can just set.
+void appendSpoken(TextEditingController controller, String spoken) {
+  final before = controller.text;
+  final words = spoken.trim();
+  if (words.isEmpty) return;
+  final text = before.trim().isEmpty ? words : (RegExp(r'\s$').hasMatch(before) ? '$before$words' : '$before $words');
+  controller.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+}
+
 /// Nothing at all when App settings turn voice off (NEXT_TASKS ২). Numbers
 /// said aloud arrive as digits ("পাঁচ ওয়াট" → "5 ওয়াট", NEXT_TASKS ৩).
 class VoiceSearchButton extends ConsumerWidget {

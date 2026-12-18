@@ -61,18 +61,28 @@ class CatalogState {
     return null;
   }
 
-  /// Some item has an item code, so a barcode scan has something to find.
-  bool get hasItemCodes => items.any((item) => (item.itemCode ?? '').trim().isNotEmpty);
+  /// Some item, or a size of one, has a code, so a barcode scan has something to find.
+  bool get hasItemCodes =>
+      items.any((item) => (item.itemCode ?? '').trim().isNotEmpty || item.variants.any((variant) => (variant.code ?? '').isNotEmpty));
 
   /// Exact (case-insensitive) item code match — what a barcode scan resolves to.
   /// A UPC-A code also matches its EAN-13 spelling (leading `0`) and back,
   /// because scanners and manual entry disagree on which one they produce.
-  Item? byCode(String code) {
+  Item? byCode(String code) => matchCode(code)?.$1;
+
+  /// [byCode], with the size or colour when the code is its own barcode
+  /// (NEXT_TASKS ৫৮): that one is known without asking.
+  (Item, ItemVariant?)? matchCode(String code) {
     final needles = barcodeKeys(code);
     if (needles.isEmpty) return null;
     for (final item in items) {
       final itemCode = item.itemCode;
-      if (itemCode != null && barcodeKeys(itemCode).any(needles.contains)) return item;
+      if (itemCode != null && barcodeKeys(itemCode).any(needles.contains)) return (item, null);
+    }
+    for (final item in items) {
+      for (final variant in item.variants) {
+        if (variant.code case final own? when barcodeKeys(own).any(needles.contains)) return (item, variant.isSellable ? variant : null);
+      }
     }
     return null;
   }

@@ -34,7 +34,7 @@ StoreContext _shop({ShopTypeId? type, Set<String>? modules, bool owner = true, S
   );
 }
 
-List<String> _tiles(StoreContext store) => [for (final t in HomeTile.forStore(store)) t.id];
+List<String> _tiles(StoreContext store) => [for (final t in HomeTile.forStore(lookupAppLocalizations(const Locale('en')), store)) t.id];
 
 Future<void> _pump(WidgetTester tester, Widget screen, StoreContext store) async {
   tester.view.physicalSize = const Size(412, 1600);
@@ -156,7 +156,7 @@ void main() {
 
     test('never more than five (আরও comes after them)', () {
       for (final type in ShopTypeId.values) {
-        expect(HomeTile.forStore(_shop(type: type, modules: {'serial', 'warranty'})).length, lessThanOrEqualTo(5));
+        expect(_tiles(_shop(type: type, modules: {'serial', 'warranty'})).length, lessThanOrEqualTo(5));
       }
     });
   });

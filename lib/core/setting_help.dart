@@ -50,6 +50,8 @@ Map<String, String> _help(AppLocalizations l10n) => {
       l10n.invoicePaper: l10n.helpInvoicePaper,
       l10n.invoiceDocumentName: l10n.helpInvoiceDocumentName,
       l10n.memoShowLogo: l10n.helpMemoShowLogo,
+      l10n.memoHeadFirst: l10n.helpMemoHeadFirst,
+      l10n.memoGoods: l10n.helpMemoGoods,
       l10n.showContactIconsLabel: l10n.helpShowContactIconsLabel,
       l10n.showCustomerPhoneLabel: l10n.helpShowCustomerPhoneLabel,
       l10n.showCustomerAddressLabel: l10n.helpShowCustomerAddressLabel,
@@ -102,4 +104,9 @@ Map<String, String> _help(AppLocalizations l10n) => {
       l10n.moduleSiteDue: l10n.helpModuleSiteDue,
       l10n.moduleEmi: l10n.helpModuleEmi,
       l10n.moduleBarcodeLabel: l10n.helpModuleBarcodeLabel,
+      l10n.labelsPaper: l10n.helpLabelsPaper,
+      l10n.labelsCutLines: l10n.helpLabelsCutLines,
+      l10n.labelsFrom: l10n.helpLabelsFrom,
+      l10n.labelsShowDate: l10n.helpLabelsShowDate,
+      l10n.labelsShowNumber: l10n.helpLabelsShowNumber,
     };
