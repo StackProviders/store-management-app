@@ -113,6 +113,17 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     // Here, not when first read: that is after the tab has changed, and the
     // page would go on saying "Add customer" over the suppliers.
     _shown = _tabs.index;
+    if (ref.read(partiesShowDueProvider)) _showDue();
+  }
+
+  /// Home's "who owes" card sent the shop here: Customers, those who owe.
+  /// Taken once; put back after this frame (not while building).
+  void _showDue() {
+    final index = _types.indexOf('customer');
+    if (index >= 0) _filter[index] = PartyBalanceFilter.due;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(partiesShowDueProvider.notifier).set(false);
+    });
   }
 
   @override
@@ -148,6 +159,9 @@ class _PartiesScreenState extends ConsumerState<_PartiesTabs> with SingleTickerP
     ref.listen(partiesTabTypeProvider, (_, type) {
       final index = _types.indexOf(type);
       if (index >= 0 && index != _tabs.index) _tabs.animateTo(index);
+    });
+    ref.listen(partiesShowDueProvider, (_, show) {
+      if (show) setState(_showDue);
     });
     // Both tabs load at once, so each can say how many it holds before it is opened.
     final directories = [for (final type in _types) ref.watch(partyDirectoryProvider(type))];

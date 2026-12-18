@@ -753,7 +753,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> with UnsavedCha
               textCapitalization: TextCapitalization.words,
               validator: (v) => requiredText(v, l10n.itemNameRequired),
               // Say the name instead of typing it (hidden when voice is off).
-              suffix: VoiceSearchButton(onText: (text) => _name.text = text),
+              suffix: VoiceSearchButton(onText: (text) => appendSpoken(_name, text)),
             ),
             if (!isProduct) ..._serviceFields(settings) else ...[
               // A medicine's generic name and shelf (plan step 5, ঠ৩, ঠ৪).

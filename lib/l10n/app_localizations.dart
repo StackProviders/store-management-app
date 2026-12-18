@@ -20185,6 +20185,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To pay / advance'**
   String get toPayOrAdvance;
+
+  /// No description provided for @homeWhoOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes you'**
+  String get homeWhoOwes;
+
+  /// No description provided for @homeOwingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who owe: {count}'**
+  String homeOwingCount(String count);
 }
 
 class _AppLocalizationsDelegate

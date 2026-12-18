@@ -646,7 +646,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 autofocus: line == null && !focusPrice,
                 textCapitalization: TextCapitalization.words,
                 validator: requiredText,
-                suffix: VoiceSearchButton(onText: (text) => nameController.text = text),
+                suffix: VoiceSearchButton(onText: (text) => appendSpoken(nameController, text)),
               ),
               // What the shop already sells under this name, in either
               // script ("ফ্যান" finds "Fan"): the real item counts its stock.

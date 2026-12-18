@@ -25,12 +25,14 @@ import '../branches/all_shops.dart' show AllShopsHomeCard;
 import '../cash_close/cash_close_screens.dart' show CashCloseHomeCard;
 import '../items/shop_modules.dart' show ExpiringCard;
 import '../items/stock_filter.dart';
+import '../parties/party_directory.dart' show partyDirectoryProvider;
 import '../reports/profit_statement.dart' show MonthHomeCard, monthStatementProvider;
 import '../sales/unsent_screens.dart' show UnsentBar;
 import '../shop/more_features_screen.dart';
 import '../transfers/transfer_cards.dart';
 import '../transfers/transfer_models.dart' show transferSummaryProvider;
 import 'getting_started.dart' show SetupChecklistCard;
+import 'home_lists.dart';
 import 'home_tiles.dart';
 
 /// Today on one page, for the person looking: the whole shop for the owner,
@@ -139,12 +141,16 @@ class _ShopHome extends ConsumerWidget {
       // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
       const ExpiringCard(),
       const _WarrantyServiceCard(),
-      if (store.can('items', 'read')) const _StockShortcuts(),
+      // On a computer the lists below sit in the same column and say it all.
+      if (store.can('items', 'read') && !_homeTwoColumns(context)) const _StockShortcuts(),
       // A new shop's first steps (plan step 6, ড২).
       SetupChecklistCard(store: store),
       // Every shop of the group, today: the main store's owner (plan step 5ক).
       const AllShopsHomeCard(),
     ];
+    // Who owes, what ran out, what runs low (NEXT_TASKS ৫৬): under the
+    // latest memos on a phone, under the right column's cards on a computer.
+    const lists = [DuesHomeCard(), StockListsHomeCard()];
     final columns = _homeTwoColumns(context);
     final memos = [
       if (today.hasError && today.value == null)
@@ -193,6 +199,7 @@ class _ShopHome extends ConsumerWidget {
       onRefresh: () async {
         await ref.read(catalogProvider.notifier).sync();
         ref.invalidate(monthStatementProvider);
+        if (store.can('parties', 'read')) ref.invalidate(partyDirectoryProvider('customer'));
         return ref.refresh(homeTodayProvider.future);
       },
       header: _HomeHeader(label: mine ? l10n.mySalesToday : l10n.todaysSales, amount: sold, chips: chips),
@@ -221,7 +228,7 @@ class _ShopHome extends ConsumerWidget {
                   const SizedBox(width: Insets.xl),
                   Expanded(
                     flex: 2,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cards),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...cards, ...lists]),
                   ),
                 ],
               )
@@ -230,6 +237,7 @@ class _ShopHome extends ConsumerWidget {
               _ShopTiles(store: store),
               ...cards,
               ...memos,
+              ...lists,
             ],
           ],
         ),

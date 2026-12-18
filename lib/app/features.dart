@@ -7,7 +7,7 @@ import '../core/providers.dart';
 import '../core/shop_types.dart';
 import '../core/utils/search_text.dart';
 import '../l10n/l10n.dart';
-import 'shell.dart' show partiesTabTypeProvider;
+import 'shell.dart' show partiesShowDueProvider, partiesTabTypeProvider;
 import 'theme.dart';
 
 /// Everything the app can do, one line each (NEXT_TASKS ২১): what the search
@@ -159,6 +159,12 @@ AppFeature _moduleFeature(AppLocalizations l10n, ModuleDef module, String route,
 
 /// Opens [feature]: a tab of the shell is switched to, a page pushed.
 void openFeature(BuildContext context, WidgetRef ref, AppFeature feature) => openPage(context, ref, feature.route);
+
+/// The Parties tab on Customers, only those who owe (Home's card, NEXT_TASKS ৫৬).
+void openCustomerDues(BuildContext context, WidgetRef ref) {
+  ref.read(partiesShowDueProvider.notifier).set(true);
+  openPage(context, ref, '/parties');
+}
 
 /// Opens [route], switching to it where it is one of the shell's tabs and
 /// pushing it as a page where it is not. A shop that buys first has Purchases

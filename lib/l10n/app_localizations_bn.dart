@@ -11904,4 +11904,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get toPayOrAdvance => 'দেবেন / অগ্রিম';
+
+  @override
+  String get homeWhoOwes => 'কার কত বাকি';
+
+  @override
+  String homeOwingCount(String count) {
+    return '$count জন কাস্টমারের কাছে বাকি';
+  }
 }

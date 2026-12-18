@@ -3500,5 +3500,7 @@
   "codeColumn": "কোড",
   "mobileColumn": "মোবাইল",
   "toCollectOrAdvance": "পাবেন / অগ্রিম",
-  "toPayOrAdvance": "দেবেন / অগ্রিম"
+  "toPayOrAdvance": "দেবেন / অগ্রিম",
+  "homeWhoOwes": "কার কত বাকি",
+  "homeOwingCount": "{count} জন কাস্টমারের কাছে বাকি"
 }

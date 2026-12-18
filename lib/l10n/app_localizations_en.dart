@@ -12154,4 +12154,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toPayOrAdvance => 'To pay / advance';
+
+  @override
+  String get homeWhoOwes => 'Who owes you';
+
+  @override
+  String homeOwingCount(String count) {
+    return 'Customers who owe: $count';
+  }
 }
