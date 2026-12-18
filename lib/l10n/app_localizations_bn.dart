@@ -8629,6 +8629,30 @@ class AppLocalizationsBn extends AppLocalizations {
   String get movementTransferBack => 'চালান থেকে ফেরত';
 
   @override
+  String get movementAdjustIn => 'স্টক যোগ';
+
+  @override
+  String get movementAdjustOut => 'স্টক কমানো';
+
+  @override
+  String get movementMemoEdited => 'মেমো এডিট';
+
+  @override
+  String get movementExchangeOut => 'বদলে দেওয়া';
+
+  @override
+  String get movementExchangeIn => 'বদল থেকে ফেরত';
+
+  @override
+  String get movementWarrantyOut => 'ওয়ারেন্টিতে দেওয়া';
+
+  @override
+  String get movementWarrantyIn => 'ওয়ারেন্টিতে এসেছে';
+
+  @override
+  String get movementWarrantyCancel => 'ওয়ারেন্টি ক্লেইম বাতিল';
+
+  @override
   String get errTransferStock =>
       'কিছু পণ্য স্টকে এর চেয়ে কম আছে। দাগ দেওয়া লাইন দেখুন।';
 

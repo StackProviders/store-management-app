@@ -646,8 +646,8 @@ String? movementRoute(StoreContext? store, Json row) {
   return path.isNotEmpty && store.can(resource, 'read') ? '$path/$id' : null;
 }
 
-/// A stock movement's kind, as the history lists it. Goods moved between
-/// shops (plan step 5খ) say so; the rest read as the server names them.
+/// A stock movement's kind, as the history lists it: every one the server
+/// writes (its `InventoryTransactionType`), in the app's language.
 String movementLabel(AppLocalizations l10n, String type) => switch (type) {
       'sale' => l10n.sale,
       'purchase' => l10n.purchase,
@@ -657,5 +657,14 @@ String movementLabel(AppLocalizations l10n, String type) => switch (type) {
       'transfer-out' => l10n.movementTransferOut,
       'transfer-in' => l10n.movementTransferIn,
       'transfer-back' => l10n.movementTransferBack,
+      'adjust-in' => l10n.movementAdjustIn,
+      'adjust-out' => l10n.movementAdjustOut,
+      // The old lines of a memo that was corrected.
+      'return' => l10n.movementMemoEdited,
+      'exchange-out' => l10n.movementExchangeOut,
+      'exchange-in' => l10n.movementExchangeIn,
+      'warranty-out' => l10n.movementWarrantyOut,
+      'warranty-in' => l10n.movementWarrantyIn,
+      'warranty-cancel' => l10n.movementWarrantyCancel,
       _ => humanize(type),
     };
