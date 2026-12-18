@@ -388,27 +388,23 @@ class _StockAdjustSheetState extends ConsumerState<StockAdjustSheet> {
         ]),
         const SizedBox(height: Insets.sm),
       ],
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: QtyField(
-            controller: _qty,
-            label: l10n.quantity,
-            suffixText: canSwitch && _typingPrimary ? primaryUnit : countingUnit,
-            helperText: helper,
-            onChanged: (_) => setState(() {}),
-          ),
-        ),
-        if (_reducing && stock > 0) ...[
-          const SizedBox(width: Insets.sm),
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: OutlinedButton(
-              onPressed: () => setState(() => _showCount(stock)),
-              child: Text(l10n.allCount(_typingPrimary && rate != null ? toPrimaryUnit(stock, rate) : stock)),
-            ),
-          ),
-        ],
-      ]),
+      QtyField(
+        controller: _qty,
+        label: l10n.quantity,
+        suffixText: canSwitch && _typingPrimary ? primaryUnit : countingUnit,
+        helperText: helper,
+        onChanged: (_) => setState(() {}),
+        beside: _reducing && stock > 0
+            ? Padding(
+                padding: const EdgeInsets.only(left: Insets.sm),
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(shape: const RoundedRectangleBorder(borderRadius: Radii.field)),
+                  onPressed: () => setState(() => _showCount(stock)),
+                  child: Text(l10n.allCount(_typingPrimary && rate != null ? toPrimaryUnit(stock, rate) : stock)),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
       if (over) ...[
         const SizedBox(height: Insets.xs),
         Row(children: [

@@ -334,6 +334,26 @@ void main() {
       await tap(tester, find.text('Reduce stock'));
       expect(posted.single['quantity'], 2500.5);
     });
+
+    testWidgets('"All" stands on one line with the box, at its height', (tester) async {
+      await _pumpDetail(tester, await baseOverrides(riceRoutes([])));
+      await tap(tester, find.text('Adjust stock'));
+      await tester.enterText(quantityBox(), '1.5');
+      await tester.pumpAndSettle();
+      final adding = tester.getRect(quantityBox());
+
+      await tap(tester, find.text('Reduce'));
+      final box = tester.getRect(quantityBox());
+      final all = tester.getRect(find.descendant(of: find.widgetWithText(OutlinedButton, 'All (2.501)'), matching: find.byType(Material)).first);
+      expect(all.top, box.top);
+      expect(all.bottom, box.bottom);
+      expect(all.left - box.right, 8);
+      // The box is as tall as on the other side, and still being typed in.
+      expect(box.height, adding.height);
+      expect(tester.widget<EditableText>(find.descendant(of: quantityBox(), matching: find.byType(EditableText))).focusNode.hasFocus, isTrue);
+      // What it comes to is under both, not inside the box's height.
+      expect(tester.getRect(find.text('= 1,500 gm')).top, greaterThan(box.bottom));
+    });
   });
 
   testWidgets('item detail counts the shelf in meters and in boxes', (tester) async {

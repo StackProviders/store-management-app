@@ -561,6 +561,7 @@ class QtyField extends StatelessWidget {
     this.helperText,
     this.enabled = true,
     this.isRequired = false,
+    this.beside,
   });
 
   final TextEditingController controller;
@@ -572,26 +573,54 @@ class QtyField extends StatelessWidget {
   final bool enabled;
   final bool isRequired;
 
+  /// What stands on the box's right, with its own gap: the "All" button. It
+  /// takes the box's own height, so the two are on one line; the helper text
+  /// goes under both. Where the button comes and goes pass an empty box
+  /// instead of null, so the field keeps its focus.
+  final Widget? beside;
+
   @override
   Widget build(BuildContext context) {
+    final beside = this.beside;
+    final helper = helperText;
+    final field = TextFormField(
+      controller: controller,
+      enabled: enabled,
+      validator: validator,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [DigitsInputFormatter.quantity, LengthLimitingTextInputFormatter(13)],
+      onChanged: onChanged == null ? null : (value) => onChanged!(parseQuantity(value) ?? 0),
+      decoration: InputDecoration(
+        hintText: '0',
+        suffixText: suffixText,
+        helperText: beside == null ? helper : null,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+      ),
+    );
     return LabeledField(
       label: label,
       isRequired: isRequired,
-      child: TextFormField(
-        controller: controller,
-        enabled: enabled,
-        validator: validator,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [DigitsInputFormatter.quantity, LengthLimitingTextInputFormatter(13)],
-        onChanged: onChanged == null ? null : (value) => onChanged!(parseQuantity(value) ?? 0),
-        decoration: InputDecoration(
-          hintText: '0',
-          suffixText: suffixText,
-          helperText: helperText,
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-        ),
-      ),
+      child: beside == null
+          ? field
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [Expanded(child: field), beside],
+                  ),
+                ),
+                if (helper != null)
+                  Padding(
+                    // Where the box would write it itself.
+                    padding: const EdgeInsets.fromLTRB(20, 4, 16, 0),
+                    child: Text(helper, style: context.text.bodySmall),
+                  ),
+              ],
+            ),
     );
   }
 }
