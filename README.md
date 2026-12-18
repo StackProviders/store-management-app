@@ -337,6 +337,7 @@ lib/
   features/<feature>/       screens and their providers, one file per feature area
   l10n/                     app_en.arb, app_bn.arb and the generated AppLocalizations
 tool/make_icons.py          app icon generator
+tool/make_memo_goods.py     the memo's product pictures, for this app and the server
 tool/make_visual_model_manifest.py
                           builds the visual-search model manifest from the artifact you host
 ```

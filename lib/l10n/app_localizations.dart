@@ -16307,7 +16307,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoGoodsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Small pictures with names, printed in one row under your name and address, in the memo\'s own ink. Change a name, or drag by the lines on the right to reorder. Not printed on a receipt printer.'**
+  /// **'Small pictures with names, printed in one row under your name and address, in the memo\'s own ink. Change a name, or drag by the arrows on the right to reorder. Not printed on a receipt printer.'**
   String get memoGoodsHelp;
 
   /// No description provided for @memoGoodsPick.

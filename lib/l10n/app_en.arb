@@ -5307,7 +5307,7 @@
   "memoLineBreakHelp": "Press Enter in these two boxes where the memo should start a new line.",
   "memoHeadFirst": "Which goes on top",
   "memoGoods": "What you sell, in pictures",
-  "memoGoodsHelp": "Small pictures with names, printed in one row under your name and address, in the memo's own ink. Change a name, or drag by the lines on the right to reorder. Not printed on a receipt printer.",
+  "memoGoodsHelp": "Small pictures with names, printed in one row under your name and address, in the memo's own ink. Change a name, or drag by the arrows on the right to reorder. Not printed on a receipt printer.",
   "memoGoodsPick": "Choose pictures",
   "memoGoodsCount": "{count} of {max}",
   "@memoGoodsCount": {"placeholders": {"count": {"type": "String"}, "max": {"type": "String"}}},
