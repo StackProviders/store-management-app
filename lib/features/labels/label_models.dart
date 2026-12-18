@@ -326,27 +326,40 @@ const _measured = {
   'গ্রাম', 'গ্রা', 'মিলি', 'মিলিলিটার', 'সেমি', 'মিমি', 'ইঞ্চি', 'ফুট', 'মিটার', 'কেজি', 'লিটার',
 };
 
-/// Labels for the goods of [purchase], dated the day they came in: one for
-/// each piece, also when they were bought by the box. Goods weighed or
-/// measured get one for each kilo (or metre) bought. What came back from a
-/// supplier under warranty already carries its label.
-List<NewLabel> purchaseLabels(Purchase purchase, {DateTime? now}) {
-  final day = labelDay(purchase.date ?? now ?? DateTime.now());
-  return [
-    for (final line in purchase.lines)
-      if (line.itemId.isNotEmpty && line.warrantyReturnId == null)
-        () {
-          final rate = line.conversionRate ?? 0;
-          final small = labelsBySmallUnit(small: line.secondaryUnit, rate: rate);
-          final count = small == line.useSecondaryUnit || rate <= 0
-              ? line.quantity
-              : small
-                  ? line.quantity * rate
-                  : line.quantity / rate;
-          return NewLabel(itemId: line.itemId, variantId: line.variantId, small: small, copies: math.max(1, count.ceil()), day: day);
-        }(),
-  ];
+/// Labels for [quantity] of a product as it was bought: one for each piece,
+/// also when it came by the box. Goods weighed or measured get one for each
+/// kilo (or metre).
+NewLabel boughtLabel({
+  required String itemId,
+  String? variantId,
+  required num quantity,
+  required bool inSmall,
+  num? rate,
+  Unit? small,
+  required DateTime day,
+}) {
+  final each = labelsBySmallUnit(small: small, rate: rate);
+  final count = (rate ?? 0) <= 0 || each == inSmall ? quantity : (each ? quantity * rate! : quantity / rate!);
+  return NewLabel(itemId: itemId, variantId: variantId, small: each, copies: math.max(1, count.ceil()), day: labelDay(day));
 }
+
+/// Labels for the goods of [purchase], dated the day they came in. What came
+/// back from a supplier under warranty already carries its label.
+List<NewLabel> purchaseLabels(Purchase purchase, {DateTime? now}) => [
+      for (final line in purchase.lines)
+        if (line.itemId.isNotEmpty && line.warrantyReturnId == null)
+          boughtLabel(
+            itemId: line.itemId,
+            variantId: line.variantId,
+            quantity: line.quantity,
+            inSmall: line.useSecondaryUnit,
+            rate: line.conversionRate,
+            small: line.secondaryUnit,
+            day: purchase.date ?? now ?? DateTime.now(),
+          ),
+    ];
+
+int labelCount(Iterable<NewLabel> labels) => labels.fold(0, (sum, label) => sum + label.copies);
 
 /// Copies added one by one, from the top, until the last page is full.
 List<LabelLine> filledUp(List<LabelLine> lines, int empty) {

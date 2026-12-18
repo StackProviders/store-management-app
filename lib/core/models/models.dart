@@ -1118,12 +1118,17 @@ class ItemVariant {
     required this.id,
     required this.options,
     required this.label,
+    this.code,
     this.stock = 0,
     this.status = 'active',
     this.unassigned = false,
   });
 
   final String id;
+
+  /// Its own barcode (NEXT_TASKS ৫৮), so a scan picks this one; null until
+  /// its first label.
+  final String? code;
 
   /// Field name to the option chosen, e.g. `{'Color': 'Green'}`.
   final Map<String, String> options;
@@ -1163,6 +1168,7 @@ class ItemVariant {
           for (final entry in json.obj('options').entries) entry.key: (entry.value ?? '').toString(),
         },
         label: json.str('label'),
+        code: json.strOrNull('code'),
         stock: json.qty('stock'),
         status: json.str('status', 'active'),
         unassigned: json.boolean('unassigned'),
@@ -1172,6 +1178,7 @@ class ItemVariant {
         'id': id,
         'options': options,
         'label': label,
+        'code': ?code,
         'stock': stock,
         'status': status,
         'unassigned': unassigned,

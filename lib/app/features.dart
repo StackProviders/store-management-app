@@ -76,7 +76,7 @@ const _modulePages = <String, (String route, String resource, String action, Str
   'dailyPrice': ('/items/daily-price', 'items', 'update', 'daily price today dor আজকের দর'),
   'variants': ('/items/new', 'items', 'create', 'size color variant সাইজ রং'),
   'serial': ('/pos?scan=1', 'sales', 'create', 'serial imei barcode সিরিয়াল'),
-  'barcodeLabel': ('/items', 'items', 'read', 'barcode label sticker বারকোড লেবেল'),
+  'barcodeLabel': ('/labels', 'items', 'read', 'barcode label sticker generator print বারকোড লেবেল স্টিকার জেনারেটর ছাপা'),
   'photoSearch': ('/items', 'items', 'read', 'photo image camera search ছবি ক্যামেরা'),
   'shopLoan': ('/loans', 'expenses', 'update', 'loan rin ঋণ লোন'),
   'salary': ('/staff', 'staff', 'read', 'salary beton staff বেতন হাজিরা'),
