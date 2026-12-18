@@ -9,6 +9,7 @@
 // says where each field and button is, in the shots' pixels.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -39,6 +40,7 @@ import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/core/widgets/qty_stepper.dart';
 import 'package:store_management_app/features/auth/app_lock.dart';
+import 'package:store_management_app/features/items/items_screen.dart' show ItemTile;
 import 'package:store_management_app/features/sales/installments.dart' show installmentFrequencyLabel, installmentMonthsLabel;
 import 'package:store_management_app/features/sales/sale_detail_screen.dart' show invoiceFormatLabel;
 import 'package:store_management_app/l10n/l10n.dart';
@@ -116,7 +118,7 @@ List<Map<String, Object?>> _items() => [
           'status': 'active',
           'salePrice': sale,
           'purchasePrice': cost,
-          'currentStock': stock,
+          'currentStock': i == 1 && _stockReduced ? 12 : stock,
           'minStockAlert': serial ? 1 : 2,
           'stockManagement': true,
           'serialNoTracking': serial,
@@ -327,7 +329,7 @@ List<Map<String, Object?>> _memoList(RequestOptions o) {
 }
 
 Map<String, Object?> _memoDetail() {
-  final made = DateTime.now().subtract(const Duration(hours: 3));
+  final made = _stockVideo ? _at(0, 16, 25) : DateTime.now().subtract(const Duration(hours: 3));
   return {
     'id': 'sm1',
     'invoiceNumber': 'INV-1050',
@@ -346,9 +348,9 @@ Map<String, Object?> _memoDetail() {
     'paymentMethod': 'cash',
     'profit': 2660,
     'items': [
-      {'id': 'l1', 'itemId': 'd4', 'itemName': 'Redmi Note 13 (8/128)', 'quantity': 1, 'price': 24500, 'total': 24500, 'serialNo': '864213057712349', 'warrantyLabel': '১ বছর', 'unit': 'pcs'},
-      {'id': 'l2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'pcs'},
-      {'id': 'l3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'quantity': 2, 'price': 250, 'total': 500, 'unit': 'pcs'},
+      {'id': 'l1', 'itemId': 'd4', 'itemName': 'Redmi Note 13 (8/128)', 'quantity': 1, 'price': 24500, 'total': 24500, 'serialNo': '864213057712349', 'warrantyLabel': '১ বছর', 'unit': 'পিস'},
+      {'id': 'l2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'পিস'},
+      {'id': 'l3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'quantity': 2, 'price': 250, 'total': 500, 'unit': 'পিস'},
     ],
     'payments': [
       {'id': 'pm1', 'amount': 5000, 'paymentAmount': 5000, 'paymentMethod': 'bkash', 'paymentDate': made.add(const Duration(hours: 2)).toIso8601String(), 'receiptNo': 'RCPT-298'},
@@ -562,6 +564,15 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       ...routes(),
       '/items': (_) => page(_items()),
       '/items/count': (_) => {'data': {'count': 12}},
+      '/items/stock-value': (_) => {
+            'data': {'value': [for (final i in _items()) (i['currentStock']! as num) * (i['purchasePrice']! as num)].fold<num>(0, (a, b) => a + b)},
+          },
+      '/items/d1': (_) => {'data': _charger()},
+      '/items/d1/transactions': (_) => {'data': _chargerMoves()},
+      '/items/d1/stock-adjustments': (_) {
+        _stockReduced = true;
+        return {'data': _charger()};
+      },
       for (final item in [_earphone, _cable, _labour]) ...{
         '/items/${item['id']}': (_) => {'data': item},
         '/items/${item['id']}/transactions': (_) => {'data': <Object>[]},
@@ -693,6 +704,49 @@ Map<String, Object Function(RequestOptions)> _routes() => {
         return {'data': _memoDetail()};
       },
     };
+
+/// The stock video's charger: 14 on the shelf, then two broken ones taken off.
+var _stockReduced = false;
+var _stockVideo = false;
+
+/// A time a shop is open, [days] ago: the video may be shot at night.
+DateTime _at(int days, int hour, int minute) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day - days, hour, minute);
+}
+
+/// Nothing of it left.
+const _adapter = {
+  'id': 'd26',
+  'name': 'Samsung 25W অ্যাডাপ্টার',
+  'itemCode': '8901026',
+  'type': 'product',
+  'status': 'active',
+  'salePrice': 1250,
+  'purchasePrice': 900,
+  'currentStock': 0,
+  'minStockAlert': 3,
+  'stockManagement': true,
+  'unitId': 'u1',
+  'unit': _pcs,
+  'images': <String>[],
+};
+
+Map<String, Object?> _charger() => {..._items().first, 'currentStock': _stockReduced ? 12 : 14};
+
+/// What moved it, newest first, as the server lists it.
+List<Map<String, Object?>> _chargerMoves() {
+  Map<String, Object?> row(String id, String type, num change, DateTime at, {String? ref, String? number, String? party}) =>
+      {'id': id, 'type': type, 'change': change, 'reason': type, 'referenceId': ref, 'referenceNumber': number, 'partyName': party, 'createdAt': at.toIso8601String()};
+  return [
+    if (_stockReduced) row('m9', 'adjust-out', -2, _at(0, 19, 10)),
+    row('m6', 'sale', -1, _at(0, 16, 25), ref: 'sm1', number: 'INV-1050', party: 'Nusrat Jahan'),
+    row('m5', 'sales-return', 1, _at(1, 12, 15), ref: 'sr2', number: 'INV-1041', party: 'Farhana Akter'),
+    row('m4', 'purchase', 10, _at(2, 11, 5), ref: 'pu1', number: 'PUR-221', party: 'Smart Tech Distribution'),
+    row('m3', 'cancel', 2, _at(3, 18, 40), ref: 'sa5', number: 'INV-1036', party: 'Dhaka Gadget House'),
+    row('m2', 'sale', -2, _at(3, 18, 5), ref: 'sa5', number: 'INV-1036', party: 'Dhaka Gadget House'),
+  ];
+}
 
 /// The fixture's SMS settings, with the installment reminder the server sends by itself.
 Map<String, Object> _kistiSmsSettings() {
@@ -1808,6 +1862,151 @@ void main() {
     await _shot(tester, key, 'return/delete', marks: {'body': find.text(_bn.deleteReturnBody), 'confirm': find.text(_bn.delete).last});
     Navigator.of(tester.element(find.text(_bn.deleteReturnBody))).pop();
     await settleApp(tester);
+  });
+
+  testWidgets('stock', skip: skip != null, (tester) async {
+    _memoVideo = true; // the memo a movement opens
+    _stockVideo = true;
+    _extraItems = [_cable, _adapter];
+    addTearDown(() {
+      _memoVideo = false;
+      _stockVideo = false;
+      _stockReduced = false;
+      _extraItems = [];
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/items');
+    const name = 'Anker 33W Charger';
+    await _shot(tester, key, 'stock/list', marks: {
+      'value': find.text(_bn.stockValueTotal),
+      'row': find.text(name),
+      'rowStock': find.textContaining('১৪'),
+      'filter': find.text(_bn.stock).first,
+      'tab': find.text(_bn.navItems).last,
+    });
+
+    // The item: what is there, when it warns, and everything that moved it.
+    await tester.tap(find.text(name));
+    await settleApp(tester);
+    const tall = 3400.0;
+    Map<String, Finder> page() => {
+          'stock': find.text(_bn.inStock),
+          'alert': find.textContaining('সতর্কতা'),
+          'history': find.text(_bn.stockHistory),
+          'sale': find.textContaining('INV-1050'),
+          'return': find.textContaining('INV-1041'),
+          'purchase': find.textContaining('PUR-221'),
+          'cancel': find.textContaining('INV-1036'),
+          'out': find.text(_bn.movementAdjustOut),
+          'adjust': find.text(_bn.adjustStock).last,
+        };
+    await _shot(tester, key, 'stock/page', height: tall, marks: page());
+    await tester.tap(find.textContaining('INV-1050'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/memo', marks: {'number': find.textContaining('INV-1050').first, 'charger': find.text(name).first});
+    router.pop();
+    await settleApp(tester);
+
+    // Two are broken.
+    await tester.tap(find.text(_bn.adjustStock).last);
+    await settleApp(tester);
+    Map<String, Finder> sheet() => {
+          'title': find.text(_bn.adjustStock).last,
+          'add': find.text(_bn.addStock),
+          'reduce': find.text(_bn.reduceStock),
+          'qty': _field(_bn.quantity),
+          'all': find.textContaining('সব ('),
+          'cost': _field(_bn.costPerUnit),
+          'reason': _field(_bn.reason),
+          'saveAdd': find.text(_bn.addStockAction),
+          'saveReduce': find.text(_bn.reduceStockAction),
+          'switch': find.byType(StockUnitSwitch),
+        };
+    await _shot(tester, key, 'stock/add', marks: sheet());
+    await tester.tap(find.text(_bn.reduceStock));
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/reduce', marks: sheet());
+    await _type(tester, _bn.quantity, '2');
+    await _type(tester, _bn.reason, 'নষ্ট');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/reduce-two', marks: sheet());
+    await tester.tap(find.text(_bn.reduceStockAction));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await _shot(tester, key, 'stock/saved', marks: {'toast': find.text(_bn.stockUpdated), ...page()});
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/page-after', height: tall, marks: page());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // Kept by the box, counted by the piece.
+    router.go('/items');
+    await settleApp(tester);
+    unawaited(router.push('/items/d21'));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.adjustStock).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/units', marks: sheet());
+    await _type(tester, _bn.quantity, '5');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/units-five', marks: {...sheet(), 'helper': find.textContaining('= ')});
+    Navigator.of(tester.element(find.text(_bn.addStockAction))).pop();
+    await settleApp(tester);
+
+  });
+
+  // As the first part left it: two chargers fewer.
+  testWidgets('stock: short, and more than there is', skip: skip != null, (tester) async {
+    _stockReduced = true;
+    _extraItems = [_cable, _adapter];
+    addTearDown(() {
+      _stockReduced = false;
+      _extraItems = [];
+    });
+    const name = 'Anker 33W Charger';
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/items');
+    // What is short, with its alert level.
+    await _shot(tester, key, 'stock/list-after', marks: {'filter': find.text(_bn.stock).first});
+    await tester.tap(find.text(_bn.stock).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/filter', marks: {'both': find.text(_bn.stockLowOrOut), 'low': find.text(_bn.lowStock), 'out': find.text(_bn.outOfStock)});
+    await tester.tap(find.text(_bn.stockLowOrOut));
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/short', marks: {'first': find.byType(ItemTile).first, 'chip': find.text(_bn.stockLowOrOut).first});
+
+    // More on a bill than there is.
+    router.go('/items');
+    await settleApp(tester);
+    unawaited(router.push('/pos?item=d1'));
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/sale', marks: {'line': _line(name), 'qty': find.byType(QtyStepper).first});
+    await tester.tap(find.descendant(of: find.byType(QtyStepper).first, matching: find.byType(InkWell)).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/sale-type', marks: {'box': find.byType(TextField).last, 'ok': find.text(_bn.ok).last});
+    await tester.enterText(find.byType(TextField).last, '20');
+    await tester.tap(find.text(_bn.ok).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/sale-over', marks: {'line': _line(name), 'only': find.textContaining('স্টকে মাত্র')});
+
+    // Something not worth counting.
+    router.go('/items');
+    await settleApp(tester);
+    unawaited(router.push('/items/d1/edit'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 6000);
+    await settleApp(tester);
+    Map<String, Finder> form() => {'track': find.text(_bn.trackStock), 'switch': find.descendant(of: find.ancestor(of: find.text(_bn.trackStock), matching: find.byType(ListTile)), matching: find.byType(Switch)), 'alert': _field(_bn.lowStockAlertAt), 'save': find.text(_bn.save).last};
+    await _shot(tester, key, 'stock/edit', height: 6000, marks: form());
+    await tester.tap(find.text(_bn.trackStock));
+    await settleApp(tester);
+    await _shot(tester, key, 'stock/edit-off', height: 6000, marks: form());
   });
 
   testWidgets('kisti', skip: skip != null, (tester) async {
