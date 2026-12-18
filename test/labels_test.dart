@@ -325,5 +325,25 @@ void main() {
     await _tap(tester, find.text('Add to labels (20)'));
     final line = (_sent.single.$2['lines']! as List).single as Map;
     expect((line['itemId'], line['copies'], line['small']), ('i2', 20, true));
+    // It says so, with a way to the list, and goes by itself.
+    expect(find.text('20 labels are waiting to be printed'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await settleApp(tester);
+    expect(find.text('20 labels are waiting to be printed'), findsNothing);
+  });
+
+  testWidgets('the offer after a purchase goes by itself when nobody wants it', (tester) async {
+    demoCatalogItems = [
+      {..._panjabi, 'id': 'i2', 'name': 'Napa', 'variantFields': <String>[], 'variants': <Object>[], 'itemCode': null, 'purchasePrice': 80},
+    ];
+    await _open(tester, '/purchases/new?items=i2');
+    await _tap(tester, find.descendant(of: find.byType(QtyStepper).first, matching: find.byIcon(AppIcons.add)));
+    await _tap(tester, find.text('Receive stock'));
+    await _tap(tester, find.text('Receive stock').last);
+    expect(find.text('Add to labels (1)'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 13));
+    await settleApp(tester);
+    expect(find.text('Add to labels (1)'), findsNothing);
+    expect(_sent, isEmpty);
   });
 }
