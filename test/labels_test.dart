@@ -263,4 +263,37 @@ void main() {
     expect(tester.getTopLeft(find.byType(LabelSheetPreview)).dx, greaterThan(tester.getTopRight(find.text('Shirt')).dx));
     expect(find.text('Page 1 of 2'), findsOneWidget);
   });
+
+  testWidgets("a bench reader on a size's barcode puts that size in the cart, unasked", (tester) async {
+    await _open(tester, '/pos', size: const Size(412, 1000));
+    for (final digit in '2261218409216'.split('')) {
+      final key = LogicalKeyboardKey(digit.codeUnitAt(0));
+      await tester.sendKeyDownEvent(key, character: digit);
+      await tester.sendKeyUpEvent(key);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settleApp(tester);
+    expect(find.textContaining('Choose'), findsNothing);
+    expect(find.text('Cotton panjabi · L'), findsOneWidget);
+  });
+
+  testWidgets('goods just bought are offered as labels, one for each piece', (tester) async {
+    demoCatalogItems = [
+      {..._panjabi, 'id': 'i2', 'name': 'Napa', 'variantFields': <String>[], 'variants': <Object>[], 'itemCode': null, 'purchasePrice': 80,
+        'unit': {'id': 'u1', 'name': 'Box', 'symbol': 'box'}, 'secondaryUnit': {'id': 'u2', 'name': 'Piece', 'symbol': 'pcs'}, 'conversionRate': 10},
+    ];
+    await _open(tester, '/purchases/new?items=i2');
+    final plus = find.byIcon(AppIcons.add);
+    expect(plus, findsWidgets);
+    await _tap(tester, find.descendant(of: find.byType(QtyStepper).first, matching: plus));
+    await _tap(tester, find.descendant(of: find.byType(QtyStepper).first, matching: plus));
+    await _tap(tester, find.text('Receive stock'));
+    await _tap(tester, find.text('Receive stock').last);
+    await settleApp(tester);
+    // Two boxes of ten.
+    expect(find.text('Add to labels (20)'), findsOneWidget);
+    await _tap(tester, find.text('Add to labels (20)'));
+    final line = (_sent.single.$2['lines']! as List).single as Map;
+    expect((line['itemId'], line['copies'], line['small']), ('i2', 20, true));
+  });
 }

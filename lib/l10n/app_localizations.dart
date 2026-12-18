@@ -15617,7 +15617,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelsPaperSection.
   ///
   /// In en, this message translates to:
-  /// **'Paper'**
+  /// **'Label paper'**
   String get labelsPaperSection;
 
   /// No description provided for @labelsPaper.

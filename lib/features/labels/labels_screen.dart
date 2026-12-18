@@ -242,15 +242,15 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
     final l10n = context.l10n;
     final canEdit = ref.watch(storeProvider)?.can('items', 'update') ?? false;
     void Function(bool)? set(LabelSettings Function(bool) apply) => canEdit ? (on) => _setSettings(apply(on)) : null;
-    Widget count(String label, int value, int most, void Function(int) change, {bool enabled = true}) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
-          child: Row(children: [
-            Expanded(child: Text(label, style: context.text.bodyLarge)),
-            IgnorePointer(
-              ignoring: !enabled,
-              child: QtyStepper(value: value.toDouble(), onChanged: (typed) => change(typed.ceil().clamp(1, most))),
-            ),
-          ]),
+    final quiet = context.palette.muted;
+    Widget count(IconData icon, String label, int value, int most, void Function(int) change, {bool enabled = true}) => SettingsRow(
+          icon: icon,
+          iconColor: quiet,
+          title: label,
+          trailing: IgnorePointer(
+            ignoring: !enabled,
+            child: QtyStepper(value: value.toDouble(), onChanged: (typed) => change(typed.ceil().clamp(1, most))),
+          ),
         );
     final roll = settings.paper.isRoll;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -276,12 +276,12 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                   },
           ),
           if (settings.paper == LabelPaperKind.a4Custom) ...[
-            count(l10n.labelsColumns, settings.columns, LabelSettings.maxColumns, (v) => _setSettings(settings.copyWith(columns: v)), enabled: canEdit),
-            count(l10n.labelsRows, settings.rows, LabelSettings.maxRows, (v) => _setSettings(settings.copyWith(rows: v)), enabled: canEdit),
+            count(AppIcons.arrowForward, l10n.labelsColumns, settings.columns, LabelSettings.maxColumns, (v) => _setSettings(settings.copyWith(columns: v)), enabled: canEdit),
+            count(AppIcons.arrowDown, l10n.labelsRows, settings.rows, LabelSettings.maxRows, (v) => _setSettings(settings.copyWith(rows: v)), enabled: canEdit),
           ],
           if (!roll) ...[
-            SettingsSwitchRow(title: l10n.labelsCutLines, value: settings.cutLines, onChanged: set((on) => settings.copyWith(cutLines: on))),
-            count(l10n.labelsFrom, _from, settings.sheet.perPage, (v) => setState(() => _from = v)),
+            SettingsSwitchRow(icon: AppIcons.scissors, iconColor: quiet, title: l10n.labelsCutLines, value: settings.cutLines, onChanged: set((on) => settings.copyWith(cutLines: on))),
+            count(AppIcons.pin, l10n.labelsFrom, _from, settings.sheet.perPage, (v) => setState(() => _from = v)),
           ],
         ],
       ),
@@ -289,13 +289,13 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
         title: l10n.labelsShows,
         padding: const EdgeInsets.only(top: Insets.lg),
         children: [
-          SettingsSwitchRow(title: l10n.labelsShowShop, value: settings.showShop, onChanged: set((on) => settings.copyWith(showShop: on))),
-          SettingsSwitchRow(title: l10n.labelsShowName, value: settings.showName, onChanged: set((on) => settings.copyWith(showName: on))),
-          SettingsSwitchRow(title: l10n.labelsShowVariant, value: settings.showVariant, onChanged: set((on) => settings.copyWith(showVariant: on))),
-          SettingsSwitchRow(title: l10n.labelsShowPrice, value: settings.showPrice, onChanged: set((on) => settings.copyWith(showPrice: on))),
-          SettingsSwitchRow(title: l10n.mrp, value: settings.showMrp, onChanged: set((on) => settings.copyWith(showMrp: on))),
-          SettingsSwitchRow(title: l10n.labelsShowNumber, value: settings.showNumber, onChanged: set((on) => settings.copyWith(showNumber: on))),
-          SettingsSwitchRow(title: l10n.labelsShowDate, value: settings.showDate, onChanged: set((on) => settings.copyWith(showDate: on))),
+          SettingsSwitchRow(icon: AppIcons.store, iconColor: quiet, title: l10n.labelsShowShop, value: settings.showShop, onChanged: set((on) => settings.copyWith(showShop: on))),
+          SettingsSwitchRow(icon: AppIcons.items, iconColor: quiet, title: l10n.labelsShowName, value: settings.showName, onChanged: set((on) => settings.copyWith(showName: on))),
+          SettingsSwitchRow(icon: AppIcons.palette, iconColor: quiet, title: l10n.labelsShowVariant, value: settings.showVariant, onChanged: set((on) => settings.copyWith(showVariant: on))),
+          SettingsSwitchRow(icon: AppIcons.cash, iconColor: quiet, title: l10n.labelsShowPrice, value: settings.showPrice, onChanged: set((on) => settings.copyWith(showPrice: on))),
+          SettingsSwitchRow(icon: AppIcons.priceTag, iconColor: quiet, title: l10n.mrp, value: settings.showMrp, onChanged: set((on) => settings.copyWith(showMrp: on))),
+          SettingsSwitchRow(icon: AppIcons.barcode, iconColor: quiet, title: l10n.labelsShowNumber, value: settings.showNumber, onChanged: set((on) => settings.copyWith(showNumber: on))),
+          SettingsSwitchRow(icon: AppIcons.calendar, iconColor: quiet, title: l10n.labelsShowDate, value: settings.showDate, onChanged: set((on) => settings.copyWith(showDate: on))),
         ],
       ),
     ]);

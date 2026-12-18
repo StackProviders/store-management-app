@@ -9237,7 +9237,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'হয়ে থাকলে এগুলো তালিকা থেকে সরিয়ে দিন। না হলে থাক, আবার ছাপতে পারবেন।';
 
   @override
-  String get labelsPaperSection => 'কাগজ';
+  String get labelsPaperSection => 'লেবেলের কাগজ';
 
   @override
   String get labelsPaper => 'লেবেলের মাপ';

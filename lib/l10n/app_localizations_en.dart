@@ -9462,7 +9462,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'If so, take them off the list. If not, leave them and print again.';
 
   @override
-  String get labelsPaperSection => 'Paper';
+  String get labelsPaperSection => 'Label paper';
 
   @override
   String get labelsPaper => 'Label size';

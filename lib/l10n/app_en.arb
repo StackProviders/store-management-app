@@ -5165,7 +5165,7 @@
   "labelsEmptyConfirm": "Every waiting label goes, on everyone's phone. The products stay as they are.",
   "labelsPrintedTitle": "Did they print well?",
   "labelsPrintedBody": "If so, take them off the list. If not, leave them and print again.",
-  "labelsPaperSection": "Paper",
+  "labelsPaperSection": "Label paper",
   "labelsPaper": "Label size",
   "labelsPaperA4": "A4, {count} to a page",
   "@labelsPaperA4": {"placeholders": {"count": {"type": "String"}}},
