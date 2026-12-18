@@ -15,6 +15,7 @@ import '../../core/utils/stock.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/form_fields.dart';
+import '../../core/widgets/pickers.dart' show pickItems;
 import '../../core/widgets/premium.dart';
 import '../../core/widgets/qty_stepper.dart';
 import '../../l10n/l10n.dart';
@@ -71,6 +72,47 @@ Future<bool> addLabelsWith(BuildContext context, ProviderContainer container, Li
   return true;
 }
 
+/// How many labels each of [rows] (a product's sizes, or null for the product
+/// itself) gets by what is in stock; 0 where that says nothing. [small]: the
+/// labels are for the smaller of its two units.
+List<int> _stockCopies(Item item, List<ItemVariant?> rows, {required bool small}) => [
+      for (final row in rows)
+        if (!item.tracksStock) 0 else _labelsFor(item, row?.stock ?? item.currentStock, small: small),
+    ];
+
+int _labelsFor(Item item, num stock, {required bool small}) {
+  final count = item.hasSecondaryUnit && !small ? stock / item.conversionRate! : stock;
+  return count <= 0 ? 0 : math.min(count.ceil(), LabelLine.maxCopies);
+}
+
+List<ItemVariant?> _labelRows(Item item) => item.sellableVariants.isEmpty ? [null] : item.sellableVariants;
+
+/// For pieces, not boxes, of a product kept in two units.
+bool _labelsSmall(Item item) => item.hasSecondaryUnit && labelsBySmallUnit(small: item.secondaryUnit, rate: item.conversionRate);
+
+/// Labels for everything [item] has in stock, each size by itself; one of
+/// each where nothing is.
+List<NewLabel> stockLabels(Item item, {DateTime? now}) {
+  final rows = _labelRows(item);
+  final small = _labelsSmall(item);
+  final copies = _stockCopies(item, rows, small: small);
+  final none = copies.every((count) => count == 0);
+  return [
+    for (final (i, row) in rows.indexed)
+      if (none || copies[i] > 0) NewLabel(itemId: item.id, variantId: row?.id, small: small, copies: none ? 1 : copies[i], day: labelDay(now ?? DateTime.now())),
+  ];
+}
+
+/// Products ticked in the catalog, onto the list: of one it asks how many, of
+/// several as many as are in stock, to be changed on the list.
+Future<void> pickLabelItems(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final items = await pickItems(context, type: 'product', title: l10n.labelsAddItem, confirm: (count) => count == 0 ? l10n.labelsPickItems : l10n.labelsAddItems(formatNumber(count)));
+  if (items == null || items.isEmpty || !context.mounted) return;
+  if (items.length == 1) return showItemLabels(context, ref, items.single, onList: true);
+  await addLabels(context, ref, [for (final item in items) ...stockLabels(item)], quiet: true);
+}
+
 /// How many labels of [item], each of its sizes by itself: to the list, or
 /// straight to the printer.
 Future<void> showItemLabels(BuildContext context, WidgetRef ref, Item item, {bool onList = false}) async {
@@ -101,21 +143,14 @@ class _ItemLabels extends StatefulWidget {
 class _ItemLabelsState extends State<_ItemLabels> {
   Item get _item => widget.item;
 
-  late final List<ItemVariant?> _rows = _item.sellableVariants.isEmpty ? [null] : _item.sellableVariants;
+  late final List<ItemVariant?> _rows = _labelRows(_item);
 
   /// Of a product kept in two units: labels for pieces, not boxes.
-  late bool _small = _item.hasSecondaryUnit && labelsBySmallUnit(small: _item.secondaryUnit, rate: _item.conversionRate);
+  late bool _small = _labelsSmall(_item);
   late List<int> _copies = _byStock();
 
   /// As many as are in stock, one where that says nothing.
-  List<int> _byStock() => [for (final row in _rows) _stock(row) ?? (_rows.length == 1 ? 1 : 0)];
-
-  int? _stock(ItemVariant? row) {
-    if (!_item.tracksStock) return null;
-    final count = row?.stock ?? _item.currentStock;
-    final shown = _item.hasSecondaryUnit && !_small ? count / _item.conversionRate! : count;
-    return shown <= 0 ? null : math.min(shown.ceil(), LabelLine.maxCopies);
-  }
+  List<int> _byStock() => [for (final count in _stockCopies(_item, _rows, small: _small)) count == 0 && _rows.length == 1 ? 1 : count];
 
   List<NewLabel> get _labels => [
         for (final (i, row) in _rows.indexed)

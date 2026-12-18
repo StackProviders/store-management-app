@@ -9163,6 +9163,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get labelsAddItem => 'পণ্য যোগ';
 
   @override
+  String get labelsPickItems => 'পণ্যে টিক দিন';
+
+  @override
+  String labelsAddItems(String count) {
+    return '$countটি পণ্য যোগ করুন';
+  }
+
+  @override
   String get labelsFromPurchase => 'কেনার মেমো থেকে';
 
   @override
@@ -9339,10 +9347,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get helpLabelsShowNumber =>
       'স্ক্যানার না থাকলে এই নম্বর লিখেও পণ্য খোঁজা যায়।';
-
-  @override
-  String get featLabels =>
-      'অনেক পণ্যের বারকোড লেবেল একসাথে ছাপুন, কাগজ নষ্ট হয় না।';
 
   @override
   String get labelsBluetooth => 'লেবেল প্রিন্টারে';

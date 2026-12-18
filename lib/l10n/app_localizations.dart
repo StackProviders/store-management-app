@@ -15488,6 +15488,18 @@ abstract class AppLocalizations {
   /// **'Add a product'**
   String get labelsAddItem;
 
+  /// No description provided for @labelsPickItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the products'**
+  String get labelsPickItems;
+
+  /// No description provided for @labelsAddItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products ({count})'**
+  String labelsAddItems(String count);
+
   /// No description provided for @labelsFromPurchase.
   ///
   /// In en, this message translates to:
@@ -15787,12 +15799,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Without a scanner the product can be found by typing this number.'**
   String get helpLabelsShowNumber;
-
-  /// No description provided for @featLabels.
-  ///
-  /// In en, this message translates to:
-  /// **'Print barcode labels of many products together, wasting no paper.'**
-  String get featLabels;
 
   /// No description provided for @labelsBluetooth.
   ///

@@ -15,6 +15,7 @@ import 'package:store_management_app/app/icons.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/pdf_kit.dart';
+import 'package:store_management_app/core/widgets/common.dart' show AppListRow;
 import 'package:store_management_app/core/widgets/qty_stepper.dart';
 import 'package:store_management_app/features/labels/labels_screen.dart';
 
@@ -176,6 +177,35 @@ void main() {
     expect(find.text('7 labels are waiting to be printed'), findsOneWidget);
     await _tap(tester, find.text('See'));
     expect(find.byType(LabelsScreen), findsOneWidget);
+  });
+
+  testWidgets('several products ticked at once come on by their stock', (tester) async {
+    demoCatalogItems = [
+      _panjabi,
+      {'id': 'i3', 'name': 'Belt', 'type': 'product', 'status': 'active', 'salePrice': 300, 'currentStock': 4, 'stockManagement': true, 'itemCode': 'BELT-1'},
+      {'id': 'i4', 'name': 'Cap', 'type': 'product', 'status': 'active', 'salePrice': 120, 'currentStock': 0, 'stockManagement': true, 'itemCode': 'CAP-1'},
+    ];
+    await _open(tester, '/labels', size: const Size(412, 915));
+    await _tap(tester, find.text('Add a product'));
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tick the products')).onPressed, isNull);
+    for (final name in ['Belt', 'Cotton panjabi', 'Cap']) {
+      await _tap(tester, find.text(name));
+    }
+    // One taken off again, then ticked by its box.
+    await _tap(tester, find.text('Cap'));
+    expect(find.text('Add products (2)'), findsOneWidget);
+    await _tap(tester, find.descendant(of: find.widgetWithText(AppListRow, 'Cap'), matching: find.byType(Checkbox)));
+    await _tap(tester, find.text('Add products (3)'));
+    final lines = (_sent.single.$2['lines']! as List).cast<Map<String, Object?>>();
+    expect({for (final line in lines) '${line['itemId']} ${line['variantId']}': line['copies']}, {'i3 null': 4, 'i1 v1': 5, 'i1 v2': 3, 'i4 null': 1});
+
+    // Of one product it asks how many.
+    _sent.clear();
+    await _tap(tester, find.text('Add a product'));
+    await _tap(tester, find.text('Belt').last);
+    await _tap(tester, find.text('Add products (1)'));
+    expect(find.text('Add to labels (4)'), findsOneWidget);
+    expect(_sent, isEmpty);
   });
 
   testWidgets('the list says how the sheet comes out, and fills it', (tester) async {

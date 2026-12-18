@@ -12,7 +12,6 @@ import '../../core/providers.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
-import '../../core/widgets/pickers.dart';
 import '../../core/widgets/qty_stepper.dart';
 import '../../core/widgets/readable_width.dart';
 import '../../l10n/l10n.dart';
@@ -92,11 +91,6 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
     if (ok) ref.notifyChanged(['labels']);
   }
 
-  Future<void> _addItem() async {
-    final item = await pickItem(context, type: 'product', title: context.l10n.labelsAddItem);
-    if (item != null && mounted) await showItemLabels(context, ref, item, onList: true);
-  }
-
   Future<void> _print(LabelTarget target, List<LabelLine> shown, LabelSettings settings) async {
     final l10n = context.l10n;
     final lines = await runWithProgress(context, () => withCodes(ref, shown));
@@ -164,7 +158,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
       Text(l10n.labelsHelp, style: context.text.bodySmall?.copyWith(color: context.palette.muted)),
       const SizedBox(height: Insets.md),
       Wrap(spacing: Insets.sm, runSpacing: Insets.sm, children: [
-        FilledButton.icon(icon: const Icon(AppIcons.add), label: Text(l10n.labelsAddItem), onPressed: _addItem),
+        FilledButton.icon(icon: const Icon(AppIcons.add), label: Text(l10n.labelsAddItem), onPressed: () => pickLabelItems(context, ref)),
         if (store?.can('purchase', 'read') ?? false)
           OutlinedButton.icon(icon: const Icon(AppIcons.purchase), label: Text(l10n.labelsFromPurchase), onPressed: () => showPurchaseLabels(context, ref)),
         OutlinedButton.icon(icon: const Icon(AppIcons.edit), label: Text(l10n.labelsTyped), onPressed: () => showTypedLabel(context, ref)),
@@ -281,7 +275,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
           ],
           if (!roll) ...[
             SettingsSwitchRow(icon: AppIcons.scissors, iconColor: quiet, title: l10n.labelsCutLines, value: settings.cutLines, onChanged: set((on) => settings.copyWith(cutLines: on))),
-            count(AppIcons.pin, l10n.labelsFrom, _from, settings.sheet.perPage, (v) => setState(() => _from = v)),
+            count(AppIcons.moreGrid, l10n.labelsFrom, _from, settings.sheet.perPage, (v) => setState(() => _from = v)),
           ],
         ],
       ),
@@ -318,18 +312,21 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
       if (!roll) empty == 0 ? l10n.labelsNoneEmpty : l10n.labelsPlacesEmpty(formatNumber(empty)),
     ].join(' · ');
     return BottomActionBar(
-      top: Row(children: [
-        Expanded(child: Text(summary, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
-        if (empty > 0)
-          TextButton(
-            onPressed: () {
-              for (final (i, line) in filledUp(lines, empty).indexed) {
-                if (line.copies != lines[i].copies) _setCopies(line, math.min(line.copies, LabelLine.maxCopies));
-              }
-            },
-            child: Text(l10n.labelsFillPage),
-          ),
-      ]),
+      top: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(children: [
+          Expanded(child: Text(summary, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+          if (empty > 0)
+            TextButton(
+              onPressed: () {
+                for (final (i, line) in filledUp(lines, empty).indexed) {
+                  if (line.copies != lines[i].copies) _setCopies(line, math.min(line.copies, LabelLine.maxCopies));
+                }
+              },
+              child: Text(l10n.labelsFillPage),
+            ),
+        ]),
+      ),
       child: Row(children: [
         Expanded(
           child: FilledButton.icon(icon: const Icon(AppIcons.print), label: Text(l10n.print), onPressed: () => _print(LabelTarget.printer, lines, settings)),

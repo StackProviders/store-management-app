@@ -9387,6 +9387,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelsAddItem => 'Add a product';
 
   @override
+  String get labelsPickItems => 'Tick the products';
+
+  @override
+  String labelsAddItems(String count) {
+    return 'Add products ($count)';
+  }
+
+  @override
   String get labelsFromPurchase => 'From a purchase';
 
   @override
@@ -9564,10 +9572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpLabelsShowNumber =>
       'Without a scanner the product can be found by typing this number.';
-
-  @override
-  String get featLabels =>
-      'Print barcode labels of many products together, wasting no paper.';
 
   @override
   String get labelsBluetooth => 'Label printer';
