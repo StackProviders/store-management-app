@@ -12449,7 +12449,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoMemos.
   ///
   /// In en, this message translates to:
-  /// **'No memos yet. Tap New sale below for the first one.'**
+  /// **'No memos yet. Tap New sale for the first one.'**
   String get homeNoMemos;
 
   /// No description provided for @itemMoreInfo.

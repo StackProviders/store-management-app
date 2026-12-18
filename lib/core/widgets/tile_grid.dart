@@ -19,7 +19,7 @@ import 'common.dart';
 /// with room for two kept under every icon, so icons and names line up
 /// across a row whichever names wrap.
 class TileGrid extends StatelessWidget {
-  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true, this.phoneColumns = 4})
+  const TileGrid({super.key, required this.tiles, required this.labels, this.sizeWith, this.balance = true, this.animate = true, this.phoneColumns = 4, this.fillLastRow = false})
       : assert(tiles.length == labels.length);
 
   final List<Widget> tiles;
@@ -36,6 +36,10 @@ class TileGrid extends StatelessWidget {
   /// Tiles to a row on a phone at normal text size: Home's six shop tiles
   /// are three to a row, so they stay big (StockDesk's approved Home).
   final int phoneColumns;
+
+  /// A last row with fewer tiles as wide as the others, rather than ending in
+  /// an empty place.
+  final bool fillLastRow;
 
   static const gap = Insets.sm;
 
@@ -67,7 +71,7 @@ class TileGrid extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < perRow; i++) ...[
+              for (var i = 0; i < (fillLastRow ? row.length : perRow); i++) ...[
                 if (i > 0) const SizedBox(width: gap),
                 Expanded(child: i < row.length ? TileCell(width: width, label: fit, child: row[i]) : const SizedBox.shrink()),
               ],

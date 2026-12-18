@@ -9,21 +9,25 @@ import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/money.dart';
 import '../../core/utils/stock.dart';
+import '../../core/widgets/balanced_columns.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/party_balance.dart';
 import '../../l10n/l10n.dart';
 import '../items/stock_filter.dart';
 import '../parties/party_directory.dart';
 
-/// How many rows each of Home's lists shows before "See all".
+/// How many rows each of Home's lists shows before "See all", and how many it
+/// may show on a computer to fill a column that would end early.
 const homeListRows = 5;
+const homeListMost = 12;
 
 /// Customers who owe the shop, the most first (NEXT_TASKS ৫৬): on a computer
 /// in Home's right column, on a phone under the latest memos. Read from the
 /// same whole customer list the Parties tab keeps, so no request of its own
 /// once that list is loaded; nothing while it loads, or when nobody owes.
 class DuesHomeCard extends ConsumerWidget {
-  const DuesHomeCard({super.key});
+  const DuesHomeCard({super.key, this.most = homeListRows});
+  final int most;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,32 +39,39 @@ class DuesHomeCard extends ConsumerWidget {
     if (owing.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final total = owing.fold<double>(0, (sum, party) => sum + party.due);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(l10n.homeWhoOwes, actionLabel: l10n.seeAll, onAction: () => openCustomerDues(context, ref)),
-      AppCard(
-        padding: const EdgeInsets.only(bottom: Insets.xs),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // How many owe, and how much in all, before the first few names.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            child: Row(children: [
-              Expanded(
-                child: Text(
-                  l10n.homeOwingCount(formatNumber(owing.length)),
-                  style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
+      Flexible(
+        child: AppCard(
+          padding: const EdgeInsets.only(bottom: Insets.xs),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // How many owe, and how much in all, before the first few names.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+              child: Row(children: [
+                Expanded(
+                  child: Text(
+                    l10n.homeOwingCount(formatNumber(owing.length)),
+                    style: context.text.bodyMedium?.copyWith(color: context.palette.muted),
+                  ),
                 ),
-              ),
-              Text(
-                formatMoney(total),
-                style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: context.status.danger),
-              ),
-            ]),
-          ),
-          for (final party in owing.take(homeListRows)) ...[
-            Divider(height: 1, indent: 14, endIndent: 14, color: context.palette.hairline),
-            _DueRow(party: party),
-          ],
-        ]),
+                Text(
+                  formatMoney(total),
+                  style: moneyStyle(context.text.titleMedium, weight: FontWeight.w800).copyWith(color: context.status.danger),
+                ),
+              ]),
+            ),
+            Flexible(
+              child: GrowingRows(min: homeListRows, children: [
+                for (final party in owing.take(most))
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    Divider(height: 1, indent: 14, endIndent: 14, color: context.palette.hairline),
+                    _DueRow(party: party),
+                  ]),
+              ]),
+            ),
+          ]),
+        ),
       ),
     ]);
   }
@@ -89,7 +100,8 @@ class _DueRow extends StatelessWidget {
 /// filter (with its "buy these" button). From the on-device catalog, the
 /// same active items the stock pills and the Items filters count.
 class StockListsHomeCard extends ConsumerWidget {
-  const StockListsHomeCard({super.key, this.only});
+  const StockListsHomeCard({super.key, this.only, this.most = homeListRows});
+  final int most;
 
   /// Just this one of the two lists: on a computer each has its own column.
   final StockFilter? only;
@@ -103,9 +115,9 @@ class StockListsHomeCard extends ConsumerWidget {
     final out = only == StockFilter.low ? const <Item>[] : outOfStockFirst(active.where(StockFilter.out.matches));
     final low = only == StockFilter.out ? const <Item>[] : lowStockFirst(active.where(StockFilter.low.matches));
     if (out.isEmpty && low.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (out.isNotEmpty) _StockList(filter: StockFilter.out, items: out, color: context.status.danger),
-      if (low.isNotEmpty) _StockList(filter: StockFilter.low, items: low, color: context.status.warning),
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (out.isNotEmpty) Flexible(child: _StockList(filter: StockFilter.out, items: out, most: most, color: context.status.danger)),
+      if (low.isNotEmpty) Flexible(child: _StockList(filter: StockFilter.low, items: low, most: most, color: context.status.warning)),
     ]);
   }
 }
@@ -128,7 +140,8 @@ List<Item> lowStockFirst(Iterable<Item> items) => items.toList()
   });
 
 class _StockList extends StatelessWidget {
-  const _StockList({required this.filter, required this.items, required this.color});
+  const _StockList({required this.filter, required this.items, required this.most, required this.color});
+  final int most;
   final StockFilter filter;
   final List<Item> items;
   final Color color;
@@ -136,20 +149,23 @@ class _StockList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(
         '${filter.label(l10n)} · ${formatNumber(items.length)}',
         actionLabel: l10n.seeAll,
         onAction: () => context.push(filter.route),
       ),
-      AppCard(
-        padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-        child: Column(children: [
-          for (var i = 0; i < items.length && i < homeListRows; i++) ...[
-            if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
-            _StockRow(item: items[i], color: color),
-          ],
-        ]),
+      Flexible(
+        child: AppCard(
+          padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+          child: GrowingRows(min: homeListRows, children: [
+            for (final (i, item) in items.take(most).indexed)
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                if (i > 0) Divider(height: 1, indent: 70, endIndent: 14, color: context.palette.hairline),
+                _StockRow(item: item, color: color),
+              ]),
+          ]),
+        ),
       ),
     ]);
   }

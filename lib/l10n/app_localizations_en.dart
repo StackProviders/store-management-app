@@ -7580,8 +7580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLastMemos => 'Latest memos';
 
   @override
-  String get homeNoMemos =>
-      'No memos yet. Tap New sale below for the first one.';
+  String get homeNoMemos => 'No memos yet. Tap New sale for the first one.';
 
   @override
   String get itemMoreInfo => 'More details';
