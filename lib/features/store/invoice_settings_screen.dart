@@ -15,6 +15,7 @@ import '../../core/widgets/form_fields.dart';
 import '../../core/widgets/form_guard.dart';
 import '../../l10n/l10n.dart';
 import '../billing/billing_screen.dart' show ifPlanAllows, planName;
+import 'memo_goods_editor.dart';
 import 'memo_templates.dart';
 
 /// `GET /invoice-settings` — how this store's invoices print. The web reads
@@ -66,6 +67,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
   final _facebook = TextEditingController();
   final _website = TextEditingController();
   List<_PhoneDraft> _phones = [];
+  List<MemoGoodDraft> _goods = [];
 
   /// The store's logo as it will be after saving (it is the store's own,
   /// so saving changes it everywhere); empty for none.
@@ -84,6 +86,9 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
     }
     for (final phone in _phones) {
       phone.number.dispose();
+    }
+    for (final good in _goods) {
+      good.name.dispose();
     }
     super.dispose();
   }
@@ -109,10 +114,24 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
           in settings.phones.isNotEmpty ? settings.phones : [if (settings.storePhone.trim().isNotEmpty) InvoicePhone(settings.storePhone.trim())])
         _PhoneDraft(phone),
     ];
+    _setGoods([for (final good in settings.goods) MemoGoodDraft(good)]);
     rememberPristine();
   }
 
   void _edit(InvoiceSettings next) => setState(() => _draft = next);
+
+  /// [next] in place of the pictures being edited; a removed one's field goes
+  /// once the frame that still shows it is over.
+  void _setGoods(List<MemoGoodDraft> next) {
+    final gone = [for (final good in _goods) if (!next.contains(good)) good];
+    _goods = next;
+    if (gone.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final good in gone) {
+        good.name.dispose();
+      }
+    });
+  }
 
   InvoiceSettings get _current {
     final phones = [
@@ -129,6 +148,7 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
       topLine: _topLine.text,
       proprietor: _proprietor.text,
       tagline: _tagline.text,
+      goods: [for (final good in _goods) ?good.value(memoL10n(context, _draft!))],
       facebook: _facebook.text,
       website: _website.text,
     );
@@ -564,8 +584,30 @@ class _InvoiceSettingsScreenState extends ConsumerState<InvoiceSettingsScreen> w
                         Text(l10n.memoHeaderHelp, style: context.text.bodySmall),
                         _field(_topLine, l10n.memoTopLine, canEdit, hint: l10n.memoTopLineHint),
                         _field(_proprietor, l10n.memoProprietor, canEdit),
-                        _field(_tagline, l10n.memoTagline, canEdit, hint: l10n.memoTaglineHint, maxLines: 2),
+                        _field(_tagline, l10n.memoTagline, canEdit, hint: l10n.memoTaglineHint, maxLines: 3),
                         _field(_address, l10n.address, canEdit, maxLines: 2),
+                        const SizedBox(height: Insets.xs),
+                        Text(l10n.memoLineBreakHelp, style: context.text.bodySmall),
+                        const SizedBox(height: Insets.md),
+                        SettingTitle(l10n.memoHeadFirst, style: context.text.labelLarge),
+                        const SizedBox(height: Insets.sm),
+                        SegmentedButton<bool>(
+                          segments: [
+                            ButtonSegment(value: false, label: Text(l10n.memoTagline)),
+                            ButtonSegment(value: true, label: Text(l10n.address)),
+                          ],
+                          selected: {draft.addressFirst},
+                          onSelectionChanged: canEdit ? (picked) => _edit(_current.copyWith(addressFirst: picked.first)) : null,
+                        ),
+                        const SizedBox(height: Insets.lg),
+                        MemoGoodsEditor(
+                          goods: _goods,
+                          words: memoL10n(context, draft),
+                          type: store?.shopProfile?.type,
+                          ink: prints.accentColor.isEmpty ? null : _color(prints.accentColor),
+                          enabled: canEdit,
+                          onChanged: (goods) => setState(() => _setGoods(goods)),
+                        ),
                       ]),
                       _card(context, l10n.memoPhones, [
                         Text(l10n.memoPhonesHelp, style: context.text.bodySmall),

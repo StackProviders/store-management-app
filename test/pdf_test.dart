@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_management_app/core/memo_goods.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/documents_pdf.dart';
 import 'package:store_management_app/core/pdf/invoice_pdf.dart';
@@ -118,6 +119,9 @@ void main() {
         ],
       });
       expect(settings.template, 'rod_cement_bill');
+      // A server, or settings saved, before these two.
+      expect(settings.addressFirst, isFalse);
+      expect(settings.goods, isEmpty);
       expect(settings.language, MemoLanguage.app);
       expect(InvoiceSettings.fromJson(const {}).template, classicTemplate);
       expect(InvoiceSettings.fromJson(const {'language': 'fr'}).language, MemoLanguage.app);
@@ -133,7 +137,10 @@ void main() {
         language: MemoLanguage.bn,
         phones: [InvoicePhone('01711', nagad: true)],
         facebook: 'shop',
+        addressFirst: true,
+        goods: [InvoiceGood('router', 'রাউটার'), InvoiceGood('from_a_newer_app', 'Drone')],
       );
+      expect(settings.toJson()['headFirst'], 'address');
       final again = InvoiceSettings.fromJson(settings.toJson());
       expect(again.template, 'warranty');
       expect(again.language, MemoLanguage.bn);
@@ -334,6 +341,43 @@ void main() {
       );
       expect(memo, isNotEmpty);
       expect(roll, isNotEmpty);
+    });
+
+    testWidgets("the heading's texts on their own lines and the goods in pictures, in every design (NEXT_TASKS ৫৪, ৫৫)", (tester) async {
+      for (final language in ['en', 'bn']) {
+        _useLanguage(language);
+        final bn = language == 'bn';
+        final invoice = bn ? _invoice(partyName: 'মোঃ করিম মিয়া', item: 'রাউটার TP-Link Archer C6') : _invoice();
+        for (final key in _templateKeys) {
+          final template = _template(key);
+          final plain = InvoiceSettings(
+            template: key,
+            proprietor: bn ? 'মোঃ আব্দুর রহমান' : 'Abdur Rahman',
+            tagline: bn ? 'এখানে রাউটার, অনু, মোবাইল, ল্যাপটপ\nও সব ধরনের ইলেকট্রনিক পণ্য পাওয়া যায়' : 'Routers, ONU, mobiles, laptops\nand all electronic goods',
+            storeAddress: bn ? 'কলেজ রোড, সাতমাথা, বগুড়া' : 'College Road, Satmatha, Bogura',
+            phones: const [InvoicePhone('01799-000333', whatsapp: true), InvoicePhone('01819-556677')],
+          );
+          final full = plain.copyWith(
+            goods: [
+              for (final icon in ['router', 'onu', 'mobile', 'laptop', 'tv', 'cctv', 'washing_machine', 'fan'])
+                InvoiceGood(icon, bn ? MemoGood.of(icon)!.bn : MemoGood.of(icon)!.en),
+            ],
+          );
+          Future<Uint8List> draw(InvoiceSettings settings, String name, {Map<String, Object?>? of}) =>
+              _build(tester, () => buildInvoicePdf(of ?? invoice, format: InvoiceFormat.a5, settings: settings, template: template), 'head_${key}_${name}_$language');
+          final pdf = await draw(full, 'goods');
+          expect(_pages(pdf), 1, reason: '$key $language');
+          final without = await draw(plain, 'plain');
+          expect(pdf.length, greaterThan(without.length + 2000), reason: '$key draws no pictures');
+          expect(_pages(await draw(full.copyWith(addressFirst: true), 'address_first')), 1);
+          // A picture from a newer app prints as its name.
+          expect(await draw(plain.copyWith(goods: const [InvoiceGood('from_a_newer_app', 'Drone')]), 'unknown'), isNotEmpty);
+          // A supplier's bill has no pictures.
+          final bill = {...invoice, 'type': 'purchase'};
+          final billPlain = await draw(plain, 'bill_plain', of: bill);
+          expect((await draw(full, 'bill', of: bill)).length, closeTo(billPlain.length, 60), reason: '$key draws pictures on a purchase');
+        }
+      }
     });
 
     testWidgets('the memo templates render on both sheets, in both languages (NEXT_TASKS ৬)', (tester) async {

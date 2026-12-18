@@ -16286,6 +16286,54 @@ abstract class AppLocalizations {
   /// **'e.g. TV, fridge, AC and all electric goods'**
   String get memoTaglineHint;
 
+  /// No description provided for @memoLineBreakHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter in these two boxes where the memo should start a new line.'**
+  String get memoLineBreakHelp;
+
+  /// No description provided for @memoHeadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Which goes on top'**
+  String get memoHeadFirst;
+
+  /// No description provided for @memoGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'What you sell, in pictures'**
+  String get memoGoods;
+
+  /// No description provided for @memoGoodsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Small pictures with names, printed in one row under your name and address, in the memo\'s own ink. Change a name, or drag by the arrows on the right to reorder. Not printed on a receipt printer.'**
+  String get memoGoodsHelp;
+
+  /// No description provided for @memoGoodsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose pictures'**
+  String get memoGoodsPick;
+
+  /// No description provided for @memoGoodsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String memoGoodsCount(String count, String max);
+
+  /// No description provided for @memoGoodsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can have up to {max}. Take one off to add another.'**
+  String memoGoodsFull(String max);
+
+  /// No description provided for @memoGoodsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No picture by that name'**
+  String get memoGoodsNone;
+
   /// No description provided for @memoPhones.
   ///
   /// In en, this message translates to:
@@ -17743,6 +17791,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the top of the memo is called, such as memo, bill or invoice.'**
   String get helpInvoiceDocumentName;
+
+  /// No description provided for @helpMemoHeadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether \"What the shop sells\" or the address prints first in the memo\'s heading. The memo above shows it at once.'**
+  String get helpMemoHeadFirst;
+
+  /// No description provided for @helpMemoGoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Prints small pictures of what you sell in the memo\'s heading, such as a router, a mobile or a fan, like a printed memo pad. Customers see at a glance what the shop has.'**
+  String get helpMemoGoods;
 
   /// No description provided for @helpMemoShowLogo.
   ///
