@@ -255,13 +255,17 @@ class _HomeGridState extends State<_HomeGrid> {
                     child: IconButton(
                       tooltip: l10n.remove,
                       onPressed: () => widget.onRemove(tile),
-                      padding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
+                      // In the corner, clear of the icon, with room around it
+                      // for a finger.
+                      padding: const EdgeInsets.all(5),
+                      alignment: AlignmentDirectional.topEnd,
+                      constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+                      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                       icon: Container(
-                        width: 22,
-                        height: 22,
+                        width: 20,
+                        height: 20,
                         decoration: BoxDecoration(shape: BoxShape.circle, color: context.colors.surfaceContainerHighest),
-                        child: Icon(AppIcons.close, size: 13, color: context.colors.onSurface),
+                        child: Icon(AppIcons.close, size: 12, color: context.colors.onSurface),
                       ),
                     ),
                   ),
