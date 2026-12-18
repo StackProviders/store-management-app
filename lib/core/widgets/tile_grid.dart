@@ -154,6 +154,10 @@ class LabelFit {
     return LabelFit(wrapped, lines: 2, minHeight: _height(wrapped, scaler, direction, 2));
   }
 
+  /// How high a name is, set like this.
+  double height(BuildContext context) =>
+      math.max(minHeight, _height(style, MediaQuery.textScalerOf(context), Directionality.of(context), lines));
+
   static TextStyle _scaled(TextStyle style, double factor) => style.copyWith(fontSize: (style.fontSize ?? 14) * factor);
 
   static double _width(String text, TextStyle style, TextScaler scaler, TextDirection direction) {
@@ -216,6 +220,10 @@ class MenuTile extends StatelessWidget {
 
   /// The card's padding either side of the name.
   static const sidePadding = 3.0;
+
+  /// How high a tile is whose name is set by [fit], for a grid that places
+  /// its tiles itself.
+  static double height(BuildContext context, LabelFit fit) => Insets.md * 2 + 40 + Insets.sm + fit.height(context);
 
   /// The names' size before [LabelFit] fits them.
   static TextStyle labelStyle(BuildContext context) =>

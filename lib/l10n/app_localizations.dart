@@ -17528,6 +17528,12 @@ abstract class AppLocalizations {
   /// **'Tell customers about sales, dues and dates by SMS'**
   String get featSms;
 
+  /// No description provided for @featLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ask for leave, you approve it'**
+  String get featLeaves;
+
   /// No description provided for @featMemoSettings.
   ///
   /// In en, this message translates to:
@@ -17795,20 +17801,32 @@ abstract class AppLocalizations {
   /// No description provided for @homeTilesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Drag by the handle on the right to move one. Changes this phone only.'**
+  /// **'Hold a button and drag it to its place. Nobody else\'s Home changes.'**
   String get homeTilesHelp;
+
+  /// No description provided for @homeTilesHelpMouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a button to its place. Nobody else\'s Home changes.'**
+  String get homeTilesHelpMouse;
+
+  /// No description provided for @homeTilesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on Home, room for {left} more'**
+  String homeTilesLeft(String count, String left);
+
+  /// No description provided for @homeTilesFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} is the most Home holds. Take one off to add another.'**
+  String homeTilesFull(String count);
 
   /// No description provided for @homeTilesReset.
   ///
   /// In en, this message translates to:
   /// **'Reset'**
   String get homeTilesReset;
-
-  /// No description provided for @homeTilesMore.
-  ///
-  /// In en, this message translates to:
-  /// **'More you can add'**
-  String get homeTilesMore;
 
   /// No description provided for @homeTilesMove.
   ///
