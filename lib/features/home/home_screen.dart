@@ -141,16 +141,13 @@ class _ShopHome extends ConsumerWidget {
       // "মেয়াদ শেষ হচ্ছে (n)" (plan step 5, ঠ২).
       const ExpiringCard(),
       const _WarrantyServiceCard(),
-      // On a computer the lists below sit in the same column and say it all.
+      // On a computer the lists below are on the same screen and say it all.
       if (store.can('items', 'read') && !_homeTwoColumns(context)) const _StockShortcuts(),
       // A new shop's first steps (plan step 6, ড২).
       SetupChecklistCard(store: store),
       // Every shop of the group, today: the main store's owner (plan step 5ক).
       const AllShopsHomeCard(),
     ];
-    // Who owes, what ran out, what runs low (NEXT_TASKS ৫৬): under the
-    // latest memos on a phone, under the right column's cards on a computer.
-    const lists = [DuesHomeCard(), StockListsHomeCard()];
     final columns = _homeTwoColumns(context);
     final memos = [
       if (today.hasError && today.value == null)
@@ -223,12 +220,19 @@ class _ShopHome extends ConsumerWidget {
                       const SizedBox(height: Insets.lg),
                       _ShopTiles(store: store),
                       ...memos,
+                      // Shared between the two columns, so that neither ends in
+                      // empty space beside the other (the owner's pick, ৫৬).
+                      const StockListsHomeCard(only: StockFilter.out),
                     ]),
                   ),
                   const SizedBox(width: Insets.xl),
                   Expanded(
                     flex: 2,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...cards, ...lists]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      ...cards,
+                      const DuesHomeCard(),
+                      const StockListsHomeCard(only: StockFilter.low),
+                    ]),
                   ),
                 ],
               )
@@ -237,7 +241,9 @@ class _ShopHome extends ConsumerWidget {
               _ShopTiles(store: store),
               ...cards,
               ...memos,
-              ...lists,
+              // Who owes, what ran out, what runs low (NEXT_TASKS ৫৬).
+              const DuesHomeCard(),
+              const StockListsHomeCard(),
             ],
           ],
         ),

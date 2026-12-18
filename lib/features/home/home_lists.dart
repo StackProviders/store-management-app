@@ -89,7 +89,10 @@ class _DueRow extends StatelessWidget {
 /// filter (with its "buy these" button). From the on-device catalog, the
 /// same active items the stock pills and the Items filters count.
 class StockListsHomeCard extends ConsumerWidget {
-  const StockListsHomeCard({super.key});
+  const StockListsHomeCard({super.key, this.only});
+
+  /// Just this one of the two lists: on a computer each has its own column.
+  final StockFilter? only;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,8 +100,8 @@ class StockListsHomeCard extends ConsumerWidget {
     final catalog = ref.watch(catalogProvider);
     if (!catalog.loaded) return const SizedBox.shrink();
     final active = catalog.items.where((item) => item.status == 'active');
-    final out = outOfStockFirst(active.where(StockFilter.out.matches));
-    final low = lowStockFirst(active.where(StockFilter.low.matches));
+    final out = only == StockFilter.low ? const <Item>[] : outOfStockFirst(active.where(StockFilter.out.matches));
+    final low = only == StockFilter.out ? const <Item>[] : lowStockFirst(active.where(StockFilter.low.matches));
     if (out.isEmpty && low.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (out.isNotEmpty) _StockList(filter: StockFilter.out, items: out, color: context.status.danger),

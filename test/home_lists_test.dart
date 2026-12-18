@@ -1,7 +1,7 @@
 // NEXT_TASKS ৫৬: Home lists who owes the shop, what ran out and what runs
-// low; on a phone under the latest memos, on a computer in the right column
-// that used to end in empty space. Driven through the app's real router, so
-// "See all" must land on the filtered list it promises.
+// low; on a phone under the latest memos, on a computer shared between the two
+// columns, so neither ends in empty space. Driven through the app's real
+// router, so "See all" must land on the filtered list it promises.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/core/widgets/filters.dart';
@@ -97,15 +97,22 @@ void main() {
     });
   });
 
-  testWidgets('on a computer the lists fill the right column, without the shortcuts', (tester) async {
+  testWidgets('on a computer the two columns share the lists, without the shortcuts', (tester) async {
     await pumpRoutedApp(tester, routes: routes(), size: const Size(1400, 2600));
 
     final dues = find.byType(DuesHomeCard);
     expect(find.text('Who owes you'), findsOneWidget);
-    expect(find.text('Low stock · 2'), findsOneWidget);
     expect(find.text('2 out of stock'), findsNothing);
-    // Right of the memos' column, not under it.
+    final memos = tester.getTopLeft(find.text('Latest memos'));
+    // Out of stock under the memos, on the left …
+    final out = tester.getTopLeft(find.text('Out of stock · 2'));
+    expect(out.dx, memos.dx);
+    expect(out.dy, greaterThan(memos.dy));
+    // … who owes and, under it, what runs low on the right.
     expect(tester.getTopLeft(dues).dx, greaterThan(tester.getTopRight(find.text('Latest memos')).dx));
+    final low = tester.getTopLeft(find.text('Low stock · 2'));
+    expect(low.dx, greaterThan(tester.getTopRight(find.text('Out of stock · 2')).dx));
+    expect(low.dy, greaterThan(tester.getBottomLeft(dues).dy));
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 }
