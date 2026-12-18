@@ -25,11 +25,22 @@ import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
+import 'package:store_management_app/core/installment_terms.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/pdf/invoice_pdf.dart' show InvoiceFormat;
+import 'package:store_management_app/core/phone_contacts.dart';
+import 'package:store_management_app/core/share/whatsapp.dart';
+import 'package:store_management_app/core/shop_types.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
+import 'package:store_management_app/core/widgets/common.dart' show statusLabel;
+import 'package:store_management_app/core/widgets/filters.dart' show DateRangeChip;
 import 'package:store_management_app/core/widgets/form_fields.dart';
+import 'package:store_management_app/core/widgets/premium.dart';
+import 'package:store_management_app/core/widgets/qty_stepper.dart';
 import 'package:store_management_app/features/auth/app_lock.dart';
+import 'package:store_management_app/features/sales/installments.dart' show installmentFrequencyLabel, installmentMonthsLabel;
+import 'package:store_management_app/features/sales/sale_detail_screen.dart' show invoiceFormatLabel;
 import 'package:store_management_app/l10n/l10n.dart';
 
 import '../screens/fixtures.dart';
@@ -151,14 +162,381 @@ const _cable = {
   'images': <String>[],
 };
 
+/// The services the add-item video makes: one with a set charge, one charged by the job.
+const _repair = {
+  'id': 'd22',
+  'name': 'টিভি মেরামত',
+  'type': 'service',
+  'status': 'active',
+  'salePrice': 300,
+  'stockManagement': false,
+  'images': <String>[],
+};
+const _labour = {
+  'id': 'd23',
+  'name': 'লেবার',
+  'type': 'service',
+  'status': 'active',
+  'salePrice': 0,
+  'stockManagement': false,
+  'images': <String>[],
+};
+const _fridge = {
+  'id': 'd24',
+  'name': 'Walton ফ্রিজ 252L',
+  'itemCode': '8901024',
+  'type': 'product',
+  'status': 'active',
+  'salePrice': 45000,
+  'purchasePrice': 38000,
+  'currentStock': 6,
+  'minStockAlert': 2,
+  'stockManagement': true,
+  'emiAllowed': true,
+  'unitId': 'u1',
+  'unit': _pcs,
+  'images': <String>[],
+};
+
+/// Rafiq's installment was taken in the installments video.
+var _kistiTaken = false;
+
+/// The installments video's SMS settings have the installment reminder.
+var _kistiSms = false;
+
+/// A running plan as `GET /modules/installments` lists it.
+Map<String, Object?> _kistiPlan(String id, String party, String memo, String frequency, double each, int count, int paidCount,
+    {double late = 0, double today = 0, double part = 0, required DateTime next}) {
+  final financed = each * count;
+  final paid = each * paidCount + part;
+  return {
+    'id': id,
+    'saleId': 's$id',
+    'invoiceNumber': memo,
+    'partyId': 'p$id',
+    'partyName': party,
+    'frequency': frequency,
+    'monthly': each,
+    'months': count,
+    'financed': financed,
+    'paid': paid,
+    'status': 'active',
+    'late': late,
+    'left': financed - paid,
+    'paidCount': paidCount,
+    'next': next.toIso8601String(),
+    'nextAmount': late > 0 ? each - part : each,
+    'dueToday': today,
+    'isLate': late > 0,
+  };
+}
+
+List<Map<String, Object?>> _kistiPlans() {
+  final now = DateTime.now();
+  final day = DateTime(now.year, now.month, now.day, 12);
+  return [
+    _kistiPlan('k4', 'Mitu Akter', 'INV-1021', 'monthly', 4000, 12, 3, late: 6500, part: 1500, next: day.subtract(const Duration(days: 38))),
+    _kistiPlan('k5', 'Jahid Hossain', 'INV-1029', 'every-15', 2000, 10, 4, late: 2000, next: day.subtract(const Duration(days: 3))),
+    if (_kistiTaken)
+      _kistiPlan('k2', 'Rafiq Hasan', 'INV-1032', 'monthly', 5834, 6, 3, next: day.add(const Duration(days: 30)))
+    else
+      _kistiPlan('k2', 'Rafiq Hasan', 'INV-1032', 'monthly', 5834, 6, 2, today: 5834, next: day),
+    _kistiPlan('k3', 'Sumon Ahmed', 'INV-1036', 'weekly', 1250, 24, 10, today: 1250, next: day),
+    _kistiPlan('k1', 'Nusrat Jahan', 'INV-A-125', 'monthly', 6417, 6, 0, next: day.add(const Duration(days: 31))),
+  ];
+}
+
+/// Mitu's card: three paid, the fourth part paid and late, the fifth late, the rest to come.
+List<Map<String, Object?>> _kistiRows() {
+  final now = DateTime.now();
+  DateTime month(int back) => DateTime(now.year, now.month - back, 10, 12);
+  return [
+    for (var no = 1; no <= 12; no++)
+      {
+        'no': no,
+        'date': month(5 - no).toIso8601String(),
+        'amount': 4000,
+        'paid': no <= 3 ? 4000 : (no == 4 ? 1500 : 0),
+        'paidOn': no <= 3 ? month(5 - no).subtract(Duration(days: no == 3 ? -2 : 1)).toIso8601String() : null,
+        'state': no <= 3 ? 'paid' : (no <= 5 ? 'late' : 'upcoming'),
+      },
+  ];
+}
+
+/// The memo video: its list, and Nusrat's memo (cancelled once the video cancels it).
+var _memoVideo = false;
+var _memoCancelled = false;
+
+List<Map<String, Object?>> _memoSales() {
+  final now = DateTime.now();
+  return [
+    for (final (i, number, party, partyId, hours, total, paid, status, items) in [
+      (1, 'INV-1052', 'Karim Traders', 'p1', 1, 24500, 24500, 'paid', 3),
+      (2, 'INV-1051', _bn.walkInCustomer, null, 2, 1300, 1300, 'paid', 2),
+      (3, 'INV-1050', 'Nusrat Jahan', 'p2', 3, 26000, 20000, 'partial', 3),
+      (4, 'INV-1049', 'Sumon Ahmed', 'p5', 5, 8900, 0, 'unpaid', 2),
+      (5, 'INV-1048', 'Rahman Mobile Center', 'p4x', 7, 62000, 62000, 'paid', 6),
+      (6, 'INV-1046', 'Dhaka Gadget House', 'p3', 26, 112000, 80000, 'partial', 9),
+      (7, 'INV-1045', 'Farhana Akter', 'p8', 29, 3200, 3200, 'paid', 1),
+    ])
+      {
+        'id': i == 3 ? 'sm1' : 'sm$i$i',
+        'invoiceNumber': number,
+        'invoiceDate': now.subtract(Duration(hours: hours)).toIso8601String(),
+        'createdAt': now.subtract(Duration(hours: hours)).toIso8601String(),
+        'partyName': party,
+        'partyId': partyId,
+        'total': total,
+        'receivedAmount': paid,
+        'dueAmount': total - paid,
+        'due': total - paid,
+        'paymentStatus': status,
+        'status': i == 3 && _memoCancelled ? 'cancelled' : 'completed',
+        'itemCount': items,
+        'paymentMethod': i.isEven ? 'bkash' : 'cash',
+      },
+    {
+      'id': 'smd',
+      'invoiceNumber': 'INV-1053',
+      'invoiceDate': now.subtract(const Duration(minutes: 20)).toIso8601String(),
+      'createdAt': now.subtract(const Duration(minutes: 20)).toIso8601String(),
+      'partyName': 'Mitu Akter',
+      'partyId': 'pk4',
+      'total': 5200,
+      'receivedAmount': 0,
+      'dueAmount': 5200,
+      'due': 5200,
+      'paymentStatus': 'unpaid',
+      'status': 'draft',
+      'itemCount': 1,
+    },
+  ];
+}
+
+/// `GET /sales` for the memo video: searched, and filtered as the server does.
+List<Map<String, Object?>> _memoList(RequestOptions o) {
+  final q = o.queryParameters;
+  final search = (q['search'] ?? '').toString().toLowerCase();
+  final status = q['status']?.toString();
+  return [
+    for (final row in byPayment(_memoSales(), o))
+      if ((search.isEmpty || '${row['invoiceNumber']} ${row['partyName']}'.toLowerCase().contains(search)) &&
+          (status == null || status.isEmpty ? row['status'] != 'draft' : row['status'] == status))
+        row,
+  ];
+}
+
+Map<String, Object?> _memoDetail() {
+  final made = DateTime.now().subtract(const Duration(hours: 3));
+  return {
+    'id': 'sm1',
+    'invoiceNumber': 'INV-1050',
+    'invoiceDate': made.toIso8601String(),
+    'createdAt': made.toIso8601String(),
+    'partyId': 'p2',
+    'partyName': 'Nusrat Jahan',
+    'customerPhone': '01819-556677',
+    'subtotal': 26650,
+    'discount': 650,
+    'total': 26000,
+    'receivedAmount': 20000,
+    'due': _memoCancelled ? 0 : 6000,
+    'status': _memoCancelled ? 'cancelled' : 'completed',
+    'paymentStatus': 'partial',
+    'paymentMethod': 'cash',
+    'profit': 2660,
+    'items': [
+      {'id': 'l1', 'itemId': 'd4', 'itemName': 'Redmi Note 13 (8/128)', 'quantity': 1, 'price': 24500, 'total': 24500, 'serialNo': '864213057712349', 'warrantyLabel': '১ বছর', 'unit': 'pcs'},
+      {'id': 'l2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'pcs'},
+      {'id': 'l3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'quantity': 2, 'price': 250, 'total': 500, 'unit': 'pcs'},
+    ],
+    'payments': [
+      {'id': 'pm1', 'amount': 5000, 'paymentAmount': 5000, 'paymentMethod': 'bkash', 'paymentDate': made.add(const Duration(hours: 2)).toIso8601String(), 'receiptNo': 'RCPT-298'},
+    ],
+    'history': [
+      {'action': 'created', 'userName': 'Rahim Uddin', 'at': made.toIso8601String()},
+      {
+        'action': 'edited',
+        'userName': 'Rahim Uddin',
+        'at': made.add(const Duration(minutes: 10)).toIso8601String(),
+        'changes': [
+          {'field': 'discount', 'from': 0, 'to': 650},
+        ],
+      },
+      if (_memoCancelled) {'action': 'cancelled', 'userName': 'Rahim Uddin', 'at': DateTime.now().toIso8601String(), 'reason': 'কাস্টমার মত বদলেছেন'},
+    ],
+    if (_memoCancelled) ...{'cancelRefund': 20000, 'cancelRefundMethod': 'cash'},
+  };
+}
+
+/// The sales-return video: the returns so far, Karim's memo to take back from, and the exchange once saved.
+var _returnVideo = false;
+var _returnSaved = false;
+
+List<Map<String, Object?>> _returnRows() {
+  final now = DateTime.now();
+  return [
+    if (_returnSaved)
+      {
+        'id': 'sr9',
+        'returnDate': now.toIso8601String(),
+        'totalRefundAmount': 5200,
+        'type': 'exchange',
+        'status': 'completed',
+        'sale': {'id': 'sm44', 'invoiceNumber': 'INV-1044', 'partyName': 'Karim Traders'},
+        'items': [<String, Object?>{}],
+      },
+    {
+      'id': 'sr2',
+      'returnDate': now.subtract(const Duration(days: 1)).toIso8601String(),
+      'totalRefundAmount': 1650,
+      'type': 'refund',
+      'status': 'completed',
+      'sale': {'id': 'sa1', 'invoiceNumber': 'INV-1041', 'partyName': 'Farhana Akter'},
+      'items': [<String, Object?>{}],
+    },
+    {
+      'id': 'sr1',
+      'returnDate': now.subtract(const Duration(days: 3)).toIso8601String(),
+      'totalRefundAmount': 500,
+      'type': 'refund',
+      'status': 'completed',
+      'sale': {'id': 'sa9', 'invoiceNumber': 'INV-1033', 'partyName': _bn.walkInCustomer},
+      'items': [<String, Object?>{}, <String, Object?>{}],
+    },
+  ];
+}
+
+Map<String, Object?> _returnable() => {
+      'id': 'sm44',
+      'invoiceNumber': 'INV-1044',
+      'saleDate': DateTime.now().subtract(const Duration(days: 2)).toIso8601String(),
+      'partyId': 'p1',
+      'partyName': 'Karim Traders',
+      'total': 9750,
+      'items': [
+        {'saleItemId': 'si1', 'itemId': 'd2', 'itemName': 'JBL Tune 510BT হেডফোন', 'price': 5200, 'soldQty': 1, 'returnableQty': 1, 'unit': 'pcs', 'serialNo': ''},
+        {'saleItemId': 'si2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'price': 1650, 'soldQty': 2, 'returnableQty': 2, 'unit': 'pcs', 'serialNo': ''},
+        {'saleItemId': 'si3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'price': 250, 'soldQty': 5, 'returnableQty': 3, 'unit': 'pcs', 'serialNo': ''},
+      ],
+    };
+
+Map<String, Object?> _returnDetail() {
+  final now = DateTime.now();
+  return {
+    'id': 'sr9',
+    'returnDate': now.toIso8601String(),
+    'type': 'exchange',
+    'refundMode': 'goods',
+    'status': 'completed',
+    'totalRefundAmount': 5200,
+    'exchangeDifference': 700,
+    'reason': 'হেডফোনের এক পাশে শব্দ নেই',
+    'sale': {'id': 'sm44', 'invoiceNumber': 'INV-1044', 'partyName': 'Karim Traders', 'partyId': 'p1'},
+    'items': [
+      {
+        'id': 'ri1',
+        'itemName': 'JBL Tune 510BT হেডফোন',
+        'quantity': 1,
+        'unitPrice': 5200,
+        'refundAmount': 5200,
+        'condition': 'defective',
+        'item': {'id': 'd2', 'name': 'JBL Tune 510BT হেডফোন'},
+      },
+    ],
+    'exchangeSale': {
+      'id': 'sx1',
+      'invoiceNumber': 'INV-1054',
+      'invoiceDate': now.toIso8601String(),
+      'kind': 'exchange',
+      'subtotal': 5900,
+      'discount': 0,
+      'total': 5900,
+      'receivedAmount': 700,
+      'paymentStatus': 'paid',
+      'paymentMethod': 'cash',
+      'items': [
+        {'id': 'x1', 'itemId': 'd10', 'itemName': 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 'quantity': 2, 'price': 2950, 'total': 5900, 'unit': 'pcs'},
+      ],
+    },
+  };
+}
+
+/// The repair's memos, as its page lists them (a service moves no stock).
+List<Map<String, Object?>> _repairMemos() => [
+      for (final (i, number, party, hours, amount) in [
+        (1, 'INV-A-131', 'Karim Traders', 2, 300),
+        (2, 'INV-A-128', 'Walk-in customer', 26, 350),
+        (3, 'INV-A-122', 'Nusrat Jahan', 50, 300),
+      ])
+        {
+          'id': 'm$i',
+          'type': 'sale',
+          'referenceId': 'sa$i',
+          'referenceNumber': number,
+          'partyName': party,
+          'createdAt': DateTime.now().subtract(Duration(hours: hours)).toIso8601String(),
+          'change': -1,
+          'amount': amount,
+        },
+    ];
+
+/// What the shop paid its suppliers (the payments list's "দিয়েছি").
+List<Map<String, Object?>> _paymentsOut() => [
+      for (final (i, id, name, amount, method) in [(1, 'p4', 'Smart Tech Distribution', 100000, 'bank_transfer'), (2, 'p6', 'Global Accessories Ltd', 30000, 'cash')])
+        {
+          'id': 'po$i',
+          'type': 'OUT',
+          'partyId': id,
+          'party': {'id': id, 'name': name},
+          'partyName': name,
+          'amount': amount,
+          'paymentMethod': method,
+          'receiptNo': 'PAY-${304 + i}',
+          'paymentDate': DateTime.now().subtract(Duration(days: i * 2)).toIso8601String(),
+        },
+    ];
+
+/// The purchase video's bill, at the top of the list once it is saved.
+var _purchaseSaved = false;
+Object _purchases(RequestOptions o) {
+  if (o.method == 'POST') {
+    _purchaseSaved = true;
+    return {'data': {'id': 'pu9', 'referenceNumber': 'ST-2041'}};
+  }
+  return page([
+    if (_purchaseSaved)
+      {
+        'id': 'pu9',
+        'referenceNumber': 'ST-2041',
+        'invoiceDate': DateTime.now().toIso8601String(),
+        'partyName': 'Smart Tech Distribution',
+        'total': 8000,
+        'paidAmount': 5000,
+        'due': 3000,
+        'paymentStatus': 'partial',
+        'status': 'received',
+        'itemCount': 2,
+      },
+    ...byPayment(purchases(), o),
+  ]);
+}
+
+/// Items one video adds to the demo shop's list (set at the start of its test).
+var _extraItems = <Map<String, Object?>>[];
+
 class _Catalog extends CatalogController {
   @override
   CatalogState build() => CatalogState(
-        items: _items().map(Item.fromJson).toList(),
+        items: [..._items(), ..._extraItems].map(Item.fromJson).toList(),
         units: [_pcs, _box, _set].map(Unit.fromJson).toList(),
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       );
+
+  /// The demo shop's list stays as it is (a sale syncs the catalog afterwards).
+  @override
+  Future<void> sync({bool full = false}) async {}
 }
 
 /// A phone shop: serials and warranty on, none of a pharmacy's or grocer's extras.
@@ -175,20 +553,174 @@ final _shop = StoreContext(
     'warranty': {'enabled': true},
   }),
   modules: const {'serial', 'warranty', 'dualUnit', 'variants', 'emi', 'barcodeLabel', 'quickSale', 'photoSearch'},
+  installmentSettings: const InstallmentSettings(kinds: {'daily': true, 'weekly': true, 'every-15': true, 'monthly': true}, months: [1, 3, 6, 12]),
+  // Chosen, so Home shows the shop's day rather than "what kind of shop?".
+  shopProfile: const ShopProfile(type: ShopTypeId.electronics),
 );
 
 Map<String, Object Function(RequestOptions)> _routes() => {
       ...routes(),
       '/items': (_) => page(_items()),
       '/items/count': (_) => {'data': {'count': 12}},
-      for (final item in [_earphone, _cable]) ...{
+      for (final item in [_earphone, _cable, _labour]) ...{
         '/items/${item['id']}': (_) => {'data': item},
         '/items/${item['id']}/transactions': (_) => {'data': <Object>[]},
       },
+      '/items/d22': (_) => {'data': _repair},
+      '/items/d22/transactions': (_) => {'data': _repairMemos()},
+      // Today, with the repairs and labour in it (Home's "সার্ভিস ৳…").
+      '/sales/summary': (_) => {
+            'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200, 'serviceAmount': 1250},
+          },
       '/units': (_) => {'data': [_pcs, _box, _set]},
+      // The supplier the purchase video buys from, with the new bill on its page.
+      '/parties/p4': (_) => {
+            'data': {'id': 'p4', 'name': 'Smart Tech Distribution', 'type': 'supplier', 'contactInfo': {'phone': '01555-123456', 'address': 'Patuatuli, Dhaka'}, 'balance': -89000},
+          },
+      '/parties/p4/transactions': (_) => {
+            'data': [
+              {'id': 'pu9', 'type': 'purchase', 'reference': 'ST-2041', 'date': DateTime.now().subtract(const Duration(minutes: 2)).toIso8601String(), 'amount': 8000, 'status': 'partial'},
+              {'id': 'pu1', 'type': 'purchase', 'reference': 'PUR-221', 'date': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(), 'amount': 186000, 'status': 'partial'},
+              {'id': 'pay2', 'type': 'payment', 'reference': 'PAY-305', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 100000},
+            ],
+          },
+      // Money in from customers, or out to suppliers, as the server splits them.
+      '/payments': (o) => page(o.queryParameters['type'] == 'OUT' ? _paymentsOut() : payments()),
+      '/payments/summary': (o) => {
+            'data': o.queryParameters['type'] == 'OUT' ? {'totalAmount': 130000, 'count': 2} : {'totalAmount': 111500, 'count': 4},
+          },
+      // Dhaka Gadget House's two unpaid memos (৳৩২,০০০ in all), for a payment to settle.
+      '/parties/p3/due-invoices': (_) => {
+            'data': [
+              {'id': 'sa7', 'invoiceNumber': 'INV-1047', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'total': 112000, 'receivedAmount': 92000, 'due': 20000},
+              {'id': 'sa12', 'invoiceNumber': 'INV-1051', 'date': DateTime.now().subtract(const Duration(hours: 5)).toIso8601String(), 'total': 12000, 'receivedAmount': 0, 'due': 12000},
+            ],
+          },
+      // A customer's returns and warranty claims (none for the demo customers);
+      // the sales-return video's own list, its memo and the exchange it saves.
+      '/sales-returns': (o) {
+        if (o.method == 'POST') {
+          _returnSaved = true;
+          return {'data': {'id': 'sr9', 'exchangeSaleId': 'sx1', 'exchangeDifference': 700}};
+        }
+        return page(_returnVideo ? _returnRows() : <Object>[]);
+      },
+      '/sales-returns/summary': (_) => {
+            'data': {'totalRefund': _returnSaved ? 7350 : 2150, 'totalCount': _returnSaved ? 3 : 2},
+          },
+      '/sales-returns/sr9': (_) => {'data': _returnDetail()},
+      '/sales/returnable/lookup': (_) => {'data': _returnable()},
+      '/warranty/claims': (_) => page(<Object>[]),
+      // Customers or suppliers, as the server splits them.
+      '/parties': (o) => page([
+            for (final p in parties())
+              if (o.queryParameters['type'] == null || p['type'] == o.queryParameters['type']) p,
+          ]),
+      '/purchases': _purchases,
+      '/purchases/pu9': (_) => {
+            'data': {
+              'id': 'pu9',
+              'referenceNumber': 'ST-2041',
+              'invoiceDate': DateTime.now().toIso8601String(),
+              'createdAt': DateTime.now().toIso8601String(),
+              'partyId': 'p4',
+              'partyName': 'Smart Tech Distribution',
+              'subtotal': 8000,
+              'discount': 0,
+              'total': 8000,
+              'paidAmount': 5000,
+              'paymentMethod': 'cash',
+              'due': 3000,
+              'status': 'received',
+              'paymentStatus': 'partial',
+              'itemCount': 2,
+              'items': [
+                {'id': 'l1', 'itemId': 'd20', 'itemName': 'Oraimo Earphone', 'quantity': 10, 'costPrice': 300, 'total': 3000, 'unit': _pcs},
+                {'id': 'l2', 'itemId': 'd21', 'itemName': 'Baseus Type-C ক্যাবল', 'quantity': 5, 'costPrice': 1000, 'total': 5000, 'unit': _box, 'secondaryUnit': _pcs, 'conversionRate': 10, 'useSecondaryUnit': false},
+              ],
+            },
+          },
+      '/purchases/summary': (_) => {
+            'data': _purchaseSaved
+                ? {'totalAmount': 398700, 'paidAmount': 211700, 'balance': 187000, 'totalCount': 5}
+                : {'totalAmount': 390700, 'paidAmount': 206700, 'balance': 184000, 'totalCount': 4},
+          },
+      // Installments: the running plans, Mitu's card on her memo, one taken.
+      '/items/d24': (_) => {'data': _fridge},
+      '/items/d24/transactions': (_) => {'data': <Object>[]},
+      '/modules/installments': (o) {
+        final plans = _kistiPlans();
+        final of = o.queryParameters['saleId'] ?? o.queryParameters['partyId'];
+        if (of == null) return {'data': {'count': plans.length, 'plans': plans}};
+        final mitu = {...plans.first, 'rows': _kistiRows()};
+        return {'data': {'count': 1, 'plans': of == 'sk4' || of == 'pk4' ? [mitu] : <Object>[]}};
+      },
+      '/modules/installments/k2/pay': (_) {
+        _kistiTaken = true;
+        return {'data': {'plan': _kistiPlans()[2]}};
+      },
+      '/sales/sk4': (_) => {
+            'data': {
+              'id': 'sk4',
+              'invoiceNumber': 'INV-1021',
+              'invoiceDate': DateTime(DateTime.now().year, DateTime.now().month - 5, 8, 15).toIso8601String(),
+              'partyId': 'pk4',
+              'partyName': 'Mitu Akter',
+              'customerPhone': '01712-334455',
+              'subtotal': 58000,
+              'discount': 0,
+              'total': 58000,
+              'receivedAmount': 23500,
+              'due': 34500,
+              'status': 'completed',
+              'paymentStatus': 'partial',
+              'paymentMethod': 'cash',
+              'items': [
+                {'id': 'l1', 'itemId': 'd25', 'itemName': 'Walton 43" Smart TV', 'quantity': 1, 'price': 52000, 'total': 52000, 'serialNo': 'WTV43A0091822', 'warrantyLabel': '১ বছর', 'unit': 'pcs'},
+                {'id': 'l2', 'itemId': 'charge', 'itemName': _bn.serviceChargeLine, 'quantity': 1, 'price': 6000, 'total': 6000, 'unit': 'pcs'},
+              ],
+            },
+          },
+      '/sms/settings': (_) => _kistiSms ? _kistiSmsSettings() : smsSettings(),
+      // A new sale is saved; the list itself is the screens' fixture.
+      '/sales': (o) => o.method == 'POST'
+          ? {'data': {'id': 'v1', 'invoiceNumber': 'INV-A-125'}}
+          : page(_memoVideo ? _memoList(o) : byPayment(sales(), o)),
+      '/sales/sm1': (_) => {'data': _memoDetail()},
+      '/sales/sm1/invoice': (_) => {'data': <String, Object?>{}},
+      '/sales/sm1/cancel': (_) {
+        _memoCancelled = true;
+        return {'data': _memoDetail()};
+      },
     };
 
-Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map<String, Object> prefs = const {}}) async {
+/// The fixture's SMS settings, with the installment reminder the server sends by itself.
+Map<String, Object> _kistiSmsSettings() {
+  final base = smsSettings();
+  final data = Map<String, Object?>.from(base['data']! as Map);
+  return {
+    'data': {
+      ...data,
+      'events': {...data['events']! as Map, 'installmentDue': true},
+      'templates': {
+        ...data['templates']! as Map,
+        'installmentDueEn': '{store}: your installment is {due}, due date {payDate}. Please pay it. Thank you.',
+        'installmentDueBn': '{store}: আপনার কিস্তি {due}, দেওয়ার তারিখ {payDate}। অনুগ্রহ করে দিয়ে দেবেন। ধন্যবাদ।',
+      },
+      'kinds': [...SmsSettings.smsKinds, 'installment_due'],
+      'placeholders': {
+        ...?(data['placeholders'] as Map?),
+        'installment_due': ['store', 'name', 'due', 'invoice', 'date', 'payDate', 'storePhone'],
+      },
+    },
+  };
+}
+
+/// The app's Bangla words, to find things by the text a screen shows.
+final _bn = lookupAppLocalizations(const Locale('bn'));
+
+/// [extra]: overrides one video needs (a phone with WhatsApp on it).
+Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map<String, Object> prefs = const {}, List<Object> extra = const []}) async {
   tester.view.devicePixelRatio = _ratio;
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.padding = const FakeViewPadding(top: 26 * _ratio, bottom: 18 * _ratio);
@@ -200,6 +732,7 @@ Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map
     ...await baseOverrides(_routes(), store: _shop, prefs: prefs),
     catalogProvider.overrideWith(_Catalog.new),
     appLockProvider.overrideWith(FakeUnlocked.new),
+    ...extra,
   ];
   late GoRouter router;
   await tester.pumpWidget(
@@ -255,7 +788,12 @@ Future<void> _shot(WidgetTester tester, GlobalKey key, String name, {double? hei
 
 /// Where in the shot [finder]'s first match is, or null when it finds nothing (marks.json shows what to fix).
 List<int>? _rect(WidgetTester tester, Finder finder) {
-  final found = finder.evaluate();
+  final List<Element> found;
+  try {
+    found = finder.evaluate().toList();
+  } on StateError {
+    return null; // a `.first` of nothing
+  }
   if (found.isEmpty) return null;
   final r = tester.getRect(find.byElementPredicate((e) => e == found.first));
   return [for (final v in [r.left, r.top, r.width, r.height]) (v * _ratio).round()];
@@ -265,6 +803,9 @@ final _marks = <String, Map<String, List<int>?>>{};
 
 /// The card a label sits on (the product page's price and stock tiles, a cart line).
 Finder _card(String text) => find.ancestor(of: find.text(text), matching: find.byType(Card));
+
+/// A cart line on New sale (swipe to remove, so it sits in a Dismissible).
+Finder _line(String text) => find.ancestor(of: find.text(text), matching: find.byType(Dismissible));
 
 /// The box of the dropdown labelled [label].
 Finder _dropdown(String label, {bool last = false}) {
@@ -300,18 +841,28 @@ void main() {
     await initializeDateFormatting('bn'); // Bangla dates, as the app loads them at startup
   });
   tearDownAll(() {
-    if (_out != null) File('$_out/marks.json').writeAsStringSync(const JsonEncoder.withIndent('  ').convert(_marks));
+    if (_out == null) return;
+    // Merged into what is there: one run makes one video's shots, and the others' marks stay.
+    final file = File('$_out/marks.json');
+    final all = file.existsSync() ? (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>) : <String, dynamic>{};
+    file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert({...all, ..._marks}));
   });
   final skip = _out == null ? 'set VIDEO_SHOTS to the folder to write to' : null;
 
   testWidgets('add item', skip: skip != null, (tester) async {
     final key = GlobalKey();
+    final fab = find.byKey(const ValueKey('fab'));
+    final segments = find.byType(SegmentedButton<String>);
     final router = await _pump(tester, key, '/items');
-    await _shot(tester, key, 'add-item/list', marks: {'fab': find.byType(FloatingActionButton)});
+    await _shot(tester, key, 'add-item/list', marks: {'fab': fab});
 
-    await tester.tap(find.text('পণ্য যোগ'));
+    // A product.
+    await tester.tap(fab);
     await settleApp(tester);
     await _shot(tester, key, 'add-item/form-empty', marks: {
+      'type': segments,
+      'product': find.descendant(of: segments, matching: find.text(_bn.product)),
+      'service': find.descendant(of: segments, matching: find.text(_bn.service)),
       'name': _field('নাম'),
       'price': _field('বিক্রির দাম'),
       'stock': _field('শুরুর স্টক'),
@@ -334,23 +885,161 @@ void main() {
     await settleApp(tester);
     tester.view.physicalSize = const Size(1080, 6000); // every field built, to fill them
     await settleApp(tester);
+    await _shot(tester, key, 'add-item/form-more-empty', height: 6000); // its parts are lifted before they are filled
     await _type(tester, 'পণ্যের কোড / বারকোড', '8901008');
     await _type(tester, 'কেনা দাম', '300');
     await _type(tester, 'স্টক কম সতর্কতা', '5');
     FocusManager.instance.primaryFocus?.unfocus();
     await settleApp(tester);
     await _shot(tester, key, 'add-item/form-more', height: 6000, marks: {
+      'more': find.text('আরও তথ্য'),
+      'photo': find.byType(PhotoPickerField),
       'code': _field('পণ্যের কোড'),
       'scan': find.descendant(of: _labelled('পণ্যের কোড'), matching: find.byType(IconButton)),
+      'pricing': find.text(_bn.pricing),
       'cost': _field('কেনা দাম'),
+      'units': find.text(_bn.units),
+      'stockSection': find.text(_bn.stock),
+      'trackStock': find.text(_bn.trackStock),
+      'serial': find.text(_bn.trackSerialNumbers),
       'alert': _field('স্টক কম সতর্কতা'),
-      'more': find.text('আরও তথ্য'),
+      'warranty': _dropdown(_bn.defaultWarranty),
+      'emi': find.text(_bn.itemEmiAllowed),
+      'category': find.text(_bn.category).last,
+      'options': find.textContaining('অপশন'),
+      'description': find.text(_bn.description).first,
+      'visibility': find.text(_bn.visibility),
       'save': find.text('পণ্য তৈরি করুন'),
     });
 
     router.go('/items/d20');
     await settleApp(tester);
     await _shot(tester, key, 'add-item/item-detail', height: 2400, marks: {'price': _card('বিক্রির দাম'), 'stock': _card('স্টকে আছে')});
+
+    // A service: the same button, "সার্ভিস" at the top.
+    router.go('/items');
+    await settleApp(tester);
+    await tester.tap(fab);
+    await settleApp(tester);
+    await tester.tap(find.descendant(of: segments, matching: find.text(_bn.service)));
+    await settleApp(tester);
+    final serviceMarks = {
+      'type': segments,
+      'service': find.descendant(of: segments, matching: find.text(_bn.service)),
+      'name': _field('নাম'),
+      'charge': _field(_bn.serviceCharge),
+      'help': find.text(_bn.serviceChargeHelp),
+      'save': find.text('পণ্য তৈরি করুন'),
+    };
+    await _shot(tester, key, 'add-item/service-empty', marks: serviceMarks);
+    await _type(tester, 'নাম', 'টিভি মেরামত');
+    await _type(tester, _bn.serviceCharge, '300');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/service-filled', marks: serviceMarks);
+
+    router.go('/items/d22');
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/service-detail', height: 2400, marks: {
+      'charge': _card(_bn.serviceCharge),
+      'history': find.text(_bn.serviceHistory),
+      'memo': find.text('INV-A-131', findRichText: true),
+    });
+
+    // Home: the day's sales, with the services in them.
+    router.go('/home');
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/home', marks: {'service': find.textContaining(RegExp('^${_bn.service} '))});
+  });
+
+  testWidgets('add item: two units', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    await _pump(tester, key, '/items/new');
+    await _type(tester, 'নাম', 'Baseus Type-C ক্যাবল');
+    await _type(tester, 'বিক্রির দাম', '1500');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _pick(tester, 'একক', 'u2'); // the box
+    await _shot(tester, key, 'add-item/units-0', marks: {'unit': _dropdown('একক'), 'second': find.text(_bn.addSecondUnit), 'price': _field('বিক্রির দাম')});
+    await tester.tap(find.text(_bn.addSecondUnit));
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/units-1', marks: {'second': _dropdown(_bn.secondaryUnit), 'unit': _dropdown('একক')});
+    await _pick(tester, _bn.secondaryUnit, 'u1'); // the piece
+    await _shot(tester, key, 'add-item/units-1b', marks: {'second': _dropdown(_bn.secondaryUnit), 'rate': _field('১ ')});
+    await _type(tester, '১ ', '10');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    final priceSwitch = find.byType(StockUnitSwitch).first;
+    final unitMarks = {
+      'second': _dropdown(_bn.secondaryUnit),
+      'rate': _field('১ '),
+      'price': _field('বিক্রির দাম'),
+      'priceSwitch': priceSwitch,
+      'priceHelp': find.textContaining('= '),
+    };
+    await _shot(tester, key, 'add-item/units-2', marks: unitMarks);
+    // The price per piece instead: the box shows ৳150, and "= প্রতি বক্স ৳১,৫০০" under it.
+    await tester.tap(find.descendant(of: priceSwitch, matching: find.text('পিস')));
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/units-3', marks: unitMarks);
+    await tester.tap(find.descendant(of: priceSwitch, matching: find.text('বক্স')));
+    await settleApp(tester);
+    // The opening stock in boxes, counted in pieces ("= ৫০ পিস" under it).
+    await _type(tester, 'শুরুর স্টক', '5');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/units-4', marks: {'opening': _field('শুরুর স্টক'), 'counted': find.textContaining('= ').last});
+
+    // The stock typed in boxes: its switch is in More details' stock part.
+    await tester.tap(find.text('আরও তথ্য'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 6000);
+    await settleApp(tester);
+    final stockSwitch = find.byType(StockUnitSwitch).last;
+    await _shot(tester, key, 'add-item/units-more', height: 6000, marks: {
+      'stockSwitch': stockSwitch,
+      'stockIn': find.text(_bn.enterStockIn),
+      'opening': _field('শুরুর স্টক'),
+      'unitsSection': find.text(_bn.units),
+    });
+    await tester.tap(find.descendant(of: stockSwitch, matching: find.text('বক্স')));
+    await settleApp(tester);
+    await _type(tester, 'শুরুর স্টক', '5');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/units-stock', height: 6000, marks: {
+      'stockSwitch': stockSwitch,
+      'opening': _field('শুরুর স্টক'),
+      'counted': find.textContaining('= ').last,
+    });
+  });
+
+  testWidgets('add item: a service on the bill', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    Map<String, Object?> line(Map<String, Object?> item, num price) =>
+        {'item': item, 'quantity': 1, 'unitPrice': price, 'useSecondaryUnit': false, 'serials': <String>[]};
+    final draft = {
+      'draft.pos.s1': jsonEncode({
+        'v': 1,
+        'party': null,
+        'walkIn': {'name': '', 'phone': '', 'address': ''},
+        'discount': 0,
+        'lines': [line(_earphone, 450), line(_repair, 300), line(_labour, 0)],
+      }),
+    };
+    await _pump(tester, key, '/pos', prefs: draft);
+    await tester.pump(const Duration(seconds: 6)); // the "cart brought back" note goes away
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/pos-services', marks: {
+      'repair': _line('টিভি মেরামত'),
+      'labour': _line('লেবার'),
+      'ask': find.text(_bn.typeServiceCharge),
+      'collect': find.text(_bn.collect),
+    });
+    // "টাকা নিন" first asks the charge the labour still lacks.
+    await tester.tap(find.text(_bn.collect));
+    await settleApp(tester);
+    await _shot(tester, key, 'add-item/pos-ask-charge', marks: {'field': find.byType(TextField).last});
   });
 
   testWidgets('units: box and piece', skip: skip != null, (tester) async {
@@ -402,5 +1091,901 @@ void main() {
     await tester.tap(find.widgetWithIcon(ActionChip, AppIcons.swap).first);
     await settleApp(tester);
     await _shot(tester, key, 'units/pos-piece', marks: {'line': _card('Baseus Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
+  });
+
+  testWidgets('new sale', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    // An Android phone with WhatsApp: the memo goes there straight from the sale.
+    await _pump(tester, key, '/home', extra: [whatsAppDirectSupportedProvider.overrideWithValue(true)]);
+    final fab = find.byKey(const ValueKey('fab'));
+    await _shot(tester, key, 'new-sale/home', marks: {'fab': fab, 'scanTile': find.text(_bn.qaScanSell)});
+
+    await tester.tap(fab);
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/empty', marks: {
+      'customer': find.text(_bn.walkInCustomer),
+      'details': find.byTooltip(_bn.walkInDetails),
+      'search': find.text('পণ্য খুঁজুন বা যোগ করুন'),
+      'photo': find.byTooltip(_bn.findByPhoto),
+      'scan': find.byTooltip('স্ক্যান'),
+      'extra': find.text(_bn.additionalItem),
+      'draft': find.text(_bn.saveDraft),
+      'collect': find.text('টাকা নিন'),
+    });
+    // A walk-in's name, phone and address, without saving a customer.
+    await tester.tap(find.byTooltip(_bn.walkInDetails));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/walkin', marks: {'name': _field(_bn.customerName)});
+    await tester.tap(find.byTooltip(_bn.walkInDetails));
+    await settleApp(tester);
+
+    /// Opens the item list from the search bar, types [text] and shoots it as `new-sale/<name>`.
+    Future<void> search(String text, String name, String row) async {
+      await tester.tap(find.text('পণ্য খুঁজুন বা যোগ করুন'));
+      await settleApp(tester);
+      await _shot(tester, key, 'new-sale/$name-open', marks: {'field': find.byType(TextField).last});
+      await tester.enterText(find.byType(TextField).last, text);
+      await settleApp(tester);
+      await _shot(tester, key, 'new-sale/$name', marks: {'field': find.byType(TextField).last, 'row': find.text(row).last});
+      await tester.tap(find.text(row).last);
+      await settleApp(tester);
+    }
+
+    await search('anker', 'pick-charger', 'Anker 33W Charger');
+    await _shot(tester, key, 'new-sale/cart-1', marks: {'line': _line('Anker 33W Charger')});
+
+    await search('গ্লাস', 'pick-glass', 'টেম্পারড গ্লাস');
+    final plus = find.descendant(of: _line('টেম্পারড গ্লাস'), matching: find.byIcon(AppIcons.add));
+    await _shot(tester, key, 'new-sale/cart-2', marks: {'line': _line('টেম্পারড গ্লাস'), 'plus': plus});
+    await tester.tap(plus.first);
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/cart-3', marks: {
+      'line': _line('টেম্পারড গ্লাস'),
+      'plus': plus,
+      'collect': find.text('টাকা নিন'),
+      'total': find.textContaining('মোট'),
+    });
+
+    // A line's price (and warranty) on a tap; swiped left it leaves the bill.
+    await tester.tap(find.text('Anker 33W Charger').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/line-edit', marks: {'price': find.byType(TextField).last});
+    await tester.tapAt(const Offset(200, 60)); // closes the sheet unchanged
+    await settleApp(tester);
+    final swipe = await tester.startGesture(tester.getCenter(_line('টেম্পারড গ্লাস')));
+    await swipe.moveBy(const Offset(-30, 0)); // past the touch slop: the drag starts
+    await tester.pump();
+    for (var i = 0; i < 6; i++) {
+      await swipe.moveBy(const Offset(-20, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await _shot(tester, key, 'new-sale/swipe', marks: {'line': _line('টেম্পারড গ্লাস')});
+    await swipe.moveBy(const Offset(150, 0));
+    await swipe.up();
+    await settleApp(tester);
+
+    // Something not in Items: a delivery charge, on this bill only.
+    await tester.tap(find.text(_bn.additionalItem));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/extra-sheet', marks: {'name': _field(_bn.name), 'help': find.text(_bn.additionalItemHelp)});
+    await _type(tester, _bn.name, 'ডেলিভারি চার্জ');
+    await _type(tester, 'বিক্রির দাম', '50');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/extra-filled', marks: {'save': find.text(_bn.saveToItems)});
+    await tester.tap(find.text(_bn.additionalItemAdd));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/cart-extra', marks: {'line': _line('ডেলিভারি চার্জ')});
+
+    // A discount off the whole bill, in taka or per cent.
+    final discountBox = find.descendant(of: find.ancestor(of: find.text(_bn.discount), matching: find.byType(Row)).first, matching: find.byType(TextField));
+    await tester.enterText(discountBox.first, '50');
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/cart-discount', marks: {'discount': discountBox.first, 'collect': find.text('টাকা নিন'), 'total': find.textContaining('মোট')});
+
+    await tester.tap(find.text('টাকা নিন'));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/checkout', marks: {
+      'received': _field('কত টাকা পেলেন'),
+      'complete': find.text('বিক্রি সম্পন্ন করুন'),
+    });
+    await _type(tester, 'কত টাকা পেলেন', '2500');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/checkout-change', marks: {
+      'received': _field('কত টাকা পেলেন'),
+      'change': find.textContaining('ফেরত'),
+      'complete': find.text('বিক্রি সম্পন্ন করুন'),
+    });
+
+    await tester.tap(find.text('বিক্রি সম্পন্ন করুন'));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/done', marks: {
+      'sms': find.text(_bn.smsTellCustomer),
+      'title': find.text(_bn.saleCompleted),
+      'send': find.text(_bn.sendOnWhatsApp),
+      'print': find.text(_bn.print),
+      'new': find.text(_bn.newSale).last,
+    });
+  });
+
+  testWidgets('new sale: on credit', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    await _pump(tester, key, '/pos');
+    // A known customer, picked from the list.
+    await tester.tap(find.text(_bn.walkInCustomer));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/credit-pick', marks: {'row': find.text('Nusrat Jahan').last});
+    await tester.tap(find.text('Nusrat Jahan').last);
+    await settleApp(tester);
+    await tester.tap(find.text('পণ্য খুঁজুন বা যোগ করুন'));
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).last, 'anker');
+    await settleApp(tester);
+    await tester.tap(find.text('Anker 33W Charger').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/credit-cart', marks: {'customer': find.text('Nusrat Jahan'), 'collect': find.text('টাকা নিন')});
+    await tester.tap(find.text('টাকা নিন'));
+    await settleApp(tester);
+    await _type(tester, 'কত টাকা পেলেন', '1000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 3200); // the whole sheet, its due date and SMS too
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/credit-checkout', height: 3200, marks: {
+      'received': _field('কত টাকা পেলেন'),
+      'due': find.textContaining('বাকি থাকবে'),
+      'date': find.text(_bn.salePaymentDate),
+      'sms': find.text(_bn.smsTellCustomer),
+      'complete': find.text('বিক্রি সম্পন্ন করুন'),
+    });
+    // The day they promised to pay, and the SMS.
+    await tester.tap(find.text(_bn.salePaymentDate));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/credit-date', height: 3200, marks: {'date': find.text(_bn.salePaymentDate), 'promised': find.textContaining(_bn.salePromisedToPay)});
+    await tester.tap(find.text(_bn.smsTellCustomer));
+    await settleApp(tester);
+    await _shot(tester, key, 'new-sale/credit-sms', height: 3200, marks: {'sms': find.text(_bn.smsTellCustomer), 'complete': find.text('বিক্রি সম্পন্ন করুন')});
+  });
+
+  testWidgets('purchase', skip: skip != null, (tester) async {
+    _extraItems = [_earphone, _cable];
+    addTearDown(() {
+      _extraItems = [];
+      _purchaseSaved = false;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/home');
+    final tile = find.text(_bn.qaNewPurchase).first;
+    await _shot(tester, key, 'purchase/home', marks: {'tile': tile});
+
+    // Home's tile opens the purchases, with their totals; its button opens a new one.
+    await tester.tap(tile);
+    await settleApp(tester);
+    final fab = find.text(_bn.qaNewPurchase).last;
+    await _shot(tester, key, 'purchase/list-before', marks: {'summary': find.text(_bn.purchase).first, 'fab': fab});
+    await tester.tap(fab);
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/empty', marks: {
+      'supplier': find.text(_bn.chooseSupplier),
+      'bill': find.text(_bn.addBillNo),
+      'search': find.text(_bn.searchOrAddItem),
+      'add': find.text(_bn.addPurchaseItem),
+      'receive': find.text(_bn.receiveStock),
+      'draft': find.text(_bn.saveDraft),
+    });
+
+    // The supplier: optional, but then the app keeps what is owed.
+    await tester.tap(find.text(_bn.chooseSupplier));
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/supplier-pick', marks: {'row': find.text('Smart Tech Distribution').last});
+    await tester.tap(find.text('Smart Tech Distribution').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/supplier', marks: {'supplier': find.text('Smart Tech Distribution'), 'bill': find.text(_bn.addBillNo)});
+
+    await tester.tap(find.text(_bn.addBillNo));
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/bill-open', marks: {'ref': _field(_bn.billReferenceNo), 'date': find.text(_bn.date)});
+    await _type(tester, _bn.billReferenceNo, 'ST-2041');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/bill', marks: {'ref': _field(_bn.billReferenceNo)});
+
+    /// Opens the item list, types [text], picks [row] and sets its quantity to [qty].
+    Future<void> buy(String text, String row, String qty, String name) async {
+      await tester.tap(find.text(_bn.searchOrAddItem).first);
+      await settleApp(tester);
+      await _shot(tester, key, 'purchase/$name-open', marks: {'field': find.byType(TextField).last});
+      await tester.enterText(find.byType(TextField).last, text);
+      await settleApp(tester);
+      await _shot(tester, key, 'purchase/$name-found', marks: {'field': find.byType(TextField).last, 'row': find.text(row).last});
+      await tester.tap(find.text(row).last);
+      await settleApp(tester);
+      final card = find.ancestor(of: find.text(row), matching: find.byType(AppCard));
+      final count = find.descendant(of: card, matching: find.byType(QtyStepper));
+      await _shot(tester, key, 'purchase/$name-line', marks: {'line': card, 'qty': count, 'unit': find.descendant(of: card, matching: find.byType(ActionChip))});
+      await tester.tap(find.descendant(of: count, matching: find.byType(InkWell)).first);
+      await settleApp(tester);
+      await _shot(tester, key, 'purchase/$name-qty', marks: {'field': find.byType(TextField).last, 'ok': find.text(_bn.ok)});
+      await tester.enterText(find.byType(TextField).last, qty);
+      await tester.tap(find.text(_bn.ok));
+      await settleApp(tester);
+      await _shot(tester, key, 'purchase/$name-done', marks: {
+        'line': card,
+        'qty': count,
+        'unit': find.descendant(of: card, matching: find.byType(ActionChip)),
+        'receive': find.text(_bn.receiveStock),
+        'discount': find.text(_bn.discountAndNotes),
+      });
+    }
+
+    await buy('oraimo', 'Oraimo Earphone', '10', 'earphone');
+    // Its cost: tap the line.
+    await tester.tap(find.textContaining('/ পিস').first);
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/cost-sheet', marks: {'field': find.byType(TextField).last, 'done': find.text(_bn.done)});
+    await tester.tap(find.text(_bn.done));
+    await settleApp(tester);
+
+    await buy('baseus', 'Baseus Type-C ক্যাবল', '5', 'cable');
+
+    // Receive the stock, pay part of it.
+    await tester.tap(find.text(_bn.receiveStock).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/pay', marks: {
+      'paid': _field(_bn.paidNow),
+      'full': find.text(_bn.paidInFull),
+      'unpaid': find.text(_bn.statusUnpaid),
+      'receive': find.text(_bn.receiveStock).last,
+    });
+    await _type(tester, _bn.paidNow, '5000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/pay-due', marks: {
+      'paid': _field(_bn.paidNow),
+      'owed': find.textContaining('পাওনা থাকবে'),
+      'receive': find.text(_bn.receiveStock).last,
+    });
+    await tester.tap(find.text(_bn.receiveStock).last);
+    await settleApp(tester);
+    // Back on the list: the new bill on top, "কেনা সেভ হয়েছে" under it; then the same list once that has gone.
+    await _shot(tester, key, 'purchase/saved', marks: {'note': find.text(_bn.purchaseSaved), 'first': find.text('Smart Tech Distribution').first});
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/list', marks: {'first': find.text('Smart Tech Distribution').first});
+
+    router.go('/purchases/pu9');
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/detail', marks: {'menu': find.byType(PopupMenuButton<String>)});
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/detail-menu', marks: {'return': find.text(_bn.returnItems)});
+
+    router.go('/parties/p4');
+    await settleApp(tester);
+    await _shot(tester, key, 'purchase/supplier-page', marks: {'bill': find.text('ST-2041', findRichText: true)});
+  });
+
+  testWidgets('parties', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    // An Android phone: the phone box offers its contacts.
+    final router = await _pump(tester, key, '/parties', extra: [phoneContactsSupportedProvider.overrideWithValue(true)]);
+    final fab = find.byKey(const ValueKey('fab'));
+    final nusrat = find.text('Nusrat Jahan');
+    await _shot(tester, key, 'parties/list', marks: {
+      'customers': find.text(_bn.customers).first,
+      'suppliers': find.text(_bn.suppliers).first,
+      'due': find.textContaining('${_bn.partyFilterToCollect} ·'),
+      'advance': find.textContaining('${_bn.partyFilterAdvance} ·'),
+      'settled': find.textContaining('${_bn.settled} ·'),
+      'sort': find.byTooltip(_bn.sortBy),
+      'row': nusrat,
+      'fab': fab,
+    });
+    // Who owes: one filter, its total on top.
+    await tester.tap(find.textContaining('${_bn.partyFilterToCollect} ·'));
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/due', marks: {'total': find.text(_bn.partyTotalToCollect), 'row': nusrat});
+    await tester.tap(find.textContaining('${_bn.all} ·'));
+    await settleApp(tester);
+    await tester.tap(find.byTooltip(_bn.sortBy));
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/sort', marks: {'biggest': find.text(_bn.partySortBalance)});
+    await tester.tap(find.text(_bn.partySortBalance));
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/sorted', marks: {'row': nusrat});
+
+    /// A row swiped part of the way ([dx] < 0: to collect, > 0: to call), shot, then let go back.
+    Future<void> swipe(double dx, String name) async {
+      final row = find.ancestor(of: nusrat, matching: find.byType(Dismissible));
+      final g = await tester.startGesture(tester.getCenter(row));
+      await g.moveBy(Offset(dx.sign * 30, 0));
+      await tester.pump();
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(Offset(dx / 6, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await _shot(tester, key, 'parties/$name', marks: {'row': row});
+      await g.moveBy(Offset(-dx - dx.sign * 30, 0));
+      await g.up();
+      await settleApp(tester);
+    }
+
+    await swipe(-130, 'swipe-collect');
+    await swipe(130, 'swipe-call');
+    await tester.longPress(nusrat);
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/menu', marks: {'sms': find.text(_bn.smsSendButton)});
+    await tester.tapAt(const Offset(200, 80));
+    await settleApp(tester);
+
+    await tester.tap(find.text(_bn.suppliers).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/suppliers', marks: {'row': find.text('Smart Tech Distribution')});
+    await tester.tap(find.text(_bn.customers).first);
+    await settleApp(tester);
+
+    // A new customer: name and phone, the contacts; an old due as the opening balance.
+    await tester.tap(fab);
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/new', marks: {
+      'name': _field(_bn.name),
+      'phone': _field(_bn.phone),
+      'contacts': find.byTooltip(_bn.contactsTitle),
+      'more': find.text(_bn.itemMoreInfo),
+    });
+    await _type(tester, _bn.name, 'Rafiq Hasan');
+    await _type(tester, _bn.phone, '01712-345678');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/new-typed', marks: {'more': find.text(_bn.itemMoreInfo)});
+    await tester.tap(find.text(_bn.itemMoreInfo));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 3600);
+    await settleApp(tester);
+    final opening = find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == _bn.openingBalance);
+    await tester.enterText(opening, '1500');
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'parties/new-filled', height: 3600, marks: {
+      'name': _field(_bn.name),
+      'phone': _field(_bn.phone),
+      'opening': opening,
+      'help': find.text(_bn.customerBalanceHelp),
+      'save': find.text(_bn.addParty),
+    });
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    router.go('/parties/p3');
+    await settleApp(tester);
+    // Tall: the reminder card, then the whole history under it.
+    await _shot(tester, key, 'parties/detail', height: 4400, marks: {
+      'reminder': find.text(_bn.smsSendButton),
+      'firstRow': find.textContaining('INV-1047', findRichText: true),
+      'balance': find.text(_bn.youWillCollect),
+      'call': find.text(_bn.call),
+      'whatsapp': find.text(_bn.whatsapp),
+      'share': find.byTooltip(_bn.shareStatement),
+      'activity': find.text(_bn.activity),
+      'collect': find.text(_bn.collectPayment),
+    });
+  });
+
+  testWidgets('payments', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more');
+    await _shot(tester, key, 'payments/more', marks: {'payments': find.text(_bn.payments).first, 'sms': find.text(_bn.smsSettingsTitle).first});
+    router.go('/payments');
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/list', marks: {'in': find.text(_bn.received).first, 'out': find.text(_bn.paidOut).first, 'add': find.text(_bn.qaPaymentIn).last});
+    await tester.tap(find.text(_bn.paidOut).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/out', marks: {'add': find.text(_bn.qaPaymentOut).last});
+
+    router.go('/payments/new?type=IN');
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/new', marks: {'party': find.text(_bn.chooseCustomer)});
+    await tester.tap(find.text(_bn.chooseCustomer));
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/pick', marks: {'row': find.text('Dhaka Gadget House').last});
+    await tester.tap(find.text('Dhaka Gadget House').last);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 4200); // the whole form: memos, method, SMS
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/party', height: 4200, marks: {
+      'amount': _field(_bn.amount),
+      'memos': find.text(_bn.payForSales),
+      'all': find.textContaining(_bn.payAllDue('').trim()),
+      'first': find.textContaining('INV-1047', findRichText: true),
+    });
+    // A typed amount, then "স্বয়ংক্রিয়": the oldest memo first.
+    await _type(tester, _bn.amount, '25000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/amount', height: 4200, marks: {'amount': _field(_bn.amount), 'auto': find.text(_bn.auto)});
+    await tester.tap(find.text(_bn.auto));
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/auto', height: 4200, marks: {
+      'summary': find.textContaining('মেমোতে'),
+      'first': find.textContaining('INV-1047', findRichText: true),
+      'second': find.textContaining('INV-1051', findRichText: true),
+    });
+    // Everything owed in one tap; more than that stays as an advance.
+    await tester.tap(find.textContaining(_bn.payAllDue('').trim()));
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/all', height: 4200, marks: {'amount': _field(_bn.amount), 'all': find.textContaining(_bn.payAllDue('').trim())});
+    await _type(tester, _bn.amount, '35000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/advance', height: 4200, marks: {'advance': find.textContaining('অগ্রিম থাকবে')});
+    await tester.tap(find.textContaining(_bn.payAllDue('').trim()));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.methodBkash).first);
+    await settleApp(tester);
+    final trx = _field(_bn.transactionIdFor(_bn.methodBkash));
+    await tester.enterText(trx.first, 'BK7X2Q91');
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/bkash', height: 4200, marks: {'bkash': find.text(_bn.methodBkash).first, 'trx': trx, 'sms': find.text(_bn.smsTellCustomer)});
+    await tester.tap(find.text(_bn.smsTellCustomer));
+    await settleApp(tester);
+    await _shot(tester, key, 'payments/sms-on', height: 4200, marks: {'sms': find.text(_bn.smsTellCustomer), 'save': find.text(_bn.savePayment)});
+  });
+
+  testWidgets('sms', skip: skip != null, (tester) async {
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/sms-settings');
+    tester.view.physicalSize = const Size(1080, 4800);
+    await settleApp(tester);
+    await _shot(tester, key, 'sms/settings', height: 4800, marks: {
+      'master': find.text(_bn.smsEnabledLabel),
+      'reminder': find.text(_bn.smsEventDueReminder),
+      'saleDue': find.text(_bn.smsEventSaleDue),
+      'paid': find.text(_bn.smsEventSalePaid),
+      'payment': find.text(_bn.smsEventPayment),
+      'today': find.text(_bn.smsEventDueToday),
+      'language': find.text(_bn.smsDefaultLanguage),
+      'wording': find.text(_bn.smsEditWording).first,
+    });
+    await tester.tap(find.byTooltip(_bn.smsEditWording).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'sms/wording', height: 4800, marks: {'example': find.text(_bn.smsExampleLabel).first, 'message': find.text(_bn.smsMessageLabel).first});
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    router.go('/parties/p3');
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.smsSendButton).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'sms/send', marks: {'to': find.textContaining(_bn.smsTo('').trim()), 'send': find.text(_bn.smsSendButton).last});
+  });
+
+  testWidgets('memo', skip: skip != null, (tester) async {
+    _memoVideo = true;
+    addTearDown(() {
+      _memoVideo = false;
+      _memoCancelled = false;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/home');
+    await _shot(tester, key, 'memo/home', marks: {'tab': find.text(_bn.sales).last});
+    await tester.tap(find.text(_bn.sales).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/list', marks: {
+      'search': find.byType(TextField).first,
+      'range': find.byType(DateRangeChip),
+      'payment': find.text(_bn.payment).first,
+      'status': find.text(_bn.status).first,
+      'summary': find.text(_bn.totalSales),
+      'nusrat': find.text('Nusrat Jahan'),
+      'returns': find.byTooltip(_bn.salesReturns),
+      'warranty': find.byTooltip(_bn.warrantyChecker),
+    });
+
+    // Search, by memo, customer, item or serial.
+    await tester.tap(find.byType(TextField).first);
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).first, 'nusrat');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/search', marks: {'search': find.byType(TextField).first, 'nusrat': find.text('Nusrat Jahan')});
+    await tester.enterText(find.byType(TextField).first, '');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+
+    // The period, the payment, the drafts.
+    await tester.tap(find.byType(DateRangeChip));
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/range', marks: {'today': find.text(_bn.today).last});
+    Navigator.of(tester.element(find.text(_bn.today).last)).pop();
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.payment).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/payment', marks: {'due': find.text(statusLabel('due')).last, 'unpaid': find.text(statusLabel('unpaid')).last});
+    await tester.tap(find.text(statusLabel('due')).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/due', marks: {'payment': find.text(statusLabel('due')).first, 'nusrat': find.text('Nusrat Jahan')});
+    await tester.tap(find.text(statusLabel('due')).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/payment-again', marks: {'any': find.text(_bn.any).last});
+    await tester.tap(find.text(_bn.any).last);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.status).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/status', marks: {'draft': find.text(statusLabel('draft')).last});
+    await tester.tap(find.text(statusLabel('draft')).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/drafts', marks: {'mitu': find.text('Mitu Akter')});
+    await tester.tap(find.text(statusLabel('draft')).first);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.any).last);
+    await settleApp(tester);
+
+    // A long press: the quick actions.
+    await tester.longPress(find.text('Nusrat Jahan'));
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/hold', marks: {
+      'share': find.text(_bn.shareInvoice),
+      'collect': find.text(_bn.collectAmount(formatMoney(6000))),
+      'edit': find.text(_bn.edit).last,
+      'cancel': find.text(_bn.cancelSale).last,
+    });
+    Navigator.of(tester.element(find.text(_bn.shareInvoice))).pop();
+    await settleApp(tester);
+
+    // The memo.
+    await tester.tap(find.text('Nusrat Jahan'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 4400);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/detail', height: 4400, marks: {
+      'print': find.byTooltip(_bn.print),
+      'menu': find.byType(PopupMenuButton<String>),
+      'phone': find.text('Redmi Note 13 (8/128)'),
+      'serial': find.textContaining('864213057712349'),
+      'profit': find.text(_bn.profit),
+      'payments': find.text(_bn.paymentHistory),
+      'history': find.text(_bn.memoHistory),
+      'share': find.text(_bn.share),
+      'collect': find.text(_bn.collectAmount(formatMoney(6000))),
+    });
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.tap(find.byTooltip(_bn.print));
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/paper', marks: {'a4': find.text(invoiceFormatLabel(_bn, InvoiceFormat.a4)).last, 'roll': find.text(invoiceFormatLabel(_bn, InvoiceFormat.roll80)).last});
+    Navigator.of(tester.element(find.text(invoiceFormatLabel(_bn, InvoiceFormat.a4)).last)).pop();
+    await settleApp(tester);
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/menu', marks: {
+      'edit': find.text(_bn.edit).last,
+      'return': find.text(_bn.returnItems),
+      'claim': find.text(_bn.startClaimForLine),
+      'call': find.text(_bn.callCustomer),
+      'cancel': find.text(_bn.cancelSale).last,
+    });
+    await tester.tap(find.text(_bn.edit).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/edit', marks: {'save': find.textContaining(_bn.save).last});
+    router.pop();
+    await settleApp(tester);
+
+    // Cancelling: the memo stays, marked.
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.cancelSale).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/cancel', marks: {
+      'refunded': find.text(_bn.cancelRefundedYes),
+      'advance': find.text(_bn.cancelRefundedNo),
+      'reason': _field(_bn.cancelReasonOptional),
+      'keep': find.text(_bn.keepSale),
+      'confirm': find.text(_bn.cancelSale).last,
+    });
+    await tester.tap(find.text(_bn.cancelRefundedYes));
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/cancel-yes', marks: {'refunded': find.text(_bn.cancelRefundedYes), 'confirm': find.text(_bn.cancelSale).last});
+    await tester.tap(find.text(_bn.cancelSale).last);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 4400);
+    await settleApp(tester);
+    await _shot(tester, key, 'memo/cancelled', height: 4400, marks: {'history': find.text(_bn.memoHistory), 'chip': find.text(statusLabel('cancelled')).first});
+  });
+
+  testWidgets('sales return', skip: skip != null, (tester) async {
+    _returnVideo = true;
+    addTearDown(() {
+      _returnVideo = false;
+      _returnSaved = false;
+    });
+    final key = GlobalKey();
+    await _pump(tester, key, '/sales');
+    await _shot(tester, key, 'return/sales', marks: {'returns': find.byTooltip(_bn.salesReturns)});
+    await tester.tap(find.byTooltip(_bn.salesReturns));
+    await settleApp(tester);
+    await _shot(tester, key, 'return/list', marks: {
+      'summary': find.text(_bn.refunded),
+      'farhana': find.text('Farhana Akter'),
+      'new': find.text(_bn.newReturn).last,
+      'search': find.byType(TextField).first,
+    });
+    await tester.tap(find.text(_bn.newReturn).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/new', marks: {'field': find.byType(TextField).first, 'scan': find.byTooltip(_bn.scan).first, 'find': find.byTooltip(_bn.find)});
+    await tester.enterText(find.byType(TextField).first, 'INV-1044');
+    await settleApp(tester);
+    await tester.tap(find.byTooltip(_bn.find));
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    const tall = 3400.0;
+    Map<String, Finder> form() => {
+          'parent': find.text('Karim Traders'),
+          'refundChip': find.text(_bn.refundOnly).first,
+          'exchangeChip': find.text(_bn.exchangeInstead).first,
+          'jbl': find.text('JBL Tune 510BT হেডফোন'),
+          'charger': find.text('Anker 33W Charger'),
+          'glass': find.text('টেম্পারড গ্লাস'),
+          'canGlass': find.textContaining('৫টির'),
+          'cash': find.text(_bn.refundInCash),
+          'credit': find.text(_bn.refundAsCredit),
+          'condition': find.text(statusLabel('resellable')),
+          'defective': find.text(statusLabel('defective')),
+          'reason': _field(_bn.reasonOptional),
+          'add': find.text(_bn.addExchangeItem),
+          'pays': find.textContaining(_bn.customerPays),
+          'save': find.text(_bn.recordReturn),
+          'saveExchange': find.text(_bn.recordExchange),
+        };
+    tester.view.physicalSize = const Size(1080, tall);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/found', height: tall, marks: form());
+    await tester.tap(find.byIcon(AppIcons.add).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/one', height: tall, marks: form());
+    await tester.tap(find.text(statusLabel('defective')));
+    await settleApp(tester);
+    await _shot(tester, key, 'return/defective', height: tall, marks: form());
+    await tester.tap(find.text(_bn.refundInCash));
+    await settleApp(tester);
+    await _shot(tester, key, 'return/cash', height: tall, marks: form());
+
+    // Something else instead.
+    await tester.tap(find.text(_bn.exchangeInstead).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/exchange', height: tall, marks: form());
+    await tester.tap(find.text(_bn.addExchangeItem));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).last, 'xiaomi');
+    await settleApp(tester);
+    await _shot(tester, key, 'return/pick', marks: {'row': find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক').last});
+    await tester.tap(find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক').last);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, tall);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/added', height: tall, marks: {...form(), 'power': find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক')});
+    await tester.tap(find.byIcon(AppIcons.add).last);
+    await settleApp(tester);
+    await tester.enterText(_field(_bn.reasonOptional).first, 'হেডফোনের এক পাশে শব্দ নেই');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'return/two', height: tall, marks: {...form(), 'power': find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক'), 'collected': _field(_bn.collectedNow)});
+    await tester.tap(find.text(_bn.recordExchange));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pump(const Duration(milliseconds: 300));
+    await _shot(tester, key, 'return/saved', marks: {'toast': find.text(_bn.exchangeRecorded), 'karim': find.text('Karim Traders').first});
+    await settleApp(tester);
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'return/list-after', marks: {'karim': find.text('Karim Traders').first, 'summary': find.text(_bn.refunded)});
+
+    // The return itself: what came back, what went out instead.
+    await tester.tap(find.text('Karim Traders').first);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 3400);
+    await settleApp(tester);
+    await _shot(tester, key, 'return/detail', height: 3400, marks: {
+      'slip': find.byTooltip(_bn.exchangeSlip),
+      'delete': find.byTooltip(_bn.delete),
+      'reason': find.textContaining('হেডফোনের'),
+      'power': find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক'),
+    });
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.tap(find.byTooltip(_bn.delete));
+    await settleApp(tester);
+    await _shot(tester, key, 'return/delete', marks: {'body': find.text(_bn.deleteReturnBody), 'confirm': find.text(_bn.delete).last});
+    Navigator.of(tester.element(find.text(_bn.deleteReturnBody))).pop();
+    await settleApp(tester);
+  });
+
+  testWidgets('kisti', skip: skip != null, (tester) async {
+    _extraItems = [_fridge];
+    addTearDown(() {
+      _extraItems = [];
+      _kistiTaken = false;
+      _kistiSms = false;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/items/d24/edit');
+    final emi = find.text(_bn.itemEmiAllowed);
+    tester.view.physicalSize = const Size(1080, 6000);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/item', height: 6000, marks: {'name': find.text('Walton ফ্রিজ 252L').first, 'price': _field(_bn.salePrice), 'emi': emi});
+
+    // The sale: a customer, the fridge, part of it now.
+    tester.view.physicalSize = const Size(1080, 2400);
+    router.go('/pos');
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.walkInCustomer));
+    await settleApp(tester);
+    await tester.tap(find.text('Nusrat Jahan').last);
+    await settleApp(tester);
+    await tester.tap(find.text('পণ্য খুঁজুন বা যোগ করুন'));
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).last, 'walton');
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/found', marks: {'row': find.text('Walton ফ্রিজ 252L').last});
+    await tester.tap(find.text('Walton ফ্রিজ 252L').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/cart', marks: {'customer': find.text('Nusrat Jahan'), 'line': _line('Walton ফ্রিজ 252L'), 'collect': find.text('টাকা নিন')});
+    await tester.tap(find.text('টাকা নিন'));
+    await settleApp(tester);
+    await _type(tester, 'কত টাকা পেলেন', '10000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    Map<String, Finder> sheet() => {
+          'received': _field('কত টাকা পেলেন'),
+          'due': find.textContaining('বাকি থাকবে'),
+          'switch': find.text(_bn.installmentSwitch),
+          'over': find.text(_bn.installmentOver),
+          'often': find.text(_bn.installmentHowOften),
+          'sum': find.textContaining(' × '),
+          'total': find.textContaining('মোট ৳'),
+          'first': find.textContaining(_bn.firstInstallment('').trim()),
+          'extra': _field(_bn.serviceChargeOptional),
+          'sms': find.text(_bn.smsTellCustomer),
+          'complete': find.text('বিক্রি সম্পন্ন করুন'),
+        };
+    const tall = 4000.0;
+    tester.view.physicalSize = const Size(1080, tall);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/checkout', height: tall, marks: sheet());
+    await tester.tap(find.text(_bn.installmentSwitch));
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/on', height: tall, marks: {
+      ...sheet(),
+      for (final m in [1, 3, 6, 12]) 'm$m': find.text(installmentMonthsLabel(_bn, m)),
+      for (final f in ['daily', 'weekly', 'every-15', 'monthly']) f: find.text(installmentFrequencyLabel(_bn, f)),
+    });
+    Future<void> pick(String label, String name) async {
+      await tester.tap(find.text(label));
+      await settleApp(tester);
+      await _shot(tester, key, 'kisti/$name', height: tall, marks: sheet());
+    }
+
+    await pick(installmentMonthsLabel(_bn, 3), 'm3');
+    await pick(installmentMonthsLabel(_bn, 12), 'm12');
+    await pick(installmentMonthsLabel(_bn, 6), 'm6');
+    await pick(installmentFrequencyLabel(_bn, 'weekly'), 'weekly');
+    await pick(installmentFrequencyLabel(_bn, 'daily'), 'daily');
+    await pick(installmentFrequencyLabel(_bn, 'monthly'), 'monthly');
+    await tester.enterText(_field(_bn.serviceChargeOptional).first, '10');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/extra', height: tall, marks: sheet());
+    await tester.tap(find.textContaining(_bn.firstInstallment('').trim()));
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/date', height: tall);
+    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
+    await settleApp(tester);
+    await tester.tap(find.text('বিক্রি সম্পন্ন করুন'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/done', marks: {'title': find.text(_bn.saleCompleted), 'new': find.text(_bn.newSale).last});
+
+    // Home's tile, the list: today's, the late ones, all.
+    router.go('/home');
+    await settleApp(tester);
+    final tile = find.text(_bn.installments).first;
+    await _shot(tester, key, 'kisti/home', marks: {'tile': tile});
+    await tester.tap(tile);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/today', marks: {
+      'today': find.textContaining(_bn.today).first,
+      'late': find.textContaining(_bn.installmentsLate).first,
+      'all': find.textContaining(_bn.all).first,
+      'rafiq': find.text('Rafiq Hasan'),
+      'take': find.text(_bn.takeAmount(formatMoney(5834))),
+      'sumon': find.text('Sumon Ahmed'),
+      'other': find.text(_bn.takeOther).last,
+      'settings': find.byTooltip(_bn.installmentSettingsTitle),
+    });
+    await tester.tap(find.text(_bn.takeAmount(formatMoney(5834))));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await _shot(tester, key, 'kisti/taken', marks: {'toast': find.text(_bn.installmentTaken)});
+    await settleApp(tester);
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/today-after', marks: {'sumon': find.text('Sumon Ahmed'), 'other': find.text(_bn.takeOther).last});
+    await tester.tap(find.text(_bn.takeOther).last);
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/other', marks: {'amount': _field(_bn.amount), 'bkash': find.text(paymentMethodLabel('bkash')).last, 'save': find.text(_bn.save).last});
+    Navigator.of(tester.element(find.text(_bn.save).last)).pop();
+    await settleApp(tester);
+    await tester.tap(find.textContaining(_bn.installmentsLate).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/late', marks: {'mitu': find.text('Mitu Akter'), 'sms': find.byTooltip(_bn.smsReminder).first, 'chip': find.textContaining(_bn.lateAmount('').trim()).first});
+    await tester.tap(find.textContaining(_bn.all).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/all', marks: {'nusrat': find.text('Nusrat Jahan')});
+
+    // Mitu's memo, with her card.
+    await tester.tap(find.textContaining(_bn.installmentsLate).first);
+    await settleApp(tester);
+    await tester.tap(find.text('Mitu Akter'));
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 4400);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/memo', height: 4400, marks: {
+      'card': find.text(_bn.installmentCard),
+      'paidOn': find.textContaining(_bn.installmentPaidOn('').trim()).last,
+      'late': find.text(_bn.installmentsLate).last,
+      'seeAll': find.text(_bn.seeAll),
+      'take': find.text(_bn.takeAmount(formatMoney(2500))),
+      'menu': find.byType(PopupMenuButton<String>),
+    });
+
+    // An old memo left on credit, put on installments from its menu.
+    tester.view.physicalSize = const Size(1080, 2400);
+    router.go('/sales/sa3');
+    await settleApp(tester);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/menu', marks: {'start': find.text(_bn.onInstallments)});
+    await tester.tap(find.text(_bn.onInstallments));
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/start', marks: {'down': find.text(_bn.downPayment), 'start': find.text(_bn.startInstallments)});
+    Navigator.of(tester.element(find.text(_bn.startInstallments))).pop();
+    await settleApp(tester);
+
+    // The shop's own terms.
+    router.go('/installment-settings');
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/settings', marks: {
+      'often': find.text(_bn.installmentHowOften),
+      'every15': find.text(installmentFrequencyLabel(_bn, 'every-15')),
+      'add': find.text(_bn.installmentAddKind),
+      'over': find.text(_bn.installmentOver),
+      'm6': find.text(installmentMonthsLabel(_bn, 6)),
+      'reminder': find.text(_bn.installmentReminderRow),
+    });
+    await tester.tap(find.text(_bn.installmentAddKind));
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/add-kind', marks: {'days': find.byType(TextField).last, 'add': find.text(_bn.add).last});
+    Navigator.of(tester.element(find.text(_bn.add).last)).pop();
+    await settleApp(tester);
+
+    // The reminder the app sends by itself.
+    _kistiSms = true;
+    router.go('/sms-settings');
+    tester.view.physicalSize = const Size(1080, 5200);
+    await settleApp(tester);
+    await _shot(tester, key, 'kisti/sms', height: 5200, marks: {'installment': find.text(_bn.smsEventInstallment)});
   });
 }
