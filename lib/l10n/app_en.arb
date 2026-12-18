@@ -4466,7 +4466,7 @@
   "homeMyCashIn": "You took",
   "homeMyOnCredit": "You gave on credit",
   "homeLastMemos": "Latest memos",
-  "homeNoMemos": "No memos yet. Tap New sale below for the first one.",
+  "homeNoMemos": "No memos yet. Tap New sale for the first one.",
   "itemMoreInfo": "More details",
   "itemMoreInfoHint": "Photo, barcode, cost, unit, category and the rest. All optional.",
   "partyMoreInfoHint": "Address, opening balance, {fields}. All optional.",

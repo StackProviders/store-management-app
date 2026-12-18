@@ -7386,7 +7386,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeNoMemos =>
-      'এখনো কোনো মেমো নেই। নিচের “নতুন বিক্রি” বোতামে চাপ দিয়ে প্রথম বিক্রিটা করুন।';
+      'এখনো কোনো মেমো নেই। “নতুন বিক্রি” বোতামে চাপ দিয়ে প্রথম বিক্রিটা করুন।';
 
   @override
   String get itemMoreInfo => 'আরও তথ্য';
