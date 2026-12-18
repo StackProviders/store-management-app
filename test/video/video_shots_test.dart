@@ -173,6 +173,96 @@ const _cable = {
 /// The low-stock video: two products gone, two nearly, and a purchase that fills three of them.
 var _restockVideo = false;
 
+/// The expenses video: how many of its three new ones are written (van fare, generator oil, the house's groceries).
+var _expenseVideo = false;
+var _expensesSaved = 0;
+
+Map<String, Object?> _spent(String id, String category, num amount, int daysAgo, {String? description, bool personal = false, String method = 'cash', String? vendor, String? bill}) => {
+      'id': id,
+      'category': category,
+      'amount': amount,
+      'description': description,
+      'expenseDate': DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day - daysAgo, 11).toUtc().toIso8601String(),
+      'paymentMethod': method,
+      'vendorName': vendor,
+      'referenceNumber': bill,
+      'attachments': <String>[],
+      'personal': personal,
+      'linked': false,
+    };
+
+/// The month so far, newest first.
+List<Map<String, Object?>> _spending() => [
+      if (_expensesSaved > 2) _spent('x12', 'household', 2000, 0, personal: true),
+      if (_expensesSaved > 1) _spent('x11', 'জেনারেটরের_তেল', 450, 0),
+      if (_expensesSaved > 0) _spent('x10', 'transportation', 250, 0, description: 'চকবাজার যাওয়ার ভ্যান ভাড়া'),
+      _spent('x1', 'tea_and_cigarette', 120, 0),
+      _spent('x2', 'household', 5000, 2, personal: true),
+      _spent('x3', 'tea_and_cigarette', 150, 3),
+      _spent('x4', 'transportation', 600, 4, description: 'মাল আনার গাড়ি ভাড়া'),
+      _spent('x5', 'utilities', 3200, 7, description: 'নভেম্বরের কারেন্ট বিল', method: 'bkash', vendor: 'DESCO', bill: '4471920'),
+      _spent('x6', 'salaries', 12000, 12, description: 'রাসেলের বেতন'),
+      _spent('x7', 'rent', 15000, 14),
+    ];
+
+num _spentOn(bool Function(Map<String, Object?>) wanted) => [for (final e in _spending()) if (wanted(e)) e['amount']! as num].fold<num>(0, (a, b) => a + b);
+
+/// Added up as the server does: by kind and by day.
+Map<String, Object?> _spendingSummary() {
+  final kinds = {for (final e in _spending()) (e['category']! as String, e['personal']! as bool)};
+  final categories = [
+    for (final (category, personal) in kinds)
+      {
+        'category': category,
+        'kind': personal ? 'personal' : 'shop',
+        'amount': _spentOn((e) => e['category'] == category && e['personal'] == personal),
+        'count': _spending().where((e) => e['category'] == category && e['personal'] == personal).length,
+      },
+  ]..sort((a, b) => (b['amount']! as num).compareTo(a['amount']! as num));
+  String day(Map<String, Object?> e) => isoDay(DateTime.parse(e['expenseDate']! as String).toLocal());
+  return {
+    'shop': _spentOn((e) => e['personal'] == false),
+    'personal': _spentOn((e) => e['personal'] == true),
+    'loan': 0,
+    'count': _spending().length,
+    'categories': categories,
+    'days': [
+      for (final d in {for (final e in _spending()) day(e)})
+        {'day': d, 'shop': _spentOn((e) => day(e) == d && e['personal'] == false), 'personal': _spentOn((e) => day(e) == d && e['personal'] == true), 'loan': 0},
+    ],
+  };
+}
+
+/// The same month day by day, up to today, adding up to its ৳১৮,৪২,০০০.
+List<Map<String, Object?>> _monthTrend() {
+  const days = [62400, 88150, 71300, 54900, 96700, 103250, 38600, 79800, 91450, 112300, 84700, 66900, 97500, 41200, 118600, 92350, 106800, 198750];
+  final now = DateTime.now();
+  return [
+    for (final (i, revenue) in [...days, 236350].indexed)
+      {'key': isoDay(DateTime(now.year, now.month, i + 1)), 'label': 'Dec ${i + 1}', 'revenue': revenue, 'cost': (revenue * 0.85).round(), 'profit': revenue - (revenue * 0.85).round(), 'orders': 5 + i % 9},
+  ];
+}
+
+/// The month's account: what was sold, less what it cost, less the expenses.
+Map<String, Object?> _monthStatement() {
+  const sales = 1842000, returns = 7350, cost = 1566250, gross = sales - returns - cost;
+  final shop = _spentOn((e) => e['personal'] == false), own = _spentOn((e) => e['personal'] == true);
+  return {
+    'sales': sales,
+    'returns': returns,
+    'tax': 0,
+    'uncosted': 0,
+    'goodsCost': cost,
+    'grossProfit': gross,
+    'expenses': shop,
+    'netProfit': gross - shop,
+    'personal': own,
+    'loanRepaid': 0,
+    'left': gross - shop - own,
+    'categories': <Object>[],
+  };
+}
+
 /// The services the add-item video makes: one with a set charge, one charged by the job.
 const _repair = {
   'id': 'd22',
@@ -671,6 +761,44 @@ Map<String, Object Function(RequestOptions)> _routes() => {
                 ? {'totalAmount': 398700, 'paidAmount': 211700, 'balance': 187000, 'totalCount': 5}
                 : {'totalAmount': 390700, 'paidAmount': 206700, 'balance': 184000, 'totalCount': 4},
           },
+      // The shop's expenses, and the month's account they come off.
+      '/expenses': (o) {
+        if (o.method == 'POST') {
+          _expensesSaved++;
+          return (201, {'data': {'ok': true}});
+        }
+        final personal = o.queryParameters['personal'], category = o.queryParameters['category'];
+        return page([
+          for (final e in _spending())
+            if ((personal == null || '${e['personal']}' == personal) && (category == null || e['category'] == category)) e,
+        ]);
+      },
+      '/expenses/summary': (_) => {'data': _spendingSummary()},
+      '/expenses/categories': (_) => {
+            'data': [
+              {'category': 'tea_and_cigarette', 'personal': false, 'count': 9},
+              {'category': 'transportation', 'personal': false, 'count': 6},
+              {'category': 'household', 'personal': true, 'count': 4},
+            ],
+          },
+      '/expenses/x5': (_) => {'data': _spending().firstWhere((e) => e['id'] == 'x5')},
+      if (_expenseVideo) ...{
+        '/reports/sales': (_) {
+          final report = salesReport()['data']! as Map<String, Object?>;
+          return {
+            'data': {
+              ...report,
+              'summary': {
+                ...report['summary']! as Map<String, Object?>,
+                'revenue': 1842000, 'cost': 1566250, 'profit': 275750, 'margin': 15.0, 'orders': 214, 'avgOrderValue': 8607.5, 'returnsAmount': 7350, 'returnsCount': 3, 'netRevenue': 1834650,
+              },
+              'statement': _monthStatement(),
+              'trend': _monthTrend(),
+            },
+          };
+        },
+        '/reports/profit': (_) => {'data': {'statement': _monthStatement()}},
+      },
       // What the phone is told of, and the wait before "stock is low".
       '/notifications/preferences': (_) => {
             'data': {
@@ -2141,8 +2269,14 @@ void main() {
           'receive': find.text(_bn.receiveStock),
         };
     await _shot(tester, key, 'restock/buy', marks: bill());
-    await tester.drag(find.text(watch), const Offset(-300, 0));
-    await tester.pump(const Duration(milliseconds: 60));
+    final swipe = await tester.startGesture(tester.getCenter(find.text(watch)));
+    for (var i = 0; i < 6; i++) {
+      await swipe.moveBy(const Offset(-30, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await _shot(tester, key, 'restock/swipe');
+    await swipe.moveBy(const Offset(-150, 0));
+    await swipe.up();
     await settleApp(tester);
     await _shot(tester, key, 'restock/buy-undo', marks: {...bill(), 'undo': find.text(_bn.undo)});
     ScaffoldMessenger.of(tester.element(find.text('Oraimo Earphone'))).clearSnackBars();
@@ -2185,6 +2319,132 @@ void main() {
     router.go('/home');
     await settleApp(tester);
     await _shot(tester, key, 'restock/home-after', marks: home());
+  });
+
+  testWidgets('expenses', skip: skip != null, (tester) async {
+    _expenseVideo = true;
+    addTearDown(() {
+      _expenseVideo = false;
+      _expensesSaved = 0;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more');
+    await _shot(tester, key, 'expense/more', marks: {'expenses': find.text(_bn.expenses).first, 'reports': find.text(_bn.reports).first});
+
+    // The month: what went where, and every expense under its day.
+    await tester.tap(find.text(_bn.expenses).first);
+    await settleApp(tester);
+    Map<String, Finder> month() => {
+          'total': find.text(_bn.shopExpense),
+          for (final (mark, name) in [('rent', _bn.catRent), ('salary', _bn.catSalaries), ('bill', _bn.catUtilities), ('van', _bn.catTransportation), ('tea', _bn.catTeaCigarette)]) mark: find.text(name).first,
+          'own': find.text(_bn.personalExpense).first,
+          'range': find.byType(DateRangeChip),
+          'prev': find.byTooltip(_bn.previousMonth),
+          'add': find.text(_bn.qaAddExpense),
+          'today': find.text(relativeDay(DateTime.now())).first,
+          'billRow': find.text('নভেম্বরের কারেন্ট বিল'),
+        };
+    await _shot(tester, key, 'expense/month', marks: month());
+    await _shot(tester, key, 'expense/month-tall', height: 4200, marks: month());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // The first: how much, one tap for what, a word about it.
+    await tester.tap(find.text(_bn.qaAddExpense));
+    await settleApp(tester);
+    Map<String, Finder> form() => {
+          'own': find.text(_bn.personalExpense).first,
+          'shop': find.text(_bn.shopExpense).first,
+          'amount': find.byType(TextField).first,
+          'tea': find.text(_bn.catTeaCigarette),
+          'van': find.text(_bn.catTransportation),
+          'more': find.text(_bn.moreCategories),
+          'note': _field(_bn.expenseNoteOptional),
+          'day': find.text(relativeDay(DateTime.now())).last,
+          'cash': find.text(paymentMethodLabel('cash')).last,
+          'details': find.text(_bn.moreDetails),
+          'save': find.text(_bn.saveExpense),
+          'another': find.text(_bn.saveAndAddAnother),
+        };
+    await _shot(tester, key, 'expense/form', marks: form());
+    await tester.enterText(find.byType(TextField).first, '250');
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/amount', marks: form());
+    await tester.tap(find.text(_bn.catTransportation));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/kind', marks: form());
+    await _type(tester, _bn.expenseNoteOptional, 'চকবাজার যাওয়ার ভ্যান ভাড়া');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/note', marks: form());
+    // How it was paid, and what is folded away.
+    await tester.tap(find.text(paymentMethodLabel('cash')).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/method', marks: {'bkash': find.text(paymentMethodLabel('bkash')).last});
+    router.pop();
+    await settleApp(tester);
+    await tester.ensureVisible(find.text(_bn.moreDetails));
+    await tester.tap(find.text(_bn.moreDetails));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/details', height: 3600, marks: {...form(), 'receipts': find.text(_bn.receipts), 'to': _field(_bn.paidToOptional), 'party': find.text(_bn.linkPartyOptional), 'ref': _field(_bn.referenceBillOptional), 'notes': _field(_bn.notes)});
+    await tester.tap(find.text(_bn.moreDetails));
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // Saved, and straight to the next: a kind the list does not have.
+    await tester.tap(find.text(_bn.saveAndAddAnother));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/another-saved', marks: form());
+    await tester.pump(const Duration(seconds: 12));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/another', marks: form());
+    await tester.enterText(find.byType(TextField).first, '450');
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/oil-amount', marks: form());
+    await tester.tap(find.text(_bn.moreCategories));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/kinds', marks: {'title': find.text(_bn.whatKindOfExpense), 'new': _field(_bn.writeNewCategory), 'add': find.text(_bn.add).last});
+    await _type(tester, _bn.writeNewCategory, 'জেনারেটরের তেল');
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/kinds-typed', marks: {'new': _field(_bn.writeNewCategory), 'add': find.text(_bn.add).last});
+    await tester.tap(find.text(_bn.add).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/oil', marks: {...form(), 'oil': find.text('জেনারেটরের তেল')});
+    await tester.tap(find.text(_bn.saveAndAddAnother));
+    await settleApp(tester);
+    await tester.pump(const Duration(seconds: 12));
+    await settleApp(tester);
+
+    // The owner's own spending, apart from the shop's.
+    await tester.tap(find.text(_bn.personalExpense).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/own', marks: {...form(), 'kind': find.text(_bn.catHousehold), 'hint': find.text(_bn.personalExpenseHint)});
+    await tester.enterText(find.byType(TextField).first, '2000');
+    await tester.tap(find.text(_bn.catHousehold));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/own-filled', marks: {...form(), 'kind': find.text(_bn.catHousehold), 'hint': find.text(_bn.personalExpenseHint)});
+    await tester.tap(find.text(_bn.saveExpense));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/saved', marks: month());
+    await tester.pump(const Duration(seconds: 12));
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/after', marks: month());
+    await _shot(tester, key, 'expense/after-tall', height: 4200, marks: {...month(), 'oil': find.text('জেনারেটরের তেল').last});
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // A line is a filter; an expense opens, to put right or delete.
+    await tester.tap(find.text(_bn.catTransportation).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/only', marks: {...month(), 'chip': find.text(_bn.onlyThis(_bn.catTransportation))});
+    router.go('/expenses/x5');
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/one', marks: {'edit': find.byIcon(AppIcons.edit), 'delete': find.byIcon(AppIcons.delete)});
+
+    // The month's account: what is left once the expenses are off.
+    router.go('/reports');
+    await settleApp(tester);
+    await _shot(tester, key, 'expense/report', marks: {'gross': find.text(_bn.profitFromSales), 'shop': find.text(_bn.shopExpense), 'net': find.text(_bn.realProfit), 'own': find.text(_bn.personalExpense), 'left': find.text(_bn.leftAfterAll)});
   });
 
   testWidgets('kisti', skip: skip != null, (tester) async {
