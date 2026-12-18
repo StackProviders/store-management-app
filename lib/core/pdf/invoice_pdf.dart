@@ -8,6 +8,7 @@ import 'package:printing/printing.dart';
 
 import '../../features/paddy/paddy_math.dart';
 import '../../l10n/l10n.dart';
+import '../memo_goods.dart';
 import '../models/models.dart';
 import '../party_labels.dart';
 import '../utils/amount_words.dart';

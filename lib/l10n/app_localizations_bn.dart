@@ -9604,6 +9604,36 @@ class AppLocalizationsBn extends AppLocalizations {
       'যেমন: এখানে টিভি, ফ্রিজ, এসি ও সব ধরনের ইলেকট্রিক মাল পাওয়া যায়';
 
   @override
+  String get memoLineBreakHelp =>
+      'এই দুই ঘরে যেখানে Enter চাপবেন, মেমোতেও সেখান থেকে নতুন লাইন হবে।';
+
+  @override
+  String get memoHeadFirst => 'কোনটা ওপরে থাকবে';
+
+  @override
+  String get memoGoods => 'কী কী পাওয়া যায়, ছবিতে';
+
+  @override
+  String get memoGoodsHelp =>
+      'নাম-ঠিকানার নিচে এক সারিতে ছোট ছবি আর নাম ছাপা হয়, মেমোর কালিতেই। নাম বদলানো যায়, ডানের দাগ ধরে টেনে আগে-পরে করা যায়। রসিদ প্রিন্টারে ছাপা হয় না।';
+
+  @override
+  String get memoGoodsPick => 'ছবি বাছুন';
+
+  @override
+  String memoGoodsCount(String count, String max) {
+    return '$maxটির মধ্যে $countটি';
+  }
+
+  @override
+  String memoGoodsFull(String max) {
+    return 'সর্বোচ্চ $maxটি নেওয়া যায়। অন্যটা নিতে আগে একটা বাদ দিন।';
+  }
+
+  @override
+  String get memoGoodsNone => 'এই নামে কোনো ছবি নেই';
+
+  @override
   String get memoPhones => 'মেমোর নম্বর';
 
   @override
@@ -10463,6 +10493,14 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get helpInvoiceDocumentName =>
       'মেমোর উপরে বড় করে কী লেখা থাকবে, যেমন মেমো, বিল বা ইনভয়েস।';
+
+  @override
+  String get helpMemoHeadFirst =>
+      'মেমোর মাথায় \"কী কী পাওয়া যায়\" আগে ছাপা হবে, না ঠিকানা আগে। উপরের মেমোতে সাথে সাথে দেখা যায়।';
+
+  @override
+  String get helpMemoGoods =>
+      'দোকানে কী পাওয়া যায় তার ছোট ছবি মেমোর মাথায় ছাপা হয়, যেমন রাউটার, মোবাইল, ফ্যান। ছাপাখানার মেমো প্যাডের মতো; কাস্টমার এক নজরে বোঝে।';
 
   @override
   String get helpMemoShowLogo =>

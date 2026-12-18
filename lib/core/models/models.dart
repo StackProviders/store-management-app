@@ -599,6 +599,24 @@ class InvoicePhone {
   Json toJson() => {'number': number, 'whatsapp': whatsapp, 'bkash': bkash, 'nagad': nagad};
 }
 
+/// One picture of what the shop sells, under the memo's heading (NEXT_TASKS
+/// ৫৫): [icon] is a `MemoGood` key, [name] the shop's own word for it.
+class InvoiceGood {
+  const InvoiceGood(this.icon, this.name);
+
+  final String icon;
+  final String name;
+
+  /// As many as fit in one row of an A5 memo, and the longest name (the
+  /// server refuses more).
+  static const max = 8;
+  static const maxName = 40;
+
+  factory InvoiceGood.fromJson(Json json) => InvoiceGood(json.str('icon', ''), json.str('name', ''));
+
+  Json toJson() => {'icon': icon, 'name': name};
+}
+
 /// How this store's invoices are laid out, shared by the web and the app so
 /// one sale prints the same from either (`organization.metadata
 /// .invoiceSettings`, docs/INVOICE_PLAN.md §2).
@@ -630,6 +648,8 @@ class InvoiceSettings {
     this.topLine = '',
     this.proprietor = '',
     this.tagline = '',
+    this.addressFirst = false,
+    this.goods = const [],
     this.website = '',
     this.facebook = '',
     this.showContactIcons = true,
@@ -682,8 +702,15 @@ class InvoiceSettings {
   /// প্রোঃ ... under the name.
   final String proprietor;
 
-  /// What the shop sells, under the header.
+  /// What the shop sells, under the header. Like [storeAddress] it prints on
+  /// its own lines, broken where the owner broke them.
   final String tagline;
+
+  /// The address above the [tagline] instead of under it (`headFirst`).
+  final bool addressFirst;
+
+  /// What the shop sells in pictures, one row under the heading.
+  final List<InvoiceGood> goods;
   final String website;
 
   /// A page name or link; printed without the facebook.com part.
@@ -737,6 +764,11 @@ class InvoiceSettings {
         topLine: json.str('topLine', ''),
         proprietor: json.str('proprietor', ''),
         tagline: json.str('tagline', ''),
+        addressFirst: json.strOrNull('headFirst') == 'address',
+        goods: [
+          for (final good in json.objList('goods').map(InvoiceGood.fromJson))
+            if (good.name.trim().isNotEmpty) good,
+        ],
         website: json.str('website', ''),
         facebook: json.str('facebook', ''),
         showContactIcons: json.boolean('showContactIcons', true),
@@ -776,6 +808,8 @@ class InvoiceSettings {
         'topLine': topLine,
         'proprietor': proprietor,
         'tagline': tagline,
+        'headFirst': addressFirst ? 'address' : 'tagline',
+        'goods': [for (final good in goods) good.toJson()],
         'website': website,
         'facebook': facebook,
         'showContactIcons': showContactIcons,
@@ -805,6 +839,8 @@ class InvoiceSettings {
     String? topLine,
     String? proprietor,
     String? tagline,
+    bool? addressFirst,
+    List<InvoiceGood>? goods,
     String? website,
     String? facebook,
     bool? showContactIcons,
@@ -834,6 +870,8 @@ class InvoiceSettings {
         topLine: topLine ?? this.topLine,
         proprietor: proprietor ?? this.proprietor,
         tagline: tagline ?? this.tagline,
+        addressFirst: addressFirst ?? this.addressFirst,
+        goods: goods ?? this.goods,
         website: website ?? this.website,
         facebook: facebook ?? this.facebook,
         showContactIcons: showContactIcons ?? this.showContactIcons,

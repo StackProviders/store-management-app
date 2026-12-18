@@ -86,6 +86,8 @@ List<AppFeature> appSettings(AppLocalizations l10n, StoreContext store, {bool bl
         (l10n.invoicePaper, 'paper size a4 a5 কাগজ'),
         (l10n.invoiceDocumentName, 'title heading শিরোনাম'),
         (l10n.memoShowLogo, 'logo লোগো'),
+        (l10n.memoHeadFirst, 'memo heading address line order মেমো ঠিকানা লাইন উপরে'),
+        (l10n.memoGoods, 'memo heading product picture icon photo মেমো ছবি আইকন পণ্য'),
         (l10n.showContactIconsLabel, 'memo phone icon মেমো'),
         (l10n.showCustomerPhoneLabel, 'memo phone মেমো ফোন'),
         (l10n.showCustomerAddressLabel, 'memo address মেমো ঠিকানা'),

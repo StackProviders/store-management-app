@@ -9835,6 +9835,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoTaglineHint => 'e.g. TV, fridge, AC and all electric goods';
 
   @override
+  String get memoLineBreakHelp =>
+      'Press Enter in these two boxes where the memo should start a new line.';
+
+  @override
+  String get memoHeadFirst => 'Which goes on top';
+
+  @override
+  String get memoGoods => 'What you sell, in pictures';
+
+  @override
+  String get memoGoodsHelp =>
+      'Small pictures with names, printed in one row under your name and address, in the memo\'s own ink. Change a name, or drag by the lines on the right to reorder. Not printed on a receipt printer.';
+
+  @override
+  String get memoGoodsPick => 'Choose pictures';
+
+  @override
+  String memoGoodsCount(String count, String max) {
+    return '$count of $max';
+  }
+
+  @override
+  String memoGoodsFull(String max) {
+    return 'You can have up to $max. Take one off to add another.';
+  }
+
+  @override
+  String get memoGoodsNone => 'No picture by that name';
+
+  @override
   String get memoPhones => 'Numbers on the memo';
 
   @override
@@ -10701,6 +10731,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpInvoiceDocumentName =>
       'What the top of the memo is called, such as memo, bill or invoice.';
+
+  @override
+  String get helpMemoHeadFirst =>
+      'Whether \"What the shop sells\" or the address prints first in the memo\'s heading. The memo above shows it at once.';
+
+  @override
+  String get helpMemoGoods =>
+      'Prints small pictures of what you sell in the memo\'s heading, such as a router, a mobile or a fan, like a printed memo pad. Customers see at a glance what the shop has.';
 
   @override
   String get helpMemoShowLogo =>
