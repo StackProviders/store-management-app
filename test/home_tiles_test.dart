@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/features.dart';
+import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/shop_types.dart';
 import 'package:store_management_app/core/widgets/common.dart';
@@ -240,5 +241,42 @@ void main() {
     final page = find.byType(HomeTilesScreen);
     final right = tester.getTopRight(find.descendant(of: page, matching: _tile('More'))).dx;
     expect(tester.getTopLeft(find.descendant(of: page, matching: find.byType(SettingsSection)).first).dx, greaterThan(right - 1));
+  });
+
+  group('every name fits, in either language', () {
+    setUpAll(loadAppFonts);
+    // Bangla lines are higher than English ones: the page broke on them.
+    for (final code in ['bn', 'en']) {
+      for (final width in [320.0, 360.0, 412.0, 1280.0]) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          testWidgets('$code, $width wide, text at $scale', (tester) async {
+            tester.view.physicalSize = Size(width, 900);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final store = _shop(modules: {for (final module in ShopCatalog.modules) module.id});
+            await tester.pumpWidget(ProviderScope(
+              overrides: (await baseOverrides(routes(), store: store, prefs: {
+                'pref.homeTiles.${store.id}': ['purchase', 'smsSettings', 'purchaseReturns', 'onlineStore', 'serial', 'notificationSettings', 'cashClose', 'dailyPrice'],
+              }))
+                  .cast(),
+              child: MaterialApp(
+                theme: buildTheme(Brightness.light),
+                locale: Locale(code),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                builder: (context, child) {
+                  setCurrentL10n(context.l10n);
+                  return MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!);
+                },
+                home: const HomeTilesScreen(),
+              ),
+            ));
+            await settleApp(tester);
+            expect(tester.takeException(), isNull);
+            expect(find.byType(MenuTile), findsNWidgets(9));
+          });
+        }
+      }
+    }
   });
 }

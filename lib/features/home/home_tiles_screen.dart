@@ -178,13 +178,9 @@ class _HomeGridState extends State<_HomeGrid> {
       final count = _order.length + 1;
       final columns = TileGrid.columns(context, box.maxWidth, count, phoneColumns: HomeTile.phoneColumns(_order.length));
       final width = (box.maxWidth - gap * (columns - 1)) / columns;
-      final fit = LabelFit.of(
-        context,
-        [for (final tile in _order) tile.label, l10n.tileMore],
-        room: width - MenuTile.sidePadding * 2,
-        style: MenuTile.labelStyle(context),
-      );
-      final height = MenuTile.height(context, fit);
+      final labels = [for (final tile in _order) tile.label, l10n.tileMore];
+      final fit = LabelFit.of(context, labels, room: width - MenuTile.sidePadding * 2, style: MenuTile.labelStyle(context));
+      final height = MenuTile.height(context, fit, labels, width);
       final rows = (count / columns).ceil();
 
       Widget cell(Widget child) => SizedBox(width: width, height: height, child: TileCell(width: width, label: fit, child: child));
