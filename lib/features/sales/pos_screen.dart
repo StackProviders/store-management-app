@@ -473,9 +473,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   /// Adds [item] to the cart, asking which combination first when its stock
   /// is counted by option — nothing can be sold until that is known. Returns
   /// false when the shop backed out of that choice.
-  Future<bool> _addItemAsked(Item item, {Qty quantity = 1}) async {
-    String? variantId;
-    if (item.countsByOption) {
+  Future<bool> _addItemAsked(Item item, {Qty quantity = 1, String? variantId}) async {
+    if (item.countsByOption && variantId == null) {
       // One tap when the item comes in one combination, a sheet otherwise.
       final only = item.sellableVariants;
       final picked = only.length == 1
@@ -521,8 +520,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     final item = match.item;
     final serial = match.serial;
     if (serial == null) {
-      // Scanning an item code says nothing about the combination, so ask.
-      return await _addItemAsked(item) ? const ScanOutcome.accepted() : const ScanOutcome.rejected(ScanReject.failed);
+      // An item's code says nothing about the combination, so ask; a size's
+      // own barcode says it (NEXT_TASKS ৫৮).
+      final variant = item.variantById(match.variantId);
+      if (!await _addItemAsked(item, variantId: variant?.id)) return const ScanOutcome.rejected(ScanReject.failed);
+      return ScanOutcome.accepted(message: variant == null ? null : '${item.name} · ${variant.label}');
     }
     if (match.sold) {
       return ScanOutcome.rejected(ScanReject.alreadySold, message: context.l10n.serialAlreadySold(serial));

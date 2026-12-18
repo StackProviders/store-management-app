@@ -27,7 +27,7 @@ import '../../core/widgets/pickers.dart';
 import '../../core/widgets/scanner.dart';
 import '../../l10n/l10n.dart';
 import '../branches/branch_catalog.dart' show OwnItemsBanner;
-import 'barcode_labels.dart';
+import '../labels/add_labels.dart' show labelsOn, showItemLabels;
 import 'item_detail_screen.dart';
 import 'item_sort.dart';
 import 'stock_adjust_sheet.dart';
@@ -594,7 +594,7 @@ Future<void> showItemActions(BuildContext context, WidgetRef ref, Item item, {Of
       'edit' => l10n.edit,
       'stock' => l10n.adjustStock,
       'copy' => l10n.duplicateItem,
-      'labels' => l10n.printLabels,
+      'labels' => l10n.labelsTitle,
       'delete' => l10n.delete,
       _ => l10n.view,
     },
@@ -622,7 +622,7 @@ Future<void> showItemActions(BuildContext context, WidgetRef ref, Item item, {Of
     case 'copy':
       await context.push('/items/new?copy=${item.id}');
     case 'labels':
-      await printItemLabels(context, ref, item);
+      await showItemLabels(context, ref, item);
     case 'delete':
       if (await deleteItem(context, ref, item) && context.mounted) MasterDetail.forget(context, item.id);
   }

@@ -37,6 +37,7 @@ import '../features/items/item_form_screen.dart';
 import '../features/items/items_screen.dart';
 import '../features/items/serial_numbers_screen.dart';
 import '../features/items/shop_modules.dart' show DailyPriceScreen, ExpiringScreen;
+import '../features/labels/labels_screen.dart';
 import '../features/more/feedback_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/more/what_you_can_do_screen.dart';
@@ -449,6 +450,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/branches/own-items', (_) => const OwnItemsScreen()),
       // Plan step 5: a customer site's statement (ঠ৯), installments (ঠ১০).
       _page('/sites', (_) => const SitesScreen()),
+      // Barcode labels waiting to be printed (NEXT_TASKS ৫৮).
+      _page('/labels', (_) => const LabelsScreen(), wide: true),
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
       _page('/home-tiles', (_) => const HomeTilesScreen()),

@@ -31,8 +31,9 @@ import '../../core/widgets/scanner.dart';
 import '../../core/widgets/serial_sheet.dart';
 import '../../core/widgets/variant_picker.dart';
 import '../../l10n/l10n.dart';
-import '../items/barcode_labels.dart' show labelJobsFor, labelsOn, printLabels;
 import '../items/shop_modules.dart' show LotFields;
+import '../labels/add_labels.dart' show addLabels, addLabelsWith, labelsOn;
+import '../labels/label_models.dart' show boughtLabel, labelCount, purchaseLabels;
 import '../paddy/paddy_math.dart';
 import '../paddy/paddy_purchase.dart';
 import '../payments/payment_screens.dart' show InvoicePaymentHistory;
@@ -344,7 +345,7 @@ class PurchaseDetailScreen extends ConsumerWidget {
                   case 'print':
                     await shareOrPrintInvoice(context, ref, '/purchases/$id/invoice', print: true);
                   case 'labels':
-                    await printLabels(context, ref, labelJobsFor(ref, purchase.value!));
+                    await addLabels(context, ref, purchaseLabels(purchase.value!));
                   case 'delete':
                     final ok = await confirmAction(
                       context,
@@ -368,8 +369,15 @@ class PurchaseDetailScreen extends ConsumerWidget {
               },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'print', child: ListTile(leading: const Icon(AppIcons.print), title: Text(context.l10n.print))),
-                // Barcode labels, copies as many as were bought (plan step 5, ঠ১৩).
-                if (labelsOn(store)) PopupMenuItem(value: 'labels', child: ListTile(leading: const Icon(AppIcons.barcode), title: Text(context.l10n.printLabels))),
+                // Barcode labels, one for each piece bought (NEXT_TASKS ৫৮).
+                if (labelsOn(store) && purchaseLabels(purchase.value!).isNotEmpty)
+                  PopupMenuItem(
+                    value: 'labels',
+                    child: ListTile(
+                      leading: const Icon(AppIcons.barcode),
+                      title: Text(context.l10n.labelsAdd(formatNumber(labelCount(purchaseLabels(purchase.value!))))),
+                    ),
+                  ),
                 if (store?.can('purchase', 'update') ?? false) PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(AppIcons.edit), title: Text(context.l10n.edit))),
                 if ((store?.can('purchase', 'create') ?? false) && !purchase.value!.isDraft)
                   PopupMenuItem(value: 'return', child: ListTile(leading: const Icon(AppIcons.returns), title: Text(context.l10n.returnItems))),
@@ -802,11 +810,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
   /// [scanSerials] is false: from the item scanner a second camera would open
   /// over the first, so its line says what is left to do instead. Returns
   /// false when the shop backed out of choosing a combination.
-  Future<bool> _add(Item item, {bool scanSerials = true}) async {
+  Future<bool> _add(Item item, {bool scanSerials = true, String? variantId}) async {
     // An item counted by option is bought one combination per line: the
     // server has to know which units are arriving before any stock moves.
-    String? variantId;
-    if (item.countsByOption) {
+    if (item.countsByOption && variantId == null) {
       final options = item.sellableVariants;
       final picked = options.length == 1
           ? options.first
@@ -915,9 +922,12 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
       return ScanOutcome.rejected(ScanReject.alreadyExists, message: context.l10n.serialAlreadyExists(match.serial!));
     }
     final item = match.item;
-    if (!await _add(item, scanSerials: false)) return const ScanOutcome.rejected(ScanReject.failed);
+    final variant = item.variantById(match.variantId);
+    if (!await _add(item, scanSerials: false, variantId: variant?.id)) return const ScanOutcome.rejected(ScanReject.failed);
     if (!mounted) return const ScanOutcome.accepted();
-    return ScanOutcome.accepted(message: item.serialNoTracking ? context.l10n.scanSerialsOnBill(item.name) : null);
+    return ScanOutcome.accepted(
+      message: item.serialNoTracking ? context.l10n.scanSerialsOnBill(item.name) : (variant == null ? null : '${item.name} · ${variant.label}'),
+    );
   }
 
   /// Unknown code: offer to create the item with it (docs/UI_UX.md §5.6).
@@ -1195,7 +1205,43 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     markSaved();
     ref.notifyChanged(_arrived.isEmpty && !_isEdit ? ['purchases', 'items', 'parties'] : claimChanges);
     await ref.read(catalogProvider.notifier).sync();
-    if (mounted) context.pop();
+    if (!mounted) return;
+    if (!draft && !_isEdit) _offerLabels();
+    context.pop();
+  }
+
+  /// The goods are in: one tap puts their labels on the list (NEXT_TASKS ৫৮).
+  /// The offer stays on the screen the purchase was opened from.
+  void _offerLabels() {
+    final labels = [
+      for (final l in _lines)
+        boughtLabel(
+          itemId: l.item.id,
+          variantId: l.variantId,
+          quantity: l.quantity,
+          inSmall: l.useSecondaryUnit,
+          rate: l.hasSecondary ? l.item.conversionRate : null,
+          small: l.item.secondaryUnit,
+          day: _date,
+        ),
+    ];
+    if (labels.isEmpty || !labelsOn(ref.read(storeProvider))) return;
+    final l10n = context.l10n;
+    // This page is gone by the time it is tapped; the app's own page is not.
+    final page = Navigator.of(context, rootNavigator: true).context;
+    final container = ProviderScope.containerOf(context, listen: false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        duration: const Duration(seconds: 12),
+        content: Text(l10n.purchaseSaved),
+        action: SnackBarAction(
+          label: l10n.labelsAdd(formatNumber(labelCount(labels))),
+          onPressed: () {
+            if (page.mounted) unawaited(addLabelsWith(page, container, labels));
+          },
+        ),
+      ));
   }
 
   @override

@@ -79,14 +79,13 @@ class _NewTransferScreenState extends ConsumerState<NewTransferScreen> {
 
   /// Adds [item], asking for its kind or its units' serials when it needs
   /// them. A product already on the list gets one more instead.
-  Future<bool> _add(Item item) async {
+  Future<bool> _add(Item item, {ItemVariant? variant}) async {
     final l10n = context.l10n;
     if (!item.tracksStock) {
       showError(context, l10n.cantSendNoStock(item.name));
       return false;
     }
-    ItemVariant? variant;
-    if (item.countsByOption) {
+    if (item.countsByOption && variant == null) {
       variant = await pickVariant(context, item, title: item.name);
       if (variant == null || !mounted) return false;
     }
@@ -124,11 +123,12 @@ class _NewTransferScreenState extends ConsumerState<NewTransferScreen> {
       context,
       title: l10n.scanItem,
       onScan: (code) async {
-        final item = ref.read(catalogProvider).byCode(code);
+        final match = ref.read(catalogProvider).matchCode(code);
+        final item = match?.$1;
         if (item == null) return ScanOutcome.rejected(ScanReject.notFound, message: l10n.noItemForCode(code));
         // A product that needs a kind or serials asks for them here, over
         // the scanner, rather than guessing.
-        final added = await _add(item);
+        final added = await _add(item, variant: match?.$2);
         return added ? ScanOutcome.accepted(message: item.name) : ScanOutcome.rejected(ScanReject.failed, message: item.name);
       },
     );

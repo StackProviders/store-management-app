@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/core/installment_terms.dart';
 import 'package:store_management_app/core/models/models.dart';
-import 'package:store_management_app/core/pdf/invoice_pdf.dart' show InvoiceFormat;
-import 'package:store_management_app/features/items/barcode_labels.dart';
 import 'package:store_management_app/features/sales/sale_modules.dart';
 import 'package:store_management_app/l10n/l10n.dart';
 
@@ -86,15 +84,5 @@ void main() {
       ),
     );
     await _pdf(tester, () => buildDeliveryChallanPdf(shop: 'local-shop', sale: sale, delivery: const {}));
-  });
-
-  testWidgets('labels build on A4 and on a receipt roll, EAN-13 or not (ঠ১৩)', (tester) async {
-    final jobs = [
-      LabelJob(item: _item('i1', 'Shirt', code: '2000000000015'), copies: 3),
-      LabelJob(item: _item('i2', 'Panjabi', code: 'PJ-7'), variantLabel: 'L', copies: 2),
-    ];
-    final codes = {'i1': '2000000000015', 'i2': 'PJ-7'};
-    await _pdf(tester, () => buildLabelsPdf(shop: 'local-shop', jobs: jobs, codes: codes, format: InvoiceFormat.a4));
-    await _pdf(tester, () => buildLabelsPdf(shop: 'local-shop', jobs: jobs, codes: codes, format: InvoiceFormat.roll58));
   });
 }

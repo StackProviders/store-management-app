@@ -9376,10 +9376,201 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installmentTaken => 'Installment received';
 
   @override
-  String get printLabels => 'Print labels';
+  String get labelsTitle => 'Barcode labels';
 
   @override
-  String get labelsA4 => 'A4 sheet';
+  String get labelsHelp =>
+      'Labels to print wait here, from everyone\'s phone in the shop. Printed together, many products fill a sheet and no paper is wasted.';
+
+  @override
+  String get labelsAddItem => 'Add a product';
+
+  @override
+  String get labelsPickItems => 'Tick the products';
+
+  @override
+  String labelsAddItems(String count) {
+    return 'Add products ($count)';
+  }
+
+  @override
+  String get labelsFromPurchase => 'From a purchase';
+
+  @override
+  String get labelsTyped => 'Type one';
+
+  @override
+  String get labelsTypedHelp =>
+      'For something that is not in your product list';
+
+  @override
+  String get labelsCodeHint => 'Leave empty for a new barcode';
+
+  @override
+  String get labelsCodeBad => 'English letters and digits only, up to 40';
+
+  @override
+  String get labelsHowMany => 'How many labels';
+
+  @override
+  String labelForEach(String unit) {
+    return 'Each $unit';
+  }
+
+  @override
+  String labelsAdd(String count) {
+    return 'Add to labels ($count)';
+  }
+
+  @override
+  String labelsAdded(String count) {
+    return '$count labels are waiting to be printed';
+  }
+
+  @override
+  String get labelsOpen => 'See';
+
+  @override
+  String get labelsPrintNow => 'Print now';
+
+  @override
+  String get labelsAddHelp =>
+      'Keep them and print all products together later, so no paper is wasted.';
+
+  @override
+  String get labelsNoPurchase => 'No purchased goods to label';
+
+  @override
+  String get labelsNoCode => 'No barcode yet';
+
+  @override
+  String get labelsCodeTooLong =>
+      'May not scan at this size; pick a bigger label';
+
+  @override
+  String get labelsEmpty => 'No labels waiting';
+
+  @override
+  String get labelsEmptyBody =>
+      'Add a product, or send them here after buying goods.';
+
+  @override
+  String get labelsEmptyList => 'Empty the list';
+
+  @override
+  String get labelsEmptyConfirm =>
+      'Every waiting label goes, on everyone\'s phone. The products stay as they are.';
+
+  @override
+  String get labelsPrintedTitle => 'Did they print well?';
+
+  @override
+  String get labelsPrintedBody =>
+      'If so, take them off the list. If not, leave them and print again.';
+
+  @override
+  String get labelsPaperSection => 'Label paper';
+
+  @override
+  String get labelsPaper => 'Label size';
+
+  @override
+  String labelsPaperA4(String count) {
+    return 'A4, $count to a page';
+  }
+
+  @override
+  String labelsPaperA4Small(String count) {
+    return 'A4, $count to a page (small)';
+  }
+
+  @override
+  String get labelsPaperCustom => 'A4, your own grid';
+
+  @override
+  String labelsPaperRoll(String size) {
+    return 'Label printer roll, $size mm';
+  }
+
+  @override
+  String get labelsColumns => 'Across';
+
+  @override
+  String get labelsRows => 'Down';
+
+  @override
+  String get labelsCutLines => 'Lines to cut along';
+
+  @override
+  String get labelsFrom => 'Start at place number';
+
+  @override
+  String get labelsShows => 'What a label shows';
+
+  @override
+  String get labelsShowShop => 'Shop name';
+
+  @override
+  String get labelsShowName => 'Product name';
+
+  @override
+  String get labelsShowVariant => 'Size and colour';
+
+  @override
+  String get labelsShowPrice => 'Price';
+
+  @override
+  String get labelsShowNumber => 'Number under the barcode';
+
+  @override
+  String get labelsShowDate => 'Date the goods came in';
+
+  @override
+  String labelsTotal(String count) {
+    return '$count labels';
+  }
+
+  @override
+  String labelsPages(String count) {
+    return 'Pages: $count';
+  }
+
+  @override
+  String labelsPlacesEmpty(String count) {
+    return '$count places empty';
+  }
+
+  @override
+  String get labelsNoneEmpty => 'no place empty';
+
+  @override
+  String get labelsFillPage => 'Fill the page';
+
+  @override
+  String get labelsPdf => 'Get the PDF';
+
+  @override
+  String get labelsPreview => 'The sheet as it will print';
+
+  @override
+  String get helpLabelsPaper =>
+      'How many labels go on a page: 24 are big, 65 small. With ready-cut stickers, pick the number your sheet has.';
+
+  @override
+  String get helpLabelsCutLines =>
+      'Light dashed lines round each label to cut along. Turn off on ready-cut stickers.';
+
+  @override
+  String get helpLabelsFrom =>
+      'If the first stickers of the sheet are used, give the number of the first free place, counting left to right.';
+
+  @override
+  String get helpLabelsShowDate =>
+      'Tells from the label when the goods came in, so older stock can be sold first.';
+
+  @override
+  String get helpLabelsShowNumber =>
+      'Without a scanner the product can be found by typing this number.';
 
   @override
   String get labelsBluetooth => 'Label printer';

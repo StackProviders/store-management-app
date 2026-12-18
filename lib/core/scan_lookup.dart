@@ -36,8 +36,8 @@ class ScanMatch {
   /// Whether that serial has already been sold.
   final bool sold;
 
-  /// The combination the scanned unit is, for an item counted by option: the
-  /// till fills the line in with it instead of asking
+  /// The combination the scanned unit is, for an item counted by option, from
+  /// its serial number or from that size's own barcode: the till fills the line in with it instead of asking
   /// (docs/VARIANT_STOCK_PLAN.md).
   final String? variantId;
 }
@@ -67,8 +67,7 @@ Future<ScanMatch?> lookUpScannedCode(
   final value = normalizeScannedCode(code);
   if (value.isEmpty) return null;
 
-  final byCode = catalog().byCode(value);
-  if (byCode != null) return ScanMatch(byCode);
+  if (catalog().matchCode(value) case (final item, final variant)?) return ScanMatch(item, variantId: variant?.id);
 
   final Json serial;
   try {

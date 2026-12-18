@@ -17,9 +17,9 @@ import '../../core/widgets/common.dart';
 import '../../core/widgets/feedback.dart';
 import '../../core/widgets/master_detail.dart';
 import '../../l10n/l10n.dart';
+import '../labels/add_labels.dart' show labelsOn, showItemLabels;
 import '../transfers/transfer_cards.dart' show ItemShopStockCard;
 import '../warranty/claim_screens.dart' show ClaimTile, activeClaimStatuses;
-import 'barcode_labels.dart' show labelsOn, printItemLabels;
 import 'shop_modules.dart' show ItemLotsCard, SameGenericCard;
 import 'stock_adjust_sheet.dart';
 
@@ -70,7 +70,7 @@ class ItemDetailScreen extends ConsumerWidget {
       actions: [
         // Barcode labels (plan step 5, ঠ১৩).
         if (item.hasValue && !item.value!.isService && labelsOn(store)) ...[
-          TonalIconButton(tooltip: l10n.printLabels, icon: AppIcons.barcode, onPressed: () => printItemLabels(context, ref, item.value!)),
+          TonalIconButton(tooltip: l10n.labelsTitle, icon: AppIcons.barcode, onPressed: () => showItemLabels(context, ref, item.value!)),
           const SizedBox(width: Insets.sm),
         ],
         if (item.hasValue && (store?.can('items', 'update') ?? false)) ...[

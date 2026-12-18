@@ -29,6 +29,8 @@ const syncScopeResources = <String, List<String>>{
   'members': ['members', 'staff'],
   'apiKeys': ['apiKeys'],
   'store': ['store'],
+  // Labels waiting to be printed, added on another phone (NEXT_TASKS ৫৮).
+  'labels': ['labels'],
 };
 
 /// Scopes whose counters differ between two `/sync` snapshots. A changed

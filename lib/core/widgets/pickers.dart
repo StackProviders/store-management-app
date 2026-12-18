@@ -187,6 +187,59 @@ Future<Item?> pickItem(BuildContext context, {String? type, bool activeOnly = tr
   );
 }
 
+/// Picks several items: a tap ticks one or takes the tick off, a scan ticks
+/// it, and the button at the bottom takes them all. [confirm] names the
+/// button for how many are ticked.
+Future<List<Item>?> pickItems(BuildContext context, {String? type, String? title, required String Function(int count) confirm}) {
+  return showAppModal<List<Item>>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => FractionallySizedBox(heightFactor: 0.92, child: _ItemsPicker(type: type, title: title ?? context.l10n.selectItem, confirm: confirm)),
+  );
+}
+
+class _ItemsPicker extends StatefulWidget {
+  const _ItemsPicker({this.type, required this.title, required this.confirm});
+  final String? type;
+  final String title;
+  final String Function(int count) confirm;
+
+  @override
+  State<_ItemsPicker> createState() => _ItemsPickerState();
+}
+
+class _ItemsPickerState extends State<_ItemsPicker> {
+  /// In the order they were ticked.
+  final _ticked = <String, Item>{};
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        // The button stays above the keyboard.
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(children: [
+          Expanded(
+            child: ItemPickerPanel(
+              type: widget.type,
+              title: widget.title,
+              ticked: _ticked.keys.toSet(),
+              onPicked: (item) => setState(() => _ticked.containsKey(item.id) ? _ticked.remove(item.id) : _ticked[item.id] = item),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.lg),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _ticked.isEmpty ? null : () => Navigator.pop(context, _ticked.values.toList()),
+                child: Text(widget.confirm(_ticked.length)),
+              ),
+            ),
+          ),
+        ]),
+      );
+}
+
 class ItemPickerPanel extends ConsumerStatefulWidget {
   const ItemPickerPanel({
     super.key,
@@ -198,6 +251,7 @@ class ItemPickerPanel extends ConsumerStatefulWidget {
     this.onAddTyped,
     this.keepOpen = false,
     this.onCode,
+    this.ticked,
   });
   final String? type;
   final bool activeOnly;
@@ -214,6 +268,10 @@ class ItemPickerPanel extends ConsumerStatefulWidget {
   /// field and presses Enter) that the catalog search can't settle on its
   /// own: the caller resolves it, serial numbers included.
   final ValueChanged<String>? onCode;
+
+  /// Picking several ([pickItems]): the ids that have a tick. [onPicked] then
+  /// ticks an item or takes its tick off, and the search stays as it is.
+  final Set<String>? ticked;
 
   @override
   ConsumerState<ItemPickerPanel> createState() => _ItemPickerPanelState();
@@ -237,9 +295,12 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
     super.dispose();
   }
 
+  /// An item that was searched out, scanned or photographed.
   void _pick(Item item) {
-    widget.onPicked(item);
-    if (widget.keepOpen) _reset();
+    final ticked = widget.ticked;
+    // Scanned twice is still ticked.
+    if (ticked == null || !ticked.contains(item.id)) widget.onPicked(item);
+    if (widget.keepOpen || ticked != null) _reset();
   }
 
   void _reset() {
@@ -388,7 +449,19 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                         // large text (docs/UI_UX.md §2).
                         return AppListRow(
                           padding: _pickerRowPadding,
-                          leading: AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42),
+                          leading: widget.ticked == null
+                              ? AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42)
+                              : Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Checkbox(
+                                    value: widget.ticked!.contains(item.id),
+                                    semanticLabel: item.name,
+                                    visualDensity: VisualDensity.compact,
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    onChanged: (_) => widget.onPicked(item),
+                                  ),
+                                  const SizedBox(width: Insets.xs),
+                                  AppAvatar(imageUrl: item.image, label: item.name, square: true, size: 42),
+                                ]),
                           title: Text(item.nameWithShelf, maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text([
                             if (item.itemCode != null) item.itemCode!,
@@ -407,7 +480,7 @@ class _ItemPickerPanelState extends ConsumerState<ItemPickerPanel> {
                               ],
                             ],
                           ),
-                          onTap: () => _pick(item),
+                          onTap: () => widget.ticked == null ? _pick(item) : widget.onPicked(item),
                         );
                       },
                     ),
