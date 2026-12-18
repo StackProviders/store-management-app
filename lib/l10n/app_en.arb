@@ -5773,6 +5773,7 @@
   "homeTilesFull": "{count} is the most Home holds. Take one off to add another.",
   "@homeTilesFull": {"placeholders": {"count": {"type": "String"}}},
   "homeTilesReset": "Reset",
+  "homeTilesMove": "Move",
   "homeTilesKeepOne": "Keep at least one button",
   "billPartiesTitle": "Whose list opens first",
   "billPartiesHint": "Either can be picked while selling or buying, from the switch at the top. This is only where it starts.",

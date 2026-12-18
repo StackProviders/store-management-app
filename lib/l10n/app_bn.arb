@@ -3025,6 +3025,7 @@
   "homeTilesLeft": "হোমে {count}টা বাটন, আরও {left}টা দেওয়া যায়",
   "homeTilesFull": "{count}টা বাটন হয়ে গেছে। নতুন দিতে আগে একটা সরান।",
   "homeTilesReset": "আগের মতো",
+  "homeTilesMove": "সরান",
   "homeTilesKeepOne": "অন্তত একটা বাটন রাখুন",
   "billPartiesTitle": "কার তালিকা আগে দেখাবে",
   "billPartiesHint": "বিক্রি বা কেনার সময় উপরের সুইচ থেকে যেকোনোটা বাছা যায়; এটা শুধু শুরুটা।",

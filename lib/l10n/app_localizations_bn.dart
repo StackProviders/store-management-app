@@ -10286,6 +10286,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeTilesReset => 'আগের মতো';
 
   @override
+  String get homeTilesMove => 'সরান';
+
+  @override
   String get homeTilesKeepOne => 'অন্তত একটা বাটন রাখুন';
 
   @override

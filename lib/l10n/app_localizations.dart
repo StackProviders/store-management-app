@@ -17462,6 +17462,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get homeTilesReset;
 
+  /// No description provided for @homeTilesMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get homeTilesMove;
+
   /// No description provided for @homeTilesKeepOne.
   ///
   /// In en, this message translates to:

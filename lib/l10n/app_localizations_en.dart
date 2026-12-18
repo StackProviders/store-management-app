@@ -10523,6 +10523,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTilesReset => 'Reset';
 
   @override
+  String get homeTilesMove => 'Move';
+
+  @override
   String get homeTilesKeepOne => 'Keep at least one button';
 
   @override
