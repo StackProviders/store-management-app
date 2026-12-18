@@ -81,7 +81,7 @@ void main() {
   group('a shop like any other', () {
     test('has no switches and no pages of its own', () {
       expect([for (final m in ShopCatalog.modules) if (m.id.startsWith('paddy')) m.id], isEmpty);
-      expect([for (final t in HomeTile.all) if (t.route.startsWith('/paddy')) t.id], isEmpty);
+      expect([for (final t in HomeTile.all(en, paddyTestShop())) if (t.route.startsWith('/paddy')) t.id], isEmpty);
     });
 
     test('buys first, unless the member may not see purchases', () {
@@ -100,7 +100,7 @@ void main() {
     });
 
     test('its Home starts with sales, where others have purchases', () {
-      List<String> tiles(StoreContext store) => [for (final t in HomeTile.forStore(store)) t.id];
+      List<String> tiles(StoreContext store) => [for (final t in HomeTile.forStore(en, store)) t.id];
       expect(tiles(paddyTestShop()), ['sale', 'khata', 'stock', 'dailyPrice', 'expense']);
       expect(tiles(paddyTestShop(type: ShopTypeId.other, modules: const {})).first, 'purchase');
     });

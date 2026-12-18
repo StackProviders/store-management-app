@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/features.dart';
 import '../../app/theme.dart';
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -8,137 +9,113 @@ import '../../l10n/app_localizations.dart';
 
 /// One button on Home's grid (plan step 1, StockDesk's approved home): three
 /// every shop has, the shop type's own two, then "আরও", until the person
-/// using the phone picks their own (NEXT_TASKS ৩১). Everything else is in More.
+/// using the phone picks their own (NEXT_TASKS ৩১, ৫৭).
+///
+/// The buttons are the app's features ([appFeatures]) that are on and that
+/// the member may open, so a new feature can be put on Home without a word
+/// here.
 @immutable
 class HomeTile {
-  const HomeTile(this.id, this.icon, this.route, {required this.resource, this.action = 'read', this.module});
+  const HomeTile._(this.id, this.icon, this.label, this.line, this.route, this.group);
 
   final String id;
   final IconData icon;
+  final String label;
+
+  /// What it does, in one line.
+  final String line;
   final String route;
+  final FeatureGroup group;
 
-  /// The tile shows only for a role that may [action] on [resource].
-  final String resource;
-  final String action;
+  /// The most Home holds beside "আরও": three rows on a phone (the owner's
+  /// pick, 2026-12-19). Someone who had more keeps them.
+  static const most = 8;
 
-  /// Shown only while this module is on (API_CONTRACT 3.3).
-  final String? module;
+  Color color(BuildContext context) {
+    final s = context.status;
+    // As the same page is coloured in the menu, where it is in it.
+    return switch (id) {
+      'purchase' || 'siteDue' || 'transfers' || 'salary' || 'appSettings' => s.info,
+      'khata' => s.danger,
+      'stock' || 'leaves' || 'purchaseReturns' || 'account' => s.violet,
+      'expense' || 'restock' => s.warning,
+      'payment' || 'cashClose' || 'warranty' || 'moreFeatures' || 'plan' => s.success,
+      'report' || 'serial' || 'shopLoan' || 'goodsRequests' => AppColors.teal,
+      'returns' || 'feedback' => const Color(0xFFEA580C),
+      'onlineStore' => const Color(0xFFDB2777),
+      _ => context.colors.primary,
+    };
+  }
 
-  String label(AppLocalizations l10n) => switch (id) {
-        'purchase' => l10n.tilePurchase,
-        'khata' => l10n.tileKhata,
-        'stock' => l10n.tileStock,
-        'sale' => l10n.navSales,
-        'memo' => l10n.tileMemo,
-        'payment' => l10n.payments,
-        'cashClose' => l10n.cashClose,
-        'priceChecker' => l10n.priceChecker,
-        'restock' => l10n.featRestockTitle,
+  /// A button's name is shorter than the feature's where that one is long.
+  static String? _shortName(AppLocalizations l10n, String id) => switch (id) {
         'expense' => l10n.tileExpense,
         'report' => l10n.tileReport,
         'returns' => l10n.tileReturns,
         'serial' => l10n.qaScanSell,
         'warranty' => l10n.tileWarranty,
-        'quickSale' => l10n.moduleQuickSale,
-        'loose' => l10n.moduleLoose,
         'expiry' => l10n.tileExpiry,
         'generic' => l10n.tileGeneric,
-        'dailyPrice' => l10n.moduleDailyPrice,
         'challan' => l10n.tileChallan,
         'emi' => l10n.installments,
-        _ => id,
+        'shopLoan' => l10n.loans,
+        'siteDue' => l10n.sites,
+        'onlineStore' => l10n.onlineOrders,
+        'salary' => l10n.staff,
+        _ => null,
       };
 
-  Color color(BuildContext context) {
-    final s = context.status;
-    return switch (id) {
-      'purchase' => s.info,
-      'khata' => s.danger,
-      'stock' => s.violet,
-      'memo' || 'sale' => context.colors.primary,
-      'expense' || 'restock' => s.warning,
-      'payment' || 'cashClose' => s.success,
-      'report' => AppColors.teal,
-      'returns' => const Color(0xFFEA580C),
-      'serial' => AppColors.teal,
-      'warranty' => s.success,
-      _ => context.colors.primary,
-    };
-  }
-
-  bool allowedFor(StoreContext store) =>
-      store.can(resource, action) &&
-      (module == null || store.isOn(module!)) &&
-      // The same list by two names: "Sales" where Purchases has its tab.
-      (id == 'memo' ? !store.buysFirst : id != 'sale' || store.buysFirst);
-
-  /// Every tile Home can show. One a shop type names but the app has no page
-  /// for is missing here, and Home fills its place from [_fill].
-  static const all = <HomeTile>[
-    HomeTile('purchase', AppIcons.purchase, '/purchases', resource: 'purchase'),
-    HomeTile('khata', AppIcons.khata, '/parties', resource: 'parties'),
-    HomeTile('stock', AppIcons.items, '/items', resource: 'items'),
-    HomeTile('sale', AppIcons.salesTab, '/sales', resource: 'sales'),
-    HomeTile('memo', AppIcons.receipt, '/sales', resource: 'sales'),
-    HomeTile('expense', AppIcons.expense, '/expenses', resource: 'expenses'),
-    HomeTile('report', AppIcons.chart, '/reports', resource: 'report'),
-    HomeTile('returns', AppIcons.returns, '/sales-returns', resource: 'sales', action: 'update'),
-    // Scan & sell: a scanned serial puts its unit on a new sale. Finding an
-    // IMEI stays in More (Warranty).
-    HomeTile('serial', AppIcons.scan, '/pos?scan=1', resource: 'sales', action: 'create', module: 'serial'),
-    HomeTile('warranty', AppIcons.warranty, '/warranty', resource: 'warranty', module: 'warranty'),
-    // Plan step 5: the shop types' own tiles.
-    HomeTile('quickSale', AppIcons.bolt, '/pos', resource: 'sales', action: 'create', module: 'quickSale'),
-    HomeTile('loose', AppIcons.scales, '/pos', resource: 'sales', action: 'create', module: 'loose'),
-    HomeTile('expiry', AppIcons.timer, '/items/expiring', resource: 'items', module: 'expiry'),
-    HomeTile('generic', AppIcons.pill, '/items', resource: 'items', module: 'generic'),
-    HomeTile('dailyPrice', AppIcons.priceTag, '/items/daily-price', resource: 'items', action: 'update', module: 'dailyPrice'),
-    // A challan goes from a memo: the tile opens the memos (ঠ৮).
-    HomeTile('challan', AppIcons.transport, '/sales', resource: 'sales', module: 'challan'),
-    HomeTile('emi', AppIcons.calendar, '/installments', resource: 'sales', module: 'emi'),
-    HomeTile('payment', AppIcons.payments, '/payments', resource: 'payment'),
-    HomeTile('cashClose', AppIcons.coins, '/cash-close', resource: 'sales', action: 'create'),
-    HomeTile('priceChecker', AppIcons.priceTag, '/price-checker', resource: 'items'),
-    HomeTile('restock', AppIcons.stockBox, '/items/stock/restock', resource: 'items'),
-  ];
+  /// Every button this member's Home can show, group by group. A new sale is
+  /// not among them: it has its own big button on every page.
+  static List<HomeTile> all(AppLocalizations l10n, StoreContext store) => [
+        for (final feature in appFeatures(l10n, store))
+          if (!feature.off && feature.hasOwnPage && feature.id != 'newSale')
+            // Where Purchases has the memos' tab, theirs is a page: "Sales".
+            if (feature.id == 'memo' && store.buysFirst)
+              HomeTile._('sale', AppIcons.salesTab, l10n.navSales, feature.line, feature.route, feature.group)
+            else
+              HomeTile._(
+                feature.id,
+                // Scan & sell, not a product's barcode.
+                feature.id == 'serial' ? AppIcons.scan : feature.icon,
+                _shortName(l10n, feature.id) ?? feature.title,
+                feature.line,
+                feature.route,
+                feature.group,
+              ),
+      ];
 
   static const _fixed = ['khata', 'stock'];
 
-  /// What fills a missing type tile, in order.
+  /// What fills the place of a type's button that is off, or that has no page
+  /// of its own, in order.
   static const _fill = ['memo', 'expense', 'report', 'returns'];
-
-  static HomeTile? byId(String id) {
-    for (final tile in all) {
-      if (tile.id == id) return tile;
-    }
-    return null;
-  }
 
   /// Home's tiles for this store and role ("আরও" comes after): the [chosen]
   /// ones this member may open, or, with none chosen, at most five: buying
   /// (selling, where buying has the tab), dues, stock and the type's own two,
   /// and installments as a sixth where the shop sells on them (NEXT_TASKS ১৮).
-  static List<HomeTile> forStore(StoreContext store, {List<String>? chosen}) {
-    final mine = [
-      for (final id in chosen ?? const <String>[])
-        if (byId(id) case final tile? when tile.allowedFor(store)) tile,
-    ];
+  static List<HomeTile> forStore(AppLocalizations l10n, StoreContext store, {List<String>? chosen}) {
+    final all = {for (final tile in HomeTile.all(l10n, store)) tile.id: tile};
+    final mine = [for (final id in {...?chosen}) ?all[id]];
     if (mine.isNotEmpty) return mine;
-    final ids = <String>[store.buysFirst ? 'sale' : 'purchase', ..._fixed, ...?store.shopProfile?.def.homeTiles];
-    final tiles = <HomeTile>[];
-    for (final id in [...ids, ..._fill]) {
-      if (tiles.length == 5) break;
-      final tile = byId(id);
-      if (tile == null || !tile.allowedFor(store) || tiles.contains(tile)) continue;
-      tiles.add(tile);
-    }
-    if (byId('emi') case final tile? when store.modules != null && tile.allowedFor(store)) tiles.add(tile);
-    return tiles;
+    final ids = {store.buysFirst ? 'sale' : 'purchase', ..._fixed, ...?store.shopProfile?.def.homeTiles, ..._fill};
+    return [
+      ...[for (final id in ids) ?all[id]].take(5),
+      if (store.modules != null) ?all['emi'],
+    ];
   }
+
+  /// How many of them stand in a row on a phone: three, big, where "আরও" then
+  /// ends a full row or the second one, otherwise four.
+  static int phoneColumns(int tiles) => tiles <= 5 || tiles == most ? 3 : 4;
 }
 
 /// The tiles picked on this phone for the shop it is in, in their order; null
 /// until someone picks, and the shop's own stand ([HomeTile.forStore]).
+///
+/// One whose feature was switched off since stays in the list, unseen, so it
+/// is back in its place once the feature is on again.
 class HomeTilesController extends Notifier<List<String>?> {
   String get _key => 'pref.homeTiles.${ref.read(activeStoreIdProvider)}';
 
@@ -153,6 +130,22 @@ class HomeTilesController extends Notifier<List<String>?> {
     state = ids;
     final prefs = ref.read(preferencesProvider);
     ids == null ? await prefs.remove(_key) : await prefs.setStringList(_key, ids);
+  }
+
+  /// What is kept while Home shows [shown]: the picked ones, seen or not.
+  List<String> _kept(List<String> shown) {
+    final kept = {...?state}.toList();
+    return kept.any(shown.contains) ? kept : [...shown, ...kept];
+  }
+
+  Future<void> add(List<String> shown, String id) => set([..._kept(shown)..remove(id), id]);
+
+  Future<void> remove(List<String> shown, String id) => set(_kept(shown)..remove(id));
+
+  /// [order] is [shown] in its new order; the unseen ones keep their places.
+  Future<void> arrange(List<String> shown, List<String> order) {
+    final next = order.iterator;
+    return set([for (final id in _kept(shown)) shown.contains(id) ? (next..moveNext()).current : id]);
   }
 }
 

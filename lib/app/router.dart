@@ -451,7 +451,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _page('/sites', (_) => const SitesScreen()),
       _page('/sites/:id', (s) => SiteStatementScreen(id: s.pathParameters['id']!)),
       _page('/installments', (_) => const InstallmentsScreen()),
-      _page('/home-tiles', (_) => const HomeTilesScreen()),
+      _page('/home-tiles', (_) => const HomeTilesScreen(), wide: true),
       _page('/installment-settings', (_) => const InstallmentSettingsScreen()),
       _page('/branches/people', (_) => const BranchPeopleScreen()),
       // Goods between the shops (plan step 5খ): `new` before `:id`.

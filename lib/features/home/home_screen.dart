@@ -333,8 +333,8 @@ class _GodownHome extends ConsumerWidget {
 }
 
 /// The shop's tiles ([HomeTile.forStore]), or the ones picked on this phone,
-/// then "আরও". Big, three to a row, each one tap from its page; four to a row
-/// from a sixth tile on. Holding one opens the page that arranges them.
+/// then "আরও". Big, each one tap from its page. Holding one opens the page
+/// that arranges them.
 class _ShopTiles extends ConsumerWidget {
   const _ShopTiles({required this.store, this.fill = false});
   final StoreContext store;
@@ -345,15 +345,15 @@ class _ShopTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final tiles = HomeTile.forStore(store, chosen: ref.watch(homeTilesProvider));
-    final labels = [for (final tile in tiles) tile.label(l10n), l10n.tileMore];
+    final tiles = HomeTile.forStore(l10n, store, chosen: ref.watch(homeTilesProvider));
+    final labels = [for (final tile in tiles) tile.label, l10n.tileMore];
     return TileGrid(
-      phoneColumns: tiles.length > 5 ? 4 : 3,
+      phoneColumns: HomeTile.phoneColumns(tiles.length),
       fillLastRow: fill,
       labels: labels,
       tiles: [
         for (final tile in tiles)
-          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label(l10n), onTap: () => openPage(context, ref, tile.route), onLongPress: () => context.push('/home-tiles')),
+          MenuTile(icon: tile.icon, color: tile.color(context), label: tile.label, onTap: () => openPage(context, ref, tile.route), onLongPress: () => context.push('/home-tiles')),
         MenuTile(icon: AppIcons.moreGrid, color: context.colors.onSurfaceVariant, label: l10n.tileMore, onTap: () => context.go('/more')),
       ],
     );

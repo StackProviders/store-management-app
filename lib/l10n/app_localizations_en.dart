@@ -10336,6 +10336,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featSms => 'Tell customers about sales, dues and dates by SMS';
 
   @override
+  String get featLeaves => 'Staff ask for leave, you approve it';
+
+  @override
   String get featMemoSettings =>
       'The memo\'s design, logo, language and paper size';
 
@@ -10500,16 +10503,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTilesHelp =>
-      'Drag by the handle on the right to move one. Changes this phone only.';
+      'Hold a button and drag it to its place. Nobody else\'s Home changes.';
+
+  @override
+  String get homeTilesHelpMouse =>
+      'Drag a button to its place. Nobody else\'s Home changes.';
+
+  @override
+  String homeTilesLeft(String count, String left) {
+    return '$count on Home, room for $left more';
+  }
+
+  @override
+  String homeTilesFull(String count) {
+    return '$count is the most Home holds. Take one off to add another.';
+  }
 
   @override
   String get homeTilesReset => 'Reset';
-
-  @override
-  String get homeTilesMore => 'More you can add';
-
-  @override
-  String get homeTilesMove => 'Move';
 
   @override
   String get homeTilesKeepOne => 'Keep at least one button';

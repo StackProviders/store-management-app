@@ -10100,6 +10100,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featSms => 'বিক্রি, বাকি আর তারিখের কথা কাস্টমারকে SMS-এ';
 
   @override
+  String get featLeaves => 'কর্মীর ছুটি চাওয়া আর মঞ্জুর';
+
+  @override
   String get featMemoSettings => 'মেমোর নকশা, লোগো, ভাষা আর কাগজের মাপ';
 
   @override
@@ -10263,16 +10266,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeTilesHelp =>
-      'ডান পাশের দাগ ধরে উপরে-নিচে সরান। শুধু এই ফোনে বদলাবে।';
+      'চেপে ধরে টেনে আগে-পরে সাজান। অন্যদের হোমে কিছু বদলাবে না।';
+
+  @override
+  String get homeTilesHelpMouse =>
+      'মাউসে টেনে আগে-পরে সাজান। অন্যদের হোমে কিছু বদলাবে না।';
+
+  @override
+  String homeTilesLeft(String count, String left) {
+    return 'হোমে $countটা বাটন, আরও $leftটা দেওয়া যায়';
+  }
+
+  @override
+  String homeTilesFull(String count) {
+    return '$countটা বাটন হয়ে গেছে। নতুন দিতে আগে একটা সরান।';
+  }
 
   @override
   String get homeTilesReset => 'আগের মতো';
-
-  @override
-  String get homeTilesMore => 'আরও যা রাখতে পারেন';
-
-  @override
-  String get homeTilesMove => 'সরান';
 
   @override
   String get homeTilesKeepOne => 'অন্তত একটা বাটন রাখুন';
