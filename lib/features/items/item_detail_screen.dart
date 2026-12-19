@@ -132,7 +132,7 @@ class _ItemBody extends ConsumerWidget {
       if (item.maxSalePrice > 0) KeyValueRow(l10n.maxSalePrice, formatItemPrice(item, item.maxSalePrice)),
       if (item.taxRate > 0) KeyValueRow(l10n.tax, '${item.taxRate}%'),
       if (item.secondaryUnit != null && item.conversionRate != null)
-        KeyValueRow(l10n.units, '1 ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
+        KeyValueRow(l10n.units, '${formatQuantity(1)} ${item.unit?.shortName ?? ''} = ${formatQuantity(item.conversionRate!)} ${item.secondaryUnit!.shortName}'),
       if (warranty && item.defaultWarranty != null) KeyValueRow(l10n.warranty, item.defaultWarranty!.label),
       for (final field in item.customFieldValues.entries)
         if (field.value.isNotEmpty) KeyValueRow(field.key, field.value),
