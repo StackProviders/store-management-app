@@ -25,6 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:store_management_app/app/app_frame.dart';
 import 'package:store_management_app/app/router.dart';
 import 'package:store_management_app/app/system_ui.dart';
@@ -44,6 +45,7 @@ import 'package:store_management_app/core/widgets/filters.dart' show DateRangeCh
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/core/widgets/qty_stepper.dart';
+import 'package:store_management_app/core/widgets/scanner.dart' show ReaderScanScreen, ScannerScreen;
 import 'package:store_management_app/features/auth/app_lock.dart';
 import 'package:store_management_app/features/items/items_screen.dart' show ItemTile;
 import 'package:store_management_app/features/sales/installments.dart' show installmentFrequencyLabel, installmentMonthsLabel;
@@ -182,6 +184,8 @@ List<Map<String, Object?>> _items() => [
           'status': 'active',
           'salePrice': sale,
           'purchasePrice': cost,
+          // The price checker's video: every price an item can have.
+          if (_priceVideo && i == 1) ...{'wholesalePrice': 1500, 'minWholesaleQty': 5, 'mrp': 1990},
           'currentStock': switch (i) {
             1 when _stockReduced => 12,
             // The low-stock video: the back covers are gone, the Redmi is not short.
@@ -330,6 +334,33 @@ Map<String, Object?> _monthStatement() {
 /// The report video: the same month with what was sold in it, the month before, and one customer's part.
 /// Goods, kinds, customers and ways of paying each add up to the month's ৳১৮,৪২,০০০ and its ৳২,৭৫,৭৫০ of profit.
 var _reportVideo = false;
+
+/// The price checker's video.
+var _priceVideo = false;
+
+/// The scanner's camera, seeing a picture from the photos' folder.
+class _Camera extends MobileScannerPlatform {
+  _Camera(this.photo);
+  final String photo;
+
+  @override
+  Stream<BarcodeCapture?> get barcodesStream => const Stream.empty();
+  @override
+  Stream<TorchState> get torchStateStream => const Stream.empty();
+  @override
+  Stream<double> get zoomScaleStateStream => const Stream.empty();
+  @override
+  Widget buildCameraView() => Image.file(File('$_out/../products/$photo.jpg'), fit: BoxFit.cover);
+  @override
+  Future<MobileScannerViewAttributes> start(StartOptions startOptions) async =>
+      const MobileScannerViewAttributes(cameraDirection: CameraFacing.back, currentTorchMode: TorchState.off, size: Size(1080, 2400));
+  @override
+  Future<void> stop({bool force = false}) async {}
+  @override
+  Future<void> dispose() async {}
+  @override
+  Future<void> updateScanWindow(Rect? window) async {}
+}
 
 Map<String, Object?> _soldReport(RequestOptions o) {
   final base = salesReport()['data']! as Map<String, Object?>;
@@ -1338,6 +1369,13 @@ Future<void> _pick(WidgetTester tester, String label, String value) async {
 Future<void> _type(WidgetTester tester, String label, String text) async {
   await tester.enterText(_field(label).first, text);
   await tester.pump();
+}
+
+/// A code from a barcode reader, on the computer's scan page.
+Future<void> _readCode(WidgetTester tester, String code) async {
+  await tester.enterText(find.byType(TextField).last, code);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await settleApp(tester);
 }
 
 void main() {
@@ -2742,6 +2780,79 @@ void main() {
     router.go('/reports');
     await settleApp(tester);
     await _shot(tester, key, 'expense/report', marks: {'gross': find.text(_bn.profitFromSales), 'shop': find.text(_bn.shopExpense), 'net': find.text(_bn.realProfit), 'own': find.text(_bn.personalExpense), 'left': find.text(_bn.leftAfterAll)});
+  });
+
+  shots('price checker', (tester) async {
+    _priceVideo = true;
+    addTearDown(() => _priceVideo = false);
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more');
+    await _shot(tester, key, 'price/more', marks: {'row': find.text(_bn.priceChecker).first});
+
+    // It opens on the scanner at once. A test runs on a computer, whose scanner is a box for the reader's code: the
+    // phone's scanner is shown over it, then the code goes into the box.
+    unawaited(router.push('/price-checker'));
+    await settleApp(tester);
+    final navigator = Navigator.of(tester.element(find.byType(ReaderScanScreen)));
+    // Without its moving line (the video draws that).
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    for (final (name, photo) in [('scanner-far', 'scan-d1-far'), ('scanner', 'scan-d1')]) {
+      MobileScannerPlatform.instance = _Camera(photo);
+      unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => ScannerScreen(title: _bn.priceCheck, hint: _bn.scanBarcodeOrSerial))));
+      await settleApp(tester);
+      await _shot(tester, key, 'price/$name', marks: {'hint': find.text(_bn.scanBarcodeOrSerial).last});
+      navigator.pop();
+      await settleApp(tester);
+      tester.takeException(); // the package says its camera has stopped while the page is taken down
+    }
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+    await _readCode(tester, '8901001');
+    Map<String, Finder> card() => {
+          'search': find.byType(TextField).first, 'scan': find.byTooltip(_bn.scan), 'photo': find.byTooltip(_bn.findByPhoto),
+          'card': find.ancestor(of: find.text(_bn.salePrice), matching: find.byType(Card)), 'sale': find.text(_bn.salePrice), 'price': find.text('৳১,৬৫০'),
+          'wholesale': find.text(_bn.wholesale), 'mrp': find.text(_bn.mrp), 'cost': find.text(_bn.cost), 'stock': find.text(_bn.inStock), 'details': find.text(_bn.details), 'sell': find.text(_bn.sell),
+        };
+    await _shot(tester, key, 'price/card', marks: card());
+
+    // "Hide cost prices", for this phone.
+    router.go('/settings');
+    await settleApp(tester);
+    final row = find.ancestor(of: find.text(_bn.hideCost), matching: find.byType(SettingsSwitchRow));
+    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+    await settleApp(tester);
+    Map<String, Finder> hide() => {'row': row, 'switch': find.descendant(of: row, matching: find.byType(Switch))};
+    await _shot(tester, key, 'price/settings', marks: hide());
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+    await settleApp(tester);
+    await _shot(tester, key, 'price/settings-on', marks: hide());
+
+    // Back on the card, then by name.
+    unawaited(router.push('/price-checker'));
+    await settleApp(tester);
+    await _readCode(tester, '8901001');
+    await _shot(tester, key, 'price/card-hidden', marks: card());
+    await tester.enterText(find.byType(TextField).first, 'samsung');
+    await tester.pump(const Duration(milliseconds: 400));
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'price/found', marks: {'search': find.byType(TextField).first, 'phone': find.text('Samsung Galaxy A36 (8/256)')});
+    await tester.tap(find.text('Samsung Galaxy A36 (8/256)'));
+    await settleApp(tester);
+    await _shot(tester, key, 'price/phone', marks: card());
+  });
+
+  shots('price checker for a seller', (tester) async {
+    _priceVideo = true;
+    addTearDown(() => _priceVideo = false);
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more', store: _seller);
+    unawaited(router.push('/price-checker'));
+    await settleApp(tester);
+    await _readCode(tester, '8901001');
+    await _shot(tester, key, 'price/seller', marks: {'wholesale': find.text(_bn.wholesale), 'mrp': find.text(_bn.mrp), 'cost': find.text(_bn.cost), 'stock': find.text(_bn.inStock)});
   });
 
   shots('report', (tester) async {
