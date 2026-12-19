@@ -133,7 +133,7 @@ Object _pictured(Object answer) {
             return photo == null ? out : {...out, 'image': 'https://photos.test/$photo.jpg', 'images': ['https://photos.test/$photo.jpg']};
           }(),
         List() => [for (final e in json) walk(e)],
-        final String text => text.replaceAll('Redmi Note 13', 'Redmi Note 14').replaceAll('Shakib Electronics', 'রহমান মোবাইল হাউস'),
+        final String text => text.replaceAll('Redmi Note 13', 'Redmi Note 14').replaceAll('at Shakib Electronics is', 'at Rahman Mobile House is').replaceAll('Shakib Electronics', 'রহমান মোবাইল হাউস'),
         _ => json,
       };
   return walk(answer)!;
