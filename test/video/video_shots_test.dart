@@ -34,8 +34,8 @@ import 'package:store_management_app/core/share/whatsapp.dart';
 import 'package:store_management_app/core/shop_types.dart';
 import 'package:store_management_app/core/utils/dates.dart';
 import 'package:store_management_app/core/utils/money.dart';
-import 'package:store_management_app/core/widgets/common.dart' show statusLabel;
-import 'package:store_management_app/core/widgets/filters.dart' show DateRangeChip;
+import 'package:store_management_app/core/widgets/common.dart' show SettingsSwitchRow, statusLabel;
+import 'package:store_management_app/core/widgets/filters.dart' show DateRangeChip, FilterBar, FilterPill, OptionFilterChip;
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/core/widgets/premium.dart';
 import 'package:store_management_app/core/widgets/qty_stepper.dart';
@@ -260,6 +260,113 @@ Map<String, Object?> _monthStatement() {
     'loanRepaid': 0,
     'left': gross - shop - own,
     'categories': <Object>[],
+  };
+}
+
+/// The report video: the same month with what was sold in it, the month before, and one customer's part.
+/// Goods, kinds, customers and ways of paying each add up to the month's ৳১৮,৪২,০০০ and its ৳২,৭৫,৭৫০ of profit.
+var _reportVideo = false;
+
+Map<String, Object?> _soldReport(RequestOptions o) {
+  final base = salesReport()['data']! as Map<String, Object?>;
+  final now = DateTime.now();
+  final lastMonth = o.queryParameters['from'] == isoDay(DateTime(now.year, now.month - 1));
+  final oneCustomer = o.queryParameters['partyId'] != null;
+  Map<String, Object?> part(String label, num revenue, num profit, num of) => {'key': label, 'label': label, 'revenue': revenue, 'profit': profit, 'share': (revenue / of * 1000).round() / 10};
+  Map<String, Object?> sold(String name, num quantity, int orders, num revenue, num profit, {num due = 0, bool service = false}) => {
+        'itemId': name,
+        'name': name,
+        'quantity': quantity,
+        'orders': orders,
+        'revenue': revenue,
+        'cost': revenue - profit,
+        'profit': profit,
+        'margin': (profit / revenue * 1000).round() / 10,
+        'due': due,
+        'isService': service,
+      };
+  Map<String, Object?> buyer(String name, int orders, num revenue, num profit, num due) => {'partyId': name, 'name': name, 'orders': orders, 'revenue': revenue, 'profit': profit, 'due': due};
+
+  /// By day, or a week's days together, as the page asks.
+  List<Map<String, Object?>> trend(List<Map<String, Object?>> days) {
+    if (o.queryParameters['groupBy'] != 'week') return days;
+    final weeks = <String, (num, num)>{};
+    for (final d in days) {
+      final day = DateTime.parse(d['key']! as String);
+      final monday = isoDay(day.subtract(Duration(days: day.weekday - 1)));
+      final (revenue, profit) = weeks[monday] ?? (0, 0);
+      weeks[monday] = (revenue + (d['revenue']! as num), profit + (d['profit']! as num));
+    }
+    return [for (final MapEntry(:key, value: (revenue, profit)) in weeks.entries) {'key': key, 'label': key, 'revenue': revenue, 'profit': profit, 'orders': 40}];
+  }
+
+  if (oneCustomer) {
+    return {
+      ...base,
+      'summary': {'revenue': 248000, 'cost': 221600, 'profit': 26400, 'margin': 10.6, 'orders': 9, 'avgOrderValue': 27555.5, 'itemsSold': 26, 'discount': 2200, 'tax': 0, 'due': 32000, 'returnsAmount': 0, 'returnsCount': 0, 'netRevenue': 248000},
+      'deltas': {'revenue': 12.2, 'profit': 10.4, 'orders': 12.5},
+      'trend': trend([
+        for (final (i, revenue) in [0, 24500, 0, 0, 38900, 0, 0, 19500, 0, 24000, 0, 0, 19100, 0, 0, 112000, 0, 0, 10000].indexed)
+          {'key': isoDay(DateTime(now.year, now.month, i + 1)), 'label': 'Dec ${i + 1}', 'revenue': revenue, 'profit': (revenue * 0.106).round(), 'orders': revenue > 0 ? 1 : 0},
+      ]),
+      'categories': [part('মোবাইল ফোন', 212000, 19300, 248000), part('হেডফোন ও ঘড়ি', 36000, 7100, 248000)],
+      'paymentMethods': [part('bank_transfer', 148000, 15800, 248000), part('cash', 100000, 10600, 248000)],
+      'products': [
+        sold('Samsung Galaxy A35 (8/256)', 3, 3, 114000, 7500, due: 20000),
+        sold('Redmi Note 13 (8/128)', 4, 3, 96000, 8000, due: 12000),
+        sold('JBL Tune 510BT হেডফোন', 5, 2, 26000, 4500),
+        sold('Smart Watch T800', 6, 2, 12000, 6400),
+      ],
+      'customers': [buyer('Dhaka Gadget House', 9, 248000, 26400, 32000)],
+    };
+  }
+  return {
+    ...base,
+    'summary': lastMonth
+        ? {'revenue': 1698500, 'cost': 1446900, 'profit': 251600, 'margin': 14.8, 'orders': 197, 'avgOrderValue': 8621.8, 'itemsSold': 602, 'discount': 27900, 'tax': 0, 'due': 12300, 'returnsAmount': 5200, 'returnsCount': 2, 'netRevenue': 1693300, 'services': 21300}
+        : {'revenue': 1842000, 'cost': 1566250, 'profit': 275750, 'margin': 15.0, 'orders': 214, 'avgOrderValue': 8607.5, 'itemsSold': 655, 'discount': 30630, 'tax': 0, 'due': 46700, 'returnsAmount': 7350, 'returnsCount': 3, 'netRevenue': 1834650, 'services': 24000},
+    'deltas': lastMonth ? {'revenue': 3.1, 'profit': 2.4, 'orders': 2.6} : {'revenue': 8.4, 'profit': 9.6, 'orders': 8.6},
+    'statement': lastMonth
+        ? {'sales': 1698500, 'returns': 5200, 'tax': 0, 'uncosted': 0, 'goodsCost': 1446900, 'grossProfit': 246400, 'expenses': 38650, 'netProfit': 207750, 'personal': 9000, 'loanRepaid': 0, 'left': 198750, 'categories': <Object>[]}
+        : _monthStatement(),
+    'trend': trend(_monthTrend()),
+    'categories': [
+      part('মোবাইল ফোন', 1408000, 115300, 1842000),
+      part('হেডফোন ও ঘড়ি', 144700, 29000, 1842000),
+      part('চার্জার ও পাওয়ার ব্যাংক', 142350, 31950, 1842000),
+      part('কভার, গ্লাস, ক্যাবল', 122950, 75500, 1842000),
+      part('সার্ভিস', 24000, 24000, 1842000),
+    ],
+    'paymentMethods': [
+      part('cash', 994680, 148900, 1842000),
+      part('bkash', 442080, 66200, 1842000),
+      part('bank_transfer', 257880, 38600, 1842000),
+      part('nagad', 147360, 22050, 1842000),
+    ],
+    'products': [
+      sold('Samsung Galaxy A35 (8/256)', 11, 11, 418000, 27500, due: 14500),
+      sold('Realme C67 (8/128)', 17, 16, 331330, 28730, due: 9700),
+      sold('Redmi Note 13 (8/128)', 13, 12, 312000, 26000, due: 12000),
+      sold('Vivo Y28 (6/128)', 11, 11, 189770, 18170),
+      sold('Tecno Spark 20 (8/256)', 10, 10, 156900, 14900),
+      sold('JBL Tune 510BT হেডফোন', 20, 18, 104000, 18000, due: 4900),
+      sold('Xiaomi 20000mAh পাওয়ার ব্যাংক', 27, 25, 79650, 14850, due: 3600),
+      sold('Anker 33W Charger', 38, 35, 62700, 17100),
+      sold('টেম্পারড গ্লাস', 184, 121, 46000, 33120),
+      sold('Type-C ডাটা ক্যাবল', 123, 88, 43050, 20910),
+      sold('Smart Watch T800', 22, 20, 40700, 11000, due: 2000),
+      sold('সিলিকন ব্যাক কভার', 113, 79, 33900, 21470),
+      sold('টিভি মেরামত', 42, 42, 12600, 12600, service: true),
+      sold('লেবার', 24, 24, 11400, 11400, service: true),
+    ],
+    'customers': [
+      // The till's sales, under the name the server books them to.
+      buyer('Cash Sale', 187, 1344600, 216250, 0),
+      buyer('Dhaka Gadget House', 9, 248000, 26400, 32000),
+      buyer('Karim Traders', 7, 126500, 15600, 0),
+      buyer('Nusrat Jahan', 6, 68400, 9200, 5800),
+      buyer('Sumon Ahmed', 5, 54500, 8300, 8900),
+    ],
   };
 }
 
@@ -799,6 +906,15 @@ Map<String, Object Function(RequestOptions)> _routes() => {
         },
         '/reports/profit': (_) => {'data': {'statement': _monthStatement()}},
       },
+      if (_reportVideo) ...{
+        '/reports/sales': (o) => {'data': _soldReport(o)},
+        '/reports/filter-options': (_) => {
+              'data': {
+                'customers': [for (final (id, name) in [('p3', 'Dhaka Gadget House'), ('p1', 'Karim Traders'), ('p2', 'Nusrat Jahan'), ('p5', 'Sumon Ahmed')]) {'id': id, 'name': name}],
+                'categories': [for (final (id, name) in [('c1', 'মোবাইল ফোন'), ('c2', 'হেডফোন ও ঘড়ি'), ('c3', 'চার্জার ও পাওয়ার ব্যাংক'), ('c4', 'কভার, গ্লাস, ক্যাবল')]) {'id': id, 'name': name}],
+              },
+            },
+      },
       // What the phone is told of, and the wait before "stock is low".
       '/notifications/preferences': (_) => {
             'data': {
@@ -1011,6 +1127,8 @@ List<int>? _rect(WidgetTester tester, Finder finder) {
     found = finder.evaluate().toList();
   } on StateError {
     return null; // a `.first` of nothing
+  } on RangeError {
+    return null; // an `.at(1)` of one
   }
   if (found.isEmpty) return null;
   final r = tester.getRect(find.byElementPredicate((e) => e == found.first));
@@ -2445,6 +2563,127 @@ void main() {
     router.go('/reports');
     await settleApp(tester);
     await _shot(tester, key, 'expense/report', marks: {'gross': find.text(_bn.profitFromSales), 'shop': find.text(_bn.shopExpense), 'net': find.text(_bn.realProfit), 'own': find.text(_bn.personalExpense), 'left': find.text(_bn.leftAfterAll)});
+  });
+
+  testWidgets('report', skip: skip != null, (tester) async {
+    _reportVideo = true;
+    _expensesSaved = 3;
+    addTearDown(() {
+      _reportVideo = false;
+      _expensesSaved = 0;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more');
+    await _shot(tester, key, 'report/more', marks: {'reports': find.text(_bn.reports).first});
+    await tester.tap(find.text(_bn.reports).first);
+    await settleApp(tester);
+
+    // The month's account, then everything under it.
+    Map<String, Finder> page() => {
+          'export': find.byTooltip(_bn.exportCsv),
+          'range': find.byType(DateRangeChip),
+          'group': find.byType(OptionFilterChip<String>).first,
+          for (final (mark, text) in [
+            ('sales', _bn.totalSales), ('cost', _bn.goodsCost), ('gross', _bn.profitFromSales), ('shop', _bn.shopExpense), ('net', _bn.realProfit), ('own', _bn.personalExpense), ('left', _bn.leftAfterAll),
+            ('due', _bn.stillToCollect), ('figures', _bn.moreFigures), ('avg', _bn.avgOrder), ('trend', _bn.trend), ('kinds', _bn.byCategory), ('paid', _bn.byPaymentMethod), ('services', _bn.services), ('goods', _bn.topProducts), ('buyers', _bn.topCustomers),
+          ])
+            mark: find.text(text).first,
+          'returns': find.text(_bn.returnsCount(3)).first,
+          'all': find.textContaining(_bn.seeAll).at(1),
+        };
+    await _shot(tester, key, 'report/top', marks: page());
+    await _shot(tester, key, 'report/tall', height: 9600, marks: page());
+    await tester.tap(find.text(_bn.moreFigures));
+    await settleApp(tester);
+    await _shot(tester, key, 'report/tall-figures', height: 9600, marks: page());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.moreFigures));
+    await settleApp(tester);
+
+    // Other days.
+    await tester.tap(find.byType(DateRangeChip));
+    await settleApp(tester);
+    await _shot(tester, key, 'report/dates', marks: {
+      'title': find.text(_bn.dateRange),
+      for (final (mark, text) in [('today', _bn.rangeToday), ('yesterday', _bn.rangeYesterday), ('week', _bn.rangeLast7Days), ('last', _bn.rangeLastMonth), ('own', _bn.customRange)]) mark: find.text(text).last,
+    });
+    await tester.tap(find.text(_bn.rangeLastMonth).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/last', marks: page());
+    await tester.tap(find.byType(DateRangeChip));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.rangeThisMonth).last);
+    await settleApp(tester);
+
+    // The graph by week.
+    await tester.tap(find.byType(OptionFilterChip<String>).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/group', marks: {'title': find.text(_bn.group).last, 'week': find.text(_bn.byWeek).last, 'month': find.text(_bn.byMonth).last});
+    await tester.tap(find.text(_bn.byWeek).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/tall-week', height: 9600, marks: page());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // One customer only.
+    await tester.drag(find.byType(FilterBar).first, const Offset(-260, 0));
+    await settleApp(tester);
+    final customer = find.widgetWithText(OptionFilterChip<String>, _bn.customer);
+    await _shot(tester, key, 'report/chips', marks: {'customer': customer, 'kind': find.widgetWithText(OptionFilterChip<String>, _bn.category), 'payment': find.widgetWithText(OptionFilterChip<String>, _bn.payment)});
+    await tester.tap(customer);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/customers', marks: {'title': find.text(_bn.customer).last, 'dhaka': find.text('Dhaka Gadget House').last});
+    await tester.tap(find.text('Dhaka Gadget House').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/one', marks: {'chip': find.widgetWithText(OptionFilterChip<String>, 'Dhaka Gadget House'), 'sales': find.text(_bn.revenue).first, 'profit': find.text(_bn.profit).first, 'due': find.text(_bn.due).first});
+
+    // Every product, then by what each earned.
+    router.go('/reports');
+    await settleApp(tester);
+    final month = DateTime(DateTime.now().year, DateTime.now().month);
+    unawaited(router.push('/reports/breakdown?from=${isoDay(month)}&groupBy=day&tab=items'));
+    await settleApp(tester);
+    Map<String, Finder> list() => {
+          'sort': find.byType(FilterBar).last,
+          for (final (mark, name) in [('a35', 'Samsung Galaxy A35 (8/256)'), ('glass', 'টেম্পারড গ্লাস'), ('realme', 'Realme C67 (8/128)'), ('cash', 'Cash Sale'), ('dhaka', 'Dhaka Gadget House')]) mark: find.text(name),
+          for (final (mark, name) in [('products', _bn.products), ('categories', _bn.categories), ('customers', _bn.customers)]) mark: find.text(name).first,
+        };
+    await _shot(tester, key, 'report/all', marks: list());
+    await tester.tap(find.byType(FilterPill).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/sort', marks: {'title': find.text(_bn.sortBy).last, 'profit': find.text(_bn.profit).last});
+    await tester.tap(find.text(_bn.profit).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/by-profit', marks: list());
+    await tester.tap(find.text(_bn.customers).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/all-customers', marks: list());
+  });
+
+  testWidgets('report: cost hidden', skip: skip != null, (tester) async {
+    _reportVideo = true;
+    _expensesSaved = 3;
+    addTearDown(() {
+      _reportVideo = false;
+      _expensesSaved = 0;
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/settings');
+    final hide = find.text(_bn.hideCost);
+    await tester.scrollUntilVisible(hide, 200, scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 90));
+    await settleApp(tester);
+    Map<String, Finder> row() => {'hide': hide, 'switch': find.descendant(of: find.ancestor(of: hide, matching: find.byType(SettingsSwitchRow)), matching: find.byType(Switch))};
+    await _shot(tester, key, 'report/settings', marks: row());
+    await tester.tap(hide);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/settings-hidden', marks: row());
+    router.go('/more');
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.reports).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'report/hidden', marks: {'note': find.text(_bn.costHiddenNote), 'sales': find.text(_bn.totalSales), 'shop': find.text(_bn.shopExpense), 'due': find.text(_bn.stillToCollect)});
   });
 
   testWidgets('kisti', skip: skip != null, (tester) async {
