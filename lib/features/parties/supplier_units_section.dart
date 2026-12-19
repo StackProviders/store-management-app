@@ -132,7 +132,7 @@ class _UnitTile extends StatelessWidget {
     final who = [
       unit.strOrNull('claimNumber') ?? unit.strOrNull('referenceNumber'),
       unit.strOrNull('customerName'),
-      if (unit.strOrNull('serialNo') != null) 'S/N ${unit.str('serialNo')}',
+      if (unit.strOrNull('serialNo') != null) context.l10n.serialNo(unit.str('serialNo')),
     ].whereType<String>().join(' · ');
     final when = [
       l10n.sentOn(formatDate(unit.date('sentAt'))),

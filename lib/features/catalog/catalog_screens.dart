@@ -234,7 +234,8 @@ class UnitsScreen extends ConsumerWidget {
                   }
                   final unit = catalog.units[index];
                   return ListTile(
-                    leading: CircleAvatar(child: Text(unit.shortName.length > 3 ? unit.shortName.substring(0, 3) : unit.shortName)),
+                    // The whole short name, smaller when it is long: three code units of it cut a Bangla letter in half.
+                    leading: CircleAvatar(child: Padding(padding: const EdgeInsets.all(5), child: FittedBox(fit: BoxFit.scaleDown, child: Text(unit.shortName, maxLines: 1)))),
                     title: Text(unit.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(context.l10n.unitUsage(unit.shortName, usage[unit.id] ?? 0)),
                     trailing: (store?.can('units', 'delete') ?? false)

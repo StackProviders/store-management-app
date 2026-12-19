@@ -1233,6 +1233,8 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with Un
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
+        // One with a button stays until it is tapped unless told otherwise.
+        persist: false,
         duration: const Duration(seconds: 12),
         content: Text(l10n.purchaseSaved),
         action: SnackBarAction(

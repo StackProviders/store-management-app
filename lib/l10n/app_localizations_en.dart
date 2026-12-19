@@ -8847,6 +8847,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movementTransferBack => 'Back from a challan';
 
   @override
+  String get movementAdjustIn => 'Stock added';
+
+  @override
+  String get movementAdjustOut => 'Stock reduced';
+
+  @override
+  String get movementMemoEdited => 'Memo edited';
+
+  @override
+  String get movementExchangeOut => 'Given in exchange';
+
+  @override
+  String get movementExchangeIn => 'Back from an exchange';
+
+  @override
+  String get movementWarrantyOut => 'Given under warranty';
+
+  @override
+  String get movementWarrantyIn => 'Came in under warranty';
+
+  @override
+  String get movementWarrantyCancel => 'Warranty claim cancelled';
+
+  @override
   String get errTransferStock =>
       'Some products have less in stock than that. See the marked lines.';
 
