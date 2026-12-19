@@ -579,7 +579,7 @@ class _SaleBody extends ConsumerWidget {
                       title: Text(claim.itemName),
                       subtitle: Text([
                         claim.claimNumber,
-                        if (claim.serialNo != null) 'S/N ${claim.serialNo}',
+                        if (claim.serialNo != null) context.l10n.serialNo(claim.serialNo!),
                         formatDate(claim.createdAt),
                       ].join(' · ')),
                       trailing: StatusChip(claim.status, dense: true),
