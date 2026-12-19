@@ -1231,6 +1231,35 @@ Map<String, Object Function(RequestOptions)> _routes() => {
               ],
             },
           },
+      // The bill of the supplier-return video.
+      '/purchases/pu3': (_) => {
+            'data': {
+              ..._supplierBill(),
+              'invoiceDate': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(),
+              'createdAt': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(),
+              'subtotal': 98000,
+              'discount': 0,
+              'total': 98000,
+              'paidAmount': 0,
+              'due': 98000,
+              'status': 'received',
+              'paymentStatus': 'unpaid',
+              'itemCount': 5,
+              'items': [
+                for (final (i, line) in (_supplierReturnable()['items']! as List<Map<String, Object?>>).indexed)
+                  {
+                    'id': 'bl$i',
+                    'itemId': line['itemId'],
+                    'itemName': line['itemName'],
+                    'quantity': line['purchasedQty'],
+                    'costPrice': line['price'],
+                    'total': (line['purchasedQty']! as num) * (line['price']! as num),
+                    'unit': _pcs,
+                    'serialNo': line['serialNo'],
+                  },
+              ],
+            },
+          },
       '/purchases/summary': (_) => {
             'data': _purchaseSaved
                 ? {'totalAmount': 398700, 'paidAmount': 211700, 'balance': 187000, 'totalCount': 5}
@@ -2723,6 +2752,18 @@ void main() {
     await _shot(tester, key, 'supplier/done', marks: {'toast': find.text(_bn.writtenDown), 'status': find.text(statusLabel('replaced'))});
     await tester.pump(const Duration(seconds: 6));
     await settleApp(tester);
+
+    // The other way in: the bill's own menu.
+    _supplierStep = 0;
+    router.go('/purchases/pu3');
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/bill', marks: {'menu': find.byType(PopupMenuButton<String>)});
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/bill-menu', marks: {'return': find.text(_bn.returnItems)});
+    await tester.tap(find.text(_bn.returnItems));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/bill-return');
 
     // The supplier's account, before and after the money one.
     for (final (step, shot) in [(0, 'supplier/party-before'), (1, 'supplier/party-after')]) {
