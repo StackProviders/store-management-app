@@ -239,6 +239,7 @@ class ReturnDetailScreen extends ConsumerWidget {
                         label: switch (row.str('type')) {
                           'exchange' => context.l10n.returnTypeExchange,
                           'warranty' => context.l10n.returnTypeWarranty,
+                          'replacement' => context.l10n.replacementFromSupplier,
                           _ => context.l10n.returnTypeRefund,
                         },
                         tone: row.str('type') == 'warranty' ? Tone.info : Tone.primary,

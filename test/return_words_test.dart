@@ -1,4 +1,5 @@
-// A return's page in the Bangla app says its quantity and serial in Bangla: "Qty ১ · S/N …" until 3.9.1.
+// A return's page in the Bangla app says its quantity and serial in Bangla ("Qty ১ · S/N …" in 3.9.0), and goods sent for
+// another one are not called a refund.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,7 @@ import 'screens/fixtures.dart';
 import 'screens/harness.dart';
 
 void main() {
-  testWidgets('the quantity and the serial are in the app\'s language', (tester) async {
+  Future<void> open(WidgetTester tester, {String type = 'refund'}) async {
     await initializeDateFormatting('bn');
     setMoneyLanguage('bn');
     setDateLanguage('bn');
@@ -27,8 +28,8 @@ void main() {
             'data': {
               'id': 'pr1',
               'returnDate': '2026-12-18T06:00:00.000Z',
-              'type': 'refund',
-              'status': 'completed',
+              'type': type,
+              'status': type == 'refund' ? 'completed' : 'awaiting_replacement',
               'totalRefundAmount': 1200,
               'purchase': {'id': 'pu1', 'referenceNumber': 'ST-2041', 'partyName': 'Smart Tech'},
               'items': [
@@ -54,6 +55,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('the quantity and the serial are in the app\'s language', (tester) async {
+    await open(tester);
     expect(find.text('পরিমাণ ১ · সিরিয়াল CH-77'), findsOneWidget);
+  });
+
+  testWidgets('goods sent for another one are named so', (tester) async {
+    await open(tester, type: 'replacement');
+    expect(find.text('টাকা ফেরত'), findsNothing);
+    expect(find.text('বদলি পণ্য'), findsNWidgets(2)); // the chip and the card below it
   });
 }
