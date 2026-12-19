@@ -351,6 +351,45 @@ const _categoryOf = {
   'd1': ['k3'], 'd2': ['k2'], 'd3': ['k1'], 'd4': ['k1'], 'd5': ['k1'], 'd6': ['k2'], 'd7': ['k1'], 'd8': ['k4'], 'd9': ['k1'], 'd10': ['k3'], 'd11': ['k4'], 'd12': ['k4'], //
 };
 
+/// The ready list's video: a new shop with nothing in it (null: the other videos' shop), then what it ticked.
+List<String>? _ticked;
+var _bankPriced = false;
+
+/// The server's list for an electronics shop (lib/preset-items.ts there), by category.
+const _readyList = {
+  'মোবাইল': 'Samsung Galaxy A05, Samsung Galaxy A06, Samsung Galaxy A15, Samsung Galaxy A16, Samsung Galaxy A25, Samsung Galaxy A35, Samsung Galaxy A55, Samsung Galaxy M15, Samsung Galaxy S24, Xiaomi Redmi A3, Xiaomi Redmi 13C, Xiaomi Redmi 13, Xiaomi Redmi Note 13, Xiaomi Redmi Note 13 Pro, Xiaomi Poco X6, Realme C51, Realme C53, Realme C61, Realme C65, Realme Note 50, Realme 12, Oppo A18, Oppo A38, Oppo A58, Oppo A60, Oppo Reno 11, Vivo Y03, Vivo Y18, Vivo Y28, Vivo Y58, Vivo V30, Infinix Smart 8, Infinix Hot 40i, Infinix Hot 40, Infinix Note 40, Tecno Spark Go, Tecno Spark 20, Tecno Pova 6, Symphony Z70, Walton Primo NF6, iPhone 13, iPhone 15, Nokia 105, Nokia 106, Symphony B12, Walton Olvio MM20, itel it2163',
+  'এক্সেসরিজ': 'চার্জার 20W, চার্জার 33W, টাইপ-সি কেবল, মাইক্রো USB কেবল, লাইটনিং কেবল, পাওয়ার ব্যাংক 10000mAh, পাওয়ার ব্যাংক 20000mAh, ইয়ারফোন, ব্লুটুথ ইয়ারবাড, নেকব্যান্ড, ব্লুটুথ স্পিকার, স্মার্ট ওয়াচ, টেম্পার্ড গ্লাস, ব্যাক কভার, মেমোরি কার্ড 32GB, মেমোরি কার্ড 64GB, মেমোরি কার্ড 128GB, পেনড্রাইভ 32GB, পেনড্রাইভ 64GB, OTG অ্যাডাপ্টার, কার চার্জার, সেলফি স্টিক, মোবাইল স্ট্যান্ড, রিং লাইট, হেডফোন, কম্পিউটার মাউস, কি-বোর্ড, HDMI কেবল, মাল্টিপ্লাগ, ব্যাটারি AA, ব্যাটারি AAA',
+  'টিভি': 'Walton LED TV 24", Walton Smart TV 32", Walton Smart TV 43", Samsung LED TV 32", Samsung Smart TV 43", Samsung Smart TV 55", Sony Bravia 43", LG Smart TV 43", Singer LED TV 32", Vision LED TV 24", Vision Smart TV 32", Minister LED TV 32", Jamuna LED TV 32", Xiaomi TV A 43", টিভি ওয়াল মাউন্ট, Android TV বক্স, সেট-টপ বক্স, টিভি রিমোট',
+  'ফ্রিজ': 'Walton ফ্রিজ 252L, Walton ফ্রিজ 312L, Walton ডিপ ফ্রিজ 205L, Singer ফ্রিজ 250L, Samsung ফ্রিজ 253L, LG ফ্রিজ 260L, Vision ফ্রিজ 220L, Minister ফ্রিজ 240L, Jamuna ফ্রিজ 250L, Walton বেভারেজ কুলার, ভোল্টেজ স্ট্যাবিলাইজার',
+  'ফ্যান': 'সিলিং ফ্যান 56", সিলিং ফ্যান 48", টেবিল ফ্যান 16", স্ট্যান্ড ফ্যান, ওয়াল ফ্যান, এগজস্ট ফ্যান, রিচার্জেবল ফ্যান, চার্জার ফ্যান 12", Walton সিলিং ফ্যান, GFC সিলিং ফ্যান, Vision রিচার্জেবল ফ্যান, ফ্যান রেগুলেটর, IPS 600VA, IPS 1000VA',
+  'এসি': 'Walton AC 1 টন, Walton AC 1.5 টন, Gree AC 1.5 টন, General AC 1.5 টন, Samsung AC 1.5 টন, Midea AC 1 টন, Singer AC 1.5 টন',
+  'রান্নাঘর': 'রাইস কুকার 1.8L, রাইস কুকার 2.8L, ব্লেন্ডার, ইলেকট্রিক কেটলি, মাইক্রোওয়েভ ওভেন, ইনডাকশন কুকার, ইনফ্রারেড কুকার, গ্যাসের চুলা (ডাবল), প্রেশার কুকার, রুটি মেকার, স্যান্ডউইচ মেকার, এয়ার ফ্রায়ার, ওয়াটার পিউরিফায়ার, গিজার, ইস্ত্রি, ওয়াশিং মেশিন, ভ্যাকুয়াম ক্লিনার, হেয়ার ড্রায়ার, ট্রিমার',
+  'লাইট': 'LED বাল্ব 9W, LED বাল্ব 12W, LED বাল্ব 18W, LED টিউব লাইট 20W, রিচার্জেবল লাইট, টর্চ লাইট, সোলার লাইট, ইমার্জেন্সি লাইট, ফেয়ারি লাইট',
+};
+
+String _listId(String name) => 'r${_readyList.values.join(', ').split(', ').indexOf(name)}';
+
+Map<String, Object?> _fromList(String name) {
+  final priced = _bankPriced && name == 'পাওয়ার ব্যাংক 20000mAh';
+  return {
+    'id': _listId(name),
+    'name': name,
+    'itemCode': null,
+    'type': 'product',
+    'status': 'active',
+    'salePrice': priced ? 2950 : 0,
+    'purchasePrice': priced ? 2400 : 0,
+    'openingStock': priced ? 8 : 0,
+    'currentStock': priced ? 8 : 0,
+    'minStockAlert': 0,
+    'stockManagement': true,
+    'unitId': 'u1',
+    'unit': _pcs,
+    'images': <String>[],
+    'categoryIds': [_readyList.entries.firstWhere((e) => e.value.split(', ').contains(name)).key],
+  };
+}
+
 /// The scanner's camera, seeing a picture from the photos' folder.
 class _Camera extends MobileScannerPlatform {
   _Camera(this.photo);
@@ -908,7 +947,7 @@ class _Catalog extends CatalogController {
   @override
   CatalogState build() => CatalogState(
         items: [
-          ..._items(),
+          if (_ticked case final ticked?) for (final name in ticked) _fromList(name) else ..._items(),
           for (final item in _extraItems)
             if (item['id'] == 'd21') {...item, 'currentStock': _cableLeft} else if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
         ].map((item) => Item.fromJson(_pictured(item) as Map<String, dynamic>)).toList(),
@@ -921,7 +960,7 @@ class _Catalog extends CatalogController {
   /// The demo shop's list stays as it is (a sale syncs the catalog afterwards).
   @override
   Future<void> sync({bool full = false}) async {
-    if (_restockVideo || _dozenAdded || _categories.isNotEmpty) state = build(); // the goods bought are in, or the new unit or category
+    if (_restockVideo || _dozenAdded || _categories.isNotEmpty || _ticked != null) state = build(); // the goods bought are in, or the new unit or category
   }
 }
 
@@ -955,7 +994,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/items': (_) => page(_items()),
       '/items/count': (_) => {'data': {'count': 12}},
       '/items/stock-value': (_) => {
-            'data': {'value': [for (final i in _items()) (i['currentStock']! as num) * (i['purchasePrice']! as num)].fold<num>(0, (a, b) => a + b)},
+            'data': {'value': [for (final i in _ticked == null ? _items() : _ticked!.map(_fromList)) (i['currentStock']! as num) * (i['purchasePrice']! as num)].fold<num>(0, (a, b) => a + b)},
           },
       '/items/d1': (_) => {'data': _charger()},
       '/items/d1/transactions': (_) => {'data': _chargerMoves()},
@@ -976,6 +1015,27 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/categories': (o) {
         if (o.method == 'POST') _categories = [..._categories, ('k5', (o.data as Map)['name'] as String)];
         return {'data': {'id': 'k5', 'name': 'স্মার্ট ওয়াচ'}};
+      },
+      '/setup/presets': (o) {
+        final keys = {for (final MapEntry(key: category, value: names) in _readyList.entries) for (final name in names.split(', ')) 'electronics:$name': (name, category)};
+        if (o.method == 'POST') {
+          _ticked = [for (final key in (o.data as Map)['keys'] as List) keys[key]!.$1];
+          _categories = [for (final kind in {for (final key in (o.data as Map)['keys'] as List) keys[key]!.$2}) (kind, kind)];
+          return {'data': {'created': _ticked!.length}};
+        }
+        return {
+          'data': {
+            'type': 'electronics',
+            'items': [for (final MapEntry(:key, value: (name, category)) in keys.entries) {'key': key, 'name': name, 'unit': 'পিস', 'category': category, 'exists': _ticked?.contains(name) ?? false}],
+          },
+        };
+      },
+      for (final name in ['পাওয়ার ব্যাংক 20000mAh']) ...{
+        '/items/${_listId(name)}': (o) {
+          if (o.method != 'GET') _bankPriced = true;
+          return {'data': _fromList(name)};
+        },
+        '/items/${_listId(name)}/transactions': (_) => {'data': <Object>[]},
       },
       '/units': (o) {
         if (o.method == 'POST') _dozenAdded = true;
@@ -2909,6 +2969,115 @@ void main() {
     await tester.tap(find.text('চার্জার ও পাওয়ার ব্যাংক').last);
     await settleApp(tester);
     await _shot(tester, key, 'category/filtered', marks: {'first': find.byType(ItemTile).first, 'last': find.byType(ItemTile).last});
+  });
+
+  shots('ready list', (tester) async {
+    _ticked = [];
+    _bankPriced = false;
+    addTearDown(() {
+      _ticked = null;
+      _categories = [];
+    });
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/items');
+    final open = find.text(_bn.presetFromList);
+    await _shot(tester, key, 'preset/empty', marks: {'open': open});
+    await tester.tap(open);
+    await settleApp(tester);
+    Finder row(String name) => find.ancestor(of: find.text(name), matching: find.byType(CheckboxListTile));
+    Finder add(int n) => find.widgetWithText(FilledButton, _bn.presetAddCount(formatNumber(n)));
+    Finder all(String kind) => find.descendant(of: find.ancestor(of: find.text(kind), matching: find.byType(Row)).first, matching: find.text(_bn.tickAll));
+    final phones = ['Samsung Galaxy A05', 'Samsung Galaxy A15', 'Samsung Galaxy A16'];
+    await _shot(tester, key, 'preset/list', marks: {'add': add(0), 'kind': find.text('মোবাইল'), 'all': all('মোবাইল'), for (final (i, p) in phones.indexed) 'p$i': row(p)});
+    for (final (i, phone) in phones.indexed) {
+      await tester.tap(row(phone));
+      await settleApp(tester);
+      await _shot(tester, key, 'preset/pick-${i + 1}', marks: {'add': add(i + 1)});
+    }
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    for (final (name, kind) in [('acc', 'এক্সেসরিজ'), ('tv', 'টিভি'), ('fridge', 'ফ্রিজ')]) {
+      for (var i = 0; i < 80 && find.text(kind).evaluate().isEmpty; i++) {
+        page.jumpTo(page.pixels + 300);
+        await tester.pump();
+      }
+      await Scrollable.ensureVisible(tester.element(find.text(kind)), alignment: 0);
+      await settleApp(tester);
+      await _shot(tester, key, 'preset/$name', marks: {'kind': find.text(kind), 'all': all(kind)});
+      if (name == 'acc') {
+        await tester.tap(all(kind));
+        await settleApp(tester);
+        await _shot(tester, key, 'preset/acc-all', marks: {'all': all(kind), 'add': add(34)});
+      }
+    }
+    page.jumpTo(0);
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/top', marks: {'field': find.byType(TextField)});
+    await tester.enterText(find.byType(TextField), 'walton');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    final tvs = ['Walton Smart TV 32"', 'Walton Smart TV 43"'];
+    await _shot(tester, key, 'preset/search', marks: {'field': find.byType(TextField), for (final (i, t) in tvs.indexed) 't$i': row(t)});
+    for (final (i, tv) in tvs.indexed) {
+      await tester.tap(row(tv));
+      await settleApp(tester);
+      await _shot(tester, key, 'preset/search-${i + 1}', marks: {'add': add(35 + i)});
+    }
+    await tester.tap(add(36));
+    for (var i = 0; i < 40 && _ticked!.isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    Future<void> sync() => ProviderScope.containerOf(tester.element(find.byType(Scaffold).last)).read(catalogProvider.notifier).sync();
+    await sync();
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/added', marks: {'toast': find.text(_bn.presetAdded(formatNumber(36)))});
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    final menu = find.byTooltip(_bn.navMore).first;
+    await _shot(tester, key, 'preset/items', marks: {'menu': menu});
+
+    // One of them: its price.
+    const bank = 'পাওয়ার ব্যাংক 20000mAh';
+    await tester.enterText(find.byType(TextField).first, 'পাওয়ার');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/found', marks: {'row': find.ancestor(of: find.text(bank), matching: find.byType(ItemTile))});
+    unawaited(router.push('/items/${_listId(bank)}'));
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/item', marks: {'edit': find.byTooltip(_bn.edit), 'adjust': find.text(_bn.adjustStock).last});
+    await tester.tap(find.byTooltip(_bn.edit).first);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 4800);
+    await settleApp(tester);
+    Map<String, Finder> form() => {'sale': _field('বিক্রির দাম').first, 'cost': _field(_bn.purchasePrice).first, 'stock': _field(_bn.openingStock).first, 'save': find.text(_bn.saveChanges)};
+    await _shot(tester, key, 'preset/edit', height: 4800, marks: form());
+    await _type(tester, 'বিক্রির দাম', '2950');
+    await _type(tester, _bn.purchasePrice, '2400');
+    await _type(tester, _bn.openingStock, '8');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/edit-filled', height: 4800, marks: form());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.saveChanges));
+    await settleApp(tester);
+    await sync();
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/item-priced', marks: {'adjust': find.text(_bn.adjustStock).last});
+
+    // The list again, from the three dots.
+    router.go('/items');
+    await settleApp(tester);
+    await tester.enterText(find.byType(TextField).first, '');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await tester.tap(find.byTooltip(_bn.navMore).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/menu', marks: {'open': find.text(_bn.presetFromList)});
+    await tester.tap(find.text(_bn.presetFromList));
+    await settleApp(tester);
+    await _shot(tester, key, 'preset/again', marks: {for (final (i, p) in phones.indexed) 'p$i': row(p)});
   });
 
   shots('price checker', (tester) async {
