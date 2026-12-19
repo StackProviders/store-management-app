@@ -206,6 +206,7 @@ List<Map<String, Object?>> _items() => [
           'unitId': 'u1',
           'unit': _pcs,
           'images': <String>[],
+          if (_categories.isNotEmpty) 'categoryIds': _categoryOf['d$i'],
         },
     ];
 
@@ -343,6 +344,12 @@ var _reportVideo = false;
 
 /// The price checker's video.
 var _priceVideo = false;
+
+/// The categories video: the shop's list, in the order it is kept, and which products are in each.
+var _categories = <(String, String)>[];
+const _categoryOf = {
+  'd1': ['k3'], 'd2': ['k2'], 'd3': ['k1'], 'd4': ['k1'], 'd5': ['k1'], 'd6': ['k2'], 'd7': ['k1'], 'd8': ['k4'], 'd9': ['k1'], 'd10': ['k3'], 'd11': ['k4'], 'd12': ['k4'], //
+};
 
 /// The scanner's camera, seeing a picture from the photos' folder.
 class _Camera extends MobileScannerPlatform {
@@ -906,6 +913,7 @@ class _Catalog extends CatalogController {
             if (item['id'] == 'd21') {...item, 'currentStock': _cableLeft} else if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
         ].map((item) => Item.fromJson(_pictured(item) as Map<String, dynamic>)).toList(),
         units: _units().map(Unit.fromJson).toList(),
+        categories: [for (final (i, (id, name)) in _categories.indexed) Category(id: id, name: name, sortOrder: i)],
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       );
@@ -913,7 +921,7 @@ class _Catalog extends CatalogController {
   /// The demo shop's list stays as it is (a sale syncs the catalog afterwards).
   @override
   Future<void> sync({bool full = false}) async {
-    if (_restockVideo || _dozenAdded) state = build(); // the goods bought are in, or the new unit
+    if (_restockVideo || _dozenAdded || _categories.isNotEmpty) state = build(); // the goods bought are in, or the new unit or category
   }
 }
 
@@ -965,6 +973,10 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/sales/summary': (_) => {
             'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200, 'serviceAmount': 1250},
           },
+      '/categories': (o) {
+        if (o.method == 'POST') _categories = [..._categories, ('k5', (o.data as Map)['name'] as String)];
+        return {'data': {'id': 'k5', 'name': 'স্মার্ট ওয়াচ'}};
+      },
       '/units': (o) {
         if (o.method == 'POST') _dozenAdded = true;
         return o.method == 'POST' ? {'data': _dozen} : {'data': _units()};
@@ -2814,6 +2826,89 @@ void main() {
     router.go('/reports');
     await settleApp(tester);
     await _shot(tester, key, 'expense/report', marks: {'gross': find.text(_bn.profitFromSales), 'shop': find.text(_bn.shopExpense), 'net': find.text(_bn.realProfit), 'own': find.text(_bn.personalExpense), 'left': find.text(_bn.leftAfterAll)});
+  });
+
+  shots('categories', (tester) async {
+    _categories = const [('k1', 'মোবাইল ফোন'), ('k2', 'হেডফোন ও ঘড়ি'), ('k3', 'চার্জার ও পাওয়ার ব্যাংক'), ('k4', 'কভার, গ্লাস, ক্যাবল')];
+    addTearDown(() => _categories = []);
+    final key = GlobalKey();
+    final router = await _pump(tester, key, '/more');
+    unawaited(router.push('/store-settings'));
+    await settleApp(tester);
+    final row = find.text(_bn.categories).first;
+    await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+    await settleApp(tester);
+    await _shot(tester, key, 'category/settings', marks: {'row': row});
+    unawaited(router.push('/categories'));
+    await settleApp(tester);
+    Map<String, Finder> list() => {'add': find.byType(FloatingActionButton), for (final (id, name) in _categories) id: find.text(name)};
+    await _shot(tester, key, 'category/list', marks: list());
+    await tester.tap(find.byType(FloatingActionButton));
+    await settleApp(tester);
+    Map<String, Finder> sheet() => {'name': find.byType(TextField).last, 'save': find.text(_bn.save).last};
+    await _shot(tester, key, 'category/new', marks: sheet());
+    await tester.enterText(find.byType(TextField).last, 'স্মার্ট ওয়াচ');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'category/new-filled', marks: sheet());
+    await tester.tap(find.text(_bn.save).last);
+    await settleApp(tester);
+    await _shot(tester, key, 'category/list-new', marks: list());
+    // Dragged up, above the chargers.
+    _categories = [_categories[0], _categories[1], _categories[4], _categories[2], _categories[3]];
+    router.pop();
+    await settleApp(tester);
+    unawaited(router.push('/categories'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    final scope = ProviderScope.containerOf(tester.element(find.byType(Scaffold).last));
+    await scope.read(catalogProvider.notifier).sync();
+    await settleApp(tester);
+    await _shot(tester, key, 'category/list-moved', marks: list());
+    await tester.tap(find.text('মোবাইল ফোন'));
+    await settleApp(tester);
+    await _shot(tester, key, 'category/actions', marks: {'items': find.text(_bn.showItems), 'rename': find.text(_bn.rename), 'delete': find.text(_bn.delete).last});
+    await tester.tap(find.text(_bn.showItems));
+    await settleApp(tester);
+    await _shot(tester, key, 'category/items');
+    Navigator.of(tester.element(find.text('Vivo Y19s (6/128)').last)).pop();
+    await settleApp(tester);
+
+    // On a product: the watch's page, its form.
+    router.go('/items/new');
+    await settleApp(tester);
+    await _type(tester, 'নাম', 'Oraimo Watch 5 Lite');
+    await _type(tester, 'বিক্রির দাম', '1850');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    final details = find.text(_bn.moreDetails);
+    await _shot(tester, key, 'category/form', marks: {'more': details});
+    await tester.tap(details);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, 6000);
+    await settleApp(tester);
+    Map<String, Finder> chips() => {'title': find.text(_bn.categories).last, 'watch': find.widgetWithText(FilterChip, 'স্মার্ট ওয়াচ'), 'head': find.widgetWithText(FilterChip, 'হেডফোন ও ঘড়ি'), 'new': find.widgetWithText(ActionChip, _bn.newLabel)};
+    await _shot(tester, key, 'category/form-more', height: 6000, marks: chips());
+    await tester.tap(find.widgetWithText(FilterChip, 'স্মার্ট ওয়াচ'));
+    await settleApp(tester);
+    await _shot(tester, key, 'category/form-one', height: 6000, marks: chips());
+    await tester.tap(find.widgetWithText(FilterChip, 'হেডফোন ও ঘড়ি'));
+    await settleApp(tester);
+    await _shot(tester, key, 'category/form-two', height: 6000, marks: chips());
+    tester.view.physicalSize = const Size(1080, 2400);
+
+    // The list, only one category.
+    router.go('/items');
+    await settleApp(tester);
+    final chip = find.widgetWithText(OptionFilterChip<String>, _bn.category);
+    await Scrollable.ensureVisible(tester.element(chip), alignment: 1);
+    await settleApp(tester);
+    await _shot(tester, key, 'category/items-all', marks: {'chip': chip});
+    await tester.tap(chip);
+    await settleApp(tester);
+    await _shot(tester, key, 'category/filter', marks: {'pick': find.text('চার্জার ও পাওয়ার ব্যাংক').last});
+    await tester.tap(find.text('চার্জার ও পাওয়ার ব্যাংক').last);
+    await settleApp(tester);
+    await _shot(tester, key, 'category/filtered', marks: {'first': find.byType(ItemTile).first, 'last': find.byType(ItemTile).last});
   });
 
   shots('price checker', (tester) async {
