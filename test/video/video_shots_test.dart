@@ -1144,12 +1144,14 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/parties/p4/transactions': (_) => {
             'data': [
               if (_supplierVideo) ...[
-                if (_supplierStep > 0) {'id': 'pr8', 'type': 'purchase_return', 'reference': 'PUR-223', 'date': DateTime.now().toIso8601String(), 'amount': 4800},
+                {'id': 'pu1', 'type': 'purchase', 'reference': 'PUR-221', 'date': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(), 'amount': 186000, 'status': 'partial'},
                 {'id': 'pu3', 'type': 'purchase', 'reference': 'PUR-223', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 98000, 'status': 'unpaid'},
-              ] else
-              {'id': 'pu9', 'type': 'purchase', 'reference': 'ST-2041', 'date': DateTime.now().subtract(const Duration(minutes: 2)).toIso8601String(), 'amount': 8000, 'status': 'partial'},
-              {'id': 'pu1', 'type': 'purchase', 'reference': 'PUR-221', 'date': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(), 'amount': 186000, 'status': 'partial'},
-              {'id': 'pay2', 'type': 'payment', 'reference': 'PAY-305', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 100000},
+                {'id': 'pay2', 'type': 'payment', 'reference': 'PAY-305', 'date': DateTime.now().subtract(const Duration(days: 4)).toIso8601String(), 'amount': 100000},
+              ] else ...[
+                {'id': 'pu9', 'type': 'purchase', 'reference': 'ST-2041', 'date': DateTime.now().subtract(const Duration(minutes: 2)).toIso8601String(), 'amount': 8000, 'status': 'partial'},
+                {'id': 'pu1', 'type': 'purchase', 'reference': 'PUR-221', 'date': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(), 'amount': 186000, 'status': 'partial'},
+                {'id': 'pay2', 'type': 'payment', 'reference': 'PAY-305', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 100000},
+              ],
             ],
           },
       // Money in from customers, or out to suppliers, as the server splits them.
