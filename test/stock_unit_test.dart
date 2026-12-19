@@ -9,9 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_management_app/app/theme.dart';
+import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/utils/stock.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
+import 'package:store_management_app/features/catalog/catalog_screens.dart';
 import 'package:store_management_app/features/items/item_detail_screen.dart';
 import 'package:store_management_app/features/items/stock_adjust_sheet.dart';
 import 'package:store_management_app/l10n/l10n.dart';
@@ -61,7 +63,34 @@ Future<void> _pumpDetail(WidgetTester tester, List<Object> overrides) async {
   await tester.pumpAndSettle();
 }
 
+class _BanglaUnits extends CatalogController {
+  @override
+  CatalogState build() => const CatalogState(loaded: true, units: [
+        Unit(id: 'u1', fullName: 'পিস', shortName: 'পিস'),
+        Unit(id: 'u2', fullName: 'বক্স', shortName: 'বক্স'),
+        Unit(id: 'u3', fullName: 'বস্তা', shortName: 'বস্তা'),
+        Unit(id: 'u4', fullName: 'Carton', shortName: 'carton'),
+      ]);
+}
+
 void main() {
+  testWidgets("a unit's circle never cuts a Bangla letter in half", (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      overrides: [...await baseOverrides(const {}), catalogProvider.overrideWith(_BanglaUnits.new)].cast(),
+      child: MaterialApp(
+        locale: const Locale('bn'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildTheme(Brightness.light),
+        home: const UnitsScreen(),
+      ),
+    ));
+    await tester.pump();
+    final marks = [for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(CircleAvatar), matching: find.byType(Text)))) text.data!];
+    expect(marks, isNotEmpty);
+    expect(marks, everyElement(isNot(endsWith('\u09cd'))), reason: '$marks');
+  });
+
   group('Item.stockUnit', () {
     test('is the secondary unit once a conversion is set', () {
       final item = Item.fromJson({

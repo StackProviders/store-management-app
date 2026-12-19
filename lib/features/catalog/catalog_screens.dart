@@ -234,7 +234,7 @@ class UnitsScreen extends ConsumerWidget {
                   }
                   final unit = catalog.units[index];
                   return ListTile(
-                    leading: CircleAvatar(child: Text(unit.shortName.length > 3 ? unit.shortName.substring(0, 3) : unit.shortName)),
+                    leading: CircleAvatar(child: Text('${unit.shortName.characters.take(3)}')),
                     title: Text(unit.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(context.l10n.unitUsage(unit.shortName, usage[unit.id] ?? 0)),
                     trailing: (store?.can('units', 'delete') ?? false)
