@@ -14,9 +14,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
+// ignore: depend_on_referenced_packages
+import 'package:file/local.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -94,18 +98,77 @@ const _pcs = {'id': 'u1', 'fullName': 'পিস', 'shortName': 'পিস'};
 const _box = {'id': 'u2', 'fullName': 'বক্স', 'shortName': 'বক্স'};
 const _set = {'id': 'u3', 'fullName': 'সেট', 'shortName': 'সেট'};
 
-/// The demo shop of the videos (mystore-videos/tools/seed-demo.mjs).
+/// The photo of each product: `mystore-tutorials/public/products` (real ones, free to use; CREDITS.md there).
+const _photos = {
+  'Anker 33W Charger': 'd1',
+  'JBL Tune 520BT হেডফোন': 'd2',
+  'Realme C75 (8/128)': 'd3',
+  'Redmi Note 14 (6/128)': 'd4',
+  'Redmi Note 14 (8/256)': 'd4',
+  'Samsung Galaxy A36 (8/256)': 'd5',
+  'Oraimo Watch 5 Lite': 'd6',
+  'Tecno Spark 40 (8/256)': 'd7',
+  'Type-C ডাটা ক্যাবল': 'd8',
+  'Vivo Y19s (6/128)': 'd9',
+  'Xiaomi 20000mAh পাওয়ার ব্যাংক': 'd10',
+  'টেম্পারড গ্লাস': 'd11',
+  'Tempered glass 6.7"': 'd11',
+  'সিলিকন ব্যাক কভার': 'd12',
+  'Oraimo Earphone': 'd20',
+  'Hoco Type-C ক্যাবল': 'd21',
+  'Walton ফ্রিজ 252L': 'd24',
+  'Walton 43" Smart TV': 'd25',
+  'Samsung 25W অ্যাডাপ্টার': 'd26',
+  'Samsung 25W Type-C': 'd26',
+};
+
+/// [answer] with every product's photo in it, wherever the server would put one; the fixtures' older phone is the shop's newer one.
+Object _pictured(Object answer) {
+  if (answer is (int, Object)) return (answer.$1, _pictured(answer.$2));
+  Object? walk(Object? json) => switch (json) {
+        Map() => () {
+            final out = {for (final e in json.entries) '${e.key}': walk(e.value)};
+            final photo = _photos[out['itemName'] ?? out['name']];
+            return photo == null ? out : {...out, 'image': 'https://photos.test/$photo.jpg', 'images': ['https://photos.test/$photo.jpg']};
+          }(),
+        List() => [for (final e in json) walk(e)],
+        final String text => text.replaceAll('Redmi Note 13', 'Redmi Note 14'),
+        _ => json,
+      };
+  return walk(answer)!;
+}
+
+/// Hands the app those photos from the folder, as if they were downloaded before.
+class _PhotoFolder implements BaseCacheManager {
+  @override
+  Stream<FileResponse> getFileStream(String url, {String? key, Map<String, String>? headers, bool withProgress = false}) =>
+      Stream.value(FileInfo(const LocalFileSystem().file('$_out/../products/${url.split('/').last}'), FileSource.Cache, DateTime(2100), url));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Lets the photos on the page be read and drawn (that takes real time, which a test's clock does not give).
+Future<void> _seePhotos(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  await settleApp(tester);
+}
+
+/// The demo shop of the videos (mystore-videos/tools/seed-demo.mjs), at the prices of Bangladeshi shops in December 2026.
 List<Map<String, Object?>> _items() => [
       for (final (i, name, sale, cost, stock, code, serial) in [
         (1, 'Anker 33W Charger', 1650, 1200, 14, '8901001', false),
-        (2, 'JBL Tune 510BT হেডফোন', 5200, 4300, 6, '8901003', false),
-        (3, 'Realme C67 (8/128)', 19990, 17800, 4, null, true),
-        (4, 'Redmi Note 13 (8/128)', 24500, 22000, 1, null, true),
-        (5, 'Samsung Galaxy A35 (8/256)', 38900, 35500, 3, null, true),
-        (6, 'Smart Watch T800', 1850, 1350, 1, '8901007', false),
-        (7, 'Tecno Spark 20 (8/256)', 15990, 14200, 2, null, true),
+        (2, 'JBL Tune 520BT হেডফোন', 4500, 3600, 6, '8901003', false),
+        (3, 'Realme C75 (8/128)', 19999, 17800, 4, null, true),
+        (4, 'Redmi Note 14 (6/128)', 24500, 22000, 1, null, true),
+        (5, 'Samsung Galaxy A36 (8/256)', 38900, 35500, 3, null, true),
+        (6, 'Oraimo Watch 5 Lite', 1850, 1350, 1, '8901007', false),
+        (7, 'Tecno Spark 40 (8/256)', 16499, 14700, 2, null, true),
         (8, 'Type-C ডাটা ক্যাবল', 350, 180, 40, '8901002', false),
-        (9, 'Vivo Y28 (6/128)', 17500, 15600, 3, null, true),
+        (9, 'Vivo Y19s (6/128)', 16999, 15200, 3, null, true),
         (10, 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 2950, 2400, 9, '8901004', false),
         (11, 'টেম্পারড গ্লাস', 250, 70, 60, '8901005', false),
         (12, 'সিলিকন ব্যাক কভার', 300, 110, 45, '8901006', false),
@@ -153,7 +216,7 @@ const _earphone = {
 };
 const _cable = {
   'id': 'd21',
-  'name': 'Baseus Type-C ক্যাবল',
+  'name': 'Hoco Type-C ক্যাবল',
   'itemCode': '8901009',
   'type': 'product',
   'status': 'active',
@@ -303,19 +366,19 @@ Map<String, Object?> _soldReport(RequestOptions o) {
   if (oneCustomer) {
     return {
       ...base,
-      'summary': {'revenue': 248000, 'cost': 221600, 'profit': 26400, 'margin': 10.6, 'orders': 9, 'avgOrderValue': 27555.5, 'itemsSold': 26, 'discount': 2200, 'tax': 0, 'due': 32000, 'returnsAmount': 0, 'returnsCount': 0, 'netRevenue': 248000},
+      'summary': {'revenue': 248000, 'cost': 221600, 'profit': 26400, 'margin': 10.6, 'orders': 9, 'avgOrderValue': 27555.5, 'itemsSold': 20, 'discount': 2200, 'tax': 0, 'due': 32000, 'returnsAmount': 0, 'returnsCount': 0, 'netRevenue': 248000},
       'deltas': {'revenue': 12.2, 'profit': 10.4, 'orders': 12.5},
       'trend': trend([
         for (final (i, revenue) in [0, 24500, 0, 0, 38900, 0, 0, 19500, 0, 24000, 0, 0, 19100, 0, 0, 112000, 0, 0, 10000].indexed)
           {'key': isoDay(DateTime(now.year, now.month, i + 1)), 'label': 'Dec ${i + 1}', 'revenue': revenue, 'profit': (revenue * 0.106).round(), 'orders': revenue > 0 ? 1 : 0},
       ]),
-      'categories': [part('মোবাইল ফোন', 212000, 19300, 248000), part('হেডফোন ও ঘড়ি', 36000, 7100, 248000)],
+      'categories': [part('মোবাইল ফোন', 210000, 15500, 248000), part('হেডফোন ও ঘড়ি', 38000, 10900, 248000)],
       'paymentMethods': [part('bank_transfer', 148000, 15800, 248000), part('cash', 100000, 10600, 248000)],
       'products': [
-        sold('Samsung Galaxy A35 (8/256)', 3, 3, 114000, 7500, due: 20000),
-        sold('Redmi Note 13 (8/128)', 4, 3, 96000, 8000, due: 12000),
-        sold('JBL Tune 510BT হেডফোন', 5, 2, 26000, 4500),
-        sold('Smart Watch T800', 6, 2, 12000, 6400),
+        sold('Samsung Galaxy A36 (8/256)', 3, 3, 114000, 7500, due: 20000),
+        sold('Redmi Note 14 (6/128)', 4, 3, 96000, 8000, due: 12000),
+        sold('JBL Tune 520BT হেডফোন', 6, 2, 26000, 4500),
+        sold('Oraimo Watch 5 Lite', 7, 2, 12000, 6400),
       ],
       'customers': [buyer('Dhaka Gadget House', 9, 248000, 26400, 32000)],
     };
@@ -324,7 +387,7 @@ Map<String, Object?> _soldReport(RequestOptions o) {
     ...base,
     'summary': lastMonth
         ? {'revenue': 1698500, 'cost': 1446900, 'profit': 251600, 'margin': 14.8, 'orders': 197, 'avgOrderValue': 8621.8, 'itemsSold': 602, 'discount': 27900, 'tax': 0, 'due': 12300, 'returnsAmount': 5200, 'returnsCount': 2, 'netRevenue': 1693300, 'services': 21300}
-        : {'revenue': 1842000, 'cost': 1566250, 'profit': 275750, 'margin': 15.0, 'orders': 214, 'avgOrderValue': 8607.5, 'itemsSold': 655, 'discount': 30630, 'tax': 0, 'due': 46700, 'returnsAmount': 7350, 'returnsCount': 3, 'netRevenue': 1834650, 'services': 24000},
+        : {'revenue': 1842000, 'cost': 1566250, 'profit': 275750, 'margin': 15.0, 'orders': 214, 'avgOrderValue': 8607.5, 'itemsSold': 659, 'discount': 30630, 'tax': 0, 'due': 46700, 'returnsAmount': 7350, 'returnsCount': 3, 'netRevenue': 1834650, 'services': 24000},
     'deltas': lastMonth ? {'revenue': 3.1, 'profit': 2.4, 'orders': 2.6} : {'revenue': 8.4, 'profit': 9.6, 'orders': 8.6},
     'statement': lastMonth
         ? {'sales': 1698500, 'returns': 5200, 'tax': 0, 'uncosted': 0, 'goodsCost': 1446900, 'grossProfit': 246400, 'expenses': 38650, 'netProfit': 207750, 'personal': 9000, 'loanRepaid': 0, 'left': 198750, 'categories': <Object>[]}
@@ -344,17 +407,17 @@ Map<String, Object?> _soldReport(RequestOptions o) {
       part('nagad', 147360, 22050, 1842000),
     ],
     'products': [
-      sold('Samsung Galaxy A35 (8/256)', 11, 11, 418000, 27500, due: 14500),
-      sold('Realme C67 (8/128)', 17, 16, 331330, 28730, due: 9700),
-      sold('Redmi Note 13 (8/128)', 13, 12, 312000, 26000, due: 12000),
-      sold('Vivo Y28 (6/128)', 11, 11, 189770, 18170),
-      sold('Tecno Spark 20 (8/256)', 10, 10, 156900, 14900),
-      sold('JBL Tune 510BT হেডফোন', 20, 18, 104000, 18000, due: 4900),
+      sold('Samsung Galaxy A36 (8/256)', 11, 11, 418000, 27500, due: 14500),
+      sold('Realme C75 (8/128)', 17, 16, 331330, 28730, due: 9700),
+      sold('Redmi Note 14 (6/128)', 13, 12, 312000, 26000, due: 12000),
+      sold('Vivo Y19s (6/128)', 11, 11, 183670, 16900),
+      sold('Tecno Spark 40 (8/256)', 10, 10, 163000, 16170),
+      sold('JBL Tune 520BT হেডফোন', 24, 22, 104000, 18000, due: 4900),
       sold('Xiaomi 20000mAh পাওয়ার ব্যাংক', 27, 25, 79650, 14850, due: 3600),
       sold('Anker 33W Charger', 38, 35, 62700, 17100),
       sold('টেম্পারড গ্লাস', 184, 121, 46000, 33120),
       sold('Type-C ডাটা ক্যাবল', 123, 88, 43050, 20910),
-      sold('Smart Watch T800', 22, 20, 40700, 11000, due: 2000),
+      sold('Oraimo Watch 5 Lite', 22, 20, 40700, 11000, due: 2000),
       sold('সিলিকন ব্যাক কভার', 113, 79, 33900, 21470),
       sold('টিভি মেরামত', 42, 42, 12600, 12600, service: true),
       sold('লেবার', 24, 24, 11400, 11400, service: true),
@@ -569,10 +632,10 @@ List<Map<String, Object?>> _memoSales() {
       'createdAt': now.subtract(const Duration(minutes: 20)).toIso8601String(),
       'partyName': 'Mitu Akter',
       'partyId': 'pk4',
-      'total': 5200,
+      'total': 4500,
       'receivedAmount': 0,
-      'dueAmount': 5200,
-      'due': 5200,
+      'dueAmount': 4500,
+      'due': 4500,
       'paymentStatus': 'unpaid',
       'status': 'draft',
       'itemCount': 1,
@@ -613,7 +676,7 @@ Map<String, Object?> _memoDetail() {
     'paymentMethod': 'cash',
     'profit': 2660,
     'items': [
-      {'id': 'l1', 'itemId': 'd4', 'itemName': 'Redmi Note 13 (8/128)', 'quantity': 1, 'price': 24500, 'total': 24500, 'serialNo': '864213057712349', 'warrantyLabel': '১ বছর', 'unit': 'পিস'},
+      {'id': 'l1', 'itemId': 'd4', 'itemName': 'Redmi Note 14 (6/128)', 'quantity': 1, 'price': 24500, 'total': 24500, 'serialNo': '864213057712349', 'warrantyLabel': '১ বছর', 'unit': 'পিস'},
       {'id': 'l2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'quantity': 1, 'price': 1650, 'total': 1650, 'unit': 'পিস'},
       {'id': 'l3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'quantity': 2, 'price': 250, 'total': 500, 'unit': 'পিস'},
     ],
@@ -647,7 +710,7 @@ List<Map<String, Object?>> _returnRows() {
       {
         'id': 'sr9',
         'returnDate': now.toIso8601String(),
-        'totalRefundAmount': 5200,
+        'totalRefundAmount': 4500,
         'type': 'exchange',
         'status': 'completed',
         'sale': {'id': 'sm44', 'invoiceNumber': 'INV-1044', 'partyName': 'Karim Traders'},
@@ -665,7 +728,7 @@ List<Map<String, Object?>> _returnRows() {
     {
       'id': 'sr1',
       'returnDate': now.subtract(const Duration(days: 3)).toIso8601String(),
-      'totalRefundAmount': 500,
+      'totalRefundAmount': 1200,
       'type': 'refund',
       'status': 'completed',
       'sale': {'id': 'sa9', 'invoiceNumber': 'INV-1033', 'partyName': _bn.walkInCustomer},
@@ -680,11 +743,11 @@ Map<String, Object?> _returnable() => {
       'saleDate': DateTime.now().subtract(const Duration(days: 2)).toIso8601String(),
       'partyId': 'p1',
       'partyName': 'Karim Traders',
-      'total': 9750,
+      'total': 9050,
       'items': [
-        {'saleItemId': 'si1', 'itemId': 'd2', 'itemName': 'JBL Tune 510BT হেডফোন', 'price': 5200, 'soldQty': 1, 'returnableQty': 1, 'unit': 'pcs', 'serialNo': ''},
-        {'saleItemId': 'si2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'price': 1650, 'soldQty': 2, 'returnableQty': 2, 'unit': 'pcs', 'serialNo': ''},
-        {'saleItemId': 'si3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'price': 250, 'soldQty': 5, 'returnableQty': 3, 'unit': 'pcs', 'serialNo': ''},
+        {'saleItemId': 'si1', 'itemId': 'd2', 'itemName': 'JBL Tune 520BT হেডফোন', 'price': 4500, 'soldQty': 1, 'returnableQty': 1, 'unit': 'পিস', 'serialNo': ''},
+        {'saleItemId': 'si2', 'itemId': 'd1', 'itemName': 'Anker 33W Charger', 'price': 1650, 'soldQty': 2, 'returnableQty': 2, 'unit': 'পিস', 'serialNo': ''},
+        {'saleItemId': 'si3', 'itemId': 'd11', 'itemName': 'টেম্পারড গ্লাস', 'price': 250, 'soldQty': 5, 'returnableQty': 3, 'unit': 'পিস', 'serialNo': ''},
       ],
     };
 
@@ -696,19 +759,19 @@ Map<String, Object?> _returnDetail() {
     'type': 'exchange',
     'refundMode': 'goods',
     'status': 'completed',
-    'totalRefundAmount': 5200,
-    'exchangeDifference': 700,
+    'totalRefundAmount': 4500,
+    'exchangeDifference': 1400,
     'reason': 'হেডফোনের এক পাশে শব্দ নেই',
     'sale': {'id': 'sm44', 'invoiceNumber': 'INV-1044', 'partyName': 'Karim Traders', 'partyId': 'p1'},
     'items': [
       {
         'id': 'ri1',
-        'itemName': 'JBL Tune 510BT হেডফোন',
+        'itemName': 'JBL Tune 520BT হেডফোন',
         'quantity': 1,
-        'unitPrice': 5200,
-        'refundAmount': 5200,
+        'unitPrice': 4500,
+        'refundAmount': 4500,
         'condition': 'defective',
-        'item': {'id': 'd2', 'name': 'JBL Tune 510BT হেডফোন'},
+        'item': {'id': 'd2', 'name': 'JBL Tune 520BT হেডফোন'},
       },
     ],
     'exchangeSale': {
@@ -719,11 +782,11 @@ Map<String, Object?> _returnDetail() {
       'subtotal': 5900,
       'discount': 0,
       'total': 5900,
-      'receivedAmount': 700,
+      'receivedAmount': 1400,
       'paymentStatus': 'paid',
       'paymentMethod': 'cash',
       'items': [
-        {'id': 'x1', 'itemId': 'd10', 'itemName': 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 'quantity': 2, 'price': 2950, 'total': 5900, 'unit': 'pcs'},
+        {'id': 'x1', 'itemId': 'd10', 'itemName': 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 'quantity': 2, 'price': 2950, 'total': 5900, 'unit': 'পিস'},
       ],
     },
   };
@@ -799,7 +862,7 @@ class _Catalog extends CatalogController {
           ..._items(),
           for (final item in _extraItems)
             if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
-        ].map(Item.fromJson).toList(),
+        ].map((item) => Item.fromJson(_pictured(item) as Map<String, dynamic>)).toList(),
         units: [_pcs, _box, _set].map(Unit.fromJson).toList(),
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
@@ -883,12 +946,12 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/sales-returns': (o) {
         if (o.method == 'POST') {
           _returnSaved = true;
-          return {'data': {'id': 'sr9', 'exchangeSaleId': 'sx1', 'exchangeDifference': 700}};
+          return {'data': {'id': 'sr9', 'exchangeSaleId': 'sx1', 'exchangeDifference': 1400}};
         }
         return page(_returnVideo ? _returnRows() : <Object>[]);
       },
       '/sales-returns/summary': (_) => {
-            'data': {'totalRefund': _returnSaved ? 7350 : 2150, 'totalCount': _returnSaved ? 3 : 2},
+            'data': {'totalRefund': _returnSaved ? 7350 : 2850, 'totalCount': _returnSaved ? 3 : 2},
           },
       '/sales-returns/sr9': (_) => {'data': _returnDetail()},
       '/sales/returnable/lookup': (_) => {'data': _returnable()},
@@ -918,7 +981,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
               'itemCount': 2,
               'items': [
                 {'id': 'l1', 'itemId': 'd20', 'itemName': 'Oraimo Earphone', 'quantity': 10, 'costPrice': 300, 'total': 3000, 'unit': _pcs},
-                {'id': 'l2', 'itemId': 'd21', 'itemName': 'Baseus Type-C ক্যাবল', 'quantity': 5, 'costPrice': 1000, 'total': 5000, 'unit': _box, 'secondaryUnit': _pcs, 'conversionRate': 10, 'useSecondaryUnit': false},
+                {'id': 'l2', 'itemId': 'd21', 'itemName': 'Hoco Type-C ক্যাবল', 'quantity': 5, 'costPrice': 1000, 'total': 5000, 'unit': _box, 'secondaryUnit': _pcs, 'conversionRate': 10, 'useSecondaryUnit': false},
               ],
             },
           },
@@ -981,9 +1044,10 @@ Map<String, Object Function(RequestOptions)> _routes() => {
                     'periodStart': _at(1, 21, 10).toUtc().toIso8601String(),
                     'first': false,
                     'blind': false,
-                    ..._cashParts,
-                    'expected': 58330,
-                    'otherMethods': _cashElsewhere,
+                    // Just counted: what was kept is all there is.
+                    if (_cashSaved) ...{for (final part in _cashParts.keys) part: part == 'opening' ? 5000 : 0} else ..._cashParts,
+                    'expected': _cashSaved ? 5000 : 58330,
+                    'otherMethods': _cashSaved ? const <Object>[] : _cashElsewhere,
                     'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm1'),
                   },
           },
@@ -1001,7 +1065,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
           _cashSaved = true;
           return (201, {'data': _cashSeller ? _cashRasel() : _cashToday()});
         }
-        final of = o.queryParameters['userId'];
+        final of = _cashSeller ? 'm2' : o.queryParameters['userId']; // a seller gets his own
         return page([for (final c in _cashCloses()) if (of == null || c['userId'] == of) c]);
       },
       '/cash-close/cc9': (_) => {'data': _cashToday()},
@@ -1052,8 +1116,8 @@ Map<String, Object Function(RequestOptions)> _routes() => {
               'paymentStatus': 'partial',
               'paymentMethod': 'cash',
               'items': [
-                {'id': 'l1', 'itemId': 'd25', 'itemName': 'Walton 43" Smart TV', 'quantity': 1, 'price': 52000, 'total': 52000, 'serialNo': 'WTV43A0091822', 'warrantyLabel': '১ বছর', 'unit': 'pcs'},
-                {'id': 'l2', 'itemId': 'charge', 'itemName': _bn.serviceChargeLine, 'quantity': 1, 'price': 6000, 'total': 6000, 'unit': 'pcs'},
+                {'id': 'l1', 'itemId': 'd25', 'itemName': 'Walton 43" Smart TV', 'quantity': 1, 'price': 52000, 'total': 52000, 'serialNo': 'WTV43A0091822', 'warrantyLabel': '১ বছর', 'unit': 'পিস'},
+                {'id': 'l2', 'itemId': 'charge', 'itemName': _bn.serviceChargeLine, 'quantity': 1, 'price': 6000, 'total': 6000, 'unit': 'পিস'},
               ],
             },
           },
@@ -1154,7 +1218,9 @@ Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map
   setMoneyLanguage('bn');
   setDateLanguage('bn');
   final overrides = [
-    ...await baseOverrides(_routes(), store: store ?? _shop, prefs: prefs),
+    ...await baseOverrides({for (final MapEntry(:key, :value) in _routes().entries) key: (o) => _pictured(value(o))}, store: store ?? _shop, prefs: {
+      for (final MapEntry(:key, :value) in prefs.entries) key: value is String && value.startsWith('{') ? jsonEncode(_pictured(jsonDecode(value) as Object)) : value,
+    }),
     catalogProvider.overrideWith(_Catalog.new),
     appLockProvider.overrideWith(FakeUnlocked.new),
     ...extra,
@@ -1198,6 +1264,7 @@ Future<void> _shot(WidgetTester tester, GlobalKey key, String name, {double? hei
     tester.view.physicalSize = Size(1080, height);
     await settleApp(tester);
   }
+  await _seePhotos(tester);
   final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final png = await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: _ratio);
@@ -1265,6 +1332,7 @@ Future<void> _type(WidgetTester tester, String label, String text) async {
 void main() {
   setUpAll(() async {
     await loadAppFonts();
+    CachedNetworkImageProvider.defaultCacheManager = _PhotoFolder();
     await initializeDateFormatting('bn'); // Bangla dates, as the app loads them at startup
   });
   tearDownAll(() {
@@ -1274,9 +1342,18 @@ void main() {
     final all = file.existsSync() ? (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>) : <String, dynamic>{};
     file.writeAsStringSync(const JsonEncoder.withIndent('  ').convert({...all, ..._marks}));
   });
-  final skip = _out == null ? 'set VIDEO_SHOTS to the folder to write to' : null;
 
-  testWidgets('add item', skip: skip != null, (tester) async {
+  // With the soft shadows the app has (a test draws hard ones, which show through a tinted card).
+  void shots(String name, Future<void> Function(WidgetTester tester) body) => testWidgets(name, skip: _out == null, (tester) async {
+        debugDisableShadows = false;
+        try {
+          await body(tester);
+        } finally {
+          debugDisableShadows = true;
+        }
+      });
+
+  shots('add item', (tester) async {
     final key = GlobalKey();
     final fab = find.byKey(const ValueKey('fab'));
     final segments = find.byType(SegmentedButton<String>);
@@ -1379,10 +1456,10 @@ void main() {
     await _shot(tester, key, 'add-item/home', marks: {'service': find.textContaining(RegExp('^${_bn.service} '))});
   });
 
-  testWidgets('add item: two units', skip: skip != null, (tester) async {
+  shots('add item: two units', (tester) async {
     final key = GlobalKey();
     await _pump(tester, key, '/items/new');
-    await _type(tester, 'নাম', 'Baseus Type-C ক্যাবল');
+    await _type(tester, 'নাম', 'Hoco Type-C ক্যাবল');
     await _type(tester, 'বিক্রির দাম', '1500');
     FocusManager.instance.primaryFocus?.unfocus();
     await settleApp(tester);
@@ -1441,7 +1518,7 @@ void main() {
     });
   });
 
-  testWidgets('add item: a service on the bill', skip: skip != null, (tester) async {
+  shots('add item: a service on the bill', (tester) async {
     final key = GlobalKey();
     Map<String, Object?> line(Map<String, Object?> item, num price) =>
         {'item': item, 'quantity': 1, 'unitPrice': price, 'useSecondaryUnit': false, 'serials': <String>[]};
@@ -1469,10 +1546,10 @@ void main() {
     await _shot(tester, key, 'add-item/pos-ask-charge', marks: {'field': find.byType(TextField).last});
   });
 
-  testWidgets('units: box and piece', skip: skip != null, (tester) async {
+  shots('units: box and piece', (tester) async {
     final key = GlobalKey();
     final router = await _pump(tester, key, '/items/new');
-    await _type(tester, 'নাম', 'Baseus Type-C ক্যাবল');
+    await _type(tester, 'নাম', 'Hoco Type-C ক্যাবল');
     await _type(tester, 'বিক্রির দাম', '1500');
     await tester.tap(find.text('আরও তথ্য'));
     await settleApp(tester);
@@ -1498,7 +1575,7 @@ void main() {
     await _shot(tester, key, 'units/item-detail', height: 2400, marks: {'price': _card('বিক্রির দাম'), 'stock': _card('স্টকে আছে')});
   });
 
-  testWidgets('units: selling by the box or the piece', skip: skip != null, (tester) async {
+  shots('units: selling by the box or the piece', (tester) async {
     final key = GlobalKey();
     final draft = {
       'draft.pos.s1': jsonEncode({
@@ -1514,13 +1591,13 @@ void main() {
     await _pump(tester, key, '/pos', prefs: draft);
     await tester.pump(const Duration(seconds: 6)); // the "cart brought back" note goes away
     await settleApp(tester);
-    await _shot(tester, key, 'units/pos-box', marks: {'line': _card('Baseus Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
+    await _shot(tester, key, 'units/pos-box', marks: {'line': _card('Hoco Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
     await tester.tap(find.widgetWithIcon(ActionChip, AppIcons.swap).first);
     await settleApp(tester);
-    await _shot(tester, key, 'units/pos-piece', marks: {'line': _card('Baseus Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
+    await _shot(tester, key, 'units/pos-piece', marks: {'line': _card('Hoco Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
   });
 
-  testWidgets('new sale', skip: skip != null, (tester) async {
+  shots('new sale', (tester) async {
     final key = GlobalKey();
     // An Android phone with WhatsApp: the memo goes there straight from the sale.
     await _pump(tester, key, '/home', extra: [whatsAppDirectSupportedProvider.overrideWithValue(true)]);
@@ -1638,7 +1715,7 @@ void main() {
     });
   });
 
-  testWidgets('new sale: on credit', skip: skip != null, (tester) async {
+  shots('new sale: on credit', (tester) async {
     final key = GlobalKey();
     await _pump(tester, key, '/pos');
     // A known customer, picked from the list.
@@ -1677,7 +1754,7 @@ void main() {
     await _shot(tester, key, 'new-sale/credit-sms', height: 3200, marks: {'sms': find.text(_bn.smsTellCustomer), 'complete': find.text('বিক্রি সম্পন্ন করুন')});
   });
 
-  testWidgets('purchase', skip: skip != null, (tester) async {
+  shots('purchase', (tester) async {
     _extraItems = [_earphone, _cable];
     addTearDown(() {
       _extraItems = [];
@@ -1756,7 +1833,7 @@ void main() {
     await tester.tap(find.text(_bn.done));
     await settleApp(tester);
 
-    await buy('baseus', 'Baseus Type-C ক্যাবল', '5', 'cable');
+    await buy('hoco', 'Hoco Type-C ক্যাবল', '5', 'cable');
 
     // Receive the stock, pay part of it.
     await tester.tap(find.text(_bn.receiveStock).last);
@@ -1795,7 +1872,7 @@ void main() {
     await _shot(tester, key, 'purchase/supplier-page', marks: {'bill': find.text('ST-2041', findRichText: true)});
   });
 
-  testWidgets('parties', skip: skip != null, (tester) async {
+  shots('parties', (tester) async {
     final key = GlobalKey();
     // An Android phone: the phone box offers its contacts.
     final router = await _pump(tester, key, '/parties', extra: [phoneContactsSupportedProvider.overrideWithValue(true)]);
@@ -1901,7 +1978,7 @@ void main() {
     });
   });
 
-  testWidgets('payments', skip: skip != null, (tester) async {
+  shots('payments', (tester) async {
     final key = GlobalKey();
     final router = await _pump(tester, key, '/more');
     await _shot(tester, key, 'payments/more', marks: {'payments': find.text(_bn.payments).first, 'sms': find.text(_bn.smsSettingsTitle).first});
@@ -1963,7 +2040,7 @@ void main() {
     await _shot(tester, key, 'payments/sms-on', height: 4200, marks: {'sms': find.text(_bn.smsTellCustomer), 'save': find.text(_bn.savePayment)});
   });
 
-  testWidgets('sms', skip: skip != null, (tester) async {
+  shots('sms', (tester) async {
     final key = GlobalKey();
     final router = await _pump(tester, key, '/sms-settings');
     tester.view.physicalSize = const Size(1080, 4800);
@@ -1990,7 +2067,7 @@ void main() {
     await _shot(tester, key, 'sms/send', marks: {'to': find.textContaining(_bn.smsTo('').trim()), 'send': find.text(_bn.smsSendButton).last});
   });
 
-  testWidgets('memo', skip: skip != null, (tester) async {
+  shots('memo', (tester) async {
     _memoVideo = true;
     addTearDown(() {
       _memoVideo = false;
@@ -2073,7 +2150,7 @@ void main() {
     await _shot(tester, key, 'memo/detail', height: 4400, marks: {
       'print': find.byTooltip(_bn.print),
       'menu': find.byType(PopupMenuButton<String>),
-      'phone': find.text('Redmi Note 13 (8/128)'),
+      'phone': find.text('Redmi Note 14 (6/128)'),
       'serial': find.textContaining('864213057712349'),
       'profit': find.text(_bn.profit),
       'payments': find.text(_bn.paymentHistory),
@@ -2125,7 +2202,7 @@ void main() {
     await _shot(tester, key, 'memo/cancelled', height: 4400, marks: {'history': find.text(_bn.memoHistory), 'chip': find.text(statusLabel('cancelled')).first});
   });
 
-  testWidgets('sales return', skip: skip != null, (tester) async {
+  shots('sales return', (tester) async {
     _returnVideo = true;
     addTearDown(() {
       _returnVideo = false;
@@ -2156,7 +2233,7 @@ void main() {
           'parent': find.text('Karim Traders'),
           'refundChip': find.text(_bn.refundOnly).first,
           'exchangeChip': find.text(_bn.exchangeInstead).first,
-          'jbl': find.text('JBL Tune 510BT হেডফোন'),
+          'jbl': find.text('JBL Tune 520BT হেডফোন'),
           'charger': find.text('Anker 33W Charger'),
           'glass': find.text('টেম্পারড গ্লাস'),
           'canGlass': find.textContaining('৫টির'),
@@ -2237,7 +2314,7 @@ void main() {
     await settleApp(tester);
   });
 
-  testWidgets('stock', skip: skip != null, (tester) async {
+  shots('stock', (tester) async {
     _memoVideo = true; // the memo a movement opens
     _stockVideo = true;
     _extraItems = [_cable, _adapter];
@@ -2339,7 +2416,7 @@ void main() {
   });
 
   // As the first part left it: two chargers fewer.
-  testWidgets('stock: short, and more than there is', skip: skip != null, (tester) async {
+  shots('stock: short, and more than there is', (tester) async {
     _stockReduced = true;
     _extraItems = [_cable, _adapter];
     addTearDown(() {
@@ -2404,7 +2481,7 @@ void main() {
   });
 
   // What ran out or is about to, and one tap that puts it on a purchase.
-  testWidgets('restock', skip: skip != null, (tester) async {
+  shots('restock', (tester) async {
     _restockVideo = true;
     _extraItems = [_earphone, _adapter];
     addTearDown(() {
@@ -2466,7 +2543,7 @@ void main() {
     // All of them on one purchase. The watches can wait.
     await tester.tap(find.textContaining('ক্রয় করুন'));
     await settleApp(tester);
-    const watch = 'Smart Watch T800';
+    const watch = 'Oraimo Watch 5 Lite';
     Finder line(String name) => find.ancestor(of: find.text(name), matching: find.byType(AppCard)).first;
     Map<String, Finder> bill() => {
           'supplier': find.text(_bn.chooseSupplier),
@@ -2530,7 +2607,7 @@ void main() {
     await _shot(tester, key, 'restock/home-after', marks: home());
   });
 
-  testWidgets('expenses', skip: skip != null, (tester) async {
+  shots('expenses', (tester) async {
     _expenseVideo = true;
     addTearDown(() {
       _expenseVideo = false;
@@ -2656,7 +2733,7 @@ void main() {
     await _shot(tester, key, 'expense/report', marks: {'gross': find.text(_bn.profitFromSales), 'shop': find.text(_bn.shopExpense), 'net': find.text(_bn.realProfit), 'own': find.text(_bn.personalExpense), 'left': find.text(_bn.leftAfterAll)});
   });
 
-  testWidgets('report', skip: skip != null, (tester) async {
+  shots('report', (tester) async {
     _reportVideo = true;
     _expensesSaved = 3;
     addTearDown(() {
@@ -2737,7 +2814,7 @@ void main() {
     await settleApp(tester);
     Map<String, Finder> list() => {
           'sort': find.byType(FilterBar).last,
-          for (final (mark, name) in [('a35', 'Samsung Galaxy A35 (8/256)'), ('glass', 'টেম্পারড গ্লাস'), ('realme', 'Realme C67 (8/128)'), ('cash', 'Cash Sale'), ('dhaka', 'Dhaka Gadget House')]) mark: find.text(name),
+          for (final (mark, name) in [('a35', 'Samsung Galaxy A36 (8/256)'), ('glass', 'টেম্পারড গ্লাস'), ('realme', 'Realme C75 (8/128)'), ('cash', 'Cash Sale'), ('dhaka', 'Dhaka Gadget House')]) mark: find.text(name),
           for (final (mark, name) in [('products', _bn.products), ('categories', _bn.categories), ('customers', _bn.customers)]) mark: find.text(name).first,
         };
     await _shot(tester, key, 'report/all', marks: list());
@@ -2752,7 +2829,7 @@ void main() {
     await _shot(tester, key, 'report/all-customers', marks: list());
   });
 
-  testWidgets('report: cost hidden', skip: skip != null, (tester) async {
+  shots('report: cost hidden', (tester) async {
     _reportVideo = true;
     _expensesSaved = 3;
     addTearDown(() {
@@ -2777,7 +2854,7 @@ void main() {
     await _shot(tester, key, 'report/hidden', marks: {'note': find.text(_bn.costHiddenNote), 'sales': find.text(_bn.totalSales), 'shop': find.text(_bn.shopExpense), 'due': find.text(_bn.stillToCollect)});
   });
 
-  testWidgets('cash', skip: skip != null, (tester) async {
+  shots('cash', (tester) async {
     addTearDown(() => _cashSaved = false);
     final key = GlobalKey();
     await _pump(tester, key, '/more');
@@ -2856,7 +2933,7 @@ void main() {
     await _shot(tester, key, 'cash/person', marks: {'title': find.text(_bn.cashClosesOf('Rasel Ahmed')), 'short': find.text(_bn.cashShort(formatMoney(20)))});
   });
 
-  testWidgets('cash: a seller', skip: skip != null, (tester) async {
+  shots('cash: a seller', (tester) async {
     _cashSeller = true;
     addTearDown(() => _cashSeller = _cashSaved = false);
     final key = GlobalKey();
@@ -2876,7 +2953,7 @@ void main() {
     await _shot(tester, key, 'cash/seller-result', marks: {'result': find.text(_bn.cashShort(formatMoney(50))), 'told': find.text(_bn.cashOwnerTold)});
   });
 
-  testWidgets('kisti', skip: skip != null, (tester) async {
+  shots('kisti', (tester) async {
     _extraItems = [_fridge];
     addTearDown(() {
       _extraItems = [];
