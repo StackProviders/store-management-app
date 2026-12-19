@@ -105,7 +105,12 @@ const _dozen = {'id': 'u4', 'fullName': 'ডজন', 'shortName': 'ডজন'};
 /// The units video: the dozen is added, and how many pieces of cable are left.
 var _dozenAdded = false;
 var _cableLeft = 50;
-List<Map<String, Object?>> _units() => [_pcs, _box, _set, if (_dozenAdded) _dozen];
+var _usualAdded = false;
+List<Map<String, Object?>> _units() => [
+      _pcs, _box, _set, if (_dozenAdded) _dozen, //
+      if (_usualAdded)
+        for (final (i, name) in ['কেজি', 'গ্রাম', 'লিটার', 'মিটার', 'প্যাকেট'].indexed) {'id': 'v$i', 'fullName': name, 'shortName': name},
+    ];
 
 /// The photo of each product: `mystore-tutorials/public/products` (real ones, free to use; CREDITS.md there).
 const _photos = {
@@ -955,8 +960,8 @@ Map<String, Object Function(RequestOptions)> _routes() => {
         _stockReduced = true;
         return {'data': _charger()};
       },
-      for (final item in [_earphone, {..._cable, 'currentStock': _cableLeft}, _labour]) ...{
-        '/items/${item['id']}': (_) => {'data': item},
+      for (final item in [_earphone, _cable, _labour]) ...{
+        '/items/${item['id']}': (_) => {'data': item == _cable ? {..._cable, 'currentStock': _cableLeft} : item},
         '/items/${item['id']}/transactions': (_) => {'data': <Object>[]},
       },
       '/items/d22': (_) => {'data': _repair},
@@ -965,6 +970,10 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/sales/summary': (_) => {
             'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200, 'serviceAmount': 1250},
           },
+      '/units/defaults': (_) {
+        _usualAdded = true;
+        return {'data': {'added': 5}};
+      },
       '/units': (o) {
         if (o.method == 'POST') _dozenAdded = true;
         return o.method == 'POST' ? {'data': _dozen} : {'data': _units()};
@@ -1521,6 +1530,7 @@ void main() {
     await _type(tester, 'বিক্রির দাম', '1500');
     FocusManager.instance.primaryFocus?.unfocus();
     await settleApp(tester);
+    await _shot(tester, key, 'add-item/units-pre', marks: {'unit': _dropdown('একক')});
     await _pick(tester, 'একক', 'u2'); // the box
     await _shot(tester, key, 'add-item/units-0', marks: {'unit': _dropdown('একক'), 'second': find.text(_bn.addSecondUnit), 'price': _field('বিক্রির দাম')});
     await tester.tap(find.text(_bn.addSecondUnit));
@@ -1609,6 +1619,7 @@ void main() {
     addTearDown(() {
       _extraItems = [];
       _dozenAdded = false;
+      _usualAdded = false;
       _cableLeft = 50;
     });
     final key = GlobalKey();
@@ -1640,6 +1651,12 @@ void main() {
     await tester.tap(find.text(_bn.save).last);
     await settleApp(tester);
     await _shot(tester, key, 'units/list-after', marks: list());
+    await tester.tap(find.text(_bn.addUsualUnits));
+    await settleApp(tester);
+    await _shot(tester, key, 'units/list-usual', marks: {...list(), 'toast': find.text(_bn.unitsAdded(5))});
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+    await _shot(tester, key, 'units/list-all', marks: list());
 
     // The cable kept in both, before and after three pieces are sold.
     for (final (name, left) in [('item-before', 50), ('item-after', 47)]) {
