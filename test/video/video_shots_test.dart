@@ -100,6 +100,12 @@ const _ratio = 2.625; // 1080 px across, as on a 420 dpi phone
 const _pcs = {'id': 'u1', 'fullName': 'পিস', 'shortName': 'পিস'};
 const _box = {'id': 'u2', 'fullName': 'বক্স', 'shortName': 'বক্স'};
 const _set = {'id': 'u3', 'fullName': 'সেট', 'shortName': 'সেট'};
+const _dozen = {'id': 'u4', 'fullName': 'ডজন', 'shortName': 'ডজন'};
+
+/// The units video: the dozen is added, and how many pieces of cable are left.
+var _dozenAdded = false;
+var _cableLeft = 50;
+List<Map<String, Object?>> _units() => [_pcs, _box, _set, if (_dozenAdded) _dozen];
 
 /// The photo of each product: `mystore-tutorials/public/products` (real ones, free to use; CREDITS.md there).
 const _photos = {
@@ -897,9 +903,9 @@ class _Catalog extends CatalogController {
         items: [
           ..._items(),
           for (final item in _extraItems)
-            if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
+            if (item['id'] == 'd21') {...item, 'currentStock': _cableLeft} else if (_restockVideo) {...item, 'currentStock': _restockStock[item['id']]![_purchaseSaved ? 1 : 0]} else item,
         ].map((item) => Item.fromJson(_pictured(item) as Map<String, dynamic>)).toList(),
-        units: [_pcs, _box, _set].map(Unit.fromJson).toList(),
+        units: _units().map(Unit.fromJson).toList(),
         loaded: true,
         lastSyncedAt: DateTime.now().subtract(const Duration(minutes: 2)),
       );
@@ -907,7 +913,7 @@ class _Catalog extends CatalogController {
   /// The demo shop's list stays as it is (a sale syncs the catalog afterwards).
   @override
   Future<void> sync({bool full = false}) async {
-    if (_restockVideo) state = build(); // the goods bought are in
+    if (_restockVideo || _dozenAdded) state = build(); // the goods bought are in, or the new unit
   }
 }
 
@@ -949,7 +955,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
         _stockReduced = true;
         return {'data': _charger()};
       },
-      for (final item in [_earphone, _cable, _labour]) ...{
+      for (final item in [_earphone, {..._cable, 'currentStock': _cableLeft}, _labour]) ...{
         '/items/${item['id']}': (_) => {'data': item},
         '/items/${item['id']}/transactions': (_) => {'data': <Object>[]},
       },
@@ -959,7 +965,10 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       '/sales/summary': (_) => {
             'data': {'totalSalesAmount': 236350, 'receivedAmount': 190650, 'balance': 45700, 'totalCount': 8, 'profit': 31200, 'serviceAmount': 1250},
           },
-      '/units': (_) => {'data': [_pcs, _box, _set]},
+      '/units': (o) {
+        if (o.method == 'POST') _dozenAdded = true;
+        return o.method == 'POST' ? {'data': _dozen} : {'data': _units()};
+      },
       // The supplier the purchase video buys from, with the new bill on its page.
       '/parties/p4': (_) => {
             'data': {'id': 'p4', 'name': 'Smart Tech Distribution', 'type': 'supplier', 'contactInfo': {'phone': '01555-123456', 'address': 'Patuatuli, Dhaka'}, 'balance': -89000},
@@ -1595,33 +1604,52 @@ void main() {
     await _shot(tester, key, 'add-item/pos-ask-charge', marks: {'field': find.byType(TextField).last});
   });
 
-  shots('units: box and piece', (tester) async {
+  shots('units: the list, and a new one', (tester) async {
+    _extraItems = [_cable];
+    addTearDown(() {
+      _extraItems = [];
+      _dozenAdded = false;
+      _cableLeft = 50;
+    });
     final key = GlobalKey();
-    final router = await _pump(tester, key, '/items/new');
-    await _type(tester, 'নাম', 'Hoco Type-C ক্যাবল');
-    await _type(tester, 'বিক্রির দাম', '1500');
-    await tester.tap(find.text('আরও তথ্য'));
+    final router = await _pump(tester, key, '/more');
+    final settings = find.text(_bn.storeSettings).first;
+    await Scrollable.ensureVisible(tester.element(settings), alignment: 0.5);
     await settleApp(tester);
-    tester.view.physicalSize = const Size(1080, 6000);
+    await _shot(tester, key, 'units/more', marks: {'row': settings});
+    await tester.tap(settings);
     await settleApp(tester);
-    await _shot(tester, key, 'units/form-more', height: 6000);
-    await _pick(tester, 'একক', 'u2');
-    await _shot(tester, key, 'units/form-unit', height: 6000);
-    await _pick(tester, 'দ্বিতীয় একক', 'u1');
-    await _type(tester, '১ ', '10');
+    final row = find.text(_bn.units).first;
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
+    await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+    await settleApp(tester);
+    await _shot(tester, key, 'units/settings', marks: {'row': row});
+    await tester.tap(row);
+    await settleApp(tester);
+    Map<String, Finder> list() => {'add': find.byType(FloatingActionButton), 'usual': find.text(_bn.addUsualUnits), 'box': find.text('বক্স').last, 'dozen': find.text('ডজন').last};
+    await _shot(tester, key, 'units/list', marks: list());
+    await tester.tap(find.byType(FloatingActionButton));
+    await settleApp(tester);
+    Map<String, Finder> sheet() => {'full': _field(_bn.fullName), 'short': _field(_bn.shortName), 'save': find.text(_bn.save).last};
+    await _shot(tester, key, 'units/new', marks: sheet());
+    await _type(tester, _bn.fullName, 'ডজন');
+    await _type(tester, _bn.shortName, 'ডজন');
     FocusManager.instance.primaryFocus?.unfocus();
     await settleApp(tester);
-    await _shot(tester, key, 'units/form-conversion', height: 6000, marks: {
-      'unit': _dropdown('একক', last: true),
-      'second': _dropdown('দ্বিতীয় একক'),
-      'rate': _field('১ '),
-      'price': _field('বিক্রির দাম'),
-      'stockIn': find.text('যে এককে স্টক লিখবেন'),
-    });
-
-    router.go('/items/d21');
+    await _shot(tester, key, 'units/new-filled', marks: sheet());
+    await tester.tap(find.text(_bn.save).last);
     await settleApp(tester);
-    await _shot(tester, key, 'units/item-detail', height: 2400, marks: {'price': _card('বিক্রির দাম'), 'stock': _card('স্টকে আছে')});
+    await _shot(tester, key, 'units/list-after', marks: list());
+
+    // The cable kept in both, before and after three pieces are sold.
+    for (final (name, left) in [('item-before', 50), ('item-after', 47)]) {
+      _cableLeft = left;
+      router.go('/items');
+      await settleApp(tester);
+      unawaited(router.push('/items/d21'));
+      await settleApp(tester);
+      await _shot(tester, key, 'units/$name', marks: {'price': _card(_bn.salePrice), 'stock': _card(_bn.inStock)});
+    }
   });
 
   shots('units: selling by the box or the piece', (tester) async {
@@ -1644,6 +1672,11 @@ void main() {
     await tester.tap(find.widgetWithIcon(ActionChip, AppIcons.swap).first);
     await settleApp(tester);
     await _shot(tester, key, 'units/pos-piece', marks: {'line': _card('Hoco Type-C ক্যাবল'), 'chip': find.byType(ActionChip)});
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.descendant(of: find.byType(QtyStepper).first, matching: find.byIcon(AppIcons.add)));
+      await settleApp(tester);
+    }
+    await _shot(tester, key, 'units/pos-three', marks: {'line': _card('Hoco Type-C ক্যাবল'), 'qty': find.byType(QtyStepper).first});
   });
 
   shots('new sale', (tester) async {
