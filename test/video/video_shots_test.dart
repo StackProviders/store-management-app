@@ -940,7 +940,7 @@ Map<String, Object?> _supplierReturnable() => {
       'items': [
         for (final (id, name, price, bought, back, serials) in [
           ('d10', 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 2400, 12, _supplierStep > 0 ? 2 : 0, null),
-          ('d4', 'Redmi Note 14 (6/128)', 22000, 2, 0, _redmiSerials.join(',')),
+          ('d4', 'Redmi Note 14 (6/128)', 22000, 2, _supplierStep > 1 ? 1 : 0, _redmiSerials.skip(_supplierStep > 1 ? 1 : 0).join(',')),
           ('d2', 'JBL Tune 520BT হেডফোন', 3600, 4, 0, null),
           ('d1', 'Anker 33W Charger', 1200, 6, 0, null),
           ('d8', 'Type-C ডাটা ক্যাবল', 180, 20, 0, null),
@@ -1255,7 +1255,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
                     'costPrice': line['price'],
                     'total': (line['purchasedQty']! as num) * (line['price']! as num),
                     'unit': _pcs,
-                    'serialNo': line['serialNo'],
+                    'serialNo': line['serialNo'] == null ? null : _redmiSerials.join(','),
                   },
               ],
             },
@@ -2753,8 +2753,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await settleApp(tester);
 
-    // The other way in: the bill's own menu.
-    _supplierStep = 0;
+    // The other way in: the bill's own menu, with less left to send back by now.
     router.go('/purchases/pu3');
     await settleApp(tester);
     await _shot(tester, key, 'supplier/bill', marks: {'menu': find.byType(PopupMenuButton<String>)});
@@ -3829,7 +3828,7 @@ void main() {
 
     // An old memo left on credit, put on installments from its menu.
     tester.view.physicalSize = const Size(1080, 2400);
-    router.go('/sales/sa3');
+    router.go('/sales/sm1');
     await settleApp(tester);
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await settleApp(tester);
