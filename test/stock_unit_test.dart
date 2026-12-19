@@ -8,9 +8,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:store_management_app/app/theme.dart';
 import 'package:store_management_app/core/catalog.dart';
 import 'package:store_management_app/core/models/models.dart';
+import 'package:store_management_app/core/utils/dates.dart';
+import 'package:store_management_app/core/utils/money.dart';
 import 'package:store_management_app/core/utils/stock.dart';
 import 'package:store_management_app/core/widgets/form_fields.dart';
 import 'package:store_management_app/features/catalog/catalog_screens.dart';
@@ -41,7 +44,7 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       },
     };
 
-Future<void> _pumpDetail(WidgetTester tester, List<Object> overrides) async {
+Future<void> _pumpDetail(WidgetTester tester, List<Object> overrides, {Locale? locale}) async {
   tester.view.physicalSize = const Size(412, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -49,6 +52,7 @@ Future<void> _pumpDetail(WidgetTester tester, List<Object> overrides) async {
     ProviderScope(
       overrides: overrides.cast(),
       child: MaterialApp(
+        locale: locale,
         theme: buildTheme(Brightness.light),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -396,5 +400,17 @@ void main() {
     expect(find.text('per Box'), findsOneWidget);
     expect(find.text('৳20 per meter'), findsOneWidget);
     expect(find.text('1 Box = 305 meter'), findsOneWidget);
+  });
+
+  testWidgets('the rate between the units is all in the shop\'s numerals', (tester) async {
+    setMoneyLanguage('bn');
+    setDateLanguage('bn');
+    addTearDown(() {
+      setMoneyLanguage('en');
+      setDateLanguage('en');
+    });
+    await initializeDateFormatting('bn');
+    await _pumpDetail(tester, await baseOverrides(_routes()), locale: const Locale('bn'));
+    expect(find.text('১ Box = ৩০৫ meter'), findsOneWidget);
   });
 }
