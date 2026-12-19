@@ -316,9 +316,9 @@ class ReturnDetailScreen extends ConsumerWidget {
                         contentPadding: EdgeInsets.zero,
                         title: Text(line.obj('item').str('name', line.str('itemName', context.l10n.item))),
                         subtitle: Text([
-                          'Qty ${formatQuantity(line.qty('quantity'))}',
+                          '${context.l10n.quantity} ${formatQuantity(line.qty('quantity'))}',
                           if (line.strOrNull('condition') != null) statusLabel(line.str('condition')),
-                          if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
+                          if (line.strOrNull('serialNo') != null) context.l10n.serialNo(line.str('serialNo')),
                         ].join(' · ')),
                         trailing: MoneyText(line.money('refundAmount'), style: context.text.bodyLarge),
                       ),
@@ -356,7 +356,7 @@ class _ExchangeTakenCard extends ConsumerWidget {
               title: Text(line.str('itemName', l10n.item)),
               subtitle: Text([
                 '${l10n.quantity} ${formatQuantity(line.qty('quantity'))} × ${formatMoney(line.money('price'))}',
-                if (line.strOrNull('serialNo') != null) 'S/N ${line.str('serialNo')}',
+                if (line.strOrNull('serialNo') != null) context.l10n.serialNo(line.str('serialNo')),
                 if (warranty && line.strOrNull('warrantyLabel') != null) line.str('warrantyLabel'),
               ].join(' · ')),
               trailing: MoneyText(line.money('total'), style: context.text.bodyLarge),
