@@ -165,9 +165,16 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final shape = BorderRadius.circular(radius);
+    final tint = color;
     final card = DecoratedBox(
       decoration: BoxDecoration(
-        color: color ?? palette.card,
+        // A see-through tint over the card, not over the card's own shadow:
+        // the shadow is painted under the whole shape and would show as grey.
+        color: tint == null
+            ? palette.card
+            : flat
+                ? tint
+                : Color.alphaBlend(tint, palette.card),
         borderRadius: shape,
         border: border ? Border.all(color: palette.hairline.withValues(alpha: 0.8)) : null,
         boxShadow: shadow
