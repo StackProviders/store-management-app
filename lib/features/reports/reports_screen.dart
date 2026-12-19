@@ -293,6 +293,8 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
     final costHidden = report.boolean('canViewProfit') && ref.watch(costHiddenProvider);
     final canProfit = report.boolean('canViewProfit') && !costHidden;
     final trend = report.objList('trend');
+    // A date under every so many days, about five in all.
+    final dateStep = (trend.length / 5).ceil().clamp(1, 1000);
     final services = report.objList('products').where((p) => p.boolean('isService')).toList();
     final goods = report.objList('products').where((p) => !p.boolean('isService')).toList();
     final l10n = context.l10n;
@@ -418,10 +420,13 @@ class _ReportBodyState extends ConsumerState<_ReportBody> {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        interval: (trend.length / 5).ceilToDouble().clamp(1, 1000),
+                        interval: dateStep.toDouble(),
                         getTitlesWidget: (v, meta) {
                           final i = v.toInt();
                           if (i < 0 || i >= trend.length) return const SizedBox.shrink();
+                          // The chart always asks for its last day too, which printed
+                          // over the date before it when the two were close.
+                          if (i % dateStep != 0) return const SizedBox.shrink();
                           // Kept inside the chart: the last day's date ran off its edge.
                           return SideTitleWidget(
                             meta: meta,

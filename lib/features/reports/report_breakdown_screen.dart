@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -207,7 +209,8 @@ class _BreakdownList extends StatelessWidget {
     final revenue = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('revenue')));
     final profit = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('profit')));
     final due = roundMoney(visible.fold<double>(0, (sum, r) => sum + r.money('due')));
-    final top = visible.first.dbl('revenue');
+    // The most sold, which is the first row only while the list is by sales.
+    final top = visible.fold<double>(0, (most, r) => math.max(most, r.dbl('revenue')));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, 96),
