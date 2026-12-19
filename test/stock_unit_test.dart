@@ -87,8 +87,7 @@ void main() {
     ));
     await tester.pump();
     final marks = [for (final text in tester.widgetList<Text>(find.descendant(of: find.byType(CircleAvatar), matching: find.byType(Text)))) text.data!];
-    expect(marks, isNotEmpty);
-    expect(marks, everyElement(isNot(endsWith('\u09cd'))), reason: '$marks');
+    expect(marks, ['পিস', 'বক্স', 'বস্তা', 'carton']);
   });
 
   group('Item.stockUnit', () {
