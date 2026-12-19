@@ -880,6 +880,101 @@ Map<String, Object?> _returnDetail() {
   };
 }
 
+/// The supplier-return video: two power banks go back for money off the account, then a phone for another one.
+var _supplierVideo = false;
+
+/// 1: the power banks are written, 2: the phone too, 3: its replacement came.
+var _supplierStep = 0;
+
+const _redmiSerials = ['864213057718842', '864213057718859'];
+
+Map<String, Object?> _supplierBill() => {'id': 'pu3', 'referenceNumber': 'PUR-223', 'partyName': 'Smart Tech Distribution', 'partyId': 'p4'};
+
+Map<String, Object?> _phoneBack() => {
+      'id': 'pr9',
+      'returnDate': DateTime.now().toIso8601String(),
+      'type': 'replacement',
+      'status': _supplierStep == 3 ? 'replaced' : 'awaiting_replacement',
+      'totalRefundAmount': 0,
+      'reason': 'ডিসপ্লেতে দাগ',
+      'sentAt': DateTime.now().toIso8601String(),
+      'expectedAt': DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+      'replacementPurchaseId': _supplierStep == 3 ? 'pu12' : null,
+      'purchase': _supplierBill(),
+      'items': [
+        {
+          'id': 'rl9',
+          'itemId': 'd4',
+          'itemName': 'Redmi Note 14 (6/128)',
+          'quantity': 1,
+          'refundAmount': 0,
+          'serialNo': _redmiSerials.first,
+          'item': {'id': 'd4', 'name': 'Redmi Note 14 (6/128)'},
+        },
+      ],
+    };
+
+List<Map<String, Object?>> _supplierReturns() {
+  Map<String, Object?> row(String id, int daysAgo, num amount, Map<String, Object?> purchase) => {
+        'id': id,
+        'returnDate': DateTime.now().subtract(Duration(days: daysAgo)).toIso8601String(),
+        'totalRefundAmount': amount,
+        'type': 'refund',
+        'status': 'completed',
+        'purchase': purchase,
+        'items': [<String, Object?>{}],
+      };
+  return [
+    if (_supplierStep > 1) _phoneBack(),
+    if (_supplierStep > 0) row('pr8', 0, 4800, _supplierBill()),
+    row('pr2', 9, 3600, {'id': 'pu6', 'referenceNumber': 'PUR-214', 'partyName': 'Dhaka Mobile Wholesale'}),
+    row('pr1', 16, 1250, {'id': 'pu5', 'referenceNumber': 'PUR-209', 'partyName': 'Global Accessories Ltd'}),
+  ];
+}
+
+/// The bill the goods came on (৳৯৮,০০০, three days ago).
+Map<String, Object?> _supplierReturnable() => {
+      ..._supplierBill(),
+      'purchaseDate': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(),
+      'total': 98000,
+      'items': [
+        for (final (id, name, price, bought, back, serials) in [
+          ('d10', 'Xiaomi 20000mAh পাওয়ার ব্যাংক', 2400, 12, _supplierStep > 0 ? 2 : 0, null),
+          ('d4', 'Redmi Note 14 (6/128)', 22000, 2, 0, _redmiSerials.join(',')),
+          ('d2', 'JBL Tune 520BT হেডফোন', 3600, 4, 0, null),
+          ('d1', 'Anker 33W Charger', 1200, 6, 0, null),
+          ('d8', 'Type-C ডাটা ক্যাবল', 180, 20, 0, null),
+        ])
+          {'itemId': id, 'itemName': name, 'price': price, 'unit': 'পিস', 'purchasedQty': bought, 'returnedQty': back, 'returnableQty': bought - back, 'serialNo': serials},
+      ],
+    };
+
+/// The phone while it is at the supplier, as the warranty page reads it.
+Map<String, Object?> _phoneAtSupplier() => {
+      'id': 'pr9:rl9',
+      'source': 'return',
+      'status': 'sent',
+      'purchaseReturnId': 'pr9',
+      'supplierPartyId': 'p4',
+      'supplierName': 'Smart Tech Distribution',
+      'referenceNumber': 'PUR-223',
+      'itemId': 'd4',
+      'itemName': 'Redmi Note 14 (6/128)',
+      'quantity': 1,
+      'receivedQty': 0,
+      'serialNo': _redmiSerials.first,
+      'issue': 'ডিসপ্লেতে দাগ',
+      'sentAt': DateTime.now().toIso8601String(),
+      'since': DateTime.now().toIso8601String(),
+      'expectedAt': DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+      'overdue': false,
+      'daysOverdue': 0,
+      'canReceive': true,
+      'canSettle': true,
+      'creditAmount': 0,
+      'canSendToSupplier': false,
+    };
+
 /// The repair's memos, as its page lists them (a service moves no stock).
 List<Map<String, Object?>> _repairMemos() => [
       for (final (i, number, party, hours, amount) in [
@@ -1043,10 +1138,14 @@ Map<String, Object Function(RequestOptions)> _routes() => {
       },
       // The supplier the purchase video buys from, with the new bill on its page.
       '/parties/p4': (_) => {
-            'data': {'id': 'p4', 'name': 'Smart Tech Distribution', 'type': 'supplier', 'contactInfo': {'phone': '01555-123456', 'address': 'Patuatuli, Dhaka'}, 'balance': -89000},
+            'data': {'id': 'p4', 'name': 'Smart Tech Distribution', 'type': 'supplier', 'contactInfo': {'phone': '01555-123456', 'address': 'Patuatuli, Dhaka'}, 'balance': _supplierVideo ? (_supplierStep > 0 ? -179200 : -184000) : -89000},
           },
       '/parties/p4/transactions': (_) => {
             'data': [
+              if (_supplierVideo) ...[
+                if (_supplierStep > 0) {'id': 'pr8', 'type': 'purchase_return', 'reference': 'PUR-223', 'date': DateTime.now().toIso8601String(), 'amount': 4800},
+                {'id': 'pu3', 'type': 'purchase', 'reference': 'PUR-223', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 98000, 'status': 'unpaid'},
+              ] else
               {'id': 'pu9', 'type': 'purchase', 'reference': 'ST-2041', 'date': DateTime.now().subtract(const Duration(minutes: 2)).toIso8601String(), 'amount': 8000, 'status': 'partial'},
               {'id': 'pu1', 'type': 'purchase', 'reference': 'PUR-221', 'date': DateTime.now().subtract(const Duration(days: 1)).toIso8601String(), 'amount': 186000, 'status': 'partial'},
               {'id': 'pay2', 'type': 'payment', 'reference': 'PAY-305', 'date': DateTime.now().subtract(const Duration(days: 3)).toIso8601String(), 'amount': 100000},
@@ -1078,6 +1177,27 @@ Map<String, Object Function(RequestOptions)> _routes() => {
           },
       '/sales-returns/sr9': (_) => {'data': _returnDetail()},
       '/sales/returnable/lookup': (_) => {'data': _returnable()},
+      // Goods back to the supplier, for money or for another one.
+      '/purchases/returnable/lookup': (_) => {'data': _supplierReturnable()},
+      '/purchase-returns': (o) {
+        if (o.method == 'POST') {
+          _supplierStep++;
+          return (201, {'data': {'id': _supplierStep == 1 ? 'pr8' : 'pr9'}});
+        }
+        return page([
+          for (final row in _supplierReturns())
+            if (o.queryParameters['status'] == null || row['status'] == o.queryParameters['status']) row,
+        ]);
+      },
+      '/purchase-returns/summary': (_) => {
+            'data': {'totalRefund': _supplierStep > 0 ? 9650 : 4850, 'totalCount': _supplierReturns().length},
+          },
+      '/purchase-returns/pr9': (_) => {'data': _phoneBack()},
+      '/warranty/stock': (_) => page([if (_supplierStep == 2) _phoneAtSupplier()]),
+      '/warranty/stock/settle': (_) {
+        _supplierStep = 3;
+        return (201, {'data': {'promotedClaims': 0}});
+      },
       '/warranty/claims': (_) => page(<Object>[]),
       // Customers or suppliers, as the server splits them.
       '/parties': (o) => page([
@@ -1376,6 +1496,22 @@ Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map
   await settleApp(tester);
   return router;
 }
+
+/// Where things are on the supplier return's form.
+Map<String, Finder> _supplierForm() => {
+      'parent': find.text('Smart Tech Distribution'),
+      'refund': find.text(_bn.refundOnly),
+      'swap': find.text(_bn.replacementFromSupplier),
+      'power': find.text('Xiaomi 20000mAh পাওয়ার ব্যাংক'),
+      'redmi': find.text('Redmi Note 14 (6/128)'),
+      'serial': find.text(_redmiSerials.first),
+      'plus': find.byIcon(AppIcons.add).first,
+      'date': find.text(_bn.selectDate),
+      'reason': _field(_bn.reasonOptional),
+      'total': find.text(_bn.refund),
+      'note': find.text(_bn.forAnotherNoMoney),
+      'save': find.text(_bn.recordReturn),
+    };
 
 /// Writes the screen as `<name>.png`, laid out [height] pixels tall first when given
 /// (taller than the phone: every field is built, and a video can scroll it).
@@ -2467,6 +2603,133 @@ void main() {
     await _shot(tester, key, 'return/delete', marks: {'body': find.text(_bn.deleteReturnBody), 'confirm': find.text(_bn.delete).last});
     Navigator.of(tester.element(find.text(_bn.deleteReturnBody))).pop();
     await settleApp(tester);
+  });
+
+  shots('purchase return', (tester) async {
+    _supplierVideo = true;
+    addTearDown(() {
+      _supplierVideo = false;
+      _supplierStep = 0;
+    });
+    final key = GlobalKey();
+    const tall = 3400.0;
+    final router = await _pump(tester, key, '/purchases');
+    await _shot(tester, key, 'supplier/purchases', marks: {'returns': find.byTooltip(_bn.purchaseReturns), 'bill': find.textContaining('PUR-223')});
+    await tester.tap(find.byTooltip(_bn.purchaseReturns));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/list', marks: {'summary': find.text(_bn.refunded), 'first': find.text('Dhaka Mobile Wholesale'), 'new': find.text(_bn.newReturn).last, 'waiting': find.text(_bn.statusAwaitingReplacement)});
+
+    Future<void> found(String shot) async {
+      await tester.tap(find.text(_bn.newReturn).last);
+      await settleApp(tester);
+      await _shot(tester, key, 'supplier/new', marks: {'field': find.byType(TextField).first, 'scan': find.byTooltip(_bn.scan).first, 'find': find.byTooltip(_bn.find)});
+      await tester.enterText(find.byType(TextField).first, 'PUR-223');
+      await settleApp(tester);
+      await tester.tap(find.byTooltip(_bn.find));
+      await settleApp(tester);
+      FocusManager.instance.primaryFocus?.unfocus();
+      tester.view.physicalSize = const Size(1080, tall);
+      await settleApp(tester);
+      await _shot(tester, key, shot, height: tall, marks: _supplierForm());
+    }
+
+    Future<void> save(String shot) async {
+      await tester.tap(find.text(_bn.recordReturn));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      tester.view.physicalSize = const Size(1080, 2400);
+      await tester.pump(const Duration(milliseconds: 300));
+      await _shot(tester, key, shot, marks: {'toast': find.text(_bn.returnRecorded), 'first': find.text('Smart Tech Distribution').first, 'summary': find.text(_bn.refunded)});
+      await settleApp(tester);
+      await tester.pump(const Duration(seconds: 6));
+      await settleApp(tester);
+    }
+
+    // Money off the account.
+    await found('supplier/found');
+    await tester.tap(find.byIcon(AppIcons.add).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/one', height: tall, marks: _supplierForm());
+    await tester.tap(find.byIcon(AppIcons.add).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/two', height: tall, marks: _supplierForm());
+    await tester.enterText(_field(_bn.reasonOptional).first, 'চার্জ হচ্ছে না');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/reason', height: tall, marks: _supplierForm());
+    await save('supplier/saved');
+    await _shot(tester, key, 'supplier/list-after', marks: {'first': find.text('Smart Tech Distribution').first, 'summary': find.text(_bn.refunded)});
+
+    // Another one instead.
+    await found('supplier/found-2');
+    await tester.tap(find.text(_bn.replacementFromSupplier));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/swap', height: tall, marks: _supplierForm());
+    await tester.tap(find.text(_redmiSerials.first));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/swap-serial', height: tall, marks: _supplierForm());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.selectDate));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/date', marks: {'ok': find.byType(TextButton).last});
+    final back = DateTime.now().add(const Duration(days: 7));
+    if (back.month != DateTime.now().month) {
+      await tester.tap(find.byTooltip(MaterialLocalizations.of(tester.element(find.byType(CalendarDatePicker))).nextMonthTooltip));
+      await settleApp(tester);
+    }
+    await tester.tap(find.descendant(of: find.byType(CalendarDatePicker), matching: find.text(formatNumber(back.day))).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/date-picked', marks: {'ok': find.byType(TextButton).last, 'day': find.descendant(of: find.byType(CalendarDatePicker), matching: find.text(formatNumber(back.day))).first});
+    await tester.tap(find.byType(TextButton).last);
+    await settleApp(tester);
+    tester.view.physicalSize = const Size(1080, tall);
+    await settleApp(tester);
+    await tester.enterText(_field(_bn.reasonOptional).first, 'ডিসপ্লেতে দাগ');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/swap-ready', height: tall, marks: _supplierForm());
+    await save('supplier/swap-saved');
+    await _shot(tester, key, 'supplier/list-two', marks: {'first': find.text('Smart Tech Distribution').first, 'chip': find.text(_bn.statusAwaitingReplacement).last, 'waiting': find.text(_bn.statusAwaitingReplacement).first});
+    await tester.tap(find.text(_bn.statusAwaitingReplacement).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/waiting', marks: {'first': find.text('Smart Tech Distribution').first});
+
+    // It came: what the supplier did.
+    await tester.tap(find.text('Smart Tech Distribution').first);
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/detail', marks: {'write': find.text(_bn.writeWhatCame), 'status': find.text(_bn.statusAwaitingReplacement)});
+    await tester.tap(find.text(_bn.writeWhatCame));
+    await settleApp(tester);
+    Map<String, Finder> came() => {
+          for (final word in [_bn.outcomeReplaced, _bn.outcomeRepaired, _bn.outcomeCredited, _bn.outcomeRefused]) word: find.text(word),
+          'serial': _field(_bn.newUnitSerial),
+          'save': find.text(_bn.writeDownCount('১')),
+        };
+    await _shot(tester, key, 'supplier/came', marks: came());
+    await tester.enterText(_field(_bn.newUnitSerial).first, '864213057719104');
+    await settleApp(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/came-serial', marks: came());
+    await tester.tap(find.text(_bn.writeDownCount('১')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await settleApp(tester);
+    await _shot(tester, key, 'supplier/done', marks: {'toast': find.text(_bn.writtenDown), 'status': find.text(statusLabel('replaced'))});
+    await tester.pump(const Duration(seconds: 6));
+    await settleApp(tester);
+
+    // The supplier's account, before and after the money one.
+    for (final (step, shot) in [(0, 'supplier/party-before'), (1, 'supplier/party-after')]) {
+      _supplierStep = step;
+      router.go('/purchases');
+      await settleApp(tester);
+      router.go('/parties/p4');
+      await settleApp(tester);
+      await _shot(tester, key, shot);
+    }
   });
 
   shots('stock', (tester) async {
