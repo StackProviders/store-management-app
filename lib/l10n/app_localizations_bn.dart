@@ -5523,7 +5523,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String smsUnicodeBecause(String character) {
-    return '“$character” অক্ষরটি থাকায় মেসেজটি ইউনিকোড হয়েক্ষে, তাই প্রতি পার্টে ১৬০ নয়, ৭০ অক্ষর ধরেখ4';
+    return '“$character” অক্ষরটি থাকায় মেসেজটি ইউনিকোড হয়েছে, তাই প্রতি পার্টে ১৬০ নয়, ৭০ অক্ষর ধরে।';
   }
 
   @override
