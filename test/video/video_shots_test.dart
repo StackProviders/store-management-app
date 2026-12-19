@@ -34,6 +34,7 @@ import 'package:store_management_app/core/installment_terms.dart';
 import 'package:store_management_app/core/models/models.dart';
 import 'package:store_management_app/core/pdf/invoice_pdf.dart' show InvoiceFormat;
 import 'package:store_management_app/core/phone_contacts.dart';
+import 'package:store_management_app/core/providers.dart' show SessionState;
 import 'package:store_management_app/core/share/whatsapp.dart';
 import 'package:store_management_app/core/shop_types.dart';
 import 'package:store_management_app/core/utils/dates.dart';
@@ -132,7 +133,7 @@ Object _pictured(Object answer) {
             return photo == null ? out : {...out, 'image': 'https://photos.test/$photo.jpg', 'images': ['https://photos.test/$photo.jpg']};
           }(),
         List() => [for (final e in json) walk(e)],
-        final String text => text.replaceAll('Redmi Note 13', 'Redmi Note 14'),
+        final String text => text.replaceAll('Redmi Note 13', 'Redmi Note 14').replaceAll('Shakib Electronics', 'রহমান মোবাইল হাউস'),
         _ => json,
       };
   return walk(answer)!;
@@ -436,6 +437,9 @@ Map<String, Object?> _soldReport(RequestOptions o) {
 /// The cash video: the owner's drawer since last night's count, right to the taka; then Rasel's, counted without seeing the figure, ৳৫০ short.
 var _cashSaved = false;
 
+/// Rasel has counted today too: what the owner sees afterwards.
+var _cashRaselCounted = false;
+
 Map<String, Object?> _cashClose(String id, String userId, String name, {required int daysAgo, required num expected, required num counted, required num kept, Map<String, int> notes = const {}, Map<String, num> parts = const {}, List<Object> others = const [], String? note}) => {
       'id': id,
       'userId': userId,
@@ -469,6 +473,7 @@ var _cashSeller = false;
 
 List<Map<String, Object?>> _cashCloses() => [
       if (_cashSaved) _cashToday(),
+      if (_cashRaselCounted) _cashRasel(),
       _cashClose('cc7', 'm1', 'Rahim Uddin', daysAgo: 1, expected: 47250, counted: 47250, kept: 5000),
       _cashClose('cc6', 'm2', 'Rasel Ahmed', daysAgo: 1, expected: 21900, counted: 21900, kept: 2000),
       _cashClose('cc5', 'm1', 'Rahim Uddin', daysAgo: 2, expected: 52600, counted: 52700, kept: 5000),
@@ -875,6 +880,12 @@ class _Catalog extends CatalogController {
   }
 }
 
+/// Signed in to that shop (the other pages take its name from here).
+class _Owner extends FakeSession {
+  @override
+  SessionState build() => super.build().copyWith(stores: [StoreSummary(id: _shop.id, name: _shop.name, role: _shop.role)]);
+}
+
 /// A phone shop: serials and warranty on, none of a pharmacy's or grocer's extras.
 final _shop = StoreContext(
   id: 's1',
@@ -1055,9 +1066,9 @@ Map<String, Object Function(RequestOptions)> _routes() => {
             'data': {
               'people': [
                 {'userId': 'm1', 'name': 'Rahim Uddin', 'role': 'owner', 'first': false, 'expected': _cashSaved ? 5000 : 58330, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm1')},
-                {'userId': 'm2', 'name': 'Rasel Ahmed', 'role': 'seller', 'first': false, 'expected': 23400, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm2')},
+                {'userId': 'm2', 'name': 'Rasel Ahmed', 'role': 'seller', 'first': false, 'expected': _cashRaselCounted ? 2000 : 23400, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm2')},
               ],
-              'expectedNow': (_cashSaved ? 5000 : 58330) + 23400,
+              'expectedNow': (_cashSaved ? 5000 : 58330) + (_cashRaselCounted ? 2000 : 23400),
             },
           },
       '/cash-close': (o) {
@@ -1220,7 +1231,7 @@ Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map
   final overrides = [
     ...await baseOverrides({for (final MapEntry(:key, :value) in _routes().entries) key: (o) => _pictured(value(o))}, store: store ?? _shop, prefs: {
       for (final MapEntry(:key, :value) in prefs.entries) key: value is String && value.startsWith('{') ? jsonEncode(_pictured(jsonDecode(value) as Object)) : value,
-    }),
+    }, session: _Owner.new),
     catalogProvider.overrideWith(_Catalog.new),
     appLockProvider.overrideWith(FakeUnlocked.new),
     ...extra,
@@ -2855,7 +2866,7 @@ void main() {
   });
 
   shots('cash', (tester) async {
-    addTearDown(() => _cashSaved = false);
+    addTearDown(() => _cashSaved = _cashRaselCounted = false);
     final key = GlobalKey();
     await _pump(tester, key, '/more');
     await _shot(tester, key, 'cash/more', marks: {'cash': find.text(_bn.cashClose).first});
@@ -2893,6 +2904,11 @@ void main() {
           'save': find.text(_bn.cashSave),
         };
     await _shot(tester, key, 'cash/count', height: 4600, marks: count());
+    await tester.tap(find.text(_bn.cashByTotal));
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/by-total', height: 4600, marks: {'byTotal': find.text(_bn.cashByTotal), 'total': _field(_bn.cashTotalCounted)});
+    await tester.tap(find.text(_bn.cashByNotes));
+    await settleApp(tester);
     final boxes = find.byType(TextField);
     for (final (i, n) in [(0, '45'), (1, '23'), (3, '17'), (4, '2'), (5, '1'), (6, '1')]) {
       await tester.enterText(boxes.at(i), n);
@@ -2906,11 +2922,6 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await settleApp(tester);
     await _shot(tester, key, 'cash/kept', height: 4600, marks: count());
-    await tester.tap(find.text(_bn.cashByTotal));
-    await settleApp(tester);
-    await _shot(tester, key, 'cash/by-total', height: 4600, marks: {'byTotal': find.text(_bn.cashByTotal), 'total': _field(_bn.cashTotalCounted)});
-    await tester.tap(find.text(_bn.cashByNotes));
-    await settleApp(tester);
     await tester.tap(find.text(_bn.cashSave));
     await settleApp(tester);
     Map<String, Finder> result() => {
@@ -2918,8 +2929,12 @@ void main() {
           for (final (mark, text) in [('how', _bn.cashHowItAddsUp), ('kept', _bn.cashKept), ('out', _bn.cashHandedOver), ('notes', _bn.cashNotesCounted)]) mark: find.text(text).first,
         };
     await _shot(tester, key, 'cash/result', height: 2400, marks: result());
+    await _shot(tester, key, 'cash/result-tall', height: 3600, marks: result());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
 
-    // Back on the page: everyone's drawer, and the counts before this one.
+    // Back on the page, Rasel's count in as well: everyone's drawer, and the counts before this one.
+    _cashRaselCounted = true;
     await _pump(tester, key, '/more');
     await tester.tap(find.text(_bn.cashClose).first);
     await settleApp(tester);
@@ -2930,14 +2945,16 @@ void main() {
     await tester.ensureVisible(find.text('Rasel Ahmed').first);
     await tester.tap(find.text('Rasel Ahmed').first);
     await settleApp(tester);
-    await _shot(tester, key, 'cash/person', marks: {'title': find.text(_bn.cashClosesOf('Rasel Ahmed')), 'short': find.text(_bn.cashShort(formatMoney(20)))});
+    await _shot(tester, key, 'cash/person', marks: {'title': find.text(_bn.cashClosesOf('Rasel Ahmed')), 'short': find.text(_bn.cashShort(formatMoney(50)))});
   });
 
   shots('cash: a seller', (tester) async {
     _cashSeller = true;
     addTearDown(() => _cashSeller = _cashSaved = false);
     final key = GlobalKey();
-    await _pump(tester, key, '/cash-close', store: _seller);
+    await _pump(tester, key, '/more', store: _seller);
+    await tester.tap(find.text(_bn.cashClose).first);
+    await settleApp(tester);
     await _shot(tester, key, 'cash/seller', marks: {'hint': find.text(_bn.cashBlindHint), 'count': find.text(_bn.cashCountAction).first});
     await tester.tap(find.text(_bn.cashCountAction).first);
     await settleApp(tester);
