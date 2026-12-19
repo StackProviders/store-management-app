@@ -963,6 +963,7 @@ Map<String, Object?> _phoneAtSupplier() => {
       'quantity': 1,
       'receivedQty': 0,
       'serialNo': _redmiSerials.first,
+      'serialTracked': true,
       'issue': 'ডিসপ্লেতে দাগ',
       'sentAt': DateTime.now().toIso8601String(),
       'since': DateTime.now().toIso8601String(),
