@@ -370,6 +370,65 @@ Map<String, Object?> _soldReport(RequestOptions o) {
   };
 }
 
+/// The cash video: the owner's drawer since last night's count, right to the taka; then Rasel's, counted without seeing the figure, ৳৫০ short.
+var _cashSaved = false;
+
+Map<String, Object?> _cashClose(String id, String userId, String name, {required int daysAgo, required num expected, required num counted, required num kept, Map<String, int> notes = const {}, Map<String, num> parts = const {}, List<Object> others = const [], String? note}) => {
+      'id': id,
+      'userId': userId,
+      'userName': name,
+      'periodStart': _at(daysAgo + 1, 21, 10).toUtc().toIso8601String(),
+      'closedAt': (daysAgo == 0 ? DateTime.now() : _at(daysAgo, 21, 10)).toUtc().toIso8601String(),
+      'opening': 5000, 'sales': expected - 5000, 'received': 0, 'expenses': 0, 'refunds': 0, 'suppliers': 0,
+      ...parts,
+      'expected': expected,
+      'counted': counted,
+      'difference': counted - expected,
+      'kept': kept,
+      'handedOver': counted - kept,
+      'notes': notes,
+      'otherMethods': others,
+      'note': note,
+    };
+
+const _cashParts = {'opening': 5000, 'sales': 64500, 'received': 12000, 'expenses': 2820, 'refunds': 350, 'suppliers': 20000};
+const _cashElsewhere = [
+  {'method': 'bkash', 'in': 41000, 'out': 0},
+  {'method': 'nogod', 'in': 8500, 'out': 0},
+];
+
+/// ৳৫৮,৩৩০ note by note.
+const _cashNotes = {'1000': 45, '500': 23, '100': 17, '50': 2, '20': 1, '10': 1};
+Map<String, Object?> _cashToday() => _cashClose('cc9', 'm1', 'Rahim Uddin', daysAgo: 0, expected: 58330, counted: 58330, kept: 5000, notes: _cashNotes, parts: _cashParts, others: _cashElsewhere);
+Map<String, Object?> _cashRasel() => _cashClose('cc8', 'm2', 'Rasel Ahmed', daysAgo: 0, expected: 23400, counted: 23350, kept: 2000, notes: const {'1000': 18, '500': 10, '100': 3, '50': 1}, parts: const {'opening': 2000, 'sales': 19900, 'received': 1500});
+
+var _cashSeller = false;
+
+List<Map<String, Object?>> _cashCloses() => [
+      if (_cashSaved) _cashToday(),
+      _cashClose('cc7', 'm1', 'Rahim Uddin', daysAgo: 1, expected: 47250, counted: 47250, kept: 5000),
+      _cashClose('cc6', 'm2', 'Rasel Ahmed', daysAgo: 1, expected: 21900, counted: 21900, kept: 2000),
+      _cashClose('cc5', 'm1', 'Rahim Uddin', daysAgo: 2, expected: 52600, counted: 52700, kept: 5000),
+      _cashClose('cc4', 'm2', 'Rasel Ahmed', daysAgo: 2, expected: 18750, counted: 18730, kept: 2000),
+    ];
+
+/// Rasel sells: his own count, and not what should be in the drawer.
+final _seller = StoreContext(
+  id: 's1',
+  name: 'রহমান মোবাইল হাউস',
+  role: 'seller',
+  memberId: 'm2',
+  permissions: const {
+    'parties': ['create', 'update', 'read'], 'categories': ['create', 'update', 'read'], 'units': ['create', 'update', 'read'], 'items': ['create', 'read'], 'sales': ['create', 'read'],
+    'warranty': ['create', 'update', 'read'], 'payment': ['create', 'read'], 'expenses': ['create', 'read'], 'notifications': ['read'],
+  },
+  viewPurchasePrice: false,
+  manageAllSales: false,
+  itemSettings: _shop.itemSettings,
+  modules: _shop.modules,
+  shopProfile: _shop.shopProfile,
+);
+
 /// The services the add-item video makes: one with a set charge, one charged by the job.
 const _repair = {
   'id': 'd22',
@@ -915,6 +974,38 @@ Map<String, Object Function(RequestOptions)> _routes() => {
               },
             },
       },
+      '/cash-close/current': (_) => {
+            'data': _cashSeller
+                ? {'periodStart': _at(1, 21, 10).toUtc().toIso8601String(), 'first': false, 'opening': 2000, 'blind': true, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm2')}
+                : {
+                    'periodStart': _at(1, 21, 10).toUtc().toIso8601String(),
+                    'first': false,
+                    'blind': false,
+                    ..._cashParts,
+                    'expected': 58330,
+                    'otherMethods': _cashElsewhere,
+                    'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm1'),
+                  },
+          },
+      '/cash-close/people': (_) => {
+            'data': {
+              'people': [
+                {'userId': 'm1', 'name': 'Rahim Uddin', 'role': 'owner', 'first': false, 'expected': _cashSaved ? 5000 : 58330, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm1')},
+                {'userId': 'm2', 'name': 'Rasel Ahmed', 'role': 'seller', 'first': false, 'expected': 23400, 'lastClose': _cashCloses().firstWhere((c) => c['userId'] == 'm2')},
+              ],
+              'expectedNow': (_cashSaved ? 5000 : 58330) + 23400,
+            },
+          },
+      '/cash-close': (o) {
+        if (o.method != 'GET') {
+          _cashSaved = true;
+          return (201, {'data': _cashSeller ? _cashRasel() : _cashToday()});
+        }
+        final of = o.queryParameters['userId'];
+        return page([for (final c in _cashCloses()) if (of == null || c['userId'] == of) c]);
+      },
+      '/cash-close/cc9': (_) => {'data': _cashToday()},
+      '/cash-close/cc8': (_) => {'data': _cashRasel()},
       // What the phone is told of, and the wait before "stock is low".
       '/notifications/preferences': (_) => {
             'data': {
@@ -1054,7 +1145,7 @@ Map<String, Object> _kistiSmsSettings() {
 final _bn = lookupAppLocalizations(const Locale('bn'));
 
 /// [extra]: overrides one video needs (a phone with WhatsApp on it).
-Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map<String, Object> prefs = const {}, List<Object> extra = const []}) async {
+Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map<String, Object> prefs = const {}, List<Object> extra = const [], StoreContext? store}) async {
   tester.view.devicePixelRatio = _ratio;
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.padding = const FakeViewPadding(top: 26 * _ratio, bottom: 18 * _ratio);
@@ -1063,7 +1154,7 @@ Future<GoRouter> _pump(WidgetTester tester, GlobalKey key, String location, {Map
   setMoneyLanguage('bn');
   setDateLanguage('bn');
   final overrides = [
-    ...await baseOverrides(_routes(), store: _shop, prefs: prefs),
+    ...await baseOverrides(_routes(), store: store ?? _shop, prefs: prefs),
     catalogProvider.overrideWith(_Catalog.new),
     appLockProvider.overrideWith(FakeUnlocked.new),
     ...extra,
@@ -2684,6 +2775,105 @@ void main() {
     await tester.tap(find.text(_bn.reports).first);
     await settleApp(tester);
     await _shot(tester, key, 'report/hidden', marks: {'note': find.text(_bn.costHiddenNote), 'sales': find.text(_bn.totalSales), 'shop': find.text(_bn.shopExpense), 'due': find.text(_bn.stillToCollect)});
+  });
+
+  testWidgets('cash', skip: skip != null, (tester) async {
+    addTearDown(() => _cashSaved = false);
+    final key = GlobalKey();
+    await _pump(tester, key, '/more');
+    await _shot(tester, key, 'cash/more', marks: {'cash': find.text(_bn.cashClose).first});
+    await tester.tap(find.text(_bn.cashClose).first);
+    await settleApp(tester);
+
+    Map<String, Finder> page() => {
+          for (final (mark, text) in [
+            ('drawer', _bn.cashYourDrawer), ('opening', _bn.cashOpening), ('sales', _bn.cashSales), ('received', _bn.cashReceived), ('expenses', _bn.cashExpenses), ('refunds', _bn.cashRefunds),
+            ('suppliers', _bn.cashSuppliers), ('expected', _bn.cashExpected), ('count', _bn.cashCountAction), ('others', _bn.cashOtherMethods), ('everyone', _bn.cashEveryone), ('total', _bn.cashEveryoneTotal), ('past', _bn.cashPastCloses),
+          ])
+            mark: find.text(text).first,
+          'bkash': find.text(paymentMethodLabel('bkash')),
+          'rahim': find.text('Rahim Uddin').first,
+          'rasel': find.text('Rasel Ahmed').first,
+        };
+    await _shot(tester, key, 'cash/top', marks: page());
+    await _shot(tester, key, 'cash/tall', height: 5000, marks: page());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+
+    // Counting: so many of each note, or the total; what stays in the drawer.
+    await tester.tap(find.text(_bn.cashCountAction).first);
+    await settleApp(tester);
+    Map<String, Finder> count() => {
+          'title': find.text(_bn.cashCountTitle),
+          'byNotes': find.text(_bn.cashByNotes),
+          'byTotal': find.text(_bn.cashByTotal),
+          for (final note in [1000, 500, 200, 100, 50, 20, 10, 1]) 'n$note': find.text(formatMoney(note)).first,
+          for (final (i, note) in [1000, 500, 200, 100, 50, 20, 10].indexed) 'f$note': find.byType(TextField).at(i),
+          'sum': find.text(_bn.cashTotalCounted).last,
+          'kept': _field(_bn.cashKeptQuestion),
+          'out': find.textContaining(_bn.cashTakingOut('').trim()).first,
+          'note': _field(_bn.noteOptional),
+          'save': find.text(_bn.cashSave),
+        };
+    await _shot(tester, key, 'cash/count', height: 4600, marks: count());
+    final boxes = find.byType(TextField);
+    for (final (i, n) in [(0, '45'), (1, '23'), (3, '17'), (4, '2'), (5, '1'), (6, '1')]) {
+      await tester.enterText(boxes.at(i), n);
+      await settleApp(tester);
+      if (i == 0) await _shot(tester, key, 'cash/count-1000', height: 4600, marks: count());
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/counted', height: 4600, marks: count());
+    await _type(tester, _bn.cashKeptQuestion, '5000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/kept', height: 4600, marks: count());
+    await tester.tap(find.text(_bn.cashByTotal));
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/by-total', height: 4600, marks: {'byTotal': find.text(_bn.cashByTotal), 'total': _field(_bn.cashTotalCounted)});
+    await tester.tap(find.text(_bn.cashByNotes));
+    await settleApp(tester);
+    await tester.tap(find.text(_bn.cashSave));
+    await settleApp(tester);
+    Map<String, Finder> result() => {
+          'result': find.text(_bn.cashMatched),
+          for (final (mark, text) in [('how', _bn.cashHowItAddsUp), ('kept', _bn.cashKept), ('out', _bn.cashHandedOver), ('notes', _bn.cashNotesCounted)]) mark: find.text(text).first,
+        };
+    await _shot(tester, key, 'cash/result', height: 2400, marks: result());
+
+    // Back on the page: everyone's drawer, and the counts before this one.
+    await _pump(tester, key, '/more');
+    await tester.tap(find.text(_bn.cashClose).first);
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/after', marks: page());
+    await _shot(tester, key, 'cash/after-tall', height: 5000, marks: page());
+    tester.view.physicalSize = const Size(1080, 2400);
+    await settleApp(tester);
+    await tester.ensureVisible(find.text('Rasel Ahmed').first);
+    await tester.tap(find.text('Rasel Ahmed').first);
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/person', marks: {'title': find.text(_bn.cashClosesOf('Rasel Ahmed')), 'short': find.text(_bn.cashShort(formatMoney(20)))});
+  });
+
+  testWidgets('cash: a seller', skip: skip != null, (tester) async {
+    _cashSeller = true;
+    addTearDown(() => _cashSeller = _cashSaved = false);
+    final key = GlobalKey();
+    await _pump(tester, key, '/cash-close', store: _seller);
+    await _shot(tester, key, 'cash/seller', marks: {'hint': find.text(_bn.cashBlindHint), 'count': find.text(_bn.cashCountAction).first});
+    await tester.tap(find.text(_bn.cashCountAction).first);
+    await settleApp(tester);
+    final boxes = find.byType(TextField);
+    for (final (i, n) in [(0, '18'), (1, '10'), (3, '3'), (4, '1')]) {
+      await tester.enterText(boxes.at(i), n);
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/seller-count', marks: {'title': find.text(_bn.cashCountTitle), 'sum': find.text(_bn.cashTotalCounted).last});
+    await tester.tap(find.text(_bn.cashSave));
+    await settleApp(tester);
+    await _shot(tester, key, 'cash/seller-result', marks: {'result': find.text(_bn.cashShort(formatMoney(50))), 'told': find.text(_bn.cashOwnerTold)});
   });
 
   testWidgets('kisti', skip: skip != null, (tester) async {
